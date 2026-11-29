@@ -479,8 +479,8 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       const x = 4.4 - 6.0 * ((t - 28.0) / 4.0), disguised = t >= T_DISGUISE + 0.05;
       P({ i: 7, o: disguised ? TAR_PEASANT : TAR_ARMY, key: disguised ? "tarPeasant" : "tarArmy", at: F(x, 0, 0.2), fo: stroll(t, 7, ex(t, [0, "whistle"], [T_DISGUISE + 0.3, "proud"]), 1.6) });
       if (t >= T_DISGUISE - 0.15 && t < T_DISGUISE + 0.5) { const v = q((t - T_DISGUISE + 0.15) / 0.65, 30); card(out, `puff${v}`, 300, 300, (p) => fxPuff(p, v), F(x, 1.2, 0.0), 1.8, 1.8, { soft: true }); }
-      card(out, "border", 800, 300, borderSign, F(-0.4, 3.35, -2.42), 1.3, 0.49, { yaw: Math.PI });
-      P({ i: 80, o: PRUSS[0], key: "pr0", at: F(-2.1, 0, -2.0), fo: stand(t > T_DISGUISE + 0.4 ? "sleep" : "tired") });
+      card(out, "border", 800, 300, borderSign, F(0.2, 3.35, 2.18), 1.3, 0.49, { yaw: Math.PI });
+      P({ i: 80, o: PRUSS[0], key: "pr0", at: F(-2.3, 0, 1.9), fo: stand(t > T_DISGUISE + 0.4 ? "sleep" : "tired") });
       break;
     }
     case 7: {
@@ -527,16 +527,16 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     }
     case 11: {
       const run2 = t >= T_BACK;
-      const tx = run2 ? -0.9 - 3.5 * (t - T_BACK) : -0.9;
+      const tx = run2 ? -0.1 - 3.5 * (t - T_BACK) : -0.1;
       P({ i: 12, o: TAR_PEASANT, key: "tarPeasant", at: Vv(tx, 0, 4.7), fo: run2 ? stroll(t, 12, "relief_open", 3.2) : stand(ex(t, [0, "nervous"], [50.5, "shock"], [T_FAKE + 0.3, "dazed"]), { tilt: shake(t, 12, t < T_FAKE ? 2.5 : 0.8) }) });
-      P({ i: 120, o: OFFICER, key: "officer", at: Vv(3.4, 0, 3.9), fo: stand(ex(t, [0, "stern"], [T_FAKE, "laugh"]), { prop: "point" }) });
+      P({ i: 120, o: OFFICER, key: "officer", at: Vv(4.1, 0, 3.9), fo: stand(ex(t, [0, "stern"], [T_FAKE, "laugh"]), { prop: "point" }) });
       for (let k = 0; k < 3; k++) {
-        const at = Vv(2.8 - 0.9 * k, 0, 2.0 + 0.3 * k);
+        const at = Vv(3.3 - 0.8 * k, 0, 2.0 + 0.3 * k);
         P({ i: 121 + k, o: PRUSS[k], key: `pr${k}`, at, fo: stand(ex(t, [0, "stern"], [T_FAKE + 0.2, "laugh"])) });
         if (t >= T_FAKE) { const kk = pop(t, T_FAKE + 0.05 * k); card(out, "bang", 400, 300, bangFlag, [at[0] - 0.25, 2.25 + 0.1 * k, at[2] - 0.1], 0.6 * kk, 0.45 * kk, { rot: 0.15 - 0.1 * k }); }
       }
       if (t >= T_TEST && t < 50.8) { const k = pop(t, T_TEST); card(out, "test", 500, 280, stampTest, Vv(0.8, 2.7, 3.2), 1.25 * k, 0.7 * k); }
-      if (run2) { const v = q(clamp01((t - T_BACK) / 0.6), 30); if (v < 1) card(out, `puff${v}`, 300, 300, (p) => fxPuff(p, v), Vv(-0.6, 0.5, 4.6), 1.4, 1.4, { soft: true }); }
+      if (run2) { const v = q(clamp01((t - T_BACK) / 0.6), 30); if (v < 1) card(out, `puff${v}`, 300, 300, (p) => fxPuff(p, v), Vv(-0.1, 0.5, 4.6), 1.4, 1.4, { soft: true }); }
       break;
     }
     case 12: {
@@ -550,8 +550,8 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       if (t >= T_WEAK1 - 0.05 && t < T_WEAK1 + 0.6) { const v = q((t - T_WEAK1 + 0.05) / 0.65, 30); card(out, `burst${v}`, 500, 500, (p) => fxBurst(p, v, "#ffb08a"), Vv(0, 2.55, 0.05), 1.0, 1.0); }
       if (t >= T_WEAK2 - 0.2) {
         P({ i: 161, o: TAR_ARMY, key: "tarArmy", at: Vv(0, 0, 0.1), fo: stand(ex(t, [0, "grin"], [T_GERMAN2, "dazed"])) });
-        if (t >= T_HELLO - 0.1) { const k = pop(t, T_HELLO - 0.1); card(out, "bonjour", 700, 400, bubble("BONJOUR!", 110), Vv(0.05, 2.05, 0.2), 0.75 * k, 0.43 * k); }
-        if (t >= T_GERMAN2 - 0.05) { const k = pop(t, T_GERMAN2 - 0.05); card(out, "redX", 400, 400, (p) => { p.line([[40, 40], [360, 360]], "#d42f2f", 56); p.line([[360, 40], [40, 360]], "#d42f2f", 56); }, Vv(0.12, 2.05, 0.2), 0.5 * k, 0.5 * k); }
+        if (t >= T_HELLO - 0.1) { const k = pop(t, T_HELLO - 0.1); card(out, "bonjour", 700, 400, bubble("BONJOUR!", 110), Vv(0.05, 2.05, -0.12), 0.7 * k, 0.4 * k); }
+        if (t >= T_GERMAN2 - 0.05) { const k = pop(t, T_GERMAN2 - 0.05); card(out, "redX", 400, 400, (p) => { p.line([[40, 40], [360, 360]], "#d42f2f", 56); p.line([[360, 40], [40, 360]], "#d42f2f", 56); }, Vv(0.12, 2.05, -0.12), 0.48 * k, 0.48 * k); }
       }
       break;
     }

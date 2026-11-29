@@ -48,7 +48,7 @@ export const SHOTS: ShotDef[] = [
   { id: 8, a: 1065, b: 1180, light: "day", set: "village" }, // the locals hand him to the Prussians
   { id: 9, a: 1180, b: 1300, light: "lamp", set: "guard" }, // searched, nothing; they wait
   { id: 10, a: 1300, b: 1470, light: "lamp", set: "guard" }, // the box opened: "please confirm this arrived"
-  { id: 11, a: 1470, b: 1610, light: "golden", set: "village", sunAz: 60, sunEl: 16 }, // a test; the fake execution
+  { id: 11, a: 1470, b: 1610, light: "day", set: "village", sunAz: 130 }, // a test; the fake execution
   { id: 12, a: 1610, b: 1740, light: "night", set: "village" }, // it's called a single point of failure
   { id: 13, a: 1740, b: 1890, light: "night", set: "village" }, // the weakest link couldn't say hello in German
   { id: 14, a: 1890, b: TOTAL, light: "golden", set: "camp", sunAz: 70, sunEl: 15 }, // begging the doctor; couldn't stomach it
@@ -118,7 +118,7 @@ const S4 = (f: number) => dolly([GTENT[0] - 0.4, 1.65, GTENT[2] - 6.0], [GTENT[0
 const S5a = (f: number) => dolly([GTENT[0] - 0.4, 1.6, GTENT[2] - 6.4], [GTENT[0] - 0.4, 1.35, GTENT[2] - 1.4], pushK(f, 700, 0.0022), { fov: 42 });
 const S5b = (_f: number): Shot => ({ pos: [GTENT[0] - 1.05, 1.62, GTENT[2] - 3.1], look: [GTENT[0] - 1.05, 1.5, GTENT[2] - 1.5], fov: 38, roll: 0.03 });
 // 6 golden: the border road; Tarrare walks past the striped post, the camera tracks with him
-const S6 = (f: number) => { const x = lerp(5.0, -1.0, (f - 840) / 120); return { pos: Fr(x + 2.5, 1.6, -5.2), look: Fr(x - 0.6, 1.4, 0.0), fov: 46 } as Shot; };
+const S6 = (f: number) => { const x = lerp(5.0, -1.0, (f - 840) / 120); return { pos: Fr(x + 0.3, 1.6, -5.8), look: Fr(x - 0.3, 1.45, 0.0), fov: 46 } as Shot; };
 // 7 the village street: Tarrare meets a local; snap in on his blank face
 const S7a = (f: number) => dolly(Vi(0.2, 1.65, -4.4), Vi(0.0, 1.5, 0.4), pushK(f, 960, 0.002), { fov: 44 });
 const S7b = (_f: number): Shot => ({ pos: Vi(-0.55, 1.55, -1.9), look: Vi(-0.62, 1.48, 0.4), fov: 40, roll: -0.03 });
@@ -130,7 +130,7 @@ const S9 = (f: number) => dolly(Gu(0.0, 1.7, -5.6), Gu(-0.6, 1.4, 0.8), pushK(f,
 const S10a = (f: number) => dolly(Gu(0.0, 1.9, -4.4), Gu(0.0, 1.45, 0.4), pushK(f, 1300, 0.002), { fov: 44 });
 const S10b = (_f: number): Shot => ({ pos: Gu(0.0, 1.75, -2.2), look: Gu(0.0, 1.9, 0.2), fov: 40, roll: 0.02 });
 // 11 golden: the yard; the firing line and Tarrare at the wall
-const S11 = (f: number) => dolly(Vi(0.9, 1.75, -3.6), Vi(0.9, 1.4, 4.0), pushK(f, 1470, 0.0018), { fov: 48 });
+const S11 = (f: number) => dolly(Vi(1.3, 1.75, -3.8), Vi(1.3, 1.4, 4.0), pushK(f, 1470, 0.0018), { fov: 48 });
 // 12 night fog: push down the street to the one figure under the amber lamp
 const S12 = (f: number) => crane(f, 1610, 120, Vi(16, 1.9, -0.6), Vi(0, 1.8, 0), Vi(4.8, 1.75, -0.5), Vi(0, 1.9, 0), 44, 42);
 // 13 night: the chain, the weak link, Tarrare

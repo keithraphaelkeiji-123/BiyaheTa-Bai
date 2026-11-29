@@ -185,12 +185,12 @@ export class World {
     bx(fb, wood, -60, 0.75, 3.02, 60, 0.85, 3.1); bx(fb, wood, -60, 0.4, 3.02, 60, 0.48, 3.1);
     // the Prussian border post (striped pole with a little roof) and a striped barrier arm lifted up
     const stripe = lam("stripe", () => ({ map: stripeTex() }));
-    fb.add(new THREE.CylinderGeometry(0.13, 0.13, 2.6, 10).translate(-0.4, 1.3, -2.4), stripe);
-    fb.add(new THREE.ConeGeometry(0.3, 0.35, 4).rotateY(Math.PI / 4).translate(-0.4, 2.78, -2.4), col("#1e1e24"));
+    fb.add(new THREE.CylinderGeometry(0.13, 0.13, 2.6, 10).translate(0.2, 1.3, 2.3), stripe);
+    fb.add(new THREE.ConeGeometry(0.3, 0.35, 4).rotateY(Math.PI / 4).translate(0.2, 2.78, 2.3), col("#1e1e24"));
         const arm = new THREE.CylinderGeometry(0.07, 0.07, 3.4, 8); arm.rotateZ(-1.15); arm.translate(1.9 - 1.55 * Math.sin(-1.15) * 0.5, 1.0 + 1.7 * Math.cos(1.15), -2.1);
     void arm;
     // a sentry box
-    bx(fb, col("#1e1e24"), -2.6, 0, -3.4, -1.6, 2.4, -2.6); bx(fb, col("#f2eee4"), -2.5, 0.2, -3.42, -1.7, 2.2, -3.38);
+    bx(fb, col("#1e1e24"), -3.6, 0, 2.0, -2.6, 2.4, 2.8); bx(fb, col("#f2eee4"), -3.5, 0.2, 1.98, -2.7, 2.2, 2.02);
     for (let i = 0; i < 18; i++) tree(fb, -50 + i * 6.5, 14 + (i % 3) * 7, 1.6 + (i % 2) * 0.5, i % 2 ? leaf : leaf2, trunk);
     for (let i = 0; i < 10; i++) tree(fb, -40 + i * 9, -12 - (i % 3) * 6, 1.8, leaf2, trunk);
     for (let i = 0; i < 6; i++) fb.add(new THREE.SphereGeometry(60, 16, 8).scale(1.6, 0.22, 1).translate(-150 + i * 60, -2, 120), col(i % 2 ? "#6aa04a" : "#5a9446"));
