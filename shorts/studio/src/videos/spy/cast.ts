@@ -456,7 +456,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       break;
     }
     case 4: case 5: {
-      const gen: V3 = [GTENT[0] + (id === 4 ? -0.1 : 0.35), 0, GTENT[2] - 0.7], tar: V3 = [GTENT[0] - 1.2, 0, GTENT[2] - 0.75];
+      const gen: V3 = [GTENT[0] + (id === 4 ? -0.1 : 0.15), 0, GTENT[2] - 0.7], tar: V3 = [GTENT[0] - (id === 4 ? 1.2 : 1.0), 0, GTENT[2] - 0.75];
       const gE = id === 4 ? ex(t, [0, "stern"], [T_IDEA, "grin"], [T_IF, "proud"]) : ex(t, [0, "proud"], [T_DOWN, "laugh"]);
       P({ i: 5, o: GENERAL, key: "general", at: gen, fo: stand(gE, { prop: id === 4 && t > T_IF ? "point" : id === 5 && t < T_BOX ? "paper" : null }) });
       const tE = id === 4 ? ex(t, [0, "neutral"], [T_IF, "nervous"], [T_SECRET2, "lick"]) : (t >= T_GULP - 0.1 && t < T_DOWN ? "shock" : ex(t, [0, "nervous"], [T_DOWN, "proud"]));
@@ -471,7 +471,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
         if (t >= T_BOX - 0.1 && t < T_GULP) { const k = pop(t, T_BOX - 0.1); card(out, "boxC", 360, 300, box(false), [tb[0] - 0.05, tb[1] + 0.17, tb[2]], 0.38 * k, 0.32 * k); }
         if (t >= T_BOX - 0.1 && t < T_BOX + 0.5) { const v = q((t - T_BOX + 0.1) / 0.6, 30); card(out, `puff${v}`, 300, 300, (p) => fxPuff(p, v), [tb[0] - 0.05, tb[1] + 0.25, tb[2] - 0.05], 0.9, 0.9, { soft: true }); }
         fly("boxC", 360, 300, box(false), [tb[0] - 0.05, tb[1] + 0.17, tb[2]], [tar[0], 1.5, tar[2] - 0.12], T_GULP, 0.42, 0.38, 0.32);
-        if (t >= T_DOWN - 0.05 && t < T_DOWN + 0.75) { const k = pop(t, T_DOWN - 0.05); card(out, "gulp2", 500, 400, wordBurst("GULP!", "#ffe27a"), [tar[0] - 0.45, 2.15, tar[2] - 0.25], 0.62 * k, 0.5 * k, { rot: -0.12 }); }
+        if (t >= T_DOWN - 0.05 && t < T_DOWN + 0.75) { const k = pop(t, T_DOWN - 0.05); card(out, "gulp2", 500, 400, wordBurst("GULP!", "#ffe27a"), [tar[0] + 0.35, 1.95, tar[2] - 0.3], 0.55 * k, 0.44 * k, { rot: -0.12 }); }
       }
       break;
     }
@@ -487,8 +487,8 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       const tar = Vv(-0.6, 0, 0.4), loc = Vv(0.75, 0, 0.55);
       P({ i: 8, o: TAR_PEASANT, key: "tarPeasant", at: tar, fo: stand(ex(t, [0, "smile"], [T_PROBLEM, "nervous"], [33.9, "dazed"], [T_GERMAN1, "shock"]), { tilt: t > T_GERMAN1 ? shake(t, 8, 2) : 0 }) });
       P({ i: 90, o: FOLK[0], key: "folk0", at: loc, fo: stand(ex(t, [0, "grin"], [T_GERMAN1, "stern"])) });
-      if (t >= 32.35 && t < 33.9) { const k = pop(t, 32.35); card(out, "guten", 700, 400, bubble("Guten Tag!", 96), [loc[0] + 0.1, 2.35, loc[2] - 0.2], 1.05 * k, 0.6 * k); }
-      if (t >= 33.9) { const k = pop(t, 33.9); card(out, "dots", 700, 400, bubble("...?", 150), [tar[0] - 0.05, 2.2, tar[2] - 0.25], 0.62 * k, 0.36 * k); }
+      if (t >= 32.35 && t < 33.9) { const k = pop(t, 32.35); card(out, "guten", 700, 400, bubble("Guten Tag!", 96), [loc[0] - 0.3, 2.3, loc[2] - 0.2], 0.9 * k, 0.51 * k); }
+      if (t >= 33.9) { const k = pop(t, 33.9); card(out, "dots", 700, 400, bubble("...?", 150), [tar[0] + 0.05, 2.0, tar[2] - 0.25], 0.55 * k, 0.31 * k); }
       for (let k = 0; k < 3; k++) P({ i: 91 + k, o: FOLK[(k + 1) % 5], key: `folk${(k + 1) % 5}`, at: Vv(-7 + 5 * k + 0.6 * (t - 32), 0, 2.6 + 0.9 * (k % 2)), fo: stroll(t, 91 + k, "neutral", 1.2) });
       break;
     }
@@ -500,7 +500,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       if (t >= T_SUSP) for (let k = 0; k < 3; k++) { const kk = pop(t, T_SUSP + 0.1 * k); card(out, "qm", 300, 300, quest("?!"), [ring[k][0], 2.45, ring[k][2] - 0.1], 0.42 * kk, 0.42 * kk); }
       const u = smooth((t - 36.4) / 2.0);
       for (let k = 0; k < 3; k++) {
-        const at = Vv(-8.5 + (6.3 - 0.8 * k) * u - 0.0, 0, -0.6 + 0.9 * k);
+        const at = Vv(-8.5 + (7.4 - 0.9 * k) * u, 0, -0.3 + 0.8 * k);
         P({ i: 100 + k, o: PRUSS[k], key: `pr${k}`, at, fo: u < 1 ? { mode: "march", phase: q((t * 1.8 + 0.3 * k) % 1, 24), lift: 40, expr: "stern" } : stand("stern") });
       }
       if (t >= T_PRUSS) { const v = clamp01((t - T_PRUSS) / 0.5); if (v < 1) card(out, `burst${q(v, 30)}`, 500, 500, (p) => fxBurst(p, q(v, 30), "#fff3b0"), Vv(-1.2, 1.4, 0.1), 2.2, 2.2); }
@@ -527,11 +527,11 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     }
     case 11: {
       const run2 = t >= T_BACK;
-      const tx = run2 ? -0.6 - 3.5 * (t - T_BACK) : -0.6;
+      const tx = run2 ? -0.9 - 3.5 * (t - T_BACK) : -0.9;
       P({ i: 12, o: TAR_PEASANT, key: "tarPeasant", at: Vv(tx, 0, 4.7), fo: run2 ? stroll(t, 12, "relief_open", 3.2) : stand(ex(t, [0, "nervous"], [50.5, "shock"], [T_FAKE + 0.3, "dazed"]), { tilt: shake(t, 12, t < T_FAKE ? 2.5 : 0.8) }) });
-      P({ i: 120, o: OFFICER, key: "officer", at: Vv(2.9, 0, 4.2), fo: stand(ex(t, [0, "stern"], [T_FAKE, "laugh"]), { prop: "point" }) });
+      P({ i: 120, o: OFFICER, key: "officer", at: Vv(3.4, 0, 3.9), fo: stand(ex(t, [0, "stern"], [T_FAKE, "laugh"]), { prop: "point" }) });
       for (let k = 0; k < 3; k++) {
-        const at = Vv(2.2 - 0.95 * k, 0, 1.9 + 0.25 * k);
+        const at = Vv(2.8 - 0.9 * k, 0, 2.0 + 0.3 * k);
         P({ i: 121 + k, o: PRUSS[k], key: `pr${k}`, at, fo: stand(ex(t, [0, "stern"], [T_FAKE + 0.2, "laugh"])) });
         if (t >= T_FAKE) { const kk = pop(t, T_FAKE + 0.05 * k); card(out, "bang", 400, 300, bangFlag, [at[0] - 0.25, 2.25 + 0.1 * k, at[2] - 0.1], 0.6 * kk, 0.45 * kk, { rot: 0.15 - 0.1 * k }); }
       }
@@ -550,8 +550,8 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       if (t >= T_WEAK1 - 0.05 && t < T_WEAK1 + 0.6) { const v = q((t - T_WEAK1 + 0.05) / 0.65, 30); card(out, `burst${v}`, 500, 500, (p) => fxBurst(p, v, "#ffb08a"), Vv(0, 2.55, 0.05), 1.0, 1.0); }
       if (t >= T_WEAK2 - 0.2) {
         P({ i: 161, o: TAR_ARMY, key: "tarArmy", at: Vv(0, 0, 0.1), fo: stand(ex(t, [0, "grin"], [T_GERMAN2, "dazed"])) });
-        if (t >= T_HELLO - 0.1) { const k = pop(t, T_HELLO - 0.1); card(out, "bonjour", 700, 400, bubble("BONJOUR!", 110), Vv(0.05, 2.0, -0.45), 0.85 * k, 0.49 * k); }
-        if (t >= T_GERMAN2 - 0.05) { const k = pop(t, T_GERMAN2 - 0.05); card(out, "redX", 400, 400, (p) => { p.line([[40, 40], [360, 360]], "#d42f2f", 56); p.line([[360, 40], [40, 360]], "#d42f2f", 56); }, Vv(0.12, 2.0, -0.5), 0.6 * k, 0.6 * k); }
+        if (t >= T_HELLO - 0.1) { const k = pop(t, T_HELLO - 0.1); card(out, "bonjour", 700, 400, bubble("BONJOUR!", 110), Vv(0.05, 2.05, 0.2), 0.75 * k, 0.43 * k); }
+        if (t >= T_GERMAN2 - 0.05) { const k = pop(t, T_GERMAN2 - 0.05); card(out, "redX", 400, 400, (p) => { p.line([[40, 40], [360, 360]], "#d42f2f", 56); p.line([[360, 40], [40, 360]], "#d42f2f", 56); }, Vv(0.12, 2.05, 0.2), 0.5 * k, 0.5 * k); }
       }
       break;
     }

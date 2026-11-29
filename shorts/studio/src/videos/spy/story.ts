@@ -115,7 +115,7 @@ const S3 = (f: number) => { const x = lerp(RATION[0] + 4.5, RATION[0] + 0.3, gli
 // 4 the general's tent: push in on the general and Tarrare
 const S4 = (f: number) => dolly([GTENT[0] - 0.4, 1.65, GTENT[2] - 6.0], [GTENT[0] - 0.6, 1.55, GTENT[2] - 1.6], pushK(f, 540, 0.0028), { fov: 44, roll: -0.02 });
 // 5 close on the table: the letter, the box, the gulp
-const S5a = (f: number) => dolly([GTENT[0] - 0.4, 1.5, GTENT[2] - 3.8], [GTENT[0] - 0.4, 1.35, GTENT[2] - 1.5], pushK(f, 700, 0.002), { fov: 40 });
+const S5a = (f: number) => dolly([GTENT[0] - 0.4, 1.6, GTENT[2] - 6.4], [GTENT[0] - 0.4, 1.35, GTENT[2] - 1.4], pushK(f, 700, 0.0022), { fov: 42 });
 const S5b = (_f: number): Shot => ({ pos: [GTENT[0] - 1.05, 1.62, GTENT[2] - 3.1], look: [GTENT[0] - 1.05, 1.5, GTENT[2] - 1.5], fov: 38, roll: 0.03 });
 // 6 golden: the border road; Tarrare walks past the striped post, the camera tracks with him
 const S6 = (f: number) => { const x = lerp(5.0, -1.0, (f - 840) / 120); return { pos: Fr(x + 2.5, 1.6, -5.2), look: Fr(x - 0.6, 1.4, 0.0), fov: 46 } as Shot; };
@@ -123,14 +123,14 @@ const S6 = (f: number) => { const x = lerp(5.0, -1.0, (f - 840) / 120); return {
 const S7a = (f: number) => dolly(Vi(0.2, 1.65, -4.4), Vi(0.0, 1.5, 0.4), pushK(f, 960, 0.002), { fov: 44 });
 const S7b = (_f: number): Shot => ({ pos: Vi(-0.55, 1.55, -1.9), look: Vi(-0.62, 1.48, 0.4), fov: 40, roll: -0.03 });
 // 8 wider: the suspicious locals, the Prussians march in
-const S8 = (f: number) => dolly(Vi(2.0, 2.2, -7.2), Vi(-0.4, 1.4, 0.4), pushK(f, 1065, 0.0022), { fov: 46 });
+const S8 = (f: number) => dolly(Vi(1.4, 2.3, -8.8), Vi(-0.9, 1.4, 0.4), pushK(f, 1065, 0.0022), { fov: 46 });
 // 9 the guardroom: Tarrare on the stool, the guards, the clock
-const S9 = (f: number) => dolly(Gu(0.6, 1.6, -4.8), Gu(0.0, 1.4, 0.6), pushK(f, 1180, 0.0022), { fov: 46, roll: 0.02 });
+const S9 = (f: number) => dolly(Gu(0.0, 1.7, -5.6), Gu(-0.6, 1.4, 0.8), pushK(f, 1180, 0.0022), { fov: 46, roll: 0.02 });
 // 10 the table: the box opened, the message
-const S10a = (f: number) => dolly(Gu(0.0, 1.85, -3.4), Gu(0.0, 1.45, 0.2), pushK(f, 1300, 0.002), { fov: 44 });
+const S10a = (f: number) => dolly(Gu(0.0, 1.9, -4.4), Gu(0.0, 1.45, 0.4), pushK(f, 1300, 0.002), { fov: 44 });
 const S10b = (_f: number): Shot => ({ pos: Gu(0.0, 1.75, -2.2), look: Gu(0.0, 1.9, 0.2), fov: 40, roll: 0.02 });
 // 11 golden: the yard; the firing line and Tarrare at the wall
-const S11 = (f: number) => dolly(Vi(4.6, 1.8, -2.6), Vi(-0.2, 1.4, 3.6), pushK(f, 1470, 0.0018), { fov: 48 });
+const S11 = (f: number) => dolly(Vi(0.9, 1.75, -3.6), Vi(0.9, 1.4, 4.0), pushK(f, 1470, 0.0018), { fov: 48 });
 // 12 night fog: push down the street to the one figure under the amber lamp
 const S12 = (f: number) => crane(f, 1610, 120, Vi(16, 1.9, -0.6), Vi(0, 1.8, 0), Vi(4.8, 1.75, -0.5), Vi(0, 1.9, 0), 44, 42);
 // 13 night: the chain, the weak link, Tarrare
