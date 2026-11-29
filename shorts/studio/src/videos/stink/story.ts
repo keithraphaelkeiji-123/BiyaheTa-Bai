@@ -100,7 +100,7 @@ const Tu = (x: number, y: number, z: number) => h(TUNNEL, x, y, z);
 const [WX, WY, WZ] = WINDOW;
 
 // 1 high over the Thames toward Parliament; crane down to the window as the curtains close
-const S1a = (f: number) => crane(f, 0, 150, Ri(-48, 26, -30), Ri(10, 6, 18), Ri(WX + 2.0, WY + 0.4, WZ - 9.5), Ri(WX, WY - 0.2, WZ), 50, 40);
+const S1a = (f: number) => crane(f, 0, 150, Ri(-48, 28, -6), Ri(10, 6, 18), Ri(WX + 2.0, WY + 0.4, WZ - 9.5), Ri(WX, WY - 0.2, WZ), 50, 40);
 const S1b = (f: number) => dolly(Ri(WX + 2.0, WY + 0.4, WZ - 9.5), Ri(WX, WY - 0.2, WZ), pushK(f, 150, 0.003), { fov: 40, roll: 0.02 });
 // 2 low over the water at the outfalls; on "heatwave" crane up to the sun over the steaming river
 const S2a = (f: number) => dolly(Ri(-1.6, 1.4, -4.6), Ri(-4.0, 0.4, SOUTH_Z + 0.5), pushK(f, 200, 0.002), { fov: 46, roll: -0.02 });

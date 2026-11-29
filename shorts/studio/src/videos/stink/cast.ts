@@ -284,11 +284,13 @@ const stink = (k: number) => (p: Pen) => {
 /** sewage gushing out of a pipe mouth (top centre) into the river, 300 x 300, phase k */
 const gush = (k: number) => (p: Pen) => {
   const g = p.g;
-  p.poly([[110, 0], [190, 0], [200, 120], [215, 250], [85, 250], [100, 120]], "#7a5a2a", 8);
-  g.strokeStyle = "#5a3e18"; g.lineWidth = 8; g.lineCap = "round";
-  for (let j = 0; j < 3; j++) { const y = ((k * 30 + j * 80) % 240); g.beginPath(); g.moveTo(120 + j * 25, y); g.lineTo(122 + j * 25, y + 40); g.stroke(); }
-  p.ell(150, 255, 120, 30, "#8a6a32", 8);
-  for (let j = 0; j < 5; j++) p.ell(40 + j * 55, 240 - ((k + j) % 4) * 12, 14, 12, "#9a7a3a", 5);
+  p.poly([[112, 0], [188, 0], [194, 90], [204, 180], [212, 250], [88, 250], [96, 180], [106, 90]], "#6a5428", 8);
+  g.save(); g.beginPath(); g.moveTo(112, 0); g.lineTo(188, 0); g.lineTo(212, 250); g.lineTo(88, 250); g.closePath(); g.clip();
+  g.strokeStyle = "#8a7038"; g.lineWidth = 9; g.lineCap = "round";
+  for (let j = 0; j < 4; j++) for (let y0 = -60; y0 < 260; y0 += 70) { const y = y0 + ((k * 18 + j * 31) % 70); g.beginPath(); g.moveTo(118 + j * 20, y); g.lineTo(121 + j * 20, y + 34); g.stroke(); }
+  g.restore();
+  p.ell(150, 252, 125, 28, "#7a6230", 8);
+  for (let j = 0; j < 6; j++) p.ell(30 + j * 48, 236 - ((k + j) % 4) * 12, 13, 11, "#8a7038", 5);
 };
 const heat = (k: number) => (p: Pen) => {
   const g = p.g; g.strokeStyle = "rgba(255,240,200,0.55)"; g.lineWidth = 10; g.lineCap = "round";
@@ -504,7 +506,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
         if (t < T_PLAN + 0.7) { const v = q((t - T_PLAN) / 0.7, 30); card(out, `puff${v}`, 300, 300, (p) => fxPuff(p, v), C(0.3, 2.8, -1.35), 1.6, 1.6, { soft: true }); }
       }
       if (t >= T_LAW) { const k = pop(t, T_LAW); card(out, "law", 500, 260, stampLaw, C(0.35, 2.82, -1.3), 0.8 * k, 0.42 * k, { rot: -0.25 }); }
-      if (t >= T_DAYS) { const k = pop(t, T_DAYS); card(out, "cal", 400, 440, calendar, C(-0.5, 2.3, -1.4), 0.55 * k, 0.6 * k, { rot: 0.08 }); }
+      if (t >= T_DAYS) { const k = pop(t, T_DAYS); card(out, "cal", 400, 440, calendar, C(-0.32, 2.25, -1.4), 0.5 * k, 0.55 * k, { rot: 0.08 }); }
       break;
     }
     case 9: case 10: {
@@ -564,8 +566,8 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       // the problem drifts in over the years, then hits the one in the middle
       const face: V3 = [0, 1.45, -0.35];
       let pos: V3;
-      if (t < T_HITS) { const u = smooth((t - 63.0) / (T_HITS - 63.0)); pos = [-1.9 + 0.9 * u, 3.2 + 0.2 * Math.sin(t * 2), 0.6]; }
-      else { const u = smooth((t - T_HITS) / (T_FACE - T_HITS)) ** 2; pos = [-1.0 + (face[0] + 1.0) * u, 3.2 + (face[1] - 3.2) * u, 0.6 + (face[2] - 0.6) * u]; }
+      if (t < T_HITS) { const u = smooth((t - 63.0) / (T_HITS - 63.0)); pos = [-1.3 + 0.5 * u, 3.2 + 0.2 * Math.sin(t * 2), 0.6]; }
+      else { const u = smooth((t - T_HITS) / (T_FACE - T_HITS)) ** 2; pos = [-0.8 + (face[0] + 0.8) * u, 3.2 + (face[1] - 3.2) * u, 0.6 + (face[2] - 0.6) * u]; }
       if (!hit) card(out, "problem", 500, 340, problem, pos, 1.9, 1.29);
       if (t < T_HITS) { const yr = 1850 + Math.min(8, Math.floor((t - 63.0) / ((T_HITS - 63.0) / 9))); card(out, `yr${yr}`, 300, 170, yearCard(yr), [pos[0], pos[1] + 1.05, pos[2]], 0.7, 0.4); }
       if (hit && t < T_FACE + 0.9) { const k = pop(t, T_FACE); card(out, "splat", 500, 500, splat, [face[0], face[1], face[2] - 0.1], 1.1 * k, 1.1 * k); }
