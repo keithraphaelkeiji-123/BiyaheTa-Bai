@@ -1,6 +1,12 @@
 # Project rules
 
 ## Cartoon shorts
+- QUALITY STANDARD (user's choice, from "The Lake That Went Down the Drain"): use these exact settings for EVERY video.
+  - Render: `node scripts/speed.mjs '{"post":{"shadow":2048,"dpr":0.5}}' 0.5 <range> <out> 2` (540x960 internal, same
+    post chain: ink, lens blur, bloom, NEUTRAL tone, grade, MSAA 4, no grain).
+  - Finish: concat the chunks, then `-vf "scale=1080:1920:flags=lanczos" -c:v libx264 -crf 18 -preset slow
+    -pix_fmt yuv420p -c:a aac -b:a 192k` (30 fps; keep setpts=N/(30*TB) when joining chunks from different machines).
+  - Do not switch back to full-res (scale 1) / shadow 4096 / fixed 9M bitrate renders unless the user asks.
 - Every finished video gets a download button. Add it to the "Cartoon Shorts Shelf" page
   (https://claude.ai/artifact/LRkxDjKC1B2R1CHmr5vtUp, source: shorts/shorts_shelf.html): a card with a thumbnail,
   title, length, size and a "Download MP4" link to the file's GitHub raw URL
