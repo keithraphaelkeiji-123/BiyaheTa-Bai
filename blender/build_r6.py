@@ -26,15 +26,14 @@ from layout import PARTS, atlas_uv, face_ab, face_from_normal  # noqa: E402
 TEX = os.path.join(HERE, "textures")
 
 CHARACTERS = {
-    "kai": dict(
-        clothing="kai_clothing.jpg",
-        face="face_worried.jpg",
-        cap="kai_cap.jpg",
-        cap_brim="#c81f2e",
-        hair="#16171d",
-        lining="#ecebe6",
-        jacket="#1d2a52",
-    ),
+    "kai": dict(clothing="kai_clothing.jpg", face="face_worried.jpg", hair="#16171d", hair_style="kai",
+                cap="kai_cap.jpg", cap_brim="#c81f2e", hoodie=True, lining="#ecebe6", jacket="#1d2a52"),
+    "leo": dict(clothing="leo_clothing.jpg", face="face_grin_tan.jpg", hair="#2b1a12", hair_style="spiky"),
+    "mia": dict(clothing="mia_clothing.jpg", face="face_smile_tan.jpg", hair="#3a2418", hair_style="pigtails"),
+    "kid1": dict(clothing="kid1_clothing.jpg", face="face_smile_brown.jpg", hair="#121212", hair_style="buzz"),
+    "kid2": dict(clothing="kid2_clothing.jpg", face="face_smile.jpg", hair="#e0b864", hair_style="messy",
+                 hoodie=True, lining="#fff1e0", jacket="#ff8a3d"),
+    "kid3": dict(clothing="kid3_clothing.jpg", face="face_smile_tan.jpg", hair="#4a2f1f", hair_style="messy"),
 }
 
 POS = {  # part centres (Blender: X left, -Y front, Z up)
@@ -154,27 +153,53 @@ def spike(bm_target, base, direction, radius, length, flat=0.5, segs=7):
     bpy.data.meshes.remove(me)
 
 
-def hair(mat):
+def hair(mat, style="kai"):
     hc = HEAD_C
-    bm = ellipsoid("Hair", (0, 0.07, hc.z + 0.16), (0.7, 0.67, 0.52), mat, "Head", keep=lambda co: co.y > -0.35)
-    # fringe sweeping across the forehead toward the character's right (viewer's left)
-    # fringe sweeps over the character's right eye (viewer's left) and leaves the other eye clear
-    fringe = [
-        ((0.4, -0.6, 4.82), (-0.88, -0.1, -0.4), 0.14, 0.3),
-        ((0.2, -0.62, 4.83), (-0.9, -0.1, -0.35), 0.15, 0.3),
-        ((0.0, -0.62, 4.8), (-0.6, -0.1, -0.8), 0.17, 0.55),
-        ((-0.16, -0.63, 4.8), (-0.45, -0.1, -0.9), 0.17, 0.6),
-        ((-0.32, -0.62, 4.8), (-0.2, -0.08, -0.98), 0.16, 0.55),
-        ((-0.48, -0.52, 4.8), (-0.1, -0.04, -1), 0.15, 0.6),
-        ((0.5, -0.5, 4.8), (0.15, -0.04, -1), 0.13, 0.36),
-        ((0.66, -0.1, 4.78), (0.2, 0.1, -1), 0.16, 0.5),
-        ((-0.66, -0.1, 4.78), (-0.2, 0.1, -1), 0.16, 0.55),
-        ((0.4, 0.52, 4.78), (0.2, 0.5, -1), 0.18, 0.5),
-        ((-0.4, 0.52, 4.78), (-0.2, 0.5, -1), 0.18, 0.5),
-        ((0.0, 0.62, 4.78), (0, 0.45, -1), 0.2, 0.55),
-    ]
-    for base, d, r, L in fringe:
-        spike(bm, base, d, r, L, flat=0.55)
+    if style == "kai":
+        bm = ellipsoid("Hair", (0, 0.07, hc.z + 0.16), (0.7, 0.67, 0.52), mat, "Head", keep=lambda co: co.y > -0.35)
+        # fringe sweeps over the character's right eye (viewer's left) and leaves the other eye clear
+        spikes = [
+            ((0.4, -0.6, 4.82), (-0.88, -0.1, -0.4), 0.14, 0.3),
+            ((0.2, -0.62, 4.83), (-0.9, -0.1, -0.35), 0.15, 0.3),
+            ((0.0, -0.62, 4.8), (-0.6, -0.1, -0.8), 0.17, 0.55),
+            ((-0.16, -0.63, 4.8), (-0.45, -0.1, -0.9), 0.17, 0.6),
+            ((-0.32, -0.62, 4.8), (-0.2, -0.08, -0.98), 0.16, 0.55),
+            ((-0.48, -0.52, 4.8), (-0.1, -0.04, -1), 0.15, 0.6),
+            ((0.5, -0.5, 4.8), (0.15, -0.04, -1), 0.13, 0.36),
+            ((0.66, -0.1, 4.78), (0.2, 0.1, -1), 0.16, 0.5),
+            ((-0.66, -0.1, 4.78), (-0.2, 0.1, -1), 0.16, 0.55),
+            ((0.4, 0.52, 4.78), (0.2, 0.5, -1), 0.18, 0.5),
+            ((-0.4, 0.52, 4.78), (-0.2, 0.5, -1), 0.18, 0.5),
+            ((0.0, 0.62, 4.78), (0, 0.45, -1), 0.2, 0.55),
+        ]
+        flat = 0.55
+    else:
+        # a hair "helmet" over the top and back of the head, clear of the face
+        tight = style == "buzz"
+        bm = ellipsoid("Hair", (0, 0.05, 4.8), (0.68 if tight else 0.71, 0.66 if tight else 0.69, 0.5 if tight else 0.56),
+                       mat, "Head", keep=lambda co: co.z > 0.38 or co.y > 0.12)
+        flat = 0.8
+        spikes = []
+        if style == "spiky":  # big anime spikes swept up and back
+            spikes = [
+                ((0, 0, 5.2), (0, 0.35, 1), 0.32, 0.85), ((0.36, 0.1, 5.15), (0.55, 0.3, 0.8), 0.27, 0.75),
+                ((-0.36, 0.1, 5.15), (-0.55, 0.3, 0.8), 0.27, 0.75), ((0.22, 0.45, 5.05), (0.25, 1, 0.45), 0.27, 0.75),
+                ((-0.22, 0.45, 5.05), (-0.25, 1, 0.45), 0.27, 0.75), ((0, -0.32, 5.18), (0, -0.55, 0.85), 0.25, 0.62),
+                ((0.58, -0.1, 4.98), (1, 0.1, 0.35), 0.2, 0.48), ((-0.58, -0.1, 4.98), (-1, 0.1, 0.35), 0.2, 0.48),
+                ((0.26, -0.6, 5.0), (0.15, -0.35, -1), 0.13, 0.3), ((-0.2, -0.6, 5.0), (-0.1, -0.35, -1), 0.13, 0.34),
+            ]
+        elif style == "messy":
+            spikes = [((x, -0.6, 5.0), (x * 0.4, -0.4, -1), 0.14, 0.3) for x in (-0.36, -0.12, 0.13, 0.37)]
+            spikes += [((0.3, 0.2, 5.25), (0.6, 0.2, 0.7), 0.2, 0.35), ((-0.3, 0.25, 5.25), (-0.5, 0.4, 0.7), 0.2, 0.35),
+                       ((0, 0.45, 5.15), (0, 1, 0.4), 0.22, 0.4), ((0.1, -0.2, 5.3), (0.2, -0.3, 1), 0.2, 0.3)]
+        elif style == "pigtails":
+            bangs = ellipsoid("Bangs", (0, -0.56, 5.0), (0.64, 0.15, 0.22), mat, "Head", keep=lambda co: co.z > -0.6)
+            for sx in (-1, 1):
+                bun = ellipsoid("Bun", (sx * 0.74, 0.12, 5.08), (0.3, 0.3, 0.3), mat, "Head", segs=20, rings=10)
+                me = bpy.data.meshes.new("tmp"); bun.to_mesh(me); bun.free(); bm.from_mesh(me); bpy.data.meshes.remove(me)
+            me = bpy.data.meshes.new("tmp"); bangs.to_mesh(me); bangs.free(); bm.from_mesh(me); bpy.data.meshes.remove(me)
+    for base, d, r, L in spikes:
+        spike(bm, base, d, r, L, flat=flat)
     return finish(new_obj("Hair", bm), mat, "Head")
 
 
@@ -276,17 +301,15 @@ def build(name):
     m_cloth = material("Clothing", image=cfg["clothing"], rough=0.78)
     m_face = material("Face", image=cfg["face"], rough=0.5)
     m_hair = material("Hair", color=cfg["hair"], rough=0.42)
-    m_cap = material("CapWhite", image=cfg["cap"], rough=0.7)
-    m_brim = material("CapRed", color=cfg["cap_brim"], rough=0.55)
-    m_lin = material("Lining", color=cfg["lining"], rough=0.95)
-    m_jak = material("Jacket", color=cfg["jacket"], rough=0.8)
-    m_str = material("String", color="#f4f4f2", rough=0.7)
 
     parts = [body_part(p, m_cloth) for p in PARTS]
     parts.append(head(m_face))
-    parts.append(hair(m_hair))
-    parts += cap(m_cap, m_brim)
-    parts += hoodie_extras(m_lin, m_jak, m_str)
+    parts.append(hair(m_hair, cfg.get("hair_style", "kai")))
+    if cfg.get("cap"):
+        parts += cap(material("CapWhite", image=cfg["cap"], rough=0.7), material("CapRed", color=cfg["cap_brim"], rough=0.55))
+    if cfg.get("hoodie"):
+        parts += hoodie_extras(material("Lining", color=cfg["lining"], rough=0.95),
+                               material("Jacket", color=cfg["jacket"], rough=0.8), material("String", color="#f4f4f2", rough=0.7))
 
     bpy.ops.object.select_all(action="DESELECT")
     for o in parts:
@@ -317,4 +340,6 @@ def build(name):
 
 
 if __name__ == "__main__":
-    build(sys.argv[1] if len(sys.argv) > 1 else "kai")
+    names = sys.argv[1:] or ["kai"]
+    for n in (CHARACTERS if names == ["all"] else names):
+        build(n)
