@@ -392,7 +392,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       break;
     }
     case 5: {
-      const gr: V3 = [-1.3, 0, 0.9];
+      const gr: V3 = [-1.0, 0, 0.6];
       P({ i: 1, o: CUTLAR, key: "cutlar", at: CUT, fo: stand(ex(t, [0, "smile"], [T_HUNDRED, "shock"], [T_ARREST, "nervous"]), { tilt: t > T_ARREST ? shake(t, 1, 2) : 0 }) });
       P({ i: 2, o: GRIFFIN, key: "griffin", at: gr, fo: stand(ex(t, [0, "stern"], [T_HUNDRED, "proud"]), { prop: t > T_ARREST - 0.2 ? "point" : "paperUp" }) });
       pigAt([PIGP[0] - 0.2, 0, PIGP[2] + 0.6], "dead", 1.1);
@@ -436,8 +436,8 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     }
     case 11: {
       for (let k = 0; k < 4; k++) {
-        P({ i: 70 + k, o: US[k % 3], key: `us${k % 3}`, at: [1.4 + 1.2 * k, 0.08, -9 + 1.0 * (k % 2)], blob: false, fo: sit(k % 2 ? "sleep" : "whistle", 2 * Math.sin(t * 2 + k)) });
-        P({ i: 80 + k, o: UK[k % 3], key: `uk${k % 3}`, at: [-1.4 - 1.2 * k, 0.08, -9 + 1.0 * (k % 2)], blob: false, fo: sit(k % 2 ? "yawn" : "tired", 2 * Math.sin(t * 2 + k)) });
+        P({ i: 70 + k, o: US[k % 3], key: `us${k % 3}`, at: [0.9 + 0.75 * k, 0.08, -9 + 1.0 * (k % 2)], blob: false, fo: sit(k % 2 ? "sleep" : "whistle", 2 * Math.sin(t * 2 + k)) });
+        P({ i: 80 + k, o: UK[k % 3], key: `uk${k % 3}`, at: [-0.9 - 0.75 * k, 0.08, -9 + 1.0 * (k % 2)], blob: false, fo: sit(k % 2 ? "yawn" : "tired", 2 * Math.sin(t * 2 + k)) });
       }
       if (t >= T_FIRED - 0.6 && t < T_CAMPED) { card(out, "cannonI", 340, 280, cannonIcon, [0, 2.3, -8.4], 0.8, 0.66); const k = pop(t, T_FIRED); if (k > 0) card(out, "noX", 400, 400, noX, [0, 2.3, -8.5], 0.85 * k, 0.85 * k); }
       if (t >= T_TWELVE - 0.15) { const k = pop(t, T_TWELVE - 0.15); card(out, "cal12", 400, 440, calendar("FOR", "12", "YEARS"), [0, 2.5, -8.2], 1.0 * k, 1.1 * k, { rot: 0.05 }); }

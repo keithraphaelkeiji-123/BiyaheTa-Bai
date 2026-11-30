@@ -219,8 +219,8 @@ export class World {
     // the explanation lamp, in a clearing at EXPL
     const ab = new Batch();
     bx(ab, col("#2a2a30"), -0.07, 0, -0.07, 0.07, 3.3, 0.07); bx(ab, col("#2a2a30"), -0.07, 3.2, -0.07, 0.6, 3.3, 0.07);
-    ab.build(this.amberPost); this.amberPost.position.set(EXPL[0] + 0.9, 0, EXPL[2] - 1.3); I.add(this.amberPost);
-    this.amber = new THREE.Mesh(new THREE.SphereGeometry(0.2, 12, 10), glowM(7, 3.6, 1.0)); this.amber.position.set(EXPL[0] + 1.5, 3.0, EXPL[2] - 1.3); this.amber.layers.set(NOINK); I.add(this.amber);
+    ab.build(this.amberPost); this.amberPost.position.set(EXPL[0] - 1.2, 0, EXPL[2] - 1.5); I.add(this.amberPost);
+    this.amber = new THREE.Mesh(new THREE.SphereGeometry(0.2, 12, 10), glowM(7, 3.6, 1.0)); this.amber.position.set(EXPL[0] - 0.6, 3.0, EXPL[2] - 1.5); this.amber.layers.set(NOINK); I.add(this.amber);
     ib.build(I);
     // three British warships (hull, gun stripe, masts, sails, Union flag)
     const hullM = lam("hull", () => ({ map: hullTex() })), sail = lam("sail", () => ({ color: "#f4efe0", side: THREE.DoubleSide }));
