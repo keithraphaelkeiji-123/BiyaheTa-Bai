@@ -5,7 +5,10 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 [ -d .venv ] || python3 -m venv .venv
-.venv/bin/pip install -q --upgrade bpy pillow scipy
+.venv/bin/pip install -q --upgrade bpy pillow scipy kokoro-onnx soundfile
+mkdir -p .models
+[ -f .models/kokoro.onnx ] || curl -sL -o .models/kokoro.onnx https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/kokoro-v1.0.int8.onnx
+[ -f .models/voices.bin ] || curl -sL -o .models/voices.bin https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/voices-v1.0.bin
 (cd web && npm install --no-audit --no-fund)
 (cd remotion && npm install --no-audit --no-fund)
 .venv/bin/python blender/textures.py > /dev/null   # procedural textures used by the .blend files

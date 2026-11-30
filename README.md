@@ -106,3 +106,21 @@ Remotion is free for individuals and small teams; larger companies need a Remoti
 A new outfit is a new entry in `KAI`-style colors in `textures.py` plus a `CHARACTERS` entry in `build_r6.py`.
 A new short is a new file in `web/shorts/src/shots/` registered in `web/shorts/src/main.js`.
 Faces available: `worried`, `grin`, `cry` (swap them by time in the shot file).
+
+## Voiced stories
+
+A story lives in `stories/<id>/`: `script.json` holds the lines (what is said, and the caption text with
+CAPS emphasis and `|` page breaks), the voice settings and the sound-effect cues (each pinned to a word).
+
+```bash
+.venv/bin/python scripts/make-voice.py one-rule      # voice + sfx -> remotion/public/audio/one-rule/, stories/one-rule/timing.json
+cd web && npm run shorts:build && npm run shorts:render -- --short one-rule   # 3D plate, beats timed from timing.json
+cd ../remotion && npm run render -- one-rule         # voice + sfx + captions -> renders/shorts/one-rule.mp4
+```
+
+- `voice.engine`: `"elevenlabs"` (exact word timestamps; needs a working ElevenLabs key) or `"kokoro"`
+  (local model in `.models/`, downloaded from the kokoro-onnx GitHub release; word times are estimated).
+- `voice.pitch` raises the pitch without changing timing (1.7 gives the high story-narrator voice),
+  `voice.tempo` speeds it up slightly. Regenerating the voice re-times captions, cuts and effects.
+- Sound effects come from ElevenLabs; without a working key, simple synthesized versions are used
+  (the crowd cheer has no fallback and is skipped).
