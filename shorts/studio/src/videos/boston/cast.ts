@@ -350,10 +350,8 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     case 2: {
       const hx = 4 - 1.2 * (t - 5.7) + 2.9;
       horseAt([hx, 0, -0.75], "walk", 1, 0.95);
-      const wx = -2 + 0.9 * (t - 5.7) - 2.4;
-      horseAt([wx, 0, 2.6], "walk", 2, 0.9, "#6a4a2e");
       if (t > T_ENGINES - 2.0) { const ex2 = -4 + 2.2 * (t - (T_ENGINES - 2.0)) - 2.4; horseAt([ex2, 0, 0.45], "walk", 3, 0.9, "#eae4da"); horseAt([ex2, 0, 1.05], "walk", 4, 0.9, "#3a2a22"); }
-      for (let k = 0; k < 5; k++) P({ i: 20 + k, o: FOLK[k % 6], key: `folk${k % 6}`, at: [-8 + 4 * k + 0.6 * (t - 6) * (k % 2 ? -1 : 1), 0, (k % 2 ? -1 : 1) * 4.2], fo: stroll(t, 20 + k, "smile", 1.3) });
+      for (let k = 0; k < 5; k++) P({ i: 20 + k, o: FOLK[k % 6], key: `folk${k % 6}`, at: [-8 + 4 * k + 0.6 * (t - 6) * (k % 2 ? -1 : 1), 0, 4.0 + 0.6 * (k % 2)], fo: stroll(t, 20 + k, "smile", 1.3) });
       break;
     }
     case 3: {
@@ -362,17 +360,17 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       break;
     }
     case 4: {
-      for (let k = 0; k < 4; k++) P({ i: 30 + k, o: FOLK[k + 1], key: `folk${k + 1}`, at: [-2.6 + 1.8 * k, 0.08, -2.6 + 0.4 * (k % 2)], blob: false, fo: sit(k % 2 ? "tired" : "sad", 2 * Math.sin(t * 2 + k)) });
+      for (let k = 0; k < 4; k++) P({ i: 30 + k, o: FOLK[k + 1], key: `folk${k + 1}`, at: [-2.6 + 1.8 * k, 0.08, 3.6 + 0.4 * (k % 2)], blob: false, fo: sit(k % 2 ? "tired" : "sad", 2 * Math.sin(t * 2 + k)) });
       if (t >= T_HALT) { const k = pop(t, T_HALT); card(out, "halt", 500, 400, wordBurst("STOP", "#e8505a", 130), [0.4, 3.6, -0.4], 1.0 * k, 0.8 * k); }
       if (t >= T_EMPTY) { const k = pop(t, T_EMPTY); card(out, "empty", 800, 330, sign("EMPTY", "NO HORSES"), [0.4, 2.9, -1.0], 1.3 * k, 0.54 * k); }
       if (t >= T_STOPPED) { const k = pop(t, T_STOPPED); card(out, "closed", 800, 330, sign("CLOSED", "NO DELIVERIES", "#ffe8b0"), [-3.4, 2.4, 3.6], 1.3 * k, 0.54 * k); }
       break;
     }
     case 5: {
-      P({ i: 40, o: CHIEF, key: "chief", at: Fh(-1.8, 0, 0.4), fo: stand(ex(t, [0, "stern"], [T_PLAN, "proud"], [T_HAND, "grin"]), { prop: t > T_PLAN ? "point" : null }) });
-      if (t >= T_FIVE - 0.1) { const k = pop(t, T_FIVE - 0.1); card(out, "500", 500, 400, wordBurst("500 MEN", "#ffe27a", 90), Fh(-1.6, 3.1, 0.3), 1.2 * k, 0.96 * k, { rot: 0.06 }); }
+      P({ i: 40, o: CHIEF, key: "chief", at: Fh(-0.9, 0, 0.4), fo: stand(ex(t, [0, "stern"], [T_PLAN, "proud"], [T_HAND, "grin"]), { prop: t > T_PLAN ? "point" : null }) });
+      if (t >= T_FIVE - 0.1) { const k = pop(t, T_FIVE - 0.1); card(out, "500", 500, 400, wordBurst("500 MEN", "#ffe27a", 90), Fh(-0.9, 3.0, 0.3), 1.2 * k, 0.96 * k, { rot: 0.06 }); }
       const nMen = t < T_MEN ? 0 : Math.min(8, Math.floor((t - T_MEN) * 5) + 1);
-      for (let k = 0; k < nMen; k++) P({ i: 50 + k, o: MEN[k % MEN.length], key: `men${k % MEN.length}`, at: Fh(-0.55 + 0.5 * (k % 2), 0, 2.9 + 0.55 * Math.floor(k / 2)), fo: stand(t > T_HAND ? "proud" : "stern") });
+      for (let k = 0; k < nMen; k++) P({ i: 50 + k, o: MEN[k % MEN.length], key: `men${k % MEN.length}`, at: Fh(0.9 + 0.5 * (k % 2), 0, 2.4 + 0.55 * Math.floor(k / 2)), fo: stand(t > T_HAND ? "proud" : "stern") });
       if (t >= T_HAND) { const k = pop(t, T_HAND); card(out, "byhand", 500, 400, wordBurst("BY HAND!", "#ffe27a", 90), Fh(0.6, 3.0, 2.2), 1.0 * k, 0.8 * k, { rot: -0.08 }); }
       break;
     }
@@ -393,8 +391,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     }
     case 8: {
       block(-2, 12, 12, 80);
-      for (let k = 0; k < 6; k++) { const x = 0 + 2.4 * k; card(out, `fl${ph(100 + k)}`, 300, 400, flames(ph(100 + k)), [x, 1.6 + 2.4 * (k % 3), -STREET_W + 0.05], 1.1, 1.45, { yaw: 0 }); }
-      if (t >= T_JUMPING) for (let k = 0; k < 4; k++) { const u = ((t - T_JUMPING) * 0.9 + k * 0.25) % 1; const x = 2 + 3 * k; card(out, `fl${ph(110 + k)}`, 300, 400, flames(ph(110 + k)), [x + 1.5 * u, 7 + 3 * Math.sin(u * Math.PI), STREET_W - 5 * u - 0.5], 0.8, 1.05); }
+      if (t >= T_JUMPING) for (let k = 0; k < 4; k++) { const u = ((t - T_JUMPING) * 0.9 + k * 0.25) % 1; const x = 2 + 3 * k; card(out, `fl${ph(110 + k)}`, 300, 400, flames(ph(110 + k)), [x + 1.5 * u, 7 + 3 * Math.sin(u * Math.PI), STREET_W - 2.6 * u - 0.5], 0.8, 1.05); }
       for (let k = 0; k < 4; k++) P({ i: 70 + k, o: k ? MEN[k % MEN.length] : CHIEF, key: k ? `men${k % MEN.length}` : "chief", at: [2.6 + 0.8 * k, 0, 0.0 - 0.6 * (k % 2)], fo: stand(t > T_ARRIVED ? "shock" : "stern") });
       break;
     }
@@ -408,8 +405,8 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     }
     case 10: {
       for (let k = 0; k < 8; k++) card(out, `rub${k % 3}`, 500, 300, rubble(k % 3), [-8 + 3 * k, 0.55, STREET_W - 0.6 - (k % 2) * 0.6], 2.6, 1.56, { yaw: Math.PI });
-      for (let k = 0; k < 5; k++) smokeAt([-6 + 4 * k, 2, STREET_W + 1], 130 + k, 1.2);
-      if (t >= T_SEVEN - 0.1) { const k = pop(t, T_SEVEN - 0.1); card(out, "bldgs", 800, 330, sign("~770", "BUILDINGS GONE", "#f4ead0"), [0, 4.6, 3.4], 2.6 * k, 1.07 * k); }
+      for (let k = 0; k < 8; k++) smokeAt([-10 + 3.5 * k, 1.5, STREET_W + 0.5], 130 + k, 1.6);
+      if (t >= T_SEVEN - 0.1) { const k = pop(t, T_SEVEN - 0.1); card(out, "bldgs", 800, 330, sign("~770", "BUILDINGS GONE", "#f4ead0"), [0, 4.0, 2.6], 3.6 * k, 1.49 * k); }
       if (t >= T_ACRES - 0.1) { const k = pop(t, T_ACRES - 0.1); card(out, "acres", 500, 400, wordBurst("65 ACRES", "#ffb08a", 86), [3.2, 2.4, 2.6], 1.6 * k, 1.28 * k, { rot: -0.08 }); }
       for (let k = 0; k < 3; k++) P({ i: 90 + k, o: FOLK[k + 2], key: `folk${k + 2}`, at: [-1.6 + 1.6 * k, 0, 1.8], fo: stand("sad") });
       break;

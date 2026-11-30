@@ -290,13 +290,13 @@ export class World {
     this.street.visible = s.set === "street"; this.firehouse.visible = s.set === "firehouse"; this.stable.visible = s.set === "stable";
     for (const m of this.lanterns) m.visible = s.light === "night" && !explain && !s.fire;
     this.amber.visible = explain; this.amberPost.visible = explain;
-    for (const m of this.facades) m.color.setRGB(s.ruin ? 0.32 : 1, s.ruin ? 0.3 : 1, s.ruin ? 0.3 : 1);
+    for (const m of this.facades) m.color.setRGB(s.ruin ? 0.2 : 1, s.ruin ? 0.19 : 1, s.ruin ? 0.19 : 1);
     // vehicles per shot
     const [e0, e1] = this.engines; e0.visible = e1.visible = false; this.horsecar.visible = false; this.wagon.visible = false;
     const vis = (g: THREE.Group, x: number, y: number, z: number, yaw = 0) => { g.visible = true; g.position.set(x, y, z); g.rotation.set(0, yaw, 0); };
-    if (id === 2) { vis(this.horsecar, 4 - 1.2 * (t - 5.7), 0, -0.75, 0); vis(this.wagon, -2 + 0.9 * (t - 5.7), 0, 2.6, Math.PI); if (t > T_ENGINES - 2.0) vis(e0, -4 + 2.2 * (t - (T_ENGINES - 2.0)), 0, 0.75, Math.PI); }
+    if (id === 2) { vis(this.horsecar, 4 - 1.2 * (t - 5.7), 0, -0.75, 0);  if (t > T_ENGINES - 2.0) vis(e0, -4 + 2.2 * (t - (T_ENGINES - 2.0)), 0, 0.75, Math.PI); }
     if (id === 4) { vis(this.horsecar, 0.4, 0, -0.75, 0); vis(this.wagon, -3.4, 0, 2.6, 0.3); }
-    if (id === 5) vis(e0, FIREHOUSE[0] - 0.3, 0, FIREHOUSE[2] + 1.6, -Math.PI / 2);
+    if (id === 5) vis(e0, FIREHOUSE[0] + 2.8, 0, FIREHOUSE[2] + 3.6, -Math.PI / 2);
     if (id === 7) { const x = -14 + 5 * ((t - 31.0) / 5.0) * 0.75; vis(e0, x - 2.4, 0, 0.5, 0); }
     if (id === 8) vis(e0, 1.2, 0, 1.0, 0);
     if (id === 9) { const x = 30 - 6 * ((t - 40.17) / 4.5) * 0.8; vis(e1, x - 2.4, 0, 0.5, 0); }
