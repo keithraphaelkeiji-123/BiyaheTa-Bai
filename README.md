@@ -76,9 +76,11 @@ blender/build_r6.py          textured, rigged R6 character (kai): hoodie, cap, h
 blender/build_playground.py  playground set: flagstone plaza, play tower, tube slide, trees, houses
 web/shorts/src/engine.js     renderer: sky + clouds, image lighting, sun shadows, depth of field, bloom, grade
 web/shorts/src/aura*.js      power aura: fire outline on the silhouette, flame accents, embers, shockwave
-web/shorts/src/captions.js   white outlined captions, words pop in as spoken
 web/shorts/src/shots/*.js    one file per short: character keyframes, camera, effects and caption timing
-scripts/render-short.mjs     frame-exact export to renders/shorts/<name>.mp4
+scripts/render-short.mjs     frame-exact export of the 3D plate (no text) to renders/plates/<name>.mp4
+remotion/src/captions/*.json caption word timings per short (Remotion Caption[] format)
+remotion/src/Captions.tsx    captions: TikTok-style pages (@remotion/captions), spring pop-in, outlined Montserrat
+remotion/render.mjs          composites captions over the plate -> renders/shorts/<name>.mp4
 ```
 
 ```bash
@@ -87,10 +89,19 @@ scripts/render-short.mjs     frame-exact export to renders/shorts/<name>.mp4
 .venv/bin/python blender/build_playground.py   # set        -> web/src/scenes/playground.glb
 
 cd web
-npm run shorts                                 # live preview at http://localhost:5174 (?t=2.1 freezes a frame)
-npm run shorts:build && npm run shorts:render  # -> renders/shorts/power.mp4
+npm run shorts                                 # live 3D preview at http://localhost:5174 (?t=2.1 freezes a frame)
+npm run shorts:build && npm run shorts:render  # 3D plate -> renders/plates/power.mp4
 npm run shorts:render -- --frames 0,60 --stills   # quick PNG checks
+
+cd ../remotion
+npm run studio                                 # Remotion Studio: preview and tweak captions over the plate
+npm run render                                 # final video -> renders/shorts/power.mp4
 ```
+
+Captions live in `remotion/src/captions/<short>.json`: one entry per word with `startMs`/`endMs`
+(leading space before every word but the first, as Remotion's caption tools expect). Words that fall
+within 3 seconds of each other share a page; set `"pageBreakAfter": true` on a word to force a new page.
+Remotion is free for individuals and small teams; larger companies need a Remotion company license.
 
 A new outfit is a new entry in `KAI`-style colors in `textures.py` plus a `CHARACTERS` entry in `build_r6.py`.
 A new short is a new file in `web/shorts/src/shots/` registered in `web/shorts/src/main.js`.

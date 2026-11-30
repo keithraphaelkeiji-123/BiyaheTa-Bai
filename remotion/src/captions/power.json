@@ -1,0 +1,15 @@
+{
+  "id": "power",
+  "plate": "plates/power.mp4",
+  "fps": 30,
+  "durationMs": 4000,
+  "captions": [
+    { "text": "you", "startMs": 120, "endMs": 360, "timestampMs": null, "confidence": null },
+    { "text": " can", "startMs": 360, "endMs": 600, "timestampMs": null, "confidence": null },
+    { "text": " only", "startMs": 600, "endMs": 950, "timestampMs": null, "confidence": null },
+    { "text": " use", "startMs": 950, "endMs": 1400, "timestampMs": null, "confidence": null },
+    { "text": " your", "startMs": 1400, "endMs": 1820, "timestampMs": null, "confidence": null },
+    { "text": " POWER", "startMs": 1820, "endMs": 2750, "timestampMs": null, "confidence": null },
+    { "text": " once", "startMs": 2750, "endMs": 4000, "timestampMs": null, "confidence": null }
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "name": "biyaheta-captions",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "studio": "node sync-plates.mjs && remotion studio src/index.ts",
+    "render": "node render.mjs"
+  },
+  "dependencies": {
+    "@fontsource/montserrat": "^5.3.0",
+    "@remotion/bundler": "^4.0.547",
+    "@remotion/captions": "^4.0.547",
+    "@remotion/cli": "^4.0.547",
+    "@remotion/fonts": "^4.0.547",
+    "@remotion/renderer": "^4.0.547",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "remotion": "^4.0.547"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.3",
+    "typescript": "^7.0.2"
+  }
+}

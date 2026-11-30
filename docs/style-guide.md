@@ -41,7 +41,7 @@ Notes from the five reference frames (vertical "superpower" story shorts). Every
 - White, bold, rounded geometric sans (Montserrat 700 is our match), thin black outline plus a soft shadow.
 - Centered, about 55 to 62% down the frame, two short lines.
 - Lowercase sentence with one word in CAPS for emphasis: "you can only use / your POWER once", "but there's / ONE rule".
-- Words pop in as they are spoken.
+- Words pop in as they are spoken. Captions are rendered by Remotion (`remotion/`), not baked into the 3D plate.
 
 ## Our rules
 - Original characters, logos and outfits only: no real sports-team logos or copyrighted anime designs.

@@ -1,4 +1,5 @@
 // "you can only use your POWER once": 4-second sample short.
+// Captions are added afterwards by the Remotion project (remotion/src/captions/power.json).
 // Beat 1 (0 to 1.1s)  Kai looks down at his hand, worried.
 // Beat 2 (1.1 to 1.85s) he braces, power builds, the body trembles.
 // Beat 3 (1.85s)    ignition: face flips to a grin, fire aura bursts, shockwave, camera punch-in.
@@ -8,7 +9,6 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { buildClip } from '../../../src/clip.js';
 import { createAura, PALETTES } from '../aura.js';
 import { AURA_LAYER } from '../auraOutline.js';
-import { createCaptions } from '../captions.js';
 import { key, spline, wobble, range, easeOut } from '../timeline.js';
 import kaiUrl from '../../../src/models/kai.glb?url';
 import playgroundUrl from '../../../src/scenes/playground.glb?url';
@@ -64,7 +64,7 @@ export default {
   fps: 30,
   stage: { sunDir: new THREE.Vector3(0.62, 0.72, 0.5) },
 
-  async setup(stage, { captionsEl }) {
+  async setup(stage) {
     const { scene, camera } = stage;
     const gltf = new GLTFLoader();
     const [set, kai] = await Promise.all([gltf.loadAsync(playgroundUrl), gltf.loadAsync(kaiUrl)]);
@@ -106,10 +106,6 @@ export default {
     scene.add(aura.group);
     stage.hideForDepth.push(...aura.depthHidden);
 
-    const captions = createCaptions(captionsEl, [
-      [['you', 0.12], ['can', 0.36], ['only', 0.6], ['use', 0.95]],
-      [['your', 1.4], ['POWER', 1.82], ['once', 2.75]],
-    ]);
 
     const head = character.getObjectByName('Head');
     const headPos = new THREE.Vector3();
@@ -144,7 +140,6 @@ export default {
       head.getWorldPosition(headPos);
       stage.bokeh.uniforms.focus.value = camera.position.distanceTo(headPos);
 
-      captions.update(t);
     };
   },
 };

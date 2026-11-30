@@ -1,6 +1,6 @@
-// Shorts renderer entry. Preview: `npm run shorts` (plays in a loop).
-// Export: scripts/render-short.mjs drives window.short.renderAt(t) frame by frame.
-import '@fontsource/montserrat/700.css';
+// Shorts renderer entry (3D only, no text). Preview: `npm run shorts` (plays in a loop).
+// Export: scripts/render-short.mjs drives window.short.renderAt(t) frame by frame into a clean plate;
+// captions are composited on top by the Remotion project in /remotion.
 import { createStage } from './engine.js';
 import power from './shots/power.js';
 
@@ -24,8 +24,7 @@ if (params.has('record')) {
 const stage = createStage(document.getElementById('c'), W, H, short.stage);
 let update = null;
 const ready = (async () => {
-  await document.fonts.load('700 92px Montserrat');
-  update = await short.setup(stage, { captionsEl: document.getElementById('captions') });
+  update = await short.setup(stage);
 })();
 
 window.short = {

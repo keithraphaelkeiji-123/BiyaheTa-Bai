@@ -1,6 +1,7 @@
-// Render a short from web/dist-shorts/index.html into a vertical MP4, frame by frame.
+// Render the 3D plate of a short (no captions) from web/dist-shorts/index.html, frame by frame.
+// Captions are added afterwards by Remotion (see /remotion).
 //
-//   cd web && npm run shorts:build && npm run shorts:render                 # -> renders/shorts/power.mp4
+//   cd web && npm run shorts:build && npm run shorts:render                 # -> renders/plates/power.mp4
 //   npm run shorts:render -- --short power --frames 0,55,90 --stills        # PNG stills only (fast checks)
 //
 import { createRequire } from 'node:module';
@@ -20,7 +21,7 @@ const opt = (k, d) => { const i = args.indexOf(k); return i < 0 ? d : args[i + 1
 const name = opt('--short', 'power');
 const only = opt('--frames', null)?.split(',').map(Number);
 const stills = args.includes('--stills');
-const outDir = path.join(root, 'renders', 'shorts');
+const outDir = path.join(root, 'renders', 'plates');
 mkdirSync(outDir, { recursive: true });
 
 const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
