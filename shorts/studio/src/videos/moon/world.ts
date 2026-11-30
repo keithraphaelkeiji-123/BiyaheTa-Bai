@@ -205,11 +205,11 @@ export class World {
     const mg = moonGround(); mg.wrapS = mg.wrapT = THREE.RepeatWrapping;
     mb.add(quad(V(-200, 0, 200), V(200, 0, 200), V(200, 0, -200), V(-200, 0, -200), 30, 30), lam("moonGround", () => ({ map: mg })));
     const lk = lakeTex(); lk.wrapS = lk.wrapT = THREE.RepeatWrapping;
-    mb.add(new THREE.CircleGeometry(9, 40).rotateX(-Math.PI / 2).scale(1.6, 1, 1).translate(-6, 0.03, 12), lam("moonLake", () => ({ map: lk })));
+    mb.add(new THREE.CircleGeometry(4.6, 40).rotateX(-Math.PI / 2).scale(1.5, 1, 1).translate(-3, 0.03, 10), lam("moonLake", () => ({ map: lk })));
     const TREE = ["#4aa86a", "#3a9a8a", "#6ab84a", "#2a8a6a"];
-    for (let i = 0; i < 46; i++) {
-      const a = i * 2.399, r = 7 + (i % 7) * 2.4, x = Math.cos(a) * r * 1.4, z = 4 + Math.abs(Math.sin(a)) * r + 2;
-      if (Math.hypot((x + 6) / 1.6, z - 12) < 10) continue;
+    for (let i = 0; i < 60; i++) {
+      const row = i % 3, x = -16 + (i * 7.3) % 32 + row * 0.9, z = [4.5, 7.5, 11.5][row] + ((i * 3.1) % 1.5);
+      if (Math.hypot((x + 3) / 1.5, z - 10) < 5.2) continue;
       const hgt = 2.2 + (i % 4) * 0.7;
       mb.add(new THREE.ConeGeometry(0.7 + (i % 3) * 0.2, hgt, 7).translate(x, 0.5 + hgt / 2, z), col(TREE[i % 4]));
       mb.add(new THREE.CylinderGeometry(0.12, 0.15, 0.6, 6).translate(x, 0.3, z), col("#7a5a7a"));

@@ -352,14 +352,14 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     blob(out, at[0], at[1], at[2], w / 1.2);
   };
   const paperAt = (at: V3, sc: number, k = 1, extra: Partial<FxPlace> = {}) => card(out, "paper", 600, 800, paper("BAT PEOPLE", "ON THE MOON!"), at, 0.6 * sc * k, 0.8 * sc * k, extra);
-  const crowd = (n: number, x0: number, z0: number, expr: Expr, i0: number, dx = 0.9) => { for (let k = 0; k < n; k++) P({ i: i0 + k, o: FOLK[k % 6], key: `folk${k % 6}`, at: [x0 + dx * k * (k % 2 ? 1 : -1) * 0.5 * (1 + Math.floor(k / 2)), 0, z0 + 0.5 * (k % 2)], fo: stand(expr) }); };
+  const crowd = (n: number, x0: number, z0: number, expr: Expr, i0: number) => { for (let k = 0; k < n; k++) P({ i: i0 + k, o: FOLK[k % 6], key: `folk${k % 6}`, at: [x0 - 0.7 * (k % 2), 0, z0 + 1.1 * (k - (n - 1) / 2)], fo: stand(expr) }); };
   switch (id) {
     case 1: {
       const shout = t > 1.0;
       P({ i: 1, o: BOY, key: "boy", at: NEWSBOY, fo: stand(ex(t, [0, "grin"], [T_BAT, "shock"], [T_BELIEVED, "grin"]), { prop: shout ? "point" : null }) });
-      if (t >= T_BAT - 0.1) { const k = pop(t, T_BAT - 0.1); paperAt([NEWSBOY[0] + 0.35, 1.45, NEWSBOY[2] + 0.25], 1.0, k); }
-      crowd(4, NEWSBOY[0] - 1.6, NEWSBOY[2] + 0.2, t >= T_BELIEVED - 0.1 ? "shock" : "neutral", 10);
-      if (t >= T_BELIEVED) { const k = pop(t, T_BELIEVED); card(out, "gasp", 500, 400, wordBurst("GASP!", "#ffe27a", 110), [NEWSBOY[0] - 1.8, 2.5, NEWSBOY[2] + 0.4], 0.8 * k, 0.64 * k, { rot: 0.08 }); }
+      if (t >= T_BAT - 0.1) { const k = pop(t, T_BAT - 0.1); paperAt([NEWSBOY[0] + 0.3, 1.5, NEWSBOY[2] + 0.62], 0.9, k); }
+      crowd(4, NEWSBOY[0] - 1.8, NEWSBOY[2] + 0.2, t >= T_BELIEVED - 0.1 ? "shock" : "neutral", 10);
+      if (t >= T_BELIEVED) { const k = pop(t, T_BELIEVED); card(out, "gasp", 500, 400, wordBurst("GASP!", "#ffe27a", 110), [NEWSBOY[0] - 1.8, 2.7, NEWSBOY[2] + 1.0], 0.8 * k, 0.64 * k, { rot: 0.08 }); }
       break;
     }
     case 2: {
@@ -375,9 +375,9 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       for (let k = 0; k < sheets; k++) { const u = ((t - (id === 3 ? T_PRINTED : 22.6)) * 0.8 + k / sheets) % 1; card(out, `pg${k % 2}`, 600, 800, paper(k % 2 ? "LIFE ON" : "GREAT", k % 2 ? "THE MOON" : "DISCOVERIES"), Of(-3.0 + 2.6 * u, 1.3 + 2.2 * Math.sin(u * Math.PI), 2.0 - 0.6 * u), 0.45, 0.6, { rot: 0.6 * Math.sin(u * 9 + k) }); }
       P({ i: 21, o: EDITOR, key: "editor", at: Of(-1.3, 0, 2.2), fo: stand(id === 6 ? "laugh" : ex(t, [0, "grin"], [T_HERSCHEL, "proud"])) });
       if (id === 3) {
-        if (t >= T_REPORT) { const k = pop(t, T_REPORT); card(out, "report", 800, 330, sign("GREAT DISCOVERIES", "BY SIR JOHN HERSCHEL"), Of(-2.8, 3.1, 3.0), 1.7 * k, 0.7 * k); }
+        if (t >= T_REPORT) { const k = pop(t, T_REPORT); card(out, "report", 800, 330, sign("GREAT DISCOVERIES", "BY SIR JOHN HERSCHEL"), Of(-1.0, 3.0, 3.3), 1.3 * k, 0.54 * k); }
         if (t >= T_HERSCHEL - 0.1) { const k = pop(t, T_HERSCHEL - 0.1); card(out, "famous", 500, 400, wordBurst("FAMOUS!", "#ffe27a", 100), Of(-0.4, 2.4, 2.0), 0.8 * k, 0.64 * k, { rot: 0.08 }); }
-      } else if (t >= T_KEPT - 0.1) { const k = pop(t, T_KEPT - 0.1); card(out, "part", 500, 400, wordBurst("PART 4!", "#ffb08a", 110), Of(-2.4, 2.6, 2.4), 1.0 * k, 0.8 * k, { rot: -0.08 }); }
+      } else if (t >= T_KEPT - 0.1) { const k = pop(t, T_KEPT - 0.1); card(out, "part", 500, 400, wordBurst("PART 4!", "#ffb08a", 110), Of(-1.6, 2.0, 2.0), 0.8 * k, 0.64 * k, { rot: -0.08 }); }
       break;
     }
     case 4: {
@@ -387,7 +387,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       break;
     }
     case 5: {
-      if (t >= T_FORESTS - 0.1) { const k = pop(t, T_FORESTS - 0.1); card(out, "forests", 800, 330, sign("MOON FORESTS", "(REPORTEDLY)", "#e8f4d8"), Mo(2.0, 3.6, 3.0), 2.0 * k, 0.83 * k); }
+      if (t >= T_FORESTS - 0.1) { const k = pop(t, T_FORESTS - 0.1); card(out, "forests", 800, 330, sign("MOON FORESTS", "(REPORTEDLY)", "#e8f4d8"), Mo(lerp(3.5, -3.0, smooth((t - 18.2) / 4.5)), 3.0, 3.0), 1.6 * k, 0.66 * k); }
       if (t >= T_UNICORNS - 0.2) for (let k = 0; k < 3; k++) { const x = 2.5 - 2.2 * k + 0.9 * (t - T_UNICORNS); critter(`uni${ph(6, k)}`, unicorn(ph(6, k)), 500, 400, Mo(x, 0, 2.0 + 0.8 * k), 1.3, 1.04, { mirror: true } as Partial<FxPlace>); }
       if (t >= T_BEAVERS - 0.2) for (let k = 0; k < 3; k++) { const x = -1.5 - 1.3 * k + 0.7 * (t - T_BEAVERS); critter(`bv${ph(5, k)}`, beaver(ph(5, k)), 400, 500, Mo(x, 0, -0.6 + 0.4 * k), 0.75, 0.94); }
       if (t >= T_TWO - 0.1) { const k = pop(t, T_TWO - 0.1); card(out, "two", 500, 400, wordBurst("TWO LEGS!", "#ffe27a", 86), Mo(-2.6, 2.3, -0.4), 1.0 * k, 0.8 * k, { rot: 0.08 }); }
@@ -408,14 +408,14 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     }
     case 8: {
       P({ i: 40, o: BOY, key: "boy", at: [-1.0, 0, 1.6], fo: stand(ex(t, [0, "grin"], [T_LOVED, "laugh"])) });
-      for (let k = 0; k < 6; k++) { const x = -3.5 + 1.1 * k; P({ i: 41 + k, o: FOLK[k % 6], key: `folk${k % 6}`, at: [x, 0, 2.6 + 0.5 * (k % 2)], fo: stand(t > T_LOVED ? "grin" : "smile") }); if (t > T_LOVED + 0.15 * k) card(out, "paper", 600, 800, paper("BAT PEOPLE", "ON THE MOON!"), [x + 0.25, 1.35, 2.3 + 0.5 * (k % 2)], 0.3, 0.4, { rot: 0.1 * (k % 2 ? 1 : -1) }); }
+      for (let k = 0; k < 6; k++) { const x = -3.5 + 1.1 * k; P({ i: 41 + k, o: FOLK[k % 6], key: `folk${k % 6}`, at: [x, 0, 2.6 + 0.5 * (k % 2)], fo: stand(t > T_LOVED ? "grin" : "smile") }); if (t > T_LOVED + 0.15 * k) card(out, "paper", 600, 800, paper("BAT PEOPLE", "ON THE MOON!"), [x + 0.38, 1.0, 2.4 + 0.5 * (k % 2)], 0.27, 0.36, { rot: 0.1 * (k % 2 ? 1 : -1) }); }
       if (t >= T_LOVED + 0.3) { const k = pop(t, T_LOVED + 0.3); card(out, "sold", 500, 400, wordBurst("SOLD OUT!", "#ffb08a", 96), [0.2, 3.0, 2.4], 1.0 * k, 0.8 * k, { rot: 0.08 }); }
       if (t >= T_BIGGEST) { const k = pop(t, T_BIGGEST); card(out, "biggest", 800, 330, sign("#1 DAILY", "ON THE PLANET"), [-2.4, 3.3, 3.4], 1.5 * k, 0.62 * k); }
       break;
     }
     case 9: {
       const u = clamp01((t - 34.67) / 3.2);
-      for (let k = 0; k < 2; k++) P({ i: 50 + k, o: YALE[k], key: `yale${k}`, at: [lerp(4.5, SUN_DOOR_X + 1.2, u) + 0.7 * k, 0, 3.6 + 0.3 * k], fo: u < 1 ? stroll(t, 50 + k, "stern", 1.5) : stand("stern") });
+      for (let k = 0; k < 2; k++) P({ i: 50 + k, o: YALE[k], key: `yale${k}`, at: [lerp(0.8, SUN_DOOR_X + 1.2, u) + 0.7 * k, 0, 3.6 + 0.3 * k], fo: u < 1 ? stroll(t, 50 + k, "stern", 1.5) : stand("stern") });
       if (t >= T_YALE) { const k = pop(t, T_YALE); card(out, "yale", 800, 330, sign("YALE", "SCIENTISTS", "#d8e4f8"), [1.2, 3.0, 3.6], 1.2 * k, 0.5 * k); }
       if (t >= T_ORIGINAL) { const k = pop(t, T_ORIGINAL); card(out, "orig", 500, 400, bubble("THE ORIGINAL, PLEASE.", 34), [SUN_DOOR_X + 2.0, 2.8, 3.4], 1.2 * k, 0.96 * k); }
       break;
@@ -423,8 +423,8 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     case 10: {
       const x = yaleX(t), moving = Math.abs(yaleX(t + 0.05) - x) > 0.01;
       for (let k = 0; k < 2; k++) P({ i: 60 + k, o: YALE[k], key: `yale${k}`, at: [x + 0.7 * k * (x > 0 ? -1 : 1), 0, 4.0 + 0.3 * k], fo: moving ? { mode: "march", phase: q((t * 2.4 + 0.5 * k) % 1, 24), lift: 50, expr: "nervous" } : stand(t > T_OFFICE2 ? "dazed" : "stern") });
-      if (t >= T_OFFICE1 && t < T_PRINTER1 + 0.6) { const k = pop(t, T_OFFICE1); card(out, "toPrinter", 500, 400, bubble("ASK THE PRINTER!", 40), [SUN_DOOR_X, 4.6, STREET_W - 0.6], 1.3 * k, 1.04 * k); }
-      if (t >= T_PRINTER2 && t < T_OFFICE2 + 0.8) { const k = pop(t, T_PRINTER2); card(out, "toOffice", 500, 400, bubble("ASK THE OFFICE!", 40), [PRINTER_X, 4.6, STREET_W - 0.6], 1.3 * k, 1.04 * k); }
+      if (t >= T_OFFICE1 && t < T_PRINTER1 + 0.6) { const k = pop(t, T_OFFICE1); card(out, "toPrinter", 500, 400, bubble("ASK THE PRINTER!", 40), [SUN_DOOR_X, 3.4, STREET_W - 0.8], 1.8 * k, 1.44 * k); }
+      if (t >= T_PRINTER2 && t < T_OFFICE2 + 0.8) { const k = pop(t, T_PRINTER2); card(out, "toOffice", 500, 400, bubble("ASK THE OFFICE!", 40), [PRINTER_X, 3.4, STREET_W - 0.8], 1.8 * k, 1.44 * k); }
       if (t >= T_OFFICE2 + 0.3) { const k = pop(t, T_OFFICE2 + 0.3); card(out, "dizzy", 500, 500, (p) => fxStars(p, q((t * 2) % 1, 12)), [x, 2.3, 3.8], 0.8 * k, 0.8 * k); }
       break;
     }
@@ -456,9 +456,9 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     }
     case 15: {
       P({ i: 95, o: EDITOR, key: "editor", at: Of(0, 0, 3.3), fo: stand(ex(t, [0, "grin"], [T_NOT, "whistle"])) });
-      if (t >= T_LOCKE - 0.1) { const k = pop(t, T_LOCKE - 0.1); card(out, "locke", 800, 330, sign("RICHARD ADAMS LOCKE", "THE REAL WRITER"), Of(0, 3.2, 3.0), 1.5 * k, 0.62 * k); }
-      if (t >= T_REPORTER) { const k = pop(t, T_REPORTER); card(out, "rep", 800, 330, sign("REPORTER", "", "#d8f0d0"), Of(-1.1, 2.3, 2.6), 0.9 * k, 0.37 * k); card(out, "ok", 300, 300, check(true), Of(-1.65, 2.3, 2.5), 0.3 * k, 0.3 * k); }
-      if (t >= T_NOT) { const k = pop(t, T_NOT); card(out, "ast", 800, 330, sign("ASTRONOMER", "", "#ffd0c0"), Of(1.1, 2.3, 2.6), 0.9 * k, 0.37 * k); card(out, "no", 300, 300, check(false), Of(1.65, 2.3, 2.5), 0.3 * k, 0.3 * k); }
+      if (t >= T_LOCKE - 0.1) { const k = pop(t, T_LOCKE - 0.1); card(out, "locke", 800, 330, sign("RICHARD ADAMS LOCKE", "THE REAL WRITER"), Of(-0.35, 2.85, 3.0), 1.1 * k, 0.45 * k); }
+      if (t >= T_REPORTER) { const k = pop(t, T_REPORTER); card(out, "rep", 800, 330, sign("REPORTER", "", "#d8f0d0"), Of(-0.8, 2.25, 2.6), 0.75 * k, 0.31 * k); card(out, "ok", 300, 300, check(true), Of(-1.25, 2.25, 2.5), 0.26 * k, 0.3 * k); }
+      if (t >= T_NOT) { const k = pop(t, T_NOT); card(out, "ast", 800, 330, sign("ASTRONOMER", "", "#ffd0c0"), Of(0.55, 2.25, 2.6), 0.75 * k, 0.31 * k); card(out, "no", 300, 300, check(false), Of(1.0, 2.25, 2.5), 0.26 * k, 0.3 * k); }
       break;
     }
     case 16: {

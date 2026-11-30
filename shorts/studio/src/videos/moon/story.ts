@@ -112,7 +112,7 @@ const S2b = (_f: number): Shot => ({ pos: Of(0.0, 1.55, -0.9), look: Of(0.0, 1.4
 // 3 the press prints the report; side track
 const S3 = (f: number) => { const x = lerp(2.4, 0.6, glide((f - 345) / 115)); return { pos: Of(x, 1.6, -2.2), look: Of(-3.0, 1.4, 3.0), fov: 46 } as Shot; };
 // 4 the Cape at night: low hero angle up the giant telescope toward the moon
-const S4 = (f: number) => crane(f, 460, 85, Ca(2.2, 0.6, -2.4), Ca(-0.2, 2.2, 3.2), Ca(3.2, 1.2, -4.6), Ca(-1.0, 4.4, 4.6), 50, 54);
+const S4 = (f: number) => crane(f, 460, 85, Ca(4.6, 0.8, 0.2), Ca(-0.6, 2.6, 4.2), Ca(5.6, 1.4, -1.4), Ca(-1.4, 4.2, 5.4), 52, 56);
 // 5 the moon (through the lens): glide along the forest edge by the lake
 const S5 = (f: number) => { const x = lerp(5, -5, glide((f - 545) / 135)); return { pos: Mo(x, 1.7, -6.5), look: Mo(x - 0.8, 1.3, 1.5), fov: 48 } as Shot; };
 // 6 back at the press: pages flying, PART 4
@@ -122,7 +122,7 @@ const S7 = (f: number) => { const a = lerp(-0.35, 0.35, glide((f - 728) / 177));
 // 8 day: track past the newsboy and the crowd grabbing papers
 const S8 = (f: number) => { const x = lerp(1.5, -1.5, glide((f - 905) / 135)); return { pos: [x + 1.0, 1.6, -3.4], look: [x - 1.6, 1.4, 2.2], fov: 48 } as Shot; };
 // 9 day: the Yale men stride up to the Sun's door
-const S9 = (f: number) => dolly([1.8, 1.5, -2.6], [SUN_DOOR_X + 0.6, 1.5, 4.2], pushK(f, 1040, 0.0024), { fov: 50 });
+const S9 = (f: number) => dolly([1.4, 1.5, -2.6], [-1.6, 1.5, 4.0], pushK(f, 1040, 0.0024), { fov: 50 });
 // 10 day: the runaround; the camera pans with them between the two doors
 export const yaleX = (t: number) => {
   const run = (t0: number, t1: number, x0: number, x1: number) => lerp(x0, x1, smooth((t - t0) / (t1 - t0)));
@@ -197,7 +197,7 @@ export type Dof = { f: number; dur?: number; cInf: number; focus?: (f: number) =
 export const DOF: Dof[] = [
   { f: 0, cInf: 2 }, { f: 120, dur: 30, cInf: 10 }, { f: 200, cInf: 8 }, { f: 324, cInf: 14 }, { f: 345, cInf: 10 }, { f: 460, cInf: 4 },
   { f: 545, cInf: 6 }, { f: 680, cInf: 12 }, { f: 728, cInf: 5 }, { f: 905, cInf: 8 }, { f: 1040, cInf: 8 }, { f: 1170, cInf: 6 },
-  { f: 1290, cInf: 10 }, { f: 1390, dur: 40, cInf: 3 }, { f: 1460, cInf: 10 }, { f: 1630, cInf: 8 }, { f: 1745, cInf: 8 }, { f: 1880, cInf: 12 }, { f: 2010, cInf: 6 },
+  { f: 1290, cInf: 10 }, { f: 1390, dur: 40, cInf: 3 }, { f: 1460, cInf: 10 }, { f: 1630, cInf: 8 }, { f: 1745, cInf: 8 }, { f: 1880, cInf: 12 }, { f: 2010, cInf: 2 },
 ];
 export const dofAt = (f: number) => {
   let i = 0; while (i + 1 < DOF.length && f >= DOF[i + 1].f) i++;
