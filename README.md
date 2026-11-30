@@ -1,4 +1,4 @@
-# BiyaheTa-Bai: blocky character animations
+# BiyaheTa-Bai: Roblox-style 3D animations
 
 A pipeline for blocky, Roblox-style 3D characters:
 
@@ -64,3 +64,34 @@ Every bone's rest rotation is identity and the character faces +Z, so the axes a
 | x | negative swings forward, positive swings back | positive nods down |
 | y | twist | positive turns to the character's left |
 | z | LeftArm positive and RightArm negative raise out to the side | tilt |
+
+## Story shorts (vertical 1080×1920 videos)
+
+The look is defined in [docs/style-guide.md](docs/style-guide.md), written from the reference shorts.
+
+```
+blender/textures.py          procedural textures: clothing atlas, face decals, cap logo, flagstone, grass
+blender/lib/layout.py        R6 body sizes + clothing-atlas layout (like a Roblox shirt/pants template)
+blender/build_r6.py          textured, rigged R6 character (kai): hoodie, cap, hair, face decal
+blender/build_playground.py  playground set: flagstone plaza, play tower, tube slide, trees, houses
+web/shorts/src/engine.js     renderer: sky + clouds, image lighting, sun shadows, depth of field, bloom, grade
+web/shorts/src/aura*.js      power aura: fire outline on the silhouette, flame accents, embers, shockwave
+web/shorts/src/captions.js   white outlined captions, words pop in as spoken
+web/shorts/src/shots/*.js    one file per short: character keyframes, camera, effects and caption timing
+scripts/render-short.mjs     frame-exact export to renders/shorts/<name>.mp4
+```
+
+```bash
+.venv/bin/python blender/textures.py          # after changing an outfit or face
+.venv/bin/python blender/build_r6.py kai       # character  -> web/src/models/kai.glb
+.venv/bin/python blender/build_playground.py   # set        -> web/src/scenes/playground.glb
+
+cd web
+npm run shorts                                 # live preview at http://localhost:5174 (?t=2.1 freezes a frame)
+npm run shorts:build && npm run shorts:render  # -> renders/shorts/power.mp4
+npm run shorts:render -- --frames 0,60 --stills   # quick PNG checks
+```
+
+A new outfit is a new entry in `KAI`-style colors in `textures.py` plus a `CHARACTERS` entry in `build_r6.py`.
+A new short is a new file in `web/shorts/src/shots/` registered in `web/shorts/src/main.js`.
+Faces available: `worried`, `grin`, `cry` (swap them by time in the shot file).
