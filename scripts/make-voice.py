@@ -68,19 +68,31 @@ def kokoro_voice(script, raw_wav):
     k = Kokoro(os.path.join(ROOT, ".models", "kokoro.onnx"), os.path.join(ROOT, ".models", "voices.bin"))
     mix = v["kokoro_voice"]  # {"am_puck": 0.6, "af_heart": 0.4}
     style = sum(k.get_voice_style(name) * w for name, w in mix.items())
-    sr = 24000
+    sr = 44100
     lead = script.get("lead_in", 0.0)
     out, words, t = [np.zeros(int(lead * sr), np.float32)], [], lead
+    tape = v.get("tape_pitch", 1.0)  # >1: speak slower, then play faster (clean pitch-up, no echo/phasing)
+    lock = script.get("lock_timing") and os.path.exists(os.path.join(ROOT, "stories", script["id"], "timing.json"))
+    locked = json.load(open(os.path.join(ROOT, "stories", script["id"], "timing.json")))["beats"] if lock else None
     for line in script["lines"]:
-        audio, sr = k.create(line["say"], voice=style, speed=v.get("speed", 1.0), lang="en-us")
-        audio = trim_silence(audio, sr)
+        audio, sr0 = k.create(line["say"], voice=style, speed=v.get("speed", 1.0) / tape, lang="en-us")
+        audio = trim_silence(audio, sr0)
+        if tape != 1.0 or locked:
+            target = None
+            if locked:  # invert the word-time estimate below so the line keeps its exact length
+                bt = locked[line["beat"]]
+                ws = [len(w.strip(".,!?")) + 1.5 + pause_of(w) for w in line["say"].split()]
+                target = (bt["endMs"] - bt["startMs"]) / 1000 * sum(ws) / (sum(ws) - pause_of(line["say"].split()[-1]))
+            audio = tape_and_fit(audio, sr0, tape, target, sr)
+        else:
+            audio = resample(audio, sr0, sr)
         dur = len(audio) / sr
         # spread the line's duration over its words by length, with extra weight for pauses
         toks = line["say"].split()
-        weights = [len(w.strip(".,!?")) + 1.5 + (5 if w.endswith("...") else 2.5 if w.endswith(",") else 0) for w in toks]
+        weights = [len(w.strip(".,!?")) + 1.5 + pause_of(w) for w in toks]
         total, acc = sum(weights), 0.0
         for w, wt in zip(toks, weights):
-            pause = 5 if w.endswith("...") else 2.5 if w.endswith(",") else 0
+            pause = pause_of(w)
             start = t + dur * acc / total
             end = t + dur * (acc + wt - pause) / total
             words.append({"text": w, "start": start, "end": end})
@@ -90,6 +102,40 @@ def kokoro_voice(script, raw_wav):
         t += dur + gap
     sf.write(raw_wav, np.concatenate(out), sr)
     return words
+
+
+def pause_of(w):
+    """Extra weight a word gets for the pause after it (used to spread a line's duration over its words)."""
+    return 5 if w.endswith("...") else 2.5 if w.endswith(",") else 0
+
+
+def resample(a, sr_in, sr_out, rate_factor=1.0):
+    """Play `a` (recorded at sr_in) rate_factor times faster and resample to sr_out (soxr, very high quality)."""
+    import soundfile as sf
+    import tempfile
+    with tempfile.TemporaryDirectory() as d:
+        src, dst = os.path.join(d, "a.wav"), os.path.join(d, "b.wav")
+        sf.write(src, a, sr_in)
+        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", src, "-af",
+                        f"asetrate={sr_in * rate_factor},aresample={sr_out}:resampler=soxr:precision=33", dst], check=True)
+        out, _ = sf.read(dst, dtype="float32")
+    return out
+
+
+def tape_and_fit(a, sr_in, tape, target_seconds, sr_out):
+    """Tape-speed pitch-up by `tape`, then (optionally) a tiny high-quality tempo nudge to hit target_seconds."""
+    import soundfile as sf
+    import tempfile
+    out = resample(a, sr_in, sr_out, tape)
+    if target_seconds:
+        k = (len(out) / sr_out) / target_seconds  # >1: needs to get shorter
+        with tempfile.TemporaryDirectory() as d:
+            src, dst = os.path.join(d, "a.wav"), os.path.join(d, "b.wav")
+            sf.write(src, out, sr_out)
+            subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", src, "-af",
+                            f"rubberband=tempo={k}:pitchq=quality:window=short:transients=crisp", dst], check=True)
+            out, _ = sf.read(dst, dtype="float32")
+    return out
 
 
 def trim_silence(a, sr, thresh=0.012):
@@ -189,10 +235,6 @@ def make_music(seconds, path, opts, sr=44100):
             f = hz(arp[(k * 3) % 4] + 12)
             out[j0:j1] += 0.06 * np.exp(-at * 7) * (np.sin(2 * np.pi * f * at) + 0.25 * np.sin(4 * np.pi * f * at))
     out = lfilter([0.18], [1, -0.82], out).astype(np.float32)  # soften highs
-    d = int(0.29 * sr)                                          # simple echo for space
-    echo = np.zeros_like(out)
-    echo[d:] = out[:-d] * 0.35
-    out = out + echo
     fade = np.clip((seconds - t) / 1.5, 0, 1) * np.clip(t / 0.5, 0, 1)
     out = (out * fade / (np.abs(out).max() + 1e-6) * 0.9).astype(np.float32)
     wav = path.replace(".mp3", ".wav")
@@ -230,9 +272,10 @@ def main():
     # High-pitched voice: raise pitch (formants shift too, for the classic "story voice"), speed up slightly.
     pitch, tempo = v.get("pitch", 1.0), v.get("tempo", 1.0)
     vo = os.path.join(audio_dir, "vo.mp3")
-    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", raw,
-                    "-af", f"rubberband=pitch={pitch}:tempo={tempo},loudnorm=I=-14:TP=-1.5:LRA=9",
-                    "-ar", "44100", "-b:a", "192k", vo], check=True)
+    chain = "loudnorm=I=-14:TP=-1.5:LRA=9"
+    if pitch != 1.0 or tempo != 1.0:  # high-quality settings; the cleaner path is voice.tape_pitch (Kokoro)
+        chain = f"rubberband=pitch={pitch}:tempo={tempo}:pitchq=quality:window=short:transients=crisp," + chain
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", raw, "-af", chain, "-ar", "44100", "-b:a", "192k", vo], check=True)
 
     # Word timings on the final (sped-up) audio, mapped to the caption text (same words, emphasis in caps).
     # caption words ("|" in the caption text forces a new caption page there)

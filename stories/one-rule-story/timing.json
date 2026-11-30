@@ -1,7 +1,7 @@
 {
   "id": "one-rule-story",
   "fps": 30,
-  "durationMs": 32881,
+  "durationMs": 32880,
   "plate": "plates/one-rule-story.mp4",
   "audio": {
     "vo": "audio/one-rule-story/vo.mp3",
@@ -26,8 +26,8 @@
         "my": 493,
         "town": 686,
         "everyone": 1126,
-        "gets": 1649,
-        "one": 1952,
+        "gets": 1650,
+        "one": 1953,
         "superpower": 2200
       }
     },
@@ -47,7 +47,7 @@
       "words": {
         "you": 4295,
         "can": 4493,
-        "only": 4692,
+        "only": 4691,
         "use": 4934,
         "your": 5132,
         "power": 5374,
@@ -77,7 +77,7 @@
         "leo": 9832,
         "got": 10054,
         "super": 10276,
-        "speed": 10597
+        "speed": 10596
       }
     },
     "race": {
@@ -86,15 +86,15 @@
       "words": {
         "he": 11217,
         "used": 11375,
-        "it": 11623,
+        "it": 11622,
         "once": 11780,
         "to": 12028,
-        "win": 12186,
+        "win": 12185,
         "a": 12388,
         "race": 12501,
         "and": 12861,
         "everyone": 13064,
-        "went": 13491,
+        "went": 13492,
         "crazy": 13739
       }
     },
@@ -103,14 +103,14 @@
       "endMs": 17382,
       "words": {
         "but": 14582,
-        "a": 14775,
-        "week": 14883,
+        "a": 14776,
+        "week": 14884,
         "later": 15120,
         "his": 15508,
         "little": 15702,
         "sister": 16025,
         "slipped": 16348,
-        "off": 16715,
+        "off": 16714,
         "the": 16908,
         "tower": 17102
       }
@@ -120,8 +120,8 @@
       "endMs": 19934,
       "words": {
         "leo": 17732,
-        "used": 17935,
-        "his": 18182,
+        "used": 17934,
+        "his": 18181,
         "power": 18384,
         "again": 18676,
         "and": 19193,
@@ -130,63 +130,63 @@
       }
     },
     "gone": {
-      "startMs": 20335,
-      "endMs": 21591,
+      "startMs": 20334,
+      "endMs": 21590,
       "words": {
-        "then": 20335,
-        "he": 20573,
-        "just": 20725,
-        "vanished": 21180
+        "then": 20334,
+        "he": 20572,
+        "just": 20724,
+        "vanished": 21179
       }
     },
     "today": {
-      "startMs": 22391,
-      "endMs": 23951,
+      "startMs": 22390,
+      "endMs": 23950,
       "words": {
-        "today": 22391,
-        "i": 22859,
-        "finally": 22989,
-        "got": 23431,
-        "mine": 23665
+        "today": 22390,
+        "i": 22858,
+        "finally": 22988,
+        "got": 23430,
+        "mine": 23664
       }
     },
     "fire": {
-      "startMs": 24301,
-      "endMs": 24785,
+      "startMs": 24300,
+      "endMs": 24784,
       "words": {
-        "fire": 24301
+        "fire": 24300
       }
     },
     "cheer": {
-      "startMs": 25285,
-      "endMs": 26134,
+      "startMs": 25284,
+      "endMs": 26133,
       "words": {
-        "everyone": 25285,
-        "was": 25628,
-        "cheering": 25791
+        "everyone": 25284,
+        "was": 25627,
+        "cheering": 25790
       }
     },
     "until": {
-      "startMs": 26915,
-      "endMs": 27875,
+      "startMs": 26914,
+      "endMs": 27874,
       "words": {
-        "until": 26915,
-        "i": 27219,
-        "remembered": 27336
+        "until": 26914,
+        "i": 27218,
+        "remembered": 27335
       }
     },
     "five": {
-      "startMs": 28375,
-      "endMs": 30481,
+      "startMs": 28374,
+      "endMs": 30480,
       "words": {
-        "when": 28375,
-        "i": 29374,
-        "was": 28722,
-        "five": 28918,
-        "already": 29482,
-        "used": 29851,
-        "it": 30090,
-        "once": 30242
+        "when": 28374,
+        "i": 29372,
+        "was": 28721,
+        "five": 28916,
+        "already": 29481,
+        "used": 29850,
+        "it": 30089,
+        "once": 30241
       }
     }
   },
@@ -208,7 +208,7 @@
     {
       "text": " town,",
       "startMs": 686,
-      "endMs": 988,
+      "endMs": 989,
       "timestampMs": null,
       "confidence": null,
       "pageBreakAfter": true
@@ -216,20 +216,20 @@
     {
       "text": " everyone",
       "startMs": 1126,
-      "endMs": 1649,
+      "endMs": 1650,
       "timestampMs": null,
       "confidence": null
     },
     {
       "text": " gets",
-      "startMs": 1649,
-      "endMs": 1952,
+      "startMs": 1650,
+      "endMs": 1953,
       "timestampMs": null,
       "confidence": null
     },
     {
       "text": " ONE",
-      "startMs": 1952,
+      "startMs": 1953,
       "endMs": 2200,
       "timestampMs": null,
       "confidence": null
@@ -281,13 +281,13 @@
     {
       "text": " can",
       "startMs": 4493,
-      "endMs": 4692,
+      "endMs": 4691,
       "timestampMs": null,
       "confidence": null
     },
     {
       "text": " only",
-      "startMs": 4692,
+      "startMs": 4691,
       "endMs": 4934,
       "timestampMs": null,
       "confidence": null
@@ -411,13 +411,13 @@
     {
       "text": " SUPER",
       "startMs": 10276,
-      "endMs": 10597,
+      "endMs": 10596,
       "timestampMs": null,
       "confidence": null
     },
     {
       "text": " SPEED",
-      "startMs": 10597,
+      "startMs": 10596,
       "endMs": 10917,
       "timestampMs": null,
       "confidence": null,
@@ -433,13 +433,13 @@
     {
       "text": " used",
       "startMs": 11375,
-      "endMs": 11623,
+      "endMs": 11622,
       "timestampMs": null,
       "confidence": null
     },
     {
       "text": " it",
-      "startMs": 11623,
+      "startMs": 11622,
       "endMs": 11780,
       "timestampMs": null,
       "confidence": null
@@ -455,13 +455,13 @@
     {
       "text": " to",
       "startMs": 12028,
-      "endMs": 12186,
+      "endMs": 12185,
       "timestampMs": null,
       "confidence": null
     },
     {
       "text": " win",
-      "startMs": 12186,
+      "startMs": 12185,
       "endMs": 12388,
       "timestampMs": null,
       "confidence": null
@@ -491,13 +491,13 @@
     {
       "text": " everyone",
       "startMs": 13064,
-      "endMs": 13491,
+      "endMs": 13492,
       "timestampMs": null,
       "confidence": null
     },
     {
       "text": " went",
-      "startMs": 13491,
+      "startMs": 13492,
       "endMs": 13739,
       "timestampMs": null,
       "confidence": null
@@ -513,20 +513,20 @@
     {
       "text": "But",
       "startMs": 14582,
-      "endMs": 14775,
+      "endMs": 14776,
       "timestampMs": null,
       "confidence": null
     },
     {
       "text": " a",
-      "startMs": 14775,
-      "endMs": 14883,
+      "startMs": 14776,
+      "endMs": 14884,
       "timestampMs": null,
       "confidence": null
     },
     {
       "text": " week",
-      "startMs": 14883,
+      "startMs": 14884,
       "endMs": 15120,
       "timestampMs": null,
       "confidence": null
@@ -564,13 +564,13 @@
     {
       "text": " SLIPPED",
       "startMs": 16348,
-      "endMs": 16715,
+      "endMs": 16714,
       "timestampMs": null,
       "confidence": null
     },
     {
       "text": " off",
-      "startMs": 16715,
+      "startMs": 16714,
       "endMs": 16908,
       "timestampMs": null,
       "confidence": null
@@ -593,20 +593,20 @@
     {
       "text": "Leo",
       "startMs": 17732,
-      "endMs": 17935,
+      "endMs": 17934,
       "timestampMs": null,
       "confidence": null
     },
     {
       "text": " used",
-      "startMs": 17935,
-      "endMs": 18182,
+      "startMs": 17934,
+      "endMs": 18181,
       "timestampMs": null,
       "confidence": null
     },
     {
       "text": " his",
-      "startMs": 18182,
+      "startMs": 18181,
       "endMs": 18384,
       "timestampMs": null,
       "confidence": null
@@ -650,184 +650,184 @@
     },
     {
       "text": "Then",
-      "startMs": 20335,
-      "endMs": 20573,
+      "startMs": 20334,
+      "endMs": 20572,
       "timestampMs": null,
       "confidence": null
     },
     {
       "text": " he",
-      "startMs": 20573,
-      "endMs": 20725,
+      "startMs": 20572,
+      "endMs": 20724,
       "timestampMs": null,
       "confidence": null
     },
     {
       "text": " just...",
-      "startMs": 20725,
-      "endMs": 20963,
+      "startMs": 20724,
+      "endMs": 20962,
       "timestampMs": null,
       "confidence": null,
       "pageBreakAfter": true
     },
     {
       "text": " VANISHED",
-      "startMs": 21180,
-      "endMs": 21591,
+      "startMs": 21179,
+      "endMs": 21590,
       "timestampMs": null,
       "confidence": null,
       "pageBreakAfter": true
     },
     {
       "text": "Today,",
-      "startMs": 22391,
-      "endMs": 22729,
+      "startMs": 22390,
+      "endMs": 22728,
       "timestampMs": null,
       "confidence": null,
       "pageBreakAfter": true
     },
     {
       "text": " I",
-      "startMs": 22859,
-      "endMs": 22989,
+      "startMs": 22858,
+      "endMs": 22988,
       "timestampMs": null,
       "confidence": null
     },
     {
       "text": " finally",
-      "startMs": 22989,
-      "endMs": 23431,
+      "startMs": 22988,
+      "endMs": 23430,
       "timestampMs": null,
       "confidence": null
     },
     {
       "text": " got",
-      "startMs": 23431,
-      "endMs": 23665,
+      "startMs": 23430,
+      "endMs": 23664,
       "timestampMs": null,
       "confidence": null
     },
     {
       "text": " MINE",
-      "startMs": 23665,
-      "endMs": 23951,
+      "startMs": 23664,
+      "endMs": 23950,
       "timestampMs": null,
       "confidence": null,
       "pageBreakAfter": true
     },
     {
       "text": "FIRE",
-      "startMs": 24301,
-      "endMs": 24785,
+      "startMs": 24300,
+      "endMs": 24784,
       "timestampMs": null,
       "confidence": null,
       "pageBreakAfter": true
     },
     {
       "text": "Everyone",
-      "startMs": 25285,
-      "endMs": 25628,
+      "startMs": 25284,
+      "endMs": 25627,
       "timestampMs": null,
       "confidence": null
     },
     {
       "text": " was",
-      "startMs": 25628,
-      "endMs": 25791,
+      "startMs": 25627,
+      "endMs": 25790,
       "timestampMs": null,
       "confidence": null
     },
     {
       "text": " CHEERING...",
-      "startMs": 25791,
-      "endMs": 26134,
+      "startMs": 25790,
+      "endMs": 26133,
       "timestampMs": null,
       "confidence": null,
       "pageBreakAfter": true
     },
     {
       "text": "until",
-      "startMs": 26915,
-      "endMs": 27219,
+      "startMs": 26914,
+      "endMs": 27218,
       "timestampMs": null,
       "confidence": null
     },
     {
       "text": " I",
-      "startMs": 27219,
-      "endMs": 27336,
+      "startMs": 27218,
+      "endMs": 27335,
       "timestampMs": null,
       "confidence": null
     },
     {
       "text": " remembered",
-      "startMs": 27336,
-      "endMs": 27875,
+      "startMs": 27335,
+      "endMs": 27874,
       "timestampMs": null,
       "confidence": null,
       "pageBreakAfter": true
     },
     {
       "text": "When",
-      "startMs": 28375,
-      "endMs": 28614,
+      "startMs": 28374,
+      "endMs": 28612,
       "timestampMs": null,
       "confidence": null
     },
     {
       "text": " I",
-      "startMs": 28614,
-      "endMs": 28722,
+      "startMs": 28612,
+      "endMs": 28721,
       "timestampMs": null,
       "confidence": null
     },
     {
       "text": " was",
-      "startMs": 28722,
-      "endMs": 28918,
+      "startMs": 28721,
+      "endMs": 28916,
       "timestampMs": null,
       "confidence": null
     },
     {
       "text": " five...",
-      "startMs": 28918,
-      "endMs": 29157,
+      "startMs": 28916,
+      "endMs": 29155,
       "timestampMs": null,
       "confidence": null,
       "pageBreakAfter": true
     },
     {
       "text": " I",
-      "startMs": 29374,
-      "endMs": 29482,
+      "startMs": 29372,
+      "endMs": 29481,
       "timestampMs": null,
       "confidence": null
     },
     {
       "text": " already",
-      "startMs": 29482,
-      "endMs": 29851,
+      "startMs": 29481,
+      "endMs": 29850,
       "timestampMs": null,
       "confidence": null
     },
     {
       "text": " used",
-      "startMs": 29851,
-      "endMs": 30090,
+      "startMs": 29850,
+      "endMs": 30089,
       "timestampMs": null,
       "confidence": null
     },
     {
       "text": " it",
-      "startMs": 30090,
-      "endMs": 30242,
+      "startMs": 30089,
+      "endMs": 30241,
       "timestampMs": null,
       "confidence": null
     },
     {
       "text": " ONCE",
-      "startMs": 30242,
-      "endMs": 30481,
+      "startMs": 30241,
+      "endMs": 30480,
       "timestampMs": null,
       "confidence": null,
       "pageBreakAfter": true
@@ -837,7 +837,7 @@
     {
       "src": "audio/one-rule-story/music.mp3",
       "startMs": 0,
-      "endMs": 32881,
+      "endMs": 32880,
       "volume": 0.16
     },
     {
@@ -857,43 +857,43 @@
     },
     {
       "src": "audio/one-rule-story/sfx_glitch.mp3",
-      "startMs": 21080,
+      "startMs": 21079,
       "volume": 0.45
     },
     {
       "src": "audio/one-rule-story/sfx_sting.mp3",
-      "startMs": 21130,
+      "startMs": 21129,
       "volume": 0.55
     },
     {
       "src": "audio/one-rule-story/sfx_ignite.mp3",
-      "startMs": 23901,
+      "startMs": 23900,
       "volume": 0.6
     },
     {
       "src": "audio/one-rule-story/sfx_aura.mp3",
-      "startMs": 24301,
+      "startMs": 24300,
       "volume": 0.3,
-      "endMs": 30842
+      "endMs": 30841
     },
     {
       "src": "audio/one-rule-story/sfx_cheer2.mp3",
-      "startMs": 25185,
+      "startMs": 25184,
       "volume": 0.45
     },
     {
       "src": "audio/one-rule-story/sfx_glitch2.mp3",
-      "startMs": 30242,
+      "startMs": 30241,
       "volume": 0.45
     },
     {
       "src": "audio/one-rule-story/sfx_sting2.mp3",
-      "startMs": 30192,
+      "startMs": 30191,
       "volume": 0.6
     }
   ],
   "endCard": {
     "text": "PART 2?",
-    "startMs": 30981
+    "startMs": 30980
   }
 }
