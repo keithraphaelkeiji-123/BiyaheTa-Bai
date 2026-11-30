@@ -112,7 +112,7 @@ const S8 = (f: number) => crane(f, 1080, 125, [WAREHOUSE_X - 2, 2.2, -3.6], [WAR
 // 9 golden dawn: a far crew hauling their engine along the street
 const S9 = (f: number) => { const x = lerp(30, 24, (f - 1205) / 135); return { pos: [x + 2.0, 1.5, -5.2], look: [x - 0.5, 1.3, 0.5], fov: 46 } as Shot; };
 // 10 day: the ruins; crane up for the scale
-const S10 = (f: number) => crane(f, 1340, 170, [2, 1.8, -6.0], [0, 2.0, 3.0], [-4, 11, -18], [4, 1.0, 6.0], 46, 52);
+const S10 = (f: number) => crane(f, 1340, 170, [2, 1.8, -5.0], [0, 2.0, 3.0], [-5, 10, -4.6], [4, 1.0, 5.0], 46, 54);
 // 11 night fog: push to the figure under the amber lamp
 const S11 = (f: number) => crane(f, 1520, 120, [16, 1.9, -0.6], [0, 1.8, 0], [4.8, 1.75, -0.5], [0, 1.9, 0], 44, 42);
 // 12 night: the dominoes, tracking along them
