@@ -1,10 +1,19 @@
-// Every short has a caption file in src/captions/<id>.json (Remotion Caption[] format, word timings in ms).
+// Compositions: one per short.
+// - stories with a voiceover read stories/<id>/timing.json (written by scripts/make-voice.py)
+// - the silent "power" sample reads src/captions/power.json
 import React from 'react';
 import { Composition } from 'remotion';
-import { Short } from './Short';
+import { Short, type Cue } from './Short';
+import type { Caption } from '@remotion/captions';
 import power from './captions/power.json';
+import oneRule from '../../stories/one-rule/timing.json';
 
-const SHORTS = [power];
+type Entry = { id: string; fps: number; durationMs: number; plate: string; captions: Caption[]; vo?: string; cues?: Cue[] };
+
+const SHORTS: Entry[] = [
+  power,
+  { ...oneRule, vo: oneRule.audio.vo, cues: oneRule.cues },
+];
 
 export const RemotionRoot: React.FC = () => (
   <>
@@ -17,7 +26,7 @@ export const RemotionRoot: React.FC = () => (
         height={1920}
         fps={s.fps}
         durationInFrames={Math.round((s.durationMs / 1000) * s.fps)}
-        defaultProps={{ plate: s.plate, captions: s.captions }}
+        defaultProps={{ plate: s.plate, captions: s.captions, vo: s.vo, cues: s.cues }}
       />
     ))}
   </>

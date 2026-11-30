@@ -349,6 +349,22 @@ def face_tex(kind, skin, name, n=1024):
             td.line([P(u, 0.6), P(u + 0.004 * i, 0.86)], fill=(120, 116, 112), width=int(lw * 0.35))
         im.paste(teeth, (0, 0), mouth)
         d.chord(box, 8, 172, outline=K, width=lw)
+    elif kind == "smile":
+        for cx in (0.36, 0.64):
+            ell(cx, 0.47, 0.06, 0.085, fill=K)
+            ell(cx - 0.016, 0.44, 0.018, 0.02, fill=(255, 255, 255))
+        d.arc([P(0.26, 0.24), P(0.44, 0.34)], 200, 340, fill=K, width=int(lw * 1.1))
+        d.arc([P(0.56, 0.24), P(0.74, 0.34)], 200, 340, fill=K, width=int(lw * 1.1))
+        box = [P(0.33, 0.52), P(0.67, 0.82)]
+        d.chord(box, 10, 170, fill=(70, 26, 30), outline=K, width=lw)
+        d.chord([P(0.4, 0.74), P(0.6, 0.86)], 200, 340, fill=(232, 110, 120))
+    elif kind == "serious":
+        for cx in (0.36, 0.64):
+            ell(cx, 0.48, 0.062, 0.075, fill=K)
+            ell(cx - 0.016, 0.455, 0.016, 0.018, fill=(255, 255, 255))
+        d.line([P(0.25, 0.33), P(0.44, 0.37)], fill=K, width=int(lw * 1.6))
+        d.line([P(0.75, 0.33), P(0.56, 0.37)], fill=K, width=int(lw * 1.6))
+        d.line([P(0.42, 0.72), P(0.58, 0.715)], fill=K, width=int(lw * 1.1))
     elif kind == "cry":
         for cx in (0.35, 0.65):
             d.rectangle([P(cx - 0.035, 0.5), P(cx + 0.035, 0.98)], fill=(84, 182, 255))
@@ -459,7 +475,7 @@ if __name__ == "__main__":
     os.makedirs(OUT, exist_ok=True)
     print("clothing"); clothing_atlas(KAI, "kai_clothing.jpg")
     print("faces")
-    for k in ("worried", "grin", "cry"):
+    for k in ("worried", "grin", "cry", "smile", "serious"):
         face_tex(k, KAI["skin"], f"face_{k}.jpg")
     print("cap"); cap_tex("kai_cap.jpg")
     print("ground"); flagstone(); grass(); sand(); plastic_normal()

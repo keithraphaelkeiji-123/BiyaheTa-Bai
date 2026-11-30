@@ -6,3 +6,6 @@ __pycache__/
 *.blend1
 web/dist-shorts/
 blender/textures/
+remotion/public/audio/*/vo_raw.*
+stories/*/alignment_*.json
+.models/

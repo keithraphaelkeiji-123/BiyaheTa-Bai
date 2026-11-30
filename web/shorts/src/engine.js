@@ -71,10 +71,11 @@ const GradeShader = {
     seed: { value: 0 },
     warm: { value: new THREE.Vector3(1.03, 1.0, 0.96) },
     flash: { value: 0 },
+    flashColor: { value: new THREE.Color(1.0, 0.75, 0.45) },
   },
   vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }`,
   fragmentShader: /* glsl */`
-    uniform sampler2D tDiffuse; uniform float saturation, contrast, vignette, grain, seed, flash; uniform vec3 warm;
+    uniform sampler2D tDiffuse; uniform float saturation, contrast, vignette, grain, seed, flash; uniform vec3 warm, flashColor;
     varying vec2 vUv;
     float h(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233)) + seed) * 43758.5453); }
     void main(){
@@ -84,7 +85,7 @@ const GradeShader = {
       c = max((c - 0.18) * contrast + 0.18, 0.0);
       vec2 d = (vUv - 0.5) * vec2(0.5625, 1.0);
       c *= 1.0 - vignette * smoothstep(0.25, 0.75, length(d) * 1.3);
-      c += flash * vec3(1.0, 0.75, 0.45);
+      c += flash * flashColor;
       c *= 1.0 + (h(vUv * 1000.0) - 0.5) * grain;
       gl_FragColor = vec4(c, 1.0);
     }`,

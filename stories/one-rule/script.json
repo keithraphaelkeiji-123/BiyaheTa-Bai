@@ -1,0 +1,134 @@
+{
+  "id": "one-rule",
+  "title": "One Rule",
+  "voice": {
+    "engine": "kokoro",
+    "kokoro_voice": {
+      "am_puck": 0.35,
+      "af_heart": 0.65
+    },
+    "speed": 1.08,
+    "voice_id": "TX3LPaxmHKxFdv7VOQHJ",
+    "model_id": "eleven_multilingual_v2",
+    "settings": {
+      "stability": 0.35,
+      "similarity_boost": 0.8,
+      "style": 0.55,
+      "use_speaker_boost": true
+    },
+    "pitch": 1.7,
+    "tempo": 1.04
+  },
+  "lines": [
+    {
+      "beat": "hook",
+      "say": "In my town, everyone gets one superpower.",
+      "show": "In my town, | everyone gets ONE superpower",
+      "pauseAfter": 0.25
+    },
+    {
+      "beat": "rule",
+      "say": "But there's one rule.",
+      "show": "But there's ONE rule",
+      "pauseAfter": 0.3
+    },
+    {
+      "beat": "once",
+      "say": "You can only use your power once.",
+      "show": "You can only use your POWER once",
+      "pauseAfter": 0.3
+    },
+    {
+      "beat": "warn",
+      "say": "Use it twice... and you disappear forever.",
+      "show": "Use it twice... | and you disappear FOREVER",
+      "pauseAfter": 0.45
+    },
+    {
+      "beat": "today",
+      "say": "Today, I finally used mine.",
+      "show": "Today, I finally used MINE",
+      "pauseAfter": 0.3
+    },
+    {
+      "beat": "cheer",
+      "say": "Everyone was cheering...",
+      "show": "Everyone was CHEERING...",
+      "pauseAfter": 0.7
+    },
+    {
+      "beat": "until",
+      "say": "until I remembered.",
+      "show": "until I remembered",
+      "pauseAfter": 0.45
+    },
+    {
+      "beat": "twist",
+      "say": "This was my second time.",
+      "show": "This was my SECOND time"
+    }
+  ],
+  "sfx": [
+    {
+      "id": "ignite",
+      "prompt": "Huge fire ignition whoosh, power-up burst, deep boom, cinematic anime aura activation",
+      "seconds": 2.5,
+      "at": [
+        "today",
+        "mine",
+        -0.4
+      ],
+      "volume": 0.6
+    },
+    {
+      "id": "aura",
+      "prompt": "Roaring magical fire aura loop, crackling flames, steady and powerful",
+      "seconds": 5,
+      "at": [
+        "today",
+        "mine",
+        0.0
+      ],
+      "until": [
+        "twist",
+        "second",
+        0.9
+      ],
+      "volume": 0.3
+    },
+    {
+      "id": "cheer",
+      "prompt": "Group of excited kids cheering and clapping on a playground, outdoors",
+      "seconds": 3,
+      "at": [
+        "cheer",
+        "everyone",
+        -0.1
+      ],
+      "volume": 0.5
+    },
+    {
+      "id": "glitch",
+      "prompt": "Digital glitch disappearing zap, teleport vanish, short sharp electronic stutter",
+      "seconds": 1.5,
+      "at": [
+        "twist",
+        "second",
+        0.05
+      ],
+      "volume": 0.45
+    },
+    {
+      "id": "sting",
+      "prompt": "Dramatic suspense bass drop hit, cinematic tension sting",
+      "seconds": 2,
+      "at": [
+        "twist",
+        "second",
+        -0.05
+      ],
+      "volume": 0.6
+    }
+  ],
+  "lead_in": 0.3
+}

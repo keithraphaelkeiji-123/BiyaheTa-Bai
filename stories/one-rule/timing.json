@@ -1,0 +1,426 @@
+{
+  "id": "one-rule",
+  "fps": 30,
+  "durationMs": 15441,
+  "plate": "plates/one-rule.mp4",
+  "audio": {
+    "vo": "audio/one-rule/vo.mp3",
+    "ignite": "audio/one-rule/sfx_ignite.mp3",
+    "aura": "audio/one-rule/sfx_aura.mp3",
+    "glitch": "audio/one-rule/sfx_glitch.mp3",
+    "sting": "audio/one-rule/sfx_sting.mp3"
+  },
+  "beats": {
+    "hook": {
+      "startMs": 288,
+      "endMs": 2540,
+      "words": {
+        "in": 288,
+        "my": 460,
+        "town": 631,
+        "everyone": 1023,
+        "gets": 1488,
+        "one": 1757,
+        "superpower": 1977
+      }
+    },
+    "rule": {
+      "startMs": 2781,
+      "endMs": 3652,
+      "words": {
+        "but": 2781,
+        "there's": 2951,
+        "one": 3273,
+        "rule": 3444
+      }
+    },
+    "once": {
+      "startMs": 3940,
+      "endMs": 5441,
+      "words": {
+        "you": 3940,
+        "can": 4125,
+        "only": 4310,
+        "use": 4536,
+        "your": 4721,
+        "power": 4947,
+        "once": 5215
+      }
+    },
+    "warn": {
+      "startMs": 5729,
+      "endMs": 7789,
+      "words": {
+        "use": 5729,
+        "it": 5924,
+        "twice": 6076,
+        "and": 6575,
+        "you": 6770,
+        "disappear": 6965,
+        "forever": 7420
+      }
+    },
+    "today": {
+      "startMs": 8221,
+      "endMs": 9731,
+      "words": {
+        "today": 8221,
+        "i": 8660,
+        "finally": 8781,
+        "used": 9195,
+        "mine": 9463
+      }
+    },
+    "cheer": {
+      "startMs": 10019,
+      "endMs": 10799,
+      "words": {
+        "everyone": 10019,
+        "was": 10335,
+        "cheering": 10484
+      }
+    },
+    "until": {
+      "startMs": 11638,
+      "endMs": 12567,
+      "words": {
+        "until": 11638,
+        "i": 11932,
+        "remembered": 12046
+      }
+    },
+    "twist": {
+      "startMs": 13000,
+      "endMs": 14141,
+      "words": {
+        "this": 13000,
+        "was": 13237,
+        "my": 13430,
+        "second": 13581,
+        "time": 13904
+      }
+    }
+  },
+  "captions": [
+    {
+      "text": "In",
+      "startMs": 288,
+      "endMs": 460,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": " my",
+      "startMs": 460,
+      "endMs": 631,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": " town,",
+      "startMs": 631,
+      "endMs": 900,
+      "timestampMs": null,
+      "confidence": null,
+      "pageBreakAfter": true
+    },
+    {
+      "text": " everyone",
+      "startMs": 1023,
+      "endMs": 1488,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": " gets",
+      "startMs": 1488,
+      "endMs": 1757,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": " ONE",
+      "startMs": 1757,
+      "endMs": 1977,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": " superpower",
+      "startMs": 1977,
+      "endMs": 2540,
+      "timestampMs": null,
+      "confidence": null,
+      "pageBreakAfter": true
+    },
+    {
+      "text": "But",
+      "startMs": 2781,
+      "endMs": 2951,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": " there's",
+      "startMs": 2951,
+      "endMs": 3273,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": " ONE",
+      "startMs": 3273,
+      "endMs": 3444,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": " rule",
+      "startMs": 3444,
+      "endMs": 3652,
+      "timestampMs": null,
+      "confidence": null,
+      "pageBreakAfter": true
+    },
+    {
+      "text": "You",
+      "startMs": 3940,
+      "endMs": 4125,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": " can",
+      "startMs": 4125,
+      "endMs": 4310,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": " only",
+      "startMs": 4310,
+      "endMs": 4536,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": " use",
+      "startMs": 4536,
+      "endMs": 4721,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": " your",
+      "startMs": 4721,
+      "endMs": 4947,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": " POWER",
+      "startMs": 4947,
+      "endMs": 5215,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": " once",
+      "startMs": 5215,
+      "endMs": 5441,
+      "timestampMs": null,
+      "confidence": null,
+      "pageBreakAfter": true
+    },
+    {
+      "text": "Use",
+      "startMs": 5729,
+      "endMs": 5924,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": " it",
+      "startMs": 5924,
+      "endMs": 6076,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": " twice...",
+      "startMs": 6076,
+      "endMs": 6358,
+      "timestampMs": null,
+      "confidence": null,
+      "pageBreakAfter": true
+    },
+    {
+      "text": " and",
+      "startMs": 6575,
+      "endMs": 6770,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": " you",
+      "startMs": 6770,
+      "endMs": 6965,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": " disappear",
+      "startMs": 6965,
+      "endMs": 7420,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": " FOREVER",
+      "startMs": 7420,
+      "endMs": 7789,
+      "timestampMs": null,
+      "confidence": null,
+      "pageBreakAfter": true
+    },
+    {
+      "text": "Today,",
+      "startMs": 8221,
+      "endMs": 8538,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": " I",
+      "startMs": 8660,
+      "endMs": 8781,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": " finally",
+      "startMs": 8781,
+      "endMs": 9195,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": " used",
+      "startMs": 9195,
+      "endMs": 9463,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": " MINE",
+      "startMs": 9463,
+      "endMs": 9731,
+      "timestampMs": null,
+      "confidence": null,
+      "pageBreakAfter": true
+    },
+    {
+      "text": "Everyone",
+      "startMs": 10019,
+      "endMs": 10335,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": " was",
+      "startMs": 10335,
+      "endMs": 10484,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": " CHEERING...",
+      "startMs": 10484,
+      "endMs": 10799,
+      "timestampMs": null,
+      "confidence": null,
+      "pageBreakAfter": true
+    },
+    {
+      "text": "until",
+      "startMs": 11638,
+      "endMs": 11932,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": " I",
+      "startMs": 11932,
+      "endMs": 12046,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": " remembered",
+      "startMs": 12046,
+      "endMs": 12567,
+      "timestampMs": null,
+      "confidence": null,
+      "pageBreakAfter": true
+    },
+    {
+      "text": "This",
+      "startMs": 13000,
+      "endMs": 13237,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": " was",
+      "startMs": 13237,
+      "endMs": 13430,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": " my",
+      "startMs": 13430,
+      "endMs": 13581,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": " SECOND",
+      "startMs": 13581,
+      "endMs": 13904,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": " time",
+      "startMs": 13904,
+      "endMs": 14141,
+      "timestampMs": null,
+      "confidence": null,
+      "pageBreakAfter": true
+    }
+  ],
+  "cues": [
+    {
+      "src": "audio/one-rule/sfx_ignite.mp3",
+      "startMs": 9063,
+      "volume": 0.6
+    },
+    {
+      "src": "audio/one-rule/sfx_aura.mp3",
+      "startMs": 9463,
+      "volume": 0.3,
+      "endMs": 14481
+    },
+    {
+      "src": "audio/one-rule/sfx_glitch.mp3",
+      "startMs": 13631,
+      "volume": 0.45
+    },
+    {
+      "src": "audio/one-rule/sfx_sting.mp3",
+      "startMs": 13531,
+      "volume": 0.6
+    }
+  ]
+}

@@ -7,5 +7,6 @@ export default defineConfig({
   root: fileURLToPath(new URL('.', import.meta.url)),
   plugins: [viteSingleFile()],
   build: { outDir: '../dist-shorts', emptyOutDir: true, assetsInlineLimit: 1e9, chunkSizeWarningLimit: 1e5 },
-  server: { host: true, port: 5174 },
+  // the repo root is allowed so shots can import story timing files from /stories
+  server: { host: true, port: 5174, fs: { allow: [fileURLToPath(new URL('../..', import.meta.url))] } },
 });
