@@ -20,11 +20,11 @@ export const ISLAND: V3 = [0, 0, 0];
 export const HALL: V3 = [0, 0, 400];
 export const h = (p: V3, x: number, y: number, z: number): V3 => [p[0] + x, p[1] + y, p[2] + z];
 export const BEACH_Z = 37, SEA_Z = 41, WATER_Y = -0.35;
-export const PIGP: V3 = [-0.7, 0, 1.4]; // the pig in the potato patch
+export const PIGP: V3 = [-0.5, 0, 1.0]; // the pig in the potato patch
 export const CUT: V3 = [0.9, 0, 0.9]; // Cutlar
 export const USC: V3 = [24, 0, 8]; // American camp
 export const UKC: V3 = [-24, 0, 8]; // British camp
-export const EXPL: V3 = [0, 0, -40]; // the explanation spot (night)
+export const EXPL: V3 = [0, 0, -70]; // the explanation spot (night)
 export const GRAVE: V3 = [0, 0, 1.4]; // the pig's little grave (shot 15)
 
 // ---------------- key times (s, from the captions) ----------------
@@ -111,16 +111,16 @@ const S5 = (f: number) => dolly([0.0, 1.65, -4.6], [0.0, 1.45, 1.0], pushK(f, 55
 // 6 the American soldiers march in across the meadow
 const S6 = (f: number) => dolly([7.5, 1.4, -5.0], [3.0, 1.3, 1.5], pushK(f, 660, 0.002), { fov: 46 });
 // 7 from the beach: the warships sail in
-const S7 = (f: number) => crane(f, 730, 70, [2, 2.2, 30], [0, 3, 80], [0, 1.8, 33], [-4, 5, 80], 46, 40);
+const S7 = (f: number) => crane(f, 730, 70, [2, 3.2, 30], [-6, 6, 100], [0, 2.4, 34], [-8, 7, 100], 52, 46);
 // 8 the American camp: more soldiers, the cannons roll in
-const S8 = (f: number) => dolly([USC[0] - 1.0, 1.5, USC[2] - 7.0], [USC[0] - 0.5, 1.2, USC[2]], pushK(f, 800, 0.0025), { fov: 46 });
+const S8 = (f: number) => dolly([USC[0] + 0.5, 1.6, USC[2] - 8.5], [USC[0] + 0.6, 1.2, USC[2]], pushK(f, 800, 0.0025), { fov: 46 });
 // 9 golden: the standoff, low between the lines over the dead pig; jolt on "pig"
-const S9 = (f: number) => dolly([0.0, 1.0, -4.6], [0.0, 1.05, 3.0], pushK(f, 870, 0.002), { fov: 48 });
+const S9 = (f: number) => dolly([0.0, 1.1, -15.0], [0.0, 1.0, -8.0], pushK(f, 870, 0.002), { fov: 54 });
 // 10 the beach: the admiral, ships behind; push in for the quote
 const S10a = (f: number) => dolly([0.8, 1.6, BEACH_Z - 6.0], [0.0, 1.7, BEACH_Z + 2.0], pushK(f, 1005, 0.0015), { fov: 46 });
 const S10b = (f: number) => dolly([0.4, 1.7, BEACH_Z - 3.2], [0.0, 1.85, BEACH_Z + 1.0], pushK(f, 1180, 0.002), { fov: 42 });
 // 11 crane over the two camps settling in; calendar
-const S11 = (f: number) => crane(f, 1250, 140, [0, 9, -16], [0, 1.5, 8], [0, 3.2, -6.5], [0, 1.9, 6], 50, 46);
+const S11 = (f: number) => crane(f, 1250, 140, [0, 9, -27], [0, 1.2, -8], [0, 3.0, -16.5], [0, 1.6, -8], 50, 48);
 // 12 the Kaiser's hall: push in to the Kaiser and the map
 const S12 = (f: number) => dolly(Ha(0.0, 1.8, -6.0), Ha(0.0, 1.7, 1.0), pushK(f, 1395, 0.0025), { fov: 44 });
 // 13 night fog: push to the figure under the amber lamp

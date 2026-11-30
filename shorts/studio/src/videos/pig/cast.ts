@@ -378,14 +378,14 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       const e = ex(t, [0, "whistle"], [T_PIG2, "shock"], [T_POTATO, "stern"]);
       P({ i: 1, o: CUTLAR, key: "cutlar", at: CUT, fo: stand(e, { prop: t < T_PIG2 ? ["pick", q((t * 1.4) % 1, 12)] : "point", tilt: t > T_POTATO ? shake(t, 1, 3) : 0 }) });
       const ph = Math.floor(t * 4) % 2;
-      pigAt([PIGP[0] - 0.3 + 0.08 * Math.sin(t), 0, PIGP[2]], "eat", 1, ph);
+      pigAt([PIGP[0] + 0.08 * Math.sin(t), 0, PIGP[2]], "eat", 1.2, ph);
       if (t >= T_POTATO) { const k = pop(t, T_POTATO); card(out, "angry", 500, 400, wordBurst("MY POTATOES!", "#ffe27a", 62), [CUT[0] + 0.1, 2.35, CUT[2] - 0.2], 0.85 * k, 0.68 * k, { rot: 0.08 }); }
       break;
     }
     case 4: {
       const dead = t >= T_SHOT + 0.08;
       P({ i: 1, o: CUTLAR_G, key: "cutlarG", at: CUT, fo: stand(ex(t, [0, "stern"], [T_SHOT + 0.4, "nervous"], [T_TEN, "smile"]), { prop: t >= T_TEN - 0.2 ? "paperUp" : null }) });
-      pigAt([PIGP[0] - 0.3, 0, PIGP[2]], dead ? "dead" : "eat");
+      pigAt(PIGP, dead ? "dead" : "eat", 1.2);
       if (t >= T_SHOT && t < T_SHOT + 0.6) { const v = q((t - T_SHOT) / 0.6, 30); card(out, `puff${v}`, 300, 300, (p) => fxPuff(p, v), [CUT[0] - 0.5, 1.35, CUT[2] - 0.2], 1.1, 1.1, { soft: true }); }
       if (t >= T_SHOT && t < T_SHOT + 0.9) { const k = pop(t, T_SHOT); card(out, "bang", 500, 400, wordBurst("BANG!", "#ffe27a"), [CUT[0] - 0.1, 2.3, CUT[2] - 0.3], 0.8 * k, 0.64 * k, { rot: -0.1 }); }
       if (t >= T_TEN) { const k = pop(t, T_TEN); card(out, "bill10", 500, 280, bill("$10"), [CUT[0] + 0.05, 2.2, CUT[2] - 0.3], 0.7 * k, 0.39 * k, { rot: 0.06 }); }
@@ -395,7 +395,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       const gr: V3 = [-1.3, 0, 0.9];
       P({ i: 1, o: CUTLAR, key: "cutlar", at: CUT, fo: stand(ex(t, [0, "smile"], [T_HUNDRED, "shock"], [T_ARREST, "nervous"]), { tilt: t > T_ARREST ? shake(t, 1, 2) : 0 }) });
       P({ i: 2, o: GRIFFIN, key: "griffin", at: gr, fo: stand(ex(t, [0, "stern"], [T_HUNDRED, "proud"]), { prop: t > T_ARREST - 0.2 ? "point" : "paperUp" }) });
-      pigAt([PIGP[0] - 0.3, 0, PIGP[2] + 0.9], "dead");
+      pigAt([PIGP[0] - 0.2, 0, PIGP[2] + 0.6], "dead", 1.1);
       if (t >= T_HUNDRED && t < T_ARREST - 0.1) { const k = pop(t, T_HUNDRED); card(out, "bill100", 500, 280, bill("$100"), [gr[0] - 0.05, 2.25, gr[2] - 0.3], 0.8 * k, 0.45 * k, { rot: -0.06 }); }
       if (t >= T_ARREST - 0.1) { const k = pop(t, T_ARREST - 0.1); card(out, "cuffs", 500, 300, cuffs, [0, 2.3, 0.6], 0.9 * k, 0.54 * k); }
       break;
@@ -420,10 +420,10 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     }
     case 9: {
       for (let k = 0; k < 4; k++) {
-        P({ i: 40 + k, o: US[k % 3], key: `us${k % 3}`, at: [2.2 + 0.35 * k, 0, 0.6 + 1.5 * k], fo: stand(ex(t, [0, "stern"], [T_STARING + 0.1 * k, "dazed"], [T_DEADPIG, "shock"]), { tilt: shake(t, 40 + k, 1.2) }) });
-        P({ i: 50 + k, o: UK[k % 3], key: `uk${k % 3}`, at: [-2.2 - 0.35 * k, 0, 0.6 + 1.5 * k], fo: stand(ex(t, [0, "stern"], [T_STARING + 0.1 * k, "dazed"], [T_DEADPIG, "shock"]), { tilt: shake(t, 50 + k, 1.2) }) });
+        P({ i: 40 + k, o: US[k % 3], key: `us${k % 3}`, at: [1.1 + 0.3 * k, 0, -9.6 + 1.3 * k], fo: stand(ex(t, [0, "stern"], [T_STARING + 0.1 * k, "dazed"], [T_DEADPIG, "shock"]), { tilt: shake(t, 40 + k, 1.2) }) });
+        P({ i: 50 + k, o: UK[k % 3], key: `uk${k % 3}`, at: [-1.1 - 0.3 * k, 0, -9.6 + 1.3 * k], fo: stand(ex(t, [0, "stern"], [T_STARING + 0.1 * k, "dazed"], [T_DEADPIG, "shock"]), { tilt: shake(t, 50 + k, 1.2) }) });
       }
-      pigAt([0, 0, 2.6], "dead");
+      pigAt([0, 0, -9.4], "dead", 1.1);
       break;
     }
     case 10: {
@@ -436,18 +436,18 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     }
     case 11: {
       for (let k = 0; k < 4; k++) {
-        P({ i: 70 + k, o: US[k % 3], key: `us${k % 3}`, at: [2.4 + 1.3 * k, 0.08, 3 + 1.2 * (k % 2)], blob: false, fo: sit(k % 2 ? "sleep" : "whistle", 2 * Math.sin(t * 2 + k)) });
-        P({ i: 80 + k, o: UK[k % 3], key: `uk${k % 3}`, at: [-2.4 - 1.3 * k, 0.08, 3 + 1.2 * (k % 2)], blob: false, fo: sit(k % 2 ? "yawn" : "tired", 2 * Math.sin(t * 2 + k)) });
+        P({ i: 70 + k, o: US[k % 3], key: `us${k % 3}`, at: [1.4 + 1.2 * k, 0.08, -9 + 1.0 * (k % 2)], blob: false, fo: sit(k % 2 ? "sleep" : "whistle", 2 * Math.sin(t * 2 + k)) });
+        P({ i: 80 + k, o: UK[k % 3], key: `uk${k % 3}`, at: [-1.4 - 1.2 * k, 0.08, -9 + 1.0 * (k % 2)], blob: false, fo: sit(k % 2 ? "yawn" : "tired", 2 * Math.sin(t * 2 + k)) });
       }
-      if (t >= T_FIRED - 0.6 && t < T_CAMPED) { card(out, "cannonI", 340, 280, cannonIcon, [0, 2.4, 5.0], 0.8, 0.66); const k = pop(t, T_FIRED); if (k > 0) card(out, "noX", 400, 400, noX, [0, 2.4, 4.9], 0.85 * k, 0.85 * k); }
-      if (t >= T_TWELVE - 0.15) { const k = pop(t, T_TWELVE - 0.15); card(out, "cal12", 400, 440, calendar("ONLY", "12", "YEARS"), [0, 2.6, 5.2], 1.0 * k, 1.1 * k, { rot: 0.05 }); }
+      if (t >= T_FIRED - 0.6 && t < T_CAMPED) { card(out, "cannonI", 340, 280, cannonIcon, [0, 2.3, -8.4], 0.8, 0.66); const k = pop(t, T_FIRED); if (k > 0) card(out, "noX", 400, 400, noX, [0, 2.3, -8.5], 0.85 * k, 0.85 * k); }
+      if (t >= T_TWELVE - 0.15) { const k = pop(t, T_TWELVE - 0.15); card(out, "cal12", 400, 440, calendar("FOR", "12", "YEARS"), [0, 2.5, -8.2], 1.0 * k, 1.1 * k, { rot: 0.05 }); }
       break;
     }
     case 12: {
       P({ i: 90, o: KAISER, key: "kaiser", at: Ha(0.5, 0, 1.4), fo: stand(ex(t, [0, "stern"], [T_DECIDE, "proud"], [T_GAVE, "grin"]), { prop: t >= T_DECIDE - 0.2 ? "point" : null }) });
       const us = t >= T_GAVE;
-      card(out, `kmap${us ? 1 : 0}`, 800, 600, mapCard(true, 2, us ? "us" : ""), Ha(-1.3, 1.9, 0.4), 1.45, 1.09, { yaw: Math.PI });
-      if (t >= T_DECIDE && t < T_DECIDE + 0.5) { const v = q((t - T_DECIDE) / 0.5, 30); card(out, `burst${v}`, 500, 500, (p) => fxBurst(p, v, "#fff3b0"), Ha(-1.3, 2.0, 0.3), 1.6, 1.6); }
+      card(out, `kmap${us ? 1 : 0}`, 800, 600, mapCard(true, 2, us ? "us" : ""), Ha(-0.85, 1.95, 0.4), 1.3, 0.98, { yaw: Math.PI });
+      if (t >= T_DECIDE && t < T_DECIDE + 0.5) { const v = q((t - T_DECIDE) / 0.5, 30); card(out, `burst${v}`, 500, 500, (p) => fxBurst(p, v, "#fff3b0"), Ha(-0.85, 2.0, 0.3), 1.6, 1.6); }
       break;
     }
     case 13: {

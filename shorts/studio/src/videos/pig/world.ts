@@ -193,10 +193,10 @@ export class World {
     for (let k = 0; k < 6; k++) {
       const z = -0.6 + k * 0.7;
       ib.add(new THREE.CylinderGeometry(0.22, 0.22, 6.0, 8, 1, false, 0, Math.PI).rotateZ(Math.PI / 2).rotateX(-Math.PI / 2).translate(0, 0.0, z), lam("soil", () => ({ map: soil })));
-      for (let x = -2.6; x <= 2.6; x += 0.55) ib.add(new THREE.ConeGeometry(0.16, 0.32, 5).translate(x + (k % 2) * 0.25, 0.32, z), col(k % 2 ? "#4f9a3a" : "#5aa846"));
+      for (let x = -2.6; x <= 2.6; x += 0.55) ib.add(new THREE.ConeGeometry(0.09, 0.16, 5).translate(x + (k % 2) * 0.25, 0.26, z), col(k % 2 ? "#4f9a3a" : "#5aa846"));
     }
-    for (let x = -3.6; x <= 3.6; x += 0.4) for (const z of [-1.6, 4.2]) { bx(ib, col("#f0ead8"), x - 0.04, 0, z - 0.03, x + 0.04, 0.85, z + 0.03); }
-    for (const z of [-1.6, 4.2]) { bx(ib, col("#f0ead8"), -3.6, 0.55, z - 0.02, 3.6, 0.63, z + 0.02); bx(ib, col("#f0ead8"), -3.6, 0.25, z - 0.02, 3.6, 0.33, z + 0.02); }
+    for (let x = -3.6; x <= 3.6; x += 0.4) for (const z of [4.2]) { bx(ib, col("#f0ead8"), x - 0.04, 0, z - 0.03, x + 0.04, 0.85, z + 0.03); }
+    for (const z of [4.2]) { bx(ib, col("#f0ead8"), -3.6, 0.55, z - 0.02, 3.6, 0.63, z + 0.02); bx(ib, col("#f0ead8"), -3.6, 0.25, z - 0.02, 3.6, 0.33, z + 0.02); }
     for (const x of [-3.6, 3.6]) for (let z = -1.6; z <= 4.2; z += 0.4) bx(ib, col("#f0ead8"), x - 0.03, 0, z - 0.04, x + 0.03, 0.85, z + 0.04);
     // the two camps: tents, flag poles, the American cannons (separate groups so they can roll in)
     const flagUS = lam("usFlag", () => ({ map: usFlag(), side: THREE.DoubleSide })), flagUK = lam("ukFlag", () => ({ map: ukFlag(), side: THREE.DoubleSide }));
@@ -235,7 +235,7 @@ export class World {
       }
       sb2.build(g);
       const fl = mesh(new THREE.PlaneGeometry(4, 2.5).translate(2, 0, 0), flagUK, g, false); fl.position.set(-L / 2, 12, 0); fl.rotation.y = Math.PI;
-      const x = -26 + k * 26, z = 78 + k * 14; g.position.set(x, WATER_Y, z); g.rotation.y = 0.12 * (k - 1); I.add(g); this.ships.push({ g, x, z });
+      const x = -26 + k * 26, z = 95 + k * 15; g.position.set(x, WATER_Y, z); g.rotation.y = 0.12 * (k - 1); I.add(g); this.ships.push({ g, x, z });
     }
     I.position.set(...ISLAND); R.add(I);
 
@@ -324,7 +324,7 @@ export class World {
     const wm = (this.water.material as THREE.MeshLambertMaterial).map; if (wm) wm.offset.set(t * 0.004, -t * 0.006);
     // the warships sail in on "warships" and stay; before that they are far off to the west
     const sail = id < 7 ? 0 : id === 7 ? Math.min(1, Math.max(0, (t - (T_WARSHIPS - 1.6)) / 2.2)) : 1;
-    this.ships.forEach((sh, k) => { const off = (1 - sail) * (90 + 20 * k); sh.g.position.set(sh.x - off, WATER_Y + 0.15 * Math.sin(t * 1.3 + k), sh.z); sh.g.visible = id !== 1 || true; });
+    this.ships.forEach((sh, k) => { const off = (1 - sail) * (90 + 20 * k); sh.g.position.set(sh.x - off, WATER_Y + 0.15 * Math.sin(t * 1.3 + k), sh.z); sh.g.visible = id >= 7 && id !== 12; });
     // the cannons roll in on "cannons"
     const roll = id < 8 ? 0 : id === 8 ? Math.min(1, Math.max(0, (t - (T_CANNONS - 0.5)) / 0.7)) : 1;
     this.cannons.forEach((c, k) => { c.g.position.x = c.x + (1 - roll) * (9 + 2 * k); c.g.visible = roll > 0; });
