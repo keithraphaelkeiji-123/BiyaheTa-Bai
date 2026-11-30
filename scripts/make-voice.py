@@ -20,6 +20,7 @@ available, sound effects fall back to simple synthesized ones (see synth_sfx).
 import base64
 import json
 import os
+import re
 import subprocess
 import sys
 import urllib.error
@@ -29,7 +30,7 @@ import numpy as np
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 API = "https://api.elevenlabs.io/v1"
-TAIL_MS = 1300  # picture keeps going after the last word (the empty-playground ending)
+TAIL_MS = 1300  # default: picture keeps going after the last word (script.json "tail" overrides, seconds)
 
 
 def post(path, body, accept="application/json"):
@@ -117,7 +118,20 @@ def synth_sfx(name, seconds, path, sr=44100):
             y[i] = acc
         return y
 
-    if name == "ignite":   # rising whoosh into a deep boom
+    name = re.sub(r"\d+$", "", name)  # glitch2 -> glitch
+    if name == "zap":      # electric dash: fast rising band of noise with crackles
+        sweep = lowpass(noise, 800 + 7000 * np.clip(t / 0.25, 0, 1)) * np.exp(-np.maximum(t - 0.2, 0) * 6)
+        crack = lowpass(((rng.random(n) > 0.995) * rng.standard_normal(n) * 4).astype(np.float32), 6000) * np.exp(-t * 3)
+        x = sweep / (np.abs(sweep).max() + 1e-6) + crack
+    elif name == "cheer":  # crowd applause: many short claps with a warm noise bed
+        x = np.zeros(n, np.float32)
+        for c in rng.uniform(0, seconds * 0.9, int(seconds * 90)):
+            i = int(c * sr)
+            L = min(n - i, int(0.03 * sr))
+            x[i:i + L] += rng.standard_normal(L).astype(np.float32) * np.exp(-np.arange(L) / (0.006 * sr)) * rng.uniform(0.3, 1)
+        x = x + 0.15 * lowpass(noise, 1500)
+        x *= np.clip(t / 0.15, 0, 1) * np.clip((seconds - t) / 0.8, 0, 1)
+    elif name == "ignite":   # rising whoosh into a deep boom
         whoosh = lowpass(noise, 300 + 5000 * np.clip(t / 0.35, 0, 1) ** 2) * np.exp(-np.maximum(t - 0.35, 0) * 5)
         boom = np.sin(2 * np.pi * (70 * t - 25 * t ** 2)) * np.exp(-t * 3.2) * (t > 0.3)
         x = 0.9 * whoosh / (np.abs(whoosh).max() + 1e-6) + 1.0 * boom
@@ -140,6 +154,51 @@ def synth_sfx(name, seconds, path, sr=44100):
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", wav, "-b:a", "192k", path], check=True)
     os.remove(wav)
     return True
+
+
+def make_music(seconds, path, opts, sr=44100):
+    """Original storytelling bed: minor-key pad, plucked arpeggio and soft bass (i-VI-III-VII), synthesized."""
+    import soundfile as sf
+    from scipy.signal import lfilter
+    bpm = opts.get("bpm", 96)
+    beat = 60 / bpm
+    n = int((seconds + 1) * sr)
+    t = np.arange(n) / sr
+    out = np.zeros(n, np.float32)
+    hz = lambda m: 440 * 2 ** ((m - 69) / 12)
+    prog = [[57, 60, 64], [53, 57, 60], [48, 52, 55], [55, 59, 62]]  # Am F C G
+    bar = 4 * beat
+    for b in range(int(seconds / bar) + 2):
+        chord = prog[b % 4]
+        t0 = b * bar
+        i0, i1 = int(t0 * sr), min(n, int((t0 + bar + 0.6) * sr))
+        tt = t[i0:i1] - t0
+        env = np.clip(tt / 0.8, 0, 1) * np.clip((bar + 0.6 - tt) / 0.6, 0, 1)
+        for m in chord:  # pad: two detuned voices per note
+            for det in (-0.12, 0.12):
+                f = hz(m) * 2 ** (det / 12)
+                out[i0:i1] += 0.05 * env * (np.sin(2 * np.pi * f * tt) + 0.3 * np.sin(4 * np.pi * f * tt))
+        bi = min(n, int((t0 + bar) * sr))  # bass
+        bt = t[i0:bi] - t0
+        out[i0:bi] += 0.16 * np.sin(2 * np.pi * hz(chord[0] - 12) * bt) * np.exp(-bt * 1.2)
+        arp = chord + [chord[0] + 12]
+        for k in range(8):  # eighth-note bell arpeggio, an octave up
+            s0 = t0 + k * beat / 2
+            j0, j1 = int(s0 * sr), min(n, int((s0 + 0.6) * sr))
+            at = t[j0:j1] - s0
+            f = hz(arp[(k * 3) % 4] + 12)
+            out[j0:j1] += 0.06 * np.exp(-at * 7) * (np.sin(2 * np.pi * f * at) + 0.25 * np.sin(4 * np.pi * f * at))
+    out = lfilter([0.18], [1, -0.82], out).astype(np.float32)  # soften highs
+    d = int(0.29 * sr)                                          # simple echo for space
+    echo = np.zeros_like(out)
+    echo[d:] = out[:-d] * 0.35
+    out = out + echo
+    fade = np.clip((seconds - t) / 1.5, 0, 1) * np.clip(t / 0.5, 0, 1)
+    out = (out * fade / (np.abs(out).max() + 1e-6) * 0.9).astype(np.float32)
+    wav = path.replace(".mp3", ".wav")
+    sf.write(wav, out, sr)
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", wav, "-b:a", "160k", path], check=True)
+    os.remove(wav)
 
 
 def main():
@@ -202,7 +261,8 @@ def main():
                              **({"pageBreakAfter": True} if i == n - 1 or i in breaks else {})})
         k += n
 
-    timing = {"id": sid, "fps": 30, "durationMs": words[-1]["endMs"] + TAIL_MS, "plate": f"plates/{sid}.mp4",
+    tail_ms = round(script.get("tail", TAIL_MS / 1000) * 1000)
+    timing = {"id": sid, "fps": 30, "durationMs": words[-1]["endMs"] + tail_ms, "plate": f"plates/{sid}.mp4",
               "audio": {"vo": f"audio/{sid}/vo.mp3"}, "beats": lines, "captions": captions}
 
     for fx in script.get("sfx", []):
@@ -226,6 +286,16 @@ def main():
                 cue["endMs"] = at(fx["until"])
             timing.setdefault("cues", []).append(cue)
 
+    if script.get("endCard"):
+        timing["endCard"] = {"text": script["endCard"], "startMs": words[-1]["endMs"] + 500}
+    if "music" in script:
+        path = os.path.join(audio_dir, "music.mp3")
+        if force or not os.path.exists(path):
+            print("music: synthesizing bed")
+            make_music(timing["durationMs"] / 1000, path, script["music"])
+        timing["audio"]["music"] = f"audio/{sid}/music.mp3"
+        timing.setdefault("cues", []).insert(0, {"src": timing["audio"]["music"], "startMs": 0,
+                                                 "endMs": timing["durationMs"], "volume": script["music"].get("volume", 0.15)})
     json.dump(timing, open(os.path.join(story_dir, "timing.json"), "w"), indent=2)
     print(f"✓ {sid}: {len(words)} words, {timing['durationMs'] / 1000:.2f}s")
     for b, l in lines.items():
