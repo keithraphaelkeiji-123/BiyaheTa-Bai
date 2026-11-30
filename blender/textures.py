@@ -131,18 +131,68 @@ def save(img, name, quality=92):
 
 
 # ---------------------------------------------------------------- outfit: Kai
+SKINS = {"light": C("#efcaa4"), "tan": C("#d29a6a"), "brown": C("#8f5b3c")}
+
+# An outfit: top style (hoodie | track | tee), sleeves (pinstripe | solid | stripes | short),
+# emblem (("text", "K") | ("number", "23") | ("bolt",) | ("heart",) | ("star",) | None),
+# pants (jeans | joggers | leggings), colors, and a skin tone from SKINS.
 KAI = dict(
-    skin=C("#efcaa4"),
-    jacket=C("#1d2a52"),
-    jacket_light=C("#2a3b6d"),
-    lining=C("#ecebe6"),
-    sleeve=C("#f1f0ea"),
-    stripe=C("#1d2a52"),
-    denim=C("#8b9ab3"),
-    shoe=C("#f3f3f1"),
-    sole=C("#9c9fa6"),
-    patch=C("#e8d9b8"),
+    skin=SKINS["light"], top="hoodie", sleeves="pinstripe", emblem=("text", "K"), star_patch=True, pants="jeans",
+    jacket=C("#1d2a52"), jacket_light=C("#2a3b6d"), lining=C("#ecebe6"), sleeve=C("#f1f0ea"), stripe=C("#1d2a52"),
+    emblem_color=C("#ecebe6"), denim=C("#8b9ab3"), shoe=C("#f3f3f1"), sole=C("#9c9fa6"), patch=C("#e8d9b8"),
 )
+OUTFITS = {
+    "kai": KAI,
+    "leo": dict(skin=SKINS["tan"], top="track", sleeves="stripes", emblem=("bolt",), pants="joggers",
+                jacket=C("#f4c21f"), jacket_light=C("#ffd54a"), lining=C("#1b1b1f"), stripe=C("#1b1b1f"),
+                emblem_color=C("#1b1b1f"), denim=C("#232428"), pants_stripe=C("#f4c21f"),
+                shoe=C("#e3402f"), sole=C("#f2f2f2"), shoe_accent=C("#f2f2f2")),
+    "mia": dict(skin=SKINS["tan"], top="tee", sleeves="short", emblem=("heart",), pants="leggings",
+                jacket=C("#ff7eb6"), jacket_light=C("#ff9cc8"), lining=C("#ffffff"), emblem_color=C("#ffffff"),
+                denim=C("#6b4fa0"), shoe=C("#f5f5f5"), sole=C("#d7d7dc"), shoe_accent=C("#ff7eb6")),
+    "kid1": dict(skin=SKINS["brown"], top="tee", sleeves="short", emblem=("number", "23"), pants="jeans",
+                 jacket=C("#3fae5a"), jacket_light=C("#5cc574"), lining=C("#ffffff"), emblem_color=C("#ffffff"),
+                 denim=C("#3d5a80"), shoe=C("#f3f3f1"), sole=C("#9c9fa6"), shoe_accent=C("#3fae5a")),
+    "kid2": dict(skin=SKINS["light"], top="hoodie", sleeves="solid", emblem=None, pants="joggers",
+                 jacket=C("#ff8a3d"), jacket_light=C("#ffa05f"), lining=C("#fff1e0"), emblem_color=C("#ffffff"),
+                 denim=C("#c9b48a"), shoe=C("#2b2b2b"), sole=C("#e8e8e8"), shoe_accent=C("#ffffff")),
+    "kid3": dict(skin=SKINS["tan"], top="tee", sleeves="short", emblem=("star",), pants="joggers",
+                 jacket=C("#7a5cff"), jacket_light=C("#9479ff"), lining=C("#ffffff"), emblem_color=C("#ffd23f"),
+                 denim=C("#1f2026"), pants_stripe=C("#ffffff"), shoe=C("#f3f3f1"), sole=C("#9c9fa6"), shoe_accent=C("#7a5cff")),
+}
+SANS_BOLD = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
+
+
+def star_pts(cx, cy, R, inner=0.45):
+    import math
+    return [(cx + (R if i % 2 == 0 else R * inner) * math.cos(-math.pi / 2 + i * math.pi / 5),
+             cy + (R if i % 2 == 0 else R * inner) * math.sin(-math.pi / 2 + i * math.pi / 5)) for i in range(10)]
+
+
+def draw_emblem(img, w, h, emblem, cx, cy, size, col, outline):
+    """Chest print: text/number, lightning bolt, heart or star, centred at (cx, cy) in pixels."""
+    if not emblem:
+        return img
+    kind = emblem[0]
+    if kind in ("text", "number"):
+        f = ImageFont.truetype(SERIF_BOLD if kind == "text" else SANS_BOLD, int(size * SS))
+        o = mask(w, h, lambda d, s: d.text((cx * s, cy * s), emblem[1], font=f, anchor="mm", fill=255, stroke_width=5 * s))
+        m = mask(w, h, lambda d, s: d.text((cx * s, cy * s), emblem[1], font=f, anchor="mm", fill=255))
+    else:
+        if kind == "bolt":
+            pts = [(0.1, -0.5), (-0.28, 0.06), (0.0, 0.06), (-0.12, 0.5), (0.3, -0.12), (0.03, -0.12), (0.18, -0.5)]
+            poly = [(cx + x * size, cy + y * size) for x, y in pts]
+        elif kind == "star":
+            poly = star_pts(cx, cy, size * 0.5)
+        else:  # heart
+            import math
+            poly = [(cx + size * 0.5 * 16 * math.sin(t) ** 3 / 16,
+                     cy - size * 0.5 * (13 * math.cos(t) - 5 * math.cos(2 * t) - 2 * math.cos(3 * t) - math.cos(4 * t)) / 16)
+                    for t in np.linspace(0, 2 * math.pi, 60)]
+        o = mask(w, h, lambda d, s: d.polygon([(x * s, y * s) for x, y in poly], fill=255, outline=255, width=6 * s))
+        m = mask(w, h, lambda d, s: d.polygon([(x * s, y * s) for x, y in poly], fill=255))
+    img = comp(img, o, outline)
+    return comp(img, m, col)
 
 
 def rib(w, h, col, rng, spacing=7):
@@ -153,6 +203,10 @@ def rib(w, h, col, rng, spacing=7):
 
 
 def draw_torso(face, w, h, rng, o):
+    if o.get("top") == "track":
+        return draw_track(face, w, h, rng, o)
+    if o.get("top") == "tee":
+        return draw_tee(face, w, h, rng, o)
     img = fabric(w, h, o["jacket"], rng)
     band = int(h * 0.11)
     if face in ("front", "back", "left", "right"):
@@ -183,14 +237,8 @@ def draw_torso(face, w, h, rng, o):
             cx = 0.5 + sgn * 0.31
             pk = [(cx - sgn * 0.06, 0.58, cx + sgn * 0.04, 0.84)]
             img = folds(img, pk, w, h, width=5, blur=1.2, dark=0.55, light=0.25)
-        # chest monogram (original)
-        f = ImageFont.truetype(SERIF_BOLD, int(0.2 * h * SS))
-        mono = mask(w, h, lambda d, s: d.text((0.78 * w * s, 0.29 * h * s), "K", font=f, anchor="mm", fill=255,
-                                              stroke_width=0))
-        mono_o = mask(w, h, lambda d, s: d.text((0.78 * w * s, 0.29 * h * s), "K", font=f, anchor="mm", fill=255,
-                                                stroke_width=5 * s))
-        img = comp(img, mono_o, o["jacket"] * 0.6)
-        img = comp(img, mono, o["lining"])
+        # chest print (original)
+        img = draw_emblem(img, w, h, o.get("emblem"), 0.78 * w, 0.29 * h, 0.2 * h, o.get("emblem_color", o["lining"]), o["jacket"] * 0.6)
         img = folds(img, [(0.08, 0.18, 0.2, 0.42), (0.92, 0.18, 0.8, 0.42), (0.2, 0.86, 0.32, 0.72), (0.8, 0.86, 0.68, 0.72)],
                     w, h, width=7, blur=6, dark=0.22, light=0.1)
         img = shade(img, side=0.2, bottom=0.1)
@@ -214,6 +262,62 @@ def draw_torso(face, w, h, rng, o):
     return img
 
 
+def draw_track(face, w, h, rng, o):
+    img = fabric(w, h, o["jacket"], rng, grain=0.02, mottle=0.08)
+    band, collar = int(h * 0.09), int(h * 0.1)
+    if face in ("front", "back", "left", "right"):
+        img[h - band:] = rib(w, band, o["jacket"] * 0.85, rng)
+        img[:collar] = rib(w, collar, o["lining"], rng) if face == "back" else img[:collar]
+    if face == "front":
+        col = mask(w, h, lambda d, s: d.polygon([(0.3 * w * s, 0), (0.5 * w * s, 0.16 * h * s), (0.7 * w * s, 0),
+                                                  (0.62 * w * s, 0), (0.5 * w * s, 0.08 * h * s), (0.38 * w * s, 0)], fill=255))
+        img = comp(img, col, o["lining"])
+        zx = 0.5 * w
+        img = comp(img, mask(w, h, lambda d, s: d.rectangle([(zx - 5) * s, 0.12 * h * s, (zx + 5) * s, (h - band) * s], fill=255)), o["lining"])
+        img = comp(img, mask(w, h, lambda d, s: [d.rectangle([(zx - 3) * s, y * s, (zx + 3) * s, (y + 2) * s], fill=255)
+                                                  for y in range(int(0.14 * h), h - band, 6)]), C("#c9ccd4"))
+        img = draw_emblem(img, w, h, o.get("emblem"), 0.75 * w, 0.3 * h, 0.22 * h, o.get("emblem_color", o["lining"]), o["jacket"] * 0.7)
+        img = folds(img, [(0.1, 0.2, 0.22, 0.45), (0.9, 0.2, 0.78, 0.45)], w, h, width=7, blur=6, dark=0.18, light=0.1)
+        img = shade(img, side=0.18, bottom=0.08)
+    elif face == "back":
+        img = draw_emblem(img, w, h, o.get("emblem"), 0.5 * w, 0.45 * h, 0.4 * h, o.get("emblem_color", o["lining"]), o["jacket"] * 0.7)
+        img = shade(img, side=0.18, bottom=0.08)
+    elif face in ("left", "right"):
+        for x0 in (0.36, 0.56):
+            img = comp(img, mask(w, h, lambda d, s, x0=x0: d.rectangle([x0 * w * s, 0, (x0 + 0.1) * w * s, (h - band) * s], fill=255)), o["stripe"])
+        img = shade(img, side=0.1, bottom=0.08)
+    elif face == "top":
+        nk = mask(w, h, lambda d, s: d.ellipse([0.3 * w * s, 0.15 * h * s, 0.7 * w * s, 0.85 * h * s], fill=255), 8)
+        img = img * (1 - 0.5 * nk[..., None])
+    return img
+
+
+def draw_tee(face, w, h, rng, o):
+    img = fabric(w, h, o["jacket"], rng, grain=0.025, mottle=0.1)
+    if face in ("front", "back", "left", "right"):
+        hem = int(0.95 * h)
+        img[hem:hem + 4] *= 0.75
+    if face == "front":
+        neck = mask(w, h, lambda d, s: d.ellipse([0.34 * w * s, -0.13 * h * s, 0.66 * w * s, 0.13 * h * s], fill=255))
+        ring = mask(w, h, lambda d, s: d.ellipse([0.32 * w * s, -0.15 * h * s, 0.68 * w * s, 0.15 * h * s], fill=255))
+        img = comp(img, ring, o["jacket_light"] * 0.9)
+        img = comp(img, neck, o["skin"] * 0.85)
+        img = draw_emblem(img, w, h, o.get("emblem"), 0.5 * w, 0.48 * h, 0.36 * h, o.get("emblem_color", o["lining"]), o["jacket"] * 0.6)
+        img = folds(img, [(0.12, 0.25, 0.25, 0.5), (0.88, 0.25, 0.75, 0.5), (0.3, 0.92, 0.42, 0.8)], w, h, width=7, blur=6, dark=0.16, light=0.1)
+        img = shade(img, side=0.18, bottom=0.06)
+    elif face == "back":
+        ring = mask(w, h, lambda d, s: d.ellipse([0.36 * w * s, -0.08 * h * s, 0.64 * w * s, 0.08 * h * s], fill=255))
+        img = comp(img, ring, o["jacket_light"] * 0.9)
+        img = shade(img, side=0.18, bottom=0.06)
+    elif face in ("left", "right"):
+        img = comp(img, mask(w, h, lambda d, s: stitches(d, s, [(0.5 * w, 0), (0.5 * w, 0.95 * h)], dash=9, gap=7)), o["jacket"] * 0.6)
+        img = shade(img, side=0.1, bottom=0.06)
+    elif face == "top":
+        nk = mask(w, h, lambda d, s: d.ellipse([0.3 * w * s, 0.15 * h * s, 0.7 * w * s, 0.85 * h * s], fill=255), 8)
+        img = comp(img, nk * 0.9, o["skin"] * 0.7)
+    return img
+
+
 def pinstripe(w, h, o, rng):
     img = fabric(w, h, o["sleeve"], rng, grain=0.025)
     st = mask(w, h, lambda d, s: [d.line([(x * s, 0), (x * s, h * s)], fill=255, width=3 * s) for x in range(9, w, 19)], 0.4)
@@ -223,23 +327,32 @@ def pinstripe(w, h, o, rng):
 def draw_arm(part, face, w, h, rng, o):
     if face == "bottom":
         return fabric(w, h, o["skin"], rng, grain=0.01, mottle=0.05) * 0.92
-    img = pinstripe(w, h, o, rng)
+    style = o.get("sleeves", "pinstripe")
+    skin = lambda ww, hh: fabric(ww, hh, o["skin"], rng, grain=0.01, mottle=0.05)
+    if style == "short":  # tee sleeve over a bare arm
+        if face == "top":
+            return shade(fabric(w, h, o["jacket"], rng), side=0.1)
+        img = skin(w, h)
+        s1 = int(0.3 * h)
+        img[:s1] = fabric(w, s1, o["jacket"], rng)
+        img[s1 - 8:s1] = img[s1 - 8:s1] * 0.8
+        img[s1:s1 + 10] *= 0.85  # sleeve shadow
+        img[int(0.9 * h):int(0.9 * h) + 3] *= 0.85  # wrist crease
+        return shade(img, side=0.12, bottom=0.03)
+    img = pinstripe(w, h, o, rng) if style == "pinstripe" else fabric(w, h, o["jacket"], rng)
+    if style == "stripes" and ((part == "LeftArm" and face == "left") or (part == "RightArm" and face == "right")):
+        for x0 in (0.3, 0.56):
+            img = comp(img, mask(w, h, lambda d, s, x0=x0: d.rectangle([x0 * w * s, 0, (x0 + 0.14) * w * s, 0.8 * h * s], fill=255)), o["stripe"])
     if face == "top":
         return shade(img, side=0.1)
     c0, c1 = int(0.80 * h), int(0.90 * h)
-    img[c0:c1] = rib(w, c1 - c0, o["jacket"], rng)
+    img[c0:c1] = rib(w, c1 - c0, o["jacket"] if style == "pinstripe" else o["jacket"] * 0.85, rng)
     img[c1:] = fabric(w, h - c1, o["skin"], rng, grain=0.01, mottle=0.05)
     img[c1:c1 + 6] *= 0.75  # cuff shadow on the hand
     img = folds(img, [(0.1, 0.47, 0.5, 0.52), (0.55, 0.53, 0.9, 0.47), (0.2, 0.74, 0.8, 0.77)], w, h,
                 width=5, blur=4, dark=0.2, light=0.08)
-    if part == "LeftArm" and face == "left":  # star patch on the outer sleeve
-        import math
-        cx, cy, R = 0.5 * w, 0.3 * h, 0.36 * w
-        pts = []
-        for i in range(10):
-            r = R if i % 2 == 0 else R * 0.45
-            a = -math.pi / 2 + i * math.pi / 5
-            pts.append((cx + r * math.cos(a), cy + r * math.sin(a)))
+    if o.get("star_patch") and part == "LeftArm" and face == "left":  # star patch on the outer sleeve
+        pts = star_pts(0.5 * w, 0.3 * h, 0.36 * w)
         sh = mask(w, h, lambda d, s: d.polygon([((x + 3) * s, (y + 5) * s) for x, y in pts], fill=255), 3)
         img = img * (1 - 0.35 * sh[..., None])
         st = mask(w, h, lambda d, s: d.polygon([(x * s, y * s) for x, y in pts], fill=255))
@@ -254,24 +367,38 @@ def draw_leg(part, face, w, h, rng, o):
         img = fabric(w, h, C("#3b3d42"), rng)
         tr = mask(w, h, lambda d, s: [d.line([(0, y * s), (w * s, y * s)], fill=255, width=4 * s) for y in range(10, h, 22)])
         return comp(img, tr, C("#2a2c30"))
-    img = fabric(w, h, o["denim"], rng, grain=0.05, mottle=0.18)
+    pants = o.get("pants", "jeans")
     yy, xx = np.mgrid[0:h, 0:w]
-    img *= (1 + 0.05 * np.sin((xx + yy) * 1.3))[..., None]                   # twill
-    img *= (0.94 + 0.12 * fbm(w, h, 3, 3, rng)[..., None] * (1 + 0.3 * np.sin(xx * 0.9))[..., None])
+    if pants == "jeans":
+        img = fabric(w, h, o["denim"], rng, grain=0.05, mottle=0.18)
+        img *= (1 + 0.05 * np.sin((xx + yy) * 1.3))[..., None]                   # twill
+        img *= (0.94 + 0.12 * fbm(w, h, 3, 3, rng)[..., None] * (1 + 0.3 * np.sin(xx * 0.9))[..., None])
+    else:
+        img = fabric(w, h, o["denim"], rng, grain=0.025 if pants == "joggers" else 0.012, mottle=0.1)
     if face == "top":
         return img
-    if face == "front":
+    if pants != "jeans":
+        outer = (part == "LeftLeg" and face == "left") or (part == "RightLeg" and face == "right")
+        if pants == "joggers":
+            if outer and o.get("pants_stripe") is not None:
+                img = comp(img, mask(w, h, lambda d, s: d.rectangle([0.42 * w * s, 0, 0.58 * w * s, 0.72 * h * s], fill=255)), o["pants_stripe"])
+            c0 = int(0.72 * h)
+            img[c0:int(0.8 * h)] = rib(w, int(0.8 * h) - c0, o["denim"] * 0.9, rng)
+            img = folds(img, [(0.1, 0.5, 0.9, 0.52), (0.2, 0.66, 0.8, 0.68)], w, h, width=4, blur=4, dark=0.18, light=0.1)
+        hem = int(0.79 * h)
+    elif face == "front":
         fade = np.exp(-(((xx - 0.5 * w) / (0.28 * w)) ** 2 + ((yy - 0.3 * h) / (0.22 * h)) ** 2))
         img = img * (1 + 0.22 * fade[..., None])
         img = folds(img, [(0.25, 0.55, 0.75, 0.57), (0.3, 0.6, 0.7, 0.62), (0.5, 0.05, 0.5, 0.45)], w, h,
                     width=5, blur=4, dark=0.18, light=0.15)
     seam_x = 0.5 * w
-    if face in ("left", "right"):
+    if pants == "jeans" and face in ("left", "right"):
         img = comp(img, mask(w, h, lambda d, s: d.line([(seam_x * s, 0), (seam_x * s, 0.78 * h * s)], fill=255, width=4 * s), 1),
                    o["denim"] * 0.65)
         img = comp(img, mask(w, h, lambda d, s: stitches(d, s, [(seam_x + 6, 0), (seam_x + 6, 0.78 * h)], col_w=2, dash=7, gap=5)),
                    C("#c9a25a"))
-    img = folds(img, [(0.1, 0.62, 0.9, 0.6), (0.15, 0.7, 0.85, 0.72)], w, h, width=4, blur=4, dark=0.15, light=0.1)
+    if pants == "jeans":
+        img = folds(img, [(0.1, 0.62, 0.9, 0.6), (0.15, 0.7, 0.85, 0.72)], w, h, width=4, blur=4, dark=0.15, light=0.1)
     hem = int(0.79 * h)
     img[hem - 4:hem] *= 0.7
     # sneakers
@@ -288,7 +415,7 @@ def draw_leg(part, face, w, h, rng, o):
     if (part == "LeftLeg" and face == "left") or (part == "RightLeg" and face == "right"):
         sw = mask(w, h, lambda d, s: d.line([(0.15 * w * s, (s1 - 8) * s), (0.5 * w * s, (s0 + 18) * s), (0.85 * w * s, (s0 + 10) * s)],
                                              fill=255, width=9 * s, joint="curve"))
-        img = comp(img, sw, o["jacket"])
+        img = comp(img, sw, o.get("shoe_accent", o["jacket"]))
     return shade(img, side=0.14, bottom=0.0)
 
 
@@ -473,9 +600,14 @@ def plastic_normal(n=512):
 
 if __name__ == "__main__":
     os.makedirs(OUT, exist_ok=True)
-    print("clothing"); clothing_atlas(KAI, "kai_clothing.jpg")
+    only = sys.argv[1:]  # optional: names of outfits to (re)build
+    for name, o in OUTFITS.items():
+        if not only or name in only:
+            print("clothing", name); clothing_atlas(o, f"{name}_clothing.jpg")
     print("faces")
-    for k in ("worried", "grin", "cry", "smile", "serious"):
-        face_tex(k, KAI["skin"], f"face_{k}.jpg")
-    print("cap"); cap_tex("kai_cap.jpg")
-    print("ground"); flagstone(); grass(); sand(); plastic_normal()
+    for skin, col in SKINS.items():
+        for k in ("worried", "grin", "cry", "smile", "serious"):
+            face_tex(k, col, f"face_{k}.jpg" if skin == "light" else f"face_{k}_{skin}.jpg")
+    if not only:
+        print("cap"); cap_tex("kai_cap.jpg")
+        print("ground"); flagstone(); grass(); sand(); plastic_normal()

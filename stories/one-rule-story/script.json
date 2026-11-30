@@ -1,0 +1,231 @@
+{
+  "id": "one-rule-story",
+  "title": "One Rule",
+  "endCard": "PART 2?",
+  "lead_in": 0.3,
+  "tail": 2.4,
+  "voice": {
+    "engine": "kokoro",
+    "kokoro_voice": {
+      "am_puck": 0.35,
+      "af_heart": 0.65
+    },
+    "speed": 1.08,
+    "pitch": 1.7,
+    "tempo": 1.04,
+    "voice_id": "TX3LPaxmHKxFdv7VOQHJ",
+    "model_id": "eleven_multilingual_v2",
+    "settings": {
+      "stability": 0.35,
+      "similarity_boost": 0.8,
+      "style": 0.55,
+      "use_speaker_boost": true
+    }
+  },
+  "lines": [
+    {
+      "beat": "hook",
+      "say": "In my town, everyone gets one superpower.",
+      "show": "In my town, | everyone gets ONE superpower",
+      "pauseAfter": 0.25
+    },
+    {
+      "beat": "rule",
+      "say": "But there's one rule.",
+      "show": "But there's ONE rule",
+      "pauseAfter": 0.3
+    },
+    {
+      "beat": "once",
+      "say": "You can only use your power once.",
+      "show": "You can only use your POWER once",
+      "pauseAfter": 0.3
+    },
+    {
+      "beat": "warn",
+      "say": "Use it twice... and you disappear forever.",
+      "show": "Use it twice... | and you disappear FOREVER",
+      "pauseAfter": 0.6
+    },
+    {
+      "beat": "leo",
+      "say": "My best friend Leo got super speed.",
+      "show": "My best friend Leo | got SUPER SPEED",
+      "pauseAfter": 0.3
+    },
+    {
+      "beat": "race",
+      "say": "He used it once to win a race, and everyone went crazy.",
+      "show": "He used it once | to win a race, | and everyone went CRAZY",
+      "pauseAfter": 0.55
+    },
+    {
+      "beat": "slip",
+      "say": "But a week later, his little sister slipped off the tower.",
+      "show": "But a week later, | his little sister | SLIPPED off the tower",
+      "pauseAfter": 0.35
+    },
+    {
+      "beat": "again",
+      "say": "Leo used his power again... and caught her.",
+      "show": "Leo used his power AGAIN... | and caught her",
+      "pauseAfter": 0.4
+    },
+    {
+      "beat": "gone",
+      "say": "Then he just... vanished.",
+      "show": "Then he just... | VANISHED",
+      "pauseAfter": 0.8
+    },
+    {
+      "beat": "today",
+      "say": "Today, I finally got mine.",
+      "show": "Today, | I finally got MINE",
+      "pauseAfter": 0.35
+    },
+    {
+      "beat": "fire",
+      "say": "Fire.",
+      "show": "FIRE",
+      "pauseAfter": 0.5
+    },
+    {
+      "beat": "cheer",
+      "say": "Everyone was cheering...",
+      "show": "Everyone was CHEERING...",
+      "pauseAfter": 0.6
+    },
+    {
+      "beat": "until",
+      "say": "until I remembered.",
+      "show": "until I remembered",
+      "pauseAfter": 0.5
+    },
+    {
+      "beat": "five",
+      "say": "When I was five... I already used it once.",
+      "show": "When I was five... | I already used it ONCE",
+      "pauseAfter": 0.0
+    }
+  ],
+  "music": {
+    "volume": 0.16
+  },
+  "sfx": [
+    {
+      "id": "zap",
+      "prompt": "Electric super speed dash whoosh with lightning crackle",
+      "seconds": 1.5,
+      "at": [
+        "race",
+        "race",
+        -0.2
+      ],
+      "volume": 0.55
+    },
+    {
+      "id": "cheer",
+      "prompt": "Group of excited kids cheering and clapping on a playground",
+      "seconds": 3,
+      "at": [
+        "race",
+        "crazy",
+        -0.3
+      ],
+      "volume": 0.5
+    },
+    {
+      "id": "zap2",
+      "prompt": "Electric super speed dash whoosh with lightning crackle",
+      "seconds": 1.5,
+      "at": [
+        "again",
+        "again",
+        -0.15
+      ],
+      "volume": 0.55
+    },
+    {
+      "id": "glitch",
+      "prompt": "Digital glitch disappearing zap, short sharp electronic stutter",
+      "seconds": 1.5,
+      "at": [
+        "gone",
+        "vanished",
+        -0.1
+      ],
+      "volume": 0.45
+    },
+    {
+      "id": "sting",
+      "prompt": "Dramatic suspense bass drop hit",
+      "seconds": 2,
+      "at": [
+        "gone",
+        "vanished",
+        -0.05
+      ],
+      "volume": 0.55
+    },
+    {
+      "id": "ignite",
+      "prompt": "Huge fire ignition whoosh, power-up burst, deep boom",
+      "seconds": 2.5,
+      "at": [
+        "fire",
+        "fire",
+        -0.4
+      ],
+      "volume": 0.6
+    },
+    {
+      "id": "aura",
+      "prompt": "Roaring magical fire aura, crackling flames",
+      "seconds": 6,
+      "at": [
+        "fire",
+        "fire",
+        0.0
+      ],
+      "until": [
+        "five",
+        "once",
+        0.6
+      ],
+      "volume": 0.3
+    },
+    {
+      "id": "cheer2",
+      "prompt": "Group of excited kids cheering and clapping on a playground",
+      "seconds": 3,
+      "at": [
+        "cheer",
+        "everyone",
+        -0.1
+      ],
+      "volume": 0.45
+    },
+    {
+      "id": "glitch2",
+      "prompt": "Digital glitch disappearing zap, short sharp electronic stutter",
+      "seconds": 1.5,
+      "at": [
+        "five",
+        "once",
+        0.0
+      ],
+      "volume": 0.45
+    },
+    {
+      "id": "sting2",
+      "prompt": "Dramatic suspense bass drop hit",
+      "seconds": 2,
+      "at": [
+        "five",
+        "once",
+        -0.05
+      ],
+      "volume": 0.6
+    }
+  ]
+}
