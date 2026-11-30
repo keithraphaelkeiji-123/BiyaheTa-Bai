@@ -3,6 +3,7 @@
 //
 //   cd web && npm run shorts:build && npm run shorts:render                 # -> renders/plates/power.mp4
 //   npm run shorts:render -- --short power --frames 0,55,90 --stills        # PNG stills only (fast checks)
+//   npm run shorts:render -- --short one-rule-story --workers 3             # split frames across browsers
 //
 import { createRequire } from 'node:module';
 import { execFileSync } from 'node:child_process';
@@ -24,28 +25,37 @@ const stills = args.includes('--stills');
 const outDir = path.join(root, 'renders', 'plates');
 mkdirSync(outDir, { recursive: true });
 
-const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
-const tab = await browser.newPage({ viewport: { width: 1080, height: 1920 }, deviceScaleFactor: 1 });
-tab.on('console', m => { if (m.type() === 'error') console.log('[page]', m.text()); });
-tab.on('pageerror', e => console.log('[page error]', e.message));
-await tab.goto(`${pathToFileURL(page).href}?record&short=${name}`);
-await tab.evaluate(() => window.short.ready);
-const { duration, fps } = await tab.evaluate(() => ({ duration: window.short.duration, fps: window.short.fps }));
+const workers = Number(opt('--workers', 1));
+const launch = async () => {
+  const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+  const tab = await browser.newPage({ viewport: { width: 1080, height: 1920 }, deviceScaleFactor: 1 });
+  tab.on('console', m => { if (m.type() === 'error') console.log('[page]', m.text()); });
+  tab.on('pageerror', e => console.log('[page error]', e.message));
+  await tab.goto(`${pathToFileURL(page).href}?record&short=${name}`);
+  await tab.evaluate(() => window.short.ready);
+  return { browser, tab };
+};
+const first = await launch();
+const { duration, fps } = await first.tab.evaluate(() => ({ duration: window.short.duration, fps: window.short.fps }));
 const total = Math.round(duration * fps);
 const frames = only ?? [...Array(total).keys()];
 const dir = stills ? outDir : mkdtempSync(path.join(tmpdir(), `short-${name}-`));
 
+// split the frames into contiguous chunks, one browser per worker
+const chunks = Array.from({ length: workers }, (_, w) => frames.map((f, k) => [f, k]).filter((_, k) => Math.floor(k * workers / frames.length) === w));
 const t0 = Date.now();
-for (const [k, f] of frames.entries()) {
-  await tab.evaluate(([t, f]) => window.short.renderAt(t, f), [f / fps, f]);
-  const file = stills ? path.join(dir, `${name}_${String(f).padStart(4, '0')}.png`) : path.join(dir, `${String(k).padStart(5, '0')}.png`);
-  await tab.screenshot({ path: file });
-  if (k % 10 === 0 || stills) {
-    const per = (Date.now() - t0) / (k + 1) / 1000;
-    console.log(`frame ${f} (${k + 1}/${frames.length})  ${per.toFixed(2)}s/frame`);
+let done = 0;
+await Promise.all(chunks.map(async (chunk, w) => {
+  const { browser, tab } = w === 0 ? first : await launch();
+  for (const [f, k] of chunk) {
+    await tab.evaluate(([t, f]) => window.short.renderAt(t, f), [f / fps, f]);
+    const file = stills ? path.join(dir, `${name}_${String(f).padStart(4, '0')}.png`) : path.join(dir, `${String(k).padStart(5, '0')}.png`);
+    await tab.screenshot({ path: file });
+    done++;
+    if (done % 30 === 0 || stills) console.log(`${done}/${frames.length} frames  ${((Date.now() - t0) / done / 1000).toFixed(2)}s/frame`);
   }
-}
-await browser.close();
+  await browser.close();
+}));
 
 if (!stills) {
   const mp4 = path.join(outDir, `${name}.mp4`);

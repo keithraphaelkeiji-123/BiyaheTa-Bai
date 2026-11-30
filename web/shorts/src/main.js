@@ -5,8 +5,9 @@ import { createStage } from './engine.js';
 import power from './shots/power.js';
 import oneRule from './shots/one-rule.js';
 import lineup from './shots/lineup.js';
+import oneRuleStory from './shots/one-rule-story.js';
 
-const SHORTS = { power, 'one-rule': oneRule, lineup };
+const SHORTS = { power, 'one-rule': oneRule, 'one-rule-story': oneRuleStory, lineup };
 const W = 1080, H = 1920;
 const params = new URLSearchParams(location.search);
 const short = SHORTS[params.get('short') || 'power'];

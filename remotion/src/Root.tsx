@@ -7,12 +7,14 @@ import { Short, type Cue } from './Short';
 import type { Caption } from '@remotion/captions';
 import power from './captions/power.json';
 import oneRule from '../../stories/one-rule/timing.json';
+import oneRuleStory from '../../stories/one-rule-story/timing.json';
 
-type Entry = { id: string; fps: number; durationMs: number; plate: string; captions: Caption[]; vo?: string; cues?: Cue[] };
+type Entry = { id: string; fps: number; durationMs: number; plate: string; captions: Caption[]; vo?: string; cues?: Cue[]; endCard?: { text: string; startMs: number } };
 
 const SHORTS: Entry[] = [
   power,
   { ...oneRule, vo: oneRule.audio.vo, cues: oneRule.cues },
+  { ...oneRuleStory, vo: oneRuleStory.audio.vo, cues: oneRuleStory.cues, endCard: oneRuleStory.endCard },
 ];
 
 export const RemotionRoot: React.FC = () => (
@@ -26,7 +28,7 @@ export const RemotionRoot: React.FC = () => (
         height={1920}
         fps={s.fps}
         durationInFrames={Math.round((s.durationMs / 1000) * s.fps)}
-        defaultProps={{ plate: s.plate, captions: s.captions, vo: s.vo, cues: s.cues }}
+        defaultProps={{ plate: s.plate, captions: s.captions, vo: s.vo, cues: s.cues, endCard: s.endCard }}
       />
     ))}
   </>

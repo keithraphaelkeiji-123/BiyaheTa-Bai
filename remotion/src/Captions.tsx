@@ -81,7 +81,9 @@ export const Captions: React.FC<{ captions: Caption[]; style?: CaptionStyle; com
       {pages.map((page, i) => {
         const from = Math.round((page.startMs / 1000) * fps);
         const next = pages[i + 1];
-        const until = next ? Math.round((next.startMs / 1000) * fps) : durationInFrames; // last page stays up
+        // a page stays up until the next one; the last one clears ~1 s after its last word (room for an end card)
+        const lastWordEnd = page.tokens[page.tokens.length - 1].toMs;
+        const until = next ? Math.round((next.startMs / 1000) * fps) : Math.min(durationInFrames, Math.round(((lastWordEnd + 1000) / 1000) * fps));
         return (
           <Sequence key={page.startMs} from={from} durationInFrames={Math.max(1, until - from)} layout="none">
             <Page page={page} style={style} />

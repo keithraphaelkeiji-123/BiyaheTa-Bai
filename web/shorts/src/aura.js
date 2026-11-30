@@ -15,6 +15,7 @@ const PARTS = [
 
 export const PALETTES = {
   fire: { core: [1.0, 0.78, 0.3], mid: [1.0, 0.36, 0.03], edge: [0.7, 0.07, 0.0], light: 0xff7a1f },
+  speed: { core: [1.0, 1.0, 0.82], mid: [1.0, 0.8, 0.1], edge: [0.85, 0.42, 0.0], light: 0xffd23a },
   instinct: { core: [0.9, 0.97, 1.0], mid: [0.3, 0.6, 1.0], edge: [0.08, 0.12, 0.6], light: 0x6aa8ff },
 };
 

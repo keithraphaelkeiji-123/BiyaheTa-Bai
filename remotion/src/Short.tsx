@@ -1,6 +1,6 @@
 // One short = the 3D plate rendered by web/shorts + voiceover, sound cues and captions on top.
 import React from 'react';
-import { AbsoluteFill, Audio, OffthreadVideo, Sequence, interpolate, staticFile, useVideoConfig } from 'remotion';
+import { AbsoluteFill, Audio, OffthreadVideo, Sequence, interpolate, spring, staticFile, useCurrentFrame, useVideoConfig } from 'remotion';
 import type { Caption } from '@remotion/captions';
 import { Captions } from './Captions';
 
@@ -10,6 +10,24 @@ export type ShortProps = Record<string, unknown> & {
   captions: Caption[];
   vo?: string;
   cues?: Cue[];
+  endCard?: { text: string; startMs: number };
+};
+
+// "PART 2?" style end card: big outlined text that slams in
+const EndCard: React.FC<{ text: string }> = ({ text }) => {
+  const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
+  const pop = spring({ frame, fps, config: { damping: 9, stiffness: 180, mass: 0.7 } });
+  return (
+    <AbsoluteFill style={{ alignItems: 'center', justifyContent: 'center' }}>
+      <div style={{
+        fontFamily: 'Montserrat, sans-serif', fontWeight: 700, fontSize: 170, letterSpacing: '-0.02em', color: '#ffd23f',
+        WebkitTextStroke: '14px black', paintOrder: 'stroke fill', textShadow: '0 10px 30px rgba(0,0,0,0.45)',
+        transform: `scale(${interpolate(pop, [0, 1], [2.2, 1])}) rotate(${interpolate(pop, [0, 1], [-8, -3])}deg)`,
+        opacity: interpolate(pop, [0, 0.3], [0, 1], { extrapolateRight: 'clamp' }),
+      }}>{text}</div>
+    </AbsoluteFill>
+  );
 };
 
 const CueAudio: React.FC<{ cue: Cue }> = ({ cue }) => {
@@ -28,11 +46,16 @@ const CueAudio: React.FC<{ cue: Cue }> = ({ cue }) => {
   );
 };
 
-export const Short: React.FC<ShortProps> = ({ plate, captions, vo, cues = [] }) => (
+export const Short: React.FC<ShortProps> = ({ plate, captions, vo, cues = [], endCard }) => (
   <AbsoluteFill style={{ backgroundColor: 'black' }}>
     <OffthreadVideo src={staticFile(plate)} muted />
     {vo ? <Audio src={staticFile(vo)} /> : null}
     {cues.map(c => <CueAudio key={c.src} cue={c} />)}
     <Captions captions={captions} />
+    {endCard ? (
+      <Sequence from={Math.round((endCard.startMs / 1000) * 30)} layout="none">
+        <EndCard text={endCard.text} />
+      </Sequence>
+    ) : null}
   </AbsoluteFill>
 );

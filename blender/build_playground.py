@@ -261,7 +261,7 @@ def build():
     # main tower behind-left of the character, second tower behind-right
     tower(-6.0, 13.0, 4.5, 6.0, "#e2502c", "#2c6fd1", "#2f9e4c", "#2f9e4c", open_sides=("front", "right"))
     stairs(-6.0, 10.0, 4.5, 3.0, "#2c6fd1", "#2f9e4c")
-    tower(9.0, 17.0, 3.0, 5.0, "#e2502c", "#2c6fd1", "#2f9e4c", "#2c6fd1", open_sides=("left",))
+    tower(9.0, 17.0, 3.0, 5.0, "#e2502c", "#2c6fd1", "#2f9e4c", "#2c6fd1", open_sides=("left", "front"))
     tube_slide([(-3.2, 13.0, 5.6), (0.5, 13.4, 5.0), (3.6, 11.6, 3.9), (4.6, 8.6, 2.6), (3.2, 6.2, 1.5), (0.6, 5.6, 1.05)], 1.05, "#f4c21a")
     box("SlideExit", (2.4, 2.2, 0.25), (-0.2, 5.6, 0.55), mat("Slide"), bevel=0.05)
     for x, y, s in ((-22, 30, 1.2), (-12, 34, 1.0), (2, 38, 1.3), (16, 33, 1.1), (25, 26, 1.0), (-28, 18, 1.1), (30, 12, 1.2),
