@@ -9,6 +9,6 @@
 - Commit each finished MP4 to the working branch so the raw link works.
 - After a video is delivered, start the next one right away without asking: pick a new real-history story yourself
   and use Normal Adam (Kokoro am_adam) unless the user says otherwise.
-- Never repeat a topic. Done already: the Emu War (the user made it themselves), plus every title on the
+- Never repeat a topic. Done already: the Emu War and the Great Hanoi Rat Hunt (the user made them themselves), plus every title on the
   shelf (The Lake That Went Down the Drain, Strong, The Sweetest Disaster, Twice, Miss Unsinkable, The Bridge That
   Fell for a Song, The Dancing Plague, The Great Stink, Tarrare's Spy Mission). Check shorts/shorts_shelf.html too.
