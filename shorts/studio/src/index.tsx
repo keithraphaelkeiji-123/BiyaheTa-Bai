@@ -9,6 +9,7 @@ import { StinkShort, STINK_FRAMES } from "./videos/stink/Stink";
 import { SpyShort, SPY_FRAMES } from "./videos/spy/Spy";
 import { PigShort, PIG_FRAMES } from "./videos/pig/Pig";
 import { BostonShort, BOSTON_FRAMES } from "./videos/boston/Boston";
+import { MoonShort, MOON_FRAMES } from "./videos/moon/Moon";
 import { AtomShort, ATOM_FRAMES } from "./videos/atom/Atom";
 import { ShipShort, SHIP_FRAMES } from "./videos/ship/Ship";
 
@@ -23,6 +24,7 @@ const Root: React.FC = () => (
     <Composition id="SpyShort" component={SpyShort} durationInFrames={SPY_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="PigShort" component={PigShort} durationInFrames={PIG_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="BostonShort" component={BostonShort} durationInFrames={BOSTON_FRAMES} fps={30} width={1080} height={1920} />
+    <Composition id="MoonShort" component={MoonShort} durationInFrames={MOON_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="ShipShort" component={ShipShort} durationInFrames={SHIP_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="AtomShort" component={AtomShort} durationInFrames={ATOM_FRAMES} fps={30} width={1080} height={1920} />
   </>
