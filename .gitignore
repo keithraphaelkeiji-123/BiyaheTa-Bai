@@ -1,0 +1,6 @@
+.venv/
+node_modules/
+web/dist/
+renders/
+__pycache__/
+*.blend1

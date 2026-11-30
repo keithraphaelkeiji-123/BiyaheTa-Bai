@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>Blocky Animator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion: a toy studio for a game character
+   IDEA a building baseplate under open sky, controls like a game hotbar
+   PICTURE the live 3D character on its stud baseplate, filling the screen
+   COLOUR sky blue ground, baseplate green, sunny yellow accent, white UI chips
+   TYPE Fredoka (display) + Nunito (UI)
+   LAYOUT full-screen stage; title top-left; hotbar of moves across the bottom on laptop and phone */
+:root{color-scheme:light dark;--sky1:light-dark(#5fb4ff,#0d1b3d);--sky2:light-dark(#d4ecff,#24366b);--ink:light-dark(#0f2340,#f2f6ff);--chip:light-dark(#ffffffe8,#14203de6);--chip-edge:light-dark(#0f234026,#ffffff2a);--accent:#ffc928;--accent-ink:#2b1d00;--muted:light-dark(#36507a,#a9b9dc)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0}
+body{background:linear-gradient(var(--sky1),var(--sky2) 70%);background-color:var(--sky2);color:var(--ink);font:600 15px/1.4 Nunito,system-ui,sans-serif;overflow:hidden}
+#stage{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.top{position:fixed;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding-top:calc(14px + env(safe-area-inset-top,0px));padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px));pointer-events:none}
+h1{font:700 clamp(28px,4.4vw,44px)/1.05 Fredoka,system-ui,sans-serif;letter-spacing:-.02em;margin:0;color:#fff;text-shadow:0 2px 0 #0f234055}
+.sub{margin:4px 0 0;color:#fff;opacity:.92;font-size:14px;text-shadow:0 1px 0 #0f234055}
+.now{pointer-events:auto;background:var(--chip);border:1px solid var(--chip-edge);border-radius:14px;padding:8px 12px;font-size:13px;color:var(--muted);text-align:right;white-space:nowrap}
+.now b{display:block;font:600 20px/1.1 Fredoka,sans-serif;color:var(--ink);text-transform:capitalize}
+.bar{position:fixed;left:0;right:0;bottom:0;padding-bottom:calc(14px + env(safe-area-inset-bottom,0px));padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;align-items:center;gap:10px}
+.moves{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;max-width:760px}
+.moves button{font:600 16px Fredoka,sans-serif;min-height:44px;padding:0 16px;border-radius:14px;border:1px solid var(--chip-edge);background:var(--chip);color:var(--ink);cursor:pointer;display:flex;align-items:center;gap:8px;text-transform:capitalize;box-shadow:0 3px 0 #0f23402e}
+.moves button kbd{font:700 11px Nunito,sans-serif;color:var(--muted);border:1px solid var(--chip-edge);border-radius:6px;padding:1px 5px}
+.moves button:hover{transform:translateY(-1px)}
+.moves button:active{transform:translateY(2px);box-shadow:none}
+.moves button[aria-pressed=true]{background:var(--accent);color:var(--accent-ink);border-color:#c99700}
+.moves button[aria-pressed=true] kbd{color:var(--accent-ink);border-color:#2b1d0040}
+.moves button:focus-visible,.tools button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.tools{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:10px;background:var(--chip);border:1px solid var(--chip-edge);border-radius:14px;padding:6px 12px;font-size:13px;color:var(--muted)}
+.tools button{font:700 13px Nunito,sans-serif;min-height:36px;padding:0 12px;border-radius:10px;border:1px solid var(--chip-edge);background:transparent;color:var(--ink);cursor:pointer}
+.tools label{display:flex;align-items:center;gap:8px;white-space:nowrap}
+input[type=range]{accent-color:#e0a800;width:120px}
+#speedv{font-variant-numeric:tabular-nums;color:var(--ink);width:3.2em}
+select{font:700 13px Nunito,sans-serif;min-height:36px;border-radius:10px;border:1px solid var(--chip-edge);background:var(--chip);color:var(--ink);padding:0 8px}
+@media(max-width:600px){.sub{display:none}.moves button{padding:0 12px;font-size:15px}.moves button kbd{display:none}input[type=range]{width:90px}}
+</style>
+</head>
+<body>
+<canvas id="stage" aria-label="3D character preview. Drag to orbit, scroll or pinch to zoom."></canvas>
+<header class="top">
+  <div>
+    <h1>Blocky Animator</h1>
+    <p class="sub">Drag to orbit · scroll to zoom · keys 1–6 switch moves</p>
+  </div>
+  <div class="now" aria-live="polite">Now playing<b id="nowname">idle</b></div>
+</header>
+<nav class="bar">
+  <div class="moves" id="moves" role="toolbar" aria-label="Animations"></div>
+  <div class="tools">
+    <button id="pause" type="button">Pause</button>
+    <label for="speed">Speed <input id="speed" type="range" min="0.25" max="2" step="0.05" value="1"> <span id="speedv">1.00×</span></label>
+    <label for="charsel" id="charwrap" hidden>Character <select id="charsel"></select></label>
+  </div>
+</nav>
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>
