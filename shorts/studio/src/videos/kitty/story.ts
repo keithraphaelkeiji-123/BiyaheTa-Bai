@@ -120,19 +120,19 @@ const S3 = (f: number) => { const x = strollX(T(f)); return { pos: [x - 0.4, 0.4
 // 4 the operating table: slow push past the surgeons to the cat and the wiring diagram
 const S4 = (f: number) => dolly(Lb(0.6, 2.3, -1.6), Lb(0.1, 1.5, 4.0), pushK(f, 352, 0.0025), { fov: 50 });
 // 5 the lab floor: low side track, the cat ignores the orders and heads for the food bowl
-const S5 = (f: number) => { const x = lerp(0.2, 1.2, glide((f - 530) / 125)); return { pos: Lb(x, 0.9, -2.6), look: Lb(x + 0.1, 0.6, 3.0), fov: 54 } as Shot; };
+const S5 = (f: number) => { const x = Math.min(1.2, labCatX(T(f)) + 0.25); return { pos: Lb(x, 0.85, -1.9), look: Lb(x + 0.1, 0.65, 2.0), fov: 54 } as Shot; };
 // 6 the table again, tight: the hunger switch
-const S6 = (f: number) => dolly(Lb(-0.8, 1.9, 0.0), Lb(0.0, 1.35, 3.4), pushK(f, 655, 0.004), { fov: 46 });
+const S6 = (f: number) => dolly(Lb(-0.3, 2.0, -0.9), Lb(0.3, 1.45, 3.0), pushK(f, 655, 0.002), { fov: 50 });
 // 7 the money pile: orbit-ish swing round it and the ready cat
-const S7 = (f: number) => { const a = lerp(-0.45, 0.25, glide((f - 740) / 165)); return { pos: Lb(-2.6 + 5.2 * Math.sin(a), 2.0, 2.6 - 5.2 * Math.cos(a)), look: Lb(-2.4, 1.5, 2.8), fov: 52 } as Shot; };
+const S7 = (f: number) => { const a = lerp(-0.45, 0.25, glide((f - 740) / 165)); return { pos: Lb(-2.6 + 5.2 * Math.sin(a), 2.0, 2.6 - 5.2 * Math.cos(a)), look: Lb(-1.7, 1.4, 2.6), fov: 56 } as Shot; };
 // 8 the park street: push toward the van's open door, the bench beyond
-const S8 = (f: number) => dolly([-1.2, 1.5, -7.5], [-2.6, 1.1, 2.5], pushK(f, 905, 0.0035), { fov: 52 });
+const S8 = (f: number) => dolly([0.4, 1.7, -7.8], [-1.3, 1.3, 2.8], pushK(f, 905, 0.003), { fov: 54 });
 // 9 low beside the road: the cat walks out, the taxi comes in from the left
 const S9 = (f: number) => crane(f, 1018, 90, [-1.2, 0.7, -5.2], [CAT_X, 0.45, -0.4], [-1.6, 0.8, -5.6], [CAT_X, 0.45, -1.2], 54, 56);
 // 10 the office: push to the desk and the report
-const S10 = (f: number) => dolly(Of(0.7, 2.2, -2.6), Of(0.0, 1.3, 3.4), pushK(f, 1188, 0.0022), { fov: 50 });
+const S10 = (f: number) => dolly(Of(0.7, 2.2, -3.0), Of(0.0, 1.5, 3.4), pushK(f, 1188, 0.0014), { fov: 54 });
 // 11 night office: side track with the men pushing the crate
-const S11 = (f: number) => { const x = lerp(1.6, 0.2, glide((f - 1420) / 92)); return { pos: Of(x, 1.5, -2.4), look: Of(x - 0.4, 1.2, 3.0), fov: 50 } as Shot; };
+const S11 = (f: number) => { const x = lerp(1.6, 0.2, glide((f - 1420) / 92)); return { pos: Of(x, 1.4, -2.8), look: Of(x - 0.4, 1.1, 2.0), fov: 52 } as Shot; };
 // 12 night office: the money stack grows; crane up its side
 const S12 = (f: number) => crane(f, 1512, 148, Of(1.6, 1.0, -1.8), Of(0.0, 1.4, 3.0), Of(1.2, 2.2, -2.6), Of(0.0, 2.0, 3.0), 50, 52);
 // 13 the office by day: the stamp, then crane out to the empty in-tray and the portrait
@@ -175,7 +175,7 @@ export const whipAmount = whipAt;
 // ---------------- lens ----------------
 export type Dof = { f: number; dur?: number; cInf: number; focus?: (f: number) => V3 };
 export const DOF: Dof[] = [
-  { f: 0, cInf: 10 }, { f: 162, cInf: 6 }, { f: 300, cInf: 12 }, { f: 352, cInf: 10 }, { f: 530, cInf: 10 }, { f: 655, cInf: 12 },
+  { f: 0, cInf: 10 }, { f: 162, cInf: 6 }, { f: 300, cInf: 5 }, { f: 352, cInf: 10 }, { f: 530, cInf: 10 }, { f: 655, cInf: 12 },
   { f: 740, cInf: 10 }, { f: 905, cInf: 6 }, { f: 1018, cInf: 10 }, { f: 1188, cInf: 10 }, { f: 1420, cInf: 8 }, { f: 1512, cInf: 8 },
   { f: 1660, cInf: 10 },
 ];

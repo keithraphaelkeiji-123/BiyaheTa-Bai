@@ -447,8 +447,8 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       P({ i: 1, o: SCI[0], key: "sci0", at: Lb(-1.6, 0, 3.0), fo: stand(ex(t, [0, "smile"], [ST.T_SPY, "grin"]), { prop: "paperUp" }) });
       P({ i: 2, o: AGENT[2], key: "ag2", at: Lb(1.6, 0, 3.2), fo: stand(ex(t, [0, "stern"], [ST.T_MILLIONS, "proud"])) });
       for (let k = 0; k < 3; k++) icon(`m1${k}`, 400, 300, money, Lb(-4.3 + 0.4 * k, 1.15 + 0.25 * k, 2.4 + 0.3 * k), ST.T_MILLIONS + 0.15 * k, 1.0, 0.75);
-      burst("1960s", "1960s", "#ffe27a", Lb(-0.9, 2.9, 3.4), ST.T_1960, 1.3, 120, -0.06);
-      board("cia", "THE CIA", "", Lb(1.0, 2.6, 3.6), ST.T_CIA, 1.4, "#d0e0ff");
+      burst("1960s", "1960s", "#ffe27a", Lb(-0.35, 2.75, 3.4), ST.T_1960, 1.3, 120, -0.06);
+      board("cia", "THE CIA", "", Lb(0.25, 2.35, 3.4), ST.T_CIA, 1.1, "#d0e0ff");
       burst("millions", "$ MILLIONS", "#b8f0b8", Lb(-1.4, 1.9, 2.2), ST.T_MILLIONS, 1.3, 80, 0.06);
       burst("spy", "SPY!", "#ff8a6a", Lb(0.75, 1.95, 2.2), ST.T_SPY, 0.9, 140, 0.1);
       break;
@@ -457,15 +457,15 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       benchMen(ex(t, [0, "stern"], [ST.T_SECRET, "nervous"]), ex(t, [0, "neutral"], [ST.T_SECRET, "stern"]));
       board("cold", "THE COLD WAR", "", [BENCH[0], 2.9, BENCH[2] + 0.3], ST.T_COLD, 2.0, "#d0e0ff");
       say("psst", "TOP SECRET...", [BENCH[0] + 0.9, 2.0, BENCH[2] - 0.2], ST.T_SECRET, 1.2, 62);
-      for (let k = 0; k < 3; k++) P({ i: 70 + k, o: [SCI[2], BENCHMEN[0], AGENT[1]][k], key: `pw${k}`, at: [-5 + 3.5 * k + 0.5 * Math.sin(t * 0.6 + k), 0.03, 6.7], fo: { mode: "stroll", phase: ((t * 1.3 + k * 0.37) % 1), lift: 40, expr: "neutral" }, scale: 0.95 });
+      for (let k = 0; k < 2; k++) P({ i: 70 + k, o: [SCI[2], AGENT[1]][k], key: `pw${k}`, at: [-4.5 + 8.5 * k + 0.5 * Math.sin(t * 0.6 + k), 0.03, 10.6], fo: { mode: "stroll", phase: ((t * 1.3 + k * 0.37) % 1), lift: 40, expr: "neutral" }, scale: 0.95 });
       break;
     }
     case 3: {
       benchMen(ex(t, [0, "stern"]), ex(t, [0, "neutral"]));
       say("psst2", "...", [BENCH[0] - 0.2, 2.0, BENCH[2] - 0.2], 0, 0.8, 90);
       kitty([strollX(t), 0.03, 6.6], "walk", "smug", false, false, 1.0, true);
-      board("who", "WHO SUSPECTS", "A CAT?", [strollX(t) - 0.1, 1.05, 6.2], ST.T_WHO, 1.0, "#ffe8c0");
-      icon("q", 300, 300, question, [strollX(t) - 0.5, 0.65, 6.3], ST.T_CAT2, 0.35, 0.35);
+      board("who", "WHO SUSPECTS", "A CAT?", [strollX(t) - 0.2, 1.25, 7.6], ST.T_WHO, 1.3, "#ffe8c0");
+      icon("q", 300, 300, question, [strollX(t) - 0.75, 0.75, 7.2], ST.T_CAT2, 0.4, 0.4);
       break;
     }
     case 4: {
@@ -476,19 +476,19 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       const n = t >= ST.T_ANTENNA ? 3 : t >= ST.T_RADIO ? 2 : t >= ST.T_MIC ? 1 : 0;
       icon(`diag${n}`, 1000, 700, diagram(n), Lb(-1.5, 3.55, 5.85), ST.T_SURGEONS - 0.3, 3.4, 2.38, 0, { yaw: Math.PI });
       burst("mic", "MIC!", "#ffe27a", Lb(0.55, 1.75, 2.3), ST.T_MIC, 0.6, 130, -0.08);
-      burst("radio", "RADIO!", "#b8f0b8", Lb(-0.2, 1.6, 2.2), ST.T_RADIO, 0.65, 110, 0.06);
+      burst("radio", "RADIO!", "#b8f0b8", Lb(0.1, 1.6, 2.2), ST.T_RADIO, 0.65, 110, 0.06);
       burst("antenna", "ANTENNA!", "#ffd0c8", Lb(-0.8, 1.75, 2.3), ST.T_ANTENNA, 0.75, 90, -0.06);
       break;
     }
     case 5: {
       // the lab floor: the scientist points one way, the cat goes the other, to the food bowl
       const x = labCatX(t), going = t >= ST.T_HUNGRY - 0.2;
-      kitty(Lb(x, 0, 2.4), going ? "walk" : "sit", going ? "wide" : "smug", false, true, 1.0, !going);
-      P({ i: 5, o: SCI[0], key: "sci0", at: Lb(-1.7, 0, 3.0), fo: stand(ex(t, [0, "stern"], [ST.T_ORDERS, "shock"], [ST.T_OFF, "sad"]), { prop: "point" }) });
-      say("go", "GO LEFT!", Lb(-1.6, 2.35, 2.8), 17.75, 0.9, 64);
-      burst("nope", "NOPE.", "#ffd0c8", Lb(x - 0.1, 0.95, 2.2), ST.T_ORDERS, 0.55, 120, 0.08);
-      if (t >= ST.T_HUNGRY - 0.2) card(out, "fishT", 500, 400, thought(fish), Lb(x + 0.3, 0.95, 2.2), 0.6, 0.48);
-      burst("hungry", "HUNGRY!", "#ffe27a", Lb(1.8, 1.3, 2.4), ST.T_HUNGRY, 0.7, 100, -0.06);
+      kitty(Lb(x, 0, 1.2), going ? "walk" : "sit", going ? "wide" : "smug", false, true, 1.0, !going);
+      P({ i: 5, o: SCI[0], key: "sci0", at: Lb(-0.95, 0, 1.9), fo: stand(ex(t, [0, "stern"], [ST.T_ORDERS, "shock"], [ST.T_OFF, "sad"]), { prop: "point" }) });
+      say("go", "GO LEFT!", Lb(-0.7, 2.1, 1.8), 17.75, 0.8, 64);
+      burst("nope", "NOPE.", "#ffd0c8", Lb(x - 0.1, 0.9, 1.0), ST.T_ORDERS, 0.55, 120, 0.08);
+      if (t >= ST.T_HUNGRY - 0.2) card(out, "fishT", 500, 400, thought(fish), Lb(x + 0.3, 0.9, 1.0), 0.55, 0.44);
+      burst("hungry", "HUNGRY!", "#ffe27a", Lb(1.6, 1.25, 1.3), ST.T_HUNGRY, 0.7, 100, -0.06);
       break;
     }
     case 6: {
@@ -497,7 +497,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       const off = t >= ST.T_HOFF;
       icon(`sw${off}`, 300, 400, hungerSwitch(!off), Lb(0.8, 1.7, 2.9), ST.T_OPERATED, 0.55, 0.73);
       burst("again", "AGAIN!", "#ffd0c8", Lb(-0.7, 1.95, 2.4), ST.T_OPERATED, 0.6, 110, 0.06);
-      burst("click", "CLICK!", "#ffe27a", Lb(1.3, 2.3, 3.0), ST.T_HOFF, 0.6, 110, -0.08);
+      burst("click", "CLICK!", "#ffe27a", Lb(0.55, 2.3, 2.9), ST.T_HOFF, 0.6, 110, -0.08);
       break;
     }
     case 7: {
@@ -509,9 +509,9 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       burst("5y", "5 YEARS", "#d0e0ff", Lb(-0.3, 2.4, 4.6), ST.T_FIVE, 0.9, 100, 0.06);
       board("est", "BY ONE ESTIMATE", "", Lb(-2.6, 3.1, 3.2), ST.T_ESTIMATE, 1.6, "#f4ead0");
       burst("20m", "$20,000,000", "#b8f0b8", Lb(-2.4, 2.4, 2.4), ST.T_20M, 1.8, 70, -0.05);
-      kitty(Lb(-0.6, 0, 2.2), "sit", t >= ST.T_READY ? "smug" : "open", true, true, 1.1, false);
-      board("ak", "ACOUSTIC KITTY", "", Lb(-0.6, 1.25, 1.9), ST.T_KITTY, 1.4, "#ffe8c0");
-      burst("ready", "READY!", "#ffe27a", Lb(0.2, 1.7, 1.8), ST.T_READY, 0.8, 120, 0.08);
+      kitty(Lb(-1.4, 0, 1.9), "sit", t >= ST.T_READY ? "smug" : "open", true, true, 1.1, false);
+      board("ak", "ACOUSTIC KITTY", "", Lb(-1.4, 1.2, 1.6), ST.T_KITTY, 1.4, "#ffe8c0");
+      burst("ready", "READY!", "#ffe27a", Lb(-0.9, 1.75, 1.5), ST.T_READY, 0.8, 120, 0.08);
       break;
     }
     case 8: {
@@ -544,19 +544,19 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       const stampK = clamp01((t - 41.0) / 0.2);
       icon("report", 800, 600, report(stampK), Of(0, 1.32, 3.1), ST.T_REPORT - 1.1, 1.1, 0.82, 0.04, { flat: true });
       P({ i: 8, o: AGENT[2], key: "ag2", at: Of(0, 0, 4.4), fo: stand(ex(t, [0, "stern"], [ST.T_REMARK, "proud"], [ST.T_NOT, "shock"], [ST.T_PRACTICAL, "sad"]), { prop: "paperUp" }) });
-      burst("twist", "TWIST!", "#ffe27a", Of(-1.1, 2.4, 3.6), ST.T_TWIST, 0.8, 120, 0.08);
-      board("remark", "A REMARKABLE", "SCIENTIFIC ACHIEVEMENT", Of(0, 2.5, 4.0), ST.T_REMARK, 2.6, "#b8f0b8");
-      if (t >= ST.T_NOT) { const k = pop(t, ST.T_NOT); card(out, "notprac", 900, 300, stampMark("NOT PRACTICAL"), Of(0.1, 1.75, 2.7), 2.0 * k, 0.67 * k, { rot: -0.1 }); }
+      burst("twist", "TWIST!", "#ffe27a", Of(-0.9, 1.95, 3.0), ST.T_TWIST, 0.8, 120, 0.08);
+      board("remark", "A REMARKABLE", "SCIENTIFIC ACHIEVEMENT", Of(0, 2.45, 4.2), ST.T_REMARK, 1.9, "#b8f0b8");
+      if (t >= ST.T_NOT) { const k = pop(t, ST.T_NOT); card(out, "notprac", 900, 300, stampMark("NOT PRACTICAL"), Of(0.1, 1.7, 2.6), 1.4 * k, 0.47 * k, { rot: -0.1 }); }
       break;
     }
     case 11: {
       // night: two men keep pushing the crate of the bad idea across the office
       const x = lerp(1.4, -0.3, smooth((t - 47.2) / 2.6));
-      card(out, "crate", 600, 500, crate, Of(x, 0.62, 3.2), 1.5, 1.25, { yaw: Math.PI });
-      P({ i: 9, o: SCI[0], key: "sci0", at: Of(x + 1.05, 0, 3.4), fo: stand(ex(t, [0, "tired"], [ST.T_BAD, "nervous"]), { tilt: -0.18 }) });
-      P({ i: 10, o: AGENT[1], key: "ag1", at: Of(x + 1.55, 0, 3.7), fo: stand(ex(t, [0, "stern"], [ST.T_BAD, "tired"]), { tilt: -0.2 }) });
-      icon("q2", 300, 300, question, Of(x - 0.2, 2.0, 3.0), ST.T_HOW, 0.6, 0.6);
-      board("smart", "SMART PEOPLE", "", Of(x + 1.3, 2.4, 3.5), ST.T_SMART, 1.3, "#d0e0ff");
+      card(out, "crate", 600, 500, crate, Of(x, 0.62, 1.6), 1.5, 1.25, { yaw: Math.PI });
+      P({ i: 9, o: SCI[0], key: "sci0", at: Of(x + 1.05, 0, 1.8), fo: stand(ex(t, [0, "tired"], [ST.T_BAD, "nervous"]), { tilt: -0.18 }) });
+      P({ i: 10, o: AGENT[1], key: "ag1", at: Of(x + 1.55, 0, 2.1), fo: stand(ex(t, [0, "stern"], [ST.T_BAD, "tired"]), { tilt: -0.2 }) });
+      icon("q2", 300, 300, question, Of(x - 0.2, 1.75, 1.5), ST.T_HOW, 0.6, 0.6);
+      board("smart", "SMART PEOPLE", "", Of(x + 1.3, 2.25, 2.0), ST.T_SMART, 1.3, "#d0e0ff");
       break;
     }
     case 12: {

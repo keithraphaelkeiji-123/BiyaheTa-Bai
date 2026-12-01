@@ -204,15 +204,15 @@ export class World {
     const steel = col("#c8ced6");
     bx(lb, steel, -0.9, 0.95, 2.1, 0.9, 1.02, 3.1); for (const dx of [-0.8, 0.8]) for (const dz of [2.2, 3.0]) bx(lb, col("#8a929c"), dx - 0.04, 0, dz - 0.04, dx + 0.04, 0.95, dz + 0.04);
     bx(lb, col("#e8e8f0"), -0.86, 1.02, 2.15, 0.86, 1.05, 3.05); // the sheet
-    bx(lb, col("#8a929c"), -0.03, 1.9, 2.57, 0.03, 6, 2.63); lb.add(new THREE.CylinderGeometry(0.15, 0.55, 0.35, 16).translate(0, 1.85, 2.6), col("#a8b0b8"));
+    bx(lb, col("#8a929c"), -0.03, 3.2, 2.57, 0.03, 6, 2.63); lb.add(new THREE.CylinderGeometry(0.12, 0.42, 0.28, 16).translate(0, 3.18, 2.6), col("#a8b0b8"));
     for (let i = 0; i < 4; i++) { const x = -6.4 + i * 1.6; bx(lb, col("#e8ecf0"), x, 0, 5.3, x + 1.5, 2.2, 6); bx(lb, col("#9ab4c8"), x + 0.1, 1.2, 5.28, x + 1.4, 2.1, 5.3); for (let j = 0; j < 3; j++) lb.add(new THREE.CylinderGeometry(0.1, 0.1, 0.28, 8).translate(x + 0.35 + 0.4 * j, 1.4, 5.5), col(["#7ac87a", "#e8a03a", "#7aa8d8"][j])); }
     bx(lb, col("#4a4a56"), 3.2, 0, 4.2, 6.6, 1.0, 5.8); bx(lb, col("#3a3a46"), 3.4, 1.0, 5.2, 6.4, 2.4, 5.8); // the listening console
     bx(lb, col("#2f4a3a"), -3.6, 2.6, 5.94, 0.6, 4.6, 5.98); bx(lb, col("#a8743a"), -3.7, 2.5, 5.9, 0.7, 2.6, 6.0); // chalkboard
-    lb.add(new THREE.CylinderGeometry(0.22, 0.18, 0.1, 14).translate(2.3, 0.05, 2.6), col("#c8323a")); // the food bowl
+    lb.add(new THREE.CylinderGeometry(0.22, 0.18, 0.1, 14).translate(2.3, 0.05, 1.2), col("#c8323a")); // the food bowl
     bx(lb, col("#8a6a4a"), -5.2, 0, 1.6, -3.4, 0.8, 3.4); // side bench for the money
     lb.build(Lg);
     for (let i = 0; i < 8; i++) { const l = new THREE.Mesh(new THREE.SphereGeometry(0.06, 8, 6), glowM(i % 3 ? 4 : 0.8, i % 3 ? 2.6 : 3.4, 0.6)); l.position.set(3.7 + 0.35 * i, 1.9 - 0.3 * (i % 2), 5.18); l.layers.set(NOINK); Lg.add(l); }
-    this.surgLamp = new THREE.Mesh(new THREE.CircleGeometry(0.42, 24).rotateX(Math.PI / 2), glowM(5, 4.8, 4.2)); this.surgLamp.position.set(0, 1.67, 2.6); this.surgLamp.layers.set(NOINK); Lg.add(this.surgLamp);
+    this.surgLamp = new THREE.Mesh(new THREE.CircleGeometry(0.34, 24).rotateX(Math.PI / 2), glowM(5, 4.8, 4.2)); this.surgLamp.position.set(0, 3.03, 2.6); this.surgLamp.layers.set(NOINK); Lg.add(this.surgLamp);
     { const sg = new THREE.Mesh(new THREE.PlaneGeometry(3.6, 0.9), new THREE.MeshBasicMaterial({ map: signTex("topSecret", "TOP SECRET", "", "#2f4a3a", "#f4f0e4") })); sg.rotation.y = Math.PI; sg.position.set(-1.5, 4.1, 5.92); Lg.add(sg); }
     { const l = new THREE.Mesh(new THREE.SphereGeometry(0.22, 10, 8), glowM(5, 5, 4.6)); l.position.set(-3, 5.6, 1.0); l.layers.set(NOINK); Lg.add(l); }
     Lg.position.set(...LAB); R.add(Lg);
