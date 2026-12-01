@@ -132,7 +132,7 @@ const S10 = (f: number) => dolly(Te(0.6, 1.4, -1.8), Te(0.0, 1.25, 2.5), pushK(f
 // 11 the Phoenix motel at night: slow push past the neon sign to the lit window
 const S11 = (f: number) => crane(f, 1280, 180, Mo(-4.2, 1.6, -3.4), Mo(-3.6, 3.6, 4.0), Mo(1.8, 1.8, -0.8), Mo(0.8, 1.7, 5.8), 52, 50);
 // 12 the empty stage: push in on the forgotten syringe
-const S12 = (f: number) => dolly(Te(-0.9, 1.7, 0.2), Te(0.0, 0.8, 2.0), pushK(f, 1460, 0.003), { fov: 46 });
+const S12 = (f: number) => dolly(Te(-0.9, 1.7, 0.2), Te(0.0, 0.8, 2.0), pushK(f, 1460, 0.002), { fov: 46 });
 // 13 night fog: push to the figure under the amber lamp
 const S13 = (f: number) => crane(f, 1615, 55, [12, 1.9, -0.6], [0, 1.8, 0], [5.6, 1.75, -0.5], [0, 1.9, 0], 44, 42);
 // 14 night fog: track along the leaning crowd

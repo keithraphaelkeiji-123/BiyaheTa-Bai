@@ -480,8 +480,8 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     }
     case 12: {
       card(out, "syrFloor", 500, 160, syringe, Te(0.0, STAGE_Y + 0.03, 1.95), 0.45, 0.14, { flat: true, rot: 0.4 });
-      if (t >= T_SURVIVED - 0.2) { icon("axe12", 300, 500, axe, Te(0.3, 1.05, 1.9), T_AXE2 - 0.1, 0.26, 0.43, 0.3); icon("axok", 300, 300, check(true), Te(0.3, 0.8, 1.85), T_AXE2 + 0.2, 0.18, 0.18); }
-      if (t >= T_SYRINGE3 - 0.15) { icon("syr12", 500, 160, syringe, Te(-0.3, 1.02, 1.9), T_SYRINGE3 - 0.15, 0.45, 0.14, -0.2); icon("syrno", 300, 300, check(false), Te(-0.3, 0.8, 1.85), T_SYRINGE3 + 0.1, 0.2, 0.2); }
+      if (t >= T_SURVIVED - 0.2) { icon("axe12", 300, 500, axe, Te(0.32, 1.1, 2.35), T_AXE2 - 0.1, 0.22, 0.37, 0.3); icon("axok", 300, 300, check(true), Te(0.32, 0.86, 2.3), T_AXE2 + 0.2, 0.14, 0.14); }
+      if (t >= T_SYRINGE3 - 0.15) { icon("syr12", 500, 160, syringe, Te(-0.32, 1.06, 2.35), T_SYRINGE3 - 0.15, 0.38, 0.12, -0.2); icon("syrno", 300, 300, check(false), Te(-0.32, 0.86, 2.3), T_SYRINGE3 + 0.1, 0.14, 0.14); }
       break;
     }
     case 13: {
@@ -503,9 +503,9 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       mike([-0.9, 1.0, 0.2], "crow", false, 1.6, true);
       for (let k = 0; k < 8; k++) { const zz = -3.2 + 0.95 * k + (k >= 4 ? 1.2 : 0), x0 = -0.3 + 0.5 * (k % 3); P({ i: 60 + k, o: FOLK[k % 6], key: `folk${k % 6}`, at: [x0, 0, zz], fo: { mode: "dance", phase: q(((t * 1.6 + k * 0.37) % 1), 24), expr: k % 3 ? "laugh" : "grin" } }); }
       for (let k = 0; k < 2; k++) mike([0.6 + 0.5 * k, 0, -1.2 + 2.4 * k], "walk", true, 0.9);
-      burst("fest", "FESTIVAL!", "#ffe27a", [-1.0, 2.5, 1.4], T_FESTIVAL, 1.0, 100);
-      board("year", "EVERY YEAR", "", [-1.0, 3.1, 1.9], T_YEAR, 1.1, "#d8f0ff");
-      burst("job", "KEPT HIS JOB!", "#ffb08a", [-1.0, 2.9, -0.6], T_KEPT, 1.1, 80, -0.06);
+      burst("fest", "FESTIVAL!", "#ffe27a", [-1.0, 2.4, 1.6], T_FESTIVAL, 1.6, 100);
+      board("year", "EVERY YEAR", "", [-1.0, 3.0, 2.0], T_YEAR, 1.8, "#d8f0ff");
+      burst("job", "KEPT HIS JOB!", "#ffb08a", [-1.0, 2.7, -0.8], T_KEPT, 2.0, 80, -0.06);
       void T_HEAD3;
       break;
     }
