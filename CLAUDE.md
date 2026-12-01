@@ -15,9 +15,23 @@
 - Commit each finished MP4 to the working branch so the raw link works.
 - After a video is delivered, start the next one right away without asking: pick a new real-history story yourself
   and use Normal Adam (Kokoro am_adam) unless the user says otherwise.
+- VISUAL STANDARD for every new short (user's request; keep the same look: flat 2D cartoon cards with ink outlines
+  in the painted toon world, same character design, never full 3D characters, no clutter, clarity before effects):
+  - Animation: nobody stands still for long; characters act out the narration (walk, point, march, react, use props),
+    with readable expressions and body language that change on the beats; consistent proportions throughout.
+  - Camera: open each location with a wide establishing shot, push into close-ups on the key moments, and mix tracking
+    shots, zoom-ins and varied angles (low, high, over-the-shoulder); no shot that reads as a static illustration.
+  - Sets: richer but uncluttered backgrounds, depth (foreground/mid/background layers), lighting and shadows that fit the
+    time of day, and life (smoke, birds, flags, weather, dust, lamps) with atmosphere where it fits.
+  - Story: every shot shows what the narration says happens; build suspense visually; make the big beats memorable;
+    give the first 3 seconds a striking visual hook and end on a memorable final image.
+  - Quality: 1080x1920, no blurry or distorted characters (check close-up DOF and card resolution in stills), smooth
+    whip/blend transitions, consistent colours and grade.
 - Never repeat a topic. Done already: the Emu War and the Great Hanoi Rat Hunt (the user made them themselves), plus every title on the
   shelf (The Lake That Went Down the Drain, Strong, The Sweetest Disaster, Twice, Miss Unsinkable, The Bridge That
-  Fell for a Song, The Dancing Plague, The Great Stink, Tarrare's Spy Mission). Check shorts/shorts_shelf.html too.
+  Fell for a Song, The Dancing Plague, The Great Stink, Tarrare's Spy Mission, The Pig War, the Boston horse flu fire, the
+  Great Moon Hoax, Mike the Headless Chicken, the War of the Bucket, Dagen H, Acoustic Kitty, The Toledo War). Check
+  shorts/shorts_shelf.html too.
 
 ## When the user sends a historical YouTube Shorts script (their own process, follow exactly)
 1. Fact-check everything: every date, name, place, number, quote and event, against reliable sources (museums,
