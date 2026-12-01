@@ -4,10 +4,11 @@
 set -e
 cd "$(dirname "$0")/.."
 P=out/bucket/L; mkdir -p $P
-ORDER="0-255 256-511 512-767 768-1023 1024-1279 1280-1535 1536-1791 1792-1949"
+ORDER="0-255 256-511 512-767 768-1023 1024-1279 1280-1407 1408-1535 1536-1663 1664-1791 1792-1949"
 for R in $ORDER; do
   [ -s $P/part_$R.mp4 ] && continue
-  git -C ../.. fetch --depth=1 origin render/bucketL-$R
+  B=render/bucketL-$R; git ls-remote --exit-code origin refs/heads/render/bucketM-$R >/dev/null && B=render/bucketM-$R
+  git -C ../.. fetch --depth=1 origin $B
   git -C ../.. show FETCH_HEAD:shorts/renders/part_$R.mp4 > $P/part_$R.mp4
 done
 ( for R in $ORDER; do echo "file 'part_$R.mp4'"; done ) > $P/list.txt
