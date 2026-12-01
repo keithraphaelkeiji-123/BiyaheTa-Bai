@@ -13,6 +13,7 @@ import { MoonShort, MOON_FRAMES } from "./videos/moon/Moon";
 import { MikeShort, MIKE_FRAMES } from "./videos/mike/Mike";
 import { BucketShort, BUCKET_FRAMES } from "./videos/bucket/Bucket";
 import { SwapShort, SWAP_FRAMES } from "./videos/swap/Swap";
+import { KittyShort, KITTY_FRAMES } from "./videos/kitty/Kitty";
 import { AtomShort, ATOM_FRAMES } from "./videos/atom/Atom";
 import { ShipShort, SHIP_FRAMES } from "./videos/ship/Ship";
 
@@ -31,6 +32,7 @@ const Root: React.FC = () => (
     <Composition id="MikeShort" component={MikeShort} durationInFrames={MIKE_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="BucketShort" component={BucketShort} durationInFrames={BUCKET_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="SwapShort" component={SwapShort} durationInFrames={SWAP_FRAMES} fps={30} width={1080} height={1920} />
+    <Composition id="KittyShort" component={KittyShort} durationInFrames={KITTY_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="ShipShort" component={ShipShort} durationInFrames={SHIP_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="AtomShort" component={AtomShort} durationInFrames={ATOM_FRAMES} fps={30} width={1080} height={1920} />
   </>
