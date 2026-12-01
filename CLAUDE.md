@@ -25,6 +25,10 @@
     time of day, and life (smoke, birds, flags, weather, dust, lamps) with atmosphere where it fits.
   - Story: every shot shows what the narration says happens; build suspense visually; make the big beats memorable;
     give the first 3 seconds a striking visual hook and end on a memorable final image.
+  - Plan each shot by its job: establishing scenes = wide shots; important moments = close-ups; suspenseful
+    moments = dramatic lighting (low key, strong contrast, one warm accent, fog/shadow); action scenes = dynamic
+    movement (fast tracking, shake, motion lines, characters in motion); emotional moments = expressive faces in
+    close-up. No two shots in a row with the same framing.
   - Quality: 1080x1920, no blurry or distorted characters (check close-up DOF and card resolution in stills), smooth
     whip/blend transitions, consistent colours and grade.
 - Never repeat a topic. Done already: the Emu War and the Great Hanoi Rat Hunt (the user made them themselves), plus every title on the
