@@ -18,3 +18,19 @@
 - Never repeat a topic. Done already: the Emu War and the Great Hanoi Rat Hunt (the user made them themselves), plus every title on the
   shelf (The Lake That Went Down the Drain, Strong, The Sweetest Disaster, Twice, Miss Unsinkable, The Bridge That
   Fell for a Song, The Dancing Plague, The Great Stink, Tarrare's Spy Mission). Check shorts/shorts_shelf.html too.
+
+## When the user sends a historical YouTube Shorts script (their own process, follow exactly)
+1. Fact-check everything: every date, name, place, number, quote and event, against reliable sources (museums,
+   archives, government sites, academic sources, reputable historians). Never assume the script is correct; flag myths,
+   exaggerations, misleading statements and unsupported claims.
+2. Be strict: don't just agree. Say directly what is wrong; explain what is technically true but misleading. Never
+   invent details to make the story more interesting.
+3. Preserve the story: keep their style, structure, hook, suspense, pacing and punchline; only rewrite sentences that
+   need correction or improvement.
+4. Fact-check report: separate Confirmed facts / Incorrect claims / Needs clarification; explain important corrections;
+   include links to the sources.
+5. YouTube Shorts output: a catchy title and an engaging description with hashtags, each in its own separately
+   copyable code block.
+6. Final verdict: a score out of 10, whether it is historically reliable and ready to publish; be honest, even if it
+   needs a rewrite.
+Priority: historical accuracy first, storytelling second. Never sacrifice the truth for entertainment.
