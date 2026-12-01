@@ -152,8 +152,8 @@ export class World {
     }
     const ab = new Batch();
     bx(ab, col("#2a2a30"), -0.07, 0, -0.07, 0.07, 3.3, 0.07); bx(ab, col("#2a2a30"), -0.07, 3.2, -0.07, 0.6, 3.3, 0.07);
-    ab.build(this.amberPost); this.amberPost.position.set(0.9, 0, -1.3); S.add(this.amberPost);
-    this.amber = new THREE.Mesh(new THREE.SphereGeometry(0.2, 12, 10), glowM(7, 3.6, 1.0)); this.amber.position.set(1.5, 3.0, -1.3); this.amber.layers.set(NOINK); S.add(this.amber);
+    ab.build(this.amberPost); this.amberPost.position.set(-0.9, 0, -1.3); S.add(this.amberPost);
+    this.amber = new THREE.Mesh(new THREE.SphereGeometry(0.2, 12, 10), glowM(7, 3.6, 1.0)); this.amber.position.set(-0.3, 3.0, -1.3); this.amber.layers.set(NOINK); S.add(this.amber);
     sb.build(S);
     R.add(S);
 

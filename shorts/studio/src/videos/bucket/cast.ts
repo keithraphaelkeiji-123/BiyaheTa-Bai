@@ -266,13 +266,17 @@ const shake = (t: number, i: number, a = 4) => a * Math.sin(t * 38 + i * 2.1);
 
 // ---- drawings ----
 const INKC = "#241726";
-const label = (p: Pen, text: string, x: number, y: number, px: number, fill = INKC, font = "sans-serif") => {
-  const g = p.g; g.fillStyle = fill; g.textAlign = "center"; g.textBaseline = "middle"; g.font = `bold ${px}px ${font}`; g.fillText(text, x, y);
+const label = (p: Pen, text: string, x: number, y: number, px: number, fill = INKC, font = "sans-serif", maxW = 0) => {
+  const g = p.g; g.fillStyle = fill; g.textAlign = "center"; g.textBaseline = "middle";
+  const room = maxW || 2 * Math.min(x, g.canvas.width - x) - 90;
+  g.font = `bold ${px}px ${font}`; const w = g.measureText(text).width;
+  if (w > room) g.font = `bold ${Math.floor(px * room / w)}px ${font}`;
+  g.fillText(text, x, y);
 };
 const wordBurst = (text: string, fill: string, px = 120) => (p: Pen) => {
   const pts: [number, number][] = [];
   for (let i = 0; i < 22; i++) { const a = (i / 22) * Math.PI * 2, r = i % 2 ? 190 : 140 + 20 * Math.sin(i * 2.7); pts.push([250 + r * 1.2 * Math.cos(a), 200 + r * 0.95 * Math.sin(a)]); }
-  p.poly(pts, fill, 12); label(p, text, 250, 205, px);
+  p.poly(pts, fill, 12); label(p, text, 250, 205, px, INKC, "sans-serif", 330);
 };
 const sign = (t1: string, t2: string, fill = "#f4ead0") => (p: Pen) => { p.poly([[20, 30], [780, 30], [780, 300], [20, 300]], fill, 12); label(p, t1, 400, 115, 84); label(p, t2, 400, 225, 62, "#5a3a20"); };
 /** the oak bucket, 400 x 400: wooden staves, two iron bands, an iron handle */
@@ -475,9 +479,9 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     case 14: {
       P({ i: 220, o: POET_O, key: "poet", at: h(POET, 0, 0, 1.6), fo: stand(ex(t, [0, "smile"], [T_TITLE, "proud"], [T_STUCK, "laugh"]), { prop: "brushUp" }) });
       burst("1622", "1622", "#c8e0ff", h(POET, 0.35, 2.3, 1.2), T_1622, 0.7, 140, -0.06);
-      board("poet", "ALESSANDRO TASSONI", "POET", h(POET, -0.05, 2.65, 1.4), T_POET, 0.95, "#e8f4d8");
-      if (t >= T_TITLE - 0.1) { const k = pop(t, T_TITLE - 0.1); card(out, "title", 1000, 420, scroll2("LA SECCHIA RAPITA", "THE STOLEN BUCKET", 70, 92), h(POET, -0.05, 2.05, 1.0), 1.0 * k, 0.42 * k); }
-      burst("stuck", "LEGEND STUCK!", "#ffe27a", h(POET, 0.1, 1.35, 0.9), T_STUCK, 0.9, 80, 0.06);
+      board("poet", "TASSONI", "THE POET", h(POET, -0.05, 2.65, 1.4), T_POET, 0.95, "#e8f4d8");
+      if (t >= T_TITLE - 0.1) { const k = pop(t, T_TITLE - 0.1); card(out, "title", 1000, 420, scroll2("LA SECCHIA RAPITA", "THE STOLEN BUCKET", 64, 76), h(POET, -0.05, 2.05, 1.0), 1.0 * k, 0.42 * k); }
+      burst("stuck", "IT STUCK!", "#ffe27a", h(POET, 0.1, 1.35, 0.9), T_STUCK, 0.9, 110, 0.06);
       break;
     }
     case 15: {
