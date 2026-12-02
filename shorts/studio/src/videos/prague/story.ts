@@ -103,15 +103,15 @@ const S2 = (f: number) => dolly(Hl(0.6, 1.7, 0.4), Hl(0, 1.6, 3.6), pushK(f, 185
 // 3 they storm in: wide, then push toward the window as the men are thrown out
 const S3 = (f: number) => dolly(Hl(1.2, 1.9, -1.6), Hl(0, 1.9, 5.0), pushK(f, 400, 0.0015), { fov: 52, roll: -0.02 });
 // 4 from the window: straight down twenty metres
-const S4 = (f: number) => ({ pos: [7.5, 15 - 0.04 * (f - 560), 1.5], look: [0, 9 - 0.05 * (f - 560), 7.8], fov: 54, roll: 0.06 } as Shot);
+const S4 = (f: number) => { const y = Math.max(2.2, 17 - 0.3 * Math.max(0, f - 575)); return { pos: [7.5, y + 3, 1.0], look: [0, y, 7.6], fov: 54, roll: 0.06 } as Shot; };
 // 5 at the heap: they climb out and run
 const S5 = (f: number) => dolly([3.6, 0.9, 1.2], [0, 1.0, 6.6], pushK(f, 640, 0.002), { fov: 48 });
 // 6 the Catholic story: mid-air at sunset, the angels holding them
 const S6 = (f: number) => dolly([3.2, 12.5, 2.0], [0, 11.5, 8.2], pushK(f, 720, 0.003), { fov: 46, roll: 0.03 });
 // 7 the Protestant story: close on the heap and the flies
-const S7 = (f: number) => dolly([1.8, 1.3, 3.0], [0, 0.9, 6.8], pushK(f, 800, 0.004), { fov: 44, roll: -0.04 });
+const S7 = (f: number) => dolly([3.0, 1.9, 0.6], [0, 1.2, 6.0], pushK(f, 800, 0.002), { fov: 46, roll: -0.04 });
 // 8 the throne room: the emperor ennobles the secretary
-const S8 = (f: number) => dolly(Hl(1.4, 1.6, 0.8), Hl(0.2, 1.6, 4.0), pushK(f, 880, 0.002), { fov: 46 });
+const S8 = (f: number) => dolly(Hl(1.3, 1.9, 0.4), Hl(0.1, 2.0, 4.0), pushK(f, 880, 0.0015), { fov: 50 });
 // 9 the war: crane high over the burning field and the armies
 const S9 = (f: number) => crane(f, 1075, 190, No(2.4, 1.4, 3.5), No(0, 1.7, 12), No(8, 10, -8), No(0, 0.5, 18), 50, 58);
 // 10-11 night: the two pictures on easels; orbit

@@ -393,7 +393,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       // the throne room: the emperor ennobles the secretary
       P({ i: 40, o: EMPEROR, key: "emp", at: Hl(-0.3, 0.5, 4.6), fo: { mode: "stand", expr: ex<Expr>(t, [0, "stern"], [T_TITLE, "proud"], [T_HIGHFALL, "laugh"]), prop: "point" } });
       P({ i: 12, o: SECRETARY, key: "sec", at: Hl(0.7, 0, 3.4), fo: { mode: "stand", expr: ex<Expr>(t, [0, "nervous"], [T_BARON, "grin"]) } });
-      icon("patent", 700, 520, patent, Hl(0.35, 1.9, 3.0), T_BARON - 0.2, 0.75, 0.56, -0.05);
+      icon("patent", 700, 520, patent, Hl(0.55, 2.35, 3.1), T_BARON - 0.2, 0.6, 0.45, -0.05);
       break;
     }
     case 9: {
@@ -414,8 +414,8 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       // each side nods at its own picture
       card(out, "picA", 600, 760, easelPic(true), Hl(0.8, 1.35, 3.3), 1.3, 1.65);
       card(out, "picB", 600, 760, easelPic(false), Hl(-0.8, 1.35, 3.3), 1.3, 1.65);
-      P({ i: 60, o: CATH, key: "cath", at: Hl(1.55, 0, 2.6), fo: { mode: "stand", expr: ex<Expr>(t, [0, "smile"], [T_GOOD, "proud"]), prop: "point", facing: 1 } });
-      P({ i: 61, o: PROT, key: "prot", at: Hl(-1.55, 0, 2.6), fo: { mode: "stand", expr: ex<Expr>(t, [0, "smile"], [T_GOOD, "laugh"]), prop: "point", facing: -1 } });
+      P({ i: 60, o: CATH, key: "cath", at: Hl(1.05, 0, 2.3), fo: { mode: "stand", expr: ex<Expr>(t, [0, "smile"], [T_GOOD, "proud"]), prop: "point", facing: 1 } });
+      P({ i: 61, o: PROT, key: "prot", at: Hl(-1.05, 0, 2.3), fo: { mode: "stand", expr: ex<Expr>(t, [0, "smile"], [T_GOOD, "laugh"]), prop: "point", facing: -1 } });
       if (t >= T_MOTIV - 0.2) { const k = pop(t, T_MOTIV - 0.2); card(out, "mr", 1000, 420, scroll("MOTIVATED", "REASONING"), Hl(0, 2.75, 3.1), 1.4 * k, 0.59 * k); }
       break;
     }
