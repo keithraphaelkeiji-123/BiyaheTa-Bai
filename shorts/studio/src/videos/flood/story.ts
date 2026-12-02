@@ -176,7 +176,7 @@ export const whipAmount = whipAt;
 // ---------------- lens ----------------
 export type Dof = { f: number; dur?: number; cInf: number; focus?: (f: number) => V3 };
 export const DOF: Dof[] = [
-  { f: 0, cInf: 6 }, { f: 149, cInf: 12 }, { f: 250, cInf: 2 }, { f: 440, cInf: 4 }, { f: 690, cInf: 10 }, { f: 775, cInf: 6 },
+  { f: 0, cInf: 1 }, { f: 149, cInf: 12 }, { f: 250, cInf: 2 }, { f: 440, cInf: 4 }, { f: 690, cInf: 10 }, { f: 775, cInf: 6 },
   { f: 880, cInf: 2 }, { f: 1000, cInf: 14 }, { f: 1110, cInf: 4 }, { f: 1215, cInf: 8 }, { f: 1300, cInf: 0 }, { f: 1345, cInf: 12 },
   { f: 1495, cInf: 4 }, { f: 1545, cInf: 8 }, { f: 1640, cInf: 10 }, { f: 1745, cInf: 0 }, { f: 1935, cInf: 12 }, { f: 2005, dur: 60, cInf: 0 },
 ];
