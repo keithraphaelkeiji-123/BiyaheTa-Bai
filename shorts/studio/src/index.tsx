@@ -18,6 +18,7 @@ import { ToledoShort, TOLEDO_FRAMES } from "./videos/toledo/Toledo";
 import { FloodShort, FLOOD_FRAMES } from "./videos/flood/Flood";
 import { MinceShort, MINCE_FRAMES } from "./videos/mince/Mince";
 import { BunyanShort, BUNYAN_FRAMES } from "./videos/bunyan/Bunyan";
+import { StorkShort, STORK_FRAMES } from "./videos/stork/Stork";
 import { PragueShort, PRAGUE_FRAMES } from "./videos/prague/Prague";
 import { SynodShort, SYNOD_FRAMES } from "./videos/synod/Synod";
 import { AtomShort, ATOM_FRAMES } from "./videos/atom/Atom";
@@ -43,6 +44,7 @@ const Root: React.FC = () => (
     <Composition id="FloodShort" component={FloodShort} durationInFrames={FLOOD_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="MinceShort" component={MinceShort} durationInFrames={MINCE_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="BunyanShort" component={BunyanShort} durationInFrames={BUNYAN_FRAMES} fps={30} width={1080} height={1920} />
+    <Composition id="StorkShort" component={StorkShort} durationInFrames={STORK_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="PragueShort" component={PragueShort} durationInFrames={PRAGUE_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="SynodShort" component={SynodShort} durationInFrames={SYNOD_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="ShipShort" component={ShipShort} durationInFrames={SHIP_FRAMES} fps={30} width={1080} height={1920} />
