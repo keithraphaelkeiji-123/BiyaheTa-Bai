@@ -17,6 +17,7 @@ import { KittyShort, KITTY_FRAMES } from "./videos/kitty/Kitty";
 import { ToledoShort, TOLEDO_FRAMES } from "./videos/toledo/Toledo";
 import { FloodShort, FLOOD_FRAMES } from "./videos/flood/Flood";
 import { MinceShort, MINCE_FRAMES } from "./videos/mince/Mince";
+import { BunyanShort, BUNYAN_FRAMES } from "./videos/bunyan/Bunyan";
 import { AtomShort, ATOM_FRAMES } from "./videos/atom/Atom";
 import { ShipShort, SHIP_FRAMES } from "./videos/ship/Ship";
 
@@ -39,6 +40,7 @@ const Root: React.FC = () => (
     <Composition id="ToledoShort" component={ToledoShort} durationInFrames={TOLEDO_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="FloodShort" component={FloodShort} durationInFrames={FLOOD_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="MinceShort" component={MinceShort} durationInFrames={MINCE_FRAMES} fps={30} width={1080} height={1920} />
+    <Composition id="BunyanShort" component={BunyanShort} durationInFrames={BUNYAN_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="ShipShort" component={ShipShort} durationInFrames={SHIP_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="AtomShort" component={AtomShort} durationInFrames={ATOM_FRAMES} fps={30} width={1080} height={1920} />
   </>
