@@ -7,7 +7,7 @@ P=out/flood/L; mkdir -p $P
 ORDER="0-255 256-511 512-767 768-1023 1024-1279 1280-1535 1536-1791 1792-2047 2048-2084"
 for R in $ORDER; do
   [ -s $P/part_$R.mp4 ] && continue
-  B=render/floodL-$R; git ls-remote --exit-code origin refs/heads/render/floodM-$R >/dev/null && B=render/floodM-$R
+  B=render/floodL-$R; git ls-remote --exit-code origin refs/heads/render/floodM-$R >/dev/null && B=render/floodM-$R; git ls-remote --exit-code origin refs/heads/render/floodN-$R >/dev/null && B=render/floodN-$R
   git -C ../.. fetch --depth=1 origin $B
   git -C ../.. show FETCH_HEAD:shorts/renders/part_$R.mp4 > $P/part_$R.mp4
 done
