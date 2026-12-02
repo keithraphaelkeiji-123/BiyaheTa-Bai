@@ -13,7 +13,8 @@
   (https://github.com/keithraphaelkeiji-123/BiyaheTa-Bai/raw/<branch>/<path>), newest first. Republish the page to the
   same URL (read it first from another session), then also send the MP4 with SendUserFile (display: attach).
 - Commit each finished MP4 to the working branch so the raw link works.
-- After a video is delivered, start the next one right away without asking: pick a new real-history story yourself
+- CONTINUOUS MODE (user, Dec 2026): keep making videos one after another (1st, 2nd, 3rd, ...) and do not stop until
+  the user says stop. After a video is delivered, start the next one right away without asking: pick a new real-history story yourself
   and use Normal Adam (Kokoro am_adam) unless the user says otherwise.
 - VISUAL STANDARD for every new short (user's request; keep the same look: flat 2D cartoon cards with ink outlines
   in the painted toon world, same character design, never full 3D characters, no clutter, clarity before effects):
