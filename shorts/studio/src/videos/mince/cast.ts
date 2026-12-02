@@ -433,7 +433,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       icon("case", 600, 440, briefcase, Lb(0.35, 1.28, 2.25), ST.T_CHAIN, 0.42, 0.31);
       const k = t >= ST.T_NOT ? 3 : t >= ST.T_SARD ? 2 : t >= ST.T_GREECE ? 1 : 0;
       P({ i: 10, o: PLANNER, key: "plan", at: Lb(-0.6, 0, 3.4), fo: { mode: "stand", expr: ex<Expr>(t, [0, "stern"], [ST.T_FAKE, "smile"], [ST.T_NOT, "grin"]), prop: t >= ST.T_FAKE ? "paperUp" : "point", facing: 1 } });
-      if (t >= ST.T_FAKE) { const kk = pop(t, ST.T_FAKE); card(out, `fake${k}`, 700, 520, fakeLetter(k), Lb(-0.1, 1.62, 2.0), 0.62 * kk, 0.46 * kk, { rot: -0.04 }); }
+      if (t >= ST.T_FAKE) { const kk = pop(t, ST.T_FAKE); card(out, `fake${k}`, 700, 520, fakeLetter(k), Lb(0.09, 1.72, 2.3), 0.45 * kk, 0.335 * kk, { rot: -0.04 }); }
       break;
     }
     case 6: {
