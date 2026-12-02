@@ -31,6 +31,22 @@
     close-up. No two shots in a row with the same framing.
   - Quality: 1080x1920, no blurry or distorted characters (check close-up DOF and card resolution in stills), smooth
     whip/blend transitions, consistent colours and grade.
+- LESSONS FROM THE USER'S REFERENCE SHORTS (Dec 2026 comparison; mistakes in my earlier videos, fix them every time):
+  1. Too much floating text: my shots carried 2-4 pop-up boards/bursts each ("1919", "BOSTON", "35 MPH", "21 KILLED").
+     The references show almost none: the picture tells it and the captions carry the words. Use at most one label in a
+     few key shots; prefer text that lives on real objects (a door sign, a can label, a newspaper, a map, a gravestone).
+  2. Characters too small and static: mine stood in rows facing the camera in wide shots. References frame characters
+     big (head about 1/4 to 1/3 of the frame height), often in face close-ups, and always DOING something with props
+     (cooking, steering, pouring, sitting at a desk, reading). Give a recurring main character with a distinct
+     silhouette (hat, prop) and stage people in profile, at angles, interacting.
+  3. Empty sets: mine had blank walls, bare floors and flat ground. References dress every set (shelves, clocks,
+     posters, boxes, rigging, lamps) and frame through foreground objects (door frames, rails) for depth.
+  4. Dull interior light: my lamp/night interiors went purple-grey and flat. References use a warm key with cool
+     shadows, pools of lamp light, sun shafts/god rays, rim light and saturated colour.
+  5. Same eye-level medium framing: references mix low hero angles, high/top-down, over-the-shoulder, POV and macro.
+  6. Weak big moments: references go huge on the climax (giant wave, explosion, light rays). Make the key beat a real
+     spectacle, and open on a striking action image, not on labels.
+  7. Keep: word-by-word captions, ~3 s average shot length, 1080x1920, flat 2D cards in the painted world.
 - Never repeat a topic. Done already: the Emu War and the Great Hanoi Rat Hunt (the user made them themselves), plus every title on the
   shelf (The Lake That Went Down the Drain, Strong, The Sweetest Disaster, Twice, Miss Unsinkable, The Bridge That
   Fell for a Song, The Dancing Plague, The Great Stink, Tarrare's Spy Mission, The Pig War, the Boston horse flu fire, the
