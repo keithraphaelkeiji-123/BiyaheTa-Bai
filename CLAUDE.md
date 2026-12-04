@@ -16,7 +16,7 @@
 - NARRATION SCRIPTS PAGE (user reminded me, Dec 2026; do it every time a new script is written): add the script to the
   "Video Scripts" artifact (https://claude.ai/artifact/UmxJN8PPTCjP48RkJBPywA, source: shorts/scripts/scripts.html, the
   `const S = [...]` list, each with its Copy button), save it as shorts/scripts/NN_Title.txt, append it to
-  shorts/scripts/ALL_SCRIPTS.txt, republish the page to the same URL and commit.
+  shorts/scripts/ALL_SCRIPTS.txt, republish the page to the same URL and commit. The page shows newest first (user asked).
 - CONTINUOUS MODE (user, Dec 2026): keep making videos one after another (1st, 2nd, 3rd, ...) and do not stop until
   the user says stop. After a video is delivered, start the next one right away without asking: pick a new real-history story yourself
   and use Normal Adam (Kokoro am_adam) unless the user says otherwise.
