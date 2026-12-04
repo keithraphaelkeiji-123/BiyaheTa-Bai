@@ -471,7 +471,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       const u = clamp01((t - 51.5) / 3.6);
       if (u < 1) for (let i = 0; i < 4; i++) P({ i: 20 + i, o: CARDINAL(i), key: `cd${i}`, at: [2.4 - 2.4 * u + (i % 2) * 1.6, 0, 4.0 + 2.4 * u + (i >> 1) * 0.8], fo: { mode: "march", phase: q(((t * 1.6 + 0.25 * i) % 1), 30), lift: 40, expr: "soft" } });
       if (u < 1) card(out, "coffin", 760, 240, coffin, [3.2 - 2.4 * u, 1.95, 4.4 + 2.4 * u], 2.0, 0.63);
-      icon("notice", 700, 520, notice, [0, 2.15, 8.84], T_BANNED - 0.15, 1.35, 1.0, 0, { yaw: Math.PI });
+      icon("notice", 700, 520, notice, [0, 2.15, 8.78], T_BANNED - 0.15, 1.35, 1.0, 0, { yaw: Math.PI });
       if (t >= 56.4) { const v = smooth((t - 56.4) / 0.6); card(out, `bd${fl(8) % 2}`, 220, 180, bird(v < 1 ? fl(8) : 0), [-0.4 + 0.8 * (1 - v), 2.95 + 1.2 * (1 - v), 8.8], 0.32, 0.26); }
       break;
     }

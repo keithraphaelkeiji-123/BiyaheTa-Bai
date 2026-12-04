@@ -133,7 +133,7 @@ const S14 = (f: number) => dolly(Ce(0.35, 1.35, -2.5), Ce(0, 1.0, 1.5), pushK(f,
 const S15 = (f: number) => { const a = lerp(-0.3, 0.25, glide((f - 1345) / 200)); return { pos: Hl(3.2 * Math.sin(a), 1.65, 3.4 - 3.2 * Math.cos(a)), look: Hl(0.15, 1.45, 3.4), fov: 50 } as Shot; };
 // 16 the procession into the basilica; push to the notice on the great door
 const S16 = (f: number) => run([{ f: 1545, s: (g) => crane(g, 1545, 90, [5.5, 1.7, -4.5], [0.5, 1.8, 8], [3.2, 1.6, -1.5], [0.2, 1.9, 8.5], 52, 48) },
-  { f: 1640, dur: 40, s: () => ({ pos: [0.35, 2.0, 6.2], look: [0, 2.05, 8.9], fov: 42 }) }], f);
+  { f: 1640, dur: 40, s: () => ({ pos: [0.35, 2.0, 5.2], look: [0, 2.05, 8.9], fov: 44 }) }], f);
 
 const CAMS: Record<number, Key[]> = {
   1: [{ f: 0, s: S1 }], 2: [{ f: 128, s: S2 }], 3: [{ f: 232, s: S3 }], 4: [{ f: 335, s: S4 }], 5: [{ f: 400, s: S5 }],
