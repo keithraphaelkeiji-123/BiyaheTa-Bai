@@ -31,7 +31,7 @@ for s in segs:
     chunks, cur = [], []
     for w, x in zip(ws, wt):
         cur.append((w, x))
-        if re.search(r"(\.\.\.|[.!?])$", w): chunks.append(cur); cur = []
+        if re.search(r"(\.\.\.|[.!?])$", w) and not re.fullmatch(r"[A-Z]\.", w): chunks.append(cur); cur = []
     if cur: chunks.append(cur)
     if len(chunks) == len(iv):
         for ch, (p, q) in zip(chunks, iv):
