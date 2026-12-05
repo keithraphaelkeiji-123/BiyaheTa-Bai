@@ -9,7 +9,10 @@ import re, json, sys
 s = open(f"/home/user/BiyaheTa-Bai/shorts/studio/src/videos/{sys.argv[1]}/story.ts").read()
 tot = int(re.search(r"export const TOTAL = (\d+)", s).group(1))
 sh = [{"id": int(i), "a": int(a), "b": (tot if b == "TOTAL" else int(b))} for i, a, b in re.findall(r"\{ id: (\d+), a: (\d+), b: (\w+)", s)]
-xf = dict((int(k), int(v)) for k, v in re.findall(r"(\d+): (\d+)", re.search(r"XFADE[^=]*= \{([^}]*)\}", s).group(1)))
+m = re.search(r"XFADE[^=]*= \{([^}]*)\}", s)
+if m: xf = dict((int(k), int(v)) for k, v in re.findall(r"(\d+): (\d+)", m.group(1)))
+else:
+    n = int(re.search(r"XFADE.*?\[s\.id, (\d+)\]", s).group(1)); xf = {d["id"]: n for d in sh[1:]}
 x = [[d["a"] - xf[d["id"]] // 2, d["a"] + xf[d["id"]] // 2] for d in sh if d["id"] in xf]
 json.dump({"shots": sh, "xfade": x}, open("shots.json", "w"))
 print(len(sh), "shots, total", tot)
