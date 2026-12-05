@@ -23,6 +23,7 @@ import { MeatShort, MEAT_FRAMES } from "./videos/meat/Meat";
 import { CornflakesShort, CORN_FRAMES } from "./videos/cornflakes/Cornflakes";
 import { MarathonShort, MARA_FRAMES } from "./videos/marathon/Marathon";
 import { PigeonShort, PIGEON_FRAMES } from "./videos/pigeon/Pigeon";
+import { WhaleShort, WHALE_FRAMES } from "./videos/whale/Whale";
 import { PragueShort, PRAGUE_FRAMES } from "./videos/prague/Prague";
 import { SynodShort, SYNOD_FRAMES } from "./videos/synod/Synod";
 import { AtomShort, ATOM_FRAMES } from "./videos/atom/Atom";
@@ -53,6 +54,7 @@ const Root: React.FC = () => (
     <Composition id="CornflakesShort" component={CornflakesShort} durationInFrames={CORN_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="MarathonShort" component={MarathonShort} durationInFrames={MARA_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="PigeonShort" component={PigeonShort} durationInFrames={PIGEON_FRAMES} fps={30} width={1080} height={1920} />
+    <Composition id="WhaleShort" component={WhaleShort} durationInFrames={WHALE_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="PragueShort" component={PragueShort} durationInFrames={PRAGUE_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="SynodShort" component={SynodShort} durationInFrames={SYNOD_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="ShipShort" component={ShipShort} durationInFrames={SHIP_FRAMES} fps={30} width={1080} height={1920} />
