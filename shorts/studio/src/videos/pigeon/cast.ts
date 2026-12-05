@@ -429,7 +429,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       for (let k = 0; k < 3; k++) if (t >= ins[k]) { const lz = zs[k]; pecker(`c${k}`, Lb(2.6 + 0.05 * Math.cos(cy) + lz * Math.sin(cy), 1.34, 2.3 - 0.05 * Math.sin(cy) + lz * Math.cos(cy)), 0.26, t > T_PECKED ? 3 : 0, k, { jacket: true, c: k }); }
       const holding = t < 28.6;
       P({ i: 1, o: SKIN, key: "skin", at: Lb(1.7, 0, 3.3), fo: stand(ex<Expr>(t, [0, "smile"], [T_PECKED, "grin"], [T_TURNED, "laugh"]), { prop: holding ? "paperUp" : "point" }) });
-      if (holding) bird("hold", Lb(1.92, 1.82, 3.15), 0.28, { pose: "tilt", c: Math.min(2, Math.floor((t - 26.7) / 0.6)) });
+      if (holding) bird("hold", Lb(1.92, 1.82, 3.15), 0.28, { pose: "tilt", c: Math.max(0, Math.min(2, Math.floor((t - 26.7) / 0.6))) });
       rays([0.0, 4.25], Lb(0, 0, 5.4));
       break;
     }
