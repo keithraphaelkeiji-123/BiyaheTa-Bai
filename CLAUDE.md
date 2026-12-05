@@ -1,0 +1,75 @@
+# Project rules
+
+## Cartoon shorts
+- QUALITY STANDARD (user's choice, from "The Lake That Went Down the Drain"): use these exact settings for EVERY video.
+  - Render: `node scripts/speed.mjs '{"post":{"shadow":2048,"dpr":0.5}}' 0.5 <range> <out> 2` (540x960 internal, same
+    post chain: ink, lens blur, bloom, NEUTRAL tone, grade, MSAA 4, no grain).
+  - Finish: concat the chunks, then `-vf "scale=1080:1920:flags=lanczos" -c:v libx264 -crf 18 -preset slow
+    -pix_fmt yuv420p -c:a aac -b:a 192k` (30 fps; keep setpts=N/(30*TB) when joining chunks from different machines).
+  - Do not switch back to full-res (scale 1) / shadow 4096 / fixed 9M bitrate renders unless the user asks.
+- Every finished video gets a download button. Add it to the "Cartoon Shorts Shelf" page
+  (https://claude.ai/artifact/LRkxDjKC1B2R1CHmr5vtUp, source: shorts/shorts_shelf.html): a card with a thumbnail,
+  title, length, size and a "Download MP4" link to the file's GitHub raw URL
+  (https://github.com/keithraphaelkeiji-123/BiyaheTa-Bai/raw/<branch>/<path>), newest first. Republish the page to the
+  same URL (read it first from another session), then also send the MP4 with SendUserFile (display: attach).
+- Commit each finished MP4 to the working branch so the raw link works.
+- NARRATION SCRIPTS PAGE (user reminded me, Dec 2026; do it every time a new script is written): add the script to the
+  "Video Scripts" artifact (https://claude.ai/artifact/UmxJN8PPTCjP48RkJBPywA, source: shorts/scripts/scripts.html, the
+  `const S = [...]` list, each with its Copy button), save it as shorts/scripts/NN_Title.txt, append it to
+  shorts/scripts/ALL_SCRIPTS.txt, republish the page to the same URL and commit. The page shows newest first (user asked).
+- CONTINUOUS MODE (user, Dec 2026): keep making videos one after another (1st, 2nd, 3rd, ...) and do not stop until
+  the user says stop. After a video is delivered, start the next one right away without asking: pick a new real-history story yourself
+  and use Normal Adam (Kokoro am_adam) unless the user says otherwise.
+- VISUAL STANDARD for every new short (user's request; keep the same look: flat 2D cartoon cards with ink outlines
+  in the painted toon world, same character design, never full 3D characters, no clutter, clarity before effects):
+  - Animation: nobody stands still for long; characters act out the narration (walk, point, march, react, use props),
+    with readable expressions and body language that change on the beats; consistent proportions throughout.
+  - Camera: open each location with a wide establishing shot, push into close-ups on the key moments, and mix tracking
+    shots, zoom-ins and varied angles (low, high, over-the-shoulder); no shot that reads as a static illustration.
+  - Sets: richer but uncluttered backgrounds, depth (foreground/mid/background layers), lighting and shadows that fit the
+    time of day, and life (smoke, birds, flags, weather, dust, lamps) with atmosphere where it fits.
+  - Story: every shot shows what the narration says happens; build suspense visually; make the big beats memorable;
+    give the first 3 seconds a striking visual hook and end on a memorable final image.
+  - Plan each shot by its job: establishing scenes = wide shots; important moments = close-ups; suspenseful
+    moments = dramatic lighting (low key, strong contrast, one warm accent, fog/shadow); action scenes = dynamic
+    movement (fast tracking, shake, motion lines, characters in motion); emotional moments = expressive faces in
+    close-up. No two shots in a row with the same framing.
+  - Quality: 1080x1920, no blurry or distorted characters (check close-up DOF and card resolution in stills), smooth
+    whip/blend transitions, consistent colours and grade.
+- LESSONS FROM THE USER'S REFERENCE SHORTS (Dec 2026 comparison; mistakes in my earlier videos, fix them every time):
+  1. Too much floating text: my shots carried 2-4 pop-up boards/bursts each ("1919", "BOSTON", "35 MPH", "21 KILLED").
+     The references show almost none: the picture tells it and the captions carry the words. Use at most one label in a
+     few key shots; prefer text that lives on real objects (a door sign, a can label, a newspaper, a map, a gravestone).
+  2. Characters too small and static: mine stood in rows facing the camera in wide shots. References frame characters
+     big (head about 1/4 to 1/3 of the frame height), often in face close-ups, and always DOING something with props
+     (cooking, steering, pouring, sitting at a desk, reading). Give a recurring main character with a distinct
+     silhouette (hat, prop) and stage people in profile, at angles, interacting.
+  3. Empty sets: mine had blank walls, bare floors and flat ground. References dress every set (shelves, clocks,
+     posters, boxes, rigging, lamps) and frame through foreground objects (door frames, rails) for depth.
+  4. Dull interior light: my lamp/night interiors went purple-grey and flat. References use a warm key with cool
+     shadows, pools of lamp light, sun shafts/god rays, rim light and saturated colour.
+  5. Same eye-level medium framing: references mix low hero angles, high/top-down, over-the-shoulder, POV and macro.
+  6. Weak big moments: references go huge on the climax (giant wave, explosion, light rays). Make the key beat a real
+     spectacle, and open on a striking action image, not on labels.
+  7. Keep: word-by-word captions, ~3 s average shot length, 1080x1920, flat 2D cards in the painted world.
+- Never repeat a topic. Done already: the Emu War and the Great Hanoi Rat Hunt (the user made them themselves), plus every title on the
+  shelf (The Lake That Went Down the Drain, Strong, The Sweetest Disaster, Twice, Miss Unsinkable, The Bridge That
+  Fell for a Song, The Dancing Plague, The Great Stink, Tarrare's Spy Mission, The Pig War, the Boston horse flu fire, the
+  Great Moon Hoax, Mike the Headless Chicken, the War of the Bucket, Dagen H, Acoustic Kitty, The Toledo War). Check
+  shorts/shorts_shelf.html too.
+
+## When the user sends a historical YouTube Shorts script (their own process, follow exactly)
+1. Fact-check everything: every date, name, place, number, quote and event, against reliable sources (museums,
+   archives, government sites, academic sources, reputable historians). Never assume the script is correct; flag myths,
+   exaggerations, misleading statements and unsupported claims.
+2. Be strict: don't just agree. Say directly what is wrong; explain what is technically true but misleading. Never
+   invent details to make the story more interesting.
+3. Preserve the story: keep their style, structure, hook, suspense, pacing and punchline; only rewrite sentences that
+   need correction or improvement.
+4. Fact-check report: separate Confirmed facts / Incorrect claims / Needs clarification; explain important corrections;
+   include links to the sources.
+5. YouTube Shorts output: a catchy title and an engaging description with hashtags, each in its own separately
+   copyable code block.
+6. Final verdict: a score out of 10, whether it is historically reliable and ready to publish; be honest, even if it
+   needs a rewrite.
+Priority: historical accuracy first, storytelling second. Never sacrifice the truth for entertainment.
