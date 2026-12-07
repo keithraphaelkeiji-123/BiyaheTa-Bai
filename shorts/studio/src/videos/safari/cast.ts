@@ -664,7 +664,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       const up = t > T_TASTE - 0.2;
       const ppl: [Outfit, string, number, V3][] = [[TOUR[0], "t0", 2, C(-0.85, 0, -0.3)], [ESC, "esc", 1, C(0.15, 0, 0.1)], [TOUR[3], "t3", 3, C(1.15, 0, -0.4)]];
       ppl.forEach(([o, key, i, a], k) => { P({ i, o, key, at: a, fo: stand(ex<Expr>(t, [0, "smile"], [T_TASTE + 0.1 * k, "laugh"]), { prop: up ? "paperUp" : "cup" }) });
-        card(out, `wg|${LK}`, 100, 190, wineGlass(k === 1 ? "#f0d870" : "#8a1e3a"), near(a, up ? 2.0 : 1.38, (up ? 0.3 : 0.36) - (up ? 0.12 * (k - 1) : 0), 0.18), 0.12, 0.23, { rot: up ? -0.2 * (k - 1) : 0 }); });
+        card(out, `wg|${LK}`, 100, 190, wineGlass(k === 1 ? "#f0d870" : "#8a1e3a"), near(a, up ? 1.78 : 1.38, (up ? 0.3 : 0.36) - (up ? 0.12 * (k - 1) : 0), 0.18), 0.12, 0.23, { rot: up ? -0.2 * (k - 1) : 0 }); });
       if (t > T_TASTE + 0.05 && t < T_TASTE + 0.6) card(out, "clk", 420, 220, (p) => fxStars(p, (t - T_TASTE) / 0.55), near(ppl[1][3], 2.2, 0.3, 0.3), 0.8, 0.42);
       break;
     }

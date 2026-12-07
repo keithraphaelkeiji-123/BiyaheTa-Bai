@@ -98,7 +98,7 @@ export type Light = "day" | "golden" | "night" | "lamp";
 export type Set = "sav" | "air" | "job" | "cape" | "office" | "front";
 export type ShotDef = { id: number; a: number; b: number; light: Light; set: Set; sunAz?: number; sunEl?: number };
 export const SHOTS: ShotDef[] = [
-  { id: 1, a: 0, b: 68, light: "golden", set: "sav", sunAz: 30, sunEl: 8 }, // hook: the jeep tears past, flag up
+  { id: 1, a: 0, b: 68, light: "golden", set: "sav", sunAz: 145, sunEl: 12 }, // hook: the jeep tears past, flag up
   { id: 2, a: 68, b: 163, light: "golden", set: "sav", sunAz: 20, sunEl: 7 }, // the lion roars on the kopje; pull back wide
   { id: 3, a: 163, b: 335, light: "day", set: "air", sunAz: 140, sunEl: 45 }, // the airport and the departures board
   { id: 4, a: 335, b: 400, light: "day", set: "air", sunAz: 120, sunEl: 40 }, // low: the airliner roars off the runway
@@ -108,13 +108,13 @@ export const SHOTS: ShotDef[] = [
   { id: 8, a: 665, b: 772, light: "day", set: "sav", sunAz: 130, sunEl: 40 }, // tracking: walking with lions
   { id: 9, a: 772, b: 885, light: "golden", set: "sav", sunAz: 40, sunEl: 10 }, // low: the dancers and the drums
   { id: 10, a: 885, b: 950, light: "day", set: "sav", sunAz: 120, sunEl: 40 }, // the jeep bursts out of the grass
-  { id: 11, a: 950, b: 1030, light: "golden", set: "sav", sunAz: 25, sunEl: 5 }, // dusk: the luxury lodge
+  { id: 11, a: 950, b: 1030, light: "golden", set: "sav", sunAz: 150, sunEl: 10 }, // dusk: the luxury lodge
   { id: 12, a: 1030, b: 1150, light: "day", set: "sav", sunAz: 140, sunEl: 40 }, // aerial: the crater, the game drive
   { id: 13, a: 1150, b: 1228, light: "day", set: "sav", sunAz: 120, sunEl: 40 }, // elephants and zebras
   { id: 14, a: 1228, b: 1278, light: "day", set: "sav", sunAz: 80, sunEl: 30 }, // low close: a lion steps out
   { id: 15, a: 1278, b: 1330, light: "day", set: "cape", sunAz: 130, sunEl: 40 }, // chase: the airliner to Table Mountain
   { id: 16, a: 1330, b: 1395, light: "day", set: "cape", sunAz: 120, sunEl: 40 }, // tracking: the cable car climbs
-  { id: 17, a: 1395, b: 1445, light: "golden", set: "cape", sunAz: 60, sunEl: 12 }, // close: wine at Groot Constantia
+  { id: 17, a: 1395, b: 1445, light: "golden", set: "cape", sunAz: 150, sunEl: 14 }, // close: wine at Groot Constantia
   { id: 18, a: 1445, b: 1535, light: "day", set: "cape", sunAz: 130, sunEl: 40 }, // chase: the helicopter over the city
   { id: 19, a: 1535, b: 1605, light: "day", set: "cape", sunAz: 110, sunEl: 40 }, // low: penguins at Boulders
   { id: 20, a: 1605, b: 1670, light: "day", set: "cape", sunAz: 130, sunEl: 40 }, // wide in: the Cape of Good Hope
@@ -126,7 +126,7 @@ export const SHOTS: ShotDef[] = [
   { id: 26, a: 2145, b: 2265, light: "lamp", set: "office", sunAz: 120, sunEl: 40 }, // top-down: not included
   { id: 27, a: 2265, b: 2305, light: "lamp", set: "office", sunAz: 120, sunEl: 40 }, // low key: the seat chart
   { id: 28, a: 2305, b: 2462, light: "day", set: "front", sunAz: 120, sunEl: 45 }, // the storefront and its sign
-  { id: 29, a: 2462, b: TOTAL, light: "golden", set: "sav", sunAz: 8, sunEl: 6 }, // finale: everyone cheers into the sun
+  { id: 29, a: 2462, b: TOTAL, light: "golden", set: "sav", sunAz: 140, sunEl: 10 }, // finale: everyone cheers into the sun
 ];
 export const XFADE: Record<number, number> = Object.fromEntries(SHOTS.slice(1).map((s) => [s.id, 6]));
 export const WHIP: number[] = SHOTS.slice(1).map((s) => s.a);
@@ -215,11 +215,11 @@ const S14 = (f: number) => dolly(El(-0.4, 0.42, 10.2), El(-2.4, 0.9, 5.2), pushK
 // 15 chase: the airliner over the sea toward Table Mountain
 const S15 = (f: number) => { const p = planeCape(T(f)); return { pos: add(p, 12, 6, -26), look: add(p, -4, -8, 60), fov: 54, roll: -0.05 } as Shot; };
 // 16 tracking beside the cable car as it climbs, the city below
-const S16 = (f: number) => { const c = cabPos(T(f)); return { pos: add(c, -11, 2.4, -10), look: add(c, 0, -1.2, 0), fov: 48, roll: 0.03 } as Shot; };
+const S16 = (f: number) => { const c = cabPos(T(f)); return { pos: add(c, 3.5, 2.6, 8), look: add(c, -1.5, -5, -14), fov: 48, roll: 0.03 } as Shot; };
 // 17 low close: glasses up at Groot Constantia
 const S17 = (f: number) => dolly(Cn(0.8, 1.5, -5.8), Cn(0, 2.0, 2), pushK(f, 1395, 0.004), { fov: 48, roll: -0.03 });
 // 18 chase: the helicopter over the city to the mountain
-const S18 = (f: number) => { const p = heliPos(T(f)); return { pos: add(p, -9, 4, -12), look: add(p, 8, -9, 40), fov: 54, roll: 0.05 } as Shot; };
+const S18 = (f: number) => { const p = heliPos(T(f)); return { pos: add(p, 3, 2, -11), look: add(p, -1, -4, 25), fov: 54, roll: 0.05 } as Shot; };
 // 19 low on the sand among the penguins
 const S19 = (f: number) => dolly(Bb(3.4, 0.38, -0.6), Bb(-2, 0.75, 1.0), pushK(f, 1535, 0.003), { fov: 46, roll: 0.02 });
 // 20 wide over the sea to the cliff, then in to the group by the sign

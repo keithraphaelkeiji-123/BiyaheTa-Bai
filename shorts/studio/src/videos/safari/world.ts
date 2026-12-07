@@ -210,12 +210,12 @@ export class World {
       b.add(quad(V(-E, 0, E), V(E, 0, E), V(E, 0, -E), V(-E, 0, -E), 140, 140), sav);
       b.add(quad(V(-E, 0.015, 1.6), V(E, 0.015, 1.6), V(E, 0.015, -1.6), V(-E, 0.015, -1.6), 280, 1), dirt); // the road
       // tall grass clumps (thick near the road where the jeep bursts out)
-      for (let i = 0; i < 900; i++) { const x = (rr(i, 1) - 0.5) * 300, z = (rr(i, 2) - 0.5) * 300; if (Math.abs(z) < 2.2) continue; if (Math.hypot(x - VIL[0], z - VIL[2]) < 14 || Math.hypot(x - LODGE[0], z - LODGE[2]) < 16 || (Math.abs(z - (-30)) < 3.5 && Math.abs(x) < 40)) continue;
+      for (let i = 0; i < 900; i++) { const x = (rr(i, 1) - 0.5) * 300, z = (rr(i, 2) - 0.5) * 300; if (Math.abs(z) < 2.2 || (z > -8 && z < -2.2 && !(x > -20 && x < -6))) continue; if (Math.hypot(x - VIL[0], z - VIL[2]) < 14 || Math.hypot(x - LODGE[0], z - LODGE[2]) < 16 || (Math.abs(z - (-30)) < 3.5 && Math.abs(x) < 40)) continue;
         const s = 0.6 + rr(i, 3) * 0.9; b.add(new THREE.ConeGeometry(0.35 * s, 1.1 * s, 5).translate(x, 0.55 * s, z), col(rr(i, 4) > 0.5 ? "#d8b05a" : "#b8904a")); }
       for (let i = 0; i < 40; i++) { const x = -18 + rr(i, 5) * 9, z = (rr(i, 6) - 0.5) * 8; if (Math.abs(z) < 1.7) continue; const s = 1.3 + rr(i, 7) * 0.6; b.add(new THREE.ConeGeometry(0.4 * s, 1.6 * s, 5).translate(x, 0.8 * s, z), col(i % 2 ? "#d8b05a" : "#c49a48")); }
       // acacias scattered, a hero acacia near the road
       for (let i = 0; i < 60; i++) { const a = rr(i, 8) * Math.PI * 2, d = 18 + rr(i, 9) * 180, x = Math.cos(a) * d, z = Math.sin(a) * d; if (Math.abs(z) < 6) continue; acacia(b, x, z, 0.9 + rr(i, 10) * 0.8); }
-      acacia(b, -8, 10, 1.5); acacia(b, 6, -9, 1.2, "#4a6a2a"); acacia(b, 24, 22, 1.6); acacia(b, -26, 26, 1.3);
+      acacia(b, -8, 10, 1.5); acacia(b, -30, -16, 1.2, "#4a6a2a"); acacia(b, 24, 22, 1.6); acacia(b, -26, 26, 1.3);
       // the kopje: a pile of boulders
       const [kx, , kz] = KOP;
       for (let i = 0; i < 14; i++) { const a = i * 2.4, r0 = 0.6 + (i % 5) * 0.55, s = 1.6 - 0.07 * i; b.add(new THREE.IcosahedronGeometry(s, 1).scale(1.3, 0.8, 1.1).translate(kx + Math.cos(a) * r0 * 1.4, (i < 5 ? 2.2 : 0.7) + 0.2 * (i % 3), kz + Math.sin(a) * r0), rock(i % 2 ? "#9a8270" : "#8a7262")); }
