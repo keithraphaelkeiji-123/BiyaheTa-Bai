@@ -7,7 +7,7 @@ import {
 } from "./toon";
 import {
   FPS, SHOTS, V3, clamp01, smooth, lerp, Sv, Ai, Jb, Cp, Of, Fr, at, KOP, LW, VIL, LODGE, ELE, CRN, CN, BB, CG, CG_TOP, SI, HT, GP,
-  jeep1X, planeRun, planeJob, walkX, lwX, jeep10X, jeep12X, planeCape, cabPos, heliPos, jeep29X,
+  jeep1X, planeRun, planeJob, walkX, lwX, jeep10X, jeep12X, planeCape, cabPos, heliPos, jeep29X, CAB0, CAB1, T_CABLE,
   T_ADV, T_CEBU, T_DAVAO, T_QATAR, T_WALK, T_DIG, T_BEAST, T_CARNI, T_LIONS, T_RHYTHM, T_DANCE, T_SAFARI, T_LUX, T_TWO4, T_ELE, T_ZEB,
   T_LION, T_LTWO, T_RIDE, T_TABLE, T_TASTE, T_CITY, T_HI, T_PENG, T_STAND, T_HOPE, T_SEAL, T_INCL, T_FLIGHTS, T_HOTELS, T_TOURS, T_MEALS,
   T_ENG, T_FIL, T_ESC, T_PRICES, T_PRICE, T_GROUPS, T_35, T_VISA, T_INS, T_TIPS, T_TAXES, T_EXTRA, T_SEATS, T_LIMITED, T_INQ, T_BOOK,
@@ -653,9 +653,12 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     case 16: {
       // the cable car climbs, turning slowly; the escort and a tourist at the glass
       const c = cabPos(t);
-      veh("cable", "#c8323a", c, t * 0.35);
-      P({ i: 1, o: ESC, key: "esc", at: [c[0] - 0.6, c[1] - 1.62, c[2] - 0.5], blob: false, scale: 0.9, fo: stand(ex<Expr>(t, [0, "grin"], [T_TABLE, "laugh"]), { prop: "point" }) });
-      P({ i: 2, o: TOUR[4], key: "t4", at: [c[0] + 0.5, c[1] - 1.62, c[2] - 0.6], blob: false, scale: 0.9, fo: stand(ex<Expr>(t, [0, "shock"], [T_TABLE - 0.3, "laugh"]), { prop: "phoneUp" }) });
+      veh("cable", "#c8323a", c, Math.atan2(CAB1[0] - CAB0[0], CAB1[2] - CAB0[2]));
+      // inside, on the camera side of the glass: the escort points up at the mountain, a tourist films, another grabs the rail
+      P({ i: 1, o: ESC, key: "esc", at: [c[0] - 0.75, c[1] - 0.9, c[2] - 0.55], blob: false, scale: 0.82, fo: stand(ex<Expr>(t, [0, "grin"], [T_TABLE, "laugh"]), { prop: "point" }) });
+      P({ i: 2, o: TOUR[4], key: "t4", at: [c[0] + 0.55, c[1] - 0.9, c[2] - 0.8], blob: false, scale: 0.8, fo: stand(ex<Expr>(t, [0, "shock"], [T_TABLE - 0.3, "laugh"]), { prop: "phoneUp" }) });
+      P({ i: 3, o: TOUR[1], key: "t1", at: [c[0] - 0.05, c[1] - 0.9, c[2] + 0.5], blob: false, scale: 0.78, fo: stand(ex<Expr>(t, [0, "shock"], [T_CABLE + 0.5, "grin"]), {}) });
+      for (let k = 0; k < 4; k++) card(out, `bd${Math.round(((t * 2.5 + k * 0.27) % 1) * 6)}`, 120, 100, bird((t * 2.5 + k * 0.27) % 1), [c[0] - 6 + 3 * k, c[1] + 5 + k * 0.8, c[2] + 14 - 6 * t % 6], 0.8, 0.66);
       break;
     }
     case 17: {
@@ -714,11 +717,11 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       // the tour bus at the hotel: the escort ticks off flights, hotels, tours and most meals; the group boards
       const H = (xx: number, y: number, z: number) => Cp(HT[0] + xx, y, HT[2] + z);
       veh("bus", "#1e5a8a", H(0, 0, 0), Math.PI / 2);
-      const e: V3 = H(3.0, 0, -2.6);
+      const e: V3 = H(3.0, 0, -3.2);
       P({ i: 1, o: ESC, key: "esc", at: e, fo: stand(ex<Expr>(t, [0, "smile"], [T_FLIGHTS, "grin"], [T_MEALS, "proud"]), { prop: "paperUp" }) });
       const icons: [number, (p: Pen) => void, string][] = [[T_FLIGHTS, iPlane, "ip"], [T_HOTELS, iBed, "ib"], [T_TOURS, iBus, "iu"], [T_MEALS, iPlate, "im"]];
       icons.forEach(([t0, ic, key], k) => { const s2 = pop(t, t0 - 0.05); if (s2 > 0) card(out, key, 200, 200, badge(ic), near(e, 2.75, -1.1 + 0.6 * k, 0.4), 0.5 * s2, 0.5 * s2); });
-      for (let k = 0; k < 5; k++) { const x = -3.5 + ((t - 57.6) * 1.3 + k * 1.3); if (x < 4.6) walker(10 + k, TOUR[k % 7], `t${k % 7}`, H(x, 0, -1.7 - 0.3 * (k % 2)), 1, 0, k % 2 ? "grin" : "laugh", 1.6); }
+      for (let k = 0; k < 5; k++) { const x = -3.5 + ((t - 57.6) * 1.3 + k * 1.3); if (x < 4.6) walker(10 + k, TOUR[k % 7], `t${k % 7}`, H(x, 0, -2.5 - 0.3 * (k % 2)), 1, 0, k % 2 ? "grin" : "laugh", 1.6); }
       card(out, "case0", 160, 250, suitcase("#c8323a"), H(5.8, 0.3, -2.2), 0.36, 0.56);
       break;
     }

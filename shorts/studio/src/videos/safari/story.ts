@@ -46,8 +46,8 @@ export const CG_TOP = 12;
 export const SI: V3 = [-60, 0, -90];
 export const HT: V3 = [10, 0, 6];
 export const GP: V3 = [-55, 0, 8];
-export const CAB0: V3 = [26, 10, 132];
-export const CAB1: V3 = [34, 60, 152];
+export const CAB0: V3 = [24, 19, 124];
+export const CAB1: V3 = [32, 63, 157];
 export const at = (base: V3, o: V3, x: number, y: number, z: number): V3 => [base[0] + o[0] + x, base[1] + o[1] + y, base[2] + o[2] + z];
 
 // ---------------- word times (voice/captions.json) ----------------
@@ -86,7 +86,7 @@ export const jeep12X = (t: number) => -14 + 6.5 * (t - 34.33);
 /** S15 the airliner over the sea to Table Mountain */
 export const planeCape = (t: number): V3 => Cp(-30, 44, -170 + 38 * (t - 42.6));
 /** S16 the cable car's progress up the cable, 0..1 */
-export const cabU = (t: number) => 0.12 + 0.55 * clamp01((t - 44.3) / 2.2);
+export const cabU = (t: number) => 0.16 + 0.34 * clamp01((t - 44.3) / 2.4);
 export const cabPos = (t: number): V3 => { const u = cabU(t); return Cp(lerp(CAB0[0], CAB1[0], u), lerp(CAB0[1], CAB1[1], u) - 2.4, lerp(CAB0[2], CAB1[2], u)); };
 /** S18 the helicopter over the city */
 export const heliPos = (t: number): V3 => Cp(-40 + 13 * (t - 48.17), 42 + 2 * Math.sin(t * 1.3), 20 + 6 * (t - 48.17));
@@ -215,7 +215,8 @@ const S14 = (f: number) => dolly(El(-0.4, 0.42, 10.2), El(-2.4, 0.9, 5.2), pushK
 // 15 chase: the airliner over the sea toward Table Mountain
 const S15 = (f: number) => { const p = planeCape(T(f)); return { pos: add(p, 12, 6, -26), look: add(p, -4, -8, 60), fov: 54, roll: -0.05 } as Shot; };
 // 16 tracking beside the cable car as it climbs, the city below
-const S16 = (f: number) => { const c = cabPos(T(f)); return { pos: add(c, 3.5, 2.6, 8), look: add(c, -1.5, -5, -14), fov: 48, roll: 0.03 } as Shot; };
+const S16 = (f: number) => { const c = cabPos(T(f)), k = clamp01((f - 1330) / 65), e = k * k * (3 - 2 * k);
+  return { pos: add(c, -4.2 - 2.6 * e, -1.4 - 2.2 * e, -8.5 - 7 * e), look: add(c, 0.3, 3.0 + 2.2 * e, 5), fov: 54, roll: 0.04 - 0.03 * e } as Shot; };
 // 17 low close: glasses up at Groot Constantia
 const S17 = (f: number) => dolly(Cn(0.8, 1.5, -5.8), Cn(0, 2.0, 2), pushK(f, 1395, 0.004), { fov: 48, roll: -0.03 });
 // 18 chase: the helicopter over the city to the mountain
@@ -244,7 +245,7 @@ const S26 = (f: number) => { const u = glide((f - 2145) / 120); return { pos: Of
 const S27 = (f: number) => dolly(Of(1.1, 1.55, 2.4), Of(2.4, 2.0, 5.9), pushK(f, 2265, 0.006), { fov: 46, roll: -0.04 });
 // 28 the storefront: wide down the street, then low up to the sign
 const S28 = (f: number) => run([{ f: 2305, s: (g) => crane(g, 2305, 70, Fr(14, 7, -16), Fr(0, 3, 6), Fr(8, 3.5, -9), Fr(0, 3.4, 6), 56, 52) },
-  { f: 2372, dur: 34, s: (g) => dolly(Fr(1.2, 1.5, -2.6), Fr(0, 4.1, 6), pushK(g, 2372, 0.0015), { fov: 50, roll: 0.02 }) }], f);
+  { f: 2372, dur: 34, s: (g) => dolly(Fr(5.5, 1.4, -9), Fr(2.2, 3.4, 6), pushK(g, 2372, 0.0012), { fov: 60, roll: 0.02 }) }], f);
 // 29 finale: beside the jeep full of cheering travellers, then a crane up into the sunset
 const S29 = (f: number) => run([{ f: 2462, s: (g) => { const x = jeep29X(T(g)); return { pos: Sv(x + 3.4, 1.35, -4.0), look: Sv(x, 1.7, 0), fov: 46, roll: 0.02 }; } },
   { f: 2492, dur: 56, s: (g) => { const x = jeep29X(T(g)); return { pos: Sv(x + 9, 9, -18), look: Sv(x - 3, 3.2, 16), fov: 56, roll: 0 }; } }], f);

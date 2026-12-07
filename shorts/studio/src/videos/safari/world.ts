@@ -99,11 +99,19 @@ const vehicle = (kind: Kind, paint: string) => {
     b.add(fin, lam("finM" + paint, () => ({ color: paint, side: THREE.DoubleSide })));
     for (const [x, z] of [[0, 12], [-2.4, -1], [2.4, -1]] as const) { bx(b, col("#8a8a8a"), x - 0.08, 0.5, z - 0.08, x + 0.08, 1.6, z + 0.08); b.add(new THREE.CylinderGeometry(0.5, 0.5, 0.35, 12).rotateZ(Math.PI / 2).translate(x, 0.5, z), dark); }
   } else if (kind === "cable") {
-    // the round cable-car cabin, hanger arm up to the cable at y 2.4
-    b.add(new THREE.CylinderGeometry(1.7, 1.6, 0.9, 20).translate(0, -1.15, 0), col(paint));
-    b.add(new THREE.CylinderGeometry(1.72, 1.72, 1.1, 20, 1, true).translate(0, -0.15, 0), lam("cabGlass", () => ({ color: "#8ac0e0", side: THREE.DoubleSide })));
-    b.add(new THREE.CylinderGeometry(1.0, 1.75, 0.6, 20).translate(0, 0.7, 0), white);
-    bx(b, dark, -0.08, 1.0, -0.08, 0.08, 2.4, 0.08); bx(b, dark, -0.6, 2.3, -0.12, 0.6, 2.5, 0.12);
+    // a round cable-car cabin: red skirt, a see-through glass band with frames (people show inside), white roof,
+    // hanger arm up to a wheeled carriage riding the track cable at y 2.4 (the carriage runs along z)
+    b.add(new THREE.CylinderGeometry(1.95, 1.65, 0.7, 24).translate(0, -1.25, 0), col(paint));
+    b.add(new THREE.CylinderGeometry(1.98, 1.98, 0.12, 24).translate(0, -0.9, 0), white);
+    for (let k = 0; k < 12; k++) { const a = (k / 12) * Math.PI * 2; b.add(new THREE.BoxGeometry(0.09, 1.5, 0.09).translate(Math.sin(a) * 1.92, -0.15, Math.cos(a) * 1.92), dark); }
+    b.add(new THREE.CylinderGeometry(1.98, 1.98, 0.16, 24).translate(0, 0.66, 0), white);
+    b.add(new THREE.CylinderGeometry(1.15, 1.98, 0.55, 24).translate(0, 1.0, 0), white);
+    b.add(new THREE.CylinderGeometry(0.5, 1.15, 0.22, 16).translate(0, 1.38, 0), col(paint));
+    const gl = new THREE.Mesh(new THREE.CylinderGeometry(1.9, 1.9, 1.48, 24, 1, true).translate(0, -0.15, 0), new THREE.MeshBasicMaterial({ color: "#bfe4f8", transparent: true, opacity: 0.22, depthWrite: false, side: THREE.DoubleSide }));
+    gl.layers.set(NOINK); g.add(gl);
+    bx(b, dark, -0.1, 1.45, -0.1, 0.1, 2.15, 0.1); bx(b, dark, -0.12, 2.1, -0.7, 0.12, 2.25, 0.7);
+    bx(b, col("#e8a030"), -0.22, 2.25, -1.0, 0.22, 2.38, 1.0);
+    for (const z of [-0.7, 0.7]) b.add(new THREE.CylinderGeometry(0.2, 0.2, 0.12, 12).rotateZ(Math.PI / 2).translate(0, 2.48, z), dark);
   } else if (kind === "heli") {
     const bd = col(paint);
     b.add(new THREE.CapsuleGeometry(0.9, 2.4, 6, 14).rotateX(Math.PI / 2).translate(0, 0, 0.6), bd);
@@ -319,13 +327,23 @@ export class World {
       b.add(quad(V(-E, 0, E), V(E, 0, E), V(E, 0, 0), V(-E, 0, 0), 180, 180), grassL);
       bx(b, rock("#8a8478"), -E, -1.2, -0.8, E, 0.02, 0.2); // the sea wall
       // Table Mountain: a long flat-topped mesa with green lower slopes; Lion's Head and Devil's Peak either side
-      b.add(new THREE.CylinderGeometry(62, 78, 62, 12).scale(2.3, 1, 0.62).translate(0, 31, 192), rock("#8a8a98"));
+      { const mesaM = lam("mesaM", () => ({ flatShading: true, map: ctex("mesaT", 1024, 256, (g, r) => {
+          g.fillStyle = "#8c8c9a"; g.fillRect(0, 0, 1024, 256);
+          for (let i = 0; i < 140; i++) { const x = r() * 1024, w = 3 + r() * 10, y0 = r() * 80, y1 = 140 + r() * 116; g.fillStyle = r() < 0.6 ? "rgba(70,70,88,0.35)" : "rgba(190,190,205,0.3)"; g.fillRect(x, y0, w, y1 - y0); }
+          for (const y of [60, 118, 176]) { g.fillStyle = "rgba(60,60,76,0.45)"; g.fillRect(0, y + r() * 8, 1024, 5); }
+          g.fillStyle = "rgba(90,120,80,0.55)"; for (let i = 0; i < 60; i++) g.fillRect(r() * 1024, 236 + r() * 20, 10 + r() * 30, 20); }) }));
+        const mt = mesaM.map!; mt.wrapS = THREE.RepeatWrapping; mt.repeat.set(3, 1);
+        b.add(new THREE.CylinderGeometry(62, 78, 62, 24).scale(2.3, 1, 0.62).translate(0, 31, 192), mesaM); }
       b.add(new THREE.CylinderGeometry(80, 110, 18, 14).scale(2.2, 1, 0.75).translate(0, 9, 186), col("#5a7a48"));
+      for (const y of [26, 44]) { const r = 78 - 16 * (y / 62) + 0.6; b.add(new THREE.CylinderGeometry(r, r + 0.4, 1.4, 12).scale(2.3, 1, 0.62).translate(0, y, 192), rock("#6e6e7c")); }
+      for (let k = 0; k < 11; k++) { const x = -120 + k * 24 + rr(k, 41) * 6; if (Math.abs(x - 32) < 14) continue; const r = 9 + rr(k, 42) * 5;
+        b.add(new THREE.SphereGeometry(r, 14, 8).scale(1.5, 0.42, 1).translate(x, 63.5, 186 + rr(k, 43) * 10), col("#fbfbff"));
+        if (k % 2 === 0) b.add(new THREE.SphereGeometry(r * 0.6, 12, 8).scale(1.3, 0.9, 0.5).translate(x + 3, 58, 158 - 1 + Math.abs(x) * 0.08), col("#f4f6fc")); }
       b.add(new THREE.ConeGeometry(46, 70, 10).translate(-185, 35, 160), rock("#7a7a88")); b.add(new THREE.ConeGeometry(30, 18, 10).translate(-185, 8, 160), col("#5a7a48"));
       b.add(new THREE.ConeGeometry(50, 66, 10).translate(190, 33, 200), rock("#848494"));
       // cable stations and the cable
-      bx(b, col("#e8e4dc"), CAB0[0] - 3, CAB0[1] - 3, CAB0[2] - 3, CAB0[0] + 3, CAB0[1] + 1, CAB0[2] + 3); bx(b, col("#e8e4dc"), CAB1[0] - 3, CAB1[1] - 3, CAB1[2] - 3, CAB1[0] + 3, CAB1[1] + 1.5, CAB1[2] + 3);
-      { const a = V(...CAB0), c = V(...CAB1), d = c.clone().sub(a), L = d.length(); const geo = new THREE.CylinderGeometry(0.05, 0.05, L, 4); geo.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(V(0, 1, 0), d.normalize())); geo.translate((a.x + c.x) / 2, (a.y + c.y) / 2, (a.z + c.z) / 2); b.add(geo, col("#2a2a2a")); }
+      bx(b, col("#e8e4dc"), CAB0[0] - 3.5, CAB0[1] - 12, CAB0[2] - 4, CAB0[0] + 3.5, CAB0[1] + 1, CAB0[2] + 2); bx(b, col("#c8323a"), CAB0[0] - 3.7, CAB0[1] + 1, CAB0[2] - 4.2, CAB0[0] + 3.7, CAB0[1] + 1.6, CAB0[2] + 2.2); bx(b, col("#e8e4dc"), CAB1[0] - 3, CAB1[1] - 3, CAB1[2] - 3, CAB1[0] + 3, CAB1[1] + 1.5, CAB1[2] + 3);
+      { const a = V(...CAB0), c = V(...CAB1), d = c.clone().sub(a), L = d.length(); const geo = new THREE.CylinderGeometry(0.07, 0.07, L, 5); geo.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(V(0, 1, 0), d.normalize())); geo.translate((a.x + c.x) / 2, (a.y + c.y) / 2, (a.z + c.z) / 2); b.add(geo, col("#2a2a2a")); b.add(geo.clone().translate(0.9, 0, 0), col("#2a2a2a")); b.add(geo.clone().translate(-1.6, 0.3, 0), col("#2a2a2a")); }
       // the city between the coast and the mountain
       const cw = [lam("cw0", () => ({ map: windowsTex("cw0T", "#f0ece4", "#5a7aa8", 4, 6) })), lam("cw1", () => ({ map: windowsTex("cw1T", "#e8d8c0", "#4a6a98", 3, 5) })), lam("cw2", () => ({ map: windowsTex("cw2T", "#d8e0e8", "#3a5a88", 5, 9) }))];
       for (let i = 0; i < 160; i++) { const x = -120 + (i % 20) * 12 + rr(i, 1) * 4, z = 24 + Math.floor(i / 20) * 12 + rr(i, 2) * 4; if (Math.hypot(x - HT[0], z - HT[2]) < 16) continue; if (x > 100) continue;
@@ -333,8 +351,8 @@ export class World {
       // Groot Constantia: a white Cape Dutch house with a curly gable, thatch, vineyards in rows
       { const [x, , z] = CN; bx(b, col("#f4f0e6"), x - 8, 0, z + 6, x + 8, 4, z + 12); b.add(new THREE.CylinderGeometry(4.2, 4.2, 16.4, 3, 1).rotateX(-Math.PI / 2).rotateY(Math.PI / 2).scale(1, 0.7, 1).translate(x, 5.47, z + 9), thatch);
         const gab = new THREE.Shape(); gab.moveTo(-2.4, 0); gab.lineTo(2.4, 0); gab.lineTo(2.4, 1.2); gab.quadraticCurveTo(2.8, 1.8, 1.6, 2.2); gab.lineTo(1.4, 3.4); gab.quadraticCurveTo(0, 4.6, -1.4, 3.4); gab.lineTo(-1.6, 2.2); gab.quadraticCurveTo(-2.8, 1.8, -2.4, 1.2); gab.closePath();
-        b.add(new THREE.ExtrudeGeometry(gab, { depth: 0.4, bevelEnabled: false }).translate(x, 4, z + 5.6), col("#f8f4ea"));
-        bx(b, col("#2a4a3a"), x - 0.7, 0, z + 5.95, x + 0.7, 2.6, z + 6.0); for (const dx of [-5, -2.6, 2.6, 5]) { bx(b, col("#3a5a7a"), x + dx - 0.5, 1.4, z + 5.95, x + dx + 0.5, 2.8, z + 6.0); bx(b, col("#2a4a3a"), x + dx - 0.9, 1.4, z + 5.94, x + dx - 0.55, 2.8, z + 5.99); bx(b, col("#2a4a3a"), x + dx + 0.55, 1.4, z + 5.94, x + dx + 0.9, 2.8, z + 5.99); }
+        b.add(new THREE.ExtrudeGeometry(gab, { depth: 0.6, bevelEnabled: false }).scale(0.85, 1, 1).translate(x, 4, z + 4.7), col("#f8f4ea")); bx(b, col("#f4f0e6"), x - 2.04, 0, z + 4.7, x + 2.04, 4, z + 6.2); // the projecting gabled bay
+        bx(b, col("#2a4a3a"), x - 0.7, 0, z + 4.65, x + 0.7, 2.6, z + 4.7); bx(b, col("#3a5a7a"), x - 0.45, 5.0, z + 4.65, x + 0.45, 6.4, z + 4.7); for (const dx of [-5, -2.6, 2.6, 5]) { bx(b, col("#3a5a7a"), x + dx - 0.5, 1.4, z + 5.95, x + dx + 0.5, 2.8, z + 6.0); bx(b, col("#2a4a3a"), x + dx - 0.9, 1.4, z + 5.94, x + dx - 0.55, 2.8, z + 5.99); bx(b, col("#2a4a3a"), x + dx + 0.55, 1.4, z + 5.94, x + dx + 0.9, 2.8, z + 5.99); }
         for (let r2 = 0; r2 < 14; r2++) for (const s of [-1, 1]) { const xx = x + s * (4 + r2 * 1.6); bx(b, col("#4a7a32"), xx - 0.3, 0, z - 30, xx + 0.3, 1.1, z + 2); }
         for (let k = 0; k < 8; k++) b.add(new THREE.ConeGeometry(0.9, 6, 8).translate(x - 14 + k * 4, 3, z + 18), col("#2a5a2a")); }
       // Boulders Beach: sand, big rounded granite boulders
