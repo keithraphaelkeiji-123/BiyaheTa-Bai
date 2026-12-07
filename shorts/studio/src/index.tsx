@@ -26,6 +26,7 @@ import { PigeonShort, PIGEON_FRAMES } from "./videos/pigeon/Pigeon";
 import { WhaleShort, WHALE_FRAMES } from "./videos/whale/Whale";
 import { GhostShort, GHOST_FRAMES } from "./videos/ghost/Ghost";
 import { GiantShort, GIANT_FRAMES } from "./videos/giant/Giant";
+import { SafariShort, SAFARI_FRAMES } from "./videos/safari/Safari";
 import { PragueShort, PRAGUE_FRAMES } from "./videos/prague/Prague";
 import { SynodShort, SYNOD_FRAMES } from "./videos/synod/Synod";
 import { AtomShort, ATOM_FRAMES } from "./videos/atom/Atom";
@@ -59,6 +60,7 @@ const Root: React.FC = () => (
     <Composition id="WhaleShort" component={WhaleShort} durationInFrames={WHALE_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="GhostShort" component={GhostShort} durationInFrames={GHOST_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="GiantShort" component={GiantShort} durationInFrames={GIANT_FRAMES} fps={30} width={1080} height={1920} />
+    <Composition id="SafariShort" component={SafariShort} durationInFrames={SAFARI_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="PragueShort" component={PragueShort} durationInFrames={PRAGUE_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="SynodShort" component={SynodShort} durationInFrames={SYNOD_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="ShipShort" component={ShipShort} durationInFrames={SHIP_FRAMES} fps={30} width={1080} height={1920} />
