@@ -231,7 +231,7 @@ export class World {
         const s = 0.6 + rr(i, 3) * 0.9; b.add(new THREE.ConeGeometry(0.35 * s, 1.1 * s, 5).translate(x, 0.55 * s, z), col(rr(i, 4) > 0.5 ? "#d8b05a" : "#b8904a")); }
       for (let i = 0; i < 40; i++) { const x = -18 + rr(i, 5) * 9, z = (rr(i, 6) - 0.5) * 8; if (Math.abs(z) < 1.7 || (z < 0 && x > -14)) continue; const s = 1.3 + rr(i, 7) * 0.6; b.add(new THREE.ConeGeometry(0.4 * s, 1.6 * s, 5).translate(x, 0.8 * s, z), col(i % 2 ? "#d8b05a" : "#c49a48")); }
       // acacias scattered, a hero acacia near the road
-      for (let i = 0; i < 60; i++) { const a = rr(i, 8) * Math.PI * 2, d = 18 + rr(i, 9) * 180, x = Math.cos(a) * d, z = Math.sin(a) * d; if (Math.abs(z) < 6) continue; acacia(b, x, z, 0.9 + rr(i, 10) * 0.8); }
+      for (let i = 0; i < 60; i++) { const a = rr(i, 8) * Math.PI * 2, d = 18 + rr(i, 9) * 180, x = Math.cos(a) * d, z = Math.sin(a) * d; if (Math.abs(z) < 6 || Math.hypot(x - 20, z + 6) < 14) continue; acacia(b, x, z, 0.9 + rr(i, 10) * 0.8); } // keep the kopje pull-back clear
       acacia(b, -8, 10, 1.5); acacia(b, -30, -16, 1.2, "#4a6a2a"); acacia(b, 24, 22, 1.6); acacia(b, -26, 26, 1.3);
       // the kopje: a pile of boulders
       const [kx, , kz] = KOP;
