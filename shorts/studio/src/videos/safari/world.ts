@@ -81,23 +81,32 @@ const vehicle = (kind: Kind, paint: string) => {
     b.add(new THREE.CylinderGeometry(0.42, 0.42, 0.25, 14).rotateX(Math.PI / 2).translate(0, 1.0, -2.55), dark);
     for (const x of [-0.6, 0.6]) b.add(new THREE.CylinderGeometry(0.1, 0.1, 0.05, 10).rotateX(Math.PI / 2).translate(x, 1.0, 2.43), white);
   } else if (kind === "plane") {
-    // a generic long-haul airliner, nose +z, ~34 m
-    const tail = col(paint);
-    b.add(new THREE.CapsuleGeometry(1.9, 26, 8, 18).rotateX(Math.PI / 2).translate(0, 3.0, 0), white);
-    b.add(new THREE.SphereGeometry(1.9, 16, 12).scale(1, 0.95, 1.6).translate(0, 3.0, 14.5), white);
-    bx(b, col("#2a2a3a"), -1.2, 3.55, 15.6, 1.2, 3.95, 16.4); // cockpit glass
-    bx(b, col("#3a4a6a"), -1.93, 3.3, -10, 1.93, 3.6, 12); // window band
-    bx(b, tail, -1.95, 2.0, -11, 1.95, 2.35, 12); // belly stripe
-    for (const s of [-1, 1]) {
-      const w = new THREE.BufferGeometry(); const P = [0, 2.6, 4, s * 18, 2.9, -5, s * 18, 2.9, -7.5, 0, 2.6, -3]; w.setAttribute("position", new THREE.Float32BufferAttribute(P, 3)); w.setIndex([0, 1, 2, 0, 2, 3]); w.computeVertexNormals();
+    // a generic long-haul airliner, nose +z, ~36 m: tapered tail cone, window rows, windscreen, engines on pylons, winglets
+    const tail = col(paint), silver = col("#c8ccd4");
+    b.add(new THREE.CylinderGeometry(1.9, 1.9, 22, 22).rotateX(Math.PI / 2).translate(0, 3.0, 1), white);
+    b.add(new THREE.SphereGeometry(1.9, 18, 12).scale(1, 0.95, 1.7).translate(0, 3.0, 12), white);
+    { const tc2 = new THREE.CylinderGeometry(1.9, 0.42, 8, 22).rotateX(-Math.PI / 2).translate(0, 0, -4); const pos = tc2.attributes.position;
+      for (let i = 0; i < pos.count; i++) { const z = pos.getZ(i); pos.setY(i, pos.getY(i) + 3.0 + 0.11 * (-z) * (-z) / 8); } tc2.computeVertexNormals(); tc2.translate(0, 0, -10); b.add(tc2, white); }
+    // windscreen and side windows
+    { const ws = new THREE.BufferGeometry(); ws.setAttribute("position", new THREE.Float32BufferAttribute([-1.08, 3.9, 14.3, 1.08, 3.9, 14.3, 0.94, 4.6, 13.0, -0.94, 4.6, 13.0], 3)); ws.setIndex([0, 1, 2, 0, 2, 3]); ws.computeVertexNormals(); b.add(ws, lam("wsM", () => ({ color: "#1e2838", side: THREE.DoubleSide }))); }
+    for (const sx of [-1, 1]) for (let z = -9.5; z <= 10.5; z += 0.95) { if (Math.abs(z - 7.2) < 0.6 || Math.abs(z + 6.5) < 0.6) continue; b.add(new THREE.BoxGeometry(0.06, 0.34, 0.26).translate(sx * 1.88, 3.55, z), col("#2a3448")); }
+    for (const sx of [-1, 1]) for (const z of [7.2, -6.5]) bx(b, col("#9aa0aa"), sx * 1.86 - 0.04, 2.6, z - 0.42, sx * 1.86 + 0.04, 3.95, z + 0.42);
+    bx(b, tail, -1.92, 2.05, -10, 1.92, 2.4, 12.5); bx(b, col("#e8a030"), -1.93, 2.4, -10, 1.93, 2.52, 12.5); // livery swoosh
+    for (const sx of [-1, 1]) {
+      const w = new THREE.BufferGeometry(); const P = [0, 2.6, 4, sx * 18, 2.9, -5, sx * 18, 2.9, -7.5, 0, 2.6, -3]; w.setAttribute("position", new THREE.Float32BufferAttribute(P, 3)); w.setIndex([0, 1, 2, 0, 2, 3]); w.computeVertexNormals();
       const wm = lam("wingM", () => ({ color: "#e8e6e0", side: THREE.DoubleSide })); b.add(w, wm);
-      b.add(new THREE.CylinderGeometry(0.85, 0.75, 3.6, 14).rotateX(Math.PI / 2).translate(s * 6.5, 1.6, 1.2), col("#d8d8dc"));
-      b.add(new THREE.CylinderGeometry(0.6, 0.6, 0.1, 14).rotateX(Math.PI / 2).translate(s * 6.5, 1.6, 3.0), dark);
-      const st = new THREE.BufferGeometry(); const Q = [0, 3.4, -11, s * 6.5, 3.6, -15, s * 6.5, 3.6, -16.4, 0, 3.4, -15.5]; st.setAttribute("position", new THREE.Float32BufferAttribute(Q, 3)); st.setIndex([0, 1, 2, 0, 2, 3]); st.computeVertexNormals(); b.add(st, wm);
+      const wl = new THREE.BufferGeometry(); wl.setAttribute("position", new THREE.Float32BufferAttribute([sx * 18, 2.9, -5, sx * 18.3, 4.7, -7.6, sx * 18.3, 4.7, -8.4, sx * 18, 2.9, -7.5], 3)); wl.setIndex([0, 1, 2, 0, 2, 3]); wl.computeVertexNormals(); b.add(wl, lam("finM" + paint, () => ({ color: paint, side: THREE.DoubleSide })));
+      b.add(new THREE.CylinderGeometry(0.95, 0.8, 4.0, 18).rotateX(Math.PI / 2).translate(sx * 6.5, 1.55, 1.2), silver);
+      b.add(new THREE.CylinderGeometry(0.98, 0.98, 0.5, 18).rotateX(Math.PI / 2).translate(sx * 6.5, 1.55, 3.1), tail);
+      b.add(new THREE.CylinderGeometry(0.78, 0.78, 0.06, 18).rotateX(Math.PI / 2).translate(sx * 6.5, 1.55, 3.36), dark);
+      b.add(new THREE.ConeGeometry(0.22, 0.4, 10).rotateX(Math.PI / 2).translate(sx * 6.5, 1.55, 3.5), silver);
+      bx(b, silver, sx * 6.5 - 0.12, 2.3, 0.2, sx * 6.5 + 0.12, 2.75, 2.6);
+      const st = new THREE.BufferGeometry(); const Q = [0, 3.4, -11, sx * 6.5, 3.6, -15, sx * 6.5, 3.6, -16.4, 0, 3.4, -15.5]; st.setAttribute("position", new THREE.Float32BufferAttribute(Q, 3)); st.setIndex([0, 1, 2, 0, 2, 3]); st.computeVertexNormals(); b.add(st, wm);
     }
     const fin = new THREE.BufferGeometry(); fin.setAttribute("position", new THREE.Float32BufferAttribute([0, 4.2, -9, 0, 10.5, -15.5, 0, 10.5, -17.5, 0, 4.2, -16.5], 3)); fin.setIndex([0, 1, 2, 0, 2, 3]); fin.computeVertexNormals();
     b.add(fin, lam("finM" + paint, () => ({ color: paint, side: THREE.DoubleSide })));
-    for (const [x, z] of [[0, 12], [-2.4, -1], [2.4, -1]] as const) { bx(b, col("#8a8a8a"), x - 0.08, 0.5, z - 0.08, x + 0.08, 1.6, z + 0.08); b.add(new THREE.CylinderGeometry(0.5, 0.5, 0.35, 12).rotateZ(Math.PI / 2).translate(x, 0.5, z), dark); }
+    b.add(new THREE.CircleGeometry(1.2, 20).translate(0, 0, 0).rotateY(Math.PI / 2).translate(0.03, 7.8, -14.6), lam("logoM", () => ({ color: "#e8a030", side: THREE.DoubleSide })));
+    for (const [x, z] of [[0, 11], [-2.4, -1], [2.4, -1]] as const) { bx(b, col("#8a8a8a"), x - 0.08, 0.5, z - 0.08, x + 0.08, 1.6, z + 0.08); b.add(new THREE.CylinderGeometry(0.5, 0.5, 0.35, 12).rotateZ(Math.PI / 2).translate(x, 0.5, z), dark); }
   } else if (kind === "cable") {
     // a round cable-car cabin: red skirt, a see-through glass band with frames (people show inside), white roof,
     // hanger arm up to a wheeled carriage riding the track cable at y 2.4 (the carriage runs along z)

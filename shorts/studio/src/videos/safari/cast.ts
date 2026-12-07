@@ -538,7 +538,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       // above the clouds, then down over the Johannesburg skyline
       const p = planeJob(t);
       veh("plane", "#7a1e3a", p, Math.PI / 2, { roll: 0.12, pitch: 0.05 });
-      for (let k = 0; k < 4; k++) { const cx = ((k * 23 - t * 30) % 80 + 80) % 80; card(out, `cl${k}`, 600, 300, (pp) => fxCloud(pp, k), [p[0] - 30 + cx, p[1] - 8 - 4 * k, p[2] + 6 + 8 * k], 26, 13, { soft: true }); }
+      for (let k = 0; k < 5; k++) card(out, `bd${Math.round(((t * 3 + k * 0.3) % 1) * 6)}`, 120, 100, bird((t * 3 + k * 0.3) % 1), [p[0] + 10 + 2.5 * k, p[1] - 6 + k * 0.6, p[2] + 8 + 1.5 * k], 1.1, 0.95);
       break;
     }
     case 6: {

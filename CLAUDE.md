@@ -36,6 +36,10 @@
     close-up. No two shots in a row with the same framing.
   - Quality: 1080x1920, no blurry or distorted characters (check close-up DOF and card resolution in stills), smooth
     whip/blend transitions, consistent colours and grade.
+- FULL QA PASS ON EVERY VIDEO (user, Dec 2026, in caps): before and during every render, check EVERY shot (a still
+  about every second of the video, contact sheets) and fix every issue found: camera inside geometry, things blocking
+  the subject, cut-off text/signs, props that read wrong, missing/hidden objects, animals and vehicles (even the
+  airplane) that look crude. If something could look better, make it better; don't leave anything hanging.
 - LESSONS FROM THE USER'S REFERENCE SHORTS (Dec 2026 comparison; mistakes in my earlier videos, fix them every time):
   1. Too much floating text: my shots carried 2-4 pop-up boards/bursts each ("1919", "BOSTON", "35 MPH", "21 KILLED").
      The references show almost none: the picture tells it and the captions carry the words. Use at most one label in a
