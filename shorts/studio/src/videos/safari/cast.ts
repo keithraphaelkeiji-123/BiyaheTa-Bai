@@ -285,50 +285,74 @@ const DRUMMER: Outfit = { jacket: "#e8c030", pants: "#1e1e24", boots: SA[1], hat
 // ---- drawings ----
 let TINT = "#ffffff", TK = 0;
 const tc = (c: string) => (TK ? mix(c, TINT, TK) : c);
+const ellPtsLocal = (cx: number, cy: number, rx: number, ry: number): [number, number][] => Array.from({ length: 48 }, (_, i) => [cx + rx * Math.cos((i / 48) * Math.PI * 2), cy + ry * Math.sin((i / 48) * Math.PI * 2)] as [number, number]);
+/** an outlined limb: ink pass under a fill pass, so joints stay clean */
+const limb = (p: Pen, pts: [number, number][], w: number, c: string, ink = 9) => { p.stroke(pts, w + 2 * ink); p.stroke(pts, w, c); };
+const eye = (p: Pen, x: number, y: number, r: number) => { p.ell(x, y, r, r * 1.15, "#ffffff", 4); p.dot(x + r * 0.25, y + r * 0.1, r * 0.55); p.dot(x + r * 0.4, y - r * 0.2, r * 0.18, "#ffffff"); };
 const lion = (ph: number, roar: number) => (p: Pen) => {
-  const body = tc("#d8a04a"), dk = tc("#a8702a"), mane = tc("#8a4a1e");
-  const leg = (x: number, a: number, c: string) => p.stroke([[x, 250], [x + 26 * Math.sin(a), 335], [x + 16 * Math.sin(a), 410]], 30, c);
-  leg(180, ph * 6.28 + 3.14, dk); leg(420, ph * 6.28, dk);
-  p.stroke([[128, 215], [74, 262], [70, 320]], 12, body); p.ell(66, 330, 16, 22, mane, 6);
-  p.ell(295, 230, 178, 80, body, 10); leg(210, ph * 6.28, body); leg(450, ph * 6.28 + 3.14, body);
-  p.ell(455, 168, 96, 106, mane, 10); p.ell(442, 105, 18, 20, body, 6);
-  p.ell(488, 182, 58, 62, tc("#e4b462"), 8); p.ell(526, 214, 32, 24, tc("#f2dca6"), 6);
-  p.poly([[532, 192], [552, 194], [542, 208]], "#3a2018", 4); p.dot(500, 162, 7);
-  if (roar > 0.05) { p.ell(526, 238, 26, 8 + 26 * roar, "#7a1a1a", 6); p.poly([[506, 228], [512, 244], [518, 228]], "#ffffff", 0); p.poly([[534, 228], [540, 244], [546, 228]], "#ffffff", 0); p.stroke([[486, 150], [512, 160]], 6); }
-  else p.stroke([[512, 236], [530, 240], [546, 232]], 5);
+  const body = tc("#d8a04a"), dk = tc("#b07a32"), mane = tc("#8a4a1e"), mane2 = tc("#a85a24"), lt = tc("#f0d49a");
+  const leg = (x: number, a: number, c: string) => { const k = x + 22 * Math.sin(a), f = x + 12 * Math.sin(a); limb(p, [[x, 240], [k, 330], [f, 396]], 34, c); p.ell(f + 10, 400, 26, 12, c, 7); };
+  leg(185, ph * 6.28 + 3.14, dk); leg(415, ph * 6.28, dk);
+  limb(p, [[122, 222], [84, 250], [68, 300], [74, 330]], 11, body, 6); p.ell(76, 338, 15, 20, mane, 6);
+  p.ell(295, 232, 180, 80, body, 10); p.ell(300, 268, 130, 30, lt, 0);
+  leg(215, ph * 6.28, body); leg(445, ph * 6.28 + 3.14, body);
+  const sp: [number, number][] = []; for (let i = 0; i < 22; i++) { const a = (i / 22) * Math.PI * 2, r = i % 2 ? 92 : 116; sp.push([458 + r * Math.cos(a), 172 + r * 1.02 * Math.sin(a)]); }
+  p.poly(sp, mane, 9); p.ell(462, 174, 86, 90, mane2, 0);
+  for (const [x, y] of [[436, 104], [512, 100]] as const) { p.ell(x, y, 20, 18, body, 6); p.ell(x, y + 2, 10, 9, dk, 0); }
+  p.ell(484, 182, 62, 64, tc("#e4b462"), 8); p.ell(522, 216, 38, 27, lt, 6);
+  eye(p, 474, 160, 11); eye(p, 522, 158, 10); p.stroke([[460, 140], [484, 146]], 6); p.stroke([[512, 140], [534, 144]], 6);
+  p.poly([[510, 194], [536, 194], [523, 210]], "#3a2018", 4);
+  for (const [x, y] of [[506, 222], [514, 230], [536, 222], [532, 231]] as const) p.dot(x, y, 2.5);
+  if (roar > 0.05) { p.ell(522, 242, 26, 8 + 26 * roar, "#7a1a1a", 6); p.poly([[502, 232], [508, 248], [514, 232]], "#ffffff", 0); p.poly([[530, 232], [536, 248], [542, 232]], "#ffffff", 0); p.stroke([[460, 134], [486, 146]], 7); }
+  else p.stroke([[504, 238], [522, 244], [540, 237]], 5);
 };
 const elephant = (ph: number) => (p: Pen) => {
-  const c = tc("#8a8a98"), dk = tc("#6a6a78");
-  const leg = (x: number, a: number, col2: string) => { const dx = 22 * Math.sin(a); p.poly([[x - 34, 330], [x + 34, 330], [x + 30 + dx, 560], [x - 30 + dx, 560]], col2, 9); };
+  const c = tc("#8a8a98"), dk = tc("#6e6e7c"), lt = tc("#9e9eac"), nail = tc("#ece6d8");
+  const leg = (x: number, a: number, col2: string) => { const dx = 22 * Math.sin(a); p.poly([[x - 36, 330], [x + 36, 330], [x + 32 + dx, 558], [x - 32 + dx, 558]], col2, 9); for (const o of [-18, 0, 18]) p.ell(x + dx + o, 550, 8, 6, nail, 3); };
   leg(220, ph * 6.28 + 3.14, dk); leg(470, ph * 6.28, dk);
-  p.stroke([[110, 280], [80, 360]], 10, c);
-  p.ell(320, 300, 230, 160, c, 11); leg(260, ph * 6.28, c); leg(510, ph * 6.28 + 3.14, c);
-  p.ell(570, 230, 100, 110, c, 10); p.ell(520, 236, 70, 108, tc("#9a9aa8"), 9);
-  p.line([[640, 270], [668, 380], [660, 470], [690, 520]], c, 42); p.stroke([[612, 300], [656, 330]], 12, "#f4f0e4"); p.dot(590, 205, 8);
+  limb(p, [[104, 270], [86, 330], [84, 370]], 9, c, 5); p.ell(84, 384, 9, 16, "#3a3a44", 0);
+  p.ell(320, 300, 230, 160, c, 11); p.ell(330, 380, 170, 50, dk, 0); p.ell(300, 230, 150, 50, lt, 0);
+  leg(260, ph * 6.28, c); leg(510, ph * 6.28 + 3.14, c);
+  // trunk: tapering, curled at the tip, with wrinkles
+  const tr: [number, number][] = [[632, 268], [660, 330], [668, 400], [670, 460], [684, 508], [706, 522]];
+  for (let i = 0; i < tr.length - 1; i++) p.stroke([tr[i], tr[i + 1]], 50 - i * 6 + 18);
+  for (let i = 0; i < tr.length - 1; i++) p.stroke([tr[i], tr[i + 1]], 50 - i * 6, c);
+  for (let k = 0; k < 6; k++) { const y = 360 + k * 24; p.stroke([[652 + k, y], [680 + k * 2, y + 4]], 3, dk); }
+  p.ell(572, 232, 102, 112, c, 10);
+  p.poly([[600, 300], [640, 318], [676, 314], [700, 296], [690, 326], [650, 338], [604, 322]], nail, 6);
+  p.ell(508, 248, 84, 122, c, 9, 0, 360, -0.1); p.ell(514, 254, 58, 92, tc("#d8a0a8"), 0, 0, 360, -0.1);
+  eye(p, 596, 202, 9); p.stroke([[580, 184], [606, 188]], 5);
 };
 const zebra = (ph: number) => (p: Pen) => {
-  const w = tc("#f4f2ec");
-  const leg = (x: number, a: number) => p.stroke([[x, 260], [x + 24 * Math.sin(a), 340], [x + 14 * Math.sin(a), 420]], 24, w);
+  const w = tc("#f4f2ec"), k = "#1e1e24";
+  const leg = (x: number, a: number) => { const kx = x + 22 * Math.sin(a), f = x + 12 * Math.sin(a); limb(p, [[x, 252], [kx, 336], [f, 404]], 24, w, 7); for (let i = 0; i < 3; i++) { const u = 0.3 + i * 0.2; p.stroke([[x + (kx - x) * u * 2 - 11, 270 + i * 40], [x + (kx - x) * u * 2 + 11, 266 + i * 40]], 7, k); } p.ell(f, 408, 15, 10, k, 0); };
   leg(180, ph * 6.28 + 3.14); leg(410, ph * 6.28);
-  p.stroke([[120, 220], [90, 300]], 10, w);
+  limb(p, [[120, 212], [100, 262], [92, 300]], 9, w, 5); p.ell(92, 312, 9, 16, k, 0);
   p.ell(290, 230, 165, 72, w, 10);
-  p.clip([[120, 160], [460, 160], [460, 300], [120, 300]], () => { for (let i = 0; i < 9; i++) p.stroke([[160 + i * 34, 165], [150 + i * 34 + 10, 300]], 13, "#1e1e24"); });
+  p.clip(ellPtsLocal(290, 230, 165, 72), () => { for (let i = 0; i < 9; i++) p.stroke([[160 + i * 34, 160], [168 + i * 34 - 18, 230], [150 + i * 34 + 10, 304]], 14, k); });
   p.ell(290, 230, 165, 72, null, 10);
   leg(210, ph * 6.28); leg(440, ph * 6.28 + 3.14);
   p.poly([[420, 200], [470, 90], [520, 70], [548, 108], [480, 220]], w, 9);
-  for (let i = 0; i < 4; i++) p.stroke([[452 + i * 14, 120 + i * 20], [486 + i * 14, 128 + i * 20]], 9, "#1e1e24");
-  p.ell(538, 100, 50, 32, w, 9, 0, 360, 30); p.ell(570, 116, 18, 16, "#2a2a2a", 5); p.dot(530, 88, 7);
-  p.stroke([[476, 70], [430, 160], [418, 210]], 18, "#1e1e24");
+  p.clip([[420, 200], [470, 90], [520, 70], [548, 108], [480, 220]], () => { for (let i = 0; i < 6; i++) p.stroke([[430 + i * 16, 96 + i * 22], [520 + i * 10, 110 + i * 22]], 10, k); });
+  p.poly([[420, 200], [470, 90], [520, 70], [548, 108], [480, 220]], null, 9);
+  const mn: [number, number][] = []; for (let i = 0; i <= 10; i++) { const u = i / 10; mn.push([418 + 64 * u - (i % 2 ? 10 : 0), 200 - 130 * u - (i % 2 ? 4 : 14)]); }
+  p.stroke(mn, 12, k);
+  p.ell(538, 100, 50, 32, w, 9, 0, 360, 30); p.ell(570, 116, 20, 17, "#2a2a2a", 5); p.dot(576, 108, 3, "#ffffff");
+  p.poly([[500, 64], [506, 36], [520, 66]], w, 6); eye(p, 532, 88, 7);
 };
 const giraffe = (ph: number) => (p: Pen) => {
-  const c = tc("#e8b84a"), sp = tc("#9a5a2a");
-  const leg = (x: number, a: number) => p.stroke([[x, 470], [x + 26 * Math.sin(a), 640], [x + 14 * Math.sin(a), 800]], 22, c);
+  const c = tc("#e8b84a"), sp = tc("#9a5a2a"), dk = tc("#7a4420");
+  const leg = (x: number, a: number) => { const kx = x + 24 * Math.sin(a), f = x + 14 * Math.sin(a); limb(p, [[x, 468], [kx, 640], [f, 790]], 24, c, 7); p.ell(f, 794, 14, 9, dk, 0); };
   leg(130, ph * 6.28 + 3.14); leg(300, ph * 6.28);
+  limb(p, [[90, 440], [74, 520], [72, 560]], 7, c, 5); p.ell(72, 572, 8, 16, dk, 0);
   p.ell(220, 450, 140, 72, c, 10);
   p.poly([[290, 420], [380, 120], [416, 130], [350, 470]], c, 10);
-  for (const [x, y] of [[170, 440], [230, 470], [270, 420], [340, 300], [365, 200], [320, 380], [140, 470]] as const) p.ell(x, y, 20, 15, sp, 0);
+  p.stroke([[300, 410], [384, 128]], 10, dk);
+  for (const [x, y, r] of [[160, 430, 22], [214, 470, 20], [262, 424, 22], [118, 462, 16], [312, 456, 16], [344, 330, 16], [360, 240, 14], [374, 170, 11], [330, 400, 15], [196, 420, 14]] as const) p.poly([[x - r, y - r * 0.5], [x - r * 0.2, y - r * 0.8], [x + r, y - r * 0.4], [x + r * 0.8, y + r * 0.6], [x - r * 0.4, y + r * 0.7]], sp, 0);
   leg(160, ph * 6.28); leg(330, ph * 6.28 + 3.14);
-  p.ell(420, 110, 52, 30, c, 9, 0, 360, 20); p.stroke([[400, 80], [396, 50]], 9); p.stroke([[420, 80], [420, 48]], 9); p.dot(420, 100, 6);
+  p.ell(420, 110, 54, 30, c, 9, 0, 360, 20); p.ell(456, 124, 16, 13, tc("#c89a50"), 0);
+  for (const x of [402, 422]) { p.stroke([[x, 86], [x - 2, 52]], 10); p.stroke([[x, 86], [x - 2, 54]], 5, c); p.dot(x - 2, 50, 8); }
+  p.poly([[376, 92], [358, 78], [384, 82]], c, 5); eye(p, 424, 100, 7);
 };
 const penguin = (ph: number) => (p: Pen) => {
   p.ell(100, 170, 70, 110, "#1e1e24", 9); p.ell(104, 190, 50, 82, "#ffffff", 0); p.stroke([[60, 180], [140, 180]], 6, "#1e1e24");
@@ -338,9 +362,15 @@ const penguin = (ph: number) => (p: Pen) => {
   p.ell(78 + 4 * Math.sin(ph * 6.28), 282, 22, 9, "#2a2a2a", 4); p.ell(122 - 4 * Math.sin(ph * 6.28), 282, 22, 9, "#2a2a2a", 4);
 };
 const seal = (k: number) => (p: Pen) => {
-  const c = tc(k % 2 ? "#6a5444" : "#7a6450");
-  p.poly([[30, 160], [120, 120], [220, 100], [260, 60], [292, 70], [290, 110], [240, 150], [180, 175], [60, 180]], c, 9);
-  p.ell(270, 70, 30, 24, c, 8); p.dot(282, 62, 5); p.stroke([[290, 76], [312, 72]], 3); p.poly([[150, 160], [190, 190], [130, 186]], c, 6);
+  // a Cape fur seal propped up on its front flippers, head raised: snout, little ear, whiskers
+  const c = tc(k % 2 ? "#6a5444" : "#7a6450"), lt = tc(k % 2 ? "#8a7260" : "#9a826a"), dk = tc("#4a3a2e");
+  p.poly([[24, 176], [70, 150], [140, 130], [196, 96], [222, 58], [252, 40], [262, 70], [248, 122], [214, 168], [150, 184], [60, 186]], c, 8);
+  p.poly([[150, 150], [196, 120], [228, 92], [238, 128], [210, 168], [160, 178]], lt, 0);
+  p.poly([[18, 170], [4, 150], [10, 186], [32, 186]], dk, 5);
+  p.poly([[176, 160], [214, 194], [170, 194], [158, 172]], c, 6);
+  p.ell(250, 44, 30, 24, c, 7); p.ell(282, 52, 20, 13, lt, 6); p.dot(298, 48, 5, "#1a1a1a");
+  p.ell(236, 30, 6, 8, dk, 3); eye(p, 254, 36, 5);
+  for (const dy of [-4, 2, 8]) p.stroke([[288, 56], [312, 54 + dy * 1.4]], 2);
 };
 const flagPH = (p: Pen) => {
   p.stroke([[20, 300], [20, 10]], 10, "#5a3a22");
@@ -624,7 +654,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       ]);
       animal("ele", 700, 600, elephant((t * 0.45) % 1), El(5.5 - 1.3 * (t - 38.33), 0, 5.2), 5.0, -1, 0, 0.05, 2.4);
       animal("ele", 700, 600, elephant((t * 0.55 + 0.4) % 1), El(9.4 - 1.3 * (t - 38.33), 0, 5.8), 2.8, -1, 0, 0.05, 1.4);
-      for (let k = 0; k < 4; k++) { const zx = -14 + 3.4 * (t - T_ZEB + 0.6) - 2.6 * k; animal("zeb", 600, 460, zebra((t * 1.6 + k * 0.25) % 1), El(zx, 0, -7 - 1.4 * (k % 2)), 2.3, 1, 0, 0.04, 0.9); }
+      for (let k = 0; k < 4; k++) { const zx = -2 + 3.4 * (t - T_ZEB + 0.6) - 2.6 * k; animal("zeb", 600, 460, zebra((t * 1.6 + k * 0.25) % 1), El(zx, 0, -7 - 1.4 * (k % 2)), 2.3, 1, 0, 0.04, 0.9); }
       for (let k = 0; k < 2; k++) { const ft = T_ELE + 0.6 + 0.7 * k; if (t > ft && t < ft + 0.18) card(out, "fl", 300, 300, flashStar, El(-0.4 + 0.8 * k, 2.4, 0.6), 0.4, 0.4); }
       break;
     }
@@ -666,8 +696,8 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       const C = (xx: number, y: number, z: number) => Cp(CN[0] + xx, y, CN[2] + z);
       const up = t > T_TASTE - 0.2;
       const ppl: [Outfit, string, number, V3][] = [[TOUR[0], "t0", 2, C(-0.85, 0, -0.3)], [ESC, "esc", 1, C(0.15, 0, 0.1)], [TOUR[3], "t3", 3, C(1.15, 0, -0.4)]];
-      ppl.forEach(([o, key, i, a], k) => { P({ i, o, key, at: a, fo: stand(ex<Expr>(t, [0, "smile"], [T_TASTE + 0.1 * k, "laugh"]), { prop: up ? "paperUp" : "cup" }) });
-        card(out, `wg|${LK}`, 100, 190, wineGlass(k === 1 ? "#f0d870" : "#8a1e3a"), near(a, up ? 1.78 : 1.38, (up ? 0.3 : 0.36) - (up ? 0.12 * (k - 1) : 0), 0.18), 0.12, 0.23, { rot: up ? -0.2 * (k - 1) : 0 }); });
+      ppl.forEach(([o, key, i, a], k) => { P({ i, o, key, at: a, fo: stand(ex<Expr>(t, [0, "smile"], [T_TASTE + 0.1 * k, "laugh"]), up ? { prop: null, wave: 1 } : { prop: "cup" }) });
+        card(out, `wg|${LK}`, 100, 190, wineGlass(k === 1 ? "#f0d870" : "#8a1e3a"), near(a, up ? 1.78 : 1.38, (up ? 0.3 : 0.36) - (up ? 0.12 * (k - 1) : 0), 0.18), up ? 0.19 : 0.13, up ? 0.36 : 0.25, { rot: up ? -0.2 * (k - 1) : 0 }); });
       if (t > T_TASTE + 0.05 && t < T_TASTE + 0.6) card(out, "clk", 420, 220, (p) => fxStars(p, (t - T_TASTE) / 0.55), near(ppl[1][3], 2.2, 0.3, 0.3), 0.8, 0.42);
       break;
     }
@@ -709,7 +739,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       P({ i: 1, o: ESC, key: "esc", at: S(0.4, 0.5 + bob, 1.6), blob: false, fo: stand(ex<Expr>(t, [0, "grin"], [T_SEAL, "laugh"]), { prop: "point" }) });
       P({ i: 2, o: TOUR[0], key: "t0", at: S(-0.6, 0.5 + bob, 2.4), blob: false, fo: stand("laugh", { prop: "phoneUp" }) });
       P({ i: 3, o: TOUR[3], key: "t3", at: S(0.2, 0.5 + bob, 3.4), blob: false, fo: stand("grin", { wave: q(Math.sin(t * 7), 4) }) });
-      for (let k = 0; k < 9; k++) card(out, `sl${k % 2}|${LK}`, 320, 200, seal(k), S(-6 + 1.6 * k + 0.3 * Math.sin(k), 1.2 + 0.1 * (k % 3), -12 + 1.5 * Math.cos(k * 1.3)), 1.5 * (k % 3 ? 1 : -1), 0.95);
+      for (let k = 0; k < 9; k++) card(out, `sl${k % 2}|${LK}`, 320, 200, seal(k), S(-7 + 1.9 * k + 0.3 * Math.sin(k), 1.55 + 0.1 * (k % 3), -12 + 1.5 * Math.cos(k * 1.3)), 2.3 * (k % 3 ? 1 : -1), 1.45);
       for (let k = 0; k < 3; k++) { const a = ((t * 1.2 + k / 3) % 1); card(out, `spb${Math.round(a * 10)}`, 800, 800, (p) => fxSplash(p, a), S(-1.6 - 1.2 * k, -0.2, -5.5 + 1.0 * k), 2.4, 2.4, { soft: true }); }
       break;
     }
@@ -721,7 +751,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       P({ i: 1, o: ESC, key: "esc", at: e, fo: stand(ex<Expr>(t, [0, "smile"], [T_FLIGHTS, "grin"], [T_MEALS, "proud"]), { prop: "paperUp" }) });
       const icons: [number, (p: Pen) => void, string][] = [[T_FLIGHTS, iPlane, "ip"], [T_HOTELS, iBed, "ib"], [T_TOURS, iBus, "iu"], [T_MEALS, iPlate, "im"]];
       icons.forEach(([t0, ic, key], k) => { const s2 = pop(t, t0 - 0.05); if (s2 > 0) card(out, key, 200, 200, badge(ic), near(e, 2.75, -1.1 + 0.6 * k, 0.4), 0.5 * s2, 0.5 * s2); });
-      for (let k = 0; k < 5; k++) { const x = -3.5 + ((t - 57.6) * 1.3 + k * 1.3); if (x < 4.6) walker(10 + k, TOUR[k % 7], `t${k % 7}`, H(x, 0, -2.5 - 0.3 * (k % 2)), 1, 0, k % 2 ? "grin" : "laugh", 1.6); }
+      for (let k = 0; k < 5; k++) { const x = -3.5 + ((t - 57.6) * 1.3 + k * 1.3); if (x < 4.6) walker(10 + k, TOUR[k % 7], `t${k % 7}`, H(x, 0, -3.3 - 0.3 * (k % 2)), 1, 0, k % 2 ? "grin" : "laugh", 1.6); }
       card(out, "case0", 160, 250, suitcase("#c8323a"), H(5.8, 0.3, -2.2), 0.36, 0.56);
       break;
     }

@@ -6,7 +6,7 @@ import { TONE, CHAR, untone } from "./shade";
 import { NOINK } from "./ink";
 import { CARD_K } from "./cardshade";
 import { Actor, Fx, Pool, stage, CarPlace, Kind } from "./cast";
-import { FPS, SHOTS, SAV, AIR, JOB, CAPE, OFF, FRONT, KOP, VIL, LODGE, CRN, CN, BB, CG, CG_TOP, SI, HT, CAB0, CAB1, camAt, ShotDef } from "./story";
+import { FPS, SHOTS, SAV, AIR, JOB, CAPE, OFF, FRONT, KOP, VIL, LODGE, ELE, CRN, CN, BB, CG, CG_TOP, SI, HT, CAB0, CAB1, camAt, ShotDef } from "./story";
 
 export const loadKit = () => Promise.resolve({} as Kit);
 
@@ -131,8 +131,8 @@ const vehicle = (kind: Kind, paint: string) => {
     for (const x of [-1.5, 1.5]) bx(b, col("#c8c8c8"), x - 0.03, 0.9, -4.5, x + 0.03, 1.6, 4.5);
   } else if (kind === "bus") {
     // a tour coach, front +z, door on the +x side at the front
-    for (const z of [-3.8, 3.4]) for (const x of [-1.15, 1.15]) wheel(x, 0.55, z, 0.55, 0.4);
-    bx(b, white, -1.25, 0.45, -6, 1.25, 3.5, 6); bx(b, col("#2a3a5a"), -1.27, 1.7, -5.6, 1.27, 2.9, 5.4);
+    for (const z of [-3.8, 3.4]) for (const x of [-1.0, 1.0]) wheel(x, 0.55, z, 0.55, 0.4);
+    bx(b, white, -1.25, 0.22, -6, 1.25, 3.5, 6); bx(b, col("#2a3a5a"), -1.27, 1.7, -5.6, 1.27, 2.9, 5.4);
     bx(b, col(paint), -1.27, 0.7, -6, 1.27, 1.25, 6); bx(b, col("#e8a030"), -1.27, 1.25, -6, 1.27, 1.4, 6);
     bx(b, col("#2a3a5a"), -1.15, 1.4, 6.0, 1.15, 3.2, 6.04); bx(b, col("#1e2430"), 1.2, 0.5, 4.2, 1.28, 3.0, 5.4);
     for (const x of [-0.8, 0.8]) b.add(new THREE.CylinderGeometry(0.12, 0.12, 0.05, 10).rotateX(Math.PI / 2).translate(x, 0.9, 6.03), col("#fff6c8"));
@@ -218,9 +218,9 @@ export class World {
       b.add(quad(V(-E, 0, E), V(E, 0, E), V(E, 0, -E), V(-E, 0, -E), 140, 140), sav);
       b.add(quad(V(-E, 0.015, 1.6), V(E, 0.015, 1.6), V(E, 0.015, -1.6), V(-E, 0.015, -1.6), 280, 1), dirt); // the road
       // tall grass clumps (thick near the road where the jeep bursts out)
-      for (let i = 0; i < 900; i++) { const x = (rr(i, 1) - 0.5) * 300, z = (rr(i, 2) - 0.5) * 300; if (Math.abs(z) < 2.2 || (z > -8 && z < -2.2 && !(x > -20 && x < -6))) continue; if (Math.hypot(x - VIL[0], z - VIL[2]) < 14 || Math.hypot(x - LODGE[0], z - LODGE[2]) < 16 || (Math.abs(z - (-30)) < 3.5 && Math.abs(x) < 40)) continue;
+      for (let i = 0; i < 900; i++) { const x = (rr(i, 1) - 0.5) * 300, z = (rr(i, 2) - 0.5) * 300; if (Math.abs(z) < 2.2 || (z > -8 && z < -2.2 && !(x > -20 && x < -6)) || (x > ELE[0] - 10 && x < ELE[0] + 12 && z > 2.2 && z < 16)) continue; if (Math.hypot(x - VIL[0], z - VIL[2]) < 14 || Math.hypot(x - LODGE[0], z - LODGE[2]) < 16 || (Math.abs(z - (-30)) < 3.5 && Math.abs(x) < 40)) continue;
         const s = 0.6 + rr(i, 3) * 0.9; b.add(new THREE.ConeGeometry(0.35 * s, 1.1 * s, 5).translate(x, 0.55 * s, z), col(rr(i, 4) > 0.5 ? "#d8b05a" : "#b8904a")); }
-      for (let i = 0; i < 40; i++) { const x = -18 + rr(i, 5) * 9, z = (rr(i, 6) - 0.5) * 8; if (Math.abs(z) < 1.7) continue; const s = 1.3 + rr(i, 7) * 0.6; b.add(new THREE.ConeGeometry(0.4 * s, 1.6 * s, 5).translate(x, 0.8 * s, z), col(i % 2 ? "#d8b05a" : "#c49a48")); }
+      for (let i = 0; i < 40; i++) { const x = -18 + rr(i, 5) * 9, z = (rr(i, 6) - 0.5) * 8; if (Math.abs(z) < 1.7 || (z < 0 && x > -14)) continue; const s = 1.3 + rr(i, 7) * 0.6; b.add(new THREE.ConeGeometry(0.4 * s, 1.6 * s, 5).translate(x, 0.8 * s, z), col(i % 2 ? "#d8b05a" : "#c49a48")); }
       // acacias scattered, a hero acacia near the road
       for (let i = 0; i < 60; i++) { const a = rr(i, 8) * Math.PI * 2, d = 18 + rr(i, 9) * 180, x = Math.cos(a) * d, z = Math.sin(a) * d; if (Math.abs(z) < 6) continue; acacia(b, x, z, 0.9 + rr(i, 10) * 0.8); }
       acacia(b, -8, 10, 1.5); acacia(b, -30, -16, 1.2, "#4a6a2a"); acacia(b, 24, 22, 1.6); acacia(b, -26, 26, 1.3);
@@ -329,7 +329,7 @@ export class World {
       // Table Mountain: a long flat-topped mesa with green lower slopes; Lion's Head and Devil's Peak either side
       { const mesaM = lam("mesaM", () => ({ flatShading: true, map: ctex("mesaT", 1024, 256, (g, r) => {
           g.fillStyle = "#8c8c9a"; g.fillRect(0, 0, 1024, 256);
-          for (let i = 0; i < 140; i++) { const x = r() * 1024, w = 3 + r() * 10, y0 = r() * 80, y1 = 140 + r() * 116; g.fillStyle = r() < 0.6 ? "rgba(70,70,88,0.35)" : "rgba(190,190,205,0.3)"; g.fillRect(x, y0, w, y1 - y0); }
+          for (let i = 0; i < 80; i++) { const x = r() * 1024, w = 4 + r() * 12, y0 = r() * 80, y1 = 140 + r() * 116; g.fillStyle = r() < 0.6 ? "rgba(70,70,88,0.18)" : "rgba(190,190,205,0.14)"; g.fillRect(x, y0, w, y1 - y0); }
           for (const y of [60, 118, 176]) { g.fillStyle = "rgba(60,60,76,0.45)"; g.fillRect(0, y + r() * 8, 1024, 5); }
           g.fillStyle = "rgba(90,120,80,0.55)"; for (let i = 0; i < 60; i++) g.fillRect(r() * 1024, 236 + r() * 20, 10 + r() * 30, 20); }) }));
         const mt = mesaM.map!; mt.wrapS = THREE.RepeatWrapping; mt.repeat.set(3, 1);
@@ -351,8 +351,12 @@ export class World {
       // Groot Constantia: a white Cape Dutch house with a curly gable, thatch, vineyards in rows
       { const [x, , z] = CN; bx(b, col("#f4f0e6"), x - 8, 0, z + 6, x + 8, 4, z + 12); b.add(new THREE.CylinderGeometry(4.2, 4.2, 16.4, 3, 1).rotateX(-Math.PI / 2).rotateY(Math.PI / 2).scale(1, 0.7, 1).translate(x, 5.47, z + 9), thatch);
         const gab = new THREE.Shape(); gab.moveTo(-2.4, 0); gab.lineTo(2.4, 0); gab.lineTo(2.4, 1.2); gab.quadraticCurveTo(2.8, 1.8, 1.6, 2.2); gab.lineTo(1.4, 3.4); gab.quadraticCurveTo(0, 4.6, -1.4, 3.4); gab.lineTo(-1.6, 2.2); gab.quadraticCurveTo(-2.8, 1.8, -2.4, 1.2); gab.closePath();
-        b.add(new THREE.ExtrudeGeometry(gab, { depth: 0.6, bevelEnabled: false }).scale(0.85, 1, 1).translate(x, 4, z + 4.7), col("#f8f4ea")); bx(b, col("#f4f0e6"), x - 2.04, 0, z + 4.7, x + 2.04, 4, z + 6.2); // the projecting gabled bay
-        bx(b, col("#2a4a3a"), x - 0.7, 0, z + 4.65, x + 0.7, 2.6, z + 4.7); bx(b, col("#3a5a7a"), x - 0.45, 5.0, z + 4.65, x + 0.45, 6.4, z + 4.7); for (const dx of [-5, -2.6, 2.6, 5]) { bx(b, col("#3a5a7a"), x + dx - 0.5, 1.4, z + 5.95, x + dx + 0.5, 2.8, z + 6.0); bx(b, col("#2a4a3a"), x + dx - 0.9, 1.4, z + 5.94, x + dx - 0.55, 2.8, z + 5.99); bx(b, col("#2a4a3a"), x + dx + 0.55, 1.4, z + 5.94, x + dx + 0.9, 2.8, z + 5.99); }
+        { const gw = col("#f8f4ea"); void gab; // the curly Cape Dutch gable from solid pieces: base, rounded shoulders, a tower and a round top
+          bx(b, gw, x - 2.04, 4, z + 3.9, x + 2.04, 5.3, z + 4.6); bx(b, gw, x - 1.25, 5.3, z + 3.9, x + 1.25, 7.3, z + 4.6);
+          for (const sx of [-1, 1]) b.add(new THREE.CylinderGeometry(0.72, 0.72, 0.7, 20).rotateX(Math.PI / 2).translate(x + sx * 1.45, 5.3, z + 4.25), gw);
+          b.add(new THREE.CylinderGeometry(1.25, 1.25, 0.7, 24).rotateX(Math.PI / 2).translate(x, 7.3, z + 4.25), gw);
+          b.add(new THREE.CylinderGeometry(0.16, 0.16, 0.5, 10).translate(x, 8.75, z + 4.25), gw); } bx(b, col("#f4f0e6"), x - 2.04, 0, z + 3.9, x + 2.04, 4, z + 6.2); // the projecting gabled bay
+        bx(b, col("#2a4a3a"), x - 0.7, 0, z + 3.85, x + 0.7, 2.6, z + 3.9); bx(b, col("#3a5a7a"), x - 0.45, 5.0, z + 3.85, x + 0.45, 6.4, z + 3.9); for (const dx of [-5, -2.6, 2.6, 5]) { bx(b, col("#3a5a7a"), x + dx - 0.5, 1.4, z + 5.95, x + dx + 0.5, 2.8, z + 6.0); bx(b, col("#2a4a3a"), x + dx - 0.9, 1.4, z + 5.94, x + dx - 0.55, 2.8, z + 5.99); bx(b, col("#2a4a3a"), x + dx + 0.55, 1.4, z + 5.94, x + dx + 0.9, 2.8, z + 5.99); }
         for (let r2 = 0; r2 < 14; r2++) for (const s of [-1, 1]) { const xx = x + s * (4 + r2 * 1.6); bx(b, col("#4a7a32"), xx - 0.3, 0, z - 30, xx + 0.3, 1.1, z + 2); }
         for (let k = 0; k < 8; k++) b.add(new THREE.ConeGeometry(0.9, 6, 8).translate(x - 14 + k * 4, 3, z + 18), col("#2a5a2a")); }
       // Boulders Beach: sand, big rounded granite boulders

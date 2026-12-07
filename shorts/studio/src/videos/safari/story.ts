@@ -187,7 +187,7 @@ const S2 = (f: number) => run([{ f: 68, s: (g) => dolly(K(4.0, 6.4, -6.4), K(0.2
   { f: 128, dur: 34, s: () => ({ pos: K(10, 7, -24), look: K(-3, 3.2, 8), fov: 56, roll: 0 }) }], f);
 // 3 the airport: wide establishing past the parked jet, then over the escort's shoulder onto the departures board
 const S3 = (f: number) => run([{ f: 163, s: (g) => crane(g, 163, 70, Ai(16, 7, -22), Ai(-1, 2.6, 8), Ai(10, 4.2, -12), Ai(-2.4, 2.8, 8), 56, 50) },
-  { f: 226, dur: 34, s: (g) => dolly(Ai(-2.9, 1.9, 3.0), Ai(-2.9, 3.0, 9.8), pushK(g, 226, 0.0018), { fov: 50, roll: 0.02 }) }], f);
+  { f: 226, dur: 34, s: (g) => dolly(Ai(-2.9, 2.2, 0.6), Ai(-2.9, 3.0, 9.8), pushK(g, 226, 0.0009), { fov: 50, roll: 0.02 }) }], f);
 // 4 low on the runway: the airliner thunders past and lifts off
 const S4 = (f: number) => { const [x, y] = planeRun(T(f)); return { pos: Ai(6, 0.35, -28), look: Ai(lerp(x, 6, 0.25), y + 3.2, -40), fov: 58, roll: -0.04 } as Shot; };
 // 5 aerial chase over the Johannesburg skyline
@@ -218,7 +218,7 @@ const S15 = (f: number) => { const p = planeCape(T(f)); return { pos: add(p, 12,
 const S16 = (f: number) => { const c = cabPos(T(f)), k = clamp01((f - 1330) / 65), e = k * k * (3 - 2 * k);
   return { pos: add(c, -4.2 - 2.6 * e, -1.4 - 2.2 * e, -8.5 - 7 * e), look: add(c, 0.3, 3.0 + 2.2 * e, 5), fov: 54, roll: 0.04 - 0.03 * e } as Shot; };
 // 17 low close: glasses up at Groot Constantia
-const S17 = (f: number) => dolly(Cn(0.8, 1.5, -5.8), Cn(0, 2.0, 2), pushK(f, 1395, 0.004), { fov: 48, roll: -0.03 });
+const S17 = (f: number) => dolly(Cn(1.6, 1.3, -8.6), Cn(0, 2.5, 3), pushK(f, 1395, 0.004), { fov: 50, roll: -0.03 });
 // 18 chase: the helicopter over the city to the mountain
 const S18 = (f: number) => { const p = heliPos(T(f)); return { pos: add(p, 3, 2, -11), look: add(p, -1, -4, 25), fov: 54, roll: 0.05 } as Shot; };
 // 19 low on the sand among the penguins
