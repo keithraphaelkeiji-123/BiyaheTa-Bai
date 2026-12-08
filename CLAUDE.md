@@ -1,6 +1,9 @@
 # Project rules
 
 ## Cartoon shorts
+- DO YOUR BEST AT EVERYTHING (user, Dec 2026): never hand over a first draft. For scripts: draft, then critique it
+  (hook in the first line, a clear route or story, vivid verbs, no list-dumping, a memorable last line, every fact matches
+  the source), rewrite, and only then deliver. Same for videos, pages and every other task.
 - QUALITY STANDARD (user's choice, from "The Lake That Went Down the Drain"): use these exact settings for EVERY video.
   - Render: `node scripts/speed.mjs '{"post":{"shadow":2048,"dpr":0.5}}' 0.5 <range> <out> 2` (540x960 internal, same
     post chain: ink, lens blur, bloom, NEUTRAL tone, grade, MSAA 4, no grain).
