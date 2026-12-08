@@ -246,7 +246,7 @@ const S12 = (f: number) => { const z = huntZ(T(f)); return { pos: Fc(1.2, 0.35, 
 // 13 close on the fire: marshmallows on sticks, the lights overhead; tilt up
 const S13 = (f: number) => run([{ f: 1100, s: (g) => crane(g, 1100, 92, Fc(1.4, 0.75, -2.6), Fc(0, 0.75, 0.4), Fc(1.8, 0.9, -3.4), Fc(0, 1.9, 1.2), 46, 50, -0.02) }], f);
 // 14 low tracking with the husky team, snow spraying
-const S14 = (f: number) => { const x = hkX(T(f)); return { pos: Tr(x + 6.2, 0.5, -3.6), look: Tr(x + 1.5, 0.75, 0.2), fov: 54, roll: -0.04 } as Shot; };
+const S14 = (f: number) => { const x = hkX(T(f)); return { pos: Tr(x + 10.5, 0.7, -3.4), look: Tr(x + 2.2, 0.75, 0.2), fov: 50, roll: -0.04 } as Shot; };
 // 15 Kirkenes: wide over the sea ice, then low at the ice hole as the crab pot comes up
 const S15 = (f: number) => run([{ f: 1300, s: (g) => crane(g, 1300, 50, Kc(14, 8, -26), Kc(0, 1, 4), Kc(4, 2.2, -9), Kc(0, 0.9, 1), 56, 52) },
   { f: 1350, dur: 30, s: (g) => dolly(Kc(1.9, 0.9, -3.4), Kc(0, 1.0, 0.6), pushK(g, 1350, 0.003), { fov: 48, roll: 0.03 }) }], f);
@@ -281,7 +281,7 @@ const S27 = (f: number) => { const z = shopZ(T(f)); return { pos: Sh(1.2, 1.5, z
 const S28 = (f: number) => { const [x, y] = planeLand(T(f)); return { pos: Ai(10, 0.5, -28), look: Ai(lerp(x, 10, 0.25), y + 3, -40), fov: 58, roll: 0.04 } as Shot; };
 // 29 the glass roof cabin: wide in the snow at night, then inside, over the bed, looking up through the glass
 const S29 = (f: number) => run([{ f: 2285, s: (g) => crane(g, 2285, 50, Cb(7, 2.6, -14), Cb(0, 2.4, 0), Cb(3.6, 2.4, -7.5), Cb(0, 2.6, 0), 54, 50) },
-  { f: 2335, dur: 30, s: (g) => crane(g, 2335, 110, Cb(0.2, 1.75, -2.1), Cb(0, 0.9, 1.0), Cb(0.1, 1.7, -2.2), Cb(0, 6.0, 4), 52, 60, 0.02) }], f);
+  { f: 2335, cut: true, s: (g) => crane(g, 2335, 110, Cb(0.2, 1.75, -2.1), Cb(0, 0.9, 1.0), Cb(0.1, 1.7, -2.2), Cb(0, 6.0, 4), 52, 60, 0.02) }], f);
 // 30 the office: the escort traces the route on the big map; push from wide to the map
 const S30 = (f: number) => run([{ f: 2455, s: (g) => crane(g, 2455, 60, Of(2.0, 1.7, 0.4), Of(-0.9, 2.0, 5.95), Of(0.4, 1.9, 2.6), Of(-1.1, 2.1, 5.95), 52, 48) },
   { f: 2560, dur: 40, s: (g) => dolly(Of(-0.4, 2.05, 3.4), Of(-1.1, 2.15, 5.95), pushK(g, 2560, 0.002), { fov: 46 }) }], f);
@@ -296,15 +296,15 @@ const S34 = (f: number) => run([{ f: 2785, s: () => ({ pos: He(4.4, 1.5, -12.0),
   { f: 2828, dur: 24, s: () => ({ pos: He(7.1, 1.2, -11.8), look: He(6.75, 1.85, -8.6), fov: 40, roll: 0.03 }) }], f);
 // 35 the office: push in on the price board as the escort reveals it
 const S35 = (f: number) => run([{ f: 2885, s: (g) => crane(g, 2885, 60, Of(2.6, 1.75, -4.2), Of(-1.4, 1.5, 3.4), Of(0.6, 1.6, -1.6), Of(-2.2, 1.55, 3.4), 50, 46) },
-  { f: 2950, dur: 40, s: (g) => dolly(Of(-1.6, 1.45, 0.1), Of(-3.05, 1.35, 3.2), pushK(g, 2950, 0.0015), { fov: 46 }) }], f);
+  { f: 2950, dur: 40, s: (g) => dolly(Of(-1.3, 1.45, -0.9), Of(-2.85, 1.35, 3.2), pushK(g, 2950, 0.0015), { fov: 46 }) }], f);
 // 36 at least 20: high angle as travellers stream in and fill the snow in front of the hotel
-const S36 = (f: number) => crane(f, 3063, 76, Lh(0, 9, -24), Lh(0, 0.5, -6), Lh(0, 6, -19), Lh(0, 1.0, -6), 54, 52);
+const S36 = (f: number) => crane(f, 3063, 76, Lh(0, 9, -24), Lh(0, 0.5, -6), Lh(0.6, 3.0, -15.5), Lh(0, 1.3, -7), 54, 50);
 // 37 top-down macro on the desk: the NOT INCLUDED card, a water bottle, the passport
 const S37 = (f: number) => { const u = glide((f - 3139) / 150); return { pos: Of(-0.13 - 0.07 * u, 2.5 - 0.2 * u, 2.05), look: Of(-0.13 - 0.07 * u, 0.85, 2.33), fov: 46, roll: 0.08 - 0.06 * u } as Shot; };
 // 38 the storm: snow howls across the trail, the snowmobiles wait; the escort shrugs to camera
 const S38 = (f: number) => dolly(Tr(4.2, 1.4, -6.2), Tr(0.5, 1.5, 0), pushK(f, 3290, 0.003), { fov: 48, roll: 0.03 * Math.sin(T(f) * 7) });
 // 39 low key: the seat chart and the escort's face
-const S39 = (f: number) => dolly(Of(0.7, 1.35, 1.2), Of(2.3, 1.95, 5.9), pushK(f, 3366, 0.004), { fov: 46, roll: -0.04 });
+const S39 = (f: number) => dolly(Of(0.7, 1.6, 1.2), Of(2.3, 2.0, 5.9), pushK(f, 3366, 0.004), { fov: 46, roll: -0.04 });
 // 40 the storefront: wide down the street, then low up to the sign
 const S40 = (f: number) => run([{ f: 3420, s: (g) => crane(g, 3420, 50, Fr(14, 7, -18), Fr(0, 3, 6), Fr(7, 3.2, -15), Fr(0.6, 3.4, 6), 56, 56) },
   { f: 3470, dur: 30, s: (g) => dolly(Fr(1.4, 1.5, -11.5), Fr(0.9, 3.2, 6), pushK(g, 3470, 0.0006), { fov: 62, roll: 0.02 }) }], f);

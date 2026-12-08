@@ -563,7 +563,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       const e: V3 = Sc(-1.35, 0, 5.4);
       P({ i: 1, o: ESC, key: "esc", at: e, fo: stand(ex<Expr>(t, [0, "grin"], [T_SANTA + 0.2, "shock"], [T_SANTA + 0.9, "laugh"]), t > T_SANTA + 0.9 ? cheer(0) : { prop: "point" }) }); flagAt(e, -0.4, 1.5, 0.9);
       P({ i: 2, o: TOUR[6], key: "t6", at: Sc(1.05, 0, 5.6), fo: stand(ex<Expr>(t, [0, "smile"], [T_SANTA + 0.3, "laugh"]), cheer(1, 2.6)), scale: 0.85 });
-      for (let k = 0; k < 6; k++) walker(10 + k, TOUR[k % 7], `t${k % 7}`, Sc(-14 + ((t * 1.2 + k * 5) % 28), 0, -2 - (k % 2) * 3), 1, 0, "smile", 1.5);
+      for (let k = 0; k < 6; k++) walker(10 + k, TOUR[k % 7], `t${k % 7}`, Sc(-14 + ((t * 1.2 + k * 5) % 28), 0, 3.2 + (k % 2) * 1.2), 1, 0, "smile", 1.5);
       snowfall(20);
       break;
     }
@@ -576,7 +576,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       walker(2, TOUR[0], "t0", Sc(-1.3, 0, Math.max(-7.6, z + 1.2)), 0, -1, ex<Expr>(t, [0, "smile"], [T_CROSS + 0.8, "laugh"]), 1.6);
       walker(3, TOUR[5], "t5", Sc(1.5, 0, Math.max(-7.2, z + 1.6)), 0, -1, "grin", 1.6);
       walker(4, TOUR[2], "t2", Sc(-0.5, 0, Math.max(-6.4, z + 2.8)), 0, -1, "laugh", 1.6);
-      { const k = pop(t, T_CERT - 0.1); if (k > 0) card(out, "cert", 600, 420, certificate, near(e, 1.45, 0.05, 0.75), 0.62 * Math.min(1, k), 0.43 * Math.min(1, k), { rot: 0.04 }); }
+      { const k = pop(t, T_CERT - 0.1); if (k > 0) card(out, "cert", 600, 420, certificate, near(e, 1.0, 0.22, 0.75), 0.62 * Math.min(1, k), 0.43 * Math.min(1, k), { rot: 0.04 }); }
       if (t > T_CERT && t < T_CERT + 0.6) card(out, "stc", 420, 220, (p) => fxStars(p, (t - T_CERT) / 0.6), near(e, 1.95, 0, 0.6), 0.8, 0.42);
       snowfall(16);
       break;
@@ -651,7 +651,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     }
     case 17: {
       // the sauna: the escort ladles water onto the stones on "sauna", a cloud of steam rolls up; towels, red cheeks
-      P({ i: 1, o: { ...TOWEL(1), hat: "beanie", cap: "#c8323a" }, key: "escT", at: Hu(-3.1, 0, 0.2), fo: stand(ex<Expr>(t, [0, "grin"], [T_SAUNA, "laugh"]), { prop: "ladle", tilt: t > T_SAUNA - 0.2 && t < T_SAUNA + 0.6 ? -0.12 : 0 }) });
+      P({ i: 1, o: { ...TOWEL(1), hat: "beanie", cap: "#c8323a" }, key: "escT", at: Hu(-3.5, 0, 1.0), fo: stand(ex<Expr>(t, [0, "grin"], [T_SAUNA, "laugh"]), { prop: "ladle", tilt: t > T_SAUNA - 0.2 && t < T_SAUNA + 0.6 ? -0.12 : 0 }) });
       P({ i: 2, o: TOWEL(0), key: "tw0", at: Hu(-5.6, 0.45, 4.3), blob: false, fo: { mode: "sit", expr: ex<Expr>(t, [0, "smile"], [T_SAUNA + 0.4, "relief"]) } });
       P({ i: 3, o: TOWEL(2), key: "tw2", at: Hu(-4.2, 1.05, 5.4), blob: false, fo: { mode: "sit", expr: ex<Expr>(t, [0, "smile_closed"], [T_SAUNA + 0.6, "laugh"]) } });
       for (let k = 0; k < 5; k++) { const a = ((t - T_SAUNA + 0.1) * 0.8 + k * 0.2); if (a > 0 && a < 1) puff(`stm${k}`, Hu(-4.6 + 0.3 * Math.sin(k), 1.1 + 1.6 * a, 1.6), a, 1, 1.6); }

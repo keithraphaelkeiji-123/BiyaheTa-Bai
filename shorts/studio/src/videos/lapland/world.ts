@@ -525,7 +525,7 @@ export class World {
         for (const [dx, dz] of [[-11, 38], [11, 38], [-11, 62], [11, 62]] as const) { b.add(new THREE.CylinderGeometry(2.2, 2.2, 3, 12).translate(x + dx, 25.5, z + dz), white); b.add(new THREE.SphereGeometry(2.3, 14, 8, 0, Math.PI * 2, 0, Math.PI / 2).translate(x + dx, 27, z + dz), green); b.add(new THREE.ConeGeometry(0.15, 1.2, 6).translate(x + dx, 30, z + dz), gold); }
         for (const s of [-1, 1]) { const m = lam("senate" + s, () => ({ map: facadeHD("senF" + s, 30, 14, { wall: "#e8d8a8", shutter: "#5a6a7a", door: true }) })); bx(b, col("#e8d8a8"), s > 0 ? x + 42 : x - 72, 0, z - 40, s > 0 ? x + 72 : x - 42, 14, z + 30);
           b.add(s > 0 ? quad(V(x + 41.99, 0, z - 40), V(x + 41.99, 0, z + 30), V(x + 41.99, 14, z + 30), V(x + 41.99, 14, z - 40), 2, 1) : quad(V(x - 41.99, 0, z + 30), V(x - 41.99, 0, z - 40), V(x - 41.99, 14, z - 40), V(x - 41.99, 14, z + 30), 2, 1), m); }
-        bx(b, col("#9a9890"), x - 1.6, 0, z - 4.6, x + 1.6, 3.2, z - 1.4); b.add(new THREE.CylinderGeometry(0.9, 1.0, 2.6, 10).translate(x, 4.5, z - 3), col("#5a6a5a")); b.add(new THREE.SphereGeometry(0.6, 10, 8).translate(x, 6.2, z - 3), col("#5a6a5a"));
+        bx(b, col("#9a9890"), x - 13.6, 0, z + 6.4, x - 10.4, 3.2, z + 9.6); b.add(new THREE.CylinderGeometry(0.9, 1.0, 2.6, 10).translate(x - 12, 4.5, z + 8), col("#5a6a5a")); b.add(new THREE.SphereGeometry(0.6, 10, 8).translate(x - 12, 6.2, z + 8), col("#5a6a5a"));
         overlay(b, col("#8a8a92"), x - 200, z - 21.4, x + 200, z - 21.2, 0.05); overlay(b, col("#8a8a92"), x - 200, z - 19.9, x + 200, z - 19.7, 0.05);
         for (let k = 0; k < 8; k++) { const px = x - 36 + k * 10; bx(b, col("#3a3a40"), px - 0.08, 0, z - 23, px + 0.08, 6.5, z - 22.8); } }
       // Oslo: the Royal Palace
