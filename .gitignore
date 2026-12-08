@@ -5,3 +5,8 @@ shorts/seafarer/audio/__pycache__/
 shorts/molasses/audio/stems/
 shorts/molasses/audio/__pycache__/
 __pycache__/
+shorts/lapland/audio/stems/
+shorts/lapland/audio/__pycache__/
+shorts/lapland/audio/mix.wav
+shorts/lapland/voice/*.wav
+shorts/lapland/voice/lap.dict
