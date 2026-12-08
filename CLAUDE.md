@@ -56,6 +56,11 @@
   6. Weak big moments: references go huge on the climax (giant wave, explosion, light rays). Make the key beat a real
      spectacle, and open on a striking action image, not on labels.
   7. Keep: word-by-word captions, ~3 s average shot length, 1080x1920, flat 2D cards in the painted world.
+  8. CAPTION SYNC (user, Waka Waka): captions read a bit late. Before rendering, check caption timing against the
+     voice waveform (word onsets), and show each word slightly early (about 2-3 frames ahead) rather than late.
+  9. FLOOR FLICKER (user, Waka Waka): the floor glitched in some parts (z-fighting: roads, rugs, decals or planes almost
+     on top of the ground). Lift overlays clearly (>= 0.03) or use polygonOffset/depthWrite off, and QA in MOVING
+     clips (a short low-res video of each moving shot), not only stills, since flicker does not show in stills.
 - Never repeat a topic. Done already: the Emu War and the Great Hanoi Rat Hunt (the user made them themselves), plus every title on the
   shelf (The Lake That Went Down the Drain, Strong, The Sweetest Disaster, Twice, Miss Unsinkable, The Bridge That
   Fell for a Song, The Dancing Plague, The Great Stink, Tarrare's Spy Mission, The Pig War, the Boston horse flu fire, the
