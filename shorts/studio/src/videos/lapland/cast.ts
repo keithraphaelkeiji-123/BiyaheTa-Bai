@@ -409,7 +409,7 @@ const priceBoard = (k: number) => (p: Pen) => {
   label(p, "PER PERSON", 300, 460, 54, "#1e2430"); p.stroke([[80, 520], [520, 520]], 4, "#c8b890");
   label(p, "for groups of 40 or more", 300, 580, 38, "#3a3a46", "sans-serif", 520);
   label(p, "Cebu · March 6–17, 2027", 300, 650, 34, "#3a3a46", "sans-serif", 520);
-  label(p, "BIYAHE TA BAI", 300, 728, 36, "#1e5a8a");
+  label(p, "Biyahe' ta Bai Travel and Tours", 300, 728, 30, "#1e5a8a", "sans-serif", 540);
 };
 const notIncl = (k: number) => (p: Pen) => {
   p.poly([[8, 8], [492, 8], [492, 752], [8, 752]], "#fbf6ea", 10); p.g.fillStyle = "#c8323a"; p.g.fillRect(20, 20, 460, 100);
