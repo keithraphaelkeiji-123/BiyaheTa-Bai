@@ -220,7 +220,7 @@ const S16 = (f: number) => { const c = cabPos(T(f)), k = clamp01((f - 1330) / 65
 // 17 low close: glasses up at Groot Constantia
 const S17 = (f: number) => dolly(Cn(1.6, 1.3, -8.6), Cn(0, 2.5, 3), pushK(f, 1395, 0.004), { fov: 50, roll: -0.03 });
 // 18 chase: the helicopter over the city to the mountain
-const S18 = (f: number) => { const p = heliPos(T(f)); return { pos: add(p, 3, 2, -11), look: add(p, -1, -4, 25), fov: 54, roll: 0.05 } as Shot; };
+const S18 = (f: number) => { const p = heliPos(T(f)); return { pos: add(p, -3.0, 5.2, -18.5), look: add(p, 4.8, -2.6, 18), fov: 66, roll: 0.04 } as Shot; };
 // 19 low on the sand among the penguins
 const S19 = (f: number) => dolly(Bb(3.4, 0.38, -0.6), Bb(-2, 0.75, 1.0), pushK(f, 1535, 0.003), { fov: 46, roll: 0.02 });
 // 20 wide over the sea to the cliff, then in to the group by the sign

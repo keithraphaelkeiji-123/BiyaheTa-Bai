@@ -704,7 +704,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     case 18: {
       // the helicopter sweeps over the city toward the mountain
       const p = heliPos(t);
-      veh("heli", "#f0f0f0", p, Math.atan2(13, 6), { pitch: 0.12, roll: -0.08 });
+      veh("heli", "#d8342c", p, Math.atan2(13, 6), { pitch: 0.12, roll: -0.08 });
       for (let k = 0; k < 5; k++) card(out, `bd${Math.round(((t * 3 + k * 0.3) % 1) * 6)}`, 120, 100, bird((t * 3 + k * 0.3) % 1), [p[0] + 14 + 2 * k, p[1] - 3, p[2] + 20], 0.8, 0.7);
       break;
     }

@@ -122,15 +122,25 @@ const vehicle = (kind: Kind, paint: string) => {
     bx(b, col("#e8a030"), -0.22, 2.25, -1.0, 0.22, 2.38, 1.0);
     for (const z of [-0.7, 0.7]) b.add(new THREE.CylinderGeometry(0.2, 0.2, 0.12, 12).rotateZ(Math.PI / 2).translate(0, 2.48, z), dark);
   } else if (kind === "heli") {
-    const bd = col(paint);
-    b.add(new THREE.CapsuleGeometry(0.9, 2.4, 6, 14).rotateX(Math.PI / 2).translate(0, 0, 0.6), bd);
-    b.add(new THREE.CylinderGeometry(0.18, 0.32, 4.2, 8).rotateX(Math.PI / 2).translate(0, 0.3, -2.8), bd);
-    bx(b, bd, -0.05, 0.3, -5.0, 0.05, 1.4, -4.4); bx(b, glass, -0.7, 0.2, 1.6, 0.7, 0.8, 2.1);
-    for (const s of [-1, 1]) bx(b, dark, s * 0.8 - 0.05, -1.25, -0.8, s * 0.8 + 0.05, -1.15, 2.0);
-    b.add(new THREE.CylinderGeometry(0.12, 0.12, 0.5, 8).translate(0, 1.05, 0.4), dark);
-    const disc = new THREE.Mesh(new THREE.CircleGeometry(4.2, 28).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: "#2a2a32", transparent: true, opacity: 0.28, depthWrite: false, side: THREE.DoubleSide }));
-    disc.position.set(0, 1.32, 0.4); disc.layers.set(NOINK); g.add(disc);
-    bx(b, dark, -4.1, 1.28, 0.3, 4.1, 1.34, 0.5); bx(b, dark, -0.1, 1.28, -3.7, 0.1, 1.34, 4.5);
+    // a tour helicopter, nose +z: rounded cabin with a big tinted bubble, white belly band, tapered tail boom with a
+    // fin, stabiliser and tail rotor, engine hump, skids on struts, a four-blade rotor with a soft blur disc
+    const bd = col(paint), band = col("#f4f2ec"), tint = col("#26384e");
+    b.add(new THREE.SphereGeometry(1.25, 22, 16).scale(1.0, 0.95, 1.65).translate(0, 0, 0.5), bd);
+    b.add(new THREE.SphereGeometry(1.05, 20, 14, 0, Math.PI * 2, 0, Math.PI * 0.62).rotateX(Math.PI / 2 - 0.35).scale(1.08, 1.0, 1.0).translate(0, 0.18, 1.55), tint); // bubble
+    b.add(new THREE.SphereGeometry(1.27, 22, 8, 0, Math.PI * 2, Math.PI * 0.62, Math.PI * 0.14).scale(1.0, 0.95, 1.65).translate(0, 0, 0.5), band); // belly band
+    for (const sx of [-1, 1]) bx(b, tint, sx * 1.22 - 0.03, 0.05, -0.4, sx * 1.22 + 0.03, 0.62, 0.7); // side windows
+    bx(b, bd, -0.55, 0.9, -1.2, 0.55, 1.45, 0.6); // engine hump
+    b.add(new THREE.CylinderGeometry(0.16, 0.42, 4.6, 12).rotateX(-Math.PI / 2).translate(0, 0.35, -3.3), bd); // tail boom
+    bx(b, band, -0.2, 0.3, -4.6, 0.2, 0.42, -2.0);
+    { const fin = new THREE.BufferGeometry(); fin.setAttribute("position", new THREE.Float32BufferAttribute([0, 0.3, -5.1, 0, 1.75, -5.85, 0, 1.75, -6.25, 0, 0.1, -5.75], 3)); fin.setIndex([0, 1, 2, 0, 2, 3]); fin.computeVertexNormals(); b.add(fin, lam("hfin" + paint, () => ({ color: paint, side: THREE.DoubleSide }))); }
+    bx(b, bd, -0.9, 0.3, -4.8, 0.9, 0.38, -4.4); // stabiliser
+    bx(b, dark, 0.1, 0.35, -5.95, 0.14, 1.85, -5.8); bx(b, dark, 0.1, 1.05, -6.65, 0.14, 1.15, -5.1); // tail rotor
+    for (const sx of [-1, 1]) { b.add(new THREE.CylinderGeometry(0.07, 0.07, 3.6, 8).rotateX(Math.PI / 2).translate(sx * 0.95, -1.35, 0.5), dark);
+      for (const z of [-0.4, 1.3]) bx(b, dark, sx * 0.95 - 0.05, -1.35, z - 0.05, sx * 0.62 + 0.05 * sx, -0.75, z + 0.05); }
+    b.add(new THREE.CylinderGeometry(0.12, 0.16, 0.45, 10).translate(0, 1.65, 0.0), dark);
+    for (let k = 0; k < 4; k++) { const ang = k * Math.PI / 2 + 0.4; b.add(new THREE.BoxGeometry(0.32, 0.05, 4.4).translate(0, 0, 2.2).rotateY(ang).translate(0, 1.9, 0), dark); }
+    const disc = new THREE.Mesh(new THREE.CircleGeometry(4.5, 32).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: "#2a2a32", transparent: true, opacity: 0.16, depthWrite: false, side: THREE.DoubleSide }));
+    disc.position.set(0, 1.88, 0); disc.layers.set(NOINK); g.add(disc);
   } else if (kind === "boat") {
     // a small tour boat, bow +z
     const hull = new THREE.CylinderGeometry(1.6, 1.2, 1.2, 12, 1, false).scale(1, 1, 3.2).translate(0, 0.2, 0); b.add(hull, white);
