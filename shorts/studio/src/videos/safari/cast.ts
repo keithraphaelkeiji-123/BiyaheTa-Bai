@@ -503,7 +503,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       // the lion on the kopje: it lifts its head and roars on "adventure"; then the wide savanna, giraffes on the skyline
       const r = clamp01((t - T_ADV + 0.45) / 0.25) * (1 - clamp01((t - T_ADV - 1.0) / 0.4));
       animal("lion", 600, 440, lion(0, q(r, 6)), Sv(...K(0, 3.55, 0.2)), 2.4, -1, 0.15, 0.05, 1.2);
-      if (r > 0.5) for (let k = 0; k < 3; k++) { const a = (t - T_ADV + 0.2) * 1.6 - k * 0.3; if (a > 0 && a < 1) card(out, `rw${Math.round(a * 8)}`, 500, 500, (p) => fxBurst(p, a, "#fff3c0", 12, 120, 240), Sv(...K(-1.2, 4.3, 0.1)), 1.6 + a, 1.6 + a, { soft: true }); }
+      if (r > 0.5) for (let k = 0; k < 3; k++) { const a = (t - T_ADV + 0.2) * 1.6 - k * 0.3; if (a > 0 && a < 1) card(out, `rw${Math.round(a * 8)}`, 500, 500, (p) => fxBurst(p, a, "#fff3c0", 12, 120, 240, false), Sv(...K(-1.2, 4.3, 0.1)), 1.6 + a, 1.6 + a, { soft: true }); }
       for (let k = 0; k < 3; k++) animal("gir", 500, 820, giraffe((t * 0.45 + k * 0.3) % 1), Sv(...K(-26 + 8 * k + 0.5 * t, 0, 46 + 5 * k)), 3.4, 1, 0, 0.03, 0);
       animal("ele", 700, 600, elephant((t * 0.35) % 1), Sv(...K(20, 0, 40)), 5.5, -1, 0, 0.05, 0);
       for (let k = 0; k < 6; k++) card(out, `bd${Math.round((t * 3 + k * 0.3) % 1 * 6)}`, 120, 100, bird((t * 3 + k * 0.3) % 1), Sv(...K(-10 + 2.4 * k + 2 * t, 11 + (k % 3), 30)), 0.6, 0.5);

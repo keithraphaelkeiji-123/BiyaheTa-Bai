@@ -51,13 +51,22 @@ const acacia = (b: Batch, x: number, z: number, s: number, c = "#5a7a32") => {
   b.add(new THREE.SphereGeometry(1, 12, 6).scale(2.8 * s, 0.45 * s, 2.2 * s).translate(x, 4.1 * s, z), col(c));
   b.add(new THREE.SphereGeometry(1, 10, 6).scale(1.8 * s, 0.35 * s, 1.5 * s).translate(x + 1.4 * s, 3.9 * s, z + 0.4 * s), col(c));
 };
-/** a palm: a gently curved trunk of segments and a crown of fronds */
+/** a palm: one smooth curved trunk with growth rings, drooping fronds in three bends, coconuts under the crown */
 const palm = (b: Batch, x: number, z: number, s: number, lean = 0.25) => {
-  const tr = col("#8a6a48"), lf = col("#3a8a3a");
-  for (let k = 0; k < 8; k++) { const y = k * 0.75 * s, dx = lean * (k / 8) ** 2 * 4 * s; b.add(new THREE.CylinderGeometry(0.16 * s, 0.2 * s, 0.78 * s, 7).translate(x + dx, y + 0.39 * s, z), tr); }
-  const tx = x + lean * 4 * s, ty = 6.1 * s;
-  for (let k = 0; k < 8; k++) { const a = (k / 8) * Math.PI * 2; const g = new THREE.BoxGeometry(0.5 * s, 0.06 * s, 2.6 * s); g.translate(0, 0, 1.3 * s); g.rotateX(0.35 + 0.15 * (k % 2)); g.rotateY(a); g.translate(tx, ty, z); b.add(g, lf); }
-  b.add(new THREE.SphereGeometry(0.3 * s, 8, 6).translate(tx, ty - 0.15 * s, z), col("#6a5a2a"));
+  const tr = col("#8a6a48"), ring = col("#6e5236"), lf = col("#3a8a3a"), lf2 = col("#2e7432");
+  const top = new THREE.Vector3(x + lean * 4 * s, 6.1 * s, z);
+  const curve = new THREE.QuadraticBezierCurve3(new THREE.Vector3(x, 0, z), new THREE.Vector3(x + lean * 0.6 * s, 3.4 * s, z), top);
+  b.add(new THREE.TubeGeometry(curve, 16, 0.19 * s, 8, false), tr);
+  for (let k = 1; k < 9; k++) { const p = curve.getPoint(k / 9); b.add(new THREE.TorusGeometry(0.2 * s, 0.035 * s, 4, 10).rotateX(Math.PI / 2).translate(p.x, p.y, p.z), ring); }
+  for (let k = 0; k < 9; k++) {
+    const a = (k / 9) * Math.PI * 2 + 0.3, m = k % 2 ? lf : lf2, len = (2.2 + 0.4 * (k % 3)) * s;
+    for (let j = 0; j < 3; j++) { const g = new THREE.BoxGeometry((0.62 - 0.14 * j) * s, 0.05 * s, len / 3);
+      const pitch = -0.35 + j * 0.42; // rises, then arches over and droops
+      g.translate(0, 0, len / 6); g.rotateX(pitch);
+      let dz = 0, dy = 0; for (let q = 0; q < j; q++) { const pq = -0.35 + q * 0.42; dz += Math.cos(pq) * len / 3; dy += -Math.sin(pq) * len / 3; }
+      g.translate(0, dy, dz); g.rotateY(a); g.translate(top.x, top.y, top.z); b.add(g, m); }
+  }
+  for (let k = 0; k < 3; k++) { const a = k * 2.1; b.add(new THREE.SphereGeometry(0.17 * s, 8, 6).translate(top.x + Math.cos(a) * 0.22 * s, top.y - 0.3 * s, top.z + Math.sin(a) * 0.22 * s), col("#6a5a2a")); }
 };
 /** a city building with detail: dark shopfront podium, cornice, window shaft; tall ones get a set-back upper block and a
  *  crown (spire, glass pyramid or helipad ring); low ones get rooftop plant and a water tank */
@@ -310,9 +319,14 @@ export class World {
       bx(b, col("#f0f0f0"), -28, 6.4, 3, 28, 6.8, 10); for (let x = -24; x <= 24; x += 6) bx(b, col("#b8bcc4"), x - 0.15, 0, 3.6, x + 0.15, 6.4, 3.9);
       b.add(new THREE.CylinderGeometry(30, 30, 1.2, 32, 1, false, 0, Math.PI).rotateZ(Math.PI / 2).rotateY(Math.PI / 2).scale(1, 0.12, 0.3).translate(0, 10.5, 18), col("#c8ccd4"));
       bx(b, col("#c8ccd4"), -30, 0, 3.0, 30, 0.2, 10); // kerb / walkway
+      // luggage trolleys with stacked bags, bollards, a planter row along the kerb
+      for (const [tx, tz] of [[2.5, 5.2], [6.5, 4.6], [-9, 5.0]] as const) { bx(b, col("#9aa0aa"), tx - 0.5, 0.45, tz - 0.8, tx + 0.5, 0.52, tz + 0.8); bx(b, col("#9aa0aa"), tx - 0.5, 0.52, tz + 0.75, tx + 0.5, 1.3, tz + 0.8);
+        for (const [ox, oz] of [[-0.4, 0.75], [0.4, 0.75], [-0.4, -0.75], [0.4, -0.75]] as const) b.add(new THREE.CylinderGeometry(0.12, 0.12, 0.08, 10).rotateZ(Math.PI / 2).translate(tx + ox, 0.32, tz + oz), col("#2a2a2a"));
+        bx(b, col("#c8323a"), tx - 0.42, 0.52, tz - 0.7, tx + 0.42, 0.95, tz + 0.1); bx(b, col("#e8a030"), tx - 0.36, 0.52, tz + 0.12, tx + 0.36, 0.86, tz + 0.7); bx(b, col("#2a6a9a"), tx - 0.3, 0.95, tz - 0.55, tx + 0.3, 1.25, tz + 0.0); }
+      for (let x = -24; x <= 24; x += 4) { b.add(new THREE.CylinderGeometry(0.14, 0.14, 0.9, 8).translate(x + 2, 0.65, 3.25), col("#f0f0f0")); b.add(new THREE.CylinderGeometry(0.15, 0.15, 0.12, 8).translate(x + 2, 0.95, 3.25), col("#e8a030")); }
       // control tower
       b.add(new THREE.CylinderGeometry(1.6, 2.2, 22, 12).translate(38, 11, 22), col("#e8e6e0")); b.add(new THREE.CylinderGeometry(3.6, 3.0, 3, 12).translate(38, 23.5, 22), glass2()); b.add(new THREE.CylinderGeometry(3.8, 3.8, 0.5, 12).translate(38, 25.2, 22), col("#e8e6e0"));
-      for (let i = 0; i < 12; i++) palm(b, -30 + i * 5.5 + (i % 2), 2.0 - (i % 2) * 0.6, 1.0 + 0.15 * (i % 3), 0.2 + 0.1 * (i % 2));
+      for (let i = 0; i < 12; i++) { if (i === 5 || i === 6) continue; palm(b, -30 + i * 5.5 + (i % 2), 2.0 - (i % 2) * 0.6, 1.0 + 0.15 * (i % 3), 0.2 + 0.1 * (i % 2)); } // keep the board sightline clear
       for (let i = 0; i < 8; i++) palm(b, -80 + i * 22, 40 + (i % 2) * 6, 1.4);
       for (let k = 0; k < 8; k++) b.add(new THREE.ConeGeometry(80, 40 + 14 * (k % 3), 7).translate(-350 + k * 100, -6, 260), col(["#5a8a5a", "#4a7a52"][k % 2]));
       for (let i = 0; i < 4; i++) { bx(b, col("#e8a030"), 18 + i * 3, 0, -6, 20 + i * 3, 1.4, -4.6); } // baggage carts

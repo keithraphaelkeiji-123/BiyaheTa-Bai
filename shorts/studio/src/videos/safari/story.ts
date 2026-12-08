@@ -186,7 +186,7 @@ const S1 = (f: number) => { const x = jeep1X(T(f)); return { pos: Sv(x + 6.5 - 1
 const S2 = (f: number) => run([{ f: 68, s: (g) => dolly(K(4.0, 6.4, -6.4), K(0.2, 4.3, 0), pushK(g, 68, 0.003), { fov: 42, roll: -0.03 }) },
   { f: 128, dur: 34, s: () => ({ pos: K(10, 7, -24), look: K(-3, 3.2, 8), fov: 56, roll: 0 }) }], f);
 // 3 the airport: wide establishing past the parked jet, then over the escort's shoulder onto the departures board
-const S3 = (f: number) => run([{ f: 163, s: (g) => crane(g, 163, 70, Ai(16, 7, -22), Ai(-1, 2.6, 8), Ai(10, 4.2, -12), Ai(-2.4, 2.8, 8), 56, 50) },
+const S3 = (f: number) => run([{ f: 163, s: (g) => crane(g, 163, 70, Ai(13, 3.4, -7), Ai(-1, 3.4, 8), Ai(6, 2.2, -1.5), Ai(-2.4, 2.9, 8), 58, 50) },
   { f: 226, dur: 34, s: (g) => dolly(Ai(-2.9, 2.2, 0.6), Ai(-2.9, 3.0, 9.8), pushK(g, 226, 0.0009), { fov: 50, roll: 0.02 }) }], f);
 // 4 low on the runway: the airliner thunders past and lifts off
 const S4 = (f: number) => { const [x, y] = planeRun(T(f)); return { pos: Ai(6, 0.35, -28), look: Ai(lerp(x, 6, 0.25), y + 3.2, -40), fov: 58, roll: -0.04 } as Shot; };
