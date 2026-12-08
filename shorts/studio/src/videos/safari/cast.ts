@@ -759,9 +759,9 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       const S = (xx: number, y: number, z: number) => Cp(SI[0] + xx, y, SI[2] + z);
       const bob = 0.25 * Math.sin(t * 3.2);
       veh("boat", "#2a6aa8", S(0, -0.4 + bob, 0), Math.PI + 0.35, { pitch: 0.06 * Math.sin(t * 3.2 + 1), roll: 0.05 * Math.sin(t * 2.3) });
-      P({ i: 1, o: ESC, key: "esc", at: S(0.4, 0.5 + bob, 1.6), blob: false, fo: stand(ex<Expr>(t, [0, "grin"], [T_SEAL, "laugh"]), { prop: "point" }) });
-      P({ i: 2, o: TOUR[0], key: "t0", at: S(-0.6, 0.5 + bob, 2.4), blob: false, fo: stand("laugh", { prop: "phoneUp" }) });
-      P({ i: 3, o: TOUR[3], key: "t3", at: S(0.2, 0.5 + bob, 3.4), blob: false, fo: stand("grin", { wave: q(Math.sin(t * 7), 4) }) });
+      P({ i: 1, o: ESC, key: "esc", at: S(0.4, 0.5 + bob, -2.2), blob: false, fo: stand(ex<Expr>(t, [0, "grin"], [T_SEAL, "laugh"]), { prop: "point" }) });
+      P({ i: 2, o: TOUR[0], key: "t0", at: S(-0.7, 0.5 + bob, -3.0), blob: false, fo: stand("laugh", { prop: "phoneUp" }) });
+      P({ i: 3, o: TOUR[3], key: "t3", at: S(-0.1, 0.5 + bob, -4.1), blob: false, fo: stand("grin", { wave: q(Math.sin(t * 7), 4) }) });
       for (let k = 0; k < 9; k++) card(out, `sl${k % 2}|${LK}`, 320, 200, seal(k), S(-7 + 1.9 * k + 0.3 * Math.sin(k), 1.55 + 0.1 * (k % 3), -12 + 1.5 * Math.cos(k * 1.3)), 2.3 * (k % 3 ? 1 : -1), 1.45);
       for (let k = 0; k < 3; k++) { const a = ((t * 1.2 + k / 3) % 1); card(out, `spb${Math.round(a * 10)}`, 800, 800, (p) => fxSplash(p, a), S(-1.6 - 1.2 * k, -0.2, -5.5 + 1.0 * k), 2.4, 2.4, { soft: true }); }
       break;

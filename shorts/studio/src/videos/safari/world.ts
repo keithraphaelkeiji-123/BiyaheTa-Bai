@@ -451,7 +451,7 @@ export class World {
       // the hotel by the waterfront
       { const [x, , z] = HT; const hm = lam("hotelW", () => ({ map: windowsTex("hotelT", "#f4ead8", "#4a7aa8", 6, 8) })); b.add(boxGeo(V(x + 8, 0, z + 6), V(x + 30, 22, z + 18), 3), hm); bx(b, col("#c8323a"), x + 8, 3, z + 4.5, x + 30, 3.3, z + 6);
         b.add(quad(V(x - 30, 0.02, z + 4), V(x + 30, 0.02, z + 4), V(x + 30, 0.02, z - 5), V(x - 30, 0.02, z - 5), 12, 2), asphalt);
-        for (let i = 0; i < 6; i++) palm(b, x - 20 + i * 8, z - 5.6, 1.1, 0.15); }
+        for (let i = 0; i < 6; i++) { if (i === 3) continue; palm(b, x - 20 + i * 8, z - 5.6, 1.1, 0.15); } } // no trunk across the bus shot
       b.build(G);
       plane(G, 2.6, 1.0, lam("capeSign", () => ({ map: ctex("capeSignT", 1024, 400, (g) => { g.fillStyle = "#6a4a2a"; g.fillRect(0, 0, 1024, 400); g.strokeStyle = "#3a2418"; g.lineWidth = 16; g.strokeRect(8, 8, 1008, 384);
         g.fillStyle = "#f4e8c8"; g.textAlign = "center"; g.textBaseline = "middle"; g.font = "bold 92px serif"; g.fillText("CAPE OF", 512, 120); g.fillText("GOOD HOPE", 512, 260); }) })), CG[0], CG_TOP + 1.5, CG[2] - 3.12, Math.PI);

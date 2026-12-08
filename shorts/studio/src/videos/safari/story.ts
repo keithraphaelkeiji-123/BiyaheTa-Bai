@@ -227,7 +227,7 @@ const S19 = (f: number) => dolly(Bb(3.4, 0.38, -0.6), Bb(-2, 0.75, 1.0), pushK(f
 const S20 = (f: number) => run([{ f: 1605, s: (g) => crane(g, 1605, 40, Cg(22, 11, -36), Cg(0, 10, 0), Cg(8, 14.5, -16), Cg(0, 13, -2), 52, 48) },
   { f: 1636, dur: 30, s: () => ({ pos: Cg(1.8, CG_TOP + 1.5, -8.5), look: Cg(0, CG_TOP + 1.5, -2.2), fov: 46, roll: 0 }) }], f);
 // 21 low over the water by the boat, the seal rock ahead
-const S21 = (f: number) => dolly(Si(5.5, 1.3, 4.5), Si(-2, 0.9, -8), pushK(f, 1670, 0.002), { fov: 50, roll: 0.03 * Math.sin(T(f) * 3) });
+const S21 = (f: number) => dolly(Si(4.2, 3.3, 6.0), Si(-1.2, 0.9, -8), pushK(f, 1670, 0.002), { fov: 52, roll: 0.03 * Math.sin(T(f) * 3) });
 // 22 the tour bus at the hotel: the escort ticks off what's included
 const S22 = (f: number) => dolly(Ht(7.5, 1.5, -8.5), Ht(1.5, 2.1, 0), pushK(f, 1728, 0.002), { fov: 50, roll: 0.02 });
 // 23 close: the guide, then a track across to our escort with the flag
