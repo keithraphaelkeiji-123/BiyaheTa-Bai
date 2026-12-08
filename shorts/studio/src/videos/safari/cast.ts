@@ -380,7 +380,17 @@ const flagPH = (p: Pen) => {
   for (const [x, y] of [[34, 26], [34, 106], [96, 66]] as const) p.ell(x, y, 5, 5, "#fcd116", 0);
 };
 const skewer = (p: Pen) => { p.stroke([[40, 390], [40, 20]], 9, "#c8ccd4"); p.poly([[30, 20], [50, 20], [40, 2]], "#c8ccd4", 4); for (let i = 0; i < 4; i++) p.ell(40, 100 + i * 60, 30, 24, "#8a3a1e", 6); p.ell(40, 380, 14, 10, "#3a2a1a", 4); };
-const flame = (k: number) => (p: Pen) => { for (let i = 0; i < 5; i++) { const x = 70 + i * 40, hgt = 220 + 90 * Math.sin(k * 6.28 + i * 1.7); p.poly([[x - 36, 390], [x + 36, 390], [x + 8 * Math.sin(k * 9 + i), 390 - hgt]], i % 2 ? "#ffb030" : "#ff7a2a", 0); } p.poly([[90, 390], [210, 390], [150, 220 + 30 * Math.sin(k * 7)]], "#fff0a0", 0); };
+const flame = (k: number) => (p: Pen) => {
+  // layered teardrop tongues: deep red outside, orange, yellow, a white-hot core; each licks at its own phase
+  const tongue = (x: number, w: number, hgt: number, sway: number, fill: string) => { const pts: [number, number][] = [];
+    for (let i = 0; i <= 16; i++) { const u = i / 16, a = u * Math.PI; const yy = 392 - hgt * (1 - Math.cos(a)) / 2; const ww = w * Math.sin(a) * (1 - 0.55 * (1 - Math.cos(a)) / 2); pts.push([x - ww + sway * (1 - Math.cos(a)) / 2, yy]); }
+    for (let i = 16; i >= 0; i--) { const u = i / 16, a = u * Math.PI; const yy = 392 - hgt * (1 - Math.cos(a)) / 2; const ww = w * Math.sin(a) * (1 - 0.55 * (1 - Math.cos(a)) / 2); pts.push([x + ww + sway * (1 - Math.cos(a)) / 2, yy]); }
+    p.poly(pts, fill, 0); };
+  for (let i = 0; i < 5; i++) { const x = 60 + i * 45, s = Math.sin(k * 6.28 + i * 1.7); tongue(x, 34, 250 + 80 * s, 26 * Math.sin(k * 6.28 * 2 + i), "#e8401e"); }
+  for (let i = 0; i < 4; i++) { const x = 82 + i * 45, s = Math.sin(k * 6.28 + i * 2.3 + 1); tongue(x, 28, 190 + 60 * s, 20 * Math.sin(k * 12.6 + i * 1.3), "#ff8a24"); }
+  for (let i = 0; i < 3; i++) { const x = 105 + i * 45, s = Math.sin(k * 6.28 + i * 1.1 + 2); tongue(x, 22, 130 + 40 * s, 14 * Math.sin(k * 12.6 + i), "#ffd040"); }
+  tongue(150, 26, 80 + 20 * Math.sin(k * 6.28), 0, "#fff6c8");
+};
 const plateMeat = (p: Pen) => { p.ell(110, 70, 100, 56, "#f4f2ec", 7); p.ell(110, 70, 70, 38, "#e8e4dc", 3); p.ell(90, 66, 40, 22, "#8a3a1e", 5); p.ell(136, 74, 30, 18, "#a04a28", 5); p.ell(120, 50, 16, 10, "#4a8a3a", 3); };
 const wineGlass = (fill: string) => (p: Pen) => { p.poly([[14, 10], [86, 10], [74, 90], [26, 90]], "#e8f4fa", 5); p.poly([[20, 46], [80, 46], [74, 88], [26, 88]], fill, 0); p.stroke([[50, 90], [50, 170]], 6, "#d8e8f0"); p.ell(50, 176, 30, 8, "#e8f4fa", 4); };
 const suitcase = (c: string) => (p: Pen) => { p.poly([[20, 60], [140, 60], [140, 230], [20, 230]], c, 8); p.stroke([[60, 60], [60, 20], [100, 20], [100, 60]], 8, "#2a2a2a"); p.stroke([[20, 120], [140, 120]], 5, "#2a2a2a"); p.ell(40, 240, 10, 10, "#2a2a2a", 0); p.ell(120, 240, 10, 10, "#2a2a2a", 0); };

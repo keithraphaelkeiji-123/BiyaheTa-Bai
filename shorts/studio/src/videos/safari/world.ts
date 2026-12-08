@@ -339,11 +339,21 @@ export class World {
       const pave = lam("paveL", () => { const t = stoneHD("paveT", ["#d8cbb5", "#cbbca4", "#e2d6c0", "#c2b39a"], "#9a8a74"); t.wrapS = t.wrapT = THREE.RepeatWrapping; return { map: t }; });
       b.add(quad(V(-22, 0.02, 22), V(22, 0.02, 22), V(22, 0.02, -14), V(-22, 0.02, -14), 18, 15), pave);
       // the statue on its plinth (a generic bronze figure, arm raised)
-      const bronze = lam("bronze", () => ({ color: "#7a5a3a" }));
+      const bronze = lam("bronze", () => ({ color: "#8a6440" }));
       bx(b, col("#c8bca8"), -1.4, 0, 7.6, 1.4, 2.0, 10.4); bx(b, col("#b8ac98"), -1.7, 0, 7.3, 1.7, 0.4, 10.7);
-      b.add(new THREE.CapsuleGeometry(0.75, 2.6, 6, 12).scale(1, 1, 0.7).translate(0, 4.3, 9), bronze); b.add(new THREE.SphereGeometry(0.62, 16, 12).translate(0, 6.6, 9), bronze);
-      for (const s of [-1, 1]) b.add(new THREE.CapsuleGeometry(0.28, 2.0, 4, 8).translate(s * 0.35, 3.1, 9), bronze);
-      b.add(new THREE.CapsuleGeometry(0.2, 1.4, 4, 8).rotateZ(0.5).translate(-1.15, 5.6, 9), bronze); b.add(new THREE.CapsuleGeometry(0.2, 1.2, 4, 8).rotateZ(-0.3).translate(0.9, 4.4, 9.1), bronze);
+      { const pl = new THREE.Mesh(new THREE.PlaneGeometry(2.2, 0.62), new THREE.MeshLambertMaterial({ map: ctex("plaqueT", 512, 144, (g) => { g.fillStyle = "#6a4a2a"; g.fillRect(0, 0, 512, 144); g.strokeStyle = "#e8c870"; g.lineWidth = 8; g.strokeRect(8, 8, 496, 128);
+          g.fillStyle = "#f4dc90"; g.textAlign = "center"; g.textBaseline = "middle"; g.font = "bold 46px serif"; g.fillText("NELSON MANDELA", 256, 52); g.font = "bold 34px serif"; g.fillText("SQUARE", 256, 102); }) }));
+        pl.position.set(0, 1.2, 7.57); pl.rotation.y = Math.PI; G.add(pl); }
+      { // a bronze figure mid-dance: legs apart, jacket, both arms up and out, bent at the elbows, head tilted
+        const lim = (x0: number, y0: number, x1: number, y1: number, r: number) => { const dx = x1 - x0, dy = y1 - y0, L = Math.hypot(dx, dy);
+          b.add(new THREE.CapsuleGeometry(r, L, 4, 10).rotateZ(-Math.atan2(dx, dy)).translate((x0 + x1) / 2, (y0 + y1) / 2, 9), bronze); };
+        lim(-0.35, 2.05, -0.55, 3.6, 0.27); lim(0.35, 2.05, 0.5, 3.6, 0.27); // legs
+        b.add(new THREE.BoxGeometry(0.42, 0.2, 0.7).translate(-0.6, 2.1, 8.85), bronze); b.add(new THREE.BoxGeometry(0.42, 0.2, 0.7).translate(0.55, 2.1, 8.85), bronze); // shoes
+        b.add(new THREE.CapsuleGeometry(0.62, 1.5, 6, 14).scale(1.15, 1, 0.75).translate(0, 4.55, 9), bronze); // jacket torso
+        b.add(new THREE.CylinderGeometry(0.2, 0.24, 0.35, 10).translate(0, 5.65, 9), bronze);
+        b.add(new THREE.SphereGeometry(0.5, 16, 12).scale(0.92, 1.08, 0.95).rotateZ(0.12).translate(0.05, 6.15, 9), bronze); // head
+        lim(-0.7, 5.2, -1.45, 5.95, 0.19); lim(-1.45, 5.95, -1.6, 6.95, 0.17); lim(0.7, 5.2, 1.5, 5.75, 0.19); lim(1.5, 5.75, 1.95, 6.65, 0.17); // arms
+        b.add(new THREE.SphereGeometry(0.2, 10, 8).translate(-1.62, 7.1, 9), bronze); b.add(new THREE.SphereGeometry(0.2, 10, 8).translate(2.0, 6.8, 9), bronze); }
       // arcades around the square with awnings
       const fac = [["#e8d8b8", "#5a3a2a"], ["#d8b898", "#2a3a4a"], ["#f0e8d8", "#3a5a3a"], ["#c8a888", "#2a2a3a"]];
       for (let k = -2; k <= 2; k++) { const x0 = k * 9 - 4.5, [w2, sh] = fac[(k + 4) % 4];
@@ -365,12 +375,15 @@ export class World {
       b.add(quad(V(cx - 30, 0.02, cz + 20), V(cx + 30, 0.02, cz + 20), V(cx + 30, 0.02, cz - 20), V(cx - 30, 0.02, cz - 20), 10, 7), dirt);
       for (const [x, z] of [[-6, -5], [6, -5], [-6, 7], [6, 7], [0, -5], [0, 7]] as const) bx(b, col("#5a3a22"), cx + x - 0.18, 0, cz + z - 0.18, cx + x + 0.18, 3.6, cz + z + 0.18);
       b.add(new THREE.ConeGeometry(10.5, 3.6, 4).rotateY(Math.PI / 4).scale(1, 1, 0.9).translate(cx, 5.3, cz + 1), thatch);
-      b.add(new THREE.TorusGeometry(1.3, 0.3, 8, 20).rotateX(Math.PI / 2).translate(cx, 0.3, cz), rock("#6a5a4a"));
-      b.add(new THREE.CircleGeometry(1.2, 20).rotateX(-Math.PI / 2).translate(cx, 0.35, cz), col("#2a1a14"));
+      for (let k = 0; k < 16; k++) { const a = (k / 16) * Math.PI * 2; b.add(new THREE.IcosahedronGeometry(0.17 + 0.03 * (k % 3), 0).scale(1.2, 0.75, 1).translate(cx + Math.cos(a) * 1.25, 0.14, cz + Math.sin(a) * 1.25), rock(k % 2 ? "#c8a07a" : "#b08868")); }
+      b.add(new THREE.CircleGeometry(1.2, 20).rotateX(-Math.PI / 2).translate(cx, 0.16, cz), col("#2a1a14"));
       for (const [x, z] of [[3.3, 1.5], [3.3, 4.2], [-3.4, 2.4]] as const) { bx(b, col("#f4f0e4"), cx + x - 1.2, 0.72, cz + z - 0.6, cx + x + 1.2, 0.8, cz + z + 0.6); for (const dx of [-1, 1]) for (const dz of [-0.5, 0.5]) bx(b, col("#4a3420"), cx + x + dx * 1.1 - 0.04, 0, cz + z + dz - 0.04, cx + x + dx * 1.1 + 0.04, 0.72, cz + z + dz + 0.04); }
       for (let k = 0; k < 6; k++) acacia(b, cx - 22 + k * 9, cz + 16 + (k % 2) * 3, 1.3, "#3a5a2a");
       b.build(G);
       this.nightGlows.push(glow(G, cx, 0.5, cz, 0.3, [4, 2, 0.5]));
+      { const coal = new THREE.Mesh(new THREE.CircleGeometry(1.05, 24).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: ctex("coalT", 256, 256, (g) => { g.fillStyle = "#5a1a08"; g.fillRect(0, 0, 256, 256);
+          for (let i = 0; i < 70; i++) { const x = (Math.sin(i * 12.9) * 0.5 + 0.5) * 256, y = (Math.sin(i * 78.2) * 0.5 + 0.5) * 256, r = 8 + (i % 5) * 4; const gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, i % 3 ? "#ffb040" : "#fff0a0"); gr.addColorStop(1, "rgba(120,30,8,0)"); g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); } }) }));
+        coal.position.set(cx, 0.2, cz); coal.layers.set(NOINK); G.add(coal); }
       for (let k = 0; k < 14; k++) { const a = (k / 14) * Math.PI * 2; this.nightGlows.push(glow(G, cx + Math.cos(a) * 6.2, 3.3, cz + 1 + Math.sin(a) * 6.2, 0.08, [8, 5.5, 2.4])); }
       for (const [x, z] of [[3.3, 1.5], [3.3, 4.2], [-3.4, 2.4]] as const) this.nightGlows.push(glow(G, cx + x, 0.95, cz + z, 0.06, [8, 5, 2]));
       { const lb = new Batch(); for (const x of [-20, -10, 10, 20]) this.nightGlows.push(lampPost(lb, G, x, -12)); lb.build(G); }

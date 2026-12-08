@@ -104,7 +104,7 @@ export const SHOTS: ShotDef[] = [
   { id: 4, a: 335, b: 400, light: "day", set: "air", sunAz: 120, sunEl: 40 }, // low: the airliner roars off the runway
   { id: 5, a: 400, b: 470, light: "day", set: "job", sunAz: 130, sunEl: 35 }, // aerial: over the Johannesburg skyline
   { id: 6, a: 470, b: 540, light: "day", set: "job", sunAz: 150, sunEl: 45 }, // tracking: the group crosses the square
-  { id: 7, a: 540, b: 665, light: "night", set: "job", sunAz: 160, sunEl: 30 }, // night: the fire pit, the feast
+  { id: 7, a: 540, b: 665, light: "lamp", set: "job", sunAz: 160, sunEl: 30 }, // night: the fire pit, the feast
   { id: 8, a: 665, b: 772, light: "day", set: "sav", sunAz: 130, sunEl: 40 }, // tracking: walking with lions
   { id: 9, a: 772, b: 885, light: "golden", set: "sav", sunAz: 40, sunEl: 10 }, // low: the dancers and the drums
   { id: 10, a: 885, b: 950, light: "day", set: "sav", sunAz: 120, sunEl: 40 }, // the jeep bursts out of the grass
@@ -191,11 +191,11 @@ const S3 = (f: number) => run([{ f: 163, s: (g) => crane(g, 163, 70, Ai(13, 3.4,
 // 4 low on the runway: the airliner thunders past and lifts off
 const S4 = (f: number) => { const [x, y] = planeRun(T(f)); return { pos: Ai(6, 0.35, -28), look: Ai(lerp(x, 6, 0.25), y + 3.2, -40), fov: 58, roll: -0.04 } as Shot; };
 // 5 aerial chase over the Johannesburg skyline
-const S5 = (f: number) => { const p = planeJob(T(f)); return { pos: add(p, -20, 7, -14), look: add(p, 14, -22, 36), fov: 56, roll: 0.06 } as Shot; };
+const S5 = (f: number) => { const p = planeJob(T(f)); return { pos: add(p, -30, 13, -30), look: add(p, 14, -26, 40), fov: 56, roll: 0.05 } as Shot; };
 // 6 tracking the group across the square, the statue towering behind
-const S6 = (f: number) => { const x = walkX(T(f)); return { pos: Jb(x + 3.0, 0.9, -4.2), look: Jb(x + 0.6, 2.3, 4), fov: 50, roll: 0.02 } as Shot; };
+const S6 = (f: number) => { const x = walkX(T(f)); return { pos: Jb(x + 2.6, 1.0, -5.4), look: Jb(x + 1.7, 3.0, 4), fov: 54, roll: 0.02 } as Shot; };
 // 7 night: low on the fire pit and its skewers, then across to the table where the meat is carved
-const S7 = (f: number) => run([{ f: 540, s: (g) => dolly(Cr(-2.4, 0.75, -3.2), Cr(0, 0.95, 0), pushK(g, 540, 0.004), { fov: 46, roll: 0.03 }) },
+const S7 = (f: number) => run([{ f: 540, s: (g) => dolly(Cr(-2.6, 1.6, -4.2), Cr(0, 0.9, 0.3), pushK(g, 540, 0.004), { fov: 48, roll: 0.03 }) },
   { f: 588, dur: 26, s: (g) => dolly(Cr(1.0, 1.55, -1.8), Cr(3.3, 1.25, 1.5), pushK(g, 588, 0.003), { fov: 44, roll: -0.02 }) }], f);
 // 8 tracking with the lion walk, low past the lions
 const S8 = (f: number) => { const x = lwX(T(f)); return { pos: Lw(x + 3.4, 0.6, -4.6), look: Lw(x + 0.1, 1.15, 0), fov: 52, roll: -0.02 } as Shot; };
