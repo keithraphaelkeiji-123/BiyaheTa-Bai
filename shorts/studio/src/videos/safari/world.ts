@@ -59,6 +59,29 @@ const palm = (b: Batch, x: number, z: number, s: number, lean = 0.25) => {
   for (let k = 0; k < 8; k++) { const a = (k / 8) * Math.PI * 2; const g = new THREE.BoxGeometry(0.5 * s, 0.06 * s, 2.6 * s); g.translate(0, 0, 1.3 * s); g.rotateX(0.35 + 0.15 * (k % 2)); g.rotateY(a); g.translate(tx, ty, z); b.add(g, lf); }
   b.add(new THREE.SphereGeometry(0.3 * s, 8, 6).translate(tx, ty - 0.15 * s, z), col("#6a5a2a"));
 };
+/** a city building with detail: dark shopfront podium, cornice, window shaft; tall ones get a set-back upper block and a
+ *  crown (spire, glass pyramid or helipad ring); low ones get rooftop plant and a water tank */
+const tower = (b: Batch, i: number, x: number, z: number, w: number, d: number, h: number, shaft: THREE.Material, tile: number) => {
+  const trim = col(["#5a6070", "#8a8478", "#3a4a5a", "#a89880"][i % 4]), podH = Math.min(3.6, Math.max(1.4, h * 0.16));
+  bx(b, col("#2e3e52"), x + 0.25, 0, z + 0.25, x + w - 0.25, podH, z + d - 0.25);
+  bx(b, trim, x - 0.3, podH, z - 0.3, x + w + 0.3, podH + 0.45, z + d + 0.3);
+  const tall = h > 28, h1 = tall ? h * 0.72 : h;
+  b.add(boxGeo(V(x, podH + 0.45, z), V(x + w, h1, z + d), tile), shaft);
+  bx(b, trim, x - 0.2, h1, z - 0.2, x + w + 0.2, h1 + 0.6, z + d + 0.2);
+  const cx = x + w / 2, cz = z + d / 2;
+  if (tall) {
+    const sw = w * 0.68, sd = d * 0.68, ix = cx - sw / 2, iz = cz - sd / 2;
+    b.add(boxGeo(V(ix, h1 + 0.6, iz), V(ix + sw, h, iz + sd), tile), shaft);
+    bx(b, trim, ix - 0.2, h, iz - 0.2, ix + sw + 0.2, h + 0.7, iz + sd + 0.2);
+    const k = i % 3;
+    if (k === 0) { b.add(new THREE.CylinderGeometry(0.12, 0.35, h * 0.16, 6).translate(cx, h + 0.7 + h * 0.08, cz), col("#c8ccd4")); b.add(new THREE.SphereGeometry(0.32, 8, 6).translate(cx, h + 0.7 + h * 0.16, cz), col("#e8402a")); }
+    else if (k === 1) b.add(new THREE.ConeGeometry(Math.min(sw, sd) * 0.7, h * 0.1, 4).rotateY(Math.PI / 4).translate(cx, h + 0.7 + h * 0.05, cz), col("#4a7aa8"));
+    else { b.add(new THREE.CylinderGeometry(Math.min(sw, sd) * 0.36, Math.min(sw, sd) * 0.36, 0.35, 16).translate(cx, h + 0.9, cz), col("#e8a030")); bx(b, col("#9a9ea8"), cx - 0.6, h + 0.7, iz + 0.4, cx + 0.6, h + 1.8, iz + 1.4); }
+  } else {
+    bx(b, col("#9a9ea8"), x + w * 0.15, h1 + 0.6, z + d * 0.2, x + w * 0.45, h1 + 1.7, z + d * 0.5);
+    if (i % 2) { b.add(new THREE.CylinderGeometry(0.75, 0.75, 1.3, 10).translate(x + w * 0.72, h1 + 2.1, z + d * 0.66), col("#8a6a4a")); for (const o of [-0.4, 0.4]) bx(b, col("#4a4a4a"), x + w * 0.72 + o - 0.06, h1 + 0.6, z + d * 0.66 - 0.06, x + w * 0.72 + o + 0.06, h1 + 1.45, z + d * 0.66 + 0.06); }
+  }
+};
 const windowsTex = (key: string, wall: string, glass: string, cols: number, rows: number) => ctex(key, 512, 512, (g) => {
   g.fillStyle = wall; g.fillRect(0, 0, 512, 512);
   const cw = 512 / cols, rh = 512 / rows;
@@ -319,9 +342,9 @@ export class World {
       for (const [x, z, c] of [[-14, 14, "#c8323a"], [-9, 16, "#f0f0e8"], [12, 15, "#2a7a5a"], [16, 12, "#e8a030"]] as const) { b.add(new THREE.ConeGeometry(1.8, 0.8, 10).translate(x, 2.6, z), col(c)); bx(b, col("#3a3a3a"), x - 0.04, 0, z - 0.04, x + 0.04, 2.3, z + 0.04); b.add(new THREE.CylinderGeometry(0.6, 0.6, 0.06, 12).translate(x, 0.8, z), col("#f0f0f0")); }
       for (const x of [-18, -6, 6, 18]) { bx(b, col("#8a7a6a"), x - 0.8, 0, -8.8, x + 0.8, 0.7, -7.2); b.add(new THREE.IcosahedronGeometry(0.9, 1).translate(x, 1.3, -8), col("#4a8a3a")); }
       // the skyline: towers beyond the square, one tall TV tower
-      const tw = [lam("tw0", () => ({ map: windowsTex("tw0T", "#c8ccd4", "#4a6a98", 6, 10) })), lam("tw1", () => ({ map: windowsTex("tw1T", "#a8b4c4", "#2a4a7a", 4, 12) })), lam("tw2", () => ({ map: windowsTex("tw2T", "#e8e0d0", "#5a7aa8", 5, 8) }))];
+      const tw = [lam("tw0", () => ({ map: windowsTex("tw0T", "#c8ccd4", "#4a6a98", 6, 10) })), lam("tw1", () => ({ map: windowsTex("tw1T", "#2a4a6a", "#7ab4e0", 8, 14) })), lam("tw2", () => ({ map: windowsTex("tw2T", "#e8e0d0", "#5a7aa8", 5, 8) })), lam("tw3", () => ({ map: windowsTex("tw3T", "#c89878", "#3a5a80", 4, 8) })), lam("tw4", () => ({ map: windowsTex("tw4T", "#3a6a72", "#a8e0e8", 8, 14) }))];
       for (let i = 0; i < 70; i++) { const x = -150 + (i % 14) * 22 + rr(i, 1) * 8, z = 40 + Math.floor(i / 14) * 26 + rr(i, 2) * 10, w = 8 + rr(i, 3) * 8, hgt = 18 + rr(i, 4) * 60 * (1 - Math.abs(x) / 220);
-        b.add(boxGeo(V(x, 0, z), V(x + w, hgt, z + w), 4), tw[i % 3]); }
+        tower(b, i, x, z, w, w * (0.8 + 0.4 * rr(i, 5)), hgt, tw[i % 5], 4); }
       b.add(new THREE.CylinderGeometry(2.2, 3.2, 120, 12).translate(-30, 60, 110), col("#d8d4cc")); b.add(new THREE.CylinderGeometry(6, 5, 9, 14).translate(-30, 112, 110), col("#c8c4bc")); b.add(new THREE.CylinderGeometry(0.4, 0.8, 30, 6).translate(-30, 131, 110), col("#d84a3a"));
       // the Carnivore pavilion: thatched roof on poles over a round fire pit and tables
       const [cx, , cz] = CRN;
@@ -364,9 +387,9 @@ export class World {
       bx(b, col("#e8e4dc"), CAB0[0] - 3.5, CAB0[1] - 12, CAB0[2] - 4, CAB0[0] + 3.5, CAB0[1] + 1, CAB0[2] + 2); bx(b, col("#c8323a"), CAB0[0] - 3.7, CAB0[1] + 1, CAB0[2] - 4.2, CAB0[0] + 3.7, CAB0[1] + 1.6, CAB0[2] + 2.2); bx(b, col("#e8e4dc"), CAB1[0] - 3, CAB1[1] - 3, CAB1[2] - 3, CAB1[0] + 3, CAB1[1] + 1.5, CAB1[2] + 3);
       { const a = V(...CAB0), c = V(...CAB1), d = c.clone().sub(a), L = d.length(); const geo = new THREE.CylinderGeometry(0.07, 0.07, L, 5); geo.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(V(0, 1, 0), d.normalize())); geo.translate((a.x + c.x) / 2, (a.y + c.y) / 2, (a.z + c.z) / 2); b.add(geo, col("#2a2a2a")); b.add(geo.clone().translate(0.9, 0, 0), col("#2a2a2a")); b.add(geo.clone().translate(-1.6, 0.3, 0), col("#2a2a2a")); }
       // the city between the coast and the mountain
-      const cw = [lam("cw0", () => ({ map: windowsTex("cw0T", "#f0ece4", "#5a7aa8", 4, 6) })), lam("cw1", () => ({ map: windowsTex("cw1T", "#e8d8c0", "#4a6a98", 3, 5) })), lam("cw2", () => ({ map: windowsTex("cw2T", "#d8e0e8", "#3a5a88", 5, 9) }))];
+      const cw = [lam("cw0", () => ({ map: windowsTex("cw0T", "#f0ece4", "#5a7aa8", 4, 6) })), lam("cw1", () => ({ map: windowsTex("cw1T", "#e8d8c0", "#4a6a98", 3, 5) })), lam("cw2", () => ({ map: windowsTex("cw2T", "#2a4a6a", "#7ab4e0", 7, 12) })), lam("cw3", () => ({ map: windowsTex("cw3T", "#f2dca0", "#4a6a98", 3, 5) })), lam("cw4", () => ({ map: windowsTex("cw4T", "#cfe4d6", "#3a5a88", 3, 5) }))];
       for (let i = 0; i < 160; i++) { const x = -120 + (i % 20) * 12 + rr(i, 1) * 4, z = 24 + Math.floor(i / 20) * 12 + rr(i, 2) * 4; if (Math.hypot(x - HT[0], z - HT[2]) < 16) continue; if (x > 100) continue;
-        const w = 6 + rr(i, 3) * 4, hgt = 5 + rr(i, 4) * (Math.abs(x) < 40 && z < 70 ? 34 : 12); b.add(boxGeo(V(x, 0, z), V(x + w, hgt, z + w), 3), cw[i % 3]); }
+        const w = 6 + rr(i, 3) * 4, hgt = 5 + rr(i, 4) * (Math.abs(x) < 40 && z < 70 ? 34 : 12); tower(b, i, x, z, w, w, hgt, cw[hgt > 20 ? 2 : (i * 7) % 5 === 2 ? 0 : (i * 7) % 5], 3); }
       // Groot Constantia: a white Cape Dutch house with a curly gable, thatch, vineyards in rows
       { const [x, , z] = CN; bx(b, col("#f4f0e6"), x - 8, 0, z + 6, x + 8, 4, z + 12); b.add(new THREE.CylinderGeometry(4.2, 4.2, 16.4, 3, 1).rotateX(-Math.PI / 2).rotateY(Math.PI / 2).scale(1, 0.7, 1).translate(x, 5.47, z + 9), thatch);
         const gab = new THREE.Shape(); gab.moveTo(-2.4, 0); gab.lineTo(2.4, 0); gab.lineTo(2.4, 1.2); gab.quadraticCurveTo(2.8, 1.8, 1.6, 2.2); gab.lineTo(1.4, 3.4); gab.quadraticCurveTo(0, 4.6, -1.4, 3.4); gab.lineTo(-1.6, 2.2); gab.quadraticCurveTo(-2.8, 1.8, -2.4, 1.2); gab.closePath();
