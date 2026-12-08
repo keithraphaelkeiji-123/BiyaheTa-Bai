@@ -224,7 +224,7 @@ const S18 = (f: number) => { const p = heliPos(T(f)); return { pos: add(p, -3.0,
 // 19 low on the sand among the penguins
 const S19 = (f: number) => dolly(Bb(3.4, 0.38, -0.6), Bb(-2, 0.75, 1.0), pushK(f, 1535, 0.003), { fov: 46, roll: 0.02 });
 // 20 wide over the sea to the cliff, then in to the group by the sign
-const S20 = (f: number) => run([{ f: 1605, s: (g) => crane(g, 1605, 40, Cg(24, 9, -34), Cg(0, 9, 0), Cg(16, 13, -22), Cg(0, 12, -1), 54, 50) },
+const S20 = (f: number) => run([{ f: 1605, s: (g) => crane(g, 1605, 40, Cg(22, 11, -36), Cg(0, 10, 0), Cg(8, 14.5, -16), Cg(0, 13, -2), 52, 48) },
   { f: 1636, dur: 30, s: () => ({ pos: Cg(1.8, CG_TOP + 1.5, -8.5), look: Cg(0, CG_TOP + 1.5, -2.2), fov: 46, roll: 0 }) }], f);
 // 21 low over the water by the boat, the seal rock ahead
 const S21 = (f: number) => dolly(Si(5.5, 1.3, 4.5), Si(-2, 0.9, -8), pushK(f, 1670, 0.002), { fov: 50, roll: 0.03 * Math.sin(T(f) * 3) });

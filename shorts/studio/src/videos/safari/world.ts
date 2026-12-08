@@ -437,11 +437,15 @@ export class World {
       { const [x, , z] = BB; b.add(quad(V(x - 20, 0.03, z + 8), V(x + 20, 0.03, z + 8), V(x + 20, 0.03, z - 1), V(x - 20, 0.03, z - 1), 8, 4), sandL);
         for (let i = 0; i < 16; i++) { const s = 1.2 + rr(i, 11) * 2.2; b.add(new THREE.SphereGeometry(s, 14, 10).scale(1.2, 0.8, 1).translate(x - 18 + rr(i, 12) * 9 + (i > 8 ? 26 : 0), s * 0.5, z - 6 + rr(i, 13) * 14), rock(i % 2 ? "#c8b4a8" : "#b8a49a")); } }
       // Cape Point: a rock headland, the sign and the lighthouse on top
-      { const [x, , z] = CG; b.add(new THREE.CylinderGeometry(14, 20, CG_TOP + 2, 9).scale(1.3, 1, 1).translate(x, CG_TOP / 2 - 1, z), rock("#8a7a68"));
+      { const [x, , z] = CG;
+        const cliffM = lam("cliffM", () => { const t = ctex("cliffT", 512, 512, (g) => { const bands = ["#9a8670", "#8a7660", "#a8947a", "#7e6a56", "#96826a"]; let y = 0, i = 0; while (y < 512) { const h = 18 + ((i * 37) % 40); g.fillStyle = bands[i % 5]; g.fillRect(0, y, 512, h); g.fillStyle = "rgba(40,30,20,0.25)"; g.fillRect(0, y + h - 3, 512, 3); y += h; i++; }
+          g.strokeStyle = "rgba(40,28,18,0.45)"; g.lineWidth = 3; for (let k = 0; k < 26; k++) { const x0 = (k * 97) % 512; g.beginPath(); g.moveTo(x0, (k * 53) % 300); g.lineTo(x0 + 10 - (k % 3) * 8, (k * 53) % 300 + 90 + (k % 4) * 30); g.stroke(); } }); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(4, 1); return { map: t }; });
+        b.add(new THREE.CylinderGeometry(14, 20, CG_TOP + 2, 18).scale(1.3, 1, 1).translate(x, CG_TOP / 2 - 1, z), cliffM);
+        for (let k = 0; k < 40; k++) { const a = (k / 40) * Math.PI * 2, r = 7 + ((k * 7) % 8); if (Math.sin(a) < -0.35) continue; b.add(new THREE.IcosahedronGeometry(0.22 + 0.12 * (k % 3), 0).scale(1.4, 0.7, 1.4).translate(x + Math.cos(a) * r * 1.25, CG_TOP + 0.3, z + Math.sin(a) * r + 2), col(k % 2 ? "#5a7a3a" : "#7a8a3a")); } // fynbos bushes
         b.add(new THREE.CylinderGeometry(15, 16, 0.4, 9).scale(1.3, 1, 1).translate(x, CG_TOP, z), col("#7a8a4a"));
         b.add(new THREE.CylinderGeometry(1.2, 1.6, 7, 12).translate(x + 6, CG_TOP + 3.5, z + 9), col("#f4f0ea")); b.add(new THREE.CylinderGeometry(1.3, 1.3, 1.4, 12).translate(x + 6, CG_TOP + 7.7, z + 9), glass2()); b.add(new THREE.ConeGeometry(1.5, 1.2, 12).translate(x + 6, CG_TOP + 9, z + 9), col("#c8323a"));
         for (const dx of [-1.1, 1.1]) bx(b, col("#5a3a22"), x + dx - 0.07, CG_TOP, z - 3.1, x + dx + 0.07, CG_TOP + 2.0, z - 2.96);
-        for (let i = 0; i < 6; i++) b.add(new THREE.IcosahedronGeometry(2 + i * 0.4, 0).translate(x - 16 + i * 6, 0, z - 14 - (i % 2) * 3), rock("#7a6a5a")); }
+        for (let i = 0; i < 10; i++) b.add(new THREE.DodecahedronGeometry(0.8 + (i % 4) * 0.35, 0).scale(1.3, 0.8, 1).translate(x - 18 + i * 4, 0.2, z - 15 - (i % 3) * 2), rock(i % 2 ? "#7a6a5a" : "#8a7a66")); }
       // Seal Island: a low flat rock
       { const [x, , z] = SI; b.add(new THREE.CylinderGeometry(9, 11, 1.4, 10).scale(1.4, 1, 0.8).translate(x - 2, 0, z - 12), rock("#7a7268")); }
       // the hotel by the waterfront

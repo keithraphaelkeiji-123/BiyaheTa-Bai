@@ -355,11 +355,21 @@ const giraffe = (ph: number) => (p: Pen) => {
   p.poly([[376, 92], [358, 78], [384, 82]], c, 5); eye(p, 424, 100, 7);
 };
 const penguin = (ph: number) => (p: Pen) => {
-  p.ell(100, 170, 70, 110, "#1e1e24", 9); p.ell(104, 190, 50, 82, "#ffffff", 0); p.stroke([[60, 180], [140, 180]], 6, "#1e1e24");
-  p.ell(100, 80, 46, 44, "#1e1e24", 8); p.ell(100, 92, 30, 22, "#ffffff", 0); p.ell(84, 76, 6, 6, "#f0a0a8", 0); p.ell(116, 76, 6, 6, "#f0a0a8", 0);
-  p.dot(86, 82, 5); p.dot(114, 82, 5); p.poly([[92, 98], [108, 98], [100, 116]], "#2a2a2a", 3);
-  p.poly([[34, 150], [46, 150], [30, 240]], "#1e1e24", 6); p.poly([[154, 150], [166, 150], [170, 240]], "#1e1e24", 6);
-  p.ell(78 + 4 * Math.sin(ph * 6.28), 282, 22, 9, "#2a2a2a", 4); p.ell(122 - 4 * Math.sin(ph * 6.28), 282, 22, 9, "#2a2a2a", 4);
+  // an African penguin facing us: black back and head, white face band curving from the brow round the cheek,
+  // a black chest band, black speckles, pink patch above the eye, a short hooked black beak, flippers, webbed feet
+  const sw = 4 * Math.sin(ph * 6.28), BK = "#1e1e26";
+  p.ell(100, 182, 72, 104, BK, 9); // body
+  p.ell(100, 200, 52, 80, "#fbfbf6", 0); // white belly
+  p.stroke([[52, 150], [70, 128], [100, 122], [130, 128], [148, 150]], 9, BK); // chest band
+  for (const [x, y] of [[86, 214], [112, 236], [94, 252], [120, 204]] as const) p.ell(x, y, 4, 4, BK, 0);
+  p.poly([[30, 150], [44, 140], [36, 248], [24, 236]], BK, 5); p.poly([[170, 150], [156, 140], [164, 248], [176, 236]], BK, 5); // flippers
+  p.ell(100, 82, 48, 46, BK, 8); // head
+  p.stroke([[66, 62], [78, 52], [100, 50], [122, 52], [134, 62]], 8, "#fbfbf6"); // white brow band
+  p.stroke([[60, 66], [58, 96], [70, 118]], 8, "#fbfbf6"); p.stroke([[140, 66], [142, 96], [130, 118]], 8, "#fbfbf6");
+  p.ell(82, 72, 9, 6, "#f08a98", 0); p.ell(118, 72, 9, 6, "#f08a98", 0); // pink brow patches
+  p.ell(84, 82, 7, 8, "#ffffff", 3); p.ell(116, 82, 7, 8, "#ffffff", 3); p.dot(85, 83, 4); p.dot(115, 83, 4);
+  p.poly([[90, 96], [110, 96], [104, 116], [96, 116]], "#2a2a2a", 3); p.stroke([[92, 104], [108, 104]], 2, "#7a7a7a"); // beak
+  for (const s of [-1, 1]) { const fx = 100 + s * 24 + s * sw; p.poly([[fx - 18, 286], [fx + 18, 286], [fx + 10, 276], [fx - 10, 276]], "#2a2a2a", 4); }
 };
 const seal = (k: number) => (p: Pen) => {
   // a Cape fur seal propped up on its front flippers, head raised: snout, little ear, whiskers
@@ -736,8 +746,8 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       // the Cape of Good Hope: the group poses either side of the sign; waves burst on the rocks below
       const C = (xx: number, y: number, z: number) => Cp(CG[0] + xx, y, CG[2] + z);
       const top = CG_TOP;
-      P({ i: 1, o: ESC, key: "esc", at: C(-2.3, top, -2.8), fo: stand(ex<Expr>(t, [0, "grin"], [T_HOPE, "proud"]), { prop: "point" }) }); flagAt(C(-2.3, top, -2.8), 0.38, 1.55);
-      P({ i: 2, o: TOUR[1], key: "t1", at: C(-1.5, top, -2.4), fo: stand("laugh", cheer(1, 1.6)) });
+      P({ i: 1, o: ESC, key: "esc", at: C(-3.0, top, -3.0), fo: stand(ex<Expr>(t, [0, "grin"], [T_HOPE, "proud"]), { prop: "point" }) }); flagAt(C(-3.0, top, -3.0), 0.38, 1.55);
+      P({ i: 2, o: TOUR[1], key: "t1", at: C(-1.9, top, -3.7), fo: stand("laugh", cheer(1, 1.6)) });
       P({ i: 3, o: TOUR[4], key: "t4", at: C(1.7, top, -2.5), fo: stand(ex<Expr>(t, [0, "smile"], [T_HOPE, "laugh"]), { prop: "phoneUp" }) });
       P({ i: 4, o: TOUR[5], key: "t5", at: C(2.5, top, -2.9), fo: stand("grin", { wave: q(Math.sin(t * 7), 4) }) });
       for (let k = 0; k < 4; k++) { const a = ((t * 0.7 + k * 0.25) % 1); card(out, `spl${Math.round(a * 10)}`, 800, 800, (p) => fxSplash(p, a), C(-16 + 9 * k, 1.5, -15 - (k % 2) * 3), 8, 8, { soft: true }); }
