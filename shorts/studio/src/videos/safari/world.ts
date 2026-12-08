@@ -53,8 +53,8 @@ const acacia = (b: Batch, x: number, z: number, s: number, c = "#5a7a32") => {
 };
 /** a grass tuft: thin tapering blades fanning out from one root, a few bent over */
 const tuft = (b: Batch, x: number, z: number, s: number, m: THREE.Material, n = 6) => {
-  for (let k = 0; k < n; k++) { const a = (k / n) * Math.PI * 2 + rr(k + Math.round(x * 7 + z * 3), 9) * 0.8, lean = 0.18 + 0.22 * ((k * 7) % 3) / 2, h = (0.8 + 0.35 * ((k * 5) % 3) / 2) * s;
-    b.add(new THREE.ConeGeometry(0.07 * s, h, 4).translate(0, h / 2, 0).rotateZ(lean).rotateY(a).translate(x, 0, z), m); }
+  for (let k = 0; k < n; k++) { const a = (k / n) * Math.PI * 2 + rr(k + Math.round(x * 7 + z * 3), 9) * 0.8, lean = 0.32 + 0.4 * ((k * 7) % 3) / 2, h = (0.7 + 0.45 * ((k * 5) % 3) / 2) * s;
+    b.add(new THREE.ConeGeometry(0.045 * s, h, 3).translate(0.06 * s, h / 2, 0).rotateZ(lean).rotateY(a).translate(x, 0, z), m); }
 };
 /** a palm: one smooth curved trunk with growth rings, drooping fronds in three bends, coconuts under the crown */
 const palm = (b: Batch, x: number, z: number, s: number, lean = 0.25) => {

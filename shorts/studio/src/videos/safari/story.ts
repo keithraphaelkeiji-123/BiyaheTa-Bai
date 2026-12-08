@@ -245,7 +245,7 @@ const S26 = (f: number) => { const u = glide((f - 2145) / 120); return { pos: Of
 const S27 = (f: number) => dolly(Of(1.1, 1.55, 2.4), Of(2.4, 2.0, 5.9), pushK(f, 2265, 0.006), { fov: 46, roll: -0.04 });
 // 28 the storefront: wide down the street, then low up to the sign
 const S28 = (f: number) => run([{ f: 2305, s: (g) => crane(g, 2305, 70, Fr(14, 7, -18), Fr(0, 3, 6), Fr(7, 3.2, -15), Fr(0.6, 3.4, 6), 56, 56) },
-  { f: 2372, dur: 34, s: (g) => dolly(Fr(5.0, 1.6, -18), Fr(1.6, 3.4, 6), pushK(g, 2372, 0.0006), { fov: 62, roll: 0.02 }) }], f);
+  { f: 2372, dur: 34, s: (g) => dolly(Fr(3.6, 1.6, -15.5), Fr(1.4, 3.4, 6), pushK(g, 2372, 0.0006), { fov: 62, roll: 0.02 }) }], f);
 // 29 finale: beside the jeep full of cheering travellers, then a crane up into the sunset
 const S29 = (f: number) => run([{ f: 2462, s: (g) => { const x = jeep29X(T(g)); return { pos: Sv(x + 3.4, 1.35, -4.0), look: Sv(x, 1.7, 0), fov: 46, roll: 0.02 }; } },
   { f: 2492, dur: 56, s: (g) => { const x = jeep29X(T(g)); return { pos: Sv(x + 9, 9, -18), look: Sv(x - 3, 3.2, 16), fov: 56, roll: 0 }; } }], f);

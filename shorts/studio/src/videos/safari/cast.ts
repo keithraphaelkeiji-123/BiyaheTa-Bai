@@ -794,7 +794,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       // the office: the escort reveals the price on the board
       const pk = t < T_PRICE - 0.05 ? 0 : pop(t, T_PRICE - 0.05);
       card(out, `pb${q(pk, 8)}`, 600, 780, priceBoard(Math.min(1.25, pk)), Of(-2.6, 1.45, 3.38), 1.15, 1.5, { yaw: Math.PI });
-      const e: V3 = Of(-1.1, 0, 2.6);
+      const sa = Math.min(1, Math.max(0, (t - 1960 / 30) / 0.4)); const e: V3 = Of(-1.1 + 1.6 * sa * sa * (3 - 2 * sa), 0, 2.6);
       P({ i: 1, o: ESC, key: "esc", at: e, fo: stand(ex<Expr>(t, [0, "smile"], [T_PRICES, "grin"], [T_PRICE, "proud"], [T_PERSON, "laugh"]), { prop: null, wave: 1, headTilt: 0.04 }) });
       if (t > T_PRICE && t < T_PRICE + 0.7) card(out, "stp", 420, 220, (p) => fxStars(p, (t - T_PRICE) / 0.7), Of(-2.6, 1.9, 3.3), 1.0, 0.52);
       P({ i: 7, o: TOUR[3], key: "t3", at: Of(1.0, 0, -0.3), fo: { mode: "sit", expr: ex<Expr>(t, [0, "neutral"], [T_PRICE + 0.3, "shock"], [T_PRICE + 1.2, "grin"]) }, blob: false });
@@ -834,7 +834,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       const e: V3 = F(1.6, 0.18, 4.6);
       P({ i: 1, o: ESC, key: "esc", at: e, fo: stand(ex<Expr>(t, [0, "smile"], [T_INQ, "grin"], [T_BOOK, "laugh"], [T_BIYAHE, "proud"]), { wave: q(Math.sin(t * 6), 4) }) }); flagAt(e, -0.36, 1.5, 0.9);
       for (let k = 0; k < 5; k++) { const x = -14 + ((t - 76.8) * 1.4 + k * 2.6); if (x < 0.4) walker(10 + k, TOUR[(k + 1) % 7], `t${(k + 1) % 7}`, F(x, 0.18, 4.2 + 0.4 * (k % 2)), 1, 0, k % 2 ? "grin" : "smile", 1.6); }
-      for (let k = 0; k < 4; k++) walker(20 + k, TOUR[(k + 4) % 7], `t${(k + 4) % 7}`, F(18 - ((t * 1.2 + k * 5) % 30), 0.18, -12.4), -1, 0, "smile", 1.4);
+      if (t < 2372 / 30) for (let k = 0; k < 4; k++) walker(20 + k, TOUR[(k + 4) % 7], `t${(k + 4) % 7}`, F(18 - ((t * 1.2 + k * 5) % 30), 0.18, -12.4), -1, 0, "smile", 1.4);
       if (t > T_BIYAHE && t < T_BIYAHE + 0.8) card(out, "sts", 420, 220, (p) => fxStars(p, (t - T_BIYAHE) / 0.8), F(0, 4.6, 5.8), 3.2, 1.6);
       break;
     }
