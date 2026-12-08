@@ -452,7 +452,10 @@ export class World {
         center(g, "SANTA CLAUS VILLAGE", 1024, 146, 170, "#a8322a", 1900, "serif"); }) })), SC[0], 4.3, SC[2] + 9.88, Math.PI);
       // the sled trail and a snow bank behind it
       overlay(b, trackL, -260, TRZ - 2.6, 260, TRZ + 2.6, 0.04, 60, 1);
-      b.add(new THREE.CylinderGeometry(1, 1, 1, 24, 1, false, 0, Math.PI).rotateZ(Math.PI / 2).rotateY(Math.PI / 2).scale(520, 2.2, 6).translate(0, -0.6, TRZ + 9), snowL);
+      { // the snow bank rises out of the ground with a smooth (tangent) foot, so no crease line forms where it meets the snow
+        const g2 = new THREE.PlaneGeometry(520, 18, 8, 36).rotateX(-Math.PI / 2), P2 = g2.attributes.position;
+        for (let i = 0; i < P2.count; i++) { const dz = P2.getZ(i) / 4.2; P2.setY(i, 2.0 * Math.exp(-dz * dz) - 0.02); }
+        g2.computeVertexNormals(); g2.translate(0, 0, TRZ + 9); b.add(g2, snowL); }
       for (let i = 0; i < 80; i++) { const x = -200 + i * 5 + rr(i, 50) * 3; birch(b, x, TRZ - 9 - rr(i, 51) * 4, 0.8 + rr(i, 52) * 0.5); }
       // the campfire and kota
       { const [x, , z] = FC; const kw = lam("kotaW", () => ({ map: ctex("kotaT", 256, 256, (g) => { g.fillStyle = "#7a5232"; g.fillRect(0, 0, 256, 256); for (let i = 0; i < 16; i++) { g.fillStyle = i % 2 ? "rgba(40,20,10,0.4)" : "rgba(255,220,170,0.15)"; g.fillRect(i * 16, 0, 5, 256); } }) }));
