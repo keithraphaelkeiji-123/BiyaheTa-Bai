@@ -249,7 +249,7 @@ const S13 = (f: number) => run([{ f: 1100, s: (g) => crane(g, 1100, 92, Fc(1.4, 
 const S14 = (f: number) => { const x = hkX(T(f)); return { pos: Tr(x + 10.5, 0.7, -3.4), look: Tr(x + 2.2, 0.75, 0.2), fov: 50, roll: -0.04 } as Shot; };
 // 15 Kirkenes: wide over the sea ice, then low at the ice hole as the crab pot comes up
 const S15 = (f: number) => run([{ f: 1300, s: (g) => crane(g, 1300, 50, Kc(14, 8, -26), Kc(0, 1, 4), Kc(4, 2.2, -9), Kc(0, 0.9, 1), 56, 52) },
-  { f: 1350, dur: 30, s: (g) => dolly(Kc(1.9, 0.9, -3.4), Kc(0, 1.0, 0.6), pushK(g, 1350, 0.003), { fov: 48, roll: 0.03 }) }], f);
+  { f: 1350, dur: 30, s: (g) => dolly(Kc(1.6, 1.0, -3.2), Kc(0.2, 1.1, 0.8), pushK(g, 1350, 0.003), { fov: 48, roll: 0.03 }) }], f);
 // 16 the hut: high onto the crab feast, then the escort's laughing face
 const S16 = (f: number) => run([{ f: 1410, s: (g) => crane(g, 1410, 50, Hu(2.9, 2.7, 0.9), Hu(2.8, 0.85, 2.1), Hu(2.4, 1.9, 0.4), Hu(2.8, 1.1, 2.2), 50, 48, 0.04) },
   { f: 1462, dur: 20, s: () => ({ pos: Hu(2.2, 1.45, 0.9), look: Hu(3.3, 1.45, 3.0), fov: 42, roll: -0.02 }) }], f);
@@ -288,7 +288,7 @@ const S30 = (f: number) => run([{ f: 2455, s: (g) => crane(g, 2455, 60, Of(2.0, 
 // 31 the log hotel at golden hour, windows glowing; slow push
 const S31 = (f: number) => dolly(Lh(-8, 2.0, -22), Lh(0, 3.6, 4), pushK(f, 2630, 0.004), { fov: 54, roll: 0.02 });
 // 32 the hut: dinner is served, high angle down the table
-const S32 = (f: number) => dolly(Hu(1.0, 2.3, 0.3), Hu(2.8, 0.9, 2.3), pushK(f, 2676, 0.004), { fov: 50, roll: -0.03 });
+const S32 = (f: number) => dolly(Hu(2.78, 2.0, 0.7), Hu(2.8, 1.05, 2.6), pushK(f, 2676, 0.004), { fov: 50, roll: -0.03 });
 // 33 tours and entrances: the escort hands out tickets at the Icehotel door, by day
 const S33 = (f: number) => dolly(Ih(3.4, 1.4, -10.5), Ih(0.2, 1.8, -4.4), pushK(f, 2722, 0.003), { fov: 48, roll: 0.02 });
 // 34 close: the English-speaking guide, then a track across to our Filipino escort with the flag

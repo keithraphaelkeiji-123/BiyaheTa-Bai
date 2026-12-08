@@ -306,16 +306,30 @@ const husky = (ph: number) => (p: Pen) => {
   for (const x of [318, 346]) p.poly([[x - 12, 64 - 6 * s], [x + 2, 30 - 6 * s], [x + 14, 64 - 6 * s]], g2, 6);
   eye(p, 366, 86 - 6 * s, 7); p.stroke([[398, 118 - 6 * s], [410, 124 - 6 * s]], 4); p.ell(402, 124 - 6 * s, 8, 10, "#e86a8a", 3); // tongue
 };
-/** a red king crab, front view (600 x 420): spiny shell, six long jointed legs, two claws, stalk eyes */
+/** a red king crab, top-front view (700 x 520): a broad spiny carapace, six long jointed spiky legs, a big and a small claw,
+ *  stalk eyes, the cream underside showing at the joints; k wiggles the legs */
 const crab = (k: number) => (p: Pen) => {
-  const c = tc("#d8402a"), dk = tc("#a82a1e"), lt = tc("#f08a5a");
-  for (const s of [-1, 1]) for (let i = 0; i < 3; i++) { const w = 8 * Math.sin(k * 6.28 + i + (s > 0 ? 1 : 0)), bx = 300 + s * (80 + i * 20), by = 230 + i * 18;
-    const kx = 300 + s * (190 + i * 30), ky = 120 + i * 50 + w, fx = 300 + s * (270 + i * 10), fy = 360 + i * 16;
-    limb(p, [[bx, by], [kx, ky], [fx, fy]], 22 - i * 3, i % 2 ? dk : c, 8); for (let j = 1; j < 4; j++) p.dot(bx + (kx - bx) * j / 4, by + (ky - by) * j / 4 - 10, 4, lt); }
-  for (const s of [-1, 1]) { limb(p, [[300 + s * 70, 260], [300 + s * 120, 330], [300 + s * 90, 380]], 26, c, 8); p.ell(300 + s * 88, 388, 30, 24, c, 8); p.stroke([[300 + s * 78, 398], [300 + s * 100, 410]], 6); }
-  p.ell(300, 230, 120, 92, c, 11); p.ell(300, 208, 80, 46, lt, 0);
-  for (let i = 0; i < 16; i++) { const a = (i / 16) * Math.PI * 2, x = 300 + 100 * Math.cos(a), y = 230 + 74 * Math.sin(a); p.poly([[x - 8, y], [x + 8, y], [x + 18 * Math.cos(a), y + 18 * Math.sin(a)]], dk, 3); }
-  for (const s of [-1, 1]) { p.stroke([[300 + s * 18, 160], [300 + s * 26, 128]], 8); eye(p, 300 + s * 26, 122, 10); }
+  const c = tc("#c8301c"), dk = tc("#8e1e14"), hi = tc("#f0643a"), un = tc("#f6dcb8");
+  const spikes = (a: [number, number], b: [number, number], n: number, sz: number) => { for (let j = 1; j <= n; j++) { const u = j / (n + 1), x = a[0] + (b[0] - a[0]) * u, y = a[1] + (b[1] - a[1]) * u;
+    const nx = -(b[1] - a[1]), ny = b[0] - a[0], L = Math.hypot(nx, ny) || 1; const sx = (ny > 0 ? -1 : 1);
+    p.poly([[x - 5, y], [x + 5, y], [x + sx * nx / L * sz, y + sx * ny / L * sz]], dk, 2); } };
+  const seg = (a: [number, number], b: [number, number], w: number) => { limb(p, [a, b], w, c, 7); p.stroke([[a[0], a[1] + w * 0.18], [b[0], b[1] + w * 0.18]], w * 0.3, hi); spikes(a, b, 4, 9); p.ell(b[0], b[1], w * 0.55, w * 0.55, un, 5); };
+  for (const s of [-1, 1]) for (let i = 0; i < 3; i++) {
+    const w = 10 * Math.sin(k * 6.28 + i * 1.3 + (s > 0 ? 0.7 : 0)), bx = 350 + s * (95 + i * 12), by = 250 + i * 26;
+    const kx = 350 + s * (215 + i * 25), ky = 150 + i * 60 + w, fx = 350 + s * (318 + i * 6), fy = 400 + i * 34 - w * 0.5, tx = fx + s * 22, ty = fy + 70;
+    seg([bx, by], [kx, ky], 30 - i * 3); seg([kx, ky], [fx, fy], 24 - i * 3); limb(p, [[fx, fy], [tx, ty]], 13, dk, 6); }
+  // claws: a big one (right) and a small one
+  for (const s of [-1, 1]) { const big = s > 0 ? 1.25 : 0.85, ax = 350 + s * 60, ay = 300, ex = 350 + s * 110, ey = 380, cx = 350 + s * 70, cy = 430;
+    seg([ax, ay], [ex, ey], 26 * big); limb(p, [[ex, ey], [cx, cy]], 30 * big, c, 7);
+    p.ell(cx, cy + 10 * big, 34 * big, 26 * big, c, 7); p.poly([[cx - 6 * big, cy + 26 * big], [cx - 30 * big * s, cy + 66 * big], [cx + 4 * big * s, cy + 40 * big]], c, 5);
+    p.poly([[cx + 10 * big, cy + 24 * big], [cx + 28 * big * s, cy + 62 * big], [cx + 2 * big, cy + 36 * big]], dk, 5); }
+  // carapace: a broad rounded heart shape with spines
+  const sh: [number, number][] = []; for (let i = 0; i <= 40; i++) { const a = Math.PI * 2 * i / 40, r = 1 + 0.1 * Math.cos(2 * a) - 0.12 * Math.max(0, Math.sin(a - Math.PI)) ; sh.push([350 + 150 * Math.cos(a) * r, 250 + 112 * Math.sin(a) * r * (Math.sin(a) > 0 ? 0.9 : 1.05)]); }
+  p.poly(sh, c, 11); p.ell(350, 222, 100, 58, hi, 0); p.ell(318, 205, 36, 18, tc("#ff9a6a"), 0);
+  for (let i = 0; i < 28; i++) { const a = (i / 28) * Math.PI * 2, x = 350 + 128 * Math.cos(a) * (0.6 + 0.4 * (i % 3) / 2), y = 250 + 92 * Math.sin(a) * (0.6 + 0.4 * (i % 3) / 2);
+    p.poly([[x - 7, y + 4], [x + 7, y + 4], [x, y - 12]], dk, 3); }
+  p.stroke([[300, 268], [350, 300], [400, 268]], 6, dk);
+  for (const s of [-1, 1]) { p.stroke([[350 + s * 22, 150], [350 + s * 30, 112]], 9); eye(p, 350 + s * 30, 104, 11); }
 };
 const flagPH = (p: Pen) => {
   p.stroke([[20, 300], [20, 10]], 10, "#5a3a22");
@@ -350,11 +364,35 @@ const spark = (p: Pen) => { p.ell(30, 30, 12, 12, "#ffd060", 0); p.ell(30, 30, 6
 const headlamp = (p: Pen) => { p.ell(40, 40, 30, 30, "rgba(255,250,210,0.55)", 0); p.ell(40, 40, 14, 14, "#fffbe0", 0); };
 const ladleDrop = (p: Pen) => { p.ell(20, 24, 10, 14, "#9ad8ff", 3); };
 const pot = (p: Pen) => { p.poly([[20, 40], [280, 40], [280, 280], [20, 280]], null, 8); for (let i = 0; i <= 6; i++) { p.stroke([[20 + i * 43, 40], [20 + i * 43, 280]], 6, "#3a4a5a"); p.stroke([[20, 40 + i * 40], [280, 40 + i * 40]], 6, "#3a4a5a"); } p.stroke([[150, 40], [150, 0]], 6, "#e8c030"); };
-const crabPlate = (p: Pen) => { p.ell(220, 120, 210, 100, "#f4f2ec", 8); p.ell(220, 120, 170, 76, "#e8e4dc", 3);
-  for (let i = 0; i < 6; i++) { const a = -0.9 + i * 0.36; limb(p, [[220, 130], [220 + 150 * Math.cos(a), 120 + 60 * Math.sin(a)]], 26, "#e04a2e", 6); }
-  p.ell(150, 150, 26, 14, "#f8e070", 4); p.ell(300, 150, 22, 12, "#4a8a3a", 3); };
-const bowl = (soup: string) => (p: Pen) => { p.ell(110, 70, 100, 56, "#f4f2ec", 7); p.ell(110, 64, 76, 38, soup, 3); for (let i = 0; i < 5; i++) p.ell(80 + i * 16, 60 + (i % 2) * 10, 9, 6, i % 2 ? "#f09a5a" : "#e8d8a8", 0); };
-const bread = (p: Pen) => { p.ell(80, 50, 70, 36, "#c88a4a", 7); for (let i = 0; i < 3; i++) p.stroke([[40 + i * 30, 30], [60 + i * 30, 60]], 4, "#8a5a2a"); };
+/** a wooden platter of king crab legs, top view (640 x 400): red spiny leg segments split to show the white meat,
+ *  a claw, lemon wedges, a bowl of melted butter and fresh dill */
+const crabPlate = (p: Pen) => {
+  p.ell(320, 200, 306, 186, "#9a6438", 9); p.ell(320, 200, 270, 156, "#b87a46", 0);
+  for (let i = 0; i < 8; i++) p.stroke([[80 + i * 64, 90 + 20 * Math.sin(i)], [100 + i * 64, 310 - 20 * Math.cos(i)]], 3, "rgba(90,50,20,0.35)");
+  const leg = (x0: number, y0: number, x1: number, y1: number, w: number) => {
+    limb(p, [[x0, y0], [x1, y1]], w, "#d8401e", 6); p.stroke([[x0, y0 - w * 0.2], [x1, y1 - w * 0.2]], w * 0.3, "#f2774a");
+    const n = 5; for (let j = 1; j < n; j++) { const u = j / n, x = x0 + (x1 - x0) * u, y = y0 + (y1 - y0) * u; p.dot(x, y - w * 0.32, 4, "#8e1e14"); }
+    p.ell(x1, y1, w * 0.48, w * 0.48, "#fbf3e6", 4); p.ell(x1, y1, w * 0.26, w * 0.26, "#f2c8a8", 0); };
+  leg(110, 120, 330, 170, 38); leg(120, 230, 340, 215, 40); leg(150, 300, 350, 255, 36);
+  leg(560, 110, 380, 165, 34); leg(540, 290, 390, 250, 36);
+  // the claw
+  limb(p, [[470, 200], [540, 205]], 36, "#d8401e", 6); p.ell(560, 205, 34, 26, "#d8401e", 6); p.poly([[580, 190], [616, 172], [594, 204]], "#d8401e", 4);
+  // butter, lemons, dill
+  p.ell(440, 320, 52, 34, "#f4f2ec", 6); p.ell(440, 316, 40, 24, "#f6d860", 0);
+  for (const [x, y, a] of [[220, 330, 0.3], [270, 344, -0.2]] as const) { p.g.save(); p.g.translate(x, y); p.g.rotate(a); p.ell(0, 0, 34, 18, "#f8e050", 5); p.ell(0, -4, 26, 10, "#fff6a8", 0); p.g.restore(); }
+  for (let i = 0; i < 7; i++) p.stroke([[190 + i * 9, 90], [180 + i * 12, 70]], 4, "#4a8a3a");
+};
+/** a soup or stew bowl, top view (300 x 220): lohikeitto (creamy salmon soup) or reindeer stew with mash and lingonberries */
+const bowl = (kind: "salmon" | "stew") => (p: Pen) => {
+  p.ell(150, 110, 140, 100, "#f4f2ec", 8); p.ell(150, 106, 112, 78, "#2a5a8a", 0); p.ell(150, 106, 100, 68, kind === "salmon" ? "#f4e2bc" : "#6a3a22", 0);
+  if (kind === "salmon") { for (let i = 0; i < 9; i++) { const a = i * 0.7, r = 20 + (i % 3) * 18; p.poly([[150 + r * Math.cos(a) - 14, 106 + r * 0.7 * Math.sin(a) - 9], [150 + r * Math.cos(a) + 14, 106 + r * 0.7 * Math.sin(a) - 9], [150 + r * Math.cos(a) + 12, 106 + r * 0.7 * Math.sin(a) + 9], [150 + r * Math.cos(a) - 12, 106 + r * 0.7 * Math.sin(a) + 9]], i % 3 ? "#f49a6a" : "#f0e0a0", 3); }
+    for (let i = 0; i < 10; i++) p.stroke([[110 + i * 8, 80 + (i % 3) * 12], [116 + i * 8, 70 + (i % 3) * 12]], 4, "#3a8a3a"); }
+  else { p.ell(110, 96, 46, 34, "#f6ecd0", 4); for (let i = 0; i < 10; i++) p.ell(160 + (i % 4) * 18, 80 + Math.floor(i / 4) * 22, 12, 8, "#8a4a2a", 3);
+    for (let i = 0; i < 9; i++) p.ell(190 + (i % 3) * 13, 136 + Math.floor(i / 3) * 11, 6, 6, "#c8202e", 2); }
+};
+const bread = (p: Pen) => { p.ell(130, 80, 120, 70, "#b07a3a", 7); p.ell(130, 74, 100, 54, "#d8a060", 0);
+  for (let i = 0; i < 4; i++) p.ell(80 + i * 34, 76 + (i % 2) * 10, 24, 16, "#c88a4a", 4); for (let i = 0; i < 4; i++) p.stroke([[66 + i * 34, 70], [92 + i * 34, 84]], 3, "#7a4a1a"); };
+const mug = (p: Pen) => { p.ell(60, 60, 50, 50, "#f4f2ec", 6); p.ell(60, 60, 38, 38, "#5a3018", 0); p.ell(52, 52, 12, 8, "#8a5a38", 0); p.stroke([[106, 50], [122, 60], [106, 72]], 8); };
 const candle = (p: Pen) => { p.poly([[20, 40], [44, 40], [44, 120], [20, 120]], "#fbf6ea", 4); p.ell(32, 26, 9, 16, "#ffd060", 0); p.ell(32, 30, 4, 7, "#fff8d0", 0); };
 const ticket = (p: Pen) => { for (let k = 0; k < 3; k++) { p.g.save(); p.g.translate(60 + k * 34, 40 + k * 8); p.g.rotate(-0.25 + k * 0.2); p.poly([[0, 0], [190, 0], [190, 90], [0, 90]], k === 2 ? "#3ab0c8" : "#f8c830", 5); p.stroke([[140, 6], [140, 84]], 3, "#1e2430"); label(p, "TICKET", 70, 46, 30, "#1e2430", "sans-serif", 120); p.g.restore(); } };
 const placard = (p: Pen) => { p.stroke([[200, 300], [200, 150]], 12, "#6a4428"); p.poly([[10, 10], [390, 10], [390, 170], [10, 170]], "#fbf6ea", 9); label(p, "MIN. 20", 200, 70, 82, "#c8323a"); label(p, "TO RUN", 200, 138, 46, "#1e2430"); };
@@ -627,22 +665,24 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       break;
     }
     case 15: {
-      // Kirkenes: the fisher hauls the crab pot out of the ice hole; a giant king crab in it; the group gasps
-      const up = smooth((t - 44.6) / 1.4);
-      const pz = Kc(0, -0.6 + 1.9 * up, 0.6);
-      card(out, "pot", 300, 300, pot, [pz[0], pz[1] + 0.5, pz[2]], 1.0, 1.0);
-      if (up > 0.05) animal("crab", 600, 420, crabT((t * 1.5) % 1), [pz[0], pz[1] + 0.15, pz[2] - 0.05], 1.25, 1, 0, 0.1, 0);
-      P({ i: 7, o: FISHER, key: "fs", at: Kc(1.1, 0.05, 1.2), fo: stand(ex<Expr>(t, [0, "stern"], [T_CRAB, "grin"]), { prop: "point", tilt: -0.08 * up }) });
-      P({ i: 1, o: ESC, key: "esc", at: Kc(-1.25, 0.05, 1.0), fo: stand(ex<Expr>(t, [0, "smile"], [T_CRAB + 0.3, "shock"], [T_KIRK, "laugh"]), { prop: "phoneUp" }) }); flagAt(Kc(-1.25, 0.05, 1.0), -0.4, 1.5, 0.9);
-      P({ i: 2, o: TOUR[2], key: "t2", at: Kc(-2.3, 0.05, 2.2), fo: stand(ex<Expr>(t, [0, "smile"], [T_CRAB + 0.5, "shock"]), {}) });
+      // Kirkenes: the fisher hauls a giant king crab up out of the ice hole and holds it high; the group gasps
+      const up = smooth((t - 44.5) / 1.0);
+      const cz: V3 = Kc(0.05, -0.5 + 1.72 * up + 0.03 * Math.sin(t * 5) * up, 0.75);
+      card(out, "pot", 300, 300, pot, Kc(-1.0, 0.45, 0.3), 0.8, 0.8);
+      if (up > 0.02) { card(out, `crab${q((t * 1.5) % 1, 12)}|${TK ? TINT : ""}`, 700, 520, crab(q((t * 1.5) % 1, 12)), cz, 1.5, 1.11);
+        for (let k = 0; k < 4; k++) { const a = ((t * 1.3 + k / 4) % 1); card(out, `drp${Math.round(a * 6)}`, 40, 50, ladleDrop, [cz[0] + cam.right.x * (-0.45 + 0.3 * k), cz[1] - 0.45 - a * 1.0, cz[2] + cam.right.z * (-0.45 + 0.3 * k)], 0.06, 0.08); } }
+      P({ i: 7, o: FISHER, key: "fs", at: Kc(1.0, 0.05, 1.25), fo: stand(ex<Expr>(t, [0, "stern"], [T_CRAB, "grin"], [T_KIRK, "laugh"]), { prop: "point", tilt: -0.06 * up }) });
+      P({ i: 1, o: ESC, key: "esc", at: Kc(-1.25, 0.05, 1.0), fo: stand(ex<Expr>(t, [0, "smile"], [T_CRAB + 0.2, "shock"], [T_KIRK, "laugh"]), { prop: "phoneUp" }) }); flagAt(Kc(-1.25, 0.05, 1.0), -0.4, 1.5, 0.9);
+      P({ i: 2, o: TOUR[2], key: "t2", at: Kc(-2.3, 0.05, 2.2), fo: stand(ex<Expr>(t, [0, "smile"], [T_CRAB + 0.4, "shock"]), {}) });
       veh("snowmob", "#c8323a", Kc(6, 0.05, 3), -0.4);
-      for (let k = 0; k < 3; k++) { const a = ((t * 1.1 + k / 3) % 1); if (up > 0.3) card(out, `drp${Math.round(a * 6)}`, 40, 50, ladleDrop, [pz[0] - 0.3 + 0.3 * k, pz[1] - a * 1.2, pz[2] - 0.1], 0.06, 0.08); }
+      if (t > T_CRAB && t < T_CRAB + 0.6) card(out, "stc", 420, 220, (p) => fxStars(p, (t - T_CRAB) / 0.6), [cz[0], cz[1] + 0.75, cz[2]], 0.9, 0.47);
       break;
     }
     case 16: {
-      // the crab is lunch: a platter of red legs, the escort and the group dig in and laugh
-      card(out, "crabpl", 440, 240, crabPlate, Hu(2.8, 0.85, 2.3), 0.95, 0.52, { flat: true, rot: Math.PI });
-      for (const [x, z] of [[1.9, 2.0], [3.7, 2.6]] as const) card(out, "cndl", 64, 130, candle, Hu(x, 0.84 + 0.12, z), 0.08, 0.16);
+      // the crab is lunch: a wooden platter of king crab legs, butter and lemon; the escort and the group dig in and laugh
+      card(out, "crabpl2", 640, 400, crabPlate, Hu(2.8, 0.86, 2.3), 1.15, 0.72, { flat: true, rot: Math.PI });
+      for (const [x, z] of [[1.85, 2.0], [3.75, 2.65]] as const) card(out, "cndl", 64, 130, candle, Hu(x, 0.96, z), 0.08, 0.16);
+      for (const [x, z] of [[1.9, 2.7], [3.7, 2.0]] as const) card(out, "mug", 140, 120, mug, Hu(x, 0.865, z), 0.17, 0.15, { flat: true, rot: Math.PI });
       P({ i: 1, o: ESC, key: "esc", at: Hu(2.6, 0.35, 3.3), blob: false, fo: { mode: "sit", expr: ex<Expr>(t, [0, "grin"], [T_YES, "laugh"], [T_LUNCH, "lick"]), prop: "point" } }); card(out, "flag", 220, 310, flagPH, Hu(2.2, 1.3, 3.3), 0.3, 0.42);
       P({ i: 2, o: TOUR[3], key: "t3", at: Hu(3.6, 0.35, 3.3), blob: false, fo: { mode: "sit", expr: ex<Expr>(t, [0, "smile"], [T_LUNCH + 0.2, "laugh"]), prop: "cup" } });
       P({ i: 3, o: TOUR[4], key: "t4", at: Hu(1.7, 0.35, 3.3), blob: false, fo: { mode: "sit", expr: "grin", prop: "plate" } });
@@ -778,14 +818,15 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       break;
     }
     case 32: {
-      // meals as specified: soup, stew, bread, candles; the group raises cups
-      card(out, "soup", 220, 140, bowl("#f0c890"), Hu(2.2, 0.86, 2.2), 0.42, 0.27, { flat: true, rot: Math.PI });
-      card(out, "stew", 220, 140, bowl("#8a4a2a"), Hu(3.3, 0.86, 2.4), 0.42, 0.27, { flat: true, rot: Math.PI });
-      card(out, "bread", 160, 100, bread, Hu(2.8, 0.87, 2.0), 0.3, 0.19, { flat: true, rot: Math.PI });
-      for (const [x, z] of [[1.9, 2.6], [3.7, 2.0]] as const) card(out, "cndl", 64, 130, candle, Hu(x, 0.96, z), 0.08, 0.16);
-      P({ i: 1, o: ESC, key: "esc", at: Hu(2.2, 0.35, 3.3), blob: false, fo: { mode: "sit", expr: ex<Expr>(t, [0, "grin"], [T_MEALS + 0.2, "lick"]), prop: "cup" } });
+      // meals as specified: creamy salmon soup, reindeer stew with mash and lingonberries, a bread basket, coffee; the waiter serves
+      card(out, "soup2", 300, 220, bowl("salmon"), Hu(2.52, 0.865, 2.45), 0.42, 0.31, { flat: true, rot: Math.PI });
+      card(out, "stew2", 300, 220, bowl("stew"), Hu(3.08, 0.865, 2.45), 0.42, 0.31, { flat: true, rot: Math.PI });
+      card(out, "bread2", 260, 160, bread, Hu(2.8, 0.87, 2.62), 0.28, 0.17, { flat: true, rot: Math.PI });
+      for (const [x, z] of [[1.85, 2.7], [3.75, 2.75]] as const) card(out, "mug", 140, 120, mug, Hu(x, 0.865, z), 0.17, 0.15, { flat: true, rot: Math.PI });
+      for (const [x, z] of [[1.8, 2.0], [3.8, 2.0]] as const) card(out, "cndl", 64, 130, candle, Hu(x, 0.96, z), 0.08, 0.16);
+      P({ i: 1, o: ESC, key: "esc", at: Hu(2.25, 0.35, 3.3), blob: false, fo: { mode: "sit", expr: ex<Expr>(t, [0, "grin"], [T_MEALS + 0.2, "lick"]), prop: "cup" } });
       P({ i: 2, o: TOUR[2], key: "t2", at: Hu(3.3, 0.35, 3.3), blob: false, fo: { mode: "sit", expr: "laugh", prop: "cup" } });
-      P({ i: 9, o: WAITER, key: "wt", at: Hu(4.6, 0, 2.0), fo: stand("smile", { prop: "plate" }) });
+      P({ i: 9, o: WAITER, key: "wt", at: Hu(4.3, 0, 2.3), fo: stand("smile", { prop: "plate" }) });
       break;
     }
     case 33: {
