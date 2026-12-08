@@ -421,7 +421,7 @@ const notIncl = (k: number) => (p: Pen) => {
   ["Visa", "Travel insurance", "Tips", "Airline taxes"].forEach((s, i) => { const y = 200 + i * 110;
     if (k > i) { p.g.fillStyle = "rgba(248,200,48,0.75)"; p.g.fillRect(40, y - 40, 420, 80); }
     p.ell(70, y, 18, 18, k > i ? "#c8323a" : "#ffffff", 5); if (k > i) p.stroke([[60, y - 10], [80, y + 10]], 5, "#ffffff");
-    p.g.fillStyle = "#1e2430"; p.g.textAlign = "left"; p.g.textBaseline = "middle"; p.g.font = "bold 50px sans-serif"; p.g.fillText(s, 110, y + 2); });
+    p.g.fillStyle = "#1e2430"; p.g.textAlign = "left"; p.g.textBaseline = "middle"; p.g.font = "bold 50px sans-serif"; p.g.fillText(s, 110, y + 2, 340); });
   label(p, "(paid separately)", 250, 620, 32, "#6a6a76");
 };
 const passport = (p: Pen) => { p.poly([[10, 10], [250, 10], [250, 350], [10, 350]], "#6a1a2a", 8); p.ell(130, 150, 60, 60, null, 5); p.ell(130, 150, 60, 60, "#7a2a3a", 0); p.ell(130, 150, 40, 40, null as unknown as string, 0);
@@ -771,8 +771,8 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       // the office: the escort reveals the price on the board
       const pk = t < T_PRICE - 0.05 ? 0 : pop(t, T_PRICE - 0.05);
       card(out, `pb${q(pk, 8)}`, 600, 780, priceBoard(Math.min(1.25, pk)), Of(-2.6, 1.45, 3.38), 1.15, 1.5, { yaw: Math.PI });
-      const e: V3 = Of(-1.45, 0, 2.6);
-      P({ i: 1, o: ESC, key: "esc", at: e, fo: stand(ex<Expr>(t, [0, "smile"], [T_PRICES, "grin"], [T_PRICE, "proud"], [T_PERSON, "laugh"]), { prop: "point", headTilt: 0.04 }) });
+      const e: V3 = Of(-1.1, 0, 2.6);
+      P({ i: 1, o: ESC, key: "esc", at: e, fo: stand(ex<Expr>(t, [0, "smile"], [T_PRICES, "grin"], [T_PRICE, "proud"], [T_PERSON, "laugh"]), { prop: null, wave: 1, headTilt: 0.04 }) });
       if (t > T_PRICE && t < T_PRICE + 0.7) card(out, "stp", 420, 220, (p) => fxStars(p, (t - T_PRICE) / 0.7), Of(-2.6, 1.9, 3.3), 1.0, 0.52);
       P({ i: 7, o: TOUR[3], key: "t3", at: Of(1.0, 0, -0.3), fo: { mode: "sit", expr: ex<Expr>(t, [0, "neutral"], [T_PRICE + 0.3, "shock"], [T_PRICE + 1.2, "grin"]) }, blob: false });
       break;

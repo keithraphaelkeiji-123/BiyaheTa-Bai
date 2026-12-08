@@ -235,17 +235,17 @@ const S23 = (f: number) => run([{ f: 1810, s: () => ({ pos: Ht(-1.9, 1.5, -6.0),
   { f: 1848, dur: 26, s: () => ({ pos: Ht(0.8, 1.2, -5.8), look: Ht(0.45, 1.85, -2.8), fov: 40, roll: 0.03 }) }], f);
 // 24 the office: push in on the price board as the escort reveals it
 const S24 = (f: number) => run([{ f: 1895, s: (g) => crane(g, 1895, 60, Of(2.6, 1.75, -4.2), Of(-1.4, 1.5, 3.4), Of(0.6, 1.6, -1.6), Of(-2.2, 1.55, 3.4), 50, 46) },
-  { f: 1960, dur: 40, s: (g) => dolly(Of(-1.0, 1.55, 0.8), Of(-2.5, 1.55, 3.3), pushK(g, 1960, 0.0015), { fov: 44 }) }], f);
+  { f: 1960, dur: 40, s: (g) => dolly(Of(-1.0, 1.45, 0.8), Of(-2.5, 1.33, 3.3), pushK(g, 1960, 0.0015), { fov: 44 }) }], f);
 // 25 the big group photo: close on the escort, then a crane back to all of them under the mountain
 const S25 = (f: number) => run([{ f: 2040, s: () => ({ pos: Gp(0.3, 1.45, -3.6), look: Gp(0, 1.7, 0), fov: 44, roll: 0 }) },
   { f: 2056, dur: 44, s: (g) => crane(g, 2056, 89, Gp(0, 3.2, -10), Gp(0, 2.2, 3), Gp(0, 4.2, -13), Gp(0, 3.2, 3), 52, 54) }], f);
 // 26 top-down macro on the desk: the passport and the NOT INCLUDED card
-const S26 = (f: number) => { const u = glide((f - 2145) / 120); return { pos: Of(0.05 + 0.1 * u, 1.95 - 0.25 * u, 1.95), look: Of(0.05, 0.85, 2.3), fov: 46, roll: 0.15 - 0.1 * u } as Shot; };
+const S26 = (f: number) => { const u = glide((f - 2145) / 120); return { pos: Of(0.27 - 0.07 * u, 2.5 - 0.2 * u, 2.1), look: Of(0.27 - 0.07 * u, 0.85, 2.4), fov: 46, roll: 0.08 - 0.06 * u } as Shot; };
 // 27 low key: the seat chart and the escort's face
 const S27 = (f: number) => dolly(Of(1.1, 1.55, 2.4), Of(2.4, 2.0, 5.9), pushK(f, 2265, 0.006), { fov: 46, roll: -0.04 });
 // 28 the storefront: wide down the street, then low up to the sign
-const S28 = (f: number) => run([{ f: 2305, s: (g) => crane(g, 2305, 70, Fr(14, 7, -16), Fr(0, 3, 6), Fr(8, 3.5, -9), Fr(0, 3.4, 6), 56, 52) },
-  { f: 2372, dur: 34, s: (g) => dolly(Fr(5.5, 1.4, -9), Fr(2.2, 3.4, 6), pushK(g, 2372, 0.0012), { fov: 60, roll: 0.02 }) }], f);
+const S28 = (f: number) => run([{ f: 2305, s: (g) => crane(g, 2305, 70, Fr(14, 7, -18), Fr(0, 3, 6), Fr(7, 3.2, -15), Fr(0.6, 3.4, 6), 56, 56) },
+  { f: 2372, dur: 34, s: (g) => dolly(Fr(5.0, 1.6, -18), Fr(1.6, 3.4, 6), pushK(g, 2372, 0.0006), { fov: 62, roll: 0.02 }) }], f);
 // 29 finale: beside the jeep full of cheering travellers, then a crane up into the sunset
 const S29 = (f: number) => run([{ f: 2462, s: (g) => { const x = jeep29X(T(g)); return { pos: Sv(x + 3.4, 1.35, -4.0), look: Sv(x, 1.7, 0), fov: 46, roll: 0.02 }; } },
   { f: 2492, dur: 56, s: (g) => { const x = jeep29X(T(g)); return { pos: Sv(x + 9, 9, -18), look: Sv(x - 3, 3.2, 16), fov: 56, roll: 0 }; } }], f);
