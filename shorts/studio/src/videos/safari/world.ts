@@ -51,6 +51,11 @@ const acacia = (b: Batch, x: number, z: number, s: number, c = "#5a7a32") => {
   b.add(new THREE.SphereGeometry(1, 12, 6).scale(2.8 * s, 0.45 * s, 2.2 * s).translate(x, 4.1 * s, z), col(c));
   b.add(new THREE.SphereGeometry(1, 10, 6).scale(1.8 * s, 0.35 * s, 1.5 * s).translate(x + 1.4 * s, 3.9 * s, z + 0.4 * s), col(c));
 };
+/** a grass tuft: thin tapering blades fanning out from one root, a few bent over */
+const tuft = (b: Batch, x: number, z: number, s: number, m: THREE.Material, n = 6) => {
+  for (let k = 0; k < n; k++) { const a = (k / n) * Math.PI * 2 + rr(k + Math.round(x * 7 + z * 3), 9) * 0.8, lean = 0.18 + 0.22 * ((k * 7) % 3) / 2, h = (0.8 + 0.35 * ((k * 5) % 3) / 2) * s;
+    b.add(new THREE.ConeGeometry(0.07 * s, h, 4).translate(0, h / 2, 0).rotateZ(lean).rotateY(a).translate(x, 0, z), m); }
+};
 /** a palm: one smooth curved trunk with growth rings, drooping fronds in three bends, coconuts under the crown */
 const palm = (b: Batch, x: number, z: number, s: number, lean = 0.25) => {
   const tr = col("#8a6a48"), ring = col("#6e5236"), lf = col("#3a8a3a"), lf2 = col("#2e7432");
@@ -270,8 +275,8 @@ export class World {
       b.add(quad(V(-E, 0.015, 1.6), V(E, 0.015, 1.6), V(E, 0.015, -1.6), V(-E, 0.015, -1.6), 280, 1), dirt); // the road
       // tall grass clumps (thick near the road where the jeep bursts out)
       for (let i = 0; i < 900; i++) { const x = (rr(i, 1) - 0.5) * 300, z = (rr(i, 2) - 0.5) * 300; if (Math.abs(z) < 2.2 || (z > -8 && z < -2.2 && !(x > -20 && x < -6)) || (x > ELE[0] - 10 && x < ELE[0] + 12 && z > 2.2 && z < 16)) continue; if (Math.hypot(x - VIL[0], z - VIL[2]) < 14 || Math.hypot(x - LODGE[0], z - LODGE[2]) < 16 || (Math.abs(z - (-30)) < 3.5 && Math.abs(x) < 40)) continue;
-        const s = 0.6 + rr(i, 3) * 0.9; b.add(new THREE.ConeGeometry(0.35 * s, 1.1 * s, 5).translate(x, 0.55 * s, z), col(rr(i, 4) > 0.5 ? "#d8b05a" : "#b8904a")); }
-      for (let i = 0; i < 40; i++) { const x = -18 + rr(i, 5) * 9, z = (rr(i, 6) - 0.5) * 8; if (Math.abs(z) < 1.7 || (z < 0 && x > -14)) continue; const s = 1.3 + rr(i, 7) * 0.6; b.add(new THREE.ConeGeometry(0.4 * s, 1.6 * s, 5).translate(x, 0.8 * s, z), col(i % 2 ? "#d8b05a" : "#c49a48")); }
+        const s = 0.6 + rr(i, 3) * 0.9; tuft(b, x, z, s, col(rr(i, 4) > 0.5 ? "#d8b05a" : "#b8904a"), 5); }
+      for (let i = 0; i < 40; i++) { const x = -18 + rr(i, 5) * 9, z = (rr(i, 6) - 0.5) * 8; if (Math.abs(z) < 1.7 || (z < 0 && x > -14)) continue; const s = 1.3 + rr(i, 7) * 0.6; tuft(b, x, z, s, col(i % 2 ? "#d8b05a" : "#c49a48"), 8); }
       // acacias scattered, a hero acacia near the road
       for (let i = 0; i < 60; i++) { const a = rr(i, 8) * Math.PI * 2, d = 18 + rr(i, 9) * 180, x = Math.cos(a) * d, z = Math.sin(a) * d; if (Math.abs(z) < 6 || Math.hypot(x - 20, z + 6) < 14) continue; acacia(b, x, z, 0.9 + rr(i, 10) * 0.8); } // keep the kopje pull-back clear
       acacia(b, -8, 10, 1.5); acacia(b, -30, -16, 1.2, "#4a6a2a"); acacia(b, 24, 22, 1.6); acacia(b, -26, 26, 1.3);
@@ -303,7 +308,7 @@ export class World {
       for (const x of [-8.6, -3, 3, 8.6]) this.nightGlows.push(glow(G, lx + x, 3.0, lz - 3.85, 0.16));
       for (const x of [-4.5, 0, 4.5]) this.nightGlows.push(glow(G, lx + x, 2.2, lz + 0.9, 0.22, [5, 3.4, 1.6]));
       const pool = plane(G, 12, 2.2, glowM(0.6, 1.5, 1.8), lx, 0.63, lz - 2.1, 0, -Math.PI / 2); pool.layers.set(NOINK); this.nightGlows.push(pool);
-      this.nightGlows.push(glow(G, vx, 0.4, vz + 3.6, 0.3, [8, 4, 1.2]));
+      this.nightGlows.push(glow(G, vx, 0.4, vz + 3.6, 0.22, [5, 2.2, 0.6]));
       G.position.set(...SAV); R.add(G); }
 
     // ==================== AIRPORT ====================

@@ -380,6 +380,9 @@ const flagPH = (p: Pen) => {
   for (const [x, y] of [[34, 26], [34, 106], [96, 66]] as const) p.ell(x, y, 5, 5, "#fcd116", 0);
 };
 const skewer = (p: Pen) => { p.stroke([[40, 390], [40, 20]], 9, "#c8ccd4"); p.poly([[30, 20], [50, 20], [40, 2]], "#c8ccd4", 4); for (let i = 0; i < 4; i++) p.ell(40, 100 + i * 60, 30, 24, "#8a3a1e", 6); p.ell(40, 380, 14, 10, "#3a2a1a", 4); };
+/** animal drawings tagged with their (quantised) pose, so each pose gets its own cached card and the animals actually move */
+const tagged = <A extends number[]>(f: (...a: A) => (p: Pen) => void) => (...a: A) => Object.assign(f(...a), { tag: a.map((v) => Math.round(v * 12)).join("_") });
+const lionT = tagged(lion), giraffeT = tagged(giraffe), elephantT = tagged(elephant), zebraT = tagged(zebra);
 const flame = (k: number) => (p: Pen) => {
   // layered teardrop tongues: deep red outside, orange, yellow, a white-hot core; each licks at its own phase
   const tongue = (x: number, w: number, hgt: number, sway: number, fill: string) => { const pts: [number, number][] = [];
@@ -473,7 +476,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
   const dirS = (dx: number, dz: number) => (dx * cam.right.x + dz * cam.right.z >= 0 ? 1 : -1);
   /** an animal card standing on the ground at a, heading (dx, dz); w = card width, ar = height / width, foot = feet line from the card bottom */
   const animal = (key: string, cw: number, ch: number, draw: (p: Pen) => void, a: V3, w: number, dx: number, dz: number, foot = 0.06, shadow = 1) => {
-    const hgt = w * ch / cw; card(out, `${key}|${LK}`, cw, ch, draw, [a[0], a[1] + hgt * (0.5 - foot), a[2]], w * dirS(dx, dz), hgt);
+    const hgt = w * ch / cw; card(out, `${key}${(draw as { tag?: string }).tag ?? ""}|${LK}`, cw, ch, draw, [a[0], a[1] + hgt * (0.5 - foot), a[2]], w * dirS(dx, dz), hgt);
     if (shadow) blob(out, a[0], a[1], a[2], shadow);
   };
   const flagAt = (a: V3, side = 0.42, up = 1.55, k = 1) => card(out, "flag", 220, 310, flagPH, near(a, up, side, 0.12), 0.42 * k, 0.6 * k, { rot: -0.08 + 0.05 * Math.sin(t * 5) });
@@ -504,18 +507,18 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
         { o: TOUR[3], key: "t3", i: 4, expr: "laugh", fo: cheer(1) },
       ], 1);
       dust(x, 0, 0.4, 5);
-      animal("gir", 500, 820, giraffe((t * 0.5) % 1), Sv(x + 18, 0, 26), 3.4, 1, 0, 0.03, 0);
-      animal("ele", 700, 600, elephant((t * 0.4) % 1), Sv(x + 4, 0, 30), 5.5, -1, 0, 0.05, 0);
+      animal("gir", 500, 820, giraffeT((t * 0.5) % 1), Sv(x + 18, 0, 26), 3.4, 1, 0, 0.03, 0);
+      animal("ele", 700, 600, elephantT((t * 0.4) % 1), Sv(x + 4, 0, 30), 5.5, -1, 0, 0.05, 0);
       for (let k = 0; k < 5; k++) card(out, `bd${Math.round((t * 3 + k * 0.3) % 1 * 6)}`, 120, 100, bird((t * 3 + k * 0.3) % 1), Sv(x + 10 + 2 * k + 3 * t, 9 + (k % 2), 20 + k), 0.5, 0.42);
       break;
     }
     case 2: {
       // the lion on the kopje: it lifts its head and roars on "adventure"; then the wide savanna, giraffes on the skyline
       const r = clamp01((t - T_ADV + 0.45) / 0.25) * (1 - clamp01((t - T_ADV - 1.0) / 0.4));
-      animal("lion", 600, 440, lion(0, q(r, 6)), Sv(...K(0, 3.55, 0.2)), 2.4, -1, 0.15, 0.05, 1.2);
+      animal("lion", 600, 440, lionT(0, q(r, 6)), Sv(...K(0, 3.55, 0.2)), 2.4, -1, 0.15, 0.05, 1.2);
       if (r > 0.5) for (let k = 0; k < 3; k++) { const a = (t - T_ADV + 0.2) * 1.6 - k * 0.3; if (a > 0 && a < 1) card(out, `rw${Math.round(a * 8)}`, 500, 500, (p) => fxBurst(p, a, "#fff3c0", 12, 120, 240, false), Sv(...K(-1.2, 4.3, 0.1)), 1.6 + a, 1.6 + a, { soft: true }); }
-      for (let k = 0; k < 3; k++) animal("gir", 500, 820, giraffe((t * 0.45 + k * 0.3) % 1), Sv(...K(-26 + 8 * k + 0.5 * t, 0, 46 + 5 * k)), 3.4, 1, 0, 0.03, 0);
-      animal("ele", 700, 600, elephant((t * 0.35) % 1), Sv(...K(20, 0, 40)), 5.5, -1, 0, 0.05, 0);
+      for (let k = 0; k < 3; k++) animal("gir", 500, 820, giraffeT((t * 0.45 + k * 0.3) % 1), Sv(...K(-26 + 8 * k + 0.5 * t, 0, 46 + 5 * k)), 3.4, 1, 0, 0.03, 0);
+      animal("ele", 700, 600, elephantT((t * 0.35) % 1), Sv(...K(20, 0, 40)), 5.5, -1, 0, 0.05, 0);
       for (let k = 0; k < 6; k++) card(out, `bd${Math.round((t * 3 + k * 0.3) % 1 * 6)}`, 120, 100, bird((t * 3 + k * 0.3) % 1), Sv(...K(-10 + 2.4 * k + 2 * t, 11 + (k % 3), 30)), 0.6, 0.5);
       break;
     }
@@ -595,8 +598,8 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       walker(2, TOUR[1], "t1", L(x - 0.7, 0, 1.1), 1, 0, ex<Expr>(t, [0, "shock"], [T_LIONS + 0.8, "laugh"]), 1.5);
       walker(3, TOUR[4], "t4", L(x - 1.8, 0, 0.7), 1, 0, "grin", 1.5);
       flagAt(L(x + 0.4, 0, 0.9), 0.1, 1.8, 0.9);
-      animal("lion", 600, 440, lion((t * 1.1) % 1, 0), L(x + 0.9, 0, -0.9), 2.1, 1, 0, 0.05, 1.1);
-      animal("lion", 600, 440, lion((t * 1.1 + 0.4) % 1, 0), L(x - 1.3, 0, -1.3), 2.0, 1, 0, 0.05, 1.1);
+      animal("lion", 600, 440, lionT((t * 1.1) % 1, 0), L(x + 0.9, 0, -0.9), 2.1, 1, 0, 0.05, 1.1);
+      animal("lion", 600, 440, lionT((t * 1.1 + 0.4) % 1, 0), L(x - 1.3, 0, -1.3), 2.0, 1, 0, 0.05, 1.1);
       break;
     }
     case 9: {
@@ -605,11 +608,11 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       const beat = 2.0;
       for (let k = 0; k < 4; k++) { const a: V3 = V(-1.8 + 1.2 * k, 0, 1.6 + 0.2 * (k % 2)); const ph = (t * beat / 2 + k * 0.25) % 1;
         P({ i: 40 + k, o: DANCER(k), key: `dn${k}`, at: a, fo: { mode: "dance", phase: q(ph, 12), expr: t > T_RHYTHM ? "laugh" : "grin", lift: 1.2, wave: 0.6 + 0.4 * Math.sin(t * 3 + k) } as FrontOpts });
-        puff(`dd${k}`, [a[0], a[1], a[2] - 0.1], ((t * beat + k * 0.5) % 1) * 0.9, 0.6, 0.8); }
+        puff(`dd${k}`, [a[0], a[1] - 0.15, a[2] - 0.1], ((t * beat + k * 0.5) % 1) * 0.9, 0.6, 0.5); }
       for (const [k, xx] of [[0, -3.7], [1, 3.6]] as const) { const a: V3 = V(xx, 0, 0.8);
         P({ i: 50 + k, o: DRUMMER, key: "drm", at: a, blob: false, fo: { mode: "sit", expr: "laugh", prop: (t * 4 + k * 0.5) % 1 < 0.5 ? "point" : null } });
         card(out, "djm", 220, 300, djembe, near(a, 0.38, 0.02, 0.35), 0.5, 0.68); }
-      const fk = (t * 1.4) % 1; card(out, `flm${Math.round(fk * 10)}`, 300, 400, flame(Math.round(fk * 10) / 10), V(0, 0.55, 3.6), 0.9, 1.2);
+      const fk = (t * 1.4) % 1; card(out, `flm${Math.round(fk * 10)}`, 300, 400, flame(Math.round(fk * 10) / 10), V(0, 1.0, 3.6), 1.5, 2.0);
       P({ i: 1, o: ESC, key: "esc", at: V(-4.6, 0, -1.9), fo: stand(ex<Expr>(t, [0, "grin"], [T_DANCE, "laugh"]), { prop: "phoneUp" }) });
       P({ i: 2, o: TOUR[0], key: "t0", at: V(4.4, 0, -1.6), fo: stand("laugh", cheer(2, 2.0)) });
       P({ i: 3, o: TOUR[5], key: "t5", at: V(5.6, 0, -0.6), fo: stand("grin", { wave: q(Math.sin(t * 8), 4) }) });
@@ -636,7 +639,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       P({ i: 2, o: TOUR[0], key: "t0", at: a, fo: stand(ex<Expr>(t, [0, "smile"], [T_LUX, "grin"]), { prop: "cup" }) }); card(out, `wg|${LK}`, 100, 190, wineGlass("#8a1e3a"), near(a, 1.38, 0.36, 0.15), 0.1, 0.19);
       P({ i: 3, o: TOUR[3], key: "t3", at: b, fo: stand("laugh", { prop: "cup" }) }); card(out, `wg|${LK}`, 100, 190, wineGlass("#8a1e3a"), near(b, 1.38, 0.36, 0.15), 0.1, 0.19);
       P({ i: 1, o: ESC, key: "esc", at: Lo(2.2, 0.6, -3.5), fo: stand(ex<Expr>(t, [0, "grin"], [T_LUX + 0.6, "proud"]), { wave: q(Math.sin(t * 6), 4) }) });
-      animal("gir", 500, 820, giraffe((t * 0.4) % 1), Lo(-18 + 1.2 * (t - 31.67), 0, 14), 3.4, 1, 0, 0.03, 0);
+      animal("gir", 500, 820, giraffeT((t * 0.4) % 1), Lo(-18 + 1.2 * (t - 31.67), 0, 14), 3.4, 1, 0, 0.03, 0);
       break;
     }
     case 12: {
@@ -649,8 +652,8 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
         { o: TOUR[4], key: "t4", i: 3, expr: "laugh", fo: cheer(1) },
       ], 1);
       dust(x, 0, 0.3, 4);
-      for (let k = 0; k < 6; k++) animal("zeb", 600, 460, zebra((t * 0.8 + k * 0.2) % 1), Sv(40 + 4 * k + 0.6 * t, 0, -24 - 3 * (k % 3)), 2.3, 1, 0, 0.04, 0.9);
-      for (let k = 0; k < 3; k++) animal("ele", 700, 600, elephant((t * 0.4 + k * 0.3) % 1), Sv(-30 + 7 * k, 0, 30 + 4 * k), 5.2, -1, 0, 0.05, 2);
+      for (let k = 0; k < 6; k++) animal("zeb", 600, 460, zebraT((t * 0.8 + k * 0.2) % 1), Sv(40 + 4 * k + 0.6 * t, 0, -24 - 3 * (k % 3)), 2.3, 1, 0, 0.04, 0.9);
+      for (let k = 0; k < 3; k++) animal("ele", 700, 600, elephantT((t * 0.4 + k * 0.3) % 1), Sv(-30 + 7 * k, 0, 30 + 4 * k), 5.2, -1, 0, 0.05, 2);
       break;
     }
     case 13: {
@@ -662,9 +665,9 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
         { o: TOUR[2], key: "t2", i: 3, expr: "laugh", fo: { prop: "phoneUp" } },
         { o: TOUR[6], key: "t6", i: 4, expr: "shock", fo: { prop: "point" } },
       ]);
-      animal("ele", 700, 600, elephant((t * 0.45) % 1), El(5.5 - 1.3 * (t - 38.33), 0, 5.2), 5.0, -1, 0, 0.05, 2.4);
-      animal("ele", 700, 600, elephant((t * 0.55 + 0.4) % 1), El(9.4 - 1.3 * (t - 38.33), 0, 5.8), 2.8, -1, 0, 0.05, 1.4);
-      for (let k = 0; k < 4; k++) { const zx = -2 + 3.4 * (t - T_ZEB + 0.6) - 2.6 * k; animal("zeb", 600, 460, zebra((t * 1.6 + k * 0.25) % 1), El(zx, 0, -7 - 1.4 * (k % 2)), 2.3, 1, 0, 0.04, 0.9); }
+      animal("ele", 700, 600, elephantT((t * 0.45) % 1), El(5.5 - 1.3 * (t - 38.33), 0, 5.2), 5.0, -1, 0, 0.05, 2.4);
+      animal("ele", 700, 600, elephantT((t * 0.55 + 0.4) % 1), El(9.4 - 1.3 * (t - 38.33), 0, 5.8), 2.8, -1, 0, 0.05, 1.4);
+      for (let k = 0; k < 4; k++) { const zx = -2 + 3.4 * (t - T_ZEB + 0.6) - 2.6 * k; animal("zeb", 600, 460, zebraT((t * 1.6 + k * 0.25) % 1), El(zx, 0, -7 - 1.4 * (k % 2)), 2.3, 1, 0, 0.04, 0.9); }
       for (let k = 0; k < 2; k++) { const ft = T_ELE + 0.6 + 0.7 * k; if (t > ft && t < ft + 0.18) card(out, "fl", 300, 300, flashStar, El(-0.4 + 0.8 * k, 2.4, 0.6), 0.4, 0.4); }
       break;
     }
@@ -672,7 +675,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       // low close: a lion steps out of the grass; it turns and roars; the jeep goes silent
       const lx = Math.min(-2.4, -4.2 + 1.2 * (t - 40.9));
       const r = clamp01((t - T_LTWO + 0.1) / 0.2) * (1 - clamp01((t - T_LTWO - 0.6) / 0.3));
-      animal("lion", 600, 440, lion(lx < -2.41 ? (t * 1.2) % 1 : 0, q(r, 6)), El(lx, 0, 5.2), 2.4, 1, 0, 0.05, 1.2);
+      animal("lion", 600, 440, lionT(lx < -2.41 ? (t * 1.2) % 1 : 0, q(r, 6)), El(lx, 0, 5.2), 2.4, 1, 0, 0.05, 1.2);
       for (let k = 0; k < 6; k++) card(out, `gt|${LK}`, 140, 200, grassTuft, El(-3.6 + 1.1 * k, 0.45, 6.4 + 0.4 * (k % 2)), 0.8, 1.1, { soft: false });
       jeep(Sv, ELE[0], ELE[2], Math.PI / 2, [
         { o: RANGER, key: "rg", i: 5, expr: "stern", fo: { prop: "point" } },
@@ -837,9 +840,9 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
         { o: TOUR[6], key: "t6", i: 6, expr: "laugh", fo: cheer(4) },
       ], 1);
       dust(x, 0, 0.3, 4);
-      animal("gir", 500, 820, giraffe((t * 0.5) % 1), Sv(x + 10, 0, 24), 3.6, 1, 0, 0.03, 0);
-      animal("gir", 500, 820, giraffe((t * 0.5 + 0.5) % 1), Sv(x + 15, 0, 28), 3.0, 1, 0, 0.03, 0);
-      animal("ele", 700, 600, elephant((t * 0.4) % 1), Sv(x - 6, 0, 26), 5.4, 1, 0, 0.05, 0);
+      animal("gir", 500, 820, giraffeT((t * 0.5) % 1), Sv(x + 10, 0, 24), 3.6, 1, 0, 0.03, 0);
+      animal("gir", 500, 820, giraffeT((t * 0.5 + 0.5) % 1), Sv(x + 15, 0, 28), 3.0, 1, 0, 0.03, 0);
+      animal("ele", 700, 600, elephantT((t * 0.4) % 1), Sv(x - 6, 0, 26), 5.4, 1, 0, 0.05, 0);
       for (let k = 0; k < 7; k++) card(out, `bd${Math.round(((t * 3 + k * 0.3) % 1) * 6)}`, 120, 100, bird((t * 3 + k * 0.3) % 1), Sv(x - 4 + 2.2 * k + 3 * (t - 82), 10 + (k % 3) * 1.2 + 0.4 * k, 24), 0.7, 0.6);
       break;
     }

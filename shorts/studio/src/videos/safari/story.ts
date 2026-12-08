@@ -200,7 +200,7 @@ const S7 = (f: number) => run([{ f: 540, s: (g) => dolly(Cr(-2.6, 1.6, -4.2), Cr
 // 8 tracking with the lion walk, low past the lions
 const S8 = (f: number) => { const x = lwX(T(f)); return { pos: Lw(x + 3.4, 0.6, -4.6), look: Lw(x + 0.1, 1.15, 0), fov: 52, roll: -0.02 } as Shot; };
 // 9 low through the dust at the dancers; a slow orbit
-const S9 = (f: number) => crane(f, 772, 113, Vl(-2.2, 0.45, -4.6), Vl(0, 1.55, 1.6), Vl(1.9, 0.6, -4.3), Vl(0.2, 1.6, 1.6), 50, 46, 0.03);
+const S9 = (f: number) => crane(f, 772, 113, Vl(-2.0, 0.55, -3.4), Vl(0, 1.5, 1.6), Vl(1.7, 0.7, -3.2), Vl(0.2, 1.55, 1.6), 50, 46, 0.03);
 // 10 low on the road: the jeep bursts out of the grass at the lens
 const S10 = (f: number) => { const x = jeep10X(T(f)); return { pos: Sv(7.5, 0.45, 1.6), look: Sv(Math.min(x, 4), 1.1, 0), fov: 50, roll: 0.03 } as Shot; };
 // 11 dusk: the lodge, lamps on, pool aglow

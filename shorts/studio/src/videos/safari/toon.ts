@@ -952,7 +952,7 @@ export const fxSplash = (p: Pen, t: number) => {
 export const fxPuff = (p: Pen, t: number) => {
   for (let i = 0; i < 5; i++) {
     const a = rad(160 + i * 55), d = 40 + 70 * t, r = (34 + 20 * (i % 2)) * (1 - 0.6 * t);
-    p.ell(150 + d * Math.cos(a), 180 + d * 0.45 * Math.sin(a), r, r * 0.8, `rgba(238,225,205,${(1 - t).toFixed(3)})`, 0);
+    p.ell(150 + d * Math.cos(a), 180 + d * 0.45 * Math.sin(a), r, r * 0.8, `rgba(214,184,140,${(0.85 * (1 - t)).toFixed(3)})`, 0);
   }
 };
 
