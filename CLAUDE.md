@@ -15,6 +15,8 @@
   title, length, size and a "Download MP4" link to the file's GitHub raw URL
   (https://github.com/keithraphaelkeiji-123/BiyaheTa-Bai/raw/<branch>/<path>), newest first. Republish the page to the
   same URL (read it first from another session), then also send the MP4 with SendUserFile (display: attach).
+  Each shelf card also carries its narration script (a `<details class="scr">` block with a Copy script button) when
+  one exists, so one tick (the circle, saved per user in the page db) crosses off the video and its script together.
 - Commit each finished MP4 to the working branch so the raw link works.
 - NARRATION SCRIPTS PAGE (user reminded me, Dec 2026; do it every time a new script is written): add the script to the
   "Video Scripts" artifact (https://claude.ai/artifact/UmxJN8PPTCjP48RkJBPywA, source: shorts/scripts/scripts.html, the
