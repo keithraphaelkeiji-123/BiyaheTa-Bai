@@ -29,10 +29,22 @@ button:hover{filter:brightness(1.06)}
 button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 button.done{background:var(--ok)}
 button.ghost{background:transparent;color:var(--accent);border:2px solid var(--accent)}
+
+.card{position:relative}
+.tick{position:absolute;top:10px;right:10px;width:44px;height:44px;min-height:44px;padding:0;border-radius:50%;border:2px solid var(--line);background:var(--card);color:transparent;display:grid;place-items:center;cursor:pointer;flex:none;transition:background .15s,border-color .15s}
+.tick svg{width:22px;height:22px}
+.tick:hover{border-color:var(--ok)}
+.tick:focus-visible{outline:3px solid var(--ok);outline-offset:2px}
+.tick[aria-pressed=true]{background:var(--ok);border-color:var(--ok);color:#fff}
+.card.done h2{text-decoration:line-through;text-decoration-thickness:2px;color:var(--muted)}
+.card.done>*:not(.tick){opacity:.55}
+.card.done img{filter:grayscale(1)}
+.count{font-size:.9rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.top{padding-right:52px}
 </style>
 <div class="wrap">
   <header>
-    <div><h1>Narration Scripts</h1><p>Every short from The Great Stink on, exactly as Adam reads it.</p></div>
+    <div><h1>Narration Scripts</h1><p>Every short from The Great Stink on, exactly as Adam reads it. Tap the circle to tick one off when you're done.</p><p class="count" id="count"></p></div>
     <button class="ghost" id="all" type="button">Copy all</button>
   </header>
   <div id="list"></div>
@@ -45,7 +57,7 @@ const list = document.getElementById("list");
 list.style.display = "grid"; list.style.gap = "16px";
 list.innerHTML = S.map((s, i) => [s, i]).reverse().map(([s, i]) => {
   const words = s.body.split(/\s+/).filter(Boolean).length;
-  return `<article class="card"><div class="top"><div><h2><span class="num">${i + 1}</span>${esc(s.t)}</h2><div class="meta">${words} words</div></div><button type="button" data-i="${i}">Copy</button></div><div class="script">${s.body.split("\n").map((l) => `<p>${esc(l)}</p>`).join("")}</div></article>`;
+  return `<article class="card" data-key="${s.t.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}"><div class="top"><div><h2><span class="num">${i + 1}</span>${esc(s.t)}</h2><div class="meta">${words} words</div></div><button type="button" data-i="${i}">Copy</button></div><div class="script">${s.body.split("\n").map((l) => `<p>${esc(l)}</p>`).join("")}</div></article>`;
 }).join("");
 const copy = async (text, btn, label) => {
   let ok = false;
@@ -61,3 +73,55 @@ const all = document.getElementById("all");
 all.addEventListener("click", () => copy(S.slice().reverse().map((s) => s.t + "\n\n" + s.body).join("\n\n\n"), all, "Copy all"));
 }
 </script>
+
+<script>
+(() => {
+  const cards = [...document.querySelectorAll(".card[data-key]")];
+  const LS = "ticks:" + location.pathname;
+  let done = new Set();
+  try { done = new Set(JSON.parse(localStorage.getItem(LS) || "[]")); } catch (e) {}
+  const count = document.getElementById("count");
+  const svg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+  const paint = () => {
+    for (const c of cards) {
+      const on = done.has(c.dataset.key);
+      c.classList.toggle("done", on);
+      const b = c.querySelector(".tick");
+      b.setAttribute("aria-pressed", on ? "true" : "false");
+      b.title = on ? "Done (tap to undo)" : "Mark as done";
+    }
+    if (count) count.textContent = done.size ? `${[...done].filter((k) => cards.some((c) => c.dataset.key === k)).length} of ${cards.length} done` : "";
+    try { localStorage.setItem(LS, JSON.stringify([...done])); } catch (e) {}
+  };
+  for (const c of cards) {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "tick"; b.innerHTML = svg;
+    b.setAttribute("aria-label", "Done: " + (c.querySelector("h2")?.textContent || ""));
+    c.prepend(b);
+  }
+  let col = null;
+  paint();
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest(".tick"); if (!b) return;
+    const k = b.closest(".card").dataset.key;
+    const on = !done.has(k);
+    on ? done.add(k) : done.delete(k);
+    paint();
+    if (col) (on ? col.doc(k).set({ done: true, at: Date.now() }) : col.doc(k).delete()).catch(() => {});
+  });
+  (async () => {
+    try {
+      const [db, user] = await Promise.all([claude.use("db"), claude.use("user")]);
+      const id = db && user ? await user.id() : null;
+      if (!id) return;
+      col = db.collection("data/users/" + id);
+      col.onSnapshot((snap) => {
+        if (snap.metadata.fromCache && snap.empty) return;
+        done = new Set(snap.docs.filter((d) => d.data()?.done).map((d) => d.id));
+        paint();
+      }, () => {});
+    } catch (e) {}
+  })();
+})();
+</script>
+
