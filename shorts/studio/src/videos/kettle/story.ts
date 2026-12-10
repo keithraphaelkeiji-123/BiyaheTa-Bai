@@ -136,7 +136,7 @@ const chase = (f: number): Shot => { const t = T(f), b = ballAt(2, t, HOOK_FIRE,
 const S2 = (f: number) => run([
   { f: 62, s: (g) => dolly([GUNPORT[0] - 0.9, GUNPORT[1] + 0.55, GUNPORT[2] + 1.0], add(kettleAt(2, 5), [0, 1.0, -0.5]), pushK(g, 62, 0.0015), { fov: 34, roll: 0.02 }) },
   { f: Math.round(HOOK_FIRE * FPS) + 3, dur: 9, s: chase },
-  { f: Math.round(HOOK_HIT * FPS) - 10, dur: 14, s: () => ({ pos: add(kettleAt(2, 6), [2.6, 0.9, 2.9]), look: add(kettleAt(2, 6), [0, 0.45, 0]), fov: 44, roll: 0.03 }) }], f);
+  { f: Math.round(HOOK_HIT * FPS) - 10, dur: 14, s: (g) => ({ pos: add(kettleAt(2, T(g)), [4.2, 1.45, 1.3]), look: add(kettleAt(2, T(g)), [-0.3, 0.55, -0.15]), fov: 44, roll: 0.03 }) }], f);
 // 3 aerial: high over Antwerp's spire, then glide down the river toward the sea
 const S3 = (f: number) => crane(f, 198, 90, Rv(-168, 34, 40), Rv(-120, 6, -14), Rv(-60, 22, 34), Rv(40, 0, 0), 50, 56);
 // 4 the mouth: low over the water toward the boom, push in to the CLOSED board; the fort and the Dutch guard
@@ -231,10 +231,10 @@ export const whipAmount = whipAt;
 // ---------------- lens ----------------
 export type Dof = { f: number; dur?: number; cInf: number; focus?: (f: number) => V3 };
 export const DOF: Dof[] = [
-  { f: 0, cInf: 6 }, { f: 62, cInf: 2 }, { f: 198, cInf: 0.5 }, { f: 288, cInf: 2 }, { f: 446, cInf: 3 }, { f: 525, cInf: 6 },
+  { f: 0, cInf: 6 }, { f: 62, cInf: 2 }, { f: 198, cInf: 0.5 }, { f: 288, cInf: 2 }, { f: 446, cInf: 3 }, { f: 525, cInf: 3 },
   { f: 600, cInf: 2 }, { f: 740, cInf: 3 }, { f: 815, cInf: 4 }, { f: 910, cInf: 3 }, { f: 965, cInf: 6 }, { f: 1045, cInf: 4 },
   { f: 1092, cInf: 1 }, { f: 1150, cInf: 2 }, { f: 1235, cInf: 5 }, { f: 1330, cInf: 3 }, { f: 1368, dur: 14, cInf: 7 }, { f: 1415, cInf: 1 },
-  { f: 1460, cInf: 5 }, { f: 1530, cInf: 3 }, { f: 1605, cInf: 7 }, { f: 1680, cInf: 1 }, { f: 1770, cInf: 6 }, { f: 1830, cInf: 6 }, { f: 1870, cInf: 8 },
+  { f: 1460, cInf: 5 }, { f: 1530, cInf: 3 }, { f: 1605, cInf: 4 }, { f: 1680, cInf: 1 }, { f: 1770, cInf: 6 }, { f: 1830, cInf: 6 }, { f: 1870, cInf: 5 },
 ];
 export const dofAt = (f: number) => {
   let i = 0; while (i + 1 < DOF.length && f >= DOF[i + 1].f) i++;

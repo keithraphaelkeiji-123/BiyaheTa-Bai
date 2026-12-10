@@ -377,7 +377,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     card(out, `flag${k}${ph}`, 400, 280, flag(k, ph), c, along === "-x" ? -w : w, w * 0.7, { yaw: along === "-z" ? Math.PI / 2 : 0 });
   };
   const gulls = (cx: number, cy: number, cz: number, n = 3, r = 9) => { for (let k = 0; k < n; k++) { const a = t * 0.35 + k * 2.1; card(out, `gull${PH(t + k * 0.3, 2.2, 6)}`, 200, 120, gull(PH(t + k * 0.3, 2.2, 6)), [cx + r * Math.cos(a), cy + 1.2 * Math.sin(a * 2 + k), cz + r * 0.6 * Math.sin(a)], 0.7, 0.42); } };
-  const puff = (key: string, at: V3, age: number, life: number, size: number) => { if (age < 0 || age > life) return; const k = age / life; card(out, `${key}${Math.round(k * 10)}`, 300, 300, smokeBall, [at[0], at[1] + 0.8 * k, at[2]], size * (0.4 + 0.8 * k), size * (0.4 + 0.8 * k), { soft: true }); };
+  const puff = (key: string, at: V3, age: number, life: number, size: number) => { if (age < 0 || age > life) return; if (Math.hypot(cam.pos.x - at[0], cam.pos.y - at[1], cam.pos.z - at[2]) < size * 1.6) return; const k = age / life; card(out, `${key}${Math.round(k * 10)}`, 300, 300, smokeBall, [at[0], at[1] + 0.8 * k, at[2]], size * (0.4 + 0.8 * k), size * (0.4 + 0.8 * k), { soft: true }); };
   const louis = (bob = true) => { const x = louisX(id, t); veh("louis", "#e0b040", [x, WY, LOUIS_Z], Math.PI / 2, { roll: bob ? 0.006 * Math.sin(t * 1.3) : 0 });
     flagAt("imp", LL(id, t, 0, 1.4 + 4.4, -9.3), 1.8, "-x"); return x; };
   const dolfijn = (yaw = 0) => { veh("dolfijn", "#2a2a30", DOLF, yaw); flagAt("nl", [DOLF[0], DOLF[1] + 1.9 + 4.7, DOLF[2] - 12.2], 2.4, "-z", 1.1, 0.4); };
@@ -506,8 +506,8 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       if (dn < 1) flagAt("imp", LL(10, t, 0, 1.4 + 4.4 - 3.0 * dn, -9.3), 1.8, "-x");
       if (up > 0) flagAt("white", LL(10, t, 0, 1.4 + 1.6 + 2.8 * up, -9.3), 1.5, "-x", 1.6);
       P({ i: 8, o: CAPT, key: "capt", at: LL(10, t, -0.6, 1.4, -7.4), fo: stand(ex<Expr>(t, [0, "nervous"], [TT.T_SURR, "sad"]), { wave: q(0.5 + 0.5 * Math.sin(t * 9), 4), tilt: -0.05 }) });
-      P({ i: 4, o: COOK, key: "cook", at: LL(10, t, -0.9, 1.4, -5.5), fo: stand("dazed", { tilt: -0.1 }) });
-      card(out, "soupHat", 300, 200, (p) => { p.ell(150, 120, 120, 50, "#e0802e", 7); p.ell(60, 160, 18, 30, "#e0802e", 5); }, near(LL(10, t, -0.9, 1.4, -5.5), 2.02, 0, 0.12), 0.42, 0.28);
+      P({ i: 4, o: COOK, key: "cook", at: LL(10, t, 0.9, 1.4, -5.5), fo: stand("dazed", { tilt: -0.1 }) });
+      card(out, "soupHat", 300, 200, (p) => { p.ell(150, 120, 120, 50, "#e0802e", 7); p.ell(60, 160, 18, 30, "#e0802e", 5); }, near(LL(10, t, 0.9, 1.4, -5.5), 2.02, 0, 0.12), 0.42, 0.28);
       kettle(true, kettleAt(10, t), -0.6, 0.25);
       break;
     }
@@ -597,8 +597,8 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       const k = smooth((t - 48.9) / 1.0), at: V3 = Ha(1.0 - 1.9 * k, 0.8, 0.1);
       veh("chest", "#6a3a20", at, 0, { s: 0.8 });
       P({ i: 101, o: IENVOY, key: "ien", at: Ha(-1.4, 0, 1.1), fo: stand(ex<Expr>(t, [0, "neutral"], [TT.T_PAID + 0.2, "grin"]), { prop: t > TT.T_PAID + 0.3 ? "hug" : null }) });
-      P({ i: 102, o: DENVOY, key: "den", at: Ha(1.6, 0, 1.0), fo: stand(ex<Expr>(t, [0, "stern"], [TT.T_PAID, "nervous"], [TT.T_DROP, "sad"]), { prop: t < 49.9 ? "point" : null, tilt: -0.08 * (1 - k) }) });
-      P({ i: 100, o: FRENCH, key: "fr", at: Ha(0.1, 0, 1.6), fo: stand("smile_closed") });
+      P({ i: 102, o: DENVOY, key: "den", at: Ha(1.75, 0, 0.95), fo: stand(ex<Expr>(t, [0, "stern"], [TT.T_PAID, "nervous"], [TT.T_DROP, "sad"]), { prop: t < 49.9 ? "point" : null, tilt: -0.08 * (1 - k) }) });
+      P({ i: 100, o: FRENCH, key: "fr", at: Ha(0.7, 0, 1.75), fo: stand("smile_closed") });
       if (t > TT.T_PAID + 0.2) for (let j = 0; j < 3; j++) { const a = ((t * 1.2 + j / 3) % 1); card(out, `cs${Math.floor(a * 6)}`, 300, 300, (p) => fxStars(p, a), [at[0] + 0.2 * (j - 1), 1.5 + 0.3 * a, at[2]], 0.3, 0.3); }
       break;
     }
