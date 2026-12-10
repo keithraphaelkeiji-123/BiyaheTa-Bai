@@ -374,12 +374,12 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     case 3: {
       // high and wide: the crowd packs round the big history painting; nobody at hers; a guard naps on a bench
       for (let k = 0; k < 9; k++) {
-        const at: V3 = Ga(-7.2 + (k % 5) * 0.8 + (k > 4 ? 0.4 : 0), 0, 4.2 + (k > 4 ? -0.9 : 0) + 0.15 * (k % 2));
+        const at: V3 = Ga(-6.0 + (k % 5) * 0.65 + (k > 4 ? 0.3 : 0), 0, 4.4 + (k > 4 ? -0.8 : 0) + 0.15 * (k % 2));
         if (k === 2 || k === 6) P({ i: 10 + k, o: VIS(k), key: `vis${k % 8}`, at, fo: stand(ex<Expr>(t, [0, "smile"], [T_FAMOUS, "grin"]), { prop: "point", tilt: -0.04 }) });
         else profile(10 + k, VIS(k), `vis${k % 8}`, at, k % 3 ? 0 : 1, 1, k % 2 ? "smile" : "grin");
       }
       walker(20, VIS(3), "vis3", Ga(lerp(4.0, -1.2, clamp01((t - 5.5) / 3.6)), 0, 4.8), -1, 0, "smile", 1.3);
-      P({ i: 21, o: GUARD, key: "guard", at: Ga(3.5, 0, 0.1), fo: sit("sleep") });
+      P({ i: 21, o: GUARD, key: "guard", at: Ga(3.0, 0, -0.45), fo: sit("sleep") });
       break;
     }
     case 4: {
