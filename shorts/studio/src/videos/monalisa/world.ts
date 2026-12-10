@@ -118,7 +118,7 @@ const vehicle = (kind: Kind, paint: string) => {
     bx(b, wood, -0.5, 0, -0.3, 0.5, 0.48, 0.3); for (const x of [-0.38, 0, 0.38]) bx(b, band, x - 0.035, -0.005, -0.305, x + 0.035, 0.485, 0.305);
     bx(b, brass, -0.06, 0.36, -0.315, 0.06, 0.46, -0.3);
     const lid = new THREE.Group(), lb = new Batch(); bx(lb, wood, -0.5, 0, -0.6, 0.5, 0.12, 0); for (const x of [-0.38, 0, 0.38]) bx(lb, band, x - 0.035, -0.005, -0.605, x + 0.035, 0.125, 0.005); lb.build(lid);
-    lid.position.set(0, 0.48, 0.3); lid.rotation.x = kind === "trunkOpen" ? -1.95 : 0; g.add(lid);
+    lid.position.set(0, 0.48, 0.3); lid.rotation.x = kind === "trunkOpen" ? 1.95 : 0; g.add(lid);
     if (kind === "trunkOpen") { bx(b, col("#e8dcc0"), -0.46, 0.3, -0.26, 0.46, 0.32, 0.26); bx(b, col("#c8b890"), -0.46, 0.32, -0.26, 0.46, 0.34, -0.2); }
   } else if (kind === "easel") {
     const w = col("#8a5a32");

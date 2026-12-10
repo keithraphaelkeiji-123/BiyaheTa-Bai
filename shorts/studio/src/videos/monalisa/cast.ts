@@ -516,14 +516,14 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       const open = t > T_TRUNK + 0.15;
       veh(open ? "trunkOpen" : "trunk", "#6a4428", Rm(0.8, 0, 1.45), 0);
       if (open) card(out, "monaFlat", 300, 436, monaP, Rm(0.8, 0.355, 1.45), 0.5 * smooth((t - T_TRUNK - 0.15) / 0.25) + 0.01, 0.72 * smooth((t - T_TRUNK - 0.15) / 0.25) + 0.01, { flat: true, rot: Math.PI / 2 });
-      P({ i: 1, o: PERU, key: "peru", at: Rm(0.85, 0, 2.15), fo: stand(ex<Expr>(t, [0, "nervous"], [T_TRUNK + 0.2, "grin"], [T_YEARS, "proud"])) });
+      P({ i: 1, o: PERU, key: "peru", at: Rm(0.85, 0, 2.25), fo: stand(ex<Expr>(t, [0, "nervous"], [T_TRUNK + 0.2, "grin"], [T_YEARS, "proud"])) });
       break;
     }
     case 18: {
       // Florence, December 1913: he props her on the dealer's counter; the dealer's eyes go wide
-      P({ i: 1, o: PERU_T, key: "perut", at: Fl(-0.75, 0, 0.45), fo: stand(ex<Expr>(t, [0, "grin"], [T_OFFERED, "proud"]), { prop: "point", tilt: 0.06 }) });
-      card(out, "monaUp", 300, 436, monaP, Fl(0.05, 1.42, 1.28), 0.53, 0.77, { yaw: -0.4 });
-      P({ i: 120, o: DEALER, key: "dealer", at: Fl(0.75, 0, 2.05), fo: stand(ex<Expr>(t, [0, "neutral"], [T_OFFERED + 0.3, "shock"], [T_FLORENCE, "nervous"])) });
+      P({ i: 1, o: PERU_T, key: "perut", at: Fl(-1.3, 0, 0.55), fo: stand(ex<Expr>(t, [0, "grin"], [T_OFFERED, "proud"]), { prop: "point", tilt: 0.06 }) });
+      card(out, "monaUp", 300, 436, monaP, Fl(-0.15, 1.42, 1.22), 0.53, 0.77);
+      P({ i: 120, o: DEALER, key: "dealer", at: Fl(0.5, 0, 2.0), fo: stand(ex<Expr>(t, [0, "neutral"], [T_OFFERED + 0.3, "shock"], [T_FLORENCE, "nervous"])) });
       break;
     }
     case 19: {
@@ -531,8 +531,8 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       P({ i: 1, o: PERU_T, key: "perut", at: Rm(-0.3, 0, 0.75), fo: t < T_ARREST2 - 0.1 ? stand("grin") : { mode: "fall", expr: "shock" } });
       veh("trunk", "#6a4428", Rm(-1.1, 0, 1.6), 0.4);
       const k = smooth((t - 46.9) / 0.5);
-      P({ i: 130, o: CARAB, key: "carab", at: Rm(lerp(1.6, 0.6, k), 0, lerp(-0.4, 0.4, k)), fo: stand("stern", { prop: "point", tilt: -0.04, facing: -1 }) });
-      P({ i: 131, o: CARAB, key: "carab", at: Rm(lerp(-1.9, -1.15, k), 0, lerp(-0.3, 0.3, k)), fo: stand("stern", { facing: 1 }) });
+      P({ i: 130, o: CARAB, key: "carab", at: Rm(lerp(1.3, 0.45, k), 0, lerp(-0.3, 0.2, k)), fo: stand("stern", { prop: "point", tilt: -0.04, facing: -1 }) });
+      P({ i: 131, o: CARAB, key: "carab", at: Rm(lerp(-1.8, -1.0, k), 0, lerp(-0.2, 0.35, k)), fo: stand("stern", { facing: 1 }) });
       if (t > T_ARREST2 - 0.05 && t < T_ARREST2 + 0.4) card(out, `ch${PH(t, 3, 3)}`, 300, 300, cheer(PH(t, 3, 3)), near(Rm(-0.3, 0, 0.75), 2.2, 0, 0.1), 0.6, 0.6);
       break;
     }

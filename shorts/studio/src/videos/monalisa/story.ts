@@ -159,13 +159,13 @@ const S14 = (f: number) => dolly(Rm(1.0, 1.05, -1.35), Rm(-0.35, 1.35, 0.55), pu
 // 15 flashback, golden: he fits the glass case over her
 const S15 = (f: number) => crane(f, 1098, 82, Ga(2.2, 1.4, 4.0), Ga(0.0, 1.7, 6.6), Ga(1.3, 1.65, 4.8), Ga(-0.1, 1.7, 6.6), 48, 44, 0.02);
 // 16 macro: the glass, his knuckle taps it, his smug face beside her
-const S16 = (f: number) => dolly(Ga(-0.75, 1.8, 5.75), Ga(-0.05, 1.72, 6.75), pushK(f, 1180, 0.003), { fov: 42, roll: -0.03 });
+const S16 = (f: number) => dolly(Ga(-1.0, 1.7, 4.7), Ga(0.3, 1.65, 6.5), pushK(f, 1180, 0.003), { fov: 44, roll: -0.03 });
 // 17 top-down in the attic: the trunk opens, the false bottom lifts: there she is
-const S17 = (f: number) => crane(f, 1250, 70, Rm(0.4, 2.55, 0.3), Rm(0.8, 0.2, 1.45), Rm(0.65, 2.0, 0.85), Rm(0.8, 0.2, 1.5), 50, 44, 0.04);
+const S17 = (f: number) => crane(f, 1250, 70, Rm(0.1, 2.4, -0.3), Rm(0.8, 0.5, 1.6), Rm(0.3, 2.0, 0.1), Rm(0.8, 0.55, 1.6), 52, 48, 0.04);
 // 18 Florence: the dealer's shop; Peruggia unwraps her on the counter
 const S18 = (f: number) => dolly(Fl(-2.4, 1.55, -1.6), Fl(0.25, 1.35, 1.3), pushK(f, 1325, 0.003), { fov: 46, roll: 0.02 });
 // 19 the police burst in: a fast push and shake
-const S19 = (f: number) => crane(f, 1408, 20, Rm(1.5, 1.5, -2.2), Rm(-0.3, 1.3, 0.8), Rm(0.9, 1.45, -1.3), Rm(-0.3, 1.35, 0.8), 50, 46, -0.05);
+const S19 = (f: number) => crane(f, 1408, 20, Rm(1.8, 1.6, -2.4), Rm(-0.3, 1.2, 0.6), Rm(1.3, 1.5, -1.7), Rm(-0.3, 1.25, 0.6), 60, 56, -0.05);
 // 20 the Morris column with her face on every poster; the newsboy shouts; low orbit
 const S20 = (f: number) => { const u = glide((f - 1450) / 85), a = lerp(-0.9, -0.2, u), c = Pr(-8, 0, 6), r = lerp(5.2, 4.2, u);
   return { pos: [c[0] + r * Math.sin(a), 0.9, c[2] - r * Math.cos(a)], look: Pr(-8, 2.0, 6), fov: 50, roll: 0.03 } as Shot; };
