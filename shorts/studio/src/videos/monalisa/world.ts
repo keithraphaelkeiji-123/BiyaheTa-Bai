@@ -220,7 +220,7 @@ export class World {
     gb.build(Gg);
     { const sk = new THREE.MeshBasicMaterial({ color: new THREE.Color(1.9, 2.0, 2.2) }); this.dayWin.push(sk);
       const p = plane(Gg, 12, 8, sk, 0, 7.9, 0, 0, Math.PI / 2); p.layers.set(NOINK);
-      plane(Gg, 0.6, 0.86, lam("monaPatch", () => ({ color: "#8a3a3a" })), MONA[0], MONA[1], 6.855, Math.PI);
+      plane(Gg, 0.6, 0.86, lam("monaPatch", () => ({ color: "#b8625a" })), MONA[0], MONA[1], 6.855, Math.PI);
       // salon hanging: the north wall around her, the west and east walls, the south wall
       const north: [number, number, number, number][] = [[-5.6, 3.1, 4.0, 2.6], [-8.8, 2.0, 1.6, 2.0], [-8.8, 4.6, 1.6, 1.3], [-3.0, 1.5, 1.1, 1.4], [-2.6, 5.4, 2.4, 1.4], [2.6, 1.7, 1.2, 1.5], [2.4, 4.4, 2.0, 2.4],
         [5.3, 1.6, 1.4, 1.1], [5.6, 3.6, 1.8, 1.6], [8.4, 2.4, 2.6, 2.0], [8.6, 5.3, 2.2, 1.6], [-0.1, 4.0, 1.5, 1.3], [-5.6, 5.6, 2.0, 1.0], [5.4, 5.8, 1.6, 0.9], [0.2, 5.9, 1.4, 1.0]];

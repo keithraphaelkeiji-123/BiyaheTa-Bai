@@ -414,7 +414,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       if (!out1) {
         P({ i: 1, o: PERU, key: "peru", at: p0, fo: stand(ex<Expr>(t, [0, "grin"], [T_SMOCK - 0.2, "whistle"]), { prop: "hold" }) });
         const k = smooth((t - T_SMOCK + 0.25) / 0.3);
-        if (k < 0.98) held(p0, false, lerp(1.25, 0.95, k), 0, lerp(0.85, 0.4, k));
+        if (k < 0.98) held(p0, false, lerp(0.98, 0.8, k), 0, lerp(0.62, 0.3, k));
         if (t > T_SMOCK - 0.1 && t < T_SMOCK + 0.3) card(out, "ml", 300, 200, motionL, near(p0, 1.0, 0.35, 0.2), 0.4, 0.26);
       } else {
         const p = outP(t);
@@ -458,7 +458,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       // Picasso on the chair under the lamp; the detective jabs a finger at him
       P({ i: 70, o: PICASSO, key: "pic", at: Po(0, 0, -0.32), fo: sit(ex<Expr>(t, [0, "nervous"], [27.6, "shock"], [28.4, "nervous"], [T_PICASSO, "shock"])) });
       if (t > 27.4) card(out, `sw${PH(t, 1.5, 3)}`, 120, 120, sweat, near(Po(0, 0, -0.32), 1.78 - 0.1 * PH(t, 1.5, 3), 0.18, 0.15), 0.07, 0.07);
-      P({ i: 64, o: DETECT, key: "det", at: Po(0.82, 0, -0.95), fo: stand(ex<Expr>(t, [0, "stern"], [27.4, "angry"]), { prop: "point", tilt: -0.06 - 0.04 * Math.abs(Math.sin(t * 5)), facing: -1 }) });
+      P({ i: 64, o: DETECT, key: "det", at: Po(0.8, 0, -0.25), fo: stand(ex<Expr>(t, [0, "stern"], [27.4, "angry"]), { prop: "point", tilt: -0.06 - 0.04 * Math.abs(Math.sin(t * 5)), facing: -1 }) });
       P({ i: 60, o: GEND, key: "gend", at: Po(-1.2, 0, 0.6), fo: stand("stern") });
       break;
     }

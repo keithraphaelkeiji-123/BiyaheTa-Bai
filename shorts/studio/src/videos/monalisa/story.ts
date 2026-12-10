@@ -141,7 +141,7 @@ const S8 = (f: number) => crane(f, 594, 70, Ga(-4.6, 1.5, 0.6), Ga(-3.0, 1.5, 4.
 // 9 his face from the wall, then whip to the four iron hooks
 const S9 = (f: number) => run([
   { f: 664, s: (g) => dolly(Ga(-0.1, 1.75, 6.55), Ga(-0.55, 1.62, 4.9), pushK(g, 664, 0.004), { fov: 42, roll: 0.03 }) },
-  { f: F(T_FOUND) + 2, dur: 8, s: (g) => dolly(Ga(0.35, 1.72, 5.25), add(MONA, [0, 0, 0]), pushK(g, F(T_FOUND), 0.006), { fov: 40, roll: -0.02 }) }], f);
+  { f: F(T_FOUND) + 2, dur: 8, s: (g) => dolly(Ga(0.3, 1.65, 4.3), add(MONA, [0, -0.1, 0]), pushK(g, F(T_FOUND), 0.004), { fov: 44, roll: -0.02 }) }], f);
 // 10 the prefecture by lamplight: gendarmes march the poet in; a flashbulb
 const S10 = (f: number) => crane(f, 726, 58, Po(-2.8, 1.3, -3.0), Po(0.4, 1.35, 0.9), Po(-1.9, 1.5, -2.2), Po(0.2, 1.5, 0.8), 50, 46, -0.03);
 // 11 low on the young painter under the lamp, the detective jabbing a finger; push to a close-up on "Picasso"
