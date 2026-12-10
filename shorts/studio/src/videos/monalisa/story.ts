@@ -120,7 +120,7 @@ const crane = (f: number, f0: number, n: number, p0: V3, l0: V3, p1: V3, l1: V3,
 const add = (a: V3, b: V3): V3 => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
 
 // 1 hook: low and close on the painting as two hands lift it off its hooks in the dark gallery
-const S1 = (f: number) => dolly(Ga(0.75, 1.15, 5.05), Ga(-0.1, 1.85, 6.8), pushK(f, 0, 0.004), { fov: 46, roll: -0.04 });
+const S1 = (f: number) => dolly(Ga(1.25, 1.05, 3.85), Ga(-0.25, 1.6, 6.6), pushK(f, 0, 0.004), { fov: 50, roll: -0.04 });
 // 2 the empty wall in daylight; a guard strolls past, yawning; slow crane in
 const S2 = (f: number) => crane(f, 72, 92, Ga(-3.6, 1.9, 0.6), Ga(0.2, 1.7, 6.8), Ga(-2.4, 1.6, 2.4), Ga(0.1, 1.65, 6.8), 50, 46);
 // 3 high and wide over the Salon Carre: the crowd at the big painting, nobody at hers
