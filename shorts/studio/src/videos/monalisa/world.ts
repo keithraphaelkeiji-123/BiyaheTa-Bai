@@ -129,7 +129,7 @@ const vehicle = (kind: Kind, paint: string) => {
     for (const a of [0, 2.1, 4.2]) line(b, col("#4a3020"), V(0, 1.3, 0), V(0.4 * Math.cos(a), 0, 0.4 * Math.sin(a)), 0.02);
     bx(b, dark, -0.13, 1.3, -0.12, 0.13, 1.56, 0.12); bx(b, col("#3a2a1a"), -0.1, 1.33, 0.12, 0.1, 1.53, 0.32); bx(b, dark, -0.07, 1.36, 0.32, 0.07, 1.5, 0.38);
     b.add(new THREE.CylinderGeometry(0.05, 0.05, 0.06, 12).rotateX(Math.PI / 2).translate(0, 1.43, 0.41), col("#6a8aa8"));
-    const fl = new THREE.Mesh(new THREE.SphereGeometry(0.06, 8, 6).translate(0.18, 1.7, 0.1), glowM(6, 6, 5)); fl.layers.set(NOINK); g.add(fl); lights.push(fl);
+    b.add(new THREE.SphereGeometry(0.06, 8, 6).translate(0.18, 1.7, 0.1), col("#e8e8e0"));
     bx(b, col("#c8c8c8"), 0.14, 1.56, 0.05, 0.22, 1.66, 0.15);
   } else if (kind === "stanchion") {
     for (const x of [0, 2]) { b.add(new THREE.CylinderGeometry(0.035, 0.035, 0.95, 10).translate(x, 0.48, 0), brass); b.add(new THREE.CylinderGeometry(0.16, 0.18, 0.05, 14).translate(x, 0.025, 0), brass); b.add(new THREE.SphereGeometry(0.06, 10, 8).translate(x, 0.98, 0), brass); }

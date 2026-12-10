@@ -448,7 +448,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       if (k < 1) walker(61, POET, "poet", Po(x, 0, 0.6), 1, 0, ex<Expr>(t, [0, "nervous"], [T_ARRESTED, "shock"]), 1.5);
       else P({ i: 61, o: POET, key: "poet", at: Po(x, 0, 0.6), fo: stand(ex<Expr>(t, [0, "shock"], [T_POET, "sad"]), { tilt: -0.04 }) });
       walker(62, GEND, "gend", Po(x + 0.7, 0, 0.45), 1, 0, "stern", 1.5, "march");
-      veh("pressCam", "#2a2a2a", Po(1.9, 0, -1.2), -2.3);
+      veh("pressCam", "#2a2a2a", Po(1.9, 0, -1.2), -0.76);
       P({ i: 63, o: PHOTOG, key: "photog", at: Po(2.3, 0, -1.5), fo: stand("grin", { prop: "point", tilt: -0.05 }) });
       flash(Po(1.72, 1.72, -1.1), T_ARRESTED - 0.05, 1.4);
       P({ i: 64, o: DETECT, key: "det", at: Po(-0.6, 0, 1.95), fo: stand(ex<Expr>(t, [0, "stern"], [T_ARRESTED + 0.3, "proud"]), { prop: "paper" }) });
@@ -538,8 +538,8 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     }
     case 20: {
       // her face on every poster: a newsboy shouts the news; a passer-by stops to read
-      P({ i: 140, o: NEWSBOY, key: "newsboy", at: Pr(-7.0, 0, 4.2), fo: stand(ex<Expr>(t, [0, "laugh"], [49.6, "grin"], [T_DISAPP, "laugh"]), { prop: "paperUp", headTilt: -0.04 + 0.03 * Math.sin(t * 6) }) });
-      profile(141, VIS(1), "vis1", Pr(-8.85, 0, 5.0), 1, 1, "shock");
+      P({ i: 140, o: NEWSBOY, key: "newsboy", at: Pr(-8.4, 0, 4.6), fo: stand(ex<Expr>(t, [0, "laugh"], [49.6, "grin"], [T_DISAPP, "laugh"]), { prop: "paperUp", headTilt: -0.04 + 0.03 * Math.sin(t * 6) }) });
+      profile(141, VIS(1), "vis1", Pr(-9.5, 0, 5.7), 1, 1, "shock");
       walker(142, VIS(4), "vis4", Pr(lerp(-12.5, -9.4, clamp01((t - 48.3) / 2.8)), 0, 3.6), 1, 0, "smile", 1.4);
       pigeons(-8, 5.5, 6, 2, 2.5);
       break;
@@ -548,7 +548,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       // the bench by the kiosk: Paris reads about her
       P({ i: 150, o: VIS(0), key: "vis0", at: Pr(5.95, 0, 2.55), fo: sit(ex<Expr>(t, [0, "neutral"], [T_STORY - 0.2, "shock"]), { prop: "paperUp" }) });
       P({ i: 151, o: VIS(3), key: "vis3", at: Pr(7.05, 0, 2.55), fo: sit(ex<Expr>(t, [0, "smile"], [T_STORY, "laugh"]), { prop: "paper" }) });
-      P({ i: 152, o: VIS(6), key: "vis6", at: Pr(7.9, 0, 3.2), fo: stand(ex<Expr>(t, [0, "neutral"], [52.3, "shock"])) });
+      P({ i: 152, o: VIS(6), key: "vis6", at: Pr(8.4, 0, 2.0), fo: stand(ex<Expr>(t, [0, "neutral"], [52.3, "shock"])) });
       P({ i: 153, o: NEWSBOY, key: "newsboy", at: Pr(4.6, 0, 4.3), fo: stand("grin", { prop: "paperUp" }) });
       break;
     }
@@ -558,16 +558,16 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
         const age = t - 53.5 - k * 0.22; if (age < 0) continue;
         const a = k * 2.39, sp = 6 + (k % 4) * 1.5, ph = PH(t + k * 0.21, 1.3, 8);
         const at = Pr(4 + Math.cos(a) * sp * age, 8 + 2.2 * age + 1.5 * Math.sin(age * 2 + k), 14 + Math.sin(a) * sp * age * 0.8 + 3 * age);
-        card(out, `pp${ph}`, 400, 300, paperFly(ph), at, 2.6, 1.95, { rot: 0.4 * Math.sin(age * 3 + k) });
+        card(out, `pp${ph}`, 400, 300, paperFly(ph), at, 4.0, 3.0, { rot: 0.4 * Math.sin(age * 3 + k) });
       }
       break;
     }
     case 23: {
       // a painting... then a celebrity: the press crowds the rope, flashbulbs pop
       if (t > T_CELEB - 0.8) {
-        const cams: V3[] = [Ga(-1.2, 0, 3.5), Ga(0.3, 0, 3.0), Ga(1.6, 0, 3.6)];
-        cams.forEach((c, k) => { veh("pressCam", "#2a2a2a", c, Math.PI + 0.2 * (k - 1)); P({ i: 160 + k, o: k === 1 ? VIS(2) : PHOTOG, key: k === 1 ? "vis2" : "photog", at: [c[0] + 0.45, 0, c[2] - 0.35], fo: stand(k % 2 ? "grin" : "laugh", { prop: "point", tilt: -0.04 }) });
-          for (let j = 0; j < 3; j++) flash([c[0] + 0.18, 1.72, c[2] + 0.1], T_CELEB + 0.05 + j * 0.42 + k * 0.17, 1.3); });
+        const cams: V3[] = [Ga(-2.2, 0, 4.6), Ga(-0.3, 0, 3.9), Ga(1.3, 0, 4.3)];
+        cams.forEach((c, k) => { veh("pressCam", "#2a2a2a", c, 0.25 * (1 - k)); P({ i: 160 + k, o: k === 1 ? VIS(2) : PHOTOG, key: k === 1 ? "vis2" : "photog", at: [c[0] + 0.4, 0, c[2] - 0.45], fo: stand(k % 2 ? "grin" : "laugh", { prop: "point", tilt: -0.04 }) });
+          for (let j = 0; j < 3; j++) flash([c[0] + 0.18, 1.72, c[2] + 0.12], T_CELEB + 0.05 + j * 0.42 + k * 0.17, 1.3); });
         veh("stanchion", "#c8a040", Ga(-1.0, 0, 5.4));
       }
       break;
