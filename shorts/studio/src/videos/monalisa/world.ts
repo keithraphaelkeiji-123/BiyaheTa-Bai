@@ -244,7 +244,7 @@ export class World {
       // the palace: long wings with a taller central pavilion, a mansard roof of slate, chimneys
       const front = (x0: number, x1: number, hgt: number, z: number, key: string) => {
         bx(pb, col("#e4d6b8"), x0, 0, z, x1, hgt, z + 14);
-        pb.add(quad(V(x0, 0, z - 0.01), V(x1, 0, z - 0.01), V(x1, hgt, z - 0.01), V(x0, hgt, z - 0.01)), lam("lvF" + key, () => ({ map: facadeHD("lv" + key, x1 - x0, hgt, { wall: "#e8dcc0", shutter: "#5a6a7a" }) })));
+        pb.add(quad(V(x1, 0, z - 0.01), V(x0, 0, z - 0.01), V(x0, hgt, z - 0.01), V(x1, hgt, z - 0.01)), lam("lvF" + key, () => ({ map: facadeHD("lv" + key, x1 - x0, hgt, { wall: "#e8dcc0", shutter: "#5a6a7a" }) })));
         pb.add(new THREE.CylinderGeometry(7.2, 7.2, x1 - x0, 4, 1).rotateZ(Math.PI / 2).rotateX(Math.PI / 4).scale(1, 0.62, 1).translate((x0 + x1) / 2, hgt + 2.4, z + 7), lam("slate", () => ({ map: roofHD("#5a6478", true) })));
         bx(pb, col("#c8b896"), x0, hgt - 0.5, z - 0.3, x1, hgt, z + 0.1);
       };
@@ -265,7 +265,7 @@ export class World {
       for (const [x, z] of [[-14, 2], [14, 2], [-14, 16], [14, 16], [-3, -6], [10, -10]] as const) { bx(pb, col("#1e2226"), x - 0.06, 0, z - 0.06, x + 0.06, 3.6, z + 0.06); bx(pb, col("#1e2226"), x - 0.18, 3.6, z - 0.18, x + 0.18, 3.65, z + 0.18); }
       for (const [x, z] of [[-20, 4], [-26, 8], [20, 4], [26, 8], [-20, 12], [20, 12]] as const) tree(pb, x, z, 1.3, "#4a8a44");
       for (let k = 0; k < 14; k++) { const x = -91 + k * 14, hgt = 15 + (k % 3) * 2; bx(pb, col("#d8c8a8"), x, 0, -46, x + 13.6, hgt, -40);
-        pb.add(quad(V(x + 13.6, 0, -39.99), V(x, 0, -39.99), V(x, hgt, -39.99), V(x + 13.6, hgt, -39.99)), lam("pHs" + (k % 3), () => ({ map: facadeHD("pHs" + (k % 3), 13.6, 15 + (k % 3) * 2, { wall: ["#e8dcc0", "#d8c4a0", "#e4d0b4"][k % 3], shutter: "#4a5a6a", door: true }) })));
+        pb.add(quad(V(x, 0, -39.99), V(x + 13.6, 0, -39.99), V(x + 13.6, hgt, -39.99), V(x, hgt, -39.99)), lam("pHs" + (k % 3), () => ({ map: facadeHD("pHs" + (k % 3), 13.6, 15 + (k % 3) * 2, { wall: ["#e8dcc0", "#d8c4a0", "#e4d0b4"][k % 3], shutter: "#4a5a6a", door: true }) })));
         bx(pb, lam("slate", () => ({ map: roofHD("#5a6478", true) })), x, hgt, -46, x + 13.6, hgt + 3, -42); } }
     pb.build(Pg);
     { // the gate leaves (pivot at the posts), the CLOSED sign on them, her posters on the column and kiosk

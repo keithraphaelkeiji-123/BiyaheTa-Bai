@@ -43,7 +43,7 @@ export const T_HOME = 62.15, T_1914 = 62.98, T_LINING = 64.57, T_SINCE = 65.87;
 
 // ---------------- motion paths ----------------
 /** Peruggia in shot 6: walks along the wall from the west to the painting, arriving as he lifts it */
-export const peruX = (t: number) => lerp(-6.2, -0.75, smooth((t - 14.3) / 1.85));
+export const peruX = (t: number) => lerp(-6.2, -0.62, smooth((t - 14.3) / 1.85));
 /** shot 7: after the smock, he walks to the door in the west wall */
 export const outP = (t: number): V3 => { const u = clamp01((t - T_WALKED + 0.1) / 1.4); return Ga(lerp(-0.75, -5.6, u), 0, lerp(6.1, 3.0, u)); };
 
@@ -127,7 +127,7 @@ const S2 = (f: number) => crane(f, 72, 92, Ga(-3.6, 1.9, 0.6), Ga(0.2, 1.7, 6.8)
 const S3 = (f: number) => crane(f, 164, 108, Ga(7.5, 6.2, -5.5), Ga(-2.0, 1.4, 5.0), Ga(4.6, 3.6, -2.2), Ga(-1.4, 1.5, 5.6), 54, 50);
 // 4 tracking along the packed north wall, landing on her: one of thousands
 const S4 = (f: number) => { const u = glide((f - 272) / 80), x = lerp(-8.5, -0.9, u);
-  return { pos: Ga(x, 1.75, 3.6), look: Ga(x + lerp(1.6, 0.9, u), 1.95, 6.9), fov: 48, roll: 0.02 } as Shot; };
+  return { pos: Ga(x, 2.3, 1.4), look: Ga(x + lerp(1.6, 0.9, u), 2.5, 6.9), fov: 54, roll: 0.02 } as Shot; };
 // 5 Paris on a Monday morning: low over the cobbles to the shut gates
 const S5 = (f: number) => crane(f, 358, 72, Pr(-6.5, 0.7, -4.0), Pr(0, 5.5, 18), Pr(-2.2, 1.5, 8.6), Pr(0, 2.6, 18), 54, 46, 0.03);
 // 6 tracking low beside the man in the white smock as he walks the gallery to her

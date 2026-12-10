@@ -358,7 +358,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     case 1: {
       // hook, by lamplight: the white smock lifts her off her four hooks and carries her into the dark
       const at: V3 = Ga(-0.5, 0, 6.15), u = smooth((t - T_STOLE + 0.15) / 0.5), v2 = smooth((t - 1.5) / 0.9);
-      P({ i: 1, o: PERU, key: "peru", at, fo: stand(ex<Expr>(t, [0, "nervous"], [T_STOLE, "grin"], [T_MONA, "whistle"]), { prop: "photo", headTilt: -0.05 }) });
+      P({ i: 1, o: PERU, key: "peru", at, fo: stand(ex<Expr>(t, [0, "nervous"], [T_STOLE, "grin"], [T_MONA, "whistle"]), { prop: "hold", headTilt: -0.05 }) });
       if (v2 < 0.02) onWall(0.1 * u, 0.12 * u);
       else card(out, "monaF", 300, 400, monaF, [lerp(MONA[0], -0.32, v2), lerp(MONA[1] + 0.1, 1.38, v2), lerp(6.68, 6.25, v2)], FW * lerp(1, 0.66, v2), FH * lerp(1, 0.66, v2), { rot: -0.08 * v2 });
       if (t > T_STOLE - 0.05 && t < T_STOLE + 0.4) card(out, `sp${PH(t, 4, 4)}`, 300, 300, sparkle(PH(t, 4, 4)), [MONA[0] + 0.45, MONA[1] + 0.62, 6.7], 0.3, 0.3);
@@ -401,7 +401,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       // the man in the white smock walks the empty, closed gallery to her and lifts her down
       const x = peruX(t), at: V3 = Ga(x, 0, 6.15), arrived = t > T_LIFTED - 0.25;
       if (!arrived) walker(1, PERU, "peru", at, 1, 0, ex<Expr>(t, [0, "nervous"], [T_WORKER - 0.4, "grin"]), 1.5);
-      else P({ i: 1, o: PERU, key: "peru", at, fo: t < T_LIFTED + 0.5 ? { mode: "fall", expr: "grin" } : stand("grin", { prop: "photo" }) });
+      else P({ i: 1, o: PERU, key: "peru", at, fo: t < T_LIFTED + 0.5 ? { mode: "fall", expr: "grin" } : stand("grin", { prop: "hold" }) });
       const u = smooth((t - T_LIFTED) / 0.5), v2 = smooth((t - T_LIFTED - 0.4) / 0.5);
       if (v2 < 0.02) onWall(0.1 * u, 0.15 * u);
       else card(out, "monaF", 300, 400, monaF, [lerp(MONA[0], x + 0.15, v2), lerp(MONA[1] + 0.1, 1.38, v2), lerp(6.66, 6.05, v2)], FW * lerp(1, 0.62, v2), FH * lerp(1, 0.62, v2), { rot: -0.06 * v2 });
@@ -412,7 +412,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       const out1 = t > T_WALKED - 0.1, p0: V3 = Ga(-0.75, 0, 6.1);
       card(out, "frameE", 300, 400, emptyFrame, Ga(-1.55, 0.62, 6.62), FW * 0.9, FH * 0.9, { yaw: Math.PI + 0.25, rot: 0.08 });
       if (!out1) {
-        P({ i: 1, o: PERU, key: "peru", at: p0, fo: stand(ex<Expr>(t, [0, "grin"], [T_SMOCK - 0.2, "whistle"]), { prop: "photo" }) });
+        P({ i: 1, o: PERU, key: "peru", at: p0, fo: stand(ex<Expr>(t, [0, "grin"], [T_SMOCK - 0.2, "whistle"]), { prop: "hold" }) });
         const k = smooth((t - T_SMOCK + 0.25) / 0.3);
         if (k < 0.98) held(p0, false, lerp(1.25, 0.95, k), 0, lerp(0.85, 0.4, k));
         if (t > T_SMOCK - 0.1 && t < T_SMOCK + 0.3) card(out, "ml", 300, 200, motionL, near(p0, 1.0, 0.35, 0.2), 0.4, 0.26);
@@ -575,8 +575,8 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     case 24: {
       // 1914: she comes home: two officials carry her to the gate between cheering crowds
       const z = lerp(6.0, 12.2, smooth((t - 60.8) / 2.9));
-      P({ i: 170, o: OFFICIAL, key: "official", at: Pr(-0.42, 0, z), fo: stand(ex<Expr>(t, [0, "proud"], [T_1914, "smile"]), { prop: "photo" }) });
-      P({ i: 171, o: OFFICIAL, key: "official", at: Pr(0.42, 0, z - 0.05), fo: stand("proud", { prop: "photo" }) });
+      P({ i: 170, o: OFFICIAL, key: "official", at: Pr(-0.42, 0, z), fo: stand(ex<Expr>(t, [0, "proud"], [T_1914, "smile"]), { prop: "hold" }) });
+      P({ i: 171, o: OFFICIAL, key: "official", at: Pr(0.42, 0, z - 0.05), fo: stand("proud", { prop: "hold" }) });
       card(out, "monaF", 300, 400, monaF, Pr(0, 1.55 + bob(0, 0.02, 6), z + 0.2), FW * 0.85, FH * 0.85);
       walker(172, GEND, "gend", Pr(-0.9, 0, z - 1.3), 0, 1, "proud", 1.5, "march");
       for (let k = 0; k < 14; k++) {
