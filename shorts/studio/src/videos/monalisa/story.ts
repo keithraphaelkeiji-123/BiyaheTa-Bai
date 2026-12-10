@@ -178,7 +178,7 @@ const S23 = (f: number) => run([
   { f: 1712, s: (g) => dolly(Ga(0, 1.72, 4.2), MONA, pushK(g, 1712, 0.003), { fov: 40, roll: 0 }) },
   { f: F(T_CELEB) - 25, dur: 22, s: () => ({ pos: Ga(-1.9, 1.5, 2.2), look: Ga(0.2, 1.6, 6.6), fov: 50, roll: 0.04 }) }], f);
 // 24 1914: she comes home through the gate, the crowd cheering; low track
-const S24 = (f: number) => crane(f, 1824, 86, Pr(4.6, 1.1, 2.0), Pr(0, 1.8, 14), Pr(2.6, 1.5, 9.0), Pr(0, 2.2, 18), 50, 46, 0.02);
+const S24 = (f: number) => crane(f, 1824, 86, Pr(0.7, 1.3, 2.4), Pr(0, 1.6, 12), Pr(0.5, 1.7, 5.2), Pr(0, 2.0, 17), 50, 46, 0.02);
 // 25 today: behind the crowd and its phones, rising up and back to the tiny painting
 const S25 = (f: number) => crane(f, 1910, 100, Ga(0.3, 1.5, 2.2), MONA, Ga(0, 4.6, -3.0), Ga(0, 1.6, 6.6), 46, 52);
 
