@@ -10,3 +10,5 @@ shorts/lapland/audio/__pycache__/
 shorts/lapland/audio/mix.wav
 shorts/lapland/voice/*.wav
 shorts/lapland/voice/lap.dict
+shorts/monalisa/audio/stems/
+shorts/monalisa/audio/__pycache__/
