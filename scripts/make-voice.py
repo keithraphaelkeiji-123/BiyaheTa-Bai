@@ -74,18 +74,28 @@ def kokoro_voice(script, raw_wav):
     tape = v.get("tape_pitch", 1.0)  # >1: speak slower, then play faster (clean pitch-up, no echo/phasing)
     lock = script.get("lock_timing") and os.path.exists(os.path.join(ROOT, "stories", script["id"], "timing.json"))
     locked = json.load(open(os.path.join(ROOT, "stories", script["id"], "timing.json")))["beats"] if lock else None
+    stats = []
     for line in script["lines"]:
-        audio, sr0 = k.create(line["say"], voice=style, speed=v.get("speed", 1.0) / tape, lang="en-us")
-        audio = trim_silence(audio, sr0)
-        if tape != 1.0 or locked:
-            target = None
-            if locked:  # invert the word-time estimate below so the line keeps its exact length
-                bt = locked[line["beat"]]
-                ws = [len(w.strip(".,!?")) + 1.5 + pause_of(w) for w in line["say"].split()]
-                target = (bt["endMs"] - bt["startMs"]) / 1000 * sum(ws) / (sum(ws) - pause_of(line["say"].split()[-1]))
-            audio = tape_and_fit(audio, sr0, tape, target, sr)
-        else:
-            audio = resample(audio, sr0, sr)
+        target = None
+        if locked:  # invert the word-time estimate below so the line keeps its exact length
+            bt = locked[line["beat"]]
+            ws = [len(w.strip(".,!?")) + 1.5 + pause_of(w) for w in line["say"].split()]
+            target = (bt["endMs"] - bt["startMs"]) / 1000 * sum(ws) / (sum(ws) - pause_of(line["say"].split()[-1]))
+        # Let Kokoro itself hit the target length by adjusting its speaking speed (no time-stretching,
+        # which smears the voice). Lengths are measured after the tape pitch-up (which shortens by 1/tape).
+        speed = v.get("speed", 1.0) / tape
+        for _ in range(6):
+            raw_a, sr0 = k.create(line["say"], voice=style, speed=speed, lang="en-us")
+            raw_a = trim_silence(raw_a, sr0)
+            d = len(raw_a) / sr0 / tape
+            if not target or abs(d - target) / target < 0.008:
+                break
+            speed *= d / (target * 0.997)
+        audio = resample(raw_a, sr0, sr, tape)
+        if target:  # pad/trim the last few milliseconds of silence so the line is exactly on time
+            n = int(round(target * sr))
+            audio = np.pad(audio, (0, max(0, n - len(audio))))[:n]
+        stats.append(f"{line['beat']}: speed {speed * tape:.2f}")
         dur = len(audio) / sr
         # spread the line's duration over its words by length, with extra weight for pauses
         toks = line["say"].split()
@@ -101,6 +111,7 @@ def kokoro_voice(script, raw_wav):
         out += [audio, np.zeros(int(gap * sr), np.float32)]
         t += dur + gap
     sf.write(raw_wav, np.concatenate(out), sr)
+    print("  kokoro line speeds:", ", ".join(stats))
     return words
 
 
@@ -233,7 +244,7 @@ def make_music(seconds, path, opts, sr=44100):
             j0, j1 = int(s0 * sr), min(n, int((s0 + 0.6) * sr))
             at = t[j0:j1] - s0
             f = hz(arp[(k * 3) % 4] + 12)
-            out[j0:j1] += 0.06 * np.exp(-at * 7) * (np.sin(2 * np.pi * f * at) + 0.25 * np.sin(4 * np.pi * f * at))
+            out[j0:j1] += 0.025 * np.exp(-at * 16) * (np.sin(2 * np.pi * f * at) + 0.15 * np.sin(4 * np.pi * f * at))
     out = lfilter([0.18], [1, -0.82], out).astype(np.float32)  # soften highs
     fade = np.clip((seconds - t) / 1.5, 0, 1) * np.clip(t / 0.5, 0, 1)
     out = (out * fade / (np.abs(out).max() + 1e-6) * 0.9).astype(np.float32)
@@ -338,7 +349,9 @@ def main():
             make_music(timing["durationMs"] / 1000, path, script["music"])
         timing["audio"]["music"] = f"audio/{sid}/music.mp3"
         timing.setdefault("cues", []).insert(0, {"src": timing["audio"]["music"], "startMs": 0,
-                                                 "endMs": timing["durationMs"], "volume": script["music"].get("volume", 0.15)})
+                                                 "endMs": timing["durationMs"], "volume": script["music"].get("volume", 0.15),
+                                                 # lower the music while the voice speaks
+                                                 "duck": [[l["startMs"], l["endMs"]] for l in lines.values()], "duckTo": 0.45})
     json.dump(timing, open(os.path.join(story_dir, "timing.json"), "w"), indent=2)
     print(f"✓ {sid}: {len(words)} words, {timing['durationMs'] / 1000:.2f}s")
     for b, l in lines.items():

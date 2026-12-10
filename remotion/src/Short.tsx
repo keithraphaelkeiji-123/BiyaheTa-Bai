@@ -4,7 +4,7 @@ import { AbsoluteFill, Audio, OffthreadVideo, Sequence, interpolate, spring, sta
 import type { Caption } from '@remotion/captions';
 import { Captions } from './Captions';
 
-export type Cue = { src: string; startMs: number; endMs?: number; volume?: number };
+export type Cue = { src: string; startMs: number; endMs?: number; volume?: number; duck?: number[][]; duckTo?: number };
 export type ShortProps = Record<string, unknown> & {
   plate: string;
   captions: Caption[];
@@ -36,11 +36,19 @@ const CueAudio: React.FC<{ cue: Cue }> = ({ cue }) => {
   const len = cue.endMs ? Math.round(((cue.endMs - cue.startMs) / 1000) * fps) : durationInFrames - from;
   const v = cue.volume ?? 1;
   const fade = Math.min(10, Math.floor(len / 3));
+  // ducking: dip toward duckTo while any listed span (e.g. a voice line) is playing, with ~0.2 s ramps
+  const duckAt = (f: number) => {
+    if (!cue.duck) return 1;
+    const ms = cue.startMs + (f / fps) * 1000;
+    let k = 0;
+    for (const [a, b] of cue.duck) k = Math.max(k, Math.min(1, (ms - a + 200) / 200, (b + 350 - ms) / 200));
+    return 1 - (1 - (cue.duckTo ?? 0.5)) * Math.max(0, k);
+  };
   return (
     <Sequence from={from} durationInFrames={Math.max(1, len)} layout="none">
       <Audio
         src={staticFile(cue.src)}
-        volume={f => (cue.endMs ? interpolate(f, [0, 3, len - fade, len], [0, v, v, 0], { extrapolateRight: 'clamp' }) : v)}
+        volume={f => (cue.endMs ? interpolate(f, [0, 3, len - fade, len], [0, v, v, 0], { extrapolateRight: 'clamp' }) : v) * duckAt(f)}
       />
     </Sequence>
   );

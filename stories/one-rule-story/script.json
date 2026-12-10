@@ -7,8 +7,8 @@
   "voice": {
     "engine": "kokoro",
     "kokoro_voice": {
-      "am_puck": 0.35,
-      "af_heart": 0.65
+      "af_heart": 0.6,
+      "af_bella": 0.4
     },
     "speed": 1.0,
     "pitch": 1.0,
@@ -21,7 +21,7 @@
       "style": 0.55,
       "use_speaker_boost": true
     },
-    "tape_pitch": 1.7
+    "tape_pitch": 1.42
   },
   "lines": [
     {
