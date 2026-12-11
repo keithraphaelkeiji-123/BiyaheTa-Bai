@@ -190,7 +190,7 @@ const S23 = (f: number) => dolly(Pa(12.2, 1.45, -2.8), Pa(16.0, 1.55, -9.2), pus
 // 24 autumn: leaves blow, the taxi pulls up at the hotel, he steps out
 const S24 = (f: number) => crane(f, 1750, 60, Pa(-40.2, 1.6, -7.6), Pa(-45.0, 1.6, -3.4), Pa(-41.8, 1.5, -7.3), Pa(-45.2, 1.5, -3.6), 50, 46, -0.03);
 // 25 the salon again, high: new dealers around the table, he points at the drawing
-const S25 = (f: number) => crane(f, 1810, 48, Ho(-0.6, 2.7, -3.7), Ho(-1.9, 1.0, 0.6), Ho(-1.0, 2.35, -3.1), Ho(-2.0, 1.05, 0.6), 54, 52, 0.03);
+const S25 = (f: number) => crane(f, 1810, 48, Ho(-1.2, 2.8, -3.9), Ho(-2.4, 1.1, 0.4), Ho(-1.5, 2.5, -3.4), Ho(-2.6, 1.15, 0.4), 60, 58, 0.03);
 // 26 the street: a dealer runs to the police; the gendarmes burst out
 const S26 = (f: number) => crane(f, 1858, 57, Pa(8.6, 1.0, -2.4), Pa(15.5, 1.6, -8.5), Pa(10.6, 1.1, -3.4), Pa(15.8, 1.6, -8.2), 52, 48, 0.04);
 // 27 the chase: tracking fast beside them, the tower behind
@@ -240,7 +240,7 @@ export const whipAmount = whipAt;
 // ---------------- lens ----------------
 export type Dof = { f: number; dur?: number; cInf: number; focus?: (f: number) => V3 };
 export const DOF: Dof[] = [
-  { f: 0, cInf: 4 }, { f: 88, cInf: 6 }, { f: 146, cInf: 3 }, { f: 226, cInf: 7, focus: () => Pa(-7.85, 0.92, -6.42) }, { f: 252, dur: 12, cInf: 7, focus: () => Pa(-8.2, 1.45, -7.45) }, { f: 290, cInf: 4 }, { f: 388, cInf: 1 },
+  { f: 0, cInf: 4 }, { f: 88, cInf: 6 }, { f: 146, cInf: 3 }, { f: 226, cInf: 7, focus: () => Pa(-7.85, 0.975, -6.42) }, { f: 252, dur: 12, cInf: 7, focus: () => Pa(-8.2, 1.45, -7.45) }, { f: 290, cInf: 4 }, { f: 388, cInf: 1 },
   { f: 450, cInf: 1.5 }, { f: 558, cInf: 0.5 }, { f: 612, cInf: 6 }, { f: 690, cInf: 3 }, { f: 808, cInf: 1 }, { f: 930, cInf: 4 },
   { f: 1010, cInf: 0.5 }, { f: 1062, cInf: 6 }, { f: 1092, cInf: 4 }, { f: 1158, cInf: 2 }, { f: 1234, cInf: 3 }, { f: 1330, cInf: 6 },
   { f: 1396, cInf: 5 }, { f: 1440, cInf: 3 }, { f: 1505, cInf: 4 }, { f: 1552, cInf: 3 }, { f: 1655, cInf: 3 }, { f: 1750, cInf: 3 },
