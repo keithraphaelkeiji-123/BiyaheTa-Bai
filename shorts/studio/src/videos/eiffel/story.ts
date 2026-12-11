@@ -144,13 +144,13 @@ const S2 = (f: number) => dolly(Pa(-11.25, 1.72, 50.6), Pa(-12.2, 1.68, 52.1), p
 // 3 the cafe terrace: tracking along the tables to him
 const S3 = (f: number) => crane(f, 146, 80, Pa(-2.6, 1.35, -2.2), Pa(-8.3, 1.05, -7.4), Pa(-6.2, 1.25, -4.2), Pa(-8.2, 1.1, -7.3), 50, 44, 0.02);
 // 4 macro: the calling card between his fingers, his grin behind; rack to the coin
-const S4 = (f: number) => dolly(Pa(-7.75, 1.2, -5.95), Pa(-8.05, 1.08, -7.05), pushK(f, 226, 0.003), { fov: 38, roll: -0.03 });
+const S4 = (f: number) => dolly(Pa(-7.7, 1.22, -5.9), Pa(-8.1, 1.3, -7.2), pushK(f, 226, 0.003), { fov: 38, roll: -0.03 });
 // 5 the newspaper up; it lowers on "upkeep" to show his idea
 const S5 = (f: number) => dolly(Pa(-8.6, 1.18, -5.6), Pa(-8.2, 1.15, -7.2), pushK(f, 290, 0.002), { fov: 44, roll: 0.02 });
 // 6 low at the foot of the north-west leg looking up: painters on ropes, rust falling
-const S6 = (f: number) => crane(f, 388, 62, Pa(-9.0, 1.2, 48.0), Pa(-16, 18, 62), Pa(-10.5, 1.5, 50.0), Pa(-16.5, 24, 63), 62, 60, 0.05);
+const S6 = (f: number) => crane(f, 388, 62, Pa(-10.8, 8.0, 54.8), Pa(-14.0, 11.5, 62.0), Pa(-11.6, 12.0, 56.4), Pa(-14.2, 15.5, 63.2), 54, 50, 0.05);
 // 7 1889, golden: through the fair crowd, craning up to the banner under the first floor
-const S7 = (f: number) => crane(f, 450, 108, Pa(5.0, 1.6, 34), Pa(0, 6, 60), Pa(3.0, 7.0, 30), Pa(0, 21, 66), 56, 52, 0.02);
+const S7 = (f: number) => crane(f, 490, 68, Pa(5.0, 1.6, 34), Pa(0, 6, 60), Pa(3.0, 7.0, 30), Pa(0, 21, 66), 56, 52, 0.02);
 // 8 the fair blows away and the tower ages: pull back down the Champ de Mars
 const S8 = (f: number) => crane(f, 558, 54, Pa(1.5, 6.0, 30), Pa(0, 24, 70), Pa(1.0, 3.0, 10), Pa(0, 40, 80), 54, 58, -0.02);
 // 9 macro: the desk by lamplight, the stamp comes down on the letterhead; rack to his grin
@@ -160,11 +160,11 @@ const S9 = (f: number) => run([
 // 10 the cheval mirror: him in profile, his reflection facing us; slow push
 const S10 = (f: number) => crane(f, 690, 118, Rm(0.9, 1.55, 1.9), Rm(-1.5, 1.45, -0.6), Rm(0.2, 1.6, 1.1), Rm(-1.6, 1.5, -0.6), 50, 42, -0.03);
 // 11 the grand hotel: crane down the facade as the dealers file in
-const S11 = (f: number) => crane(f, 808, 110, Pa(-38, 13, 9), Pa(-47, 9, -11), Pa(-41.5, 2.0, 2.5), Pa(-46.5, 2.6, -10), 56, 50, 0.02);
+const S11 = (f: number) => crane(f, 808, 66, Pa(-38, 13, 9), Pa(-47, 9, -11), Pa(-41.5, 2.0, 2.5), Pa(-46.5, 2.6, -10), 56, 50, 0.02);
 // 12 the salon by lamplight: low across the table as he whispers and they lean in
-const S12 = (f: number) => dolly(Ho(2.8, 1.15, -2.9), Ho(-1.6, 1.3, 0.5), pushK(f, 930, 0.004), { fov: 52, roll: -0.03 });
+const S12 = (f: number) => dolly(Ho(1.9, 1.62, -2.5), Ho(-2.3, 1.2, 0.6), pushK(f, 930, 0.004), { fov: 54, roll: -0.03 });
 // 13 the dream, golden: the tower comes down in a heap of girders and dust
-const S13 = (f: number) => crane(f, 1010, 52, Pa(34, 10, 18), Pa(0, 30, 80), Pa(30, 6, 26), Pa(0, 18, 80), 58, 56, 0.03);
+const S13 = (f: number) => crane(f, 1010, 52, Pa(34, 10, 18), Pa(0, 30, 80), Pa(30, 10, 26), Pa(0, 16, 80), 58, 56, 0.03);
 // 14 close: "top secret", finger to his lips
 const S14 = (f: number) => dolly(Ho(-2.6, 1.6, -1.05), Ho(-3.5, 1.62, 0.15), pushK(f, 1062, 0.006), { fov: 40, roll: 0.04 });
 // 15 push in on Poisson across the table
@@ -240,7 +240,7 @@ export const whipAmount = whipAt;
 // ---------------- lens ----------------
 export type Dof = { f: number; dur?: number; cInf: number; focus?: (f: number) => V3 };
 export const DOF: Dof[] = [
-  { f: 0, cInf: 4 }, { f: 88, cInf: 6 }, { f: 146, cInf: 3 }, { f: 226, cInf: 7, focus: () => Pa(-7.98, 1.1, -6.45) }, { f: 252, dur: 12, cInf: 7, focus: () => Pa(-8.2, 1.45, -7.45) }, { f: 290, cInf: 4 }, { f: 388, cInf: 1 },
+  { f: 0, cInf: 4 }, { f: 88, cInf: 6 }, { f: 146, cInf: 3 }, { f: 226, cInf: 7, focus: () => Pa(-7.92, 1.0, -6.45) }, { f: 252, dur: 12, cInf: 7, focus: () => Pa(-8.2, 1.45, -7.45) }, { f: 290, cInf: 4 }, { f: 388, cInf: 1 },
   { f: 450, cInf: 1.5 }, { f: 558, cInf: 0.5 }, { f: 612, cInf: 6 }, { f: 690, cInf: 3 }, { f: 808, cInf: 1 }, { f: 930, cInf: 4 },
   { f: 1010, cInf: 0.5 }, { f: 1062, cInf: 6 }, { f: 1092, cInf: 4 }, { f: 1158, cInf: 2 }, { f: 1234, cInf: 3 }, { f: 1330, cInf: 6 },
   { f: 1396, cInf: 5 }, { f: 1440, cInf: 3 }, { f: 1505, cInf: 4 }, { f: 1552, cInf: 3 }, { f: 1655, cInf: 3 }, { f: 1750, cInf: 3 },

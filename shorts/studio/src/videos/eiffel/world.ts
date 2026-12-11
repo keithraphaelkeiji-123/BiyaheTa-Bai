@@ -166,8 +166,9 @@ const vehicle = (kind: Kind, paint: string) => {
     b.add(new THREE.CylinderGeometry(0.035, 0.035, 0.72, 8).translate(0, 0.37, 0), iron);
     b.add(new THREE.CylinderGeometry(0.2, 0.24, 0.03, 16).translate(0, 0.015, 0), iron);
     b.add(new THREE.CylinderGeometry(0.035, 0.03, 0.1, 10).translate(0.12, 0.81, 0.05), col("#f4f2ec"));
-    for (const sd of [-1, 1]) { const x = sd * 0.62; bx(b, cane, x - 0.2, 0.44, -0.2, x + 0.2, 0.48, 0.2); bx(b, cane, x + sd * 0.17, 0.48, -0.2, x + sd * 0.21, 0.95, 0.2);
-      for (const [dx, dz] of [[-0.17, -0.17], [0.17, -0.17], [-0.17, 0.17], [0.17, 0.17]] as const) bx(b, iron, x + dx - 0.015, 0, dz - 0.015, x + dx + 0.015, 0.44, dz + 0.015); }
+    // one cane chair behind the table (the sitter's card stands in front of it), its back away from the camera
+    { const z = -0.72; bx(b, cane, -0.2, 0.44, z - 0.2, 0.2, 0.48, z + 0.2); bx(b, cane, -0.2, 0.48, z - 0.21, 0.2, 0.95, z - 0.17);
+      for (const [dx, dz] of [[-0.17, -0.17], [0.17, -0.17], [-0.17, 0.17], [0.17, 0.17]] as const) bx(b, iron, dx - 0.015, 0, z + dz - 0.015, dx + 0.015, 0.44, z + dz + 0.015); }
   } else if (kind === "sign") {
     // the SOLD board on a post (faces -z)
     bx(b, col("#4a3020"), -0.05, 0, -0.05, 0.05, 1.5, 0.05);
@@ -367,9 +368,9 @@ export class World {
         for (let i = 0; i < 24; i++) { const u = (i + 0.5) / 24, x = lerp(x0, x1, u), z = lerp(z0, z1, u), y = 9 - 1.2 * Math.sin(u * Math.PI); fb.add(new THREE.ConeGeometry(0.28, 0.7, 3).rotateX(Math.PI).translate(x, y - 0.35, z), fm[i % 3]); }
         fb.build(this.expo, false);
       }
-      const ban = plane(this.expo, 22, 2.4, lam("expoBan", () => ({ map: signTexC("expoT", "EXPOSITION UNIVERSELLE  1889", "#f4ecd8", "#a8202a", 2048, 224, "serif"), side: THREE.DoubleSide })), 0, 18.3, 80 - towerW(19) - 1.45, 0);
+      const ban = plane(this.expo, 22, 2.4, lam("expoBan", () => ({ map: signTexC("expoT", "EXPOSITION UNIVERSELLE  1889", "#f4ecd8", "#a8202a", 2048, 224, "serif"), side: THREE.DoubleSide })), 0, 18.3, 80 - towerW(19) - 1.45, Math.PI);
       ban.name = "banner";
-      for (const x of [-10, 10]) { const f = plane(this.expo, 2.0, 1.3, lam("flagM", () => ({ map: flagT(), side: THREE.DoubleSide })), x, 23.8, 80 - towerW(22) - 1.4); f.name = "flag"; }
+      for (const x of [-10, 10]) { const f = plane(this.expo, 2.0, 1.3, lam("flagM", () => ({ map: flagT(), side: THREE.DoubleSide })), x, 23.8, 80 - towerW(22) - 1.4, Math.PI); f.name = "flag"; }
       Pg.add(this.expo); }
     Pg.position.set(...PARIS); R.add(Pg);
 
