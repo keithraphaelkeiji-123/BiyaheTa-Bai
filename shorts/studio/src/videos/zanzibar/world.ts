@@ -175,7 +175,6 @@ const steamer = (b: Batch, kind: "cruiser" | "gunboat" | "yacht", L: number, dec
   bx(b, white, -B * 0.42, deck + 2.12, bz - 1.4, B * 0.42, deck + 3.4, bz + 0.6);
   bx(b, col("#2a3a4a"), -B * 0.38, deck + 2.7, bz + 0.58, B * 0.38, deck + 3.2, bz + 0.64);
   bx(b, col("#d8d0c0"), -B * 0.5, deck + 3.4, bz - 1.6, B * 0.5, deck + 3.52, bz + 0.8);
-  for (const sd of [-1, 1]) line(b, col("#d8d0c0"), V(sd * B * 0.5, deck + 4.2, bz - 1.6), V(sd * B * 0.5, deck + 4.2, bz + 0.8), 0.04);
   // funnels and ventilators
   const fz = cru ? [-L * 0.04, -L * 0.15] : yacht ? [-L * 0.04] : [-L * 0.06];
   for (const z of fz) funnel(b, z, deck + 2.0, yacht ? 0.8 : cru ? 1.25 : 1.0, yacht ? 4.6 : cru ? 7.5 : 6.2, yacht ? "#d8a850" : "#d8b46a");
@@ -435,7 +434,6 @@ export class World {
       for (const [x, z, s, l, y] of [[-30, -3, 1.0, 0.12, 0.3], [-19, -3.5, 0.9, 0.18, 2.6], [16.5, -3, 1.05, 0.14, 0.8], [44, -3.5, 1.0, 0.16, 2.2], [56, -2.8, 0.95, 0.1, 0.4], [86, -3, 1.0, 0.15, 2.8], [-50, -3, 1.0, 0.14, 1.2], [-70, -3.5, 0.9, 0.12, 2.0], [64, -3, 0.8, 0.18, 1.0], [96, -3, 0.95, 0.12, 0.6]] as const) palm(hb, x, z, s, l, y);
       for (let i = 0; i < 18; i++) palm(hb, -110 + i * 13 + (i % 3) * 2, -30 - (i % 2) * 3, 1.15, 0.08, i * 1.3);
       // a mooring buoy and chain for the Glasgow, harbour posts
-      hb.add(new THREE.SphereGeometry(0.5, 12, 8).translate(GLASGOW.x + 18, WY + 0.2, GLASGOW.z), col("#c8282a"));
     }
     hb.build(Hg);
     // the clock dial face (painted numerals): the hands are effect cards in cast.ts

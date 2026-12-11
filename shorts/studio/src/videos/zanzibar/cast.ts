@@ -487,7 +487,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       const k = khalidWalk(t), dx = 0.55, dz = -0.83;
       walker(1, KHALID, "kh", k, dx, dz, ex<Expr>(t, [0, "stern"], [T_SEIZE, "angry"]), 1.7, "march");
       if (t > T_SEIZE) card(out, "khpoint", 300, 220, motionL, near(k, 1.4, 0.4, 0.1), 0.4, 0.26, { soft: true });
-      for (let j = 0; j < 6; j++) { const kk = khalidWalk(t - 0.45 - 0.3 * j); walker(60 + j, MAN(j), `m${j % 3}`, [kk[0] - 0.9 + 1.8 * (j % 2), 0, kk[2] + 0.4], dx, dz, ex<Expr>(t, [0, "stern"], [T_SEIZE + 0.1 * j, "angry"]), 1.7, "march"); }
+      for (let j = 0; j < 6; j++) { const kk = khalidWalk(t - 0.2 - 0.28 * j), fp: V3 = [kk[0] + 0.9 + 0.8 * (j % 3), 0, kk[2] + 0.3]; if (Math.hypot(cam.pos.x - fp[0], cam.pos.z - fp[2]) < 3.2) continue; walker(60 + j, MAN(j), `m${j % 3}`, fp, dx, dz, ex<Expr>(t, [0, "stern"], [T_SEIZE + 0.1 * j, "angry"]), 1.7, "march"); }
       for (let j = 0; j < 2; j++) P({ i: 70 + j, o: COURT(j + 1), key: `c${(j + 1) % 3}`, at: Hb(-2 + 3 * j, 0, -12.6), fo: stand(ex<Expr>(t, [0, "neutral"], [T_SEIZE + 0.2, "shock"]), { tilt: -0.06 }) });
       break;
     }
@@ -521,7 +521,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     case 9: {
       // the five warships steam in from the east, smoke streaming
       fleet(); glasgow(); poleAndFlag(); harbourLife();
-      for (const sh of SHIPS) if (t < 21.6) { const b = SP(sh, t, 0, 0.3, sh.L / 2 + 0.5); card(out, `bw${PH(t, 2, 4)}`, 600, 600, splash(0.3 + 0.1 * PH(t, 2, 4)), [b[0] - 0.5, b[1] + 0.4, b[2]], 3.2, 2.2); }
+      for (const sh of SHIPS) if (t > 17 && t < 21.6) { const b = SP(sh, t, 0, 0.3, sh.L / 2 + 0.5); card(out, `bw${PH(t, 2, 4)}`, 600, 600, splash(0.3 + 0.1 * PH(t, 2, 4)), [b[0] - 0.5, b[1] + 0.4, b[2]], 3.2, 2.2); }
       break;
     }
     case 10: {
@@ -560,10 +560,10 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       // high: the courtyard fills: men with rifles stream in, old cannons are rolled to the wall
       glasgow(); poleAndFlag(); dhows();
       for (let k = 0; k < 26; k++) { const row = k % 4, col = Math.floor(k / 4), arrive = 29.6 + 0.1 * k, u = clamp01((t - arrive) / 1.4);
-        const x = -3 + col * 1.5 + (row % 2) * 0.7, z = -5.0 - row * 1.9;
+        const x = -3 + col * 1.5 + (row % 2) * 0.7, z = -5.8 - row * 1.8;
         if (u < 1) walker(90 + k, MAN(k), `m${k % 3}`, Hb(lerp(-7, x, u), 0, lerp(-2.4, z, u)), x + 7, z + 2.4, "stern", 1.8, "march");
         else P({ i: 90 + k, o: MAN(k), key: `m${k % 3}`, at: Hb(x, 0, z), fo: stand(ex<Expr>(t, [0, "stern"], [T_MEN, "proud"]), { tilt: 0.03 * Math.sin(t * 2 + k) }) }); }
-      for (let k = 0; k < 3; k++) { const u = clamp01((t - T_CANNON + 0.4 - 0.15 * k) / 1.1); veh("cannon", "#3a3a3e", Hb(-4 + 5 * k, 0, lerp(-9, -3.4, u)), 0); if (u > 0 && u < 1) P({ i: 120 + k, o: MAN(k + 1, false), key: `mu${k}`, at: Hb(-4 + 5 * k, 0, lerp(-9, -3.4, u) - 2.8), fo: stand("pained", { prop: "hold", tilt: 0.18 }) }); }
+      for (let k = 0; k < 3; k++) { const u = clamp01((t - T_CANNON + 1.7 - 0.2 * k) / 1.2); const cx = lerp(-9.5, -4 + 5 * k, u); veh("cannon", "#3a3a3e", Hb(cx, 0, -3.3), 0); if (u > 0 && u < 1) P({ i: 120 + k, o: MAN(k + 1, false), key: `mu${k}`, at: Hb(cx - 1.4, 0, -3.9), fo: stand("pained", { prop: "hold", tilt: 0.18 }) }); }
       break;
     }
     case 15: {
@@ -601,10 +601,10 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       // the Glasgow fires back (one puff), then a shell hits her; she settles with her masts above water
       fleet(); glasgow(); poleAndFlag(); dhows(); fire(burnK(t), false);
       const gm = SP(GLASGOW, t, -GLASGOW.L * 0.16 - 0.9, GLASGOW.deck + 0.8, GLASGOW.L * 0.32);
-      burst("gf", gm, GLAS_FIRE, 2.4); for (let j = 0; j < 3; j++) puff(`gp${j}`, [gm[0] + 0.6 * j, gm[1], gm[2] + 1 + 0.8 * j], t - GLAS_FIRE - 0.04 * j, 2.4, 2.2 + 0.4 * j);
+      burst("gf", gm, GLAS_FIRE, 2.4); for (let j = 0; j < 3; j++) puff(`gp${j}`, [gm[0] + 0.6 * j, gm[1], gm[2] - 1.2 - 0.8 * j], t - GLAS_FIRE - 0.04 * j, 2.4, 2.2 + 0.4 * j);
       const hit = SP(GLASGOW, 0, -1, GLASGOW.deck + 1, 2);
       burst("gh", hit, GLAS_HIT, 7, 0.35, "#ffb040");
-      if (t > GLAS_HIT && t < GLAS_HIT + 1.3) { const k = (t - GLAS_HIT) / 1.3; card(out, `gsp${Math.round(k * 20)}`, 600, 600, splash(k), [hit[0], WY + 3.2, hit[2] + 1.5], 9, 9); }
+      if (t > GLAS_HIT && t < GLAS_HIT + 1.3) { const k = (t - GLAS_HIT) / 1.3; card(out, `gsp${Math.round(k * 20)}`, 600, 600, splash(k), [hit[0], WY + 0.2, hit[2] - 3.4], 7, 7); }
       for (let j = 0; j < 4; j++) puff(`gsm${j}`, [hit[0] + 2 * j - 3, WY + 2.5 + j, hit[2]], t - GLAS_HIT - 0.15 * j, 3.5, 5 + j, true);
       break;
     }
@@ -616,7 +616,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       const row = Math.sin(t * 4.2);
       for (let k = 0; k < 3; k++) { const ox = x - 1.6 + 1.2 * k;
         P({ i: 150 + k, o: SAILOR(k), key: `sl${k % 2}`, at: Hb(ox, WY + 0.32 + bob, bz), fo: sit(ex<Expr>(t, [0, "stern"], [T_PULL, "smile"]), { tilt: 0.12 * row }) });
-        for (const sd of [-1, 1]) card(out, "oar", 60, 600, oar, Hb(ox + 0.25 * row, WY + 0.3, bz + sd * 1.25), 0.07, 2.2, { rot: sd * (1.1 + 0.25 * row), yaw: Math.PI / 2 }); }
+        for (const sd of [-1, 1]) card(out, "oar", 60, 600, oar, Hb(ox + 0.25 * row, WY + 0.3, bz + sd * 1.25), 0.12, 2.0, { rot: sd * (1.1 + 0.25 * row), yaw: Math.PI / 2 }); }
       const pull = clamp01((t - T_PULL) / 0.9);
       P({ i: 155, o: SAILOR(1), key: "sl1", at: Hb(x + 2.2, WY + 0.32 + bob, bz + 0.3), fo: stand(ex<Expr>(t, [0, "stern"], [T_PULL, "pained"], [T_WATER, "grin"]), { prop: "hold", tilt: -0.25 + 0.2 * pull }) });
       if (t > 44.5) P({ i: 156, o: MAN(1, false), key: "mw", at: Hb(x + 2.6, WY - 1.2 + 1.5 * pull + bob, bz - 0.9), fo: stand(ex<Expr>(t, [0, "shock"], [T_WATER, "relief"]), { wave: 0.9 }) });
@@ -699,7 +699,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       // finale: the clerk unrolls the bill for the shells in front of Khalid's men; a pile of spent shells on the desk
       const k = smooth((t - T_BILL + 0.4) / 1.4);
       P({ i: 7, o: CLERK, key: "clk", at: Of(0, 0, 1.0), fo: sit(ex<Expr>(t, [0, "smile_closed"], [T_BILL, "smile"]), { prop: "point", headTilt: 0.04 }) });
-      for (let j = 0; j < 2; j++) P({ i: 180 + j, o: MAN(j, false), key: `mu${j}`, at: Of(0.85 + 0.55 * j, 0, -0.95 + 0.25 * j), fo: stand(ex<Expr>(t, [0, "nervous"], [T_SUPP, "stern"], [T_SHELLS - 0.2, "shock"]), { tilt: t > T_SHELLS ? -0.1 : 0 }) });
+      for (let j = 0; j < 2; j++) P({ i: 180 + j, o: MAN(j, false), key: `mu${j}`, at: Of(j ? -0.4 : 1.0, 0, j ? -0.85 : -0.7), fo: stand(ex<Expr>(t, [0, "nervous"], [T_SUPP, "stern"], [T_SHELLS - 0.2, "shock"]), { tilt: t > T_SHELLS ? -0.1 : 0 }) });
       card(out, `bill${Math.round(k * 20)}`, 600, 1200, billDraw(k), Of(0.05, 0.816, 0.2 - 0.32 * k), 0.42, 0.84, { flat: true, rot: Math.PI });
       veh("shells", "", Of(0.5, 0.81, -0.22), 0.3);
       if (t > T_SHELLS) card(out, `spk${PH(t, 3, 4)}`, 300, 300, sparkle(PH(t, 3, 4)), Of(0.5, 1.05, -0.22), 0.18, 0.18);

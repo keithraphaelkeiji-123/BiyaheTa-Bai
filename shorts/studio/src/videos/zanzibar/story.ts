@@ -65,7 +65,7 @@ export const SHIPS: ShipDef[] = [
 ];
 export const GLASGOW: ShipDef = { name: "Glasgow", kind: "yacht", x: -8, z: 26, L: 30, deck: 2.0 };
 /** steaming in (shot 9): each ship comes in from +x and stops at its berth around 21.6 s */
-export const shipX = (s: ShipDef, t: number) => s.kind === "yacht" ? s.x : t < 21.6 ? s.x + 3.2 * (21.6 - t) ** 1.25 : s.x;
+export const shipX = (s: ShipDef, t: number) => s.kind === "yacht" ? s.x : t > 17 && t < 21.6 ? s.x + 3.2 * (21.6 - t) ** 1.25 : s.x;
 export const SP = (s: ShipDef, t: number, lx: number, ly: number, lz: number): V3 => [shipX(s, t) - lz, WY + ly, s.z + lx];
 export const THRUSH = SHIPS[0];
 /** the Thrush's bow gun on the starboard side (palace side), the breakfast crate beside it */
@@ -176,7 +176,7 @@ const S7 = (f: number) => run([
 // 8 the consul turns to Hamud by the window: a two-shot, then push on Hamud's polite smile
 const S8 = (f: number) => crane(f, 480, 90, Of(2.8, 1.75, -2.2), Of(-0.2, 1.6, 3.0), Of(1.6, 1.68, -0.2), Of(-0.6, 1.62, 3.4), 50, 44, 0.02);
 // 9 low over the water: the warships steam in from the east (+x), smoke trailing; the camera glides with them
-const S9 = (f: number) => crane(f, 570, 70, Hb(70, 1.4, 44), Hb(110, 5, 80), Hb(58, 1.6, 40), Hb(30, 5, 72), 54, 50, 0.03);
+const S9 = (f: number) => crane(f, 570, 70, Hb(70, 1.4, 44), Hb(74, 5, 82), Hb(58, 1.6, 40), Hb(30, 5, 72), 54, 50, 0.03);
 // 10 over the gun's breech on the Thrush: it swings round onto the palace across the water
 const S10 = (f: number) => { const g = gunAt(23); return crane(f, 640, 60, add(g, [0.5, 1.95, 2.6]), add(g, [-2.4, 1.1, -7]), add(g, [0.3, 1.8, 2.2]), add(g, [-0.2, 1.5, -9]), 46, 40, -0.02); };
 // 11 the admiral's cabin by lamplight: Rawson writes at his desk (low, from beside the lamp)
@@ -202,8 +202,8 @@ const S18 = (f: number) => { const z = clamp01((T(f) - 40.55) / 0.5), zz = z * z
   return { pos: Hb(16 - 0.6 * T(f - 1196), 12, 80), look: Hb(-1, lerp(3, 8, zz), lerp(34, -14, zz)), fov: lerp(52, 24, zz), roll: -0.04 } as Shot; };
 // 19 the Glasgow fires her little gun, then is hit and settles: from the beach side, low
 const S19 = (f: number) => run([
-  { f: 1240, s: (g) => dolly(Hb(-27, 2.4, 6), Hb(-6, 2.6, 26), pushK(g, 1240, 0.002), { fov: 46, roll: 0.02 }) },
-  { f: Math.round(GLAS_HIT * FPS) + 4, dur: 16, s: () => ({ pos: Hb(-25, 2.6, 9), look: Hb(-7, 1.8, 26), fov: 50, roll: -0.03 }) }], f);
+  { f: 1240, s: (g) => dolly(Hb(-31, 2.6, 17), Hb(-6, 2.6, 26), pushK(g, 1240, 0.002), { fov: 46, roll: 0.02 }) },
+  { f: Math.round(GLAS_HIT * FPS) + 4, dur: 16, s: () => ({ pos: Hb(-29, 2.8, 18.5), look: Hb(-7, 1.8, 26), fov: 50, roll: -0.03 }) }], f);
 // 20 low on the water: the British cutter rows up and pulls a sailor out (the rowing moves +x toward the wreck)
 export const boatX = (t: number) => lerp(-26, -14.5, smooth((t - 43.8) / 2.0));
 const S20 = (f: number) => { const x = boatX(T(f)); return { pos: Hb(x - 4.2, 0.9, 34.5), look: Hb(x + 0.8, 0.7, 30.6), fov: 48, roll: 0.03 } as Shot; };
@@ -229,7 +229,7 @@ const S28 = (f: number) => crane(f, 1890, 72, Th(0.4, 1.5, -3.2), Th(0, 1.3, 4.5
 // 29 finale: the clerk unrolls the bill on the desk to Khalid's men; push down onto the bill and the pile of shells
 const S29 = (f: number) => run([
   { f: 1962, s: (g) => crane(g, 1962, 70, Of(0.35, 2.2, -3.2), Of(0.3, 1.05, 0.3), Of(0.3, 2.05, -2.6), Of(0.3, 1.05, 0.3), 52, 48, 0.02) },
-  { f: 2072, dur: 36, s: () => ({ pos: Of(0.2, 2.05, -0.95), look: Of(0.15, 0.82, -0.1), fov: 46, roll: 0.0 }) }], f);
+  { f: 2072, dur: 36, s: () => ({ pos: Of(0.22, 2.15, -0.6), look: Of(0.22, 0.82, -0.04), fov: 46, roll: 0.0 }) }], f);
 
 const CAMS: Record<number, Key[]> = Object.fromEntries([S1, S2, S3, S4, S5, S6, S7, S8, S9, S10, S11, S12, S13, S14, S15, S16, S17, S18, S19, S20, S21, S22, S23, S24, S25, S26, S27, S28, S29].map((S, i) => [i + 1, [{ f: SHOTS[i].a, s: S }]]));
 const KICKS: [number, number][] = [[HOOK_FIRE, 1.0], [T_CROWNS, 0.3], [T_TREATY, 0.3], [T_AIM, 0.3], [T_BUDGE, 0.4], [OPEN_FIRE, 1.0], [OPEN_FIRE + 0.25, 0.8],
