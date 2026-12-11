@@ -66,6 +66,12 @@
   9. FLOOR FLICKER (user, Waka Waka): the floor glitched in some parts (z-fighting: roads, rugs, decals or planes almost
      on top of the ground). Lift overlays clearly (>= 0.03) or use polygonOffset/depthWrite off, and QA in MOVING
      clips (a short low-res video of each moving shot), not only stills, since flicker does not show in stills.
+  10. MOTION GLITCHES (user rated The 38-Minute War 7/10, "many glitches"): after every render, review the FINISHED MP4
+     at 6 fps (contact sheets of 6 s each, timestamps on) before delivering; stills miss things that move. Found there:
+     a scripted move (ships steaming in) also ran during other shots and slid the set past a parked camera; followers
+     walking into the lens; props rolling through a crowd; rails/yards floating without supports; splashes or smoke
+     spawned inside a hull; a jetty or lamp blocking the frame; half faces at the frame edge. Clamp every timed motion
+     to the shots it belongs to, cull cards within ~3 m of the camera, and give each prop a path clear of people.
 - Never repeat a topic. Done already: the Emu War and the Great Hanoi Rat Hunt (the user made them themselves), plus every title on the
   shelf (The Lake That Went Down the Drain, Strong, The Sweetest Disaster, Twice, Miss Unsinkable, The Bridge That
   Fell for a Song, The Dancing Plague, The Great Stink, Tarrare's Spy Mission, The Pig War, the Boston horse flu fire, the
