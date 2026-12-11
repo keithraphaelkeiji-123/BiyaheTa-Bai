@@ -115,11 +115,20 @@ const vehicle = (kind: Kind, paint: string) => {
   const lights: THREE.Mesh[] = [];
   if (kind === "trunk" || kind === "trunkOpen") {
     const wood = col(paint), band = col("#3a2a1a");
-    bx(b, wood, -0.5, 0, -0.3, 0.5, 0.48, 0.3); for (const x of [-0.38, 0, 0.38]) bx(b, band, x - 0.035, -0.005, -0.305, x + 0.035, 0.485, 0.305);
+    // hollow body (floor + 4 walls) so the open trunk shows what is inside
+    bx(b, wood, -0.5, 0, -0.3, 0.5, 0.06, 0.3);
+    bx(b, wood, -0.5, 0, -0.3, 0.5, 0.48, -0.26); bx(b, wood, -0.5, 0, 0.26, 0.5, 0.48, 0.3);
+    bx(b, wood, -0.5, 0, -0.26, -0.46, 0.48, 0.26); bx(b, wood, 0.46, 0, -0.26, 0.5, 0.48, 0.26);
+    for (const x of [-0.38, 0, 0.38]) { bx(b, band, x - 0.035, -0.005, -0.305, x + 0.035, 0.485, -0.295); bx(b, band, x - 0.035, -0.005, 0.295, x + 0.035, 0.485, 0.305); }
     bx(b, brass, -0.06, 0.36, -0.315, 0.06, 0.46, -0.3);
-    const lid = new THREE.Group(), lb = new Batch(); bx(lb, wood, -0.5, 0, -0.6, 0.5, 0.12, 0); for (const x of [-0.38, 0, 0.38]) bx(lb, band, x - 0.035, -0.005, -0.605, x + 0.035, 0.125, 0.005); lb.build(lid);
-    lid.position.set(0, 0.48, 0.3); lid.rotation.x = kind === "trunkOpen" ? 1.95 : 0; g.add(lid);
-    if (kind === "trunkOpen") { bx(b, col("#e8dcc0"), -0.46, 0.3, -0.26, 0.46, 0.32, 0.26); bx(b, col("#c8b890"), -0.46, 0.32, -0.26, 0.46, 0.34, -0.2); }
+    if (kind === "trunkOpen") {
+      // lid flung up and resting just past upright behind the trunk; the false bottom lifted and leaning on the back wall
+      bx(b, wood, -0.5, 0.48, 0.3, 0.5, 1.08, 0.42); for (const x of [-0.38, 0, 0.38]) bx(b, band, x - 0.035, 0.48, 0.295, x + 0.035, 1.085, 0.425);
+      bx(b, col("#e8dcc0"), -0.46, 0.06, -0.26, 0.46, 0.22, 0.26);
+      bx(b, col("#c8b890"), -0.44, 0.22, 0.2, 0.44, 0.5, 0.24);
+    } else {
+      bx(b, wood, -0.5, 0.48, -0.3, 0.5, 0.6, 0.3); for (const x of [-0.38, 0, 0.38]) bx(b, band, x - 0.035, 0.475, -0.305, x + 0.035, 0.605, 0.305);
+    }
   } else if (kind === "easel") {
     const w = col("#8a5a32");
     line(b, w, V(-0.35, 0, -0.1), V(0, 1.9, 0), 0.025); line(b, w, V(0.35, 0, -0.1), V(0, 1.9, 0), 0.025); line(b, w, V(0, 0, 0.45), V(0, 1.6, 0.02), 0.025);

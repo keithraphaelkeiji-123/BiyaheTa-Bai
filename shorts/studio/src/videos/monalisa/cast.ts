@@ -500,7 +500,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       // flashback (golden): the handyman fits the glass case over her; a foreman checks it off
       P({ i: 1, o: PERU, key: "peru", at: Ga(0.82, 0, 6.05), fo: stand(ex<Expr>(t, [0, "smile"], [T_PERUGGIA, "proud"], [T_BUILD, "grin"]), { prop: "wrenchUp", tilt: 0.04 * Math.sin(t * 6) }) });
       veh("ladder", "#a87a4a", Ga(-0.95, 0, 6.35), 0.2);
-      P({ i: 110, o: GUARD, key: "guard", at: Ga(1.7, 0, 5.0), fo: stand(ex<Expr>(t, [0, "neutral"], [T_GLASS - 0.2, "smile"]), { prop: "paper" }) });
+      profile(110, GUARD, "guard", Ga(-0.6, 0, 5.6), 1, 0, ex<Expr>(t, [0, "neutral"], [T_GLASS - 0.2, "smile"]));
       break;
     }
     case 16: {
@@ -515,8 +515,8 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       // top-down in the attic: the trunk lid flies open, the false bottom lifts: there she is
       const open = t > T_TRUNK + 0.15;
       veh(open ? "trunkOpen" : "trunk", "#6a4428", Rm(0.8, 0, 1.45), 0);
-      if (open) card(out, "monaFlat", 300, 436, monaP, Rm(0.8, 0.355, 1.45), 0.5 * smooth((t - T_TRUNK - 0.15) / 0.25) + 0.01, 0.72 * smooth((t - T_TRUNK - 0.15) / 0.25) + 0.01, { flat: true, rot: Math.PI / 2 });
-      P({ i: 1, o: PERU, key: "peru", at: Rm(0.85, 0, 2.25), fo: stand(ex<Expr>(t, [0, "nervous"], [T_TRUNK + 0.2, "grin"], [T_YEARS, "proud"])) });
+      if (open) card(out, "monaFlat", 300, 436, monaP, Rm(0.8, 0.235, 1.39), 0.34 * smooth((t - T_TRUNK - 0.15) / 0.25) + 0.01, 0.48 * smooth((t - T_TRUNK - 0.15) / 0.25) + 0.01, { flat: true, rot: Math.PI });
+      P({ i: 1, o: PERU, key: "peru", at: Rm(0.85, 0, 2.0), fo: stand(ex<Expr>(t, [0, "nervous"], [T_TRUNK + 0.2, "grin"], [T_YEARS, "proud"])) });
       break;
     }
     case 18: {

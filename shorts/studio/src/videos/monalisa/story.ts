@@ -147,7 +147,7 @@ const S10 = (f: number) => crane(f, 726, 58, Po(-2.8, 1.3, -3.0), Po(0.4, 1.35, 
 // 11 low on the young painter under the lamp, the detective jabbing a finger; push to a close-up on "Picasso"
 const S11 = (f: number) => run([
   { f: 784, s: (g) => dolly(Po(0.9, 1.0, -2.9), Po(0.05, 1.25, -0.1), pushK(g, 784, 0.003), { fov: 48, roll: 0.03 }) },
-  { f: F(T_PICASSO) - 20, dur: 18, s: () => ({ pos: Po(0.2, 1.3, -1.45), look: Po(0.0, 1.32, -0.3), fov: 42, roll: -0.02 }) }], f);
+  { f: F(T_PICASSO) - 20, dur: 18, s: () => ({ pos: Po(0.4, 1.2, -1.75), look: Po(0.05, 1.12, -0.3), fov: 46, roll: -0.02 }) }], f);
 // 12 high behind the crowd: the gates open and Paris pours in
 const S12 = (f: number) => crane(f, 900, 68, Pr(5.5, 6.5, -9), Pr(0, 2.0, 18), Pr(3.2, 4.4, -2), Pr(0, 2.4, 19), 54, 50);
 // 13 from the wall: the crowd stares at us; then high behind them to the empty wall
@@ -157,11 +157,11 @@ const S13 = (f: number) => run([
 // 14 twist: the lamp in the attic; low and close on the thief
 const S14 = (f: number) => dolly(Rm(1.0, 1.05, -1.35), Rm(-0.35, 1.35, 0.55), pushK(f, 1046, 0.005), { fov: 46, roll: -0.05 });
 // 15 flashback, golden: he fits the glass case over her
-const S15 = (f: number) => crane(f, 1098, 82, Ga(2.2, 1.4, 4.0), Ga(0.0, 1.7, 6.6), Ga(1.3, 1.65, 4.8), Ga(-0.1, 1.7, 6.6), 48, 44, 0.02);
+const S15 = (f: number) => crane(f, 1098, 82, Ga(2.2, 1.4, 4.0), Ga(0.0, 1.7, 6.6), Ga(1.6, 1.6, 4.2), Ga(0.2, 1.6, 6.6), 48, 48, 0.02);
 // 16 macro: the glass, his knuckle taps it, his smug face beside her
 const S16 = (f: number) => dolly(Ga(-1.0, 1.7, 4.7), Ga(0.3, 1.65, 6.5), pushK(f, 1180, 0.003), { fov: 44, roll: -0.03 });
 // 17 top-down in the attic: the trunk opens, the false bottom lifts: there she is
-const S17 = (f: number) => crane(f, 1250, 70, Rm(0.1, 2.4, -0.3), Rm(0.8, 0.5, 1.6), Rm(0.3, 2.0, 0.1), Rm(0.8, 0.55, 1.6), 52, 48, 0.04);
+const S17 = (f: number) => crane(f, 1250, 70, Rm(0.3, 2.4, -0.2), Rm(0.8, 0.9, 1.8), Rm(0.6, 2.15, 0.3), Rm(0.8, 0.85, 1.9), 56, 54, 0.04);
 // 18 Florence: the dealer's shop; Peruggia unwraps her on the counter
 const S18 = (f: number) => dolly(Fl(-2.4, 1.55, -1.6), Fl(0.25, 1.35, 1.3), pushK(f, 1325, 0.003), { fov: 46, roll: 0.02 });
 // 19 the police burst in: a fast push and shake
