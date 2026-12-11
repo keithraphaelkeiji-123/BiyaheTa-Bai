@@ -535,7 +535,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     }
     case 11: {
       // the admiral's cabin by lamplight: Rawson writes, the quill scratching; he stamps it with the seal on "message"
-      P({ i: 5, o: RAWSON, key: "raw", at: Cb(0, 0.05, 0.72), fo: sit(ex<Expr>(t, [0, "stern"], [T_SENDS, "proud"]), { prop: "paper", headTilt: -0.07 + 0.02 * Math.sin(t * 4) }) });
+      P({ i: 5, o: RAWSON, key: "raw", at: Cb(0, 0.32, 0.72), fo: sit(ex<Expr>(t, [0, "stern"], [T_SENDS, "proud"]), { prop: "paper", headTilt: -0.07 + 0.02 * Math.sin(t * 4) }) });
       card(out, "ultD", 600, 800, ultimatum, Cb(0.05, 0.815, 0.2), 0.36, 0.48, { flat: true, rot: Math.PI - 0.1 });
       card(out, "quill", 80, 360, quill, Cb(0.2 + 0.03 * Math.sin(t * 14), 1.0, 0.3), 0.06, 0.28, { rot: 0.6 + 0.12 * Math.sin(t * 14) });
       break;
@@ -666,7 +666,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       const at = SP(THRUSH, 57, -2.4, THRUSH.deck, 4.0);
       P({ i: 38, o: OFFICER, key: "off", at, fo: stand(ex<Expr>(t, [0, "neutral"], [T_38, "proud"]), { prop: "hold", headTilt: -0.08 }) });
       const mm = Math.round(lerp(2, 40, smooth((t - 55.95) / 1.05)));
-      card(out, `watch${mm}`, 400, 520, watchDraw(9, mm), near(at, 1.18, 0.0, 0.42), 0.22, 0.29);
+      card(out, `watch${mm}`, 400, 520, watchDraw(9, mm), near(at, 1.34, 0.0, 0.42), 0.22, 0.29);
       break;
     }
     case 26: {
@@ -699,10 +699,10 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       // finale: the clerk unrolls the bill for the shells in front of Khalid's men; a pile of spent shells on the desk
       const k = smooth((t - T_BILL + 0.4) / 1.4);
       P({ i: 7, o: CLERK, key: "clk", at: Of(0, 0, 1.0), fo: sit(ex<Expr>(t, [0, "smile_closed"], [T_BILL, "smile"]), { prop: "point", headTilt: 0.04 }) });
-      for (let j = 0; j < 2; j++) P({ i: 180 + j, o: MAN(j, false), key: `mu${j}`, at: Of(-0.75 - 0.6 * j, 0, -1.0 + 0.2 * j), fo: stand(ex<Expr>(t, [0, "nervous"], [T_SUPP, "stern"], [T_SHELLS - 0.2, "shock"]), { tilt: t > T_SHELLS ? -0.1 : 0 }) });
+      for (let j = 0; j < 2; j++) P({ i: 180 + j, o: MAN(j, false), key: `mu${j}`, at: Of(0.85 + 0.55 * j, 0, -0.95 + 0.25 * j), fo: stand(ex<Expr>(t, [0, "nervous"], [T_SUPP, "stern"], [T_SHELLS - 0.2, "shock"]), { tilt: t > T_SHELLS ? -0.1 : 0 }) });
       card(out, `bill${Math.round(k * 20)}`, 600, 1200, billDraw(k), Of(0.05, 0.816, 0.2 - 0.32 * k), 0.42, 0.84, { flat: true, rot: Math.PI });
-      veh("shells", "", Of(-0.5, 0.81, -0.22), 0.3);
-      if (t > T_SHELLS) card(out, `spk${PH(t, 3, 4)}`, 300, 300, sparkle(PH(t, 3, 4)), Of(-0.5, 1.05, -0.22), 0.18, 0.18);
+      veh("shells", "", Of(0.5, 0.81, -0.22), 0.3);
+      if (t > T_SHELLS) card(out, `spk${PH(t, 3, 4)}`, 300, 300, sparkle(PH(t, 3, 4)), Of(0.5, 1.05, -0.22), 0.18, 0.18);
       flagAt("ensign", Of(-3.6, 2.75, 4.2), 0.9, "x", 0.6);
       break;
     }

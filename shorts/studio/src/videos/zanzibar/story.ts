@@ -228,8 +228,8 @@ const S27 = (f: number) => crane(f, 1820, 70, Hb(CONSUL_X - 5.0, 1.7, 4.6), Hb(C
 const S28 = (f: number) => crane(f, 1890, 72, Th(0.4, 1.5, -3.2), Th(0, 1.3, 4.5), Th(0.25, 1.5, -0.6), Th(0, 1.55, 4.3), 50, 46, -0.02);
 // 29 finale: the clerk unrolls the bill on the desk to Khalid's men; push down onto the bill and the pile of shells
 const S29 = (f: number) => run([
-  { f: 1962, s: (g) => crane(g, 1962, 70, Of(-0.4, 2.35, -3.2), Of(-0.35, 1.0, 0.3), Of(-0.3, 2.2, -2.6), Of(-0.3, 1.0, 0.3), 52, 48, 0.02) },
-  { f: 2072, dur: 36, s: () => ({ pos: Of(-0.2, 2.05, -0.95), look: Of(-0.1, 0.82, -0.1), fov: 46, roll: 0.0 }) }], f);
+  { f: 1962, s: (g) => crane(g, 1962, 70, Of(0.35, 2.2, -3.2), Of(0.3, 1.05, 0.3), Of(0.3, 2.05, -2.6), Of(0.3, 1.05, 0.3), 52, 48, 0.02) },
+  { f: 2072, dur: 36, s: () => ({ pos: Of(0.2, 2.05, -0.95), look: Of(0.15, 0.82, -0.1), fov: 46, roll: 0.0 }) }], f);
 
 const CAMS: Record<number, Key[]> = Object.fromEntries([S1, S2, S3, S4, S5, S6, S7, S8, S9, S10, S11, S12, S13, S14, S15, S16, S17, S18, S19, S20, S21, S22, S23, S24, S25, S26, S27, S28, S29].map((S, i) => [i + 1, [{ f: SHOTS[i].a, s: S }]]));
 const KICKS: [number, number][] = [[HOOK_FIRE, 1.0], [T_CROWNS, 0.3], [T_TREATY, 0.3], [T_AIM, 0.3], [T_BUDGE, 0.4], [OPEN_FIRE, 1.0], [OPEN_FIRE + 0.25, 0.8],
