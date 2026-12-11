@@ -134,7 +134,7 @@ const S5 = (f: number) => crane(f, 358, 72, Pr(-6.5, 0.7, -4.0), Pr(0, 5.5, 18),
 const S6 = (f: number) => { const x = peruX(T(f)); return { pos: Ga(x + 1.9, 0.7, 3.9), look: Ga(x - 0.1, 1.45, 6.4), fov: 50, roll: -0.03 } as Shot; };
 // 7 over his shoulder: the painting goes under the smock; the camera follows him to the door
 const S7 = (f: number) => run([
-  { f: 512, s: () => ({ pos: Ga(0.6, 1.6, 4.2), look: Ga(-0.75, 1.35, 6.2), fov: 44, roll: 0.02 }) },
+  { f: 512, s: (g) => { const k = glide((g - 512) / 40); return { pos: Ga(0.6 - 0.35 * k, 1.6 - 0.08 * k, 4.2 + 0.7 * k), look: Ga(-0.75, 1.35 - 0.05 * k, 6.2), fov: 44 - 3 * k, roll: 0.02 - 0.03 * k }; } },
   { f: F(T_WALKED) - 4, dur: 30, s: (g) => { const p = outP(T(g)); return { pos: Ga(1.6, 1.7, 2.4), look: [p[0], 1.3, p[2]], fov: 46, roll: 0.0 }; } }], f);
 // 8 the copyist with his easel walks in whistling; we glide with him
 const S8 = (f: number) => crane(f, 594, 70, Ga(-4.6, 1.5, 0.6), Ga(-3.0, 1.5, 4.0), Ga(-2.6, 1.6, 2.2), Ga(-0.8, 1.55, 5.0), 48, 44);

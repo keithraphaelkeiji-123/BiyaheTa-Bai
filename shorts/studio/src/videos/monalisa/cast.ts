@@ -7,7 +7,7 @@ import {
 } from "./toon";
 import * as TT from "./story";
 import { FPS, SHOTS, V3, clamp01, smooth, lerp, Ga, Pr, Rm, Po, Fl, MONA, FW, FH, PARIS, peruX, outP,
-  T_STOLE, T_MONA, T_NOTICE, T_DAY, T_FAMOUS, T_CLOSED, T_WORKER, T_LIFTED, T_SMOCK, T_WALKED, T_FOUND, T_HOOKS, T_ARRESTED, T_POET, T_PICASSO,
+  T_STOLE, T_MONA, T_NOTICE, T_DAY, T_FAMOUS, T_CLOSED, T_WORKER, T_LIFTED, T_SMOCK, T_HID, T_WALKED, T_FOUND, T_HOOKS, T_ARRESTED, T_POET, T_PICASSO,
   T_REOPENED, T_STARE, T_TWIST, T_PERUGGIA, T_BUILD, T_GLASS, T_TRUNK, T_YEARS, T_OFFERED, T_FLORENCE, T_ARREST2, T_DISAPP, T_STORY, T_CELEB, T_1914 } from "./story";
 import { drawMona, drawFramed } from "./mona";
 import { NOINK } from "./ink";
@@ -412,7 +412,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       const out1 = t > T_WALKED - 0.1, p0: V3 = Ga(-0.75, 0, 6.1);
       card(out, "frameE", 300, 400, emptyFrame, Ga(-1.55, 0.62, 6.62), FW * 0.9, FH * 0.9, { yaw: Math.PI + 0.25, rot: 0.08 });
       if (!out1) {
-        P({ i: 1, o: PERU, key: "peru", at: p0, fo: stand(ex<Expr>(t, [0, "grin"], [T_SMOCK - 0.2, "whistle"]), { prop: "hold" }) });
+        P({ i: 1, o: PERU, key: "peru", at: p0, fo: stand(ex<Expr>(t, [0, "grin"], [T_HID - 0.1, "nervous"], [T_SMOCK - 0.2, "whistle"]), { prop: "hold", headTilt: 0.07 * Math.sin(t * 5.5), tilt: 0.03 * Math.sin(t * 3.1) }) });
         const k = smooth((t - T_SMOCK + 0.25) / 0.3);
         if (k < 0.98) held(p0, false, lerp(0.98, 0.8, k), 0, lerp(0.62, 0.3, k));
         if (t > T_SMOCK - 0.1 && t < T_SMOCK + 0.3) card(out, "ml", 300, 200, motionL, near(p0, 1.0, 0.35, 0.2), 0.4, 0.26);
