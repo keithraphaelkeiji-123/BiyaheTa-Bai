@@ -28,6 +28,7 @@ import { GhostShort, GHOST_FRAMES } from "./videos/ghost/Ghost";
 import { GiantShort, GIANT_FRAMES } from "./videos/giant/Giant";
 import { KettleShort, KETTLE_FRAMES } from "./videos/kettle/Kettle";
 import { MonaShort, MONA_FRAMES } from "./videos/monalisa/Mona";
+import { EiffelShort, EIFFEL_FRAMES } from "./videos/eiffel/Eiffel";
 import { SafariShort, SAFARI_FRAMES } from "./videos/safari/Safari";
 import { LaplandShort, LAPLAND_FRAMES } from "./videos/lapland/Lapland";
 import { PragueShort, PRAGUE_FRAMES } from "./videos/prague/Prague";
@@ -65,6 +66,7 @@ const Root: React.FC = () => (
     <Composition id="GiantShort" component={GiantShort} durationInFrames={GIANT_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="KettleShort" component={KettleShort} durationInFrames={KETTLE_FRAMES} fps={30} width={1080} height={1920} />
       <Composition id="MonaShort" component={MonaShort} durationInFrames={MONA_FRAMES} fps={30} width={1080} height={1920} />
+      <Composition id="EiffelShort" component={EiffelShort} durationInFrames={EIFFEL_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="SafariShort" component={SafariShort} durationInFrames={SAFARI_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="LaplandShort" component={LaplandShort} durationInFrames={LAPLAND_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="PragueShort" component={PragueShort} durationInFrames={PRAGUE_FRAMES} fps={30} width={1080} height={1920} />
