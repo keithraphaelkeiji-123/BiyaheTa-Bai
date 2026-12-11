@@ -410,7 +410,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       // macro: his calling card held to us; the coin flips on "real talent"
       veh("cafeTable", "#ffffff", Pa(-8.2, 0, -6.75));
       P({ i: 1, o: LUSTIG, key: "lus", at: Pa(-8.2, 0, -7.45), fo: sit(ex<Expr>(t, [0, "proud"], [T_REAL, "grin"]), { prop: "coinUp" }) });
-      card(out, "ccard", 360, 210, callingCard, Pa(-7.92, 1.0 + 0.01 * Math.sin(t * 3), -6.42), 0.26, 0.15, { rot: -0.08 });
+      card(out, "ccard", 360, 210, callingCard, Pa(-7.85, 0.92 + 0.01 * Math.sin(t * 3), -6.42), 0.22, 0.13, { rot: -0.08 });
       if (t > T_REAL - 0.1) { const u = clamp01((t - T_REAL + 0.1) / 0.6), k = PH(t, 3, 8); card(out, `coin${k}`, 120, 120, coin(k), near(Pa(-8.2, 0, -7.45), 1.42 + 0.5 * Math.sin(u * Math.PI), 0.34, 0.2), 0.08, 0.08);
         if (u > 0.85) card(out, `csp${PH(t, 4, 4)}`, 300, 300, sparkle(PH(t, 4, 4)), near(Pa(-8.2, 0, -7.45), 1.45, 0.34, 0.25), 0.14, 0.14); }
       break;
@@ -510,7 +510,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       // "top secret": close on him, a finger to his lips, the candles behind
       const L0: V3 = Ho(-3.5, 0, 0.15);
       P({ i: 1, o: LUSTIG_D, key: "lusD", at: L0, fo: stand(ex<Expr>(t, [0, "smile_closed"], [T_SECRET, "smile"]), { headTilt: 0.07 }) });
-      card(out, "shh", 120, 160, shh, near(L0, 1.46, 0.03, 0.22), 0.11, 0.15);
+      card(out, "shh", 120, 160, shh, near(L0, 1.33, 0.03, 0.22), 0.11, 0.15);
       break;
     }
     case 15: {

@@ -421,7 +421,7 @@ export class World {
       // the desk: the lamp, a typewriter, a stack of letterheads, the ink pad
       bx(rb, col("#5a3a22"), -0.85, 0.72, 1.45, 0.85, 0.8, 2.2); bx(rb, col("#4a3020"), -0.82, 0.04, 1.5, -0.4, 0.72, 2.15); bx(rb, col("#4a3020"), 0.4, 0.04, 1.5, 0.82, 0.72, 2.15);
       bx(rb, col("#1e1e22"), -0.62, 0.8, 1.7, -0.18, 0.92, 2.0); bx(rb, col("#1e1e22"), -0.6, 0.92, 1.9, -0.2, 1.02, 2.02); bx(rb, col("#e8e4d8"), -0.5, 0.92, 1.95, -0.3, 1.12, 1.97);
-      bx(rb, col("#f4f0e4"), 0.18, 0.8, 1.6, 0.42, 0.86, 1.92); bx(rb, col("#2a2a6a"), -0.05, 0.8, 1.62, 0.1, 0.82, 1.72);
+      bx(rb, col("#f4f0e4"), 0.18, 0.8, 1.6, 0.42, 0.86, 1.92); bx(rb, col("#2a2a6a"), 0.2, 0.8, 1.47, 0.34, 0.82, 1.56);
       rb.add(new THREE.CylinderGeometry(0.07, 0.09, 0.04, 12).translate(0.6, 0.82, 1.95), col("#c8a040")); line(rb, col("#c8a040"), V(0.6, 0.84, 1.95), V(0.6, 1.12, 1.95), 0.012);
       rb.add(new THREE.CylinderGeometry(0.08, 0.18, 0.12, 16, 1, true).rotateZ(0.0).translate(0.6, 1.16, 1.92), lam("bankerShade", () => ({ color: "#2a7a4a", side: THREE.DoubleSide })));
       // his chair behind the desk
