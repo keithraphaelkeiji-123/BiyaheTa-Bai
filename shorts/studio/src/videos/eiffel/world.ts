@@ -342,7 +342,7 @@ export class World {
       plane(Pg, 2.4, 0.55, lam("polS", () => ({ map: signTexC("polT", "POLICE", "#1e2a5a", "#f4ecd8", 768, 176, "sans-serif") })), 16, 3.65, -9.86);
       plane(Pg, 4.6, 0.8, lam("yardS", () => ({ map: signTexC("yardT", "A. POISSON  ·  FERRAILLES", "#f4ecd8", "#3a2a1a", 1024, 180, "serif") })), 80, 3.8, 18.45);
       plane(Pg, 5.4, 0.9, lam("hotS", () => ({ map: signTexC("hotT", "GRAND HÔTEL", "#c8a040", "#2a1a18", 1024, 180, "serif") })), -47, 5.9, -9.0);
-      const lan = glow(Pg, 16, 3.55, -9.55, 0.16, [2.5, 4, 9]); this.nightGlows.push(lan);
+      const lan = glow(Pg, 17.7, 2.85, -9.7, 0.16, [2.5, 4, 9]); this.nightGlows.push(lan);
       for (let x = -95; x <= 95; x += 10) this.nightGlows.push(glow(Pg, x, 3.95, -4.94, 0.16, [7, 5, 2.4]));
       for (const x of [-60, -52, -42, -34]) { const fl = plane(Pg, 2.2, 1.4, lam("flagM", () => ({ map: flagT(), side: THREE.DoubleSide })), x + 1.1, 19.2, -7.6); fl.rotation.set(0, 0, -0.05); } }
     // the tower: its own group (scaled in the dream shot), one material whose colour ages per shot

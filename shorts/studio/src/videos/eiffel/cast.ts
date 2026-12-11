@@ -510,7 +510,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       // "top secret": close on him, a finger to his lips, the candles behind
       const L0: V3 = Ho(-3.5, 0, 0.15);
       P({ i: 1, o: LUSTIG_D, key: "lusD", at: L0, fo: stand(ex<Expr>(t, [0, "smile_closed"], [T_SECRET, "smile"]), { headTilt: 0.07 }) });
-      card(out, "shh", 120, 160, shh, near(L0, 1.56, 0.03, 0.22), 0.11, 0.15);
+      card(out, "shh", 120, 160, shh, near(L0, 1.46, 0.03, 0.22), 0.11, 0.15);
       break;
     }
     case 15: {
@@ -537,7 +537,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       P({ i: 1, o: LUSTIG_D, key: "lusD", at: L0, fo: stand(ex<Expr>(t, [0, "nervous"], [T_GOV, "sad"], [T_SIGHED, "tired"]), { headTilt: t > T_TERRIBLE ? -0.08 : 0 }) });
       if (t > T_GOV - 0.1) for (const sd of [-1, 1]) card(out, "pocket", 120, 100, pocket, near(L0, 0.98, sd * 0.3, 0.12), 0.13, 0.11, { rot: sd * 0.3 });
       if (t > T_SIGHED - 0.1) puff("sigh", sigh, near(L0, 1.6, 0.25, 0.3), t - T_SIGHED + 0.1, 1.0, 0.35, 0.4);
-      P({ i: 2, o: POISSON, key: "poi", at: Ho(3.95, 0, -2.85), fo: stand(ex<Expr>(t, [0, "neutral"], [T_TERRIBLE, "nervous"]), { headTilt: 0.06 }) });
+      P({ i: 2, o: POISSON, key: "poi", at: Ho(3.5, 0, -2.1), fo: stand(ex<Expr>(t, [0, "neutral"], [T_TERRIBLE, "nervous"]), { headTilt: 0.06 }) });
       break;
     }
     case 18: {
@@ -598,7 +598,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       // autumn: leaves blow; the taxi pulls up at the hotel; he steps out, case in hand, tips his hat
       const cx = lerp(-30, -44, smooth((t - 58.33) / 1.0)), out1 = t > T_CAMEBACK - 0.3;
       veh("car", "#8a2a2a", Pa(cx, 0, -2.6), -Math.PI / 2);
-      if (out1) P({ i: 1, o: LUSTIG, key: "lus", at: Pa(lerp(-44.2, -45.4, smooth((t - T_CAMEBACK) / 1.0)), 0, -4.1), fo: stand(ex<Expr>(t, [0, "grin"], [T_AGAIN - 0.6, "proud"]), { prop: "bag", wave: t > 59.9 ? q(0.5 + 0.5 * Math.sin(t * 6), 4) : 0 }) });
+      if (out1) P({ i: 1, o: LUSTIG, key: "lus", at: Pa(lerp(-44.0, -45.2, smooth((t - T_CAMEBACK) / 1.0)), 0, -4.0), fo: stand(ex<Expr>(t, [0, "grin"], [T_AGAIN - 0.6, "proud"]), { prop: "bag", wave: t > 59.9 ? q(0.5 + 0.5 * Math.sin(t * 6), 4) : 0 }) });
       P({ i: 120, o: DOORMAN, key: "doorman", at: Pa(-49.4, 0, -7.6), fo: stand(ex<Expr>(t, [0, "neutral"], [T_CAMEBACK, "smile"])) });
       leaves(-45, 2.5, -4, 16, 10, -1);
       break;

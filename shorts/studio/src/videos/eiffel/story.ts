@@ -168,9 +168,9 @@ const S13 = (f: number) => crane(f, 1010, 52, Pa(34, 10, 18), Pa(0, 30, 80), Pa(
 // 14 close: "top secret", finger to his lips
 const S14 = (f: number) => dolly(Ho(-2.6, 1.6, -1.05), Ho(-3.5, 1.62, 0.15), pushK(f, 1062, 0.006), { fov: 40, roll: 0.04 });
 // 15 push in on Poisson across the table
-const S15 = (f: number) => dolly(Ho(1.4, 1.25, -2.4), Ho(0.6, 1.28, 1.35), pushK(f, 1092, 0.012), { fov: 46, roll: -0.02 });
+const S15 = (f: number) => dolly(Ho(1.3, 1.62, -2.3), Ho(0.6, 1.45, 1.35), pushK(f, 1092, 0.012), { fov: 46, roll: -0.02 });
 // 16 his scrapyard at sunset: tracking with him as he paces, the tower small behind
-const S16 = (f: number) => { const u = glide((f - 1158) / 76); return { pos: Pa(lerp(78, 75.5, u), 1.5, lerp(12.5, 14.5, u)), look: Pa(lerp(70.5, 69.5, u), 2.4, 22.5), fov: 46, roll: 0.02 } as Shot; };
+const S16 = (f: number) => { const u = glide((f - 1158) / 76); return { pos: Pa(lerp(74.6, 73.4, u), 1.35, lerp(17.2, 18.2, u)), look: Pa(lerp(70.6, 69.8, u), 1.5, 22.5), fov: 46, roll: 0.02 } as Shot; };
 // 17 by the fire: over Poisson's shoulder to Lustig, then the two-shot
 const S17 = (f: number) => crane(f, 1234, 96, Ho(3.0, 1.5, -4.0), Ho(5.6, 1.4, -1.3), Ho(3.3, 1.4, -3.3), Ho(5.4, 1.35, -1.6), 48, 44, 0.02);
 // 18 close on the open palm, his sly face; the envelope slides in
@@ -188,13 +188,13 @@ const S22 = (f: number) => run([
 // 23 the police door at dusk: Poisson walks up, can't knock, walks away
 const S23 = (f: number) => dolly(Pa(12.2, 1.45, -2.8), Pa(16.0, 1.55, -9.2), pushK(f, 1655, 0.0025), { fov: 46, roll: 0.02 });
 // 24 autumn: leaves blow, the taxi pulls up at the hotel, he steps out
-const S24 = (f: number) => crane(f, 1750, 60, Pa(-40.5, 1.3, 3.8), Pa(-46, 1.5, -6), Pa(-42.0, 1.5, 2.4), Pa(-46.5, 1.6, -6.4), 50, 46, -0.03);
+const S24 = (f: number) => crane(f, 1750, 60, Pa(-40.2, 1.6, -7.6), Pa(-45.0, 1.6, -3.4), Pa(-41.8, 1.5, -7.3), Pa(-45.2, 1.5, -3.6), 50, 46, -0.03);
 // 25 the salon again, high: new dealers around the table, he points at the drawing
-const S25 = (f: number) => crane(f, 1810, 48, Ho(-1.0, 3.4, 3.8), Ho(-1.0, 0.9, 0.0), Ho(-1.4, 2.9, 3.2), Ho(-1.2, 1.0, 0.0), 54, 52, 0.03);
+const S25 = (f: number) => crane(f, 1810, 48, Ho(-0.4, 2.7, -3.7), Ho(-1.2, 1.0, 0.6), Ho(-0.8, 2.35, -3.1), Ho(-1.3, 1.05, 0.6), 54, 52, 0.03);
 // 26 the street: a dealer runs to the police; the gendarmes burst out
-const S26 = (f: number) => crane(f, 1858, 57, Pa(6.5, 0.9, 1.5), Pa(15.5, 1.8, -9.0), Pa(9.0, 1.0, 0.0), Pa(16.0, 1.7, -9.0), 54, 50, 0.04);
+const S26 = (f: number) => crane(f, 1858, 57, Pa(8.6, 1.0, -2.4), Pa(15.5, 1.6, -8.5), Pa(10.6, 1.1, -3.4), Pa(15.8, 1.6, -8.2), 52, 48, 0.04);
 // 27 the chase: tracking fast beside them, the tower behind
-const S27 = (f: number) => { const x = chaseX(T(f)); return { pos: Pa(x - 1.0, 1.0, -3.2), look: Pa(x + 3.0, 1.6, 6), fov: 52, roll: -0.05 } as Shot; };
+const S27 = (f: number) => { const x = chaseX(T(f)); return { pos: Pa(x - 0.6, 1.05, -4.0), look: Pa(x + 1.5, 1.5, 6), fov: 52, roll: -0.05 } as Shot; };
 // 28 the liner: close on him at the rail, pulling back to the ship and New York ahead
 const S28 = (f: number) => run([
   { f: 1965, s: (g) => dolly(Se(6.5, 11.6, -12.5), Se(4.0, 11.5, -4.2), pushK(g, 1965, 0.002), { fov: 44, roll: 0.02 }) },
@@ -202,7 +202,7 @@ const S28 = (f: number) => run([
 // 29 Alcatraz at night: over the water toward the island, the beam sweeping
 const S29 = (f: number) => crane(f, 2016, 34, Al(-80, 6, -120), Al(0, 14, 0), Al(-60, 8, -92), Al(0, 16, 0), 44, 40, 0.02);
 // 30 macro: the press rolls out banknotes under the green lamp
-const S30 = (f: number) => dolly(Rm(1.55, 1.3, -1.0), Rm(2.2, 0.95, -2.2), pushK(f, 2050, 0.004), { fov: 44, roll: -0.04 });
+const S30 = (f: number) => dolly(Rm(2.15, 1.5, -0.75), Rm(2.2, 0.95, -2.1), pushK(f, 2050, 0.004), { fov: 44, roll: -0.04 });
 // 31 today at dusk: low behind the fence and its old SOLD sign, rising up the lit tower
 const S31 = (f: number) => crane(f, 2092, 110, Pa(-5.0, 0.9, 40.5), Pa(-2, 12, 70), Pa(-6.0, 2.2, 30.0), Pa(0, 50, 80), 60, 62, 0.03);
 const CAMLIST = [S1, S2, S3, S4, S5, S6, S7, S8, S9, S10, S11, S12, S13, S14, S15, S16, S17, S18, S19, S20, S21, S22, S23, S24, S25, S26, S27, S28, S29, S30, S31];
