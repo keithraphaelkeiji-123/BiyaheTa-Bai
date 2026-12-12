@@ -308,7 +308,7 @@ def main():
         n = i + 1
         ws = words[k:k + n]
         lines[line["beat"]] = {"startMs": ws[0]["startMs"], "endMs": ws[-1]["endMs"],
-                               "words": {w["text"].strip(".,!?").lower(): w["startMs"] for w in ws}}
+                               "words": {w["text"].strip(".,!?\"'").lower(): w["startMs"] for w in ws}}
         for i, w in enumerate(ws):
             captions.append({"text": (" " if captions and i > 0 else "") + w["text"], "startMs": w["startMs"],
                              "endMs": w["endMs"], "timestampMs": None, "confidence": None,

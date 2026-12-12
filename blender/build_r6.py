@@ -33,6 +33,7 @@ CHARACTERS = {
     "kid1": dict(clothing="kid1_clothing.jpg", face="face_smile_brown.jpg", hair="#121212", hair_style="buzz"),
     "kid2": dict(clothing="kid2_clothing.jpg", face="face_smile.jpg", hair="#e0b864", hair_style="messy",
                  hoodie=True, lining="#fff1e0", jacket="#ff8a3d"),
+    "teacher": dict(clothing="teacher_clothing.jpg", face="face_serious_brown.jpg", hair="#9a9a9e", hair_style="buzz"),
     "kid3": dict(clothing="kid3_clothing.jpg", face="face_smile_tan.jpg", hair="#4a2f1f", hair_style="messy"),
 }
 

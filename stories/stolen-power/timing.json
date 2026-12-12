@@ -1,0 +1,1909 @@
+{
+  "id": "stolen-power",
+  "fps": 30,
+  "durationMs": 59940,
+  "plate": "plates/stolen-power.mp4",
+  "audio": {
+    "vo": "audio/stolen-power/vo.mp3",
+    "zap": "audio/stolen-power/sfx_zap.mp3",
+    "zap2": "audio/stolen-power/sfx_zap2.mp3",
+    "sting": "audio/stolen-power/sfx_sting.mp3",
+    "glitch": "audio/stolen-power/sfx_glitch.mp3",
+    "ignite": "audio/stolen-power/sfx_ignite.mp3",
+    "cheer": "audio/stolen-power/sfx_cheer.mp3",
+    "music": "audio/stolen-power/music.mp3"
+  },
+  "beats": {
+    "hook": {
+      "startMs": 200,
+      "endMs": 4455,
+      "words": {
+        "in": 200,
+        "this": 365,
+        "town": 623,
+        "on": 999,
+        "your": 1164,
+        "first": 1422,
+        "day": 1728,
+        "of": 1940,
+        "school": 2104,
+        "the": 2574,
+        "teacher": 2786,
+        "gives": 3186,
+        "you": 3491,
+        "one": 3703,
+        "superpower": 3914
+      }
+    },
+    "rule": {
+      "startMs": 4605,
+      "endMs": 5575,
+      "words": {
+        "but": 4605,
+        "there's": 4795,
+        "one": 5153,
+        "rule": 5343
+      }
+    },
+    "steal": {
+      "startMs": 5695,
+      "endMs": 9630,
+      "words": {
+        "if": 5695,
+        "you": 9422,
+        "ever": 6065,
+        "use": 6320,
+        "it": 7269,
+        "to": 9260,
+        "cheat": 6852,
+        "gets": 7431,
+        "stolen": 7686,
+        "by": 8033,
+        "the": 8195,
+        "kid": 8403,
+        "sitting": 8612,
+        "next": 9005
+      }
+    },
+    "leo": {
+      "startMs": 9880,
+      "endMs": 11820,
+      "words": {
+        "my": 9880,
+        "best": 10057,
+        "friend": 10334,
+        "leo": 10712,
+        "got": 10939,
+        "super": 11165,
+        "speed": 11493
+      }
+    },
+    "mia": {
+      "startMs": 11940,
+      "endMs": 13652,
+      "words": {
+        "mia": 11940,
+        "got": 12157,
+        "the": 12374,
+        "power": 12591,
+        "to": 12905,
+        "read": 13074,
+        "minds": 13339
+      }
+    },
+    "me": {
+      "startMs": 13772,
+      "endMs": 15132,
+      "words": {
+        "and": 13772,
+        "me": 14071,
+        "i": 14303,
+        "got": 14468,
+        "fire": 14767
+      }
+    },
+    "cool": {
+      "startMs": 15382,
+      "endMs": 18402,
+      "words": {
+        "everyone": 15382,
+        "said": 15813,
+        "fire": 16063,
+        "was": 16313,
+        "the": 17562,
+        "coolest": 16721,
+        "power": 17107,
+        "in": 17403,
+        "whole": 17766,
+        "school": 18061
+      }
+    },
+    "quiz": {
+      "startMs": 18602,
+      "endMs": 21263,
+      "words": {
+        "but": 18602,
+        "on": 18808,
+        "friday": 18969,
+        "we": 19428,
+        "had": 19588,
+        "the": 20804,
+        "hardest": 20001,
+        "quiz": 20391,
+        "of": 20643,
+        "year": 21010
+      }
+    },
+    "blank": {
+      "startMs": 21413,
+      "endMs": 24819,
+      "words": {
+        "i": 21413,
+        "looked": 21529,
+        "at": 21876,
+        "the": 22038,
+        "first": 22247,
+        "question": 22548,
+        "and": 23104,
+        "my": 23313,
+        "mind": 23475,
+        "went": 23730,
+        "completely": 23985,
+        "blank": 24518
+      }
+    },
+    "whisper": {
+      "startMs": 25019,
+      "endMs": 29399,
+      "words": {
+        "then": 25019,
+        "leo": 25309,
+        "leaned": 25547,
+        "over": 25943,
+        "and": 26233,
+        "whispered": 26470,
+        "just": 27156,
+        "melt": 27447,
+        "the": 27737,
+        "quiz": 28449,
+        "no": 28872,
+        "grade": 29056
+      }
+    },
+    "glow": {
+      "startMs": 29599,
+      "endMs": 30875,
+      "words": {
+        "my": 29599,
+        "hand": 29771,
+        "started": 30041,
+        "glowing": 30458
+      }
+    },
+    "stare": {
+      "startMs": 30995,
+      "endMs": 32265,
+      "words": {
+        "everyone": 30995,
+        "was": 31404,
+        "staring": 31598,
+        "at": 31964,
+        "me": 32115
+      }
+    },
+    "rem": {
+      "startMs": 32415,
+      "endMs": 35045,
+      "words": {
+        "but": 32415,
+        "i": 34053,
+        "remembered": 32738,
+        "the": 33269,
+        "rule": 33476,
+        "and": 33845,
+        "put": 34168,
+        "my": 34376,
+        "hand": 34537,
+        "down": 34791
+      }
+    },
+    "whoosh": {
+      "startMs": 35295,
+      "endMs": 36323,
+      "words": {
+        "then": 35295,
+        "i": 35526,
+        "heard": 35630,
+        "a": 35903,
+        "whoosh": 36008
+      }
+    },
+    "zoom": {
+      "startMs": 36443,
+      "endMs": 39689,
+      "words": {
+        "leo": 36443,
+        "was": 36664,
+        "zooming": 36885,
+        "around": 37303,
+        "the": 37672,
+        "room": 37894,
+        "copying": 38287,
+        "everyone's": 38705,
+        "answers": 39271
+      }
+    },
+    "fast": {
+      "startMs": 39839,
+      "endMs": 41939,
+      "words": {
+        "he": 39839,
+        "was": 40001,
+        "so": 40208,
+        "fast": 40370,
+        "that": 40624,
+        "nobody": 40877,
+        "could": 41224,
+        "see": 41523,
+        "him": 41731
+      }
+    },
+    "except": {
+      "startMs": 42089,
+      "endMs": 43424,
+      "words": {
+        "nobody": 42089,
+        "except": 42696,
+        "mia": 43151
+      }
+    },
+    "yell": {
+      "startMs": 43574,
+      "endMs": 45947,
+      "words": {
+        "she": 43574,
+        "read": 43779,
+        "his": 44030,
+        "mind": 44236,
+        "and": 44487,
+        "yelled": 44692,
+        "leo": 45148,
+        "is": 45354,
+        "cheating": 45514
+      }
+    },
+    "turn": {
+      "startMs": 46147,
+      "endMs": 47395,
+      "words": {
+        "the": 46147,
+        "teacher": 46348,
+        "turned": 46726,
+        "around": 47061
+      }
+    },
+    "fly": {
+      "startMs": 47515,
+      "endMs": 50886,
+      "words": {
+        "leo's": 47515,
+        "power": 47803,
+        "started": 48091,
+        "glowing": 48468,
+        "and": 48956,
+        "then": 49156,
+        "it": 49400,
+        "flew": 49555,
+        "right": 49799,
+        "out": 50088,
+        "of": 50287,
+        "his": 50443,
+        "body": 50642
+      }
+    },
+    "into": {
+      "startMs": 51097,
+      "endMs": 53261,
+      "words": {
+        "straight": 51097,
+        "into": 51492,
+        "me": 51721,
+        "the": 51971,
+        "kid": 52158,
+        "sitting": 52345,
+        "next": 52699,
+        "to": 52928,
+        "him": 53073
+      }
+    },
+    "now": {
+      "startMs": 53511,
+      "endMs": 55492,
+      "words": {
+        "now": 53511,
+        "i": 53745,
+        "have": 53876,
+        "fire": 54163,
+        "and": 54580,
+        "super": 54814,
+        "speed": 55153
+      }
+    },
+    "walk": {
+      "startMs": 55692,
+      "endMs": 57740,
+      "words": {
+        "and": 55692,
+        "leo": 55914,
+        "he": 56136,
+        "has": 56309,
+        "to": 56975,
+        "walk": 56704,
+        "school": 57148,
+        "now": 57518
+      }
+    }
+  },
+  "captions": [
+    {
+      "text": "In",
+      "startMs": 200,
+      "endMs": 365,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": " this",
+      "startMs": 365,
+      "endMs": 623,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": " town,",
+      "startMs": 623,
+      "endMs": 882,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": " on",
+      "startMs": 999,
+      "endMs": 1164,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": " your",
+      "startMs": 1164,
+      "endMs": 1422,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": " first",
+      "startMs": 1422,
+      "endMs": 1728,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": " day",
+      "startMs": 1728,
+      "endMs": 1940,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": " of",
+      "startMs": 1940,
+      "endMs": 2104,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": " school,",
+      "startMs": 2104,
+      "endMs": 2457,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": " the",
+      "startMs": 2574,
+      "endMs": 2786,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": " teacher",
+      "startMs": 2786,
+      "endMs": 3186,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": " gives",
+      "startMs": 3186,
+      "endMs": 3491,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": " you",
+      "startMs": 3491,
+      "endMs": 3703,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": " ONE",
+      "startMs": 3703,
+      "endMs": 3914,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": " superpower",
+      "startMs": 3914,
+      "endMs": 4455,
+      "timestampMs": null,
+      "confidence": null,
+      "pageBreakAfter": true
+    },
+    {
+      "text": "But",
+      "startMs": 4605,
+      "endMs": 4795,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": " there's",
+      "startMs": 4795,
+      "endMs": 5153,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": " ONE",
+      "startMs": 5153,
+      "endMs": 5343,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": " rule",
+      "startMs": 5343,
+      "endMs": 5575,
+      "timestampMs": null,
+      "confidence": null,
+      "pageBreakAfter": true
+    },
+    {
+      "text": "If",
+      "startMs": 5695,
+      "endMs": 5857,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": " you",
+      "startMs": 5857,
+      "endMs": 6065,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": " ever",
+      "startMs": 6065,
+      "endMs": 6320,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": " use",
+      "startMs": 6320,
+      "endMs": 6528,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": " it",
+      "startMs": 6528,
+      "endMs": 6690,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": " to",
+      "startMs": 6690,
+      "endMs": 6852,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": " CHEAT,",
+      "startMs": 6852,
+      "endMs": 7153,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": " it",
+      "startMs": 7269,
+      "endMs": 7431,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": " gets",
+      "startMs": 7431,
+      "endMs": 7686,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": " STOLEN",
+      "startMs": 7686,
+      "endMs": 8033,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": " by",
+      "startMs": 8033,
+      "endMs": 8195,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": " the",
+      "startMs": 8195,
+      "endMs": 8403,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": " kid",
+      "startMs": 8403,
+      "endMs": 8612,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": " sitting",
+      "startMs": 8612,
+      "endMs": 9005,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": " next",
+      "startMs": 9005,
+      "endMs": 9260,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": " to",
+      "startMs": 9260,
+      "endMs": 9422,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": " you",
+      "startMs": 9422,
+      "endMs": 9630,
+      "timestampMs": null,
+      "confidence": null,
+      "pageBreakAfter": true
+    },
+    {
+      "text": "My",
+      "startMs": 9880,
+      "endMs": 10057,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": " best",
+      "startMs": 10057,
+      "endMs": 10334,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": " friend",
+      "startMs": 10334,
+      "endMs": 10712,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": " Leo",
+      "startMs": 10712,
+      "endMs": 10939,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": " got",
+      "startMs": 10939,
+      "endMs": 11165,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": " SUPER",
+      "startMs": 11165,
+      "endMs": 11493,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": " SPEED",
+      "startMs": 11493,
+      "endMs": 11820,
+      "timestampMs": null,
+      "confidence": null,
+      "pageBreakAfter": true
+    },
+    {
+      "text": "Mia",
+      "startMs": 11940,
+      "endMs": 12157,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": " got",
+      "startMs": 12157,
+      "endMs": 12374,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": " the",
+      "startMs": 12374,
+      "endMs": 12591,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": " power",
+      "startMs": 12591,
+      "endMs": 12905,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": " to",
+      "startMs": 12905,
+      "endMs": 13074,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": " READ",
+      "startMs": 13074,
+      "endMs": 13339,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": " MINDS",
+      "startMs": 13339,
+      "endMs": 13652,
+      "timestampMs": null,
+      "confidence": null,
+      "pageBreakAfter": true
+    },
+    {
+      "text": "And",
+      "startMs": 13772,
+      "endMs": 14071,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": " me?",
+      "startMs": 14071,
+      "endMs": 14303,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": " I",
+      "startMs": 14303,
+      "endMs": 14468,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": " got",
+      "startMs": 14468,
+      "endMs": 14767,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": " FIRE",
+      "startMs": 14767,
+      "endMs": 15132,
+      "timestampMs": null,
+      "confidence": null,
+      "pageBreakAfter": true
+    },
+    {
+      "text": "Everyone",
+      "startMs": 15382,
+      "endMs": 15813,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": " said",
+      "startMs": 15813,
+      "endMs": 16063,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": " fire",
+      "startMs": 16063,
+      "endMs": 16313,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": " was",
+      "startMs": 16313,
+      "endMs": 16517,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": " the",
+      "startMs": 16517,
+      "endMs": 16721,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": " COOLEST",
+      "startMs": 16721,
+      "endMs": 17107,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": " power",
+      "startMs": 17107,
+      "endMs": 17403,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": " in",
+      "startMs": 17403,
+      "endMs": 17562,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": " the",
+      "startMs": 17562,
+      "endMs": 17766,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": " whole",
+      "startMs": 17766,
+      "endMs": 18061,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": " school",
+      "startMs": 18061,
+      "endMs": 18402,
+      "timestampMs": null,
+      "confidence": null,
+      "pageBreakAfter": true
+    },
+    {
+      "text": "But",
+      "startMs": 18602,
+      "endMs": 18808,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": " on",
+      "startMs": 18808,
+      "endMs": 18969,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": " Friday,",
+      "startMs": 18969,
+      "endMs": 19313,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": " we",
+      "startMs": 19428,
+      "endMs": 19588,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": " had",
+      "startMs": 19588,
+      "endMs": 19795,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": " the",
+      "startMs": 19795,
+      "endMs": 20001,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": " HARDEST",
+      "startMs": 20001,
+      "endMs": 20391,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": " quiz",
+      "startMs": 20391,
+      "endMs": 20643,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": " of",
+      "startMs": 20643,
+      "endMs": 20804,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": " the",
+      "startMs": 20804,
+      "endMs": 21010,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": " year",
+      "startMs": 21010,
+      "endMs": 21263,
+      "timestampMs": null,
+      "confidence": null,
+      "pageBreakAfter": true
+    },
+    {
+      "text": "I",
+      "startMs": 21413,
+      "endMs": 21529,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": " looked",
+      "startMs": 21529,
+      "endMs": 21876,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": " at",
+      "startMs": 21876,
+      "endMs": 22038,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": " the",
+      "startMs": 22038,
+      "endMs": 22247,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": " first",
+      "startMs": 22247,
+      "endMs": 22548,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": " question,",
+      "startMs": 22548,
+      "endMs": 22988,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": " and",
+      "startMs": 23104,
+      "endMs": 23313,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": " my",
+      "startMs": 23313,
+      "endMs": 23475,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": " mind",
+      "startMs": 23475,
+      "endMs": 23730,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": " went",
+      "startMs": 23730,
+      "endMs": 23985,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": " completely",
+      "startMs": 23985,
+      "endMs": 24518,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": " BLANK",
+      "startMs": 24518,
+      "endMs": 24819,
+      "timestampMs": null,
+      "confidence": null,
+      "pageBreakAfter": true
+    },
+    {
+      "text": "Then",
+      "startMs": 25019,
+      "endMs": 25309,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": " Leo",
+      "startMs": 25309,
+      "endMs": 25547,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": " leaned",
+      "startMs": 25547,
+      "endMs": 25943,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": " over",
+      "startMs": 25943,
+      "endMs": 26233,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": " and",
+      "startMs": 26233,
+      "endMs": 26470,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": " whispered,",
+      "startMs": 26470,
+      "endMs": 27024,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": " \"just",
+      "startMs": 27156,
+      "endMs": 27447,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": " MELT",
+      "startMs": 27447,
+      "endMs": 27737,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": " the",
+      "startMs": 27737,
+      "endMs": 27974,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": " quiz.",
+      "startMs": 27974,
+      "endMs": 28265,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": " No",
+      "startMs": 28265,
+      "endMs": 28449,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": " quiz,",
+      "startMs": 28449,
+      "endMs": 28740,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": " no",
+      "startMs": 28872,
+      "endMs": 29056,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": " grade.\"",
+      "startMs": 29056,
+      "endMs": 29399,
+      "timestampMs": null,
+      "confidence": null,
+      "pageBreakAfter": true
+    },
+    {
+      "text": "My",
+      "startMs": 29599,
+      "endMs": 29771,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": " hand",
+      "startMs": 29771,
+      "endMs": 30041,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": " started",
+      "startMs": 30041,
+      "endMs": 30458,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": " GLOWING",
+      "startMs": 30458,
+      "endMs": 30875,
+      "timestampMs": null,
+      "confidence": null,
+      "pageBreakAfter": true
+    },
+    {
+      "text": "Everyone",
+      "startMs": 30995,
+      "endMs": 31404,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": " was",
+      "startMs": 31404,
+      "endMs": 31598,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": " STARING",
+      "startMs": 31598,
+      "endMs": 31964,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": " at",
+      "startMs": 31964,
+      "endMs": 32115,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": " me",
+      "startMs": 32115,
+      "endMs": 32265,
+      "timestampMs": null,
+      "confidence": null,
+      "pageBreakAfter": true
+    },
+    {
+      "text": "But",
+      "startMs": 32415,
+      "endMs": 32623,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": " I",
+      "startMs": 32623,
+      "endMs": 32738,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": " remembered",
+      "startMs": 32738,
+      "endMs": 33269,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": " the",
+      "startMs": 33269,
+      "endMs": 33476,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": " rule,",
+      "startMs": 33476,
+      "endMs": 33730,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": " and",
+      "startMs": 33845,
+      "endMs": 34053,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": " I",
+      "startMs": 34053,
+      "endMs": 34168,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": " put",
+      "startMs": 34168,
+      "endMs": 34376,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": " my",
+      "startMs": 34376,
+      "endMs": 34537,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": " hand",
+      "startMs": 34537,
+      "endMs": 34791,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": " DOWN",
+      "startMs": 34791,
+      "endMs": 35045,
+      "timestampMs": null,
+      "confidence": null,
+      "pageBreakAfter": true
+    },
+    {
+      "text": "Then",
+      "startMs": 35295,
+      "endMs": 35526,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": " I",
+      "startMs": 35526,
+      "endMs": 35630,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": " heard",
+      "startMs": 35630,
+      "endMs": 35903,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": " a",
+      "startMs": 35903,
+      "endMs": 36008,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": " WHOOSH",
+      "startMs": 36008,
+      "endMs": 36323,
+      "timestampMs": null,
+      "confidence": null,
+      "pageBreakAfter": true
+    },
+    {
+      "text": "Leo",
+      "startMs": 36443,
+      "endMs": 36664,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": " was",
+      "startMs": 36664,
+      "endMs": 36885,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": " ZOOMING",
+      "startMs": 36885,
+      "endMs": 37303,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": " around",
+      "startMs": 37303,
+      "endMs": 37672,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": " the",
+      "startMs": 37672,
+      "endMs": 37894,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": " room,",
+      "startMs": 37894,
+      "endMs": 38164,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": " copying",
+      "startMs": 38287,
+      "endMs": 38705,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": " everyone's",
+      "startMs": 38705,
+      "endMs": 39271,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": " answers",
+      "startMs": 39271,
+      "endMs": 39689,
+      "timestampMs": null,
+      "confidence": null,
+      "pageBreakAfter": true
+    },
+    {
+      "text": "He",
+      "startMs": 39839,
+      "endMs": 40001,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": " was",
+      "startMs": 40001,
+      "endMs": 40208,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": " so",
+      "startMs": 40208,
+      "endMs": 40370,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": " fast",
+      "startMs": 40370,
+      "endMs": 40624,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": " that",
+      "startMs": 40624,
+      "endMs": 40877,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": " NOBODY",
+      "startMs": 40877,
+      "endMs": 41224,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": " could",
+      "startMs": 41224,
+      "endMs": 41523,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": " see",
+      "startMs": 41523,
+      "endMs": 41731,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": " him",
+      "startMs": 41731,
+      "endMs": 41939,
+      "timestampMs": null,
+      "confidence": null,
+      "pageBreakAfter": true
+    },
+    {
+      "text": "Nobody,",
+      "startMs": 42089,
+      "endMs": 42544,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": " except",
+      "startMs": 42696,
+      "endMs": 43151,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": " MIA",
+      "startMs": 43151,
+      "endMs": 43424,
+      "timestampMs": null,
+      "confidence": null,
+      "pageBreakAfter": true
+    },
+    {
+      "text": "She",
+      "startMs": 43574,
+      "endMs": 43779,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": " read",
+      "startMs": 43779,
+      "endMs": 44030,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": " his",
+      "startMs": 44030,
+      "endMs": 44236,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": " mind",
+      "startMs": 44236,
+      "endMs": 44487,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": " and",
+      "startMs": 44487,
+      "endMs": 44692,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": " yelled,",
+      "startMs": 44692,
+      "endMs": 45034,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": " \"LEO",
+      "startMs": 45148,
+      "endMs": 45354,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": " IS",
+      "startMs": 45354,
+      "endMs": 45514,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": " CHEATING!\"",
+      "startMs": 45514,
+      "endMs": 45947,
+      "timestampMs": null,
+      "confidence": null,
+      "pageBreakAfter": true
+    },
+    {
+      "text": "The",
+      "startMs": 46147,
+      "endMs": 46348,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": " teacher",
+      "startMs": 46348,
+      "endMs": 46726,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": " turned",
+      "startMs": 46726,
+      "endMs": 47061,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": " around",
+      "startMs": 47061,
+      "endMs": 47395,
+      "timestampMs": null,
+      "confidence": null,
+      "pageBreakAfter": true
+    },
+    {
+      "text": "Leo's",
+      "startMs": 47515,
+      "endMs": 47803,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": " power",
+      "startMs": 47803,
+      "endMs": 48091,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": " started",
+      "startMs": 48091,
+      "endMs": 48468,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": " glowing,",
+      "startMs": 48468,
+      "endMs": 48846,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": " and",
+      "startMs": 48956,
+      "endMs": 49156,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": " then",
+      "startMs": 49156,
+      "endMs": 49400,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": " it",
+      "startMs": 49400,
+      "endMs": 49555,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": " flew",
+      "startMs": 49555,
+      "endMs": 49799,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": " RIGHT",
+      "startMs": 49799,
+      "endMs": 50088,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": " out",
+      "startMs": 50088,
+      "endMs": 50287,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": " of",
+      "startMs": 50287,
+      "endMs": 50443,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": " his",
+      "startMs": 50443,
+      "endMs": 50642,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": " body",
+      "startMs": 50642,
+      "endMs": 50886,
+      "timestampMs": null,
+      "confidence": null,
+      "pageBreakAfter": true
+    },
+    {
+      "text": "straight",
+      "startMs": 51097,
+      "endMs": 51492,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": " into",
+      "startMs": 51492,
+      "endMs": 51721,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": " ME,",
+      "startMs": 51721,
+      "endMs": 51867,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": " the",
+      "startMs": 51971,
+      "endMs": 52158,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": " kid",
+      "startMs": 52158,
+      "endMs": 52345,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": " sitting",
+      "startMs": 52345,
+      "endMs": 52699,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": " next",
+      "startMs": 52699,
+      "endMs": 52928,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": " to",
+      "startMs": 52928,
+      "endMs": 53073,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": " him",
+      "startMs": 53073,
+      "endMs": 53261,
+      "timestampMs": null,
+      "confidence": null,
+      "pageBreakAfter": true
+    },
+    {
+      "text": "Now",
+      "startMs": 53511,
+      "endMs": 53745,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": " I",
+      "startMs": 53745,
+      "endMs": 53876,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": " have",
+      "startMs": 53876,
+      "endMs": 54163,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": " FIRE,",
+      "startMs": 54163,
+      "endMs": 54449,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": " and",
+      "startMs": 54580,
+      "endMs": 54814,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": " SUPER",
+      "startMs": 54814,
+      "endMs": 55153,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": " SPEED",
+      "startMs": 55153,
+      "endMs": 55492,
+      "timestampMs": null,
+      "confidence": null,
+      "pageBreakAfter": true
+    },
+    {
+      "text": "And",
+      "startMs": 55692,
+      "endMs": 55914,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": " Leo?",
+      "startMs": 55914,
+      "endMs": 56136,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": " He",
+      "startMs": 56136,
+      "endMs": 56309,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": " has",
+      "startMs": 56309,
+      "endMs": 56531,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": " to",
+      "startMs": 56531,
+      "endMs": 56704,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": " WALK",
+      "startMs": 56704,
+      "endMs": 56975,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": " to",
+      "startMs": 56975,
+      "endMs": 57148,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": " school",
+      "startMs": 57148,
+      "endMs": 57518,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": " now",
+      "startMs": 57518,
+      "endMs": 57740,
+      "timestampMs": null,
+      "confidence": null,
+      "pageBreakAfter": true
+    }
+  ],
+  "cues": [
+    {
+      "src": "audio/stolen-power/music.mp3",
+      "startMs": 0,
+      "endMs": 59940,
+      "volume": 0.16,
+      "duck": [
+        [
+          200,
+          4455
+        ],
+        [
+          4605,
+          5575
+        ],
+        [
+          5695,
+          9630
+        ],
+        [
+          9880,
+          11820
+        ],
+        [
+          11940,
+          13652
+        ],
+        [
+          13772,
+          15132
+        ],
+        [
+          15382,
+          18402
+        ],
+        [
+          18602,
+          21263
+        ],
+        [
+          21413,
+          24819
+        ],
+        [
+          25019,
+          29399
+        ],
+        [
+          29599,
+          30875
+        ],
+        [
+          30995,
+          32265
+        ],
+        [
+          32415,
+          35045
+        ],
+        [
+          35295,
+          36323
+        ],
+        [
+          36443,
+          39689
+        ],
+        [
+          39839,
+          41939
+        ],
+        [
+          42089,
+          43424
+        ],
+        [
+          43574,
+          45947
+        ],
+        [
+          46147,
+          47395
+        ],
+        [
+          47515,
+          50886
+        ],
+        [
+          51097,
+          53261
+        ],
+        [
+          53511,
+          55492
+        ],
+        [
+          55692,
+          57740
+        ]
+      ],
+      "duckTo": 0.45
+    },
+    {
+      "src": "audio/stolen-power/sfx_zap.mp3",
+      "startMs": 35908,
+      "volume": 0.6
+    },
+    {
+      "src": "audio/stolen-power/sfx_zap2.mp3",
+      "startMs": 36785,
+      "volume": 0.45
+    },
+    {
+      "src": "audio/stolen-power/sfx_sting.mp3",
+      "startMs": 45098,
+      "volume": 0.55
+    },
+    {
+      "src": "audio/stolen-power/sfx_glitch.mp3",
+      "startMs": 49455,
+      "volume": 0.5
+    },
+    {
+      "src": "audio/stolen-power/sfx_ignite.mp3",
+      "startMs": 53863,
+      "volume": 0.55
+    },
+    {
+      "src": "audio/stolen-power/sfx_cheer.mp3",
+      "startMs": 55353,
+      "volume": 0.35
+    }
+  ],
+  "endCard": {
+    "text": "FOLLOW FOR PART 2",
+    "startMs": 58240
+  }
+}

@@ -1,0 +1,248 @@
+{
+  "id": "stolen-power",
+  "title": "The Stolen Power",
+  "endCard": "FOLLOW FOR PART 2",
+  "lead_in": 0.2,
+  "tail": 2.2,
+  "voice": {
+    "engine": "kokoro",
+    "kokoro_voice": {
+      "af_heart": 0.6,
+      "af_bella": 0.4
+    },
+    "speed": 1.08,
+    "tape_pitch": 1.42,
+    "pitch": 1.0,
+    "tempo": 1.0,
+    "voice_id": "TX3LPaxmHKxFdv7VOQHJ",
+    "model_id": "eleven_multilingual_v2",
+    "settings": {
+      "stability": 0.35,
+      "similarity_boost": 0.8,
+      "style": 0.55,
+      "use_speaker_boost": true
+    }
+  },
+  "lines": [
+    {
+      "beat": "hook",
+      "say": "In this town, on your first day of school, the teacher gives you one superpower.",
+      "show": "In this town, on your first day of school, the teacher gives you ONE superpower",
+      "pauseAfter": 0.15
+    },
+    {
+      "beat": "rule",
+      "say": "But there's one rule.",
+      "show": "But there's ONE rule",
+      "pauseAfter": 0.12
+    },
+    {
+      "beat": "steal",
+      "say": "If you ever use it to cheat, it gets stolen by the kid sitting next to you.",
+      "show": "If you ever use it to CHEAT, it gets STOLEN by the kid sitting next to you",
+      "pauseAfter": 0.25
+    },
+    {
+      "beat": "leo",
+      "say": "My best friend Leo got super speed.",
+      "show": "My best friend Leo got SUPER SPEED",
+      "pauseAfter": 0.12
+    },
+    {
+      "beat": "mia",
+      "say": "Mia got the power to read minds.",
+      "show": "Mia got the power to READ MINDS",
+      "pauseAfter": 0.12
+    },
+    {
+      "beat": "me",
+      "say": "And me? I got fire.",
+      "show": "And me? I got FIRE",
+      "pauseAfter": 0.25
+    },
+    {
+      "beat": "cool",
+      "say": "Everyone said fire was the coolest power in the whole school.",
+      "show": "Everyone said fire was the COOLEST power in the whole school",
+      "pauseAfter": 0.2
+    },
+    {
+      "beat": "quiz",
+      "say": "But on Friday, we had the hardest quiz of the year.",
+      "show": "But on Friday, we had the HARDEST quiz of the year",
+      "pauseAfter": 0.15
+    },
+    {
+      "beat": "blank",
+      "say": "I looked at the first question, and my mind went completely blank.",
+      "show": "I looked at the first question, and my mind went completely BLANK",
+      "pauseAfter": 0.2
+    },
+    {
+      "beat": "whisper",
+      "say": "Then Leo leaned over and whispered, just melt the quiz. No quiz, no grade.",
+      "show": "Then Leo leaned over and whispered, \"just MELT the quiz. No quiz, no grade.\"",
+      "pauseAfter": 0.2
+    },
+    {
+      "beat": "glow",
+      "say": "My hand started glowing.",
+      "show": "My hand started GLOWING",
+      "pauseAfter": 0.12
+    },
+    {
+      "beat": "stare",
+      "say": "Everyone was staring at me.",
+      "show": "Everyone was STARING at me",
+      "pauseAfter": 0.15
+    },
+    {
+      "beat": "rem",
+      "say": "But I remembered the rule, and I put my hand down.",
+      "show": "But I remembered the rule, and I put my hand DOWN",
+      "pauseAfter": 0.25
+    },
+    {
+      "beat": "whoosh",
+      "say": "Then I heard a whoosh.",
+      "show": "Then I heard a WHOOSH",
+      "pauseAfter": 0.12
+    },
+    {
+      "beat": "zoom",
+      "say": "Leo was zooming around the room, copying everyone's answers.",
+      "show": "Leo was ZOOMING around the room, copying everyone's answers",
+      "pauseAfter": 0.15
+    },
+    {
+      "beat": "fast",
+      "say": "He was so fast that nobody could see him.",
+      "show": "He was so fast that NOBODY could see him",
+      "pauseAfter": 0.15
+    },
+    {
+      "beat": "except",
+      "say": "Nobody, except Mia.",
+      "show": "Nobody, except MIA",
+      "pauseAfter": 0.15
+    },
+    {
+      "beat": "yell",
+      "say": "She read his mind and yelled, Leo is cheating!",
+      "show": "She read his mind and yelled, \"LEO IS CHEATING!\"",
+      "pauseAfter": 0.2
+    },
+    {
+      "beat": "turn",
+      "say": "The teacher turned around.",
+      "show": "The teacher turned around",
+      "pauseAfter": 0.12
+    },
+    {
+      "beat": "fly",
+      "say": "Leo's power started glowing, and then it flew right out of his body,",
+      "show": "Leo's power started glowing, and then it flew RIGHT out of his body",
+      "pauseAfter": 0.1
+    },
+    {
+      "beat": "into",
+      "say": "straight into me, the kid sitting next to him.",
+      "show": "straight into ME, the kid sitting next to him",
+      "pauseAfter": 0.25
+    },
+    {
+      "beat": "now",
+      "say": "Now I have fire, and super speed.",
+      "show": "Now I have FIRE, and SUPER SPEED",
+      "pauseAfter": 0.2
+    },
+    {
+      "beat": "walk",
+      "say": "And Leo? He has to walk to school now.",
+      "show": "And Leo? He has to WALK to school now",
+      "pauseAfter": 0.0
+    }
+  ],
+  "music": {
+    "volume": 0.16
+  },
+  "sfx": [
+    {
+      "id": "glow",
+      "prompt": "magic fire ignite",
+      "seconds": 1.5,
+      "at": [
+        "glow",
+        "glowing",
+        -0.2
+      ],
+      "volume": 0.45
+    },
+    {
+      "id": "zap",
+      "prompt": "electric whoosh",
+      "seconds": 1.5,
+      "at": [
+        "whoosh",
+        "whoosh",
+        -0.1
+      ],
+      "volume": 0.6
+    },
+    {
+      "id": "zap2",
+      "prompt": "electric whoosh",
+      "seconds": 1.5,
+      "at": [
+        "zoom",
+        "zooming",
+        -0.1
+      ],
+      "volume": 0.45
+    },
+    {
+      "id": "sting",
+      "prompt": "bass hit",
+      "seconds": 2,
+      "at": [
+        "yell",
+        "leo",
+        -0.05
+      ],
+      "volume": 0.55
+    },
+    {
+      "id": "glitch",
+      "prompt": "power drain zap",
+      "seconds": 1.5,
+      "at": [
+        "fly",
+        "flew",
+        -0.1
+      ],
+      "volume": 0.5
+    },
+    {
+      "id": "ignite",
+      "prompt": "fire power-up boom",
+      "seconds": 2.5,
+      "at": [
+        "now",
+        "fire",
+        -0.3
+      ],
+      "volume": 0.55
+    },
+    {
+      "id": "cheer",
+      "prompt": "kids applause",
+      "seconds": 3,
+      "at": [
+        "now",
+        "speed",
+        0.2
+      ],
+      "volume": 0.35
+    }
+  ]
+}

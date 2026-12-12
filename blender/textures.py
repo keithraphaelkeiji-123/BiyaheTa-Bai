@@ -156,6 +156,9 @@ OUTFITS = {
     "kid2": dict(skin=SKINS["light"], top="hoodie", sleeves="solid", emblem=None, pants="joggers",
                  jacket=C("#ff8a3d"), jacket_light=C("#ffa05f"), lining=C("#fff1e0"), emblem_color=C("#ffffff"),
                  denim=C("#c9b48a"), shoe=C("#2b2b2b"), sole=C("#e8e8e8"), shoe_accent=C("#ffffff")),
+    "teacher": dict(skin=SKINS["brown"], top="tee", sleeves="solid", emblem=("tie",), pants="leggings",
+                    jacket=C("#f3f2ee"), jacket_light=C("#ffffff"), lining=C("#ffffff"), emblem_color=C("#b3243a"),
+                    denim=C("#3a3d45"), shoe=C("#4a2f1f"), sole=C("#2a1a10"), shoe_accent=C("#4a2f1f")),
     "kid3": dict(skin=SKINS["tan"], top="tee", sleeves="short", emblem=("star",), pants="joggers",
                  jacket=C("#7a5cff"), jacket_light=C("#9479ff"), lining=C("#ffffff"), emblem_color=C("#ffd23f"),
                  denim=C("#1f2026"), pants_stripe=C("#ffffff"), shoe=C("#f3f3f1"), sole=C("#9c9fa6"), shoe_accent=C("#7a5cff")),
@@ -174,6 +177,14 @@ def draw_emblem(img, w, h, emblem, cx, cy, size, col, outline):
     if not emblem:
         return img
     kind = emblem[0]
+    if kind == "tie":  # collar points + necktie, drawn from the neckline down
+        collar = [(cx - 0.32 * size, cy - 0.95 * size), (cx, cy - 0.62 * size), (cx + 0.32 * size, cy - 0.95 * size)]
+        img = comp(img, mask(w, h, lambda d, s: d.line([(x * s, y * s) for x, y in collar], fill=255, width=int(7 * s))), outline)
+        tie = [(cx - 0.1 * size, cy - 0.7 * size), (cx + 0.1 * size, cy - 0.7 * size), (cx + 0.18 * size, cy + 0.55 * size),
+               (cx, cy + 0.75 * size), (cx - 0.18 * size, cy + 0.55 * size)]
+        o = mask(w, h, lambda d, s: d.polygon([(x * s, y * s) for x, y in tie], fill=255, outline=255, width=5 * s))
+        m = mask(w, h, lambda d, s: d.polygon([(x * s, y * s) for x, y in tie], fill=255))
+        return comp(comp(img, o, outline), m, col)
     if kind in ("text", "number"):
         f = ImageFont.truetype(SERIF_BOLD if kind == "text" else SANS_BOLD, int(size * SS))
         o = mask(w, h, lambda d, s: d.text((cx * s, cy * s), emblem[1], font=f, anchor="mm", fill=255, stroke_width=5 * s))
