@@ -56,6 +56,19 @@ ffmpeg -v error -y -f concat -safe 0 -i "$C/list.txt" -c copy "$QA/video_540.mp4
 ffmpeg -v error -y -i "$QA/video_540.mp4" -i "$MIX" -map 0:v:0 -map 1:a:0 \
   -vf "setpts=N/(30*TB),scale=1080:1920:flags=lanczos" -r 30 -c:v libx264 -crf 18 -preset slow -pix_fmt yuv420p \
   -af "alimiter=limit=0.84:level=disabled:attack=1:release=50" -c:a aac -b:a 192k -shortest "$TMP"
+# GitHub refuses files over 100 MB (the raw download link needs the file in git). Busy frames (thousands of
+# balloons, confetti) can push CRF 18 past that: then keep CRF 18 but cap the bitrate so it lands near 92 MB.
+SZ=$(stat -c %s "$TMP")
+if [ "$SZ" -gt 95000000 ]; then
+  DUR=$(ffprobe -v error -show_entries format=duration -of csv=p=0 "$TMP")
+  KB=$(python3 -c "print(int((92e6*8/$DUR - 200e3)/1000))")
+  echo "  $((SZ/1000000)) MB is over the GitHub limit: re-encoding at CRF 18 capped at ${KB}k"
+  ffmpeg -v error -y -i "$QA/video_540.mp4" -i "$MIX" -map 0:v:0 -map 1:a:0 \
+    -vf "setpts=N/(30*TB),scale=1080:1920:flags=lanczos" -r 30 -c:v libx264 -crf 18 -maxrate ${KB}k -bufsize $((KB*2))k \
+    -preset slow -pix_fmt yuv420p \
+    -af "alimiter=limit=0.84:level=disabled:attack=1:release=50" -c:a aac -b:a 192k -shortest "$TMP"
+  echo "  now $(( $(stat -c %s "$TMP")/1000000 )) MB"
+fi
 
 echo "== 4/4 video QA"
 if python3 scripts/qa_check.py "$TMP" "$QA" --audit "$QA/scene_audit.json" --audio "$MIX"; then
