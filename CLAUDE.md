@@ -17,6 +17,8 @@
   same URL (read it first from another session), then also send the MP4 with SendUserFile (display: attach).
   Each shelf card also carries its narration script (a `<details class="scr">` block with a Copy script button) when
   one exists, so one tick (the circle, saved per user in the page db) crosses off the video and its script together.
+  The shelf is the one place for videos + scripts (user asked to mix them, Dec 2026): EVERY card carries its script,
+  and the page has a search box (titles + script text) and an "Open all scripts" toggle.
 - Commit each finished MP4 to the working branch so the raw link works.
 - NARRATION SCRIPTS PAGE (user reminded me, Dec 2026; do it every time a new script is written): add the script to the
   "Video Scripts" artifact (https://claude.ai/artifact/UmxJN8PPTCjP48RkJBPywA, source: shorts/scripts/scripts.html, the
