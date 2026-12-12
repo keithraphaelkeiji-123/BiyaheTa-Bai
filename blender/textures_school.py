@@ -129,7 +129,7 @@ def clock(n=512):
     print("  wrote school_clock.jpg")
 
 
-def banner(w=2048, h=320, text="BIYAHE ACADEMY"):
+def banner(w=2048, h=320, text="POWER ACADEMY"):
     img = Image.new("RGB", (w * SS, h * SS), (196, 40, 52))
     d = ImageDraw.Draw(img)
     d.rectangle([0, 0, w * SS, 22 * SS], fill=(255, 210, 63))

@@ -1,5 +1,5 @@
 """
-Build the school set: a Roblox-style classroom ("Biyahe Academy").
+Build the school set: a Roblox-style classroom ("Power Academy").
 
     .venv/bin/python blender/textures_school.py    # once, makes the school textures
     .venv/bin/python blender/build_school.py       -> web/src/scenes/school.glb + blender/out/school.blend
