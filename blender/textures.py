@@ -487,6 +487,31 @@ def face_tex(kind, skin, name, n=1024):
             td.line([P(u, 0.6), P(u + 0.004 * i, 0.86)], fill=(120, 116, 112), width=int(lw * 0.35))
         im.paste(teeth, (0, 0), mouth)
         d.chord(box, 8, 172, outline=K, width=lw)
+    elif kind == "sob":  # squeezed-shut eyes, worried brows, wobbly open mouth, flushed cheeks, droplet tears
+        blush = Image.new("L", (S, S), 0)
+        bd = ImageDraw.Draw(blush)
+        for cx in (0.27, 0.73):
+            bd.ellipse([P(cx - 0.09, 0.56), P(cx + 0.09, 0.66)], fill=110)
+        from PIL import ImageFilter
+        blush = blush.filter(ImageFilter.GaussianBlur(S * 0.02))
+        im.paste(Image.new("RGB", (S, S), (226, 92, 92)), (0, 0), blush)
+        d = ImageDraw.Draw(im)
+        for cx, sg in ((0.36, 1), (0.64, -1)):  # squeezed-shut eyes: > <
+            tip = cx + sg * 0.05
+            d.line([P(cx - sg * 0.06, 0.43), P(tip, 0.485), P(cx - sg * 0.06, 0.54)], fill=K, width=int(lw * 1.5), joint="curve")
+        d.line([P(0.25, 0.37), P(0.42, 0.31)], fill=K, width=int(lw * 1.4))   # brows up in the middle
+        d.line([P(0.75, 0.37), P(0.58, 0.31)], fill=K, width=int(lw * 1.4))
+        mouth = [P(0.41, 0.74), P(0.45, 0.70), P(0.5, 0.72), P(0.55, 0.70), P(0.59, 0.74), P(0.57, 0.82), P(0.5, 0.84), P(0.43, 0.82)]
+        d.polygon(mouth, fill=(84, 28, 34), outline=K, width=int(lw * 0.8))
+        d.chord([P(0.45, 0.77), P(0.55, 0.86)], 200, 340, fill=(214, 96, 110))
+        tear = (110, 196, 255)
+        for cx, sg in ((0.31, -1), (0.69, 1)):  # tear streams: tapered, curving outward, with drops
+            pts = [P(cx + sg * 0.004 * k ** 1.4, 0.53 + 0.035 * k) for k in range(9)]
+            for k in range(len(pts) - 1):
+                d.line([pts[k], pts[k + 1]], fill=tear, width=int(lw * (2.4 - 0.15 * k)))
+            for k, (dx, dy, r) in enumerate(((sg * 0.03, 0.88, 0.018), (sg * 0.05, 0.95, 0.013))):
+                d.ellipse([P(cx + dx - r, dy - r), P(cx + dx + r, dy + r * 1.4)], fill=tear)
+            d.line([P(cx - 0.006, 0.55), P(cx - 0.006 + sg * 0.01, 0.66)], fill=(220, 240, 255), width=int(lw * 0.35))
     elif kind == "smile":
         for cx in (0.36, 0.64):
             ell(cx, 0.47, 0.06, 0.085, fill=K)
@@ -617,7 +642,7 @@ if __name__ == "__main__":
             print("clothing", name); clothing_atlas(o, f"{name}_clothing.jpg")
     print("faces")
     for skin, col in SKINS.items():
-        for k in ("worried", "grin", "cry", "smile", "serious"):
+        for k in ("worried", "grin", "cry", "smile", "serious", "sob"):
             face_tex(k, col, f"face_{k}.jpg" if skin == "light" else f"face_{k}_{skin}.jpg")
     if not only:
         print("cap"); cap_tex("kai_cap.jpg")

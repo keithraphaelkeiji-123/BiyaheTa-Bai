@@ -131,9 +131,23 @@ const CAST = {
     poses: [[0, 'sit'], [L.leo.s, 'sitSmug'], [L.mia.s, 'sit'], [cut('whisper'), 'sit'], [W.whisper.leaned ?? L.whisper.s + 0.4, 'sitLean', easeOut],
       [L.glow.s, 'sitLean'], [L.glow.s + 0.3, 'sit'], [ZOOM[0], 'sit'], [ZOOM[0] + 0.05, 'dash'], [ZOOM[1], 'dash'], [ZOOM[1] + 0.05, 'sitSmug'],
       [W.yell.leo, 'sitSmug'], [W.yell.leo + 0.25, 'sit'], [OUTSIDE, 'sad'], [DURATION, 'sad']],
-    layers: t => (t >= OUTSIDE ? { ...walkCycle(t, 0.9, 18), Head: [16, 0, 0] } : {}),
+    layers: t => {
+      // sobbing: shoulders and head jerk with each sob, and every couple of seconds he wipes his eyes
+      const crying = t >= L.fly.s + 0.3;
+      const sob = crying ? Math.abs(Math.sin(t * 8.5)) * (0.6 + 0.4 * Math.sin(t * 1.3)) : 0;
+      const wipe = crying ? Math.max(0, Math.sin(t * 2.3 - 1)) ** 2 : 0;
+      const outside = t >= OUTSIDE;
+      const base = outside ? { ...walkCycle(t, 0.9, 14) } : {};
+      return {
+        ...base,
+        Head: [(outside ? 6 : 10) * (crying ? 1 : 0) + 7 * sob, 0, 0],
+        Torso: [5 * sob, 0, 0],
+        RightArm: add(base.RightArm ?? [0, 0, 0], [-(outside ? 140 : 80) * wipe, 0, 30 * wipe]),
+        LeftArm: add(base.LeftArm ?? [0, 0, 0], [outside ? 0 : -10 * sob, 0, 0]),
+      };
+    },
     root: t => [0, t >= OUTSIDE || inR(t, ZOOM[0], ZOOM[1]) ? 0 : SEATED_ROOT, 0],
-    faces: [[0, 'grin'], [L.quiz.s, 'serious'], [L.whisper.s, 'grin'], [ZOOM[1], 'grin'], [W.yell.leo, 'worried'], [L.fly.s, 'cry'], [OUTSIDE, 'cry']],
+    faces: [[0, 'grin'], [L.quiz.s, 'serious'], [L.whisper.s, 'grin'], [ZOOM[1], 'grin'], [W.yell.leo, 'worried'], [L.fly.s + 0.3, 'sob']],
     auras: [{ palette: 'speed', amount: t => (inR(t, L.leo.s, L.mia.s) ? key(t, [[L.leo.s, 0], [W.leo.speed, 0.3], [W.leo.speed + 0.15, 0.9], [L.mia.s, 0.4]])
       : inR(t, ZOOM[0], ZOOM[1] + 0.2) ? 0.9 : inR(t, L.fly.s, ORB[0] + 0.2) ? key(t, [[L.fly.s, 0.2], [ORB[0], 1.2], [ORB[0] + 0.2, 0]]) : 0) }],
     ghosts: [ZOOM],
