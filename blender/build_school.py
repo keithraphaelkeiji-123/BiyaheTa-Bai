@@ -39,15 +39,16 @@ def quad(name, corners, material, uv=((0, 0), (1, 0), (1, 1), (0, 1))):
 
 def wall_decal(name, x0, x1, z0, z1, y, material, facing="+y"):
     """Decal on the front (y=-15, facing +y) or back wall (facing -y), or side walls (x faces)."""
+    # winding sets the face normal toward the room; u runs left-to-right as seen from inside
     if facing == "+y":
-        return quad(name, [(x0, y, z0), (x1, y, z0), (x1, y, z1), (x0, y, z1)], material)
-    return quad(name, [(x1, y, z0), (x0, y, z0), (x0, y, z1), (x1, y, z1)], material)
+        return quad(name, [(x1, y, z0), (x0, y, z0), (x0, y, z1), (x1, y, z1)], material)
+    return quad(name, [(x0, y, z0), (x1, y, z0), (x1, y, z1), (x0, y, z1)], material)
 
 
 def side_decal(name, y0, y1, z0, z1, x, material, facing="+x"):
     if facing == "+x":  # on the left wall, seen from inside (+x)
-        return quad(name, [(x, y1, z0), (x, y0, z0), (x, y0, z1), (x, y1, z1)], material)
-    return quad(name, [(x, y0, z0), (x, y1, z0), (x, y1, z1), (x, y0, z1)], material)
+        return quad(name, [(x, y0, z0), (x, y1, z0), (x, y1, z1), (x, y0, z1)], material)
+    return quad(name, [(x, y1, z0), (x, y0, z0), (x, y0, z1), (x, y1, z1)], material)
 
 
 def room():
