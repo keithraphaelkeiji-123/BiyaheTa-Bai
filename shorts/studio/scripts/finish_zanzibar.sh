@@ -4,7 +4,7 @@
 set -e
 cd "$(dirname "$0")/.."
 P=out/zan_r
-for f in ../zanzibar_chunks/c_*.mp4; do [ "$(basename $f)" -nt "$P/$(basename $f)" ] || [ ! -e "$P/$(basename $f)" ] && cp "$f" $P/; done
+for f in ../zanzibar_chunks/c_*.mp4; do [ "$f" -nt "$P/$(basename $f)" ] || [ ! -e "$P/$(basename $f)" ] && cp "$f" $P/; done
 ( for a in $(seq 0 125 2000); do echo "file 'c_$a-$((a+124)).mp4'"; done; echo "file 'c_2125-2159.mp4'" ) > $P/list.txt
 ffmpeg -v error -y -f concat -safe 0 -i $P/list.txt -c copy $P/video_540.mp4
 ffmpeg -v error -y -i $P/video_540.mp4 -i ../zanzibar/audio/mix.wav -map 0:v:0 -map 1:a:0 \
