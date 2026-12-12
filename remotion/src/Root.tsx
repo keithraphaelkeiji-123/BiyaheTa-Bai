@@ -16,7 +16,7 @@ const SHORTS: Entry[] = [
   power,
   { ...oneRule, vo: oneRule.audio.vo, cues: oneRule.cues },
   { ...oneRuleStory, vo: oneRuleStory.audio.vo, cues: oneRuleStory.cues, endCard: oneRuleStory.endCard, captionMode: 'word' as const, badge: '1.' },
-  { ...stolenPower, vo: stolenPower.audio.vo, cues: stolenPower.cues, endCard: stolenPower.endCard, captionMode: 'word' as const, badge: '2.' },
+  { ...stolenPower, vo: stolenPower.audio.vo, cues: stolenPower.cues, captionMode: 'word' as const },
 ];
 
 export const RemotionRoot: React.FC = () => (
