@@ -13,7 +13,7 @@ export const loadKit = () => Promise.resolve({} as Kit);
 
 const col = (c: string) => lam("c" + c, () => ({ color: c }));
 const dbl = (c: string) => lam("d" + c, () => ({ color: c, side: THREE.DoubleSide }));
-const bx = (b: Batch, m: THREE.Material, x0: number, y0: number, z0: number, x1: number, y1: number, z1: number, tile = 0) => b.add(boxGeo(V(x0, y0, z0), V(x1, y1, z1), tile), m);
+const bx = (b: Batch, m: THREE.Material, x0: number, y0: number, z0: number, x1: number, y1: number, z1: number, tile = 0) => b.add(boxGeo(V(x0, y0, z0), V(x1, y1, z1), tile, y0 > 0.05), m); // raised boxes get a bottom face (no see-through slabs from below)
 const glowM = (r: number, g: number, b: number) => new THREE.MeshBasicMaterial({ color: new THREE.Color(r, g, b), fog: false });
 const discTex = () => ctex("sunDisc2", 128, 128, (g) => {
   const gr = g.createRadialGradient(64, 64, 52, 64, 64, 64); gr.addColorStop(0, "rgba(255,255,255,1)"); gr.addColorStop(1, "rgba(255,255,255,0)");
@@ -281,7 +281,7 @@ const townHouse = (b: Batch, x: number, z: number, w: number, d: number, hgt: nu
   const walls = ["#efe8da", "#e6d3b0", "#f4f0e6", "#dcc39a", "#e8dcc8", "#d8b48a"], shut = ["#2a5a4a", "#5a3a22", "#2a4a6a", "#3a6a5a"];
   const wall = walls[si % 6];
   bx(b, lam("pl" + (si % 6), () => { const t = plasterTex("plT" + (si % 6), wall); t.wrapS = t.wrapT = THREE.RepeatWrapping; return { map: t }; }), x - w / 2, 0, z - d, x + w / 2, hgt, z, 2);
-  b.add(quad(V(x - w / 2, 0, z + 0.01), V(x + w / 2, 0, z + 0.01), V(x + w / 2, hgt, z + 0.01), V(x - w / 2, hgt, z + 0.01)), lam(`zf${si % 6}_${w}_${hgt}`, () => ({ map: facadeHD(`zf${si % 6}_${w}_${hgt}`, w, hgt, { wall, shutter: shut[si % 4], door: true }) })));
+  b.add(quad(V(x - w / 2, 0, z + 0.15), V(x + w / 2, 0, z + 0.15), V(x + w / 2, hgt, z + 0.15), V(x - w / 2, hgt, z + 0.15)), lam(`zf${si % 6}_${w}_${hgt}`, () => ({ map: facadeHD(`zf${si % 6}_${w}_${hgt}`, w, hgt, { wall, shutter: shut[si % 4], door: true }) })));
   bx(b, col(wall), x - w / 2 - 0.1, hgt, z - d - 0.1, x + w / 2 + 0.1, hgt + 0.5, z + 0.1);
   if (si % 3 === 0) { bx(b, col("#7a5232"), x - w * 0.4, hgt * 0.55, z, x + w * 0.4, hgt * 0.55 + 0.15, z + 1.1); for (const dx of [-w * 0.38, w * 0.38]) bx(b, col("#7a5232"), x + dx - 0.05, hgt * 0.55, z + 0.95, x + dx + 0.05, hgt * 0.55 + 1.0, z + 1.05); bx(b, col("#7a5232"), x - w * 0.4, hgt * 0.55 + 0.9, z + 0.98, x + w * 0.4, hgt * 0.55 + 1.0, z + 1.08); }
 };
@@ -386,28 +386,28 @@ export class World {
       // ---- the palace: main block x -15..15, front at z -14, two verandas, crenellated roof ----
       const palW = "#f4efe4", palM = lam("palFac", () => ({ map: facadeHD("zpal", 30, 13.5, { wall: palW, shutter: "#2a6a52", door: true }) }));
       bx(hb, lam("palPl", () => { const t = plasterTex("palPlT", palW); t.wrapS = t.wrapT = THREE.RepeatWrapping; return { map: t }; }), -15, 0, -27, 15, 13.5, -14, 3);
-      hb.add(quad(V(-15, 0, -13.99), V(15, 0, -13.99), V(15, 13.5, -13.99), V(-15, 13.5, -13.99)), palM);
+      hb.add(quad(V(-15, 0, -13.9), V(15, 0, -13.9), V(15, 13.5, -13.9), V(-15, 13.5, -13.9)), palM);
       veranda(hb, -15, 15, -14, 4.6, 2.4, 3.8, "#e8e0cc", "#7a5232", "#e0d6c0");
       veranda(hb, -15, 15, -14, 9.0, 2.4, 3.6, "#e8e0cc", "#7a5232", "#e0d6c0");
       for (let x = -14.6; x < 15; x += 1.6) bx(hb, col(palW), x, 13.5, -14.2, x + 0.9, 14.4, -13.8);
       bx(hb, col("#e4dac6"), -15.2, 13.3, -14.3, 15.2, 13.6, -13.7);
       // the palace door (a carved Zanzibar door) and the steps
-      plane(Hg, 2.2, 3.4, lam("palDoor", () => ({ map: doorTex("palDoorT") })), -4, 1.7, -13.97);
+      plane(Hg, 2.2, 3.4, lam("palDoor", () => ({ map: doorTex("palDoorT") })), -4, 1.7, -13.84);
       bx(hb, col("#e4d8c0"), -6, 0, -14, -2, 0.18, -12.8); bx(hb, col("#e4d8c0"), -5.6, 0.18, -14, -2.4, 0.34, -13.4);
       // the harem annex (west) and the House of Wonders (east) with its clock tower
       bx(hb, lam("haremPl", () => { const t = plasterTex("haremT", "#e6d3b0"); t.wrapS = t.wrapT = THREE.RepeatWrapping; return { map: t }; }), -42, 0, -32, -17, 10, -16, 3);
-      hb.add(quad(V(-42, 0, -15.99), V(-17, 0, -15.99), V(-17, 10, -15.99), V(-42, 10, -15.99)), lam("haremFac", () => ({ map: facadeHD("zharem", 25, 10, { wall: "#e6d3b0", shutter: "#5a3a22", door: true }) })));
+      hb.add(quad(V(-42, 0, -15.9), V(-17, 0, -15.9), V(-17, 10, -15.9), V(-42, 10, -15.9)), lam("haremFac", () => ({ map: facadeHD("zharem", 25, 10, { wall: "#e6d3b0", shutter: "#5a3a22", door: true }) })));
       veranda(hb, -42, -17, -16, 4.2, 2.0, 3.4, "#7a5232", "#7a5232", "#d8c8a8");
       const how = "#f2ede2";
       bx(hb, lam("howPl", () => { const t = plasterTex("howT", how); t.wrapS = t.wrapT = THREE.RepeatWrapping; return { map: t }; }), 20, 0, -28, 42, 15, -16, 3);
-      hb.add(quad(V(20, 0, -15.99), V(42, 0, -15.99), V(42, 15, -15.99), V(20, 15, -15.99)), lam("howFac", () => ({ map: facadeHD("zhow", 22, 15, { wall: how, shutter: "#2a5a6a", door: true }) })));
+      hb.add(quad(V(20, 0, -15.9), V(42, 0, -15.9), V(42, 15, -15.9), V(20, 15, -15.9)), lam("howFac", () => ({ map: facadeHD("zhow", 22, 15, { wall: how, shutter: "#2a5a6a", door: true }) })));
       for (const y of [0.05, 5.0, 10.0]) veranda(hb, 20, 42, -16, y, 3.6, 4.8, "#d8d8d0", "#e8e8e0", "#e8e0cc");
       // the clock tower: x 29..33, z -16..-12, from the roof (15) to 25.5, a pyramid cap
       bx(hb, col(how), 29, 15, -16, 33, 25.5, -12);
       for (const y of [17.5, 24.5]) bx(hb, col("#e0d6c0"), 28.8, y, -16.2, 33.2, y + 0.3, -11.8);
       hb.add(new THREE.ConeGeometry(3.0, 3.2, 4).rotateY(Math.PI / 4).translate(31, 27.1, -14), col("#b8483a"));
       hb.add(new THREE.CylinderGeometry(0.06, 0.06, 2, 6).translate(31, 29.5, -14), col("#2a2a2a"));
-      hb.add(new THREE.CircleGeometry(1.45, 40).translate(CLOCK[0], CLOCK[1], -11.97), col("#1e1e22"));
+      hb.add(new THREE.CircleGeometry(1.45, 40).translate(CLOCK[0], CLOCK[1], -11.93), col("#1e1e22"));
       // Stone Town behind: rows of flat-roofed houses, a minaret and a dome
       let si = 0;
       for (let row = 0; row < 4; row++) for (let x = -120; x < 130; si++) {
@@ -423,13 +423,13 @@ export class World {
       hb.add(new THREE.SphereGeometry(5, 18, 10, 0, Math.PI * 2, 0, Math.PI / 2).translate(52, 12, -54), col("#e8e2d4"));
       // the German consulate at x 74: a two-storey house behind a walled front yard with a gate (x 73..75)
       { const cx = CONSUL_X; bx(hb, lam("gcPl", () => { const t = plasterTex("gcT", "#e8dcc8"); t.wrapS = t.wrapT = THREE.RepeatWrapping; return { map: t }; }), cx - 7, 0, -18, cx + 7, 8.5, -8, 2);
-        hb.add(quad(V(cx - 7, 0, -7.99), V(cx + 7, 0, -7.99), V(cx + 7, 8.5, -7.99), V(cx - 7, 8.5, -7.99)), lam("gcFac", () => ({ map: facadeHD("zgc", 14, 8.5, { wall: "#e8dcc8", shutter: "#3a3a3a", door: true }) })));
+        hb.add(quad(V(cx - 7, 0, -7.9), V(cx + 7, 0, -7.9), V(cx + 7, 8.5, -7.9), V(cx - 7, 8.5, -7.9)), lam("gcFac", () => ({ map: facadeHD("zgc", 14, 8.5, { wall: "#e8dcc8", shutter: "#3a3a3a", door: true }) })));
         bx(hb, col("#b8483a"), cx - 7.3, 8.5, -18.3, cx + 7.3, 8.9, -7.7);
         bx(hb, col("#e4d8c0"), cx - 7, 0, -4.4, cx - 1.1, 2.2, -4.0); bx(hb, col("#e4d8c0"), cx + 1.1, 0, -4.4, cx + 7, 2.2, -4.0);
         for (const sd of [-1, 1]) { bx(hb, col("#d8ccb0"), cx + sd * 1.3 - 0.3, 0, -4.5, cx + sd * 1.3 + 0.3, 3.0, -3.9); hb.add(new THREE.SphereGeometry(0.28, 10, 8).translate(cx + sd * 1.3, 3.2, -4.2), col("#d8ccb0")); }
         bx(hb, col("#e4d8c0"), cx - 7, 0, -8, cx - 6.6, 2.2, -4.0); bx(hb, col("#e4d8c0"), cx + 6.6, 0, -8, cx + 7, 2.2, -4.0);
         hb.add(new THREE.CylinderGeometry(0.06, 0.1, 9, 8).translate(cx + 4.5, 4.5, -5.5), col("#f2efe6")); hb.add(new THREE.SphereGeometry(0.14, 8, 6).translate(cx + 4.5, 9.1, -5.5), col("#e0b040"));
-        plane(Hg, 0.9, 0.62, lam("gcPlate", () => ({ map: signTexC("gcPlateT", "KAISERLICHES", "#f2ead0", "#2a2a2a", 768, 512, "serif", "DEUTSCHES KONSULAT") })), cx + 2.2, 1.7, -3.97); }
+        plane(Hg, 0.9, 0.62, lam("gcPlate", () => ({ map: signTexC("gcPlateT", "KAISERLICHES", "#f2ead0", "#2a2a2a", 768, 512, "serif", "DEUTSCHES KONSULAT") })), cx + 2.2, 1.7, -3.9); }
       // palms along the waterfront and in the courtyard; the old cannons' emplacement stones
       for (const [x, z, s, l, y] of [[-30, -3, 1.0, 0.12, 0.3], [-19, -3.5, 0.9, 0.18, 2.6], [16.5, -3, 1.05, 0.14, 0.8], [44, -3.5, 1.0, 0.16, 2.2], [56, -2.8, 0.95, 0.1, 0.4], [86, -3, 1.0, 0.15, 2.8], [-50, -3, 1.0, 0.14, 1.2], [-70, -3.5, 0.9, 0.12, 2.0], [64, -3, 0.8, 0.18, 1.0], [96, -3, 0.95, 0.12, 0.6]] as const) palm(hb, x, z, s, l, y);
       for (let i = 0; i < 18; i++) palm(hb, -110 + i * 13 + (i % 3) * 2, -30 - (i % 2) * 3, 1.15, 0.08, i * 1.3);
@@ -443,7 +443,7 @@ export class World {
       const R2 = ["XII", "I", "II", "III", "IIII", "V", "VI", "VII", "VIII", "IX", "X", "XI"];
       for (let i = 0; i < 12; i++) { const a = (i / 12) * Math.PI * 2 - Math.PI / 2; g.fillText(R2[i], 256 + 196 * Math.cos(a), 256 + 196 * Math.sin(a)); }
       for (let i = 0; i < 60; i++) { const a = (i / 60) * Math.PI * 2; g.fillRect(256 + 236 * Math.cos(a) - 3, 256 + 236 * Math.sin(a) - 3, 6, 6); }
-    }), transparent: true, alphaTest: 0.5 })), CLOCK[0], CLOCK[1], -11.95);
+    }), transparent: true, alphaTest: 0.5 })), CLOCK[0], CLOCK[1], -11.88);
     Hg.position.set(...HARBOUR); R.add(Hg);
 
     // ---- the throne hall (THRONE): white plaster, carved arches, carpets, the dais and throne at z 4..6, lanterns ----
@@ -541,6 +541,16 @@ export class World {
   }
 
 
+  private shadowRCache = new Map<number, number>();
+  private shotShadowR(id: number, s: ShotDef) {
+    let r = this.shadowRCache.get(id);
+    if (r === undefined) {
+      let d = 0;
+      for (let f = s.a; f < s.b; f += 2) { const c = camAt(id, f); d = Math.max(d, Math.hypot(c.look[0] - c.pos[0], c.look[1] - c.pos[1], c.look[2] - c.pos[2])); }
+      r = Math.ceil(THREE.MathUtils.clamp(d * 1.15 + 9, 8, 90)); this.shadowRCache.set(id, r);
+    }
+    return r;
+  }
   private shotSun(id: number, s: ShotDef) {
     let v = this.sunCache.get(id);
     if (v) return v;
@@ -583,9 +593,14 @@ export class World {
     const sunDir = this.shotSun(id, s);
     this.hemi.color.set(L.sky); this.hemi.groundColor.set(L.ground); this.hemi.intensity = L.hemiI;
     this.sun.color.set(L.sunCol); this.sun.intensity = L.sunI;
-    let Rr = THREE.MathUtils.clamp(dist * 1.15 + 9, 8, 90);
+    // stable shadows: one shadow-box size per shot (the widest it needs over the shot) and the box centre snapped to
+    // whole shadow texels in light space, so shadow edges never swim or crawl on the facades while the camera moves
+    let Rr = this.shotShadowR(id, s);
     if (inside) Rr = 12;
-    this.sun.position.copy(focus).addScaledVector(sunDir, 300); this.sun.target.position.copy(focus);
+    { const right = new THREE.Vector3(0, 1, 0).cross(sunDir).normalize(), up = sunDir.clone().cross(right).normalize();
+      const tx = (2 * Rr) / this.sun.shadow.mapSize.x, a = focus.dot(right), b = focus.dot(up);
+      const sf = focus.clone().addScaledVector(right, Math.round(a / tx) * tx - a).addScaledVector(up, Math.round(b / tx) * tx - b);
+      this.sun.position.copy(sf).addScaledVector(sunDir, 300); this.sun.target.position.copy(sf); }
     const sc = this.sun.shadow.camera;
     sc.left = -Rr; sc.right = Rr; sc.top = Rr; sc.bottom = -Rr; sc.near = 20; sc.far = 600; sc.updateProjectionMatrix();
     this.sun.shadow.bias = L.bias; this.sun.shadow.normalBias = L.normalBias * (Rr / 12);
