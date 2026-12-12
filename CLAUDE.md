@@ -1,0 +1,117 @@
+# Project rules
+
+## Cartoon shorts
+- DO YOUR BEST AT EVERYTHING (user, Dec 2026): never hand over a first draft. For scripts: draft, then critique it
+  (hook in the first line, a clear route or story, vivid verbs, no list-dumping, a memorable last line, every fact matches
+  the source), rewrite, and only then deliver. Same for videos, pages and every other task.
+- QUALITY STANDARD (user's choice, from "The Lake That Went Down the Drain"): use these exact settings for EVERY video.
+  - Render: `node scripts/speed.mjs '{"post":{"shadow":2048,"dpr":0.5}}' 0.5 <range> <out> 2` (540x960 internal, same
+    post chain: ink, lens blur, bloom, NEUTRAL tone, grade, MSAA 4, no grain).
+  - Finish: concat the chunks, then `-vf "scale=1080:1920:flags=lanczos" -c:v libx264 -crf 18 -preset slow
+    -pix_fmt yuv420p -c:a aac -b:a 192k` (30 fps; keep setpts=N/(30*TB) when joining chunks from different machines).
+  - Do not switch back to full-res (scale 1) / shadow 4096 / fixed 9M bitrate renders unless the user asks.
+- Every finished video gets a download button. Add it to the "Cartoon Shorts Shelf" page
+  (https://claude.ai/artifact/LRkxDjKC1B2R1CHmr5vtUp, source: shorts/shorts_shelf.html): a card with a thumbnail,
+  title, length, size and a "Download MP4" link to the file's GitHub raw URL
+  (https://github.com/keithraphaelkeiji-123/BiyaheTa-Bai/raw/<branch>/<path>), newest first. Republish the page to the
+  same URL (read it first from another session), then also send the MP4 with SendUserFile (display: attach).
+  Each shelf card also carries its narration script (a `<details class="scr">` block with a Copy script button) when
+  one exists, so one tick (the circle, saved per user in the page db) crosses off the video and its script together.
+  The shelf is the one place for videos + scripts (user asked to mix them, Dec 2026): EVERY card carries its script,
+  and the page has a search box (titles + script text) and an "Open all scripts" toggle. Every card ALSO carries a
+  YouTube Shorts title + description with hashtags (`<details class="scr yt">`, Copy title / Copy description), kept
+  in shorts/scripts/youtube_meta.json; write one for every new video, using only facts from its script.
+- Commit each finished MP4 to the working branch so the raw link works.
+- NARRATION SCRIPTS PAGE (user reminded me, Dec 2026; do it every time a new script is written): add the script to the
+  "Video Scripts" artifact (https://claude.ai/artifact/UmxJN8PPTCjP48RkJBPywA, source: shorts/scripts/scripts.html, the
+  `const S = [...]` list, each with its Copy button), save it as shorts/scripts/NN_Title.txt, append it to
+  shorts/scripts/ALL_SCRIPTS.txt, republish the page to the same URL and commit. The page shows newest first (user asked).
+- CONTINUOUS MODE (user, Dec 2026): keep making videos one after another (1st, 2nd, 3rd, ...) and do not stop until
+  the user says stop. After a video is delivered, start the next one right away without asking: pick a new real-history story yourself
+  and use Normal Adam (Kokoro am_adam) unless the user says otherwise.
+- VISUAL STANDARD for every new short (user's request; keep the same look: flat 2D cartoon cards with ink outlines
+  in the painted toon world, same character design, never full 3D characters, no clutter, clarity before effects):
+  - Animation: nobody stands still for long; characters act out the narration (walk, point, march, react, use props),
+    with readable expressions and body language that change on the beats; consistent proportions throughout.
+  - Camera: open each location with a wide establishing shot, push into close-ups on the key moments, and mix tracking
+    shots, zoom-ins and varied angles (low, high, over-the-shoulder); no shot that reads as a static illustration.
+  - Sets: richer but uncluttered backgrounds, depth (foreground/mid/background layers), lighting and shadows that fit the
+    time of day, and life (smoke, birds, flags, weather, dust, lamps) with atmosphere where it fits.
+  - Story: every shot shows what the narration says happens; build suspense visually; make the big beats memorable;
+    give the first 3 seconds a striking visual hook and end on a memorable final image.
+  - Plan each shot by its job: establishing scenes = wide shots; important moments = close-ups; suspenseful
+    moments = dramatic lighting (low key, strong contrast, one warm accent, fog/shadow); action scenes = dynamic
+    movement (fast tracking, shake, motion lines, characters in motion); emotional moments = expressive faces in
+    close-up. No two shots in a row with the same framing.
+  - Quality: 1080x1920, no blurry or distorted characters (check close-up DOF and card resolution in stills), smooth
+    whip/blend transitions, consistent colours and grade.
+- FULL QA PASS ON EVERY VIDEO (user, Dec 2026, in caps): before and during every render, check EVERY shot (a still
+  about every second of the video, contact sheets) and fix every issue found: camera inside geometry, things blocking
+  the subject, cut-off text/signs, props that read wrong, missing/hidden objects, animals and vehicles (even the
+  airplane) that look crude. If something could look better, make it better; don't leave anything hanging.
+- LESSONS FROM THE USER'S REFERENCE SHORTS (Dec 2026 comparison; mistakes in my earlier videos, fix them every time):
+  1. Too much floating text: my shots carried 2-4 pop-up boards/bursts each ("1919", "BOSTON", "35 MPH", "21 KILLED").
+     The references show almost none: the picture tells it and the captions carry the words. Use at most one label in a
+     few key shots; prefer text that lives on real objects (a door sign, a can label, a newspaper, a map, a gravestone).
+  2. Characters too small and static: mine stood in rows facing the camera in wide shots. References frame characters
+     big (head about 1/4 to 1/3 of the frame height), often in face close-ups, and always DOING something with props
+     (cooking, steering, pouring, sitting at a desk, reading). Give a recurring main character with a distinct
+     silhouette (hat, prop) and stage people in profile, at angles, interacting.
+  3. Empty sets: mine had blank walls, bare floors and flat ground. References dress every set (shelves, clocks,
+     posters, boxes, rigging, lamps) and frame through foreground objects (door frames, rails) for depth.
+  4. Dull interior light: my lamp/night interiors went purple-grey and flat. References use a warm key with cool
+     shadows, pools of lamp light, sun shafts/god rays, rim light and saturated colour.
+  5. Same eye-level medium framing: references mix low hero angles, high/top-down, over-the-shoulder, POV and macro.
+  6. Weak big moments: references go huge on the climax (giant wave, explosion, light rays). Make the key beat a real
+     spectacle, and open on a striking action image, not on labels.
+  7. Keep: word-by-word captions, ~3 s average shot length, 1080x1920, flat 2D cards in the painted world.
+  8. CAPTION SYNC (user, Waka Waka): captions read a bit late. Before rendering, check caption timing against the
+     voice waveform (word onsets), and show each word slightly early (about 2-3 frames ahead) rather than late.
+  9. FLOOR FLICKER (user, Waka Waka): the floor glitched in some parts (z-fighting: roads, rugs, decals or planes almost
+     on top of the ground). Lift overlays clearly (>= 0.03) or use polygonOffset/depthWrite off, and QA in MOVING
+     clips (a short low-res video of each moving shot), not only stills, since flicker does not show in stills.
+  10. MOTION GLITCHES (user rated The 38-Minute War 7/10, "many glitches"): after every render, review the FINISHED MP4
+     at 6 fps (contact sheets of 6 s each, timestamps on) before delivering; stills miss things that move. Found there:
+     a scripted move (ships steaming in) also ran during other shots and slid the set past a parked camera; followers
+     walking into the lens; props rolling through a crowd; rails/yards floating without supports; splashes or smoke
+     spawned inside a hull; a jetty or lamp blocking the frame; half faces at the frame edge. Clamp every timed motion
+     to the shots it belongs to, cull cards within ~3 m of the camera, and give each prop a path clear of people.
+  11. BUILDING GLITCHES (user, 38-Minute War): buildings shimmered and showed blinking lines. Causes found: boxes without
+     bottom faces (veranda floors, roof lips, balconies see-through from below; the ink pass caught their hollow edges),
+     facade planes only 0.01 m off the wall (z-fighting with the 0.05 m near plane), and a sun shadow box that followed
+     the camera and changed size every frame (shadows crawled). Give raised boxes bottom faces, keep decals >= 0.1 m off
+     walls seen from far, fix the shadow box size per shot and snap it to whole shadow texels.
+  12. GET IT RIGHT BEFORE THE FULL RENDER (user, Dec 2026: "make sure every time or all the usage goes woosh"). Re-renders
+     burn the usage. Before any full render, render a 1 s moving test clip of EVERY shot (start of shot, mid-move) and
+     check it at full frame rate as 8-frame strips: flicker, blinking lines, crawling shadows, z-fighting, glitches,
+     things in the lens. Fix all of it first, then render once. Never deliver and fix afterwards.
+  13. AUTOMATIC QA GATE (built Dec 2026; use it on every video). Before test clips: `node scripts/scene_audit.mjs <video>`
+     (camera inside geometry, wall at the lens, cards in the lens, half faces at the edge, z-fighting surfaces; exits 1
+     on FAIL). To finish: `scripts/finish_short.sh <video> <chunkdir> <mix.wav> <final.mp4> [helperdirs]`. It runs the
+     audit, refuses missing, short or stale chunks (older than the last source edit), encodes with the standard
+     settings plus a -1.5 dBFS limiter, then runs `scripts/qa_check.py` (format, frame count, loudness, true peak,
+     black/frozen frames, chunk-seam jumps, unplanned pops, motion-compensated shimmer hotspots, 6 fps sheets). Only a
+     PASS lands at <final.mp4>; then still look at the sheets and strips. Lesson found by it: giving interior ceilings
+     bottom faces made them cast the sun's shadow over the whole room (desaturated interiors). Keep interiors open
+     underneath, and re-render every chunk a source edit can touch.
+- Never repeat a topic. Done already: the Emu War and the Great Hanoi Rat Hunt (the user made them themselves), plus every title on the
+  shelf (The Lake That Went Down the Drain, Strong, The Sweetest Disaster, Twice, Miss Unsinkable, The Bridge That
+  Fell for a Song, The Dancing Plague, The Great Stink, Tarrare's Spy Mission, The Pig War, the Boston horse flu fire, the
+  Great Moon Hoax, Mike the Headless Chicken, the War of the Bucket, Dagen H, Acoustic Kitty, The Toledo War). Check
+  shorts/shorts_shelf.html too.
+
+## When the user sends a historical YouTube Shorts script (their own process, follow exactly)
+1. Fact-check everything: every date, name, place, number, quote and event, against reliable sources (museums,
+   archives, government sites, academic sources, reputable historians). Never assume the script is correct; flag myths,
+   exaggerations, misleading statements and unsupported claims.
+2. Be strict: don't just agree. Say directly what is wrong; explain what is technically true but misleading. Never
+   invent details to make the story more interesting.
+3. Preserve the story: keep their style, structure, hook, suspense, pacing and punchline; only rewrite sentences that
+   need correction or improvement.
+4. Fact-check report: separate Confirmed facts / Incorrect claims / Needs clarification; explain important corrections;
+   include links to the sources.
+5. YouTube Shorts output: a catchy title and an engaging description with hashtags, each in its own separately
+   copyable code block.
+6. Final verdict: a score out of 10, whether it is historically reliable and ready to publish; be honest, even if it
+   needs a rewrite.
+Priority: historical accuracy first, storytelling second. Never sacrifice the truth for entertainment.

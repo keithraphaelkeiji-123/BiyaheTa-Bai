@@ -1,0 +1,15 @@
+shorts/lake-peigneur/audio/stems/
+shorts/lake-peigneur/audio/__pycache__/
+shorts/seafarer/audio/stems/
+shorts/seafarer/audio/__pycache__/
+shorts/molasses/audio/stems/
+shorts/molasses/audio/__pycache__/
+__pycache__/
+shorts/lapland/audio/stems/
+shorts/lapland/audio/__pycache__/
+shorts/lapland/audio/mix.wav
+shorts/lapland/voice/*.wav
+shorts/lapland/voice/lap.dict
+shorts/monalisa/audio/stems/
+shorts/monalisa/audio/__pycache__/
+shorts/eiffel/audio/stems/
