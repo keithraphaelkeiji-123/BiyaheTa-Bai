@@ -18,7 +18,9 @@
   Each shelf card also carries its narration script (a `<details class="scr">` block with a Copy script button) when
   one exists, so one tick (the circle, saved per user in the page db) crosses off the video and its script together.
   The shelf is the one place for videos + scripts (user asked to mix them, Dec 2026): EVERY card carries its script,
-  and the page has a search box (titles + script text) and an "Open all scripts" toggle.
+  and the page has a search box (titles + script text) and an "Open all scripts" toggle. Every card ALSO carries a
+  YouTube Shorts title + description with hashtags (`<details class="scr yt">`, Copy title / Copy description), kept
+  in shorts/scripts/youtube_meta.json; write one for every new video, using only facts from its script.
 - Commit each finished MP4 to the working branch so the raw link works.
 - NARRATION SCRIPTS PAGE (user reminded me, Dec 2026; do it every time a new script is written): add the script to the
   "Video Scripts" artifact (https://claude.ai/artifact/UmxJN8PPTCjP48RkJBPywA, source: shorts/scripts/scripts.html, the
