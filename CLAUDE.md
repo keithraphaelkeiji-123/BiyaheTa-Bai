@@ -72,6 +72,11 @@
      walking into the lens; props rolling through a crowd; rails/yards floating without supports; splashes or smoke
      spawned inside a hull; a jetty or lamp blocking the frame; half faces at the frame edge. Clamp every timed motion
      to the shots it belongs to, cull cards within ~3 m of the camera, and give each prop a path clear of people.
+  11. BUILDING GLITCHES (user, 38-Minute War): buildings shimmered and showed blinking lines. Causes found: boxes without
+     bottom faces (veranda floors, roof lips, balconies see-through from below; the ink pass caught their hollow edges),
+     facade planes only 0.01 m off the wall (z-fighting with the 0.05 m near plane), and a sun shadow box that followed
+     the camera and changed size every frame (shadows crawled). Give raised boxes bottom faces, keep decals >= 0.1 m off
+     walls seen from far, fix the shadow box size per shot and snap it to whole shadow texels.
 - Never repeat a topic. Done already: the Emu War and the Great Hanoi Rat Hunt (the user made them themselves), plus every title on the
   shelf (The Lake That Went Down the Drain, Strong, The Sweetest Disaster, Twice, Miss Unsinkable, The Bridge That
   Fell for a Song, The Dancing Plague, The Great Stink, Tarrare's Spy Mission, The Pig War, the Boston horse flu fire, the
