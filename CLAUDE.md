@@ -85,6 +85,15 @@
      burn the usage. Before any full render, render a 1 s moving test clip of EVERY shot (start of shot, mid-move) and
      check it at full frame rate as 8-frame strips: flicker, blinking lines, crawling shadows, z-fighting, glitches,
      things in the lens. Fix all of it first, then render once. Never deliver and fix afterwards.
+  13. AUTOMATIC QA GATE (built Dec 2026; use it on every video). Before test clips: `node scripts/scene_audit.mjs <video>`
+     (camera inside geometry, wall at the lens, cards in the lens, half faces at the edge, z-fighting surfaces; exits 1
+     on FAIL). To finish: `scripts/finish_short.sh <video> <chunkdir> <mix.wav> <final.mp4> [helperdirs]`. It runs the
+     audit, refuses missing, short or stale chunks (older than the last source edit), encodes with the standard
+     settings plus a -1.5 dBFS limiter, then runs `scripts/qa_check.py` (format, frame count, loudness, true peak,
+     black/frozen frames, chunk-seam jumps, unplanned pops, motion-compensated shimmer hotspots, 6 fps sheets). Only a
+     PASS lands at <final.mp4>; then still look at the sheets and strips. Lesson found by it: giving interior ceilings
+     bottom faces made them cast the sun's shadow over the whole room (desaturated interiors). Keep interiors open
+     underneath, and re-render every chunk a source edit can touch.
 - Never repeat a topic. Done already: the Emu War and the Great Hanoi Rat Hunt (the user made them themselves), plus every title on the
   shelf (The Lake That Went Down the Drain, Strong, The Sweetest Disaster, Twice, Miss Unsinkable, The Bridge That
   Fell for a Song, The Dancing Plague, The Great Stink, Tarrare's Spy Mission, The Pig War, the Boston horse flu fire, the

@@ -13,7 +13,10 @@ export const loadKit = () => Promise.resolve({} as Kit);
 
 const col = (c: string) => lam("c" + c, () => ({ color: c }));
 const dbl = (c: string) => lam("d" + c, () => ({ color: c, side: THREE.DoubleSide }));
-const bx = (b: Batch, m: THREE.Material, x0: number, y0: number, z0: number, x1: number, y1: number, z1: number, tile = 0) => b.add(boxGeo(V(x0, y0, z0), V(x1, y1, z1), tile, y0 > 0.05), m); // raised boxes get a bottom face (no see-through slabs from below)
+/** interior batches: no bottom faces, because a ceiling with a bottom face casts the sun's shadow over the whole room
+ *  (three.js draws shadows from back faces); the interiors were approved lit through the open ceiling */
+const NO_BOTTOM = new WeakSet<Batch>();
+const bx = (b: Batch, m: THREE.Material, x0: number, y0: number, z0: number, x1: number, y1: number, z1: number, tile = 0) => b.add(boxGeo(V(x0, y0, z0), V(x1, y1, z1), tile, y0 > 0.05 && !NO_BOTTOM.has(b)), m); // raised outdoor boxes get a bottom face (no see-through slabs from below)
 const glowM = (r: number, g: number, b: number) => new THREE.MeshBasicMaterial({ color: new THREE.Color(r, g, b), fog: false });
 const discTex = () => ctex("sunDisc2", 128, 128, (g) => {
   const gr = g.createRadialGradient(64, 64, 52, 64, 64, 64); gr.addColorStop(0, "rgba(255,255,255,1)"); gr.addColorStop(1, "rgba(255,255,255,0)");
@@ -135,8 +138,8 @@ const hull = (b: Batch, o: HullOpts) => {
 /** a funnel: buff with a black cap; raked aft slightly */
 const funnel = (b: Batch, z: number, deck: number, r: number, hgt: number, col0 = "#d8b46a") => {
   b.add(new THREE.CylinderGeometry(r, r * 1.04, hgt, 18).rotateX(-0.06).translate(0, deck + hgt / 2, z), col(col0));
-  b.add(new THREE.CylinderGeometry(r * 1.03, r * 1.03, hgt * 0.14, 18).rotateX(-0.06).translate(0, deck + hgt * 0.93, z - hgt * 0.055), col("#1c1a1e"));
-  b.add(new THREE.CylinderGeometry(r * 1.12, r * 1.12, 0.18, 18).translate(0, deck + 0.09, z), col("#8a7a5a"));
+  b.add(new THREE.CylinderGeometry(r * 1.08, r * 1.08, hgt * 0.15, 18).rotateX(-0.06).translate(0, deck + hgt * 0.935, z - Math.sin(0.06) * hgt * 0.435), col("#1c1a1e")); // sits on the leaning funnel's axis
+  b.add(new THREE.CylinderGeometry(r * 1.2, r * 1.2, 0.18, 18).translate(0, deck + 0.09, z), col("#8a7a5a"));
 };
 /** a pole mast with a fighting top / crow's nest, a yard and stays */
 const poleMast = (b: Batch, z: number, deck: number, hgt: number, rake: number, top: boolean, wOf: (s: number) => number, L: number, colM = "#c8a060") => {
@@ -170,10 +173,10 @@ const steamer = (b: Batch, kind: "cruiser" | "gunboat" | "yacht", L: number, dec
   const dh = yacht ? [-L * 0.22, L * 0.12] : cru ? [-L * 0.2, L * 0.18] : [-L * 0.16, L * 0.12];
   bx(b, yacht ? teak : white, -B * 0.3, deck, dh[0], B * 0.3, deck + 2.0, dh[1]);
   bx(b, col("#d8d0c0"), -B * 0.33, deck + 2.0, dh[0] - 0.2, B * 0.33, deck + 2.12, dh[1] + 0.2);
-  for (let k = 0; k < Math.floor((dh[1] - dh[0]) / 1.6); k++) for (const sd of [-1, 1]) bx(b, col("#2a3a4a"), sd * B * 0.3 - 0.02, deck + 0.9, dh[0] + 0.6 + k * 1.6, sd * B * 0.3 + 0.02, deck + 1.5, dh[0] + 1.2 + k * 1.6);
+  for (let k = 0; k < Math.floor((dh[1] - dh[0]) / 1.6); k++) for (const sd of [-1, 1]) bx(b, col("#2a3a4a"), sd * B * 0.3 - 0.06, deck + 0.9, dh[0] + 0.6 + k * 1.6, sd * B * 0.3 + 0.06, deck + 1.5, dh[0] + 1.2 + k * 1.6);
   const bz = dh[1] - 1.2;
   bx(b, white, -B * 0.42, deck + 2.12, bz - 1.4, B * 0.42, deck + 3.4, bz + 0.6);
-  bx(b, col("#2a3a4a"), -B * 0.38, deck + 2.7, bz + 0.58, B * 0.38, deck + 3.2, bz + 0.64);
+  bx(b, col("#2a3a4a"), -B * 0.38, deck + 2.7, bz + 0.52, B * 0.38, deck + 3.2, bz + 0.68); // stands 8 cm proud: no z-fight from 150 m
   bx(b, col("#d8d0c0"), -B * 0.5, deck + 3.4, bz - 1.6, B * 0.5, deck + 3.52, bz + 0.8);
   // funnels and ventilators
   const fz = cru ? [-L * 0.04, -L * 0.15] : yacht ? [-L * 0.04] : [-L * 0.06];
@@ -212,7 +215,7 @@ const steamer = (b: Batch, kind: "cruiser" | "gunboat" | "yacht", L: number, dec
   b.add(new THREE.CylinderGeometry(0.06, 0.08, 4.4, 6).rotateX(-0.25).translate(0, deck + 2.3, -L / 2 + 0.2), col("#c8a060"));
   // the deck: a few coils, ammunition boxes and a capstan forward
   b.add(new THREE.CylinderGeometry(0.4, 0.5, 0.6, 12).translate(0, deck + 0.3, L * 0.4), col("#5a5e66"));
-  for (const [x, z] of [[B * 0.25, L * 0.36], [-B * 0.2, -L * 0.42]] as const) b.add(new THREE.TorusGeometry(0.3, 0.09, 6, 14).rotateX(Math.PI / 2).translate(x, deck + 0.09, z), col("#c8a870"));
+  for (const [x, z] of [[B * 0.25, L * 0.36], [-B * 0.2, -L * 0.42]] as const) b.add(new THREE.TorusGeometry(0.3, 0.09, 6, 14).rotateX(Math.PI / 2).translate(x, deck + 0.17, z), col("#c8a870"));
 };
 /** a rowing cutter (6 m), bow +z, gunwale at y 0.5 */
 const cutter = (b: Batch) => {
@@ -257,7 +260,7 @@ const vehicle = (kind: Kind, paint: string) => {
     b.add(new THREE.CylinderGeometry(0.05, 0.05, 2.6, 6).rotateZ(Math.PI / 2).translate(0, POLE_H * 0.72, 0), col("#f2efe6"));
     b.add(new THREE.CylinderGeometry(0.5, 0.6, 0.5, 12).translate(0, 0.25, 0), col("#d8ccb0"));
   } else if (kind === "crate") {
-    bx(b, col("#9a7044"), -0.45, 0, -0.35, 0.45, 0.62, 0.35); for (const x of [-0.45, 0.45]) bx(b, col("#6a4a2c"), x - 0.03, -0.01, -0.36, x + 0.03, 0.63, 0.36);
+    bx(b, col("#9a7044"), -0.45, 0, -0.35, 0.45, 0.62, 0.35); for (const x of [-0.45, 0.45]) bx(b, col("#6a4a2c"), x - 0.03, -0.01, -0.37, x + 0.03, 0.66, 0.37);
     bx(b, col("#f4f0e4"), -0.4, 0.62, -0.3, 0.4, 0.64, 0.3);
   } else if (kind === "shells") {
     // a pile of spent brass shell cases on the desk
@@ -401,7 +404,7 @@ export class World {
       const how = "#f2ede2";
       bx(hb, lam("howPl", () => { const t = plasterTex("howT", how); t.wrapS = t.wrapT = THREE.RepeatWrapping; return { map: t }; }), 20, 0, -28, 42, 15, -16, 3);
       hb.add(quad(V(20, 0, -15.9), V(42, 0, -15.9), V(42, 15, -15.9), V(20, 15, -15.9)), lam("howFac", () => ({ map: facadeHD("zhow", 22, 15, { wall: how, shutter: "#2a5a6a", door: true }) })));
-      for (const y of [0.05, 5.0, 10.0]) veranda(hb, 20, 42, -16, y, 3.6, 4.8, "#d8d8d0", "#e8e8e0", "#e8e0cc");
+      for (const y of [0.12, 5.0, 10.0]) veranda(hb, 20, 42, -16, y, 3.6, 4.8, "#d8d8d0", "#e8e8e0", "#e8e0cc");
       // the clock tower: x 29..33, z -16..-12, from the roof (15) to 25.5, a pyramid cap
       bx(hb, col(how), 29, 15, -16, 33, 25.5, -12);
       for (const y of [17.5, 24.5]) bx(hb, col("#e0d6c0"), 28.8, y, -16.2, 33.2, y + 0.3, -11.8);
@@ -447,7 +450,7 @@ export class World {
     Hg.position.set(...HARBOUR); R.add(Hg);
 
     // ---- the throne hall (THRONE): white plaster, carved arches, carpets, the dais and throne at z 4..6, lanterns ----
-    const Tg = this.throne, tb = new Batch();
+    const Tg = this.throne, tb = new Batch(); NO_BOTTOM.add(tb);
     { const H = 6.8, wall = lam("thWall", () => { const t = plasterTex("thWallT", "#f2ead8"); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(3, 2); return { map: t }; });
       bx(tb, lam("thFloor", () => ({ map: stoneHD("thFloorT", ["#e8dcc4", "#d8c8a8", "#e8dcc4", "#cdbd9e"], "#9a8a6a") })), -7, -0.2, -9, 7, 0, 7, 2);
       bx(tb, wall, -7.2, 0, -9, -7, H, 7); bx(tb, wall, 7, 0, -9, 7.2, H, 7); bx(tb, wall, -7, 0, 7, 7, H, 7.2); bx(tb, wall, -7, 0, -9.2, 7, H, -9);
@@ -484,7 +487,7 @@ export class World {
     Tg.position.set(...THRONE); R.add(Tg);
 
     // ---- the consulate office (OFFICE, x -5..5) and the admiral's cabin (CABIN, x 9..15 = Cb -3..3) ----
-    const Og = this.office, ob = new Batch();
+    const Og = this.office, ob = new Batch(); NO_BOTTOM.add(ob);
     { const H = 4.6, wall = lam("ofWall", () => { const t = plasterTex("ofWallT", "#e8e0c8"); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(3, 1); return { map: t }; });
       bx(ob, lam("ofFloor", () => ({ map: planksHD() })), -5, -0.2, -5, 5, 0, 5, 2);
       bx(ob, wall, -5.2, 0, -5, -5, H, 5); bx(ob, wall, 5, 0, -5, 5.2, H, 5); bx(ob, wall, -5, 0, 5, 5, H, 5.2); bx(ob, wall, -5, 0, -5.2, 5, H, -5);

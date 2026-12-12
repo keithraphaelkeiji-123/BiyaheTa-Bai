@@ -210,7 +210,7 @@ const S20 = (f: number) => { const x = boatX(T(f)); return { pos: Hb(x - 4.2, 0.
 // 21 wide from the water: the palace burning, smoke columns, the flag still up
 const S21 = (f: number) => crane(f, 1420, 80, Hb(16, 3.5, 42), Hb(-2, 8, -12), Hb(11, 5, 33), Hb(-3, 9, -12), 52, 48);
 // 22 low through the smoke in the empty courtyard: dropped rifles, a toppled cannon
-const S22 = (f: number) => dolly(Hb(-6.0, 1.3, -1.6), Hb(-1, 1.0, -8.5), pushK(f, 1500, 0.003), { fov: 48, roll: -0.03 });
+const S22 = (f: number) => dolly(Hb(-6.0, 1.3, -2.2), Hb(-1, 1.0, -8.5), pushK(f, 1500, 0.003), { fov: 48, roll: -0.03 });
 // 23 looking up the flagpole: the shell hits, the pole and the red flag come down
 const S23 = (f: number) => run([
   { f: 1568, s: (g) => dolly(Hb(3.5, 1.4, 1.5), Hb(8, 15, -6), pushK(g, 1568, 0.002), { fov: 54, roll: 0.05 }) },
