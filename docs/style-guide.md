@@ -45,3 +45,9 @@ Notes from the five reference frames (vertical "superpower" story shorts). Every
 
 ## Our rules
 - Original characters, logos and outfits only: no real sports-team logos or copyrighted anime designs.
+
+## "In This Town" compilation format (from the uploaded reference)
+- Stories open with "In this town/world, if you ever…" and narrate continuously, with almost no pauses, over music.
+- One word of caption at a time: small white outlined text about two thirds down the frame.
+- Story number badge ("1.", "2.") in the top-left corner.
+- Fast cuts, about every 1.6 seconds; stories run roughly 60–90 seconds.

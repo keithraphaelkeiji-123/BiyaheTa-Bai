@@ -66,7 +66,28 @@ const Page: React.FC<{ page: TikTokPage; style: CaptionStyle }> = ({ page, style
   );
 };
 
-export const Captions: React.FC<{ captions: Caption[]; style?: CaptionStyle; combineWithinMs?: number }> = ({
+// "word" mode: one word on screen at a time (the "In This Town" compilation style)
+const WordCaptions: React.FC<{ captions: Caption[] }> = ({ captions }) => {
+  const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
+  const ms = (frame / fps) * 1000;
+  const i = captions.findIndex((c, k) => c.startMs <= ms && (k + 1 === captions.length ? ms < c.endMs + 500 : ms < captions[k + 1].startMs));
+  if (i < 0) return null;
+  const c = captions[i];
+  const pop = spring({ frame: frame - (c.startMs / 1000) * fps, fps, config: { damping: 12, stiffness: 260, mass: 0.5 } });
+  return (
+    <AbsoluteFill style={{ alignItems: 'center' }}>
+      <div style={{ position: 'absolute', top: '66%', fontFamily: 'Montserrat, sans-serif', fontWeight: 700, fontSize: 80,
+        color: 'white', WebkitTextStroke: '8px black', paintOrder: 'stroke fill', textShadow: '0 5px 14px rgba(0,0,0,0.4)',
+        transform: `scale(${interpolate(pop, [0, 1], [0.7, 1])})` }}>{c.text.trim()}</div>
+    </AbsoluteFill>
+  );
+};
+
+export const Captions: React.FC<{ captions: Caption[]; style?: CaptionStyle; combineWithinMs?: number; mode?: 'phrase' | 'word' }> = (props) =>
+  props.mode === 'word' ? <WordCaptions captions={props.captions} /> : <PhraseCaptions {...props} />;
+
+const PhraseCaptions: React.FC<{ captions: Caption[]; style?: CaptionStyle; combineWithinMs?: number }> = ({
   captions,
   style = defaultStyle,
   combineWithinMs = 3000,

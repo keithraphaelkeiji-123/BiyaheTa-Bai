@@ -11,6 +11,8 @@ export type ShortProps = Record<string, unknown> & {
   vo?: string;
   cues?: Cue[];
   endCard?: { text: string; startMs: number };
+  captionMode?: 'phrase' | 'word';
+  badge?: string;
 };
 
 // "PART 2?" style end card: big outlined text that slams in
@@ -54,12 +56,16 @@ const CueAudio: React.FC<{ cue: Cue }> = ({ cue }) => {
   );
 };
 
-export const Short: React.FC<ShortProps> = ({ plate, captions, vo, cues = [], endCard }) => (
+export const Short: React.FC<ShortProps> = ({ plate, captions, vo, cues = [], endCard, captionMode, badge }) => (
   <AbsoluteFill style={{ backgroundColor: 'black' }}>
     <OffthreadVideo src={staticFile(plate)} muted />
     {vo ? <Audio src={staticFile(vo)} /> : null}
     {cues.map(c => <CueAudio key={c.src} cue={c} />)}
-    <Captions captions={captions} />
+    <Captions captions={captions} mode={captionMode} />
+    {badge ? (
+      <div style={{ position: 'absolute', left: 54, top: 70, fontFamily: 'Montserrat, sans-serif', fontWeight: 700, fontSize: 110,
+        color: 'white', WebkitTextStroke: '8px black', paintOrder: 'stroke fill', textShadow: '0 6px 16px rgba(0,0,0,0.4)' }}>{badge}</div>
+    ) : null}
     {endCard ? (
       <Sequence from={Math.round((endCard.startMs / 1000) * 30)} layout="none">
         <EndCard text={endCard.text} />
