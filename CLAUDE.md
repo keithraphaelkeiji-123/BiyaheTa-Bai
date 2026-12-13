@@ -26,6 +26,8 @@
   "Video Scripts" artifact (https://claude.ai/artifact/UmxJN8PPTCjP48RkJBPywA, source: shorts/scripts/scripts.html, the
   `const S = [...]` list, each with its Copy button), save it as shorts/scripts/NN_Title.txt, append it to
   shorts/scripts/ALL_SCRIPTS.txt, republish the page to the same URL and commit. The page shows newest first (user asked).
+  (Dec 13 2026: that artifact can no longer be opened, as the scripts moved onto the shelf. Keep scripts.html, the .txt and
+  ALL_SCRIPTS.txt up to date; don't create a new scripts artifact unless the user asks for one.)
 - CONTINUOUS MODE (user, Dec 2026): keep making videos one after another (1st, 2nd, 3rd, ...) and do not stop until
   the user says stop. After a video is delivered, start the next one right away without asking: pick a new real-history story yourself
   and use Normal Adam (Kokoro am_adam) unless the user says otherwise.
@@ -94,6 +96,13 @@
      PASS lands at <final.mp4>; then still look at the sheets and strips. Lesson found by it: giving interior ceilings
      bottom faces made them cast the sun's shadow over the whole room (desaturated interiors). Keep interiors open
      underneath, and re-render every chunk a source edit can touch.
+  14. KEEP DOING (user approved Balloonfest '86, Dec 2026): the full gate, the 6 fps review of the finished MP4, and the
+     size cap in finish_short.sh (over 95 MB -> CRF 18 with a bitrate cap, so the GitHub raw link works). Fixes still
+     owed from that review, do them BEFORE the render next time: treat audit WARNs for faces at the frame edge and
+     cut-off signs as must-fix (Balloonfest shipped a banner cropped to "BALLOO" and half faces at the bottom edge);
+     no static "weather" shots (its storm-approach shot was a still, blurry cloud bank: give it a character reacting,
+     wind, flags, a moving camera); keep captions off faces in close-ups (frame the face above the caption line);
+     every character must be doing something with a prop, not just standing and pointing at the camera.
 - Never repeat a topic. Done already: the Emu War and the Great Hanoi Rat Hunt (the user made them themselves), plus every title on the
   shelf (The Lake That Went Down the Drain, Strong, The Sweetest Disaster, Twice, Miss Unsinkable, The Bridge That
   Fell for a Song, The Dancing Plague, The Great Stink, Tarrare's Spy Mission, The Pig War, the Boston horse flu fire, the
