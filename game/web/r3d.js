@@ -121,7 +121,23 @@ var R3D = typeof THREE === 'undefined' ? null : (() => {
   function personMesh(o, wave) {
     const m = new THREE.Mesh(PLANE, texMat(personTex(o, wave))); m.scale.set(1.15, 1.75, 1); m.position.y = 0.86; const g = new THREE.Group(); g.add(m); g.userData.card = m; return g;
   }
-  function coinMesh() { const g = new THREE.Group(); const m = cyl(g, '#ffd23f', 0.36, 0.1, 0, 0.9, 0, Math.PI / 2); m.material = mat('#ffd23f', { emissive: '#7a5a00' }); g.userData.spin = m; return g; }
+  let COIN = null;
+  function coinMesh() {
+    if (!COIN) {
+      const face = new THREE.CanvasTexture(coinFace(256)); face.anisotropy = 4;
+      const edge = tex(64, 16, (c, w, h) => { c.fillStyle = '#c98f0a'; c.fillRect(0, 0, w, h); c.fillStyle = '#8f6000'; for (let x = 0; x < w; x += 4) c.fillRect(x, 0, 2, h); });
+      edge.wrapS = THREE.RepeatWrapping; edge.repeat.set(8, 1);
+      const ph = o => new THREE.MeshPhongMaterial(Object.assign({ color: '#ffffff', specular: '#fff3b0', shininess: 90, emissive: '#3a2600' }, o));
+      COIN = { geo: new THREE.CylinderGeometry(0.68, 0.68, 0.12, 40), mats: [ph({ map: edge }), ph({ map: face }), ph({ map: face })],
+        glint: new THREE.SpriteMaterial({ map: texC('glint', 64, 64, (c) => { const g = c.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(0.25, 'rgba(255,246,190,0.7)'); g.addColorStop(1, 'rgba(255,220,120,0)'); c.fillStyle = g; c.fillRect(0, 0, 64, 64); c.fillStyle = '#fff'; c.fillRect(30, 2, 4, 60); c.fillRect(2, 30, 60, 4); }), blending: THREE.AdditiveBlending, transparent: true, depthWrite: false }),
+        shadow: new THREE.MeshBasicMaterial({ color: '#000', transparent: true, opacity: 0.22, depthWrite: false }) };
+    }
+    const g = new THREE.Group(), pivot = new THREE.Group(); pivot.position.y = 1.25;
+    const c = new THREE.Mesh(COIN.geo, COIN.mats); c.rotation.x = Math.PI / 2; pivot.add(c); g.add(pivot);
+    const gl = new THREE.Sprite(COIN.glint); gl.scale.set(0.9, 0.9, 1); gl.position.set(0.28, 1.55, 0.15); g.add(gl);
+    const sh = new THREE.Mesh(DISC, COIN.shadow); sh.rotation.x = -Math.PI / 2; sh.scale.set(1.0, 0.4, 1); sh.position.y = 0.04; g.add(sh);
+    g.userData.spin = pivot; g.userData.glint = gl; return g;
+  }
   function gasMesh() { const g = new THREE.Group(); box(g, '#e63946', 0.6, 0.8, 0.35, 0, 0.6, 0, { emissive: '#330000' }); box(g, '#1b1430', 0.3, 0.12, 0.12, 0, 1.08, 0); box(g, '#ffd23f', 0.1, 0.3, 0.1, 0.2, 1.1, 0); const s = new THREE.Mesh(PLANE, texMat(label('GAS', '#e63946', '#fff', 128, 64), { alphaTest: 0 })); s.scale.set(0.5, 0.25, 1); s.position.set(0, 0.62, -0.18); s.rotation.y = Math.PI; g.add(s); return g; }
   function pwMesh(o) {
     const g = new THREE.Group(), col = PW[o.kind].col, ic = { turbo: '⚡', magnet: '🧲', double: '×2' }[o.kind];
@@ -363,6 +379,7 @@ var R3D = typeof THREE === 'undefined' ? null : (() => {
       if (o.type === 'stop' || o.type === 'lm' || o.type === 'finish') m.visible = z < 4;   // nothing big right beside the lens
       if (o.type === 'pax' || o.type === 'deco') { const c = m.userData.card; if (c) { c.material = texMat(personTex(o.o, o.type === 'pax' && !o.full && Math.sin(t * 9 + o.y) > 0)); } m.visible = !o.done; }
       if (m.userData.spin) m.userData.spin.rotation.y = t * 3 + o.y;
+      if (m.userData.glint) { const f = Math.cos(t * 3 + o.y); m.userData.glint.material.opacity = 1; m.userData.glint.visible = f > 0.93; m.userData.glint.scale.setScalar(0.3 + (f - 0.93) * 12); }
       if (o.type === 'pw' || o.type === 'coin') m.position.y = Math.sin(t * 4 + o.y) * 0.12;
       if (o.hit) { m.rotation.z = (o.rot || 0); m.rotation.y = (o.rot || 0) * 0.6; m.position.y = 0.3; }
       else if (o.type === 'carabao') m.rotation.y = (o.dir || 1) > 0 ? -Math.PI / 2 : Math.PI / 2;

@@ -827,17 +827,34 @@ function drawGas(c, x, y, t) {
   c.restore();
 }
 
+// a ₱1 coin face: gold, raised rim, lettering around the edge, a big peso sign
+function coinFace(size) {
+  const k = 'cf' + size; if (coinFace[k]) return coinFace[k];
+  const cv = document.createElement('canvas'); cv.width = cv.height = size; const c = cv.getContext('2d'), R = size / 2;
+  c.translate(R, R);
+  let g = c.createRadialGradient(-R * 0.3, -R * 0.35, R * 0.1, 0, 0, R); g.addColorStop(0, '#fff6c2'); g.addColorStop(0.45, '#f6cf45'); g.addColorStop(1, '#b97c00');
+  c.fillStyle = g; c.beginPath(); c.arc(0, 0, R, 0, 7); c.fill();
+  c.lineWidth = R * 0.1; c.strokeStyle = '#a86d00'; c.beginPath(); c.arc(0, 0, R * 0.93, 0, 7); c.stroke();
+  c.lineWidth = R * 0.035; c.strokeStyle = 'rgba(255,248,210,0.9)'; c.beginPath(); c.arc(0, 0, R * 0.86, 0, 7); c.stroke();
+  c.strokeStyle = 'rgba(140,90,0,0.7)'; c.beginPath(); c.arc(0, 0, R * 0.62, 0, 7); c.stroke();
+  if (size >= 96) { const txt = 'REPUBLIKA NG PILIPINAS'; c.fillStyle = '#8a5a00'; c.font = '800 ' + Math.round(R * 0.15) + 'px system-ui,sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
+    for (let i = 0; i < txt.length; i++) { const a = -Math.PI * 0.86 + i / (txt.length - 1) * Math.PI * 0.72 * 1.0 - Math.PI / 2 + Math.PI * 0.5; c.save(); c.rotate(a + Math.PI / 2 - Math.PI / 2); c.translate(0, -R * 0.74); c.fillText(txt[i], 0, 0); c.restore(); }
+    for (const sx of [-1, 1]) { c.save(); c.translate(sx * R * 0.74, R * 0.18); c.fillStyle = '#8a5a00'; c.beginPath(); for (let i = 0; i < 10; i++) { const rr2 = i % 2 ? R * 0.03 : R * 0.07, a = i / 10 * Math.PI * 2 - Math.PI / 2; c.lineTo(Math.cos(a) * rr2, Math.sin(a) * rr2); } c.fill(); c.restore(); } }
+  c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = '900 ' + Math.round(R * 0.95) + 'px system-ui,Roboto,sans-serif';
+  c.fillStyle = 'rgba(120,75,0,0.85)'; c.fillText('₱', R * 0.03, R * 0.02); c.fillStyle = '#fff3b5'; c.fillText('₱', -R * 0.03, -R * 0.06); c.fillStyle = '#e0a810'; c.fillText('₱', 0, -R * 0.02);
+  if (size >= 96) { c.font = '900 ' + Math.round(R * 0.2) + 'px system-ui,sans-serif'; c.fillStyle = '#8a5a00'; c.fillText('1 PISO', 0, R * 0.5); }
+  c.globalCompositeOperation = 'lighter'; g = c.createLinearGradient(-R, -R, R, R); g.addColorStop(0.3, 'rgba(255,255,255,0)'); g.addColorStop(0.42, 'rgba(255,255,255,0.35)'); g.addColorStop(0.5, 'rgba(255,255,255,0)');
+  c.fillStyle = g; c.beginPath(); c.arc(0, 0, R, 0, 7); c.fill();
+  return (coinFace[k] = cv);
+}
 function drawCoin(c, x, y, t) {
-  const s = Math.abs(Math.cos(t * 5));
+  const s = Math.cos(t * 5), w = Math.max(0.12, Math.abs(s));
   c.save(); c.translate(x, y);
-  c.fillStyle = 'rgba(0,0,0,0.2)'; ell(c, 3, 5, 9 * s + 1, 8);
-  c.scale(Math.max(0.15, s), 1);
-  c.fillStyle = '#c78a00'; circ(c, 0, 0, 10);
-  c.fillStyle = '#ffd23f'; circ(c, 0, 0, 8.3);
-  c.strokeStyle = '#c78a00'; c.lineWidth = 2; c.beginPath();
-  c.moveTo(-2.5, 5); c.lineTo(-2.5, -5); c.lineTo(1.5, -5); c.arc(1.5, -2.5, 2.5, -Math.PI / 2, Math.PI / 2); c.lineTo(-2.5, 0);
-  c.moveTo(-5, -3.5); c.lineTo(5, -3.5); c.moveTo(-5, -1.3); c.lineTo(5, -1.3); c.stroke();
+  c.fillStyle = 'rgba(0,0,0,0.22)'; ell(c, 3, 9, 9 * w + 2, 3.5);
+  c.fillStyle = '#9a6400'; c.beginPath(); c.ellipse(0, 0, 10.5 * w + 1.4, 10.5, 0, 0, 7); c.fill();   // coin edge
+  c.scale(w, 1); c.drawImage(coinFace(64), -10, -10, 20, 20);
   c.restore();
+  if (Math.abs(s) > 0.96) { const a = (Math.abs(s) - 0.96) * 25; c.save(); c.globalAlpha = a; c.fillStyle = '#fff'; c.translate(x + 5, y - 6); c.beginPath(); for (let i = 0; i < 8; i++) { const rr2 = i % 2 ? 1.2 : 6, an = i / 8 * Math.PI * 2; c.lineTo(Math.cos(an) * rr2, Math.sin(an) * rr2); } c.fill(); c.restore(); }
 }
 
 function drawStop(c, o, t) {
@@ -1130,7 +1147,7 @@ function fxUpd(dt, spd) {
     if (p.k === 'dust') p.r += dt * 8;
     if (p.k === 'conf') { p.vy += 300 * dt; p.y += spd * dt * 0.5; p.rot += dt * 8; }
     if (p.k === 'hop') { p.t += dt / p.dur; p.life = 1 - p.t; }
-    if (p.k === 'wave' || p.k === 'burst' || p.k === 'note') p.t += dt;
+    if (p.k === 'wave' || p.k === 'burst' || p.k === 'note' || p.k === 'glint') p.t += dt;
     if (p.k === 'note') { p.vx *= 0.98; }
   }
   fx = fx.filter(p => p.life > 0);
@@ -1169,6 +1186,7 @@ function fxDraw(c) {
       c.save(); c.globalAlpha = Math.max(0, Math.min(1, p.life * 2)); c.fillStyle = p.col; c.font = '900 18px system-ui,Roboto,sans-serif'; c.textAlign = 'center';
       c.fillText(p.s, p.x + Math.sin(p.t * 9) * 5, p.y); c.restore();
     }
+    else if (p.k === 'glint') { const a = Math.max(0, p.life / 0.4), r2 = 6 + p.t * 60; c.save(); c.translate(p.x, p.y); c.globalAlpha = a; c.strokeStyle = '#ffd23f'; c.lineWidth = 3; c.beginPath(); c.arc(0, 0, r2 * 0.6, 0, 7); c.stroke(); c.fillStyle = '#fff6c2'; c.rotate(p.t * 4); c.beginPath(); for (let i = 0; i < 8; i++) { const q = i % 2 ? r2 * 0.15 : r2, an = i / 8 * Math.PI * 2; c.lineTo(Math.cos(an) * q, Math.sin(an) * q); } c.fill(); c.restore(); }
     else if (p.k === 'conf') { c.save(); c.translate(p.x, p.y); c.rotate(p.rot); c.fillStyle = p.col; c.fillRect(-3, -1.5, 6, 3); c.restore(); }
     else if (p.k === 'hop') {
       const t = clamp(p.t, 0, 1), tx = p.tx(), ty = p.ty();
@@ -1428,7 +1446,7 @@ function updPlay(dt) {
       } else if (o.type === 'pw') {
         o.done = 1; o.gone = 1; g.pw[o.kind] = PW[o.kind].dur; Snd.sfx('power'); buzz(40); addTxt(g.px, PY - 110, t(PW[o.kind].key), PW[o.kind].col, true);
       } else if (o.type === 'coin') {
-        o.done = 1; o.gone = 1; g.pesos += 1; Snd.sfx('coin'); buzz(6);
+        o.done = 1; o.gone = 1; g.pesos += 1; Snd.sfx('coin'); buzz(6); fx.push({ k: 'glint', x: o.x, y: o.y - 20, vx: 0, vy: -60, t: 0, life: 0.4 });
       }
     }
   }
