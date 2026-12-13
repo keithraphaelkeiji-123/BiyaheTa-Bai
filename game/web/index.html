@@ -1348,7 +1348,7 @@ function drawObj(c, o) {
     case 'stop': drawStop(c, o, o.t); break;
     case 'pothole': drawPothole(c, o); break;
     case 'barrier': drawBarrier(c, o.x, o.y); break;
-    case 'jeep': if (o.hit) drawJeep(c, o.x, o.y, o.p, 0, 1, o.t); else veh3d(c, o.x - 24, o.y - 54, 48, 108, 13, o.p.body, () => drawJeep(c, o.x, o.y, o.p, 0, 1, o.t)); break;
+    case 'jeep': if (o.hit) drawJeep(c, o.x, o.y, o.p, 0, 1, o.t); else drawJeep3D(c, o.x, o.y, o.p, 0, o.t, 2); break;
     case 'trike': if (o.hit) drawTrike(c, o.x, o.y, o.col, o.roof); else veh3d(c, o.x - 20, o.y - 10, 44, 34, 11, o.col, () => drawTrike(c, o.x, o.y, o.col, o.roof)); break;
     case 'tartanilla': if (o.hit) drawTartanilla(c, o); else veh3d(c, o.x - 14, o.y + 4, 28, 34, 12, o.col, () => drawTartanilla(c, o)); break;
     case 'lm': if (o.c !== 'fernan') drawLandmark(c, o); break;
@@ -1371,7 +1371,7 @@ function drawObj(c, o) {
     case 'gas': drawGas(c, o.x, o.y, o.t); break;
     case 'pw': drawPower(c, o); break;
     case 'checkpoint': drawCheckpoint(c, o); break;
-    case 'rival': if (o.hit) drawJeep(c, o.x, o.y, o.p, 0, 1, o.t); else veh3d(c, o.x - 24, o.y - 54, 48, 108, 13, o.p.body, () => drawJeep(c, o.x, o.y, o.p, 0, 1, o.t)); break;
+    case 'rival': if (o.hit) drawJeep(c, o.x, o.y, o.p, 0, 1, o.t); else drawJeep3D(c, o.x, o.y, o.p, 0, o.t, 3); break;
     case 'coin': drawCoin(c, o.x, o.y, o.t); break;
   }
   if (o.hit) c.restore();
@@ -1435,10 +1435,10 @@ function render() {
     for (const o of objs) if (ORDER[o.type] > 1 && ORDER[o.type] < 6) drawObj(c, o);
     for (const o of objs) if (ORDER[o.type] >= 6) drawObj(c, o);
     const blink = G.inv > 0 && Math.floor(G.inv * 12) % 2 === 0;
-    if (!blink) { const pp = Object.assign({}, paintById(save.paint), { acc: save.accOn }); veh3d(c, G.px - 24, PY - 54, 48, 108, 13, pp.body, () => drawJeep(c, G.px, PY, pp, G.tilt, 1, world.scroll * 0.01)); }
+    if (!blink) { const pp = Object.assign({}, paintById(save.paint), { acc: save.accOn }); drawJeep3D(c, G.px, PY, pp, G.tilt, world.scroll * 0.01, G.seats); }
   } else {
     const t = performance.now() / 1000;
-    drawJeep(c, 180 + Math.sin(t * 0.9) * 50, H * 0.56 + Math.sin(t * 1.7) * 4, paintById(save.paint), Math.cos(t * 0.9) * 0.08, 1, t);
+    drawJeep3D(c, 180 + Math.sin(t * 0.9) * 50, H * 0.56 + Math.sin(t * 1.7) * 4, Object.assign({}, paintById(save.paint), { acc: save.accOn }), Math.cos(t * 0.9) * 0.08, t, 3);
   }
   if (inGame) for (const o of G.objs) {
     if ((o.type === 'lm' && o.c === 'fernan') || (o.type === 'finish' && o.c === 'cclex')) drawPylons(c, o.y, o.c === 'cclex' ? '#e5e7eb' : '#c7d2fe');
@@ -2290,6 +2290,79 @@ function drawFlowers(c, s) {
   for (let r = 0; r < 6; r++) { c.fillStyle = cols[(r + Math.floor(s.seed * 5)) % 5]; for (let k = 0; k < w; k += 5) circ(c, x0 + k + 2, s.y - s.h / 2 + 8 + r * 13, 2.6); }
 }
 function drawPine(c, s) { for (const [r, col] of [[18, '#14532d'], [13, '#166534'], [8, '#15803d']]) { c.fillStyle = col; circ(c, s.x, s.y, r); } c.fillStyle = 'rgba(255,255,255,0.12)'; circ(c, s.x - 4, s.y - 4, 4); }
+
+/* ================= 3D jeepney ================= */
+function drawJeep3D(c, x, y, p, rot, t, seats) {
+  c.save(); if (rot) { c.translate(x, y); c.rotate(rot); c.translate(-x, -y); }
+  const Zc = 21, Zh = 11, acc = p.acc || [];
+  c.fillStyle = 'rgba(0,0,0,0.3)'; rr(c, x - 20, y - 50, 54, 116, 14); c.fill();
+  for (const [wx, wy] of [[-30, -48], [23, -48], [-30, 22], [23, 22]]) {
+    c.fillStyle = '#111215'; rr(c, x + wx, y + wy, 7, 22, 3); c.fill();
+    c.fillStyle = '#c9d1d9'; c.fillRect(x + wx + 2, y + wy + 7, 3, 8); c.fillStyle = '#6b7280'; c.fillRect(x + wx + 2.5, y + wy + 10, 2, 2);
+  }
+  c.fillStyle = '#e63946'; c.fillRect(x - 29, y + 45, 7, 5); c.fillRect(x + 22, y + 45, 7, 5);
+  c.fillStyle = '#fff'; c.fillRect(x - 28, y + 46, 5, 1.2); c.fillRect(x + 23, y + 46, 5, 1.2);
+  // tapered prism: ground rect B, smaller top rect T lifted to z. Returns panel painters per side.
+  const prism2 = (bx0, by0, bw, bh, tx0, ty0, tw, th, z, col) => {
+    const B = rectPts(bx0, by0, bw, bh), T = rectPts(tx0, ty0, tw, th).map(q => liftP(q[0], q[1], z));
+    const panels = {};
+    [['front', 0, 1], ['right', 1, 2], ['rear', 2, 3], ['left', 3, 0]].forEach(([nm, i, j]) => {
+      const a0 = B[i], b0 = B[j], A = T[i], Bt = T[j];
+      const P = (u, v) => { const g0 = [a0[0] + (b0[0] - a0[0]) * u, a0[1] + (b0[1] - a0[1]) * u], g1 = [A[0] + (Bt[0] - A[0]) * u, A[1] + (Bt[1] - A[1]) * u]; return [g0[0] + (g1[0] - g0[0]) * v, g0[1] + (g1[1] - g0[1]) * v]; };
+      const quad = (u0, u1, v0, v1, fill) => { c.fillStyle = fill; c.beginPath(); [P(u0, v0), P(u1, v0), P(u1, v1), P(u0, v1)].forEach(q => c.lineTo(q[0], q[1])); c.fill(); };
+      panels[nm] = { P, quad };
+    });
+    const lit = { left: 1.0, rear: 0.86, right: 0.74, front: 0.9 };
+    for (const nm of ['front', 'left', 'right', 'rear']) { panels[nm].quad(0, 1, 0, 1, shade(col, lit[nm])); panels[nm].quad(0, 1, 0, 0.3, shade('#c9d1d9', lit[nm])); panels[nm].quad(0, 1, 0.3, 0.34, shade('#8a96a3', lit[nm])); }
+    return panels;
+  };
+  // hood
+  const hp = prism2(x - 21, y - 60, 42, 32, x - 17, y - 58, 34, 28, Zh, p.accent);
+  c.save(); liftT(c, Zh); c.translate(x, y);
+  c.fillStyle = p.accent; rr(c, -17, -58, 34, 28, [11, 11, 3, 3]); c.fill();
+  c.fillStyle = 'rgba(255,255,255,0.22)'; rr(c, -14, -55, 8, 20, 4); c.fill();
+  c.fillStyle = '#dfe5ea'; rr(c, -20, -62, 40, 5, 2); c.fill(); c.fillStyle = '#9aa3ab'; for (let i = -16; i < 17; i += 4) c.fillRect(i, -61.5, 1.4, 4);
+  for (const s2 of [-1, 1]) { c.fillStyle = '#c9d1d9'; circ(c, s2 * 13, -55, 3.6); circ(c, s2 * 6.5, -56.5, 3); c.fillStyle = '#fff6c8'; circ(c, s2 * 13, -55, 2.5); circ(c, s2 * 6.5, -56.5, 2); }
+  c.fillStyle = 'rgba(255,255,255,0.55)'; c.fillRect(-1, -51, 2, 19);
+  c.fillStyle = '#eef3f6';
+  for (const s2 of [-1, 1]) { c.save(); c.translate(s2 * 8.5, -42); c.scale(s2, 1); ell(c, 0, 0, 3.4, 1.9); ell(c, 3, -1.9, 1.5, 2.6); c.fillRect(-3, 0.6, 1, 2.6); c.fillRect(2, 0.6, 1, 2.6); c.restore(); }
+  c.fillStyle = p.stripe; c.fillRect(-17, -34, 34, 2.5);
+  if (acc.length) drawAcc(c, acc.filter(a2 => a2 !== 'cargo'), t || 0);
+  c.restore();
+  { const m1 = liftP(x - 32, y - 31, 15), m2 = liftP(x + 32, y - 31, 15); c.fillStyle = '#1f2937'; rr(c, m1[0] - 3.5, m1[1] - 2, 7, 4, 1); c.fill(); rr(c, m2[0] - 3.5, m2[1] - 2, 7, 4, 1); c.fill(); }
+  // passenger cabin: wide body, narrower roof so both sides show
+  const cp = prism2(x - 27, y - 31, 54, 88, x - 20, y - 29, 40, 82, Zc, p.body);
+  for (const nm of ['left', 'right']) {
+    const q = cp[nm].quad;
+    q(0, 1, 0.42, 0.52, p.stripe); q(0, 1, 0.52, 0.56, p.trim);
+    for (let i = 0; i < 6; i++) q(0.04 + i * 0.158, 0.16 + i * 0.158, 0.6, 0.9, 'rgba(18,22,32,0.9)');
+    if (p.fiesta) { const cols = ['#ef476f', '#ffd166', '#06d6a0', '#118ab2', '#7b3fbf']; for (let i = 0; i < 10; i++) q(i * 0.1, i * 0.1 + 0.1, 0.42, 0.52, cols[i % 5]); }
+  }
+  { const R = cp.rear, q = R.quad, P = R.P;
+    q(0, 0.27, 0.48, 0.58, p.stripe); q(0.73, 1, 0.48, 0.58, p.stripe);
+    q(0.29, 0.71, 0.12, 0.93, '#14171e');
+    for (let i = 0; i < Math.min(seats || 0, 3); i++) { const h = P(0.37 + i * 0.13, 0.62); c.fillStyle = ['#8d5524', '#c68642', '#e0ac69'][i]; circ(c, h[0], h[1], 2.4); c.fillStyle = '#1a1a1a'; c.beginPath(); c.arc(h[0], h[1] - 0.5, 2.5, Math.PI, 0); c.fill(); }
+    q(0.05, 0.17, 0.22, 0.38, '#ff2d3d'); q(0.83, 0.95, 0.22, 0.38, '#ff2d3d');
+    q(0.07, 0.12, 0.26, 0.33, 'rgba(255,255,255,0.5)'); q(0.85, 0.9, 0.26, 0.33, 'rgba(255,255,255,0.5)');
+    q(0, 1, 0, 0.1, '#eef1f4'); q(0.3, 0.7, 0.03, 0.07, '#9aa3ab');
+  }
+  // roof
+  c.save(); liftT(c, Zc); c.translate(x, y);
+  c.fillStyle = p.roof; rr(c, -20, -29, 40, 82, 5); c.fill();
+  c.fillStyle = p.body; c.fillRect(-20, -12, 4, 58); c.fillRect(16, -12, 4, 58);
+  c.fillStyle = p.stripe; rr(c, -21, -32, 42, 6, 3); c.fill(); c.fillRect(-20, 45, 40, 5);
+  if (p.fiesta) { const cols = ['#ef476f', '#ffd166', '#06d6a0', '#118ab2', '#7b3fbf']; for (let i = 0; i < 5; i++) { c.fillStyle = cols[i]; c.fillRect(-20 + i * 8, 45, 8, 5); } }
+  c.fillStyle = p.trim; c.fillRect(-20, 42, 40, 2); c.fillRect(-20, -18, 40, 2);
+  c.fillStyle = '#fff'; rr(c, -15, -28, 30, 8, 2); c.fill(); c.strokeStyle = p.accent; c.lineWidth = 1; rr(c, -15, -28, 30, 8, 2); c.stroke();
+  c.fillStyle = p.accent; c.font = '900 6px system-ui,Roboto,sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(p.route || 'COLON', 0, -23.8);
+  c.strokeStyle = '#d1d5db'; c.lineWidth = 1.6; c.beginPath(); c.moveTo(-12, -12); c.lineTo(-12, 38); c.moveTo(12, -12); c.lineTo(12, 38); c.stroke();
+  c.strokeStyle = 'rgba(209,213,219,0.85)'; c.lineWidth = 1; c.beginPath(); for (let i = -8; i < 38; i += 9) { c.moveTo(-12, i); c.lineTo(12, i); } c.stroke();
+  c.fillStyle = 'rgba(255,255,255,0.2)'; rr(c, -17, -14, 4, 54, 2); c.fill();
+  if (acc.includes('cargo')) { c.save(); c.scale(0.8, 1); drawAcc(c, ['cargo'], t || 0); c.restore(); }
+  if (p.gold && t !== undefined) { const sx = ((t * 40) % 140) - 70; c.save(); rr(c, -20, -29, 40, 82, 5); c.clip(); c.fillStyle = 'rgba(255,255,255,0.35)'; c.beginPath(); c.moveTo(sx - 10, -32); c.lineTo(sx + 4, -32); c.lineTo(sx + 34, 56); c.lineTo(sx + 20, 56); c.fill(); c.restore(); }
+  c.restore();
+  c.restore();
+}
 
 /* ================= main loop ================= */
 function resize() {
