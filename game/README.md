@@ -55,7 +55,7 @@ Each GitHub build has a higher version code automatically, so you can upload a n
 ## For teachers
 `teacher/worksheet_en.pdf`, `worksheet_fil.pdf` and `worksheet_ceb.pdf` are printable history worksheets with
 every postcard fact by level, a 28-question "What year?" quiz and an answer key. Regenerate them after
-changing `web/levels.js` (the script is described in the commit history).
+changing `web/levels.js` with `node tools/gen_worksheets.js` (then print each page to PDF).
 
 ## Play Console forms
 `store/PLAY_CONSOLE.md` has the answers for content rating, data safety, ads and target audience.
