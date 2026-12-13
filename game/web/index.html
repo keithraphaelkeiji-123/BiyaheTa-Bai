@@ -89,7 +89,7 @@ h2{margin:0 0 4px;font-size:34px;font-weight:900;font-style:italic;color:var(--y
 .lvl i{width:22px;height:8px;border-radius:4px;background:rgba(255,255,255,.2)}
 .lvl i.f{background:var(--yel)}
 .ghead{display:flex;width:100%;max-width:420px;align-items:center;justify-content:space-between}
-.tut{max-width:340px;text-align:left;background:rgba(255,255,255,.08);border:2px solid rgba(255,255,255,.15);border-radius:16px;padding:14px 16px;font-weight:700;font-size:16px;line-height:1.35}
+.tut{max-width:340px;text-align:start;background:rgba(255,255,255,.08);border:2px solid rgba(255,255,255,.15);border-radius:16px;padding:14px 16px;font-weight:700;font-size:16px;line-height:1.35}
 .tut p{margin:8px 0;display:flex;gap:10px;align-items:center}
 .tut p b{color:var(--yel)}
 .ico{flex:0 0 34px;height:34px;border-radius:10px;display:grid;place-items:center;font-weight:900;color:var(--ink);background:var(--yel);font-size:15px}
@@ -97,10 +97,16 @@ h2{margin:0 0 4px;font-size:34px;font-weight:900;font-style:italic;color:var(--y
 .toggles{display:flex;gap:8px}
 .toggles .ibtn{width:auto;padding:0 10px;gap:6px;display:flex;align-items:center;color:#fff;font-weight:800;font-size:12px;height:40px;white-space:nowrap}
 .toggles .ibtn.off{opacity:.5}
+.langBtn{position:absolute;top:calc(env(safe-area-inset-top) + 12px);right:12px;width:auto;height:38px;padding:0 12px;gap:6px;display:flex;align-items:center;color:#fff;font-weight:800;font-size:13px}
+.langBtn svg{width:18px;height:18px}
+.langList{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;max-width:400px;overflow-y:auto;padding:4px;touch-action:pan-y}
+.langList .btn{min-width:0;width:100%}
+#hud{direction:ltr}
+#hornLbl{font-weight:900}
 </style>
 </head>
 <body>
-<canvas id="c"></canvas>
+<canvas id="c" dir="ltr"></canvas>
 
 <div class="layer">
   <!-- HUD -->
@@ -117,48 +123,47 @@ h2{margin:0 0 4px;font-size:34px;font-weight:900;font-style:italic;color:var(--y
       <div class="fuel" id="fuelBox"><svg viewBox="0 0 24 24"><path fill="#ffd23f" d="M5 3h9a1 1 0 0 1 1 1v7h1.5A2.5 2.5 0 0 1 19 13.5V18a1 1 0 0 0 2 0V9l-2.3-2.3 1.4-1.4L22.4 7.6A2 2 0 0 1 23 9v9a3 3 0 0 1-6 0v-4.5a.5.5 0 0 0-.5-.5H15v8H4V4a1 1 0 0 1 1-1zm1 2v5h7V5H6z"/></svg><div class="bar"><i id="fuelFill"></i></div></div>
       <div id="seats"></div>
     </div>
-    <button id="hornBtn" aria-label="Horn"><span><svg viewBox="0 0 24 24"><path fill="#fff" d="M3 9h4l6-5v16l-6-5H3z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/></svg>BUSINA</span></button>
+    <button id="hornBtn" aria-label="Horn"><span><svg viewBox="0 0 24 24"><path fill="#fff" d="M3 9h4l6-5v16l-6-5H3z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/></svg><b id="hornLbl">HORN</b></span></button>
   </div>
 
   <!-- MENU -->
   <div id="menu" class="screen on">
+    <button class="ibtn langBtn" id="langBtn"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="#fff" stroke-width="2"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18" fill="none" stroke="#fff" stroke-width="2"/></svg><span id="langName">English</span></button>
     <div class="menuTop" style="flex:.25"></div>
-    <div class="logo"><span class="a">BIYAHE TA,</span><span class="b">BAI!</span></div>
-    <div class="tag">Jeepney rush sa kadalanan sa Sugbo</div>
-    <div class="chips"><div class="chip">BEST <b id="mBest">0 m</b></div><div class="chip">&#8369; <b id="mWallet">0</b></div></div>
+    <div class="logo" dir="ltr"><span class="a">BIYAHE TA,</span><span class="b">BAI!</span></div>
+    <div class="tag" data-i="tag"></div>
+    <div class="chips"><div class="chip"><span data-i="best"></span> <b id="mBest">0 m</b></div><div class="chip">&#8369; <b id="mWallet">0</b></div></div>
     <div class="menuTop"></div>
     <div class="menuBot">
-      <button class="btn" id="playBtn">Biyahe na!</button>
-      <button class="btn blu" id="garageBtn">Garahe</button>
+      <button class="btn" id="playBtn" data-i="play"></button>
+      <button class="btn blu" id="garageBtn" data-i="garage"></button>
       <div class="toggles">
         <button class="ibtn" id="sfxBtn">SOUNDS</button>
         <button class="ibtn" id="musBtn">MUSIC</button>
-        <button class="ibtn" id="helpBtn">HOW TO PLAY</button>
+        <button class="ibtn" id="helpBtn" data-i="help"></button>
       </div>
     </div>
   </div>
 
   <!-- TUTORIAL -->
   <div id="tut" class="screen dim">
-    <h2>Unsaon pagdula?</h2>
-    <div class="sub">How to play</div>
+    <h2 data-i="tutTitle"></h2>
     <div class="tut">
-      <p><span class="ico">&#8596;</span><span><b>Swipe</b> or <b>tap left / right</b> to change lanes.</span></p>
-      <p><span class="ico" style="background:#7fd1ff">&#9995;</span><span>Pick up <b>passengers</b> for &#8369;13 each. Seats run out!</span></p>
-      <p><span class="ico" style="background:#ffd23f">P</span><span>Drive over <b>LUGAR LANG</b> stops to drop everyone off for a bonus.</span></p>
-      <p><span class="ico" style="background:#ff6b6b;color:#fff">G</span><span>Grab <b>gas cans</b> before the tank runs dry.</span></p>
-      <p><span class="ico" style="background:#e63946;color:#fff">!</span><span>Hit <b>BUSINA</b> (or swipe up) to honk tricycles and carabaos out of your way.</span></p>
-      <p><span class="ico" style="background:#444;color:#fff">x</span><span>Dodge potholes, roadworks and parked jeeps. Three hits and the jeep is done.</span></p>
+      <p><span class="ico">&#8596;</span><span data-ih="tut1"></span></p>
+      <p><span class="ico" style="background:#7fd1ff">&#9995;</span><span data-ih="tut2"></span></p>
+      <p><span class="ico" style="background:#ffd23f">P</span><span data-ih="tut3"></span></p>
+      <p><span class="ico" style="background:#ff6b6b;color:#fff">G</span><span data-ih="tut4"></span></p>
+      <p><span class="ico" style="background:#e63946;color:#fff">!</span><span data-ih="tut5"></span></p>
+      <p><span class="ico" style="background:#444;color:#fff">x</span><span data-ih="tut6"></span></p>
     </div>
-    <button class="btn" id="tutGo">Sige, biyahe!</button>
+    <button class="btn" id="tutGo" data-i="tutGo"></button>
   </div>
 
   <!-- PAUSE -->
   <div id="pause" class="screen dim">
-    <h2>Hulat sa, bai!</h2>
-    <div class="sub">Paused</div>
-    <button class="btn" id="resumeBtn">Padayon</button>
-    <button class="btn blu" id="quitBtn">Menu</button>
+    <h2 data-i="paused"></h2>
+    <button class="btn" id="resumeBtn" data-i="resume"></button>
+    <button class="btn blu" id="quitBtn" data-i="menu"></button>
     <div class="toggles">
       <button class="ibtn" id="sfxBtn2">SOUNDS</button>
       <button class="ibtn" id="musBtn2">MUSIC</button>
@@ -168,23 +173,28 @@ h2{margin:0 0 4px;font-size:34px;font-weight:900;font-style:italic;color:var(--y
   <!-- GAME OVER -->
   <div id="over" class="screen dim">
     <h2 id="oTitle">Naguba ang jeep!</h2>
-    <div class="sub" id="oSub">Your jeepney is wrecked</div>
-    <div class="newbest" id="oBest">NEW BEST!</div>
+        <div class="newbest" id="oBest" data-i="newBest"></div>
     <div class="stats">
-      <div><span>Distance</span><span id="oDist">0 m</span></div>
-      <div><span>Fares collected</span><span id="oPeso">&#8369;0</span></div>
-      <div><span>Passengers delivered</span><span id="oPax">0</span></div>
-      <div><span>Best</span><span id="oBestV">0 m</span></div>
+      <div><span data-i="dist"></span><span id="oDist">0 m</span></div>
+      <div><span data-i="fares"></span><span id="oPeso">&#8369;0</span></div>
+      <div><span data-i="pax"></span><span id="oPax">0</span></div>
+      <div><span data-i="bestL"></span><span id="oBestV">0 m</span></div>
     </div>
-    <button class="btn" id="againBtn">Biyahe pa!</button>
-    <div class="row"><button class="btn blu sm" id="oGarage">Garahe</button><button class="btn red sm" id="oMenu">Menu</button></div>
+    <button class="btn" id="againBtn" data-i="again"></button>
+    <div class="row"><button class="btn blu sm" id="oGarage" data-i="garage"></button><button class="btn red sm" id="oMenu" data-i="menu"></button></div>
+  </div>
+
+  <!-- LANGUAGES -->
+  <div id="lang" class="screen dim">
+    <h2 data-i="lang"></h2>
+    <div class="langList" id="langList"></div>
   </div>
 
   <!-- GARAGE -->
   <div id="garage" class="screen dim">
-    <div class="ghead"><button class="btn red sm" id="gBack">&#8592; Back</button><h2 style="margin:0">Garahe</h2><div class="chip">&#8369; <b id="gWallet">0</b></div></div>
+    <div class="ghead"><button class="btn red sm" id="gBack" data-i="back"></button><h2 style="margin:0" data-i="garage"></h2><div class="chip">&#8369; <b id="gWallet">0</b></div></div>
     <div class="glist" id="glist"></div>
-    <div class="small">Biyahe Ta, Bai! v1.0 &middot; No ads, no tracking, no data collected.</div>
+    <div class="small">Biyahe Ta, Bai! v1.1 &middot; <span data-i="foot"></span></div>
   </div>
 </div>
 
@@ -651,10 +661,11 @@ function fxDraw(c) {
   c.textAlign = 'center'; c.textBaseline = 'middle';
   for (const t of txt) {
     const a = clamp(t.life * 2, 0, 1), s = t.big ? 22 : 15;
+    c.direction = /[\u0590-\u08FF]/.test(t.s) ? 'rtl' : 'ltr';
     c.globalAlpha = a; c.font = 'italic 900 ' + s + 'px system-ui,Roboto,sans-serif';
     c.lineWidth = 4; c.strokeStyle = '#1b1430'; c.lineJoin = 'round'; c.strokeText(t.s, t.x, t.y); c.fillStyle = t.col; c.fillText(t.s, t.x, t.y);
   }
-  c.globalAlpha = 1;
+  c.globalAlpha = 1; c.direction = 'ltr';
 }
 
 /* ================= gameplay ================= */
@@ -735,7 +746,7 @@ function move(dir) {
 function horn() {
   if (state !== 'play' || !G || G.dead || G.hornCd > 0) return;
   G.hornCd = 4; Snd.sfx('horn'); buzz(30);
-  addTxt(G.px, PY - 80, 'BEEP BEEP!', '#ffd23f', true);
+  addTxt(G.px, PY - 80, t('fBeep'), '#ffd23f', true);
   let scared = 0;
   for (const o of G.objs) {
     if (o.hit || o.scared) continue;
@@ -743,7 +754,7 @@ function horn() {
     if (o.type === 'trike') { o.scared = 1; o.vx = (o.x < 180 ? -1 : o.x > 180 ? 1 : pick([-1, 1])) * 260; scared++; }
     if (o.type === 'carabao') { o.scared = 1; o.dir = o.x < 180 ? -1 : 1; o.vx = o.dir * 300; scared++; }
   }
-  if (scared) addTxt(G.px, PY - 108, 'Tabi, tabi!', '#fff');
+  if (scared) addTxt(G.px, PY - 108, t('fMove'), '#fff');
 }
 
 function hurt(o) {
@@ -752,7 +763,7 @@ function hurt(o) {
   g.hearts--; g.inv = 1.6; g.shake = 0.7; g.flash = 0.35;
   Snd.sfx('crash'); buzz(140); sparks(o.x, (o.y + PY - 50) / 2, 18);
   o.hit = 1; o.vx = (o.x <= g.px ? -1 : 1) * 320; o.spin = rnd(-8, 8);
-  if (g.seats > 0) { const lost = Math.min(g.seats, 2); g.seats -= lost; addTxt(g.px, PY - 70, 'Aray! -' + lost + ' pax', '#ff8080'); }
+  if (g.seats > 0) { const lost = Math.min(g.seats, 2); g.seats -= lost; addTxt(g.px, PY - 70, t('fOuch', lost), '#ff8080'); }
   if (g.hearts <= 0) die('crash');
 }
 function die(reason) {
@@ -802,8 +813,8 @@ function updPlay(dt) {
         if (g.seats > 0) {
           const full = g.seats >= CAP, bonus = g.seats * 4 + (full ? 30 : 0);
           g.pesos += bonus; g.delivered += g.seats;
-          addTxt(g.px, PY - 90, 'Lugar lang! +₱' + bonus, '#ffd23f', true);
-          if (full) addTxt(g.px, PY - 120, 'PUNO BONUS!', '#7fd1ff');
+          addTxt(g.px, PY - 90, t('fStop', bonus), '#ffd23f', true);
+          if (full) addTxt(g.px, PY - 120, t('fFullBonus'), '#7fd1ff');
           for (let i = 0; i < Math.min(g.seats, 6); i++) { const side = i % 2; const o2 = mkPerson(); fx.push({ k: 'hop', x: g.px, y: PY, tx: () => side ? 330 : 30, ty: () => PY - 10 - i * 6, t: -i * 0.06, dur: 0.45, life: 1, o: o2 }); }
           confetti(g.px, PY - 40, 26); g.seats = 0; g.fuel = Math.min(100, g.fuel + 6);
           Snd.sfx('drop'); buzz(40);
@@ -820,16 +831,16 @@ function updPlay(dt) {
       if (CRASH[o.type]) { hurt(o); }
       else if (o.type === 'pothole') {
         o.done = 1; g.shake = 0.35; g.fuel -= 3; Snd.sfx('bump'); buzz(50); dust(o.x, o.y, 6, 'rgba(90,90,95,', 0);
-        if (g.seats > 0) { g.seats--; addTxt(g.px, PY - 70, 'Aray ko! -1 pax', '#ff8080'); } else addTxt(g.px, PY - 70, 'Lubak!', '#ddd');
+        if (g.seats > 0) { g.seats--; addTxt(g.px, PY - 70, t('fOuch', 1), '#ff8080'); } else addTxt(g.px, PY - 70, t('fBump'), '#ddd');
       } else if (o.type === 'pax') {
         if (g.seats < CAP) {
           o.done = 1; o.gone = 1; g.seats++; g.pesos += FARE; Snd.sfx('pax');
           addTxt(o.x, o.y - 40, '+₱' + FARE, '#ffd23f');
-          if (Math.random() < 0.35) addTxt(o.x, o.y - 62, pick(['Bayad, bai!', 'Lugar sa unahan!', 'Sakay!', 'Salamat!']), '#fff');
+          if (Math.random() < 0.35) addTxt(o.x, o.y - 62, pick(t('chat')), '#fff');
           fx.push({ k: 'hop', x: o.x, y: o.y, tx: () => G.px, ty: () => PY, t: 0, dur: 0.3, life: 1, o: o.o });
-        } else if (!o.full) { o.full = 1; Snd.sfx('full'); addTxt(o.x, o.y - 44, 'Puno na!', '#ff8080'); }
+        } else if (!o.full) { o.full = 1; Snd.sfx('full'); addTxt(o.x, o.y - 44, t('fFull'), '#ff8080'); }
       } else if (o.type === 'gas') {
-        o.done = 1; o.gone = 1; g.fuel = Math.min(100, g.fuel + 40); Snd.sfx('gas'); addTxt(o.x, o.y - 30, '+GAS', '#ff8080', true);
+        o.done = 1; o.gone = 1; g.fuel = Math.min(100, g.fuel + 40); Snd.sfx('gas'); addTxt(o.x, o.y - 30, t('fGas'), '#ff8080', true);
       } else if (o.type === 'coin') {
         o.done = 1; o.gone = 1; g.pesos += 1; Snd.sfx('coin');
       }
@@ -958,7 +969,7 @@ function hud() {
 }
 
 /* ================= screens ================= */
-function show(id) { for (const s of ['menu', 'tut', 'pause', 'over', 'garage']) $(s).classList.toggle('on', s === id); $('hud').classList.toggle('on', state === 'play' || state === 'pause'); }
+function show(id) { for (const s of ['menu', 'tut', 'pause', 'over', 'garage', 'lang']) $(s).classList.toggle('on', s === id); $('hud').classList.toggle('on', state === 'play' || state === 'pause'); }
 function toMenu() { state = 'menu'; G = null; $('mBest').textContent = save.best + ' m'; $('mWallet').textContent = save.wallet; syncToggles(); show('menu'); }
 function startGame() {
   Snd.init();
@@ -969,8 +980,7 @@ function pauseGame() { if (state !== 'play' || G.dead) return; state = 'pause'; 
 function resumeGame() { if (state !== 'pause') return; Snd.resume(); state = 'play'; show(null); last = performance.now(); }
 function showOver() {
   state = 'over'; const g = G;
-  $('oTitle').textContent = g.reason === 'fuel' ? 'Nahutdan og gas!' : 'Naguba ang jeep!';
-  $('oSub').textContent = g.reason === 'fuel' ? 'You ran out of gas' : 'Your jeepney is wrecked';
+  $('oTitle').textContent = g.reason === 'fuel' ? t('fuel') : t('crash');
   $('oDist').textContent = Math.floor(g.dist / 10) + ' m';
   $('oPeso').textContent = '₱' + g.pesos;
   $('oPax').textContent = g.delivered;
@@ -979,8 +989,8 @@ function showOver() {
   show('over');
 }
 function syncToggles() {
-  for (const id of ['sfxBtn', 'sfxBtn2']) { $(id).textContent = save.sfx ? 'SOUNDS: ON' : 'SOUNDS: OFF'; $(id).classList.toggle('off', !save.sfx); }
-  for (const id of ['musBtn', 'musBtn2']) { $(id).textContent = save.music ? 'MUSIC: ON' : 'MUSIC: OFF'; $(id).classList.toggle('off', !save.music); }
+  for (const id of ['sfxBtn', 'sfxBtn2']) { $(id).textContent = t('sfx') + ': ' + t(save.sfx ? 'on' : 'off'); $(id).classList.toggle('off', !save.sfx); }
+  for (const id of ['musBtn', 'musBtn2']) { $(id).textContent = t('music') + ': ' + t(save.music ? 'on' : 'off'); $(id).classList.toggle('off', !save.music); }
 }
 function garage() {
   state = 'garage'; $('gWallet').textContent = save.wallet;
@@ -992,7 +1002,7 @@ function garage() {
     pc.width = 64 * dp; pc.height = 124 * dp; const g2 = pc.getContext('2d'); g2.scale(dp, dp); drawJeep(g2, 30, 64, p, 0, 1, 0.3);
     const nm = document.createElement('div'); nm.className = 'nm'; nm.textContent = p.name;
     const b = document.createElement('button'); b.className = 'btn sm' + (own ? (sel ? '' : ' blu') : '');
-    b.textContent = sel ? 'Gamit na' : own ? 'Gamiton' : '₱' + p.price;
+    b.textContent = sel ? t('inUse') : own ? t('use') : '₱' + p.price;
     if (!own && save.wallet < p.price) b.disabled = true;
     b.onclick = () => {
       if (!own) { if (save.wallet < p.price) { Snd.sfx('no'); return; } save.wallet -= p.price; save.owned.push(p.id); Snd.sfx('buy'); }
@@ -1003,10 +1013,10 @@ function garage() {
   }
   const tk = document.createElement('div'); tk.className = 'card wide';
   const lv = save.tank, next = TANK_PRICES[lv + 1];
-  tk.innerHTML = '<div><div class="nm">Dakong Tangke</div><div class="small" style="opacity:.85">Bigger gas tank: burn 15% less fuel per level</div><div class="lvl">' +
+  tk.innerHTML = '<div><div class="nm">' + t('tank') + '</div><div class="small" style="opacity:.85">' + t('tankDesc') + '</div><div class="lvl">' +
     [1, 2, 3].map(i => '<i class="' + (i <= lv ? 'f' : '') + '"></i>').join('') + '</div></div>';
   const tb = document.createElement('button'); tb.className = 'btn sm';
-  if (next === undefined) { tb.textContent = 'MAX'; tb.disabled = true; }
+  if (next === undefined) { tb.textContent = t('max'); tb.disabled = true; }
   else { tb.textContent = '₱' + next; if (save.wallet < next) tb.disabled = true; tb.onclick = () => { if (save.wallet < next) return; save.wallet -= next; save.tank++; persist(); Snd.sfx('buy'); garage(); }; }
   tk.append(tb); L.append(tk);
   show('garage');
@@ -1055,6 +1065,7 @@ onTap('againBtn', () => { Snd.sfx('click'); startGame(); });
 onTap('oGarage', () => { Snd.sfx('click'); garage(); });
 onTap('oMenu', () => { Snd.sfx('click'); toMenu(); });
 onTap('gBack', () => { Snd.sfx('click'); toMenu(); });
+onTap('langBtn', () => { Snd.sfx('click'); langScreen(); });
 const tgl = k => { save[k] = !save[k]; persist(); Snd.apply(); syncToggles(); Snd.sfx('click'); };
 for (const id of ['sfxBtn', 'sfxBtn2']) onTap(id, () => tgl('sfx'));
 for (const id of ['musBtn', 'musBtn2']) onTap(id, () => tgl('music'));
@@ -1064,9 +1075,129 @@ window.addEventListener('blur', () => pauseGame());
 window.baiBack = function () {
   if (state === 'play') { pauseGame(); return true; }
   if (state === 'pause') { resumeGame(); return true; }
-  if (state === 'garage' || state === 'over' || state === 'tut') { toMenu(); return true; }
+  if (state === 'garage' || state === 'over' || state === 'tut' || state === 'lang') { toMenu(); return true; }
   return false;
 };
+
+/* ================= languages ================= */
+const LANGS = [
+ ['en','English'],['fil','Filipino'],['ceb','Bisaya'],['es','Español'],['pt','Português'],['fr','Français'],['de','Deutsch'],['it','Italiano'],
+ ['id','Bahasa Indonesia'],['vi','Tiếng Việt'],['th','ไทย'],['ja','日本語'],['ko','한국어'],['zh','中文 (简体)'],['hi','हिन्दी'],['ar','العربية']];
+const T = {
+en:{fBeep:'BEEP BEEP!',fGas:'+GAS',tag:'Jeepney rush on the streets of Cebu',best:'BEST',play:'Drive!',garage:'Garage',sfx:'SOUNDS',music:'MUSIC',on:'ON',off:'OFF',help:'HOW TO PLAY',lang:'Language',tutTitle:'How to play',
+ tut1:'<b>Swipe</b> or <b>tap left / right</b> to change lanes.',tut2:'Pick up <b>passengers</b> for ₱13 each. Seats run out!',tut3:'Drive over <b>LUGAR LANG</b> stops to drop everyone off for a bonus.',tut4:'Grab <b>gas cans</b> before the tank runs dry.',tut5:'Hit <b>HORN</b> (or swipe up) to honk tricycles and carabaos out of your way.',tut6:'Dodge potholes, roadworks and parked jeeps. Three hits and the jeep is done.',
+ tutGo:"Let's drive!",paused:'Paused',resume:'Resume',menu:'Menu',crash:'Your jeepney is wrecked!',fuel:'Out of gas!',newBest:'NEW BEST!',dist:'Distance',fares:'Fares collected',pax:'Passengers delivered',bestL:'Best',again:'Drive again!',
+ back:'Back',inUse:'In use',use:'Use',tank:'Bigger Gas Tank',tankDesc:'Burns 15% less fuel per level',max:'MAX',foot:'No ads, no tracking, no data collected.',
+ fMove:'Move aside!',fOuch:'Ouch! -{0}',fBump:'Pothole!',fFull:'Full!',fStop:'Drop-off! +₱{0}',fFullBonus:'FULL HOUSE BONUS!',horn:'HORN',chat:['Thanks, driver!','Bayad po!','Sakay!','Salamat!']},
+fil:{tag:'Jeepney rush sa mga kalye ng Cebu',best:'RECORD',play:'Biyahe na!',garage:'Garahe',sfx:'TUNOG',music:'MUSIKA',on:'ON',off:'OFF',help:'PAANO LARUIN',lang:'Wika',tutTitle:'Paano laruin?',
+ tut1:'<b>Mag-swipe</b> o <b>mag-tap sa kaliwa / kanan</b> para lumipat ng linya.',tut2:'Magsakay ng <b>pasahero</b>, ₱13 bawat isa. Nauubos ang upuan!',tut3:'Dumaan sa mga <b>LUGAR LANG</b> na hintuan para ibaba silang lahat at makakuha ng bonus.',tut4:'Kunin ang mga <b>gas</b> bago maubos ang tangke.',tut5:'Pindutin ang <b>BUSINA</b> (o mag-swipe pataas) para tumabi ang mga traysikel at kalabaw.',tut6:'Iwasan ang lubak, ginagawang kalsada at nakaparadang jeep. Tatlong bangga at sira na ang jeep.',
+ tutGo:'Tara, biyahe!',paused:'Teka lang!',resume:'Ituloy',menu:'Menu',crash:'Sira na ang jeep!',fuel:'Naubusan ng gas!',newBest:'BAGONG RECORD!',dist:'Layo',fares:'Nakolektang pamasahe',pax:'Naihatid na pasahero',bestL:'Record',again:'Biyahe pa!',
+ back:'Bumalik',inUse:'Gamit na',use:'Gamitin',tank:'Malaking Tangke',tankDesc:'15% mas tipid sa gas bawat level',max:'MAX',foot:'Walang ads, walang tracking, walang kinokolektang data.',
+ fMove:'Tabi, tabi!',fOuch:'Aray! -{0}',fBump:'Lubak!',fFull:'Puno na!',fStop:'Para po! +₱{0}',fFullBonus:'PUNO BONUS!',horn:'BUSINA',chat:['Bayad po!','Sa tabi lang po!','Sakay!','Salamat po!']},
+ceb:{tag:'Jeepney rush sa kadalanan sa Sugbo',best:'LABING LAYO',play:'Biyahe na!',garage:'Garahe',sfx:'TINGOG',music:'MUSIKA',on:'ON',off:'OFF',help:'UNSAON PAGDULA',lang:'Pinulongan',tutTitle:'Unsaon pagdula?',
+ tut1:'<b>I-swipe</b> o <b>i-tap sa wala / tuo</b> aron mobalhin og linya.',tut2:'Pagkuha og <b>pasahero</b>, ₱13 matag usa. Mahurot ang lingkoranan!',tut3:'Agi sa mga <b>LUGAR LANG</b> nga hunonganan aron ipanaog silang tanan para sa bonus.',tut4:'Kuhaa ang mga <b>gas</b> sa dili pa mahutdan ang tangke.',tut5:'Pindota ang <b>BUSINA</b> (o i-swipe pataas) aron motabi ang traysikol ug kabaw.',tut6:'Likayi ang lubak, trabaho sa dalan ug naka-park nga jeep. Tulo ka bangga, guba na ang jeep.',
+ tutGo:'Sige, biyahe!',paused:'Hulat sa, bai!',resume:'Padayon',menu:'Menu',crash:'Naguba ang jeep!',fuel:'Nahutdan og gas!',newBest:'BAG-ONG REKORD!',dist:'Gilay-on',fares:'Plete nga nakolekta',pax:'Pasaherong nahatod',bestL:'Labing layo',again:'Biyahe pa!',
+ back:'Balik',inUse:'Gamit na',use:'Gamiton',tank:'Dakong Tangke',tankDesc:'15% mas tipid sa gas matag lebel',max:'MAX',foot:'Walay ads, walay tracking, walay datos nga gikuha.',
+ fMove:'Tabi, tabi!',fOuch:'Aray ko! -{0}',fBump:'Lubak!',fFull:'Puno na!',fStop:'Lugar lang! +₱{0}',fFullBonus:'PUNO BONUS!',horn:'BUSINA',chat:['Bayad, bai!','Lugar sa unahan!','Sakay!','Salamat!']},
+es:{tag:'Carrera de jeepneys por las calles de Cebú',best:'RÉCORD',play:'¡A rodar!',garage:'Garaje',sfx:'SONIDO',music:'MÚSICA',on:'SÍ',off:'NO',help:'CÓMO JUGAR',lang:'Idioma',tutTitle:'¿Cómo se juega?',
+ tut1:'<b>Desliza</b> o <b>toca a la izquierda / derecha</b> para cambiar de carril.',tut2:'Recoge <b>pasajeros</b>: ₱13 cada uno. ¡Los asientos se acaban!',tut3:'Pasa por las paradas <b>LUGAR LANG</b> para dejar a todos y ganar un bono.',tut4:'Recoge <b>bidones de gasolina</b> antes de quedarte sin combustible.',tut5:'Pulsa <b>BOCINA</b> (o desliza hacia arriba) para apartar triciclos y carabaos.',tut6:'Esquiva baches, obras y jeepneys aparcados. Tres golpes y se acabó.',
+ tutGo:'¡Vamos!',paused:'Pausa',resume:'Continuar',menu:'Menú',crash:'¡Tu jeepney quedó destrozado!',fuel:'¡Sin gasolina!',newBest:'¡NUEVO RÉCORD!',dist:'Distancia',fares:'Pasajes cobrados',pax:'Pasajeros entregados',bestL:'Récord',again:'¡Otra vez!',
+ back:'Volver',inUse:'En uso',use:'Usar',tank:'Tanque más grande',tankDesc:'Gasta 15% menos combustible por nivel',max:'MÁX',foot:'Sin anuncios, sin rastreo, sin recopilar datos.',
+ fMove:'¡Apártense!',fOuch:'¡Ay! -{0}',fBump:'¡Bache!',fFull:'¡Lleno!',fStop:'¡Parada! +₱{0}',fFullBonus:'¡BONO LLENO!',horn:'BOCINA',chat:['¡Gracias!','¡Aquí me subo!','¡Vamos!','¡Bayad po!']},
+pt:{tag:'Corrida de jeepney pelas ruas de Cebu',best:'RECORDE',play:'Partiu!',garage:'Garagem',sfx:'SOM',music:'MÚSICA',on:'SIM',off:'NÃO',help:'COMO JOGAR',lang:'Idioma',tutTitle:'Como jogar?',
+ tut1:'<b>Deslize</b> ou <b>toque à esquerda / direita</b> para mudar de faixa.',tut2:'Pegue <b>passageiros</b>: ₱13 cada. Os assentos acabam!',tut3:'Passe pelas paradas <b>LUGAR LANG</b> para deixar todos e ganhar um bônus.',tut4:'Pegue <b>galões de gasolina</b> antes que o tanque seque.',tut5:'Toque em <b>BUZINA</b> (ou deslize para cima) para tirar triciclos e búfalos do caminho.',tut6:'Desvie de buracos, obras e jeepneys estacionados. Três batidas e acabou.',
+ tutGo:'Vamos!',paused:'Pausado',resume:'Continuar',menu:'Menu',crash:'Seu jeepney foi destruído!',fuel:'Acabou a gasolina!',newBest:'NOVO RECORDE!',dist:'Distância',fares:'Passagens cobradas',pax:'Passageiros entregues',bestL:'Recorde',again:'De novo!',
+ back:'Voltar',inUse:'Em uso',use:'Usar',tank:'Tanque maior',tankDesc:'Gasta 15% menos combustível por nível',max:'MÁX',foot:'Sem anúncios, sem rastreamento, sem coleta de dados.',
+ fMove:'Sai da frente!',fOuch:'Ai! -{0}',fBump:'Buraco!',fFull:'Lotado!',fStop:'Desembarque! +₱{0}',fFullBonus:'BÔNUS LOTADO!',horn:'BUZINA',chat:['Obrigado!','Vou subir!','Bora!','Bayad po!']},
+fr:{tag:'Course de jeepney dans les rues de Cebu',best:'RECORD',play:'En route !',garage:'Garage',sfx:'SON',music:'MUSIQUE',on:'OUI',off:'NON',help:'COMMENT JOUER',lang:'Langue',tutTitle:'Comment jouer ?',
+ tut1:'<b>Glisse</b> ou <b>touche à gauche / droite</b> pour changer de voie.',tut2:'Prends des <b>passagers</b> : ₱13 chacun. Les places sont limitées !',tut3:'Passe sur les arrêts <b>LUGAR LANG</b> pour déposer tout le monde et gagner un bonus.',tut4:"Ramasse des <b>bidons d'essence</b> avant que le réservoir soit vide.",tut5:'Appuie sur <b>KLAXON</b> (ou glisse vers le haut) pour écarter tricycles et buffles.',tut6:'Évite nids-de-poule, travaux et jeepneys garés. Trois chocs et c’est fini.',
+ tutGo:"C'est parti !",paused:'Pause',resume:'Reprendre',menu:'Menu',crash:'Ton jeepney est en miettes !',fuel:"Panne d'essence !",newBest:'NOUVEAU RECORD !',dist:'Distance',fares:'Billets encaissés',pax:'Passagers déposés',bestL:'Record',again:'Encore !',
+ back:'Retour',inUse:'Utilisé',use:'Utiliser',tank:'Grand réservoir',tankDesc:'15 % de carburant en moins par niveau',max:'MAX',foot:'Sans pubs, sans pistage, aucune donnée collectée.',
+ fMove:'Poussez-vous !',fOuch:'Aïe ! -{0}',fBump:'Nid-de-poule !',fFull:'Complet !',fStop:'Arrêt ! +₱{0}',fFullBonus:'BONUS COMPLET !',horn:'KLAXON',chat:['Merci !','Je monte !','En voiture !','Bayad po !']},
+de:{tag:'Jeepney-Rennen durch die Straßen von Cebu',best:'REKORD',play:"Los geht's!",garage:'Garage',sfx:'TON',music:'MUSIK',on:'AN',off:'AUS',help:'ANLEITUNG',lang:'Sprache',tutTitle:'So wird gespielt',
+ tut1:'<b>Wische</b> oder <b>tippe links / rechts</b>, um die Spur zu wechseln.',tut2:'Nimm <b>Fahrgäste</b> mit: ₱13 pro Person. Die Plätze sind begrenzt!',tut3:'Fahr über <b>LUGAR LANG</b>-Haltestellen, um alle abzusetzen und einen Bonus zu kassieren.',tut4:'Schnapp dir <b>Benzinkanister</b>, bevor der Tank leer ist.',tut5:'Drück <b>HUPE</b> (oder wische nach oben), um Tricycles und Wasserbüffel zu verscheuchen.',tut6:'Weich Schlaglöchern, Baustellen und parkenden Jeepneys aus. Drei Treffer und es ist vorbei.',
+ tutGo:'Los!',paused:'Pause',resume:'Weiter',menu:'Menü',crash:'Dein Jeepney ist Schrott!',fuel:'Benzin alle!',newBest:'NEUER REKORD!',dist:'Strecke',fares:'Kassierte Fahrgelder',pax:'Abgesetzte Fahrgäste',bestL:'Rekord',again:'Nochmal!',
+ back:'Zurück',inUse:'Aktiv',use:'Nutzen',tank:'Größerer Tank',tankDesc:'15 % weniger Verbrauch pro Stufe',max:'MAX',foot:'Keine Werbung, kein Tracking, keine Datenerfassung.',
+ fMove:'Platz da!',fOuch:'Autsch! -{0}',fBump:'Schlagloch!',fFull:'Voll!',fStop:'Ausstieg! +₱{0}',fFullBonus:'VOLL-BONUS!',horn:'HUPE',chat:['Danke!','Ich steig ein!','Los!','Bayad po!']},
+it:{tag:'Corsa in jeepney per le strade di Cebu',best:'RECORD',play:'Si parte!',garage:'Garage',sfx:'SUONI',music:'MUSICA',on:'SÌ',off:'NO',help:'COME SI GIOCA',lang:'Lingua',tutTitle:'Come si gioca?',
+ tut1:'<b>Scorri</b> o <b>tocca a sinistra / destra</b> per cambiare corsia.',tut2:'Carica <b>passeggeri</b>: ₱13 ciascuno. I posti finiscono!',tut3:'Passa sulle fermate <b>LUGAR LANG</b> per far scendere tutti e ottenere un bonus.',tut4:'Prendi le <b>taniche di benzina</b> prima di restare a secco.',tut5:'Premi <b>CLACSON</b> (o scorri in su) per far spostare tricicli e bufali.',tut6:'Evita buche, lavori in corso e jeepney parcheggiati. Tre urti ed è finita.',
+ tutGo:'Andiamo!',paused:'Pausa',resume:'Riprendi',menu:'Menu',crash:'Il tuo jeepney è distrutto!',fuel:'Benzina finita!',newBest:'NUOVO RECORD!',dist:'Distanza',fares:'Biglietti incassati',pax:'Passeggeri consegnati',bestL:'Record',again:'Ancora!',
+ back:'Indietro',inUse:'In uso',use:'Usa',tank:'Serbatoio più grande',tankDesc:'15% di carburante in meno per livello',max:'MAX',foot:'Niente pubblicità, niente tracciamento, nessun dato raccolto.',
+ fMove:'Fate largo!',fOuch:'Ahi! -{0}',fBump:'Buca!',fFull:'Pieno!',fStop:'Fermata! +₱{0}',fFullBonus:'BONUS PIENO!',horn:'CLACSON',chat:['Grazie!','Salgo!','Andiamo!','Bayad po!']},
+id:{tag:'Balapan jeepney di jalanan Cebu',best:'REKOR',play:'Jalan!',garage:'Garasi',sfx:'SUARA',music:'MUSIK',on:'NYALA',off:'MATI',help:'CARA MAIN',lang:'Bahasa',tutTitle:'Cara bermain',
+ tut1:'<b>Geser</b> atau <b>ketuk kiri / kanan</b> untuk pindah lajur.',tut2:'Angkut <b>penumpang</b>: ₱13 per orang. Kursinya terbatas!',tut3:'Lewati halte <b>LUGAR LANG</b> untuk menurunkan semua penumpang dan dapat bonus.',tut4:'Ambil <b>jeriken bensin</b> sebelum tangki kosong.',tut5:'Tekan <b>KLAKSON</b> (atau geser ke atas) agar becak motor dan kerbau minggir.',tut6:'Hindari jalan berlubang, perbaikan jalan, dan jeepney yang parkir. Tiga tabrakan dan selesai.',
+ tutGo:'Ayo jalan!',paused:'Jeda',resume:'Lanjut',menu:'Menu',crash:'Jeepney-mu hancur!',fuel:'Bensin habis!',newBest:'REKOR BARU!',dist:'Jarak',fares:'Ongkos terkumpul',pax:'Penumpang diantar',bestL:'Rekor',again:'Lagi!',
+ back:'Kembali',inUse:'Dipakai',use:'Pakai',tank:'Tangki Lebih Besar',tankDesc:'Hemat bensin 15% per level',max:'MAKS',foot:'Tanpa iklan, tanpa pelacakan, tanpa pengumpulan data.',
+ fMove:'Minggir!',fOuch:'Aduh! -{0}',fBump:'Lubang!',fFull:'Penuh!',fStop:'Turun! +₱{0}',fFullBonus:'BONUS PENUH!',horn:'KLAKSON',chat:['Makasih, Pak!','Naik!','Ayo!','Bayad po!']},
+vi:{tag:'Đua xe jeepney trên phố Cebu',best:'KỶ LỤC',play:'Lên đường!',garage:'Gara',sfx:'ÂM THANH',music:'NHẠC',on:'BẬT',off:'TẮT',help:'CÁCH CHƠI',lang:'Ngôn ngữ',tutTitle:'Cách chơi',
+ tut1:'<b>Vuốt</b> hoặc <b>chạm trái / phải</b> để chuyển làn.',tut2:'Đón <b>hành khách</b>: ₱13 mỗi người. Ghế có hạn!',tut3:'Chạy qua trạm <b>LUGAR LANG</b> để trả khách và nhận thưởng.',tut4:'Nhặt <b>can xăng</b> trước khi bình cạn.',tut5:'Bấm <b>CÒI</b> (hoặc vuốt lên) để xe ba bánh và trâu tránh đường.',tut6:'Né ổ gà, công trình và xe jeepney đang đỗ. Va ba lần là thua.',
+ tutGo:'Đi thôi!',paused:'Tạm dừng',resume:'Tiếp tục',menu:'Menu',crash:'Xe jeepney của bạn đã hỏng!',fuel:'Hết xăng!',newBest:'KỶ LỤC MỚI!',dist:'Quãng đường',fares:'Tiền vé thu được',pax:'Khách đã chở',bestL:'Kỷ lục',again:'Chơi lại!',
+ back:'Quay lại',inUse:'Đang dùng',use:'Dùng',tank:'Bình xăng lớn',tankDesc:'Tiết kiệm 15% xăng mỗi cấp',max:'TỐI ĐA',foot:'Không quảng cáo, không theo dõi, không thu thập dữ liệu.',
+ fMove:'Tránh ra!',fOuch:'Ối! -{0}',fBump:'Ổ gà!',fFull:'Hết chỗ!',fStop:'Xuống xe! +₱{0}',fFullBonus:'THƯỞNG ĐẦY XE!',horn:'CÒI',chat:['Cảm ơn!','Cho lên với!','Đi nào!','Bayad po!']},
+th:{tag:'ซิ่งรถจี๊ปนีย์บนถนนเซบู',best:'สถิติ',play:'ออกรถ!',garage:'อู่รถ',sfx:'เสียง',music:'เพลง',on:'เปิด',off:'ปิด',help:'วิธีเล่น',lang:'ภาษา',tutTitle:'วิธีเล่น',
+ tut1:'<b>ปัด</b> หรือ <b>แตะซ้าย / ขวา</b> เพื่อเปลี่ยนเลน',tut2:'รับ<b>ผู้โดยสาร</b> คนละ ₱13 ที่นั่งมีจำกัด!',tut3:'ขับผ่านป้าย <b>LUGAR LANG</b> เพื่อส่งผู้โดยสารทั้งหมดและรับโบนัส',tut4:'เก็บ<b>ถังน้ำมัน</b>ก่อนน้ำมันหมด',tut5:'กด <b>แตร</b> (หรือปัดขึ้น) ให้รถสามล้อและควายหลบไป',tut6:'หลบหลุมบ่อ งานซ่อมถนน และรถจี๊ปนีย์ที่จอดอยู่ ชนสามครั้งจบเกม',
+ tutGo:'ไปกันเลย!',paused:'หยุดชั่วคราว',resume:'เล่นต่อ',menu:'เมนู',crash:'รถจี๊ปนีย์ของคุณพังแล้ว!',fuel:'น้ำมันหมด!',newBest:'สถิติใหม่!',dist:'ระยะทาง',fares:'ค่าโดยสารที่เก็บได้',pax:'ผู้โดยสารที่ส่งถึง',bestL:'สถิติ',again:'อีกรอบ!',
+ back:'กลับ',inUse:'ใช้อยู่',use:'ใช้',tank:'ถังน้ำมันใหญ่ขึ้น',tankDesc:'ประหยัดน้ำมัน 15% ต่อเลเวล',max:'สูงสุด',foot:'ไม่มีโฆษณา ไม่ติดตาม ไม่เก็บข้อมูล',
+ fMove:'หลบหน่อย!',fOuch:'โอ๊ย! -{0}',fBump:'หลุม!',fFull:'เต็มแล้ว!',fStop:'ส่งผู้โดยสาร! +₱{0}',fFullBonus:'โบนัสเต็มคัน!',horn:'แตร',chat:['ขอบคุณ!','ขึ้นด้วย!','ไปเลย!','Bayad po!']},
+ja:{tag:'セブの街をジプニーで爆走',best:'ベスト',play:'出発！',garage:'ガレージ',sfx:'効果音',music:'音楽',on:'オン',off:'オフ',help:'遊び方',lang:'言語',tutTitle:'遊び方',
+ tut1:'<b>スワイプ</b>または<b>左右をタップ</b>して車線を変更。',tut2:'<b>乗客</b>を乗せると1人₱13。座席には限りがあります！',tut3:'<b>LUGAR LANG</b>の停留所を通ると全員降ろしてボーナス。',tut4:'タンクが空になる前に<b>ガソリン缶</b>を取ろう。',tut5:'<b>ホーン</b>（または上スワイプ）でトライシクルや水牛をどかそう。',tut6:'穴ぼこ、工事、駐車中のジプニーをよけよう。3回ぶつかると終わり。',
+ tutGo:'行こう！',paused:'一時停止',resume:'再開',menu:'メニュー',crash:'ジプニーが大破！',fuel:'ガス欠！',newBest:'新記録！',dist:'距離',fares:'運賃の合計',pax:'送り届けた乗客',bestL:'ベスト',again:'もう一度！',
+ back:'戻る',inUse:'使用中',use:'使う',tank:'大型タンク',tankDesc:'レベルごとに燃料消費15%減',max:'最大',foot:'広告なし・追跡なし・データ収集なし。',
+ fMove:'どいて！',fOuch:'いたっ！ -{0}',fBump:'穴ぼこ！',fFull:'満員！',fStop:'降車！ +₱{0}',fFullBonus:'満員ボーナス！',horn:'ホーン',chat:['ありがとう！','乗ります！','出発！','Bayad po!']},
+ko:{tag:'세부 거리를 달리는 지프니 레이스',best:'최고 기록',play:'출발!',garage:'차고',sfx:'효과음',music:'음악',on:'켜짐',off:'꺼짐',help:'게임 방법',lang:'언어',tutTitle:'게임 방법',
+ tut1:'<b>스와이프</b>하거나 <b>왼쪽 / 오른쪽을 탭</b>해 차선을 바꾸세요.',tut2:'<b>승객</b>을 태우면 1명당 ₱13. 좌석은 한정!',tut3:'<b>LUGAR LANG</b> 정류장을 지나면 모두 내려 주고 보너스를 받아요.',tut4:'연료가 떨어지기 전에 <b>기름통</b>을 챙기세요.',tut5:'<b>경적</b>을 누르거나 위로 스와이프해 트라이시클과 물소를 비키게 하세요.',tut6:'포트홀, 도로 공사, 주차된 지프니를 피하세요. 세 번 부딪히면 끝!',
+ tutGo:'가자!',paused:'일시 정지',resume:'계속',menu:'메뉴',crash:'지프니가 박살났어요!',fuel:'기름이 떨어졌어요!',newBest:'신기록!',dist:'거리',fares:'받은 요금',pax:'내려 준 승객',bestL:'최고 기록',again:'다시!',
+ back:'뒤로',inUse:'사용 중',use:'사용',tank:'큰 연료 탱크',tankDesc:'레벨마다 연료 15% 절약',max:'최대',foot:'광고 없음, 추적 없음, 데이터 수집 없음.',
+ fMove:'비켜요!',fOuch:'아야! -{0}',fBump:'포트홀!',fFull:'만석!',fStop:'하차! +₱{0}',fFullBonus:'만석 보너스!',horn:'경적',chat:['감사합니다!','탈게요!','가요!','Bayad po!']},
+zh:{tag:'在宿务街头飙吉普尼',best:'最佳',play:'出发！',garage:'车库',sfx:'音效',music:'音乐',on:'开',off:'关',help:'玩法',lang:'语言',tutTitle:'怎么玩？',
+ tut1:'<b>滑动</b>或<b>点击左 / 右侧</b>切换车道。',tut2:'搭载<b>乘客</b>，每人₱13。座位有限！',tut3:'驶过<b>LUGAR LANG</b>站点，让所有乘客下车并获得奖励。',tut4:'油箱见底前抓住<b>汽油桶</b>。',tut5:'按<b>喇叭</b>（或向上滑）让三轮车和水牛让路。',tut6:'避开坑洞、施工和停着的吉普尼。撞三次就结束。',
+ tutGo:'出发吧！',paused:'已暂停',resume:'继续',menu:'菜单',crash:'你的吉普尼撞坏了！',fuel:'没油了！',newBest:'新纪录！',dist:'距离',fares:'收取车费',pax:'送达乘客',bestL:'最佳',again:'再来！',
+ back:'返回',inUse:'使用中',use:'使用',tank:'大油箱',tankDesc:'每级省油15%',max:'满级',foot:'无广告、无跟踪、不收集任何数据。',
+ fMove:'让一让！',fOuch:'哎哟！-{0}',fBump:'坑洞！',fFull:'满员！',fStop:'下车！+₱{0}',fFullBonus:'满员奖励！',horn:'喇叭',chat:['谢谢！','我要上车！','走吧！','Bayad po!']},
+hi:{tag:'सेबू की सड़कों पर जीपनी की दौड़',best:'रिकॉर्ड',play:'चलो!',garage:'गैराज',sfx:'आवाज़',music:'संगीत',on:'चालू',off:'बंद',help:'कैसे खेलें',lang:'भाषा',tutTitle:'कैसे खेलें?',
+ tut1:'लेन बदलने के लिए <b>स्वाइप</b> करें या <b>बाएँ / दाएँ टैप</b> करें।',tut2:'<b>यात्रियों</b> को बिठाएँ: हर एक के ₱13। सीटें सीमित हैं!',tut3:'<b>LUGAR LANG</b> स्टॉप से गुज़रें, सबको उतारें और बोनस पाएँ।',tut4:'टंकी खाली होने से पहले <b>पेट्रोल के कैन</b> उठाएँ।',tut5:'<b>हॉर्न</b> दबाएँ (या ऊपर स्वाइप करें) ताकि ट्राइसाइकिल और भैंसें हट जाएँ।',tut6:'गड्ढों, सड़क के काम और खड़ी जीपनी से बचें। तीन टक्कर और खेल खत्म।',
+ tutGo:'चलो चलें!',paused:'रुका हुआ',resume:'जारी रखें',menu:'मेन्यू',crash:'आपकी जीपनी टूट गई!',fuel:'पेट्रोल खत्म!',newBest:'नया रिकॉर्ड!',dist:'दूरी',fares:'कमाया किराया',pax:'पहुँचाए गए यात्री',bestL:'रिकॉर्ड',again:'फिर से!',
+ back:'वापस',inUse:'चालू',use:'लगाएँ',tank:'बड़ी टंकी',tankDesc:'हर लेवल पर 15% कम ईंधन',max:'अधिकतम',foot:'कोई विज्ञापन नहीं, कोई ट्रैकिंग नहीं, कोई डेटा नहीं लिया जाता।',
+ fMove:'हटो, हटो!',fOuch:'आह! -{0}',fBump:'गड्ढा!',fFull:'भर गई!',fStop:'उतरिए! +₱{0}',fFullBonus:'फुल बोनस!',horn:'हॉर्न',chat:['धन्यवाद!','मैं भी!','चलो!','Bayad po!']},
+ar:{tag:'سباق الجيبني في شوارع سيبو',best:'الأفضل',play:'انطلق!',garage:'المرآب',sfx:'الأصوات',music:'الموسيقى',on:'تشغيل',off:'إيقاف',help:'طريقة اللعب',lang:'اللغة',tutTitle:'كيف تلعب؟',
+ tut1:'<b>اسحب</b> أو <b>انقر يسارًا / يمينًا</b> لتغيير المسار.',tut2:'أقِلّ <b>الركاب</b>: ₱13 لكل راكب. المقاعد محدودة!',tut3:'مُرّ فوق محطات <b>LUGAR LANG</b> لإنزال الجميع والحصول على مكافأة.',tut4:'اجمع <b>عبوات الوقود</b> قبل أن يفرغ الخزان.',tut5:'اضغط <b>البوق</b> (أو اسحب للأعلى) لإبعاد الدراجات الثلاثية والجواميس.',tut6:'تجنّب الحفر وأعمال الطرق وسيارات الجيبني المتوقفة. ثلاث صدمات وتنتهي اللعبة.',
+ tutGo:'هيا بنا!',paused:'إيقاف مؤقت',resume:'متابعة',menu:'القائمة',crash:'تحطّمت سيارة الجيبني!',fuel:'نفد الوقود!',newBest:'رقم قياسي جديد!',dist:'المسافة',fares:'الأجرة المحصّلة',pax:'الركاب الذين وصلوا',bestL:'الأفضل',again:'مرة أخرى!',
+ back:'رجوع',inUse:'مستخدم',use:'استخدم',tank:'خزان أكبر',tankDesc:'وقود أقل بنسبة 15% لكل مستوى',max:'الأقصى',foot:'بلا إعلانات، بلا تتبّع، لا نجمع أي بيانات.',
+ fMove:'افسحوا الطريق!',fOuch:'آخ! -{0}',fBump:'حفرة!',fFull:'ممتلئ!',fStop:'نزول! +₱{0}',fFullBonus:'مكافأة الامتلاء!',horn:'البوق',chat:['شكرًا!','سأركب!','هيا!','Bayad po!']}
+};
+let LANG = 'en';
+function detectLang() {
+  const saved = store.get('lang', null); if (saved && T[saved]) return saved;
+  const list = (navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || 'en']);
+  for (const l of list) {
+    const c = String(l).toLowerCase();
+    if (c.startsWith('ceb')) return 'ceb';
+    if (c.startsWith('fil') || c.startsWith('tl')) return 'fil';
+    const p = c.split(/[-_]/)[0]; if (p === 'in') return 'id';
+    if (T[p]) return p;
+  }
+  return 'en';
+}
+function t(k, a) { let s = (T[LANG] && T[LANG][k] !== undefined) ? T[LANG][k] : T.en[k]; if (a !== undefined) s = s.replace('{0}', a); return s; }
+function applyLang() {
+  document.documentElement.lang = LANG === 'ceb' ? 'ceb' : LANG;
+  document.documentElement.dir = LANG === 'ar' ? 'rtl' : 'ltr';
+  document.querySelectorAll('[data-i]').forEach(el => { el.textContent = t(el.dataset.i); });
+  document.querySelectorAll('[data-ih]').forEach(el => { el.innerHTML = t(el.dataset.ih); });
+  $('langName').textContent = LANGS.find(l => l[0] === LANG)[1];
+  const hl = $('hornLbl'); hl.textContent = t('horn'); hl.style.fontSize = t('horn').length > 7 ? '9px' : '11px';
+  syncToggles();
+}
+function langScreen() {
+  state = 'lang';
+  $('langList').innerHTML = '';
+  for (const [code, name] of LANGS) {
+    const b = document.createElement('button'); b.className = 'btn sm' + (code === LANG ? '' : ' blu'); b.textContent = name;
+    b.onclick = () => { LANG = code; store.set('lang', code); applyLang(); Snd.sfx('click'); toMenu(); };
+    $('langList').append(b);
+  }
+  show('lang');
+}
 
 /* ================= main loop ================= */
 function resize() {
@@ -1094,7 +1225,7 @@ function frame(ts) {
   if (state === 'play') hud();
 }
 window.addEventListener('resize', () => { resize(); });
-resize(); makeRoadTex(); worldInit(); toMenu();
+resize(); makeRoadTex(); worldInit(); LANG = detectLang(); applyLang(); toMenu();
 requestAnimationFrame(frame);
 </script>
 </body>
