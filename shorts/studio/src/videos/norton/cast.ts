@@ -493,11 +493,11 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     case 7: {
       // seven years later, broke: he slides a letter across the newspaper counter; the editor takes it and reads
       const reach = smooth((t - (T_HANDED - 0.3)) / 0.35) * (1 - smooth((t - (T_LETTER - 0.2)) / 0.4));
-      profile(1, POOR, "poor", Rm(1, -0.47, 0, 0.35), 1, 0, ex<Expr>(t, [0, "stern"], [T_HANDED, "proud"]), { mode: "push", pose: q(reach, 24) });
+      profile(1, POOR, "poor", Rm(1, -0.56, 0, 0.35), 1, 0, ex<Expr>(t, [0, "stern"], [T_HANDED, "proud"]), { mode: "push", pose: q(reach, 24) });
       const reading = t > T_LETTER;
-      if (!reading) profile(80, EDITOR, "ed", Rm(1, 0.47, 0, 0.15), -1, 0, ex<Expr>(t, [0, "neutral"], [T_HANDED + 0.4, "smile"]), { mode: "push", pose: q(smooth((t - T_HANDED) / 0.4) * (1 - smooth((t - T_LETTER + 0.1) / 0.2)), 24) });
+      if (!reading) profile(80, EDITOR, "ed", Rm(1, 0.56, 0, 0.15), -1, 0, ex<Expr>(t, [0, "neutral"], [T_HANDED + 0.4, "smile"]), { mode: "push", pose: q(smooth((t - T_HANDED) / 0.4) * (1 - smooth((t - T_LETTER + 0.1) / 0.2)), 24) });
       else P({ i: 80, o: EDITOR, key: "ed", at: Rm(1, 0.5, 0, 0.15), fo: stand(ex<Expr>(t, [0, "dazed"], [T_LETTER + 0.5, "shock"]), { prop: "letter", headTilt: 0.12 }) });
-      if (!reading) { const u = smooth((t - T_HANDED - 0.1) / 0.9), a = Rm(1, -0.3, 1.32, 0.32), b2 = Rm(1, 0.35, 1.32, 0.18); if (t > T_HANDED - 0.4) card(out, "letter", 300, 220, sheet(300, 220, "#fbf6e6", (p) => { p.stroke([[20, 20], [150, 120], [280, 20]], 6, "#9a8a70"); p.ell(150, 118, 16, 16, "#b8282e", 3); }), lerp3v(a, b2, u), 0.24, 0.17); }
+      if (!reading) { const u = smooth((t - T_HANDED - 0.1) / 0.9), a = Rm(1, -0.3, 1.06, 0.32), b2 = Rm(1, 0.35, 1.06, 0.18); if (t > T_HANDED - 0.4) card(out, "letter", 300, 220, sheet(300, 220, "#fbf6e6", (p) => { p.stroke([[20, 20], [150, 120], [280, 20]], 6, "#9a8a70"); p.ell(150, 118, 16, 16, "#b8282e", 3); }), lerp3v(a, b2, u), 0.24, 0.17); }
       break;
     }
     case 8: {
@@ -568,7 +568,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       const u = smooth((t - (T_ACCEPT + 0.05)) / 0.5);
       flat("plateF", 300, 300, plateFood, Rm(2, 0.24, 0.785, -0.28), 0.3, 0.3);
       flat("note", 1000, 560, banknote, Rm(2, 0.02 + 0.4 * u, 0.79, 0.0 - 0.05 * u), 0.27, 0.151, -0.08 + 0.3 * u);
-      if (u > 0.4) flat("coins", 200, 180, coins, Rm(2, -0.14, 0.788, 0.08), 0.09, 0.08);
+      if (u > 0.4) flat("coins", 200, 180, coins, Rm(2, 0.04, 0.788, 0.02), 0.12, 0.108);
       break;
     }
     case 16: {
@@ -597,7 +597,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       // the bridge decree in his hands on the hill over the bay; the wind tugs the paper
       const at = h3(HILL_TOP, 0.35, 0, 1.75);
       P({ i: 1, o: NORTON, key: "emp", at: Ba(at[0], at[1], at[2]), fo: stand(ex<Expr>(t, [0, "stern"], [T_BRIDGE, "proud"]), { prop: "hold", headTilt: 0.1 }) });
-      card(out, "bridgeDec", 700, 900, bridgeDecree, near(Ba(at[0], at[1], at[2]), 1.22, 0.0, 0.4), 0.5, 0.643, { rot: 0.03 * Math.sin(t * 3) });
+      card(out, "bridgeDec", 700, 900, bridgeDecree, near(Ba(at[0], at[1], at[2]), 0.98, 0.0, 0.4), 0.44, 0.566, { rot: 0.03 * Math.sin(t * 3) });
       flyers(Ba(0, 0, 0)[0] - 50, 40, -30, 3, 12);
       break;
     }

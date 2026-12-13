@@ -167,7 +167,7 @@ const S6 = (f: number) => run([
   { f: 591, s: (g) => dolly(Rm(0, 0.9, 1.75, 0.9), Rm(0, -0.4, 2.0, -3.9), pushK(g, 591, 0.002), { fov: 46, roll: 0.03 }) },
   { f: 618, dur: 22, s: () => ({ pos: Rm(0, 0.85, 1.6, 0.75), look: Rm(0, -0.05, 1.45, -1.0), fov: 42, roll: 0.05 }) }], f);
 // 7 the newspaper counter: a two-shot across the counter from the editor's side, pushing in as the letter crosses
-const S7 = (f: number) => dolly(Rm(1, 0.0, 1.62, 3.75), Rm(1, 0.0, 1.42, 0.25), pushK(f, 672, 0.0018), { fov: 54, roll: -0.03 });
+const S7 = (f: number) => dolly(Rm(1, 0.0, 1.62, 3.75), Rm(1, 0.0, 1.42, 0.25), pushK(f, 672, 0.0015), { fov: 58, roll: -0.03 });
 // 8 the press: top-down macro on the sheet, then tilt up to the editor laughing behind it
 const S8 = (f: number) => run([
   { f: 759, s: (g) => dolly(Rm(1, -1.85, 2.3, -2.0), Rm(1, -1.85, 0.93, -2.36), pushK(g, 759, 0.002), { fov: 44, roll: 0.0 }) },
@@ -196,18 +196,20 @@ const S17 = (f: number) => dolly(Rm(3, -2.6, 1.55, -1.2), Rm(3, 0.37, 1.55, 0.94
 // 18 the salute: low hero angle up at the officers' line as he passes
 const S18 = (f: number) => dolly(Ci(-4.4, 0.35, 62.0), Ci(-7.4, 2.1, 54.5), pushK(f, 1495, 0.003), { fov: 52, roll: 0.05 });
 // 19 the bridge decree: close on the paper in his hands, the bay soft behind
-const S19 = (f: number) => dolly(add(HILL_TOP, -0.9, 1.7, -1.3), add(HILL_TOP, 0.35, 1.25, 0.55), pushK(f, 1548, 0.004), { fov: 44, roll: 0.02 });
+const S19 = (f: number) => dolly(BaV(add(HILL_TOP, -0.6, 1.6, -1.2)), BaV(add(HILL_TOP, 0.35, 1.45, 1.75)), pushK(f, 1548, 0.003), { fov: 44, roll: 0.02 });
 // 20 over his shoulder: he points across the bay at Goat Island; crane up and out
-const S20 = (f: number) => crane(f, 1620, 87, add(HILL_TOP, -2.2, 2.0, -2.6), add(GOAT, -40, 20, 0), add(HILL_TOP, -3.6, 4.4, -4.6), add(GOAT, -40, 6, 0), 44, 46, 0.02);
+const N20: V3 = add(HILL_TOP, -0.55, 0, -1.1);
+const S20 = (f: number) => crane(f, 1620, 87, BaV(add(N20, -2.34, 1.75, -2.48)), BaV(add(N20, 10.06, 1.5, 13.22)), BaV(add(N20, -3.9, 3.2, -4.2)), BaV(add(GOAT, -40, 8, 0)), 46, 46, 0.02);
 // 21 dusk rain on California Street: tracking with him, then low on the cobbles as the hat rolls
 const S21 = (f: number) => run([
   { f: 1707, s: (g) => { const p = walk21(T(g)); return { pos: add(p, 0.6, 1.4, 4.2), look: add(p, 0, 1.4, 0), fov: 46, roll: 0.02 }; } },
   { f: 1748, dur: 24, s: () => ({ pos: Ci(3.2, 0.6, 6.4), look: Ci(5.6, 0.4, 2.4), fov: 46, roll: -0.05 }) }], f);
 // 22 the funeral: high and wide over the street, crowds on both sidewalks, the hearse rolling up the middle
 const S22 = (f: number) => crane(f, 1806, 93, Ci(4.0, 15, 30), Ci(-0.5, 1, -10), Ci(3.2, 10.5, 18), Ci(0.6, 1, -6), 54, 52, -0.03);
+const BaV = (v: V3): V3 => Ba(v[0], v[1], v[2]);
 // 23 the final image: his plumed hat on a post, the bridge across the island at sunset; crane up past the hat
 export const POST: V3 = add(HILL_TOP, 2.6, 0, -0.4);
-const S23 = (f: number) => crane(f, 1899, 150, add(POST, -1.3, 1.25, -1.6), add(POST, 0.15, 1.3, 0.2), add(POST, -1.8, 2.6, -2.6), add(GOAT, -120, 20, -160), 44, 48, 0.02);
+const S23 = (f: number) => crane(f, 1899, 150, BaV(add(POST, -1.3, 1.25, -1.6)), BaV(add(POST, 0.15, 1.3, 0.2)), BaV(add(POST, -1.5, 1.15, -2.2)), BaV(add(GOAT, -120, 30, -160)), 44, 48, 0.02);
 
 const CAMS: Record<number, Key[]> = Object.fromEntries([S1, S2, S3, S4, S5, S6, S7, S8, S9, S10, S11, S12, S13, S14, S15, S16, S17, S18, S19, S20, S21, S22, S23].map((S, i) => [i + 1, [{ f: SHOTS[i].a, s: S }]]));
 const KICKS: [number, number][] = [[T_EMP, 0.4], [T_CRASH, 0.7], [T_PRINTED, 0.6], [T_ABOL, 0.7], [T_ARREST, 0.5], [T_COLLAPSE, 0.5]];
@@ -244,7 +246,7 @@ export const DOF: Dof[] = [
   { f: 0, cInf: 5 }, { f: 162, cInf: 2 }, { f: 249, cInf: 3 }, { f: 399, cInf: 4 }, { f: 470, dur: 40, cInf: 1 }, { f: 537, cInf: 1 },
   { f: 591, cInf: 5 }, { f: 672, cInf: 5 }, { f: 759, cInf: 4 }, { f: 864, cInf: 4 }, { f: 936, cInf: 0.5 }, { f: 978, cInf: 4 },
   { f: 1029, cInf: 4 }, { f: 1113, cInf: 5 }, { f: 1200, cInf: 4 }, { f: 1260, cInf: 5 }, { f: 1323, cInf: 5 }, { f: 1437, cInf: 4 },
-  { f: 1495, cInf: 4 }, { f: 1548, cInf: 6 }, { f: 1620, cInf: 1.5 }, { f: 1707, cInf: 4 }, { f: 1806, cInf: 1 }, { f: 1899, cInf: 6 }, { f: 1960, dur: 60, cInf: 1.5 },
+  { f: 1495, cInf: 4 }, { f: 1548, cInf: 6 }, { f: 1620, cInf: 2.5, focus: () => BaV(add(N20, 0, 1.6, 0)) }, { f: 1707, cInf: 4 }, { f: 1806, cInf: 1 }, { f: 1899, cInf: 6 }, { f: 1960, dur: 60, cInf: 2, focus: () => BaV(add(POST, 0, 1.3, 0)) },
 ];
 export const dofAt = (f: number) => {
   let i = 0; while (i + 1 < DOF.length && f >= DOF[i + 1].f) i++;
