@@ -1,0 +1,53 @@
+plugins {
+    id 'com.android.application'
+}
+
+// Release signing comes from environment variables (set as GitHub secrets in CI)
+// or from keystore.properties next to this file when building locally.
+def ksProps = new Properties()
+def ksFile = rootProject.file('keystore.properties')
+if (ksFile.exists()) ksFile.withInputStream { ksProps.load(it) }
+def ksPath = System.getenv('BAI_KEYSTORE') ?: ksProps['storeFile']
+def hasSigning = ksPath && new File(ksPath.toString()).exists()
+
+android {
+    namespace 'com.biyahetabai.game'
+    compileSdk 36
+
+    defaultConfig {
+        applicationId 'com.biyahetabai.game'
+        minSdk 24
+        targetSdk 36
+        // Every CI build gets a higher versionCode, as Google Play requires for each upload.
+        versionCode((System.getenv('GITHUB_RUN_NUMBER') ?: '1').toInteger())
+        versionName '1.0.' + (System.getenv('GITHUB_RUN_NUMBER') ?: '0')
+    }
+
+    sourceSets {
+        // The game itself lives in game/web and is packaged as app assets.
+        main.assets.srcDirs = ['../../web']
+    }
+
+    signingConfigs {
+        if (hasSigning) {
+            release {
+                storeFile file(ksPath)
+                storePassword System.getenv('BAI_KEYSTORE_PASSWORD') ?: ksProps['storePassword']
+                keyAlias System.getenv('BAI_KEY_ALIAS') ?: ksProps['keyAlias']
+                keyPassword System.getenv('BAI_KEY_PASSWORD') ?: ksProps['keyPassword']
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            if (hasSigning) signingConfig signingConfigs.release
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
