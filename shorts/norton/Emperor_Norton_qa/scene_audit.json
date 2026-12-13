@@ -1,0 +1,337 @@
+{
+ "video": "norton",
+ "frames": 2070,
+ "shots": 23,
+ "shotList": [
+  {
+   "id": 1,
+   "a": 0,
+   "b": 162,
+   "xfade": 0
+  },
+  {
+   "id": 2,
+   "a": 162,
+   "b": 249,
+   "xfade": 6
+  },
+  {
+   "id": 3,
+   "a": 249,
+   "b": 399,
+   "xfade": 6
+  },
+  {
+   "id": 4,
+   "a": 399,
+   "b": 537,
+   "xfade": 6
+  },
+  {
+   "id": 5,
+   "a": 537,
+   "b": 591,
+   "xfade": 6
+  },
+  {
+   "id": 6,
+   "a": 591,
+   "b": 672,
+   "xfade": 6
+  },
+  {
+   "id": 7,
+   "a": 672,
+   "b": 759,
+   "xfade": 6
+  },
+  {
+   "id": 8,
+   "a": 759,
+   "b": 864,
+   "xfade": 6
+  },
+  {
+   "id": 9,
+   "a": 864,
+   "b": 936,
+   "xfade": 6
+  },
+  {
+   "id": 10,
+   "a": 936,
+   "b": 978,
+   "xfade": 6
+  },
+  {
+   "id": 11,
+   "a": 978,
+   "b": 1029,
+   "xfade": 6
+  },
+  {
+   "id": 12,
+   "a": 1029,
+   "b": 1113,
+   "xfade": 6
+  },
+  {
+   "id": 13,
+   "a": 1113,
+   "b": 1200,
+   "xfade": 6
+  },
+  {
+   "id": 14,
+   "a": 1200,
+   "b": 1260,
+   "xfade": 6
+  },
+  {
+   "id": 15,
+   "a": 1260,
+   "b": 1323,
+   "xfade": 6
+  },
+  {
+   "id": 16,
+   "a": 1323,
+   "b": 1437,
+   "xfade": 6
+  },
+  {
+   "id": 17,
+   "a": 1437,
+   "b": 1495,
+   "xfade": 6
+  },
+  {
+   "id": 18,
+   "a": 1495,
+   "b": 1548,
+   "xfade": 6
+  },
+  {
+   "id": 19,
+   "a": 1548,
+   "b": 1620,
+   "xfade": 6
+  },
+  {
+   "id": 20,
+   "a": 1620,
+   "b": 1707,
+   "xfade": 6
+  },
+  {
+   "id": 21,
+   "a": 1707,
+   "b": 1806,
+   "xfade": 6
+  },
+  {
+   "id": 22,
+   "a": 1806,
+   "b": 1899,
+   "xfade": 6
+  },
+  {
+   "id": 23,
+   "a": 1899,
+   "b": 2070,
+   "xfade": 6
+  }
+ ],
+ "flash": -100,
+ "triangles": 42489,
+ "issues": [
+  {
+   "sev": "WARN",
+   "type": "coplanar",
+   "shot": 7,
+   "frames": [
+    672,
+    672
+   ],
+   "detail": "gap 0.000 m seen from 6 m (needs >= 0.000 m), 0.02 m2 at [-11.11,1,-3000.64] Buffer#5a3a22 vs Buffer#6a4428",
+   "n": 1
+  },
+  {
+   "sev": "WARN",
+   "type": "coplanar",
+   "shot": 7,
+   "frames": [
+    682,
+    682
+   ],
+   "detail": "gap 0.000 m seen from 8 m (needs >= 0.000 m), 0.01 m2 at [-14.4,0.44,-3003.86] Buffer#5a3420 vs Buffer#8a2a2a",
+   "n": 1
+  },
+  {
+   "sev": "WARN",
+   "type": "coplanar",
+   "shot": 7,
+   "frames": [
+    682,
+    682
+   ],
+   "detail": "gap 0.000 m seen from 8 m (needs >= 0.000 m), 0.01 m2 at [-14.4,1.02,-3003.86] Buffer#5a3420 vs Buffer#2a4a6a",
+   "n": 1
+  },
+  {
+   "sev": "WARN",
+   "type": "coplanar",
+   "shot": 7,
+   "frames": [
+    682,
+    682
+   ],
+   "detail": "gap 0.000 m seen from 8 m (needs >= 0.000 m), 0.01 m2 at [-14.4,1.59,-3003.86] Buffer#5a3420 vs Buffer#3a5a3a",
+   "n": 1
+  },
+  {
+   "sev": "WARN",
+   "type": "coplanar",
+   "shot": 7,
+   "frames": [
+    682,
+    682
+   ],
+   "detail": "gap 0.000 m seen from 8 m (needs >= 0.000 m), 0.01 m2 at [-14.4,2.15,-3003.86] Buffer#5a3420 vs Buffer#6a5a3a",
+   "n": 1
+  },
+  {
+   "sev": "WARN",
+   "type": "face-at-edge",
+   "shot": 1,
+   "frames": [
+    98,
+    122
+   ],
+   "detail": "card 480x800|F|c1|{\"blink\":0,\"mode\":\"stand\",\"expr\":\"neutral\",\"prop\":\"basket\",\"headTilt\":0,\"lift\":0,\"light\":-0.7833333333333333,\"seed\":4} head cut by the right edge",
+   "n": 1
+  },
+  {
+   "sev": "WARN",
+   "type": "face-at-edge",
+   "shot": 1,
+   "frames": [
+    127,
+    161
+   ],
+   "detail": "card 480x800|F|c1|{\"blink\":0,\"mode\":\"stand\",\"expr\":\"neutral\",\"prop\":\"basket\",\"headTilt\":0,\"lift\":0,\"light\":-0.7833333333333333,\"seed\":4} head cut by the right edge",
+   "n": 1
+  },
+  {
+   "sev": "WARN",
+   "type": "face-at-edge",
+   "shot": 6,
+   "frames": [
+    653,
+    671
+   ],
+   "detail": "card 720x1200|F|young|{\"blink\":0,\"mode\":\"stand\",\"expr\":\"sad\",\"headTilt\":0.2,\"tilt\":-0.05,\"light\":-0.7833333333333333,\"seed\":2} head cut by the right edge",
+   "n": 1
+  },
+  {
+   "sev": "WARN",
+   "type": "face-at-edge",
+   "shot": 7,
+   "frames": [
+    742,
+    758
+   ],
+   "detail": "card 720x1200|S|poor|{\"mode\":\"push\",\"expr\":\"proud\",\"blink\":0,\"pose\":0,\"light\":-0.7833333333333333,\"seed\":2} head cut by the left edge",
+   "n": 1
+  },
+  {
+   "sev": "WARN",
+   "type": "face-at-edge",
+   "shot": 13,
+   "frames": [
+    1182,
+    1199
+   ],
+   "detail": "card 720x1200|F|emp|{\"blink\":0,\"mode\":\"stand\",\"expr\":\"stern\",\"prop\":\"point\",\"headTilt\":0,\"tilt\":0.016666666666666666,\"light\":-0.7833333333333333,\"seed\":2} head cut by the left edge",
+   "n": 1
+  },
+  {
+   "sev": "WARN",
+   "type": "face-at-edge",
+   "shot": 14,
+   "frames": [
+    1225,
+    1247
+   ],
+   "detail": "card 480x800|F|emp|{\"blink\":0,\"mode\":\"sit\",\"expr\":\"grin\",\"prop\":\"cup\",\"light\":-0.7833333333333333,\"seed\":2} head cut by the left edge",
+   "n": 2
+  },
+  {
+   "sev": "WARN",
+   "type": "face-at-edge",
+   "shot": 17,
+   "frames": [
+    1470,
+    1491
+   ],
+   "detail": "card 480x800|F|chief|{\"blink\":0,\"mode\":\"stand\",\"expr\":\"smile\",\"wave\":0.2,\"headTilt\":0.15833333333333333,\"light\":-0.7833333333333333,\"seed\":6} head cut by the right edge",
+   "n": 1
+  },
+  {
+   "sev": "WARN",
+   "type": "face-at-edge",
+   "shot": 22,
+   "frames": [
+    1812,
+    1898
+   ],
+   "detail": "card 150x250|F|m11|{\"blink\":0,\"mode\":\"stand\",\"expr\":\"sad\",\"headTilt\":0.14166666666666666,\"light\":-0.7833333333333333,\"seed\":4} head cut by the right edge",
+   "n": 15
+  },
+  {
+   "sev": "WARN",
+   "type": "foreground-card",
+   "shot": 6,
+   "frames": [
+    594,
+    594
+   ],
+   "detail": "720x1200|F|young|{\"blink\":0,\"mode\":\"stand\",\"expr\":\"nervous\",\"prop\":\"paper\",\"headTilt\":0,\"tilt\":0,\"light\":-0.7833333333333333,\"seed\":2} at 2.5 m, focus 5.2 m",
+   "n": 1
+  },
+  {
+   "sev": "WARN",
+   "type": "foreground-card",
+   "shot": 6,
+   "frames": [
+    611,
+    621
+   ],
+   "detail": "720x1200|F|young|{\"blink\":0.5,\"mode\":\"stand\",\"expr\":\"shock\",\"prop\":\"paper\",\"headTilt\":0,\"tilt\":0,\"light\":-0.7833333333333333,\"seed\":2} at 2.4 m, focus 4.8 m",
+   "n": 11
+  },
+  {
+   "sev": "WARN",
+   "type": "foreground-card",
+   "shot": 11,
+   "frames": [
+    1029,
+    1031
+   ],
+   "detail": "720x1200|F|c4|{\"blink\":0,\"mode\":\"stand\",\"expr\":\"smile_closed\",\"prop\":\"basket\",\"headTilt\":0.2,\"lift\":-0.058333333333333334,\"light\":-0.7833333333333333,\"seed\":7} at 2.0 m, focus 5.7 m",
+   "n": 3
+  },
+  {
+   "sev": "WARN",
+   "type": "foreground-card",
+   "shot": 20,
+   "frames": [
+    1619,
+    1658
+   ],
+   "detail": "480x800|F|emp|{\"blink\":0,\"mode\":\"stand\",\"expr\":\"proud\",\"prop\":\"point\",\"headTilt\":-0.05,\"light\":-3.1416666666666666,\"seed\":2} at 3.5 m, focus 20.0 m",
+   "n": 40
+  }
+ ],
+ "verdict": "PASS"
+}
