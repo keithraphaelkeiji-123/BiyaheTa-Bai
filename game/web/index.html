@@ -198,6 +198,7 @@ h2{margin:0 0 4px;font-size:34px;font-weight:900;font-style:italic;color:var(--y
   </div>
 </div>
 
+<script src="voice/lines.js"></script>
 <script>
 'use strict';
 /* ================= helpers ================= */
@@ -301,6 +302,30 @@ const Snd = (() => {
   function suspend() { if (ac && ac.state === 'running') ac.suspend(); }
   function resume() { if (ac && ac.state === 'suspended') ac.resume(); }
   return { init, sfx, apply, suspend, resume };
+})();
+/* ================= passenger voices (recorded per language, see voice/lines.js) ================= */
+const Voice = (() => {
+  let cache = {}, busyUntil = 0, cur = null;
+  const lines = () => (window.VOICE_LINES || {})[LANG];
+  function load() {
+    cache = {}; const V = lines(); if (!V) return;
+    for (const k of ['hail', 'pay', 'thanks']) V[k].forEach((_, i) => {
+      try { const a = new Audio('voice/' + LANG + '/' + k + (i + 1) + '.mp3'); a.preload = 'auto'; a.onerror = () => { a.bad = 1; }; cache[k + (i + 1)] = a; } catch (e) {}
+    });
+  }
+  function say(kind, force) {
+    const V = lines(); if (!V || !V[kind]) return null;
+    const now = performance.now(); if (!force && now < busyUntil) return null;
+    const i = Math.floor(Math.random() * V[kind].length);
+    const a = cache[kind + (i + 1)];
+    if (save.sfx && a && !a.bad) {
+      try { if (cur && cur !== a) cur.pause(); a.currentTime = 0; a.preservesPitch = false; a.playbackRate = rnd(0.97, 1.07); const p = a.play(); if (p) p.catch(() => {}); cur = a; } catch (e) {}
+    }
+    busyUntil = now + 1500;
+    return V[kind][i][0];
+  }
+  function stop() { try { if (cur) cur.pause(); } catch (e) {} }
+  return { load, say, stop };
 })();
 function buzz(ms) { if (save.sfx && navigator.vibrate) try { navigator.vibrate(ms); } catch (e) {} }
 
@@ -789,7 +814,7 @@ function updPlay(dt) {
   }
   const tx = LANES[g.lane], dx = tx - g.px;
   g.px += dx * Math.min(1, dt * 15); g.tilt = clamp(dx * 0.006, -0.28, 0.28);
-  g.inv = Math.max(0, g.inv - dt); g.hornCd = Math.max(0, g.hornCd - dt);
+  g.inv = Math.max(0, g.inv - dt); g.hornCd = Math.max(0, g.hornCd - dt); g.hailCd = Math.max(0, (g.hailCd || 0) - dt);
   g.shake = Math.max(0, g.shake - dt * 2); g.flash = Math.max(0, g.flash - dt);
   if (!g.dead) { g.rowAcc += g.speed * dt; if (g.rowAcc >= g.nextGap) { g.rowAcc = 0; spawnRow(); } }
   // dust
@@ -805,6 +830,10 @@ function updPlay(dt) {
     if (o.type === 'carabao' && !o.scared && !o.hit) { if (o.x < LANES[0] - 10 || o.x > LANES[2] + 10) o.vx = -o.vx, o.dir = -o.dir; }
     if (o.type === 'trike' && o.scared && Math.abs(o.x - 180) > 150) o.vx = 0;
     if ((o.type === 'trike' || o.type === 'carabao') && !o.scared && !o.hit && o.y > PY - 380 && o.y < PY - 60 && Math.abs(o.x - g.px) < 60) hint = true;
+    if (o.sayT > 0) o.sayT -= dt;
+    if (o.type === 'pax' && !o.called && !g.dead && g.seats < CAP && g.hailCd <= 0 && o.y > 70 && o.y < PY - 170) {
+      const s = Voice.say('hail'); if (s) { o.called = 1; o.say = s; o.sayT = 2.2; g.hailCd = rnd(1.2, 2.6); }
+    }
     if (g.dead || o.done || o.hit) continue;
     // collisions
     if (o.type === 'stop') {
@@ -816,6 +845,7 @@ function updPlay(dt) {
           addTxt(g.px, PY - 90, t('fStop', bonus), '#ffd23f', true);
           if (full) addTxt(g.px, PY - 120, t('fFullBonus'), '#7fd1ff');
           for (let i = 0; i < Math.min(g.seats, 6); i++) { const side = i % 2; const o2 = mkPerson(); fx.push({ k: 'hop', x: g.px, y: PY, tx: () => side ? 330 : 30, ty: () => PY - 10 - i * 6, t: -i * 0.06, dur: 0.45, life: 1, o: o2 }); }
+          { const s = Voice.say('thanks', true); if (s) addTxt(clamp(g.px, 70, W - 70), PY - 150, s, '#fff'); }
           confetti(g.px, PY - 40, 26); g.seats = 0; g.fuel = Math.min(100, g.fuel + 6);
           Snd.sfx('drop'); buzz(40);
         }
@@ -836,7 +866,7 @@ function updPlay(dt) {
         if (g.seats < CAP) {
           o.done = 1; o.gone = 1; g.seats++; g.pesos += FARE; Snd.sfx('pax');
           addTxt(o.x, o.y - 40, '+₱' + FARE, '#ffd23f');
-          if (Math.random() < 0.35) addTxt(o.x, o.y - 62, pick(t('chat')), '#fff');
+          if (Math.random() < 0.65) { const s = Voice.say('pay'); if (s) addTxt(clamp(o.x, 70, W - 70), o.y - 62, s, '#fff'); }
           fx.push({ k: 'hop', x: o.x, y: o.y, tx: () => G.px, ty: () => PY, t: 0, dur: 0.3, life: 1, o: o.o });
         } else if (!o.full) { o.full = 1; Snd.sfx('full'); addTxt(o.x, o.y - 44, t('fFull'), '#ff8080'); }
       } else if (o.type === 'gas') {
@@ -864,9 +894,14 @@ function drawObj(c, o) {
     case 'pax':
       c.save(); c.translate(o.x, o.y); c.scale(1.3, 1.3); drawPerson(c, 0, 0, o.o, o.t, !o.full); c.restore();
       if (!o.full) {
-        c.fillStyle = '#fff'; rr(c, o.x + 8, o.y - 66, 34, 15, 5); c.fill();
-        c.beginPath(); c.moveTo(o.x + 12, o.y - 52); c.lineTo(o.x + 18, o.y - 52); c.lineTo(o.x + 10, o.y - 46); c.fill();
-        c.fillStyle = '#1b1430'; c.font = '900 9px system-ui,Roboto,sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('PARA!', o.x + 25, o.y - 58);
+        const talk = o.sayT > 0, msg = talk ? o.say : 'PARA!';
+        c.font = '900 ' + (talk ? 10 : 9) + 'px system-ui,Roboto,sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
+        const bw = Math.min(W - 8, c.measureText(msg).width + 14), bx = clamp(o.x + (talk ? -bw / 2 : 8), 4, W - 4 - bw), by = o.y - 68;
+        if (talk) { c.fillStyle = 'rgba(0,0,0,0.25)'; rr(c, bx + 2, by + 2, bw, 17, 6); c.fill(); }
+        c.fillStyle = talk ? '#ffd23f' : '#fff'; rr(c, bx, by, bw, 17, 6); c.fill();
+        const tx = clamp(o.x + 6, bx + 6, bx + bw - 8);
+        c.beginPath(); c.moveTo(tx - 3, by + 16); c.lineTo(tx + 4, by + 16); c.lineTo(o.x + 2, by + 23); c.fill();
+        c.fillStyle = '#1b1430'; c.fillText(msg, bx + bw / 2, by + 9);
       }
       break;
     case 'deco': c.save(); c.translate(o.x, o.y); c.scale(1.1, 1.1); drawPerson(c, 0, 0, o.o, o.t, false); c.restore(); break;
@@ -976,7 +1011,7 @@ function startGame() {
   if (!save.tut) { state = 'tut'; show('tut'); return; }
   newGame(); state = 'play'; show(null); Snd.sfx('horn');
 }
-function pauseGame() { if (state !== 'play' || G.dead) return; state = 'pause'; syncToggles(); show('pause'); Snd.suspend(); }
+function pauseGame() { if (state !== 'play' || G.dead) return; Voice.stop(); state = 'pause'; syncToggles(); show('pause'); Snd.suspend(); }
 function resumeGame() { if (state !== 'pause') return; Snd.resume(); state = 'play'; show(null); last = performance.now(); }
 function showOver() {
   state = 'over'; const g = G;
@@ -1186,7 +1221,7 @@ function applyLang() {
   document.querySelectorAll('[data-ih]').forEach(el => { el.innerHTML = t(el.dataset.ih); });
   $('langName').textContent = LANGS.find(l => l[0] === LANG)[1];
   const hl = $('hornLbl'); hl.textContent = t('horn'); hl.style.fontSize = t('horn').length > 7 ? '9px' : '11px';
-  syncToggles();
+  syncToggles(); Voice.load();
 }
 function langScreen() {
   state = 'lang';
