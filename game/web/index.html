@@ -103,6 +103,14 @@ h2{margin:0 0 4px;font-size:34px;font-weight:900;font-style:italic;color:var(--y
 .langList .btn{min-width:0;width:100%}
 #hud{direction:ltr}
 #hornLbl{font-weight:900}
+.lcard{width:100%;max-width:360px;background:#fff7e6;color:#1b1430;border-radius:20px;padding:14px 14px 16px;box-shadow:0 0 0 4px #1b1430,0 14px 40px rgba(0,0,0,.5);display:flex;flex-direction:column;gap:9px;text-align:start;transform:rotate(-1.2deg);animation:pop .32s cubic-bezier(.2,1.4,.4,1)}
+@keyframes pop{from{transform:scale(.6) rotate(-6deg);opacity:0}}
+.lcard canvas{position:static;width:100%;height:auto;aspect-ratio:16/10;border-radius:12px;border:4px solid #fff;box-shadow:0 0 0 1px #c9b28a}
+.lnew{font:900 13px/1 system-ui,Roboto,sans-serif;color:#e63946;text-transform:uppercase;letter-spacing:.5px}
+.ltitle{font:900 22px/1.1 system-ui,Roboto,sans-serif}
+.ltext{font:600 16.5px/1.4 system-ui,Roboto,sans-serif}
+.lcard .row{justify-content:space-between;margin-top:4px}
+.lcard .btn{flex:1}
 .btn.half{min-width:0;width:148px;padding:14px 10px;font-size:17px}
 #prog{display:none;position:absolute;left:12px;right:12px;top:calc(env(safe-area-inset-top) + 96px)}
 #prog .pname{font:800 11px/1 system-ui,Roboto,sans-serif;text-shadow:0 1px 0 #1b1430,1px 0 0 #1b1430,-1px 0 0 #1b1430,0 -1px 0 #1b1430;margin-bottom:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -217,6 +225,20 @@ h2{margin:0 0 4px;font-size:34px;font-weight:900;font-style:italic;color:var(--y
     </div>
     <button class="btn" id="againBtn" data-i="again"></button>
     <div class="row"><button class="btn blu sm" id="oGarage" data-i="garage"></button><button class="btn red sm" id="oMenu" data-i="menu"></button></div>
+  </div>
+
+  <!-- LANDMARK POSTCARD (pauses the game) -->
+  <div id="learn" class="screen dim">
+    <div class="lcard">
+      <div class="lnew" id="lcNew"></div>
+      <canvas id="lcCv"></canvas>
+      <div class="ltitle" id="lcTitle"></div>
+      <div class="ltext" id="lcText"></div>
+      <div class="row" style="flex-wrap:nowrap">
+        <button class="btn red sm" id="lcRead"><span aria-hidden="true">🔊</span> <span data-i="listen"></span></button>
+        <button class="btn sm" id="lcGo" data-i="resume"></button>
+      </div>
+    </div>
   </div>
 
   <!-- LEVEL SELECT -->
@@ -438,7 +460,7 @@ const Voice = (() => {
   }
   function test() { const V = lines(); if (!V) return status(); const st = status(); if (st === 'ok') speak(V.hail[1][0], V.hail[1][1]); return st; }
   function speak(text, g) {
-    const pitch = g === 'f' ? rnd(1.15, 1.3) : rnd(0.8, 0.92), rate = rnd(1.0, 1.1);
+    const pitch = g === 'f' ? rnd(1.15, 1.3) : g === 'm' ? rnd(0.8, 0.92) : 1, rate = g === 'n' ? 0.95 : rnd(1.0, 1.1);
     try {
       if (window.BaiTTS) { window.BaiTTS.speak(text, LANG, pitch, rate); return; }
       if (!window.speechSynthesis) return;
@@ -451,7 +473,7 @@ const Voice = (() => {
   }
   try { if (window.speechSynthesis) { speechSynthesis.getVoices(); speechSynthesis.onvoiceschanged = () => {}; } } catch (e) {}
   function stop() { try { if (cur) cur.pause(); if (window.BaiTTS) window.BaiTTS.stop(); else if (window.speechSynthesis) speechSynthesis.cancel(); } catch (e) {} }
-  return { load, say, stop, unlock, test, status };
+  return { load, say, stop, unlock, test, status, read: txt => speak(txt, 'n') };
 })();
 function buzz(ms) { if (save.sfx && navigator.vibrate) try { navigator.vibrate(ms); } catch (e) {} }
 
@@ -1092,7 +1114,7 @@ function updPlay(dt) {
     if (o.hit) { o.rot = (o.rot || 0) + (o.spin || 0) * dt; o.vx *= 0.96; }
     if (o.type === 'carabao' && !o.scared && !o.hit) { if (o.x < LANES[0] - 10 || o.x > LANES[2] + 10) o.vx = -o.vx, o.dir = -o.dir; }
     if ((o.type === 'trike' || o.type === 'tartanilla') && o.scared && Math.abs(o.x - 180) > 150) o.vx = 0;
-    if (o.type === 'lm' && !o.shown && o.y > H * 0.3) { o.shown = 1; showCard(o.c); }
+    if (o.type === 'lm' && !o.shown && o.y > H * 0.4) { o.shown = 1; showCard(o.c); }
     if (o.type === 'finish' && !g.dead && o.y > PY - 40) winLevel();
     if ((o.type === 'trike' || o.type === 'carabao' || o.type === 'tartanilla') && !o.scared && !o.hit && o.y > PY - 380 && o.y < PY - 60 && Math.abs(o.x - g.px) < 60) hint = true;
     if (o.sayT > 0) o.sayT -= dt;
@@ -1258,6 +1280,15 @@ function render() {
   c.restore();
 }
 
+function drawCount() {
+  const c = ctx, n = Math.ceil(countT / 0.5), f = (countT % 0.5) / 0.5;
+  c.save(); c.setTransform(DPR * SC, 0, 0, DPR * SC, OX * DPR, 0);
+  c.fillStyle = 'rgba(27,20,48,' + (0.25 * Math.min(1, countT)) + ')'; c.fillRect(0, 0, W, H);
+  c.font = 'italic 900 ' + Math.round(70 + f * 30) + 'px system-ui,Roboto,sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
+  c.lineWidth = 10; c.lineJoin = 'round'; c.strokeStyle = '#1b1430'; c.strokeText(String(n), 180, H * 0.42);
+  c.fillStyle = '#ffd23f'; c.fillText(String(n), 180, H * 0.42);
+  c.restore();
+}
 /* ================= HUD ================= */
 const HEART = '<svg viewBox="0 0 24 24"><path fill="#e63946" stroke="#1b1430" stroke-width="1.5" d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.7 4.5c2.2 0 3.8 1.3 5.3 3 1.5-1.7 3.1-3 5.3-3 3.7 0 5.8 3.9 4.3 7.3C19.5 16.4 12 21 12 21z"/></svg>';
 const HEART0 = HEART.replace('#e63946', 'rgba(255,255,255,0.18)');
@@ -1278,7 +1309,7 @@ function hud() {
 }
 
 /* ================= screens ================= */
-function show(id) { for (const s of ['menu', 'tut', 'pause', 'over', 'garage', 'lang', 'levels', 'album', 'win']) $(s).classList.toggle('on', s === id); $('hud').classList.toggle('on', state === 'play' || state === 'pause'); }
+function show(id) { for (const s of ['menu', 'tut', 'pause', 'over', 'garage', 'lang', 'levels', 'album', 'win', 'learn']) $(s).classList.toggle('on', s === id); $('hud').classList.toggle('on', state === 'play' || state === 'pause' || state === 'learn' || state === 'count'); }
 function toMenu() { state = 'menu'; if (world.lv) { world.lv = null; worldInit(); } G = null; $('card').classList.remove('on'); cardQ = []; cardT = 0; $('mBest').textContent = save.best + ' m'; $('mWallet').textContent = save.wallet; syncToggles(); show('menu'); }
 function startGame() {
   Snd.init();
@@ -1381,6 +1412,8 @@ window.addEventListener('keydown', e => {
 const onTap = (id, fn) => $(id).addEventListener('click', e => { e.stopPropagation(); Snd.init(); fn(); });
 onTap('playBtn', () => { Snd.sfx('click'); levelsScreen(); });
 onTap('albumBtn', () => { Snd.sfx('click'); albumScreen(); });
+onTap('lcGo', () => { Snd.sfx('click'); closeLearn(); });
+onTap('lcRead', () => { if (!save.sfx) { save.sfx = true; persist(); Snd.apply(); syncToggles(); } Voice.read(LD.cards[learnId].title.toLowerCase() + '. ' + fact(learnId)); });
 onTap('lvBack', () => { Snd.sfx('click'); toMenu(); });
 onTap('alBack', () => { Snd.sfx('click'); toMenu(); });
 onTap('nextBtn', () => { Snd.sfx('click'); MODE = Math.min(LEVELS.length, MODE + 1); startGame(); });
@@ -1412,6 +1445,7 @@ window.addEventListener('blur', () => pauseGame());
 window.baiBack = function () {
   if (state === 'play') { pauseGame(); return true; }
   if (state === 'pause') { resumeGame(); return true; }
+  if (state === 'learn') { closeLearn(); return true; }
   if (state === 'garage' || state === 'over' || state === 'tut' || state === 'lang' || state === 'levels' || state === 'album' || state === 'win') { toMenu(); return true; }
   return false;
 };
@@ -1544,7 +1578,9 @@ for (const l in LD.ui) T[l] = Object.assign({}, LD.ui[l], T[l] || {});
     de: ['Hupen', 'Klassisch', 'Drucklufthorn', 'Musikhupe'], it: ['Clacson', 'Classico', 'Clacson ad aria', 'Musicale'], id: ['Klakson', 'Klasik', 'Klakson angin', 'Musik'],
     vi: ['Còi xe', 'Cổ điển', 'Còi hơi', 'Còi nhạc'], th: ['แตร', 'คลาสสิก', 'แตรลม', 'แตรเพลง'], ja: ['ホーン', 'クラシック', 'エアホーン', 'ミュージックホーン'],
     ko: ['경적', '클래식', '에어 혼', '멜로디 경적'], zh: ['喇叭', '经典', '气喇叭', '音乐喇叭'], hi: ['हॉर्न', 'क्लासिक', 'एयर हॉर्न', 'म्यूज़िकल हॉर्न'], ar: ['الأبواق', 'كلاسيكي', 'بوق هوائي', 'بوق موسيقي'] };
-  for (const l in HN) Object.assign(T[l] = T[l] || {}, { hornT: HN[l][0], h_classic: HN[l][1], h_air: HN[l][2], h_music: HN[l][3] }); }
+  for (const l in HN) Object.assign(T[l] = T[l] || {}, { hornT: HN[l][0], h_classic: HN[l][1], h_air: HN[l][2], h_music: HN[l][3] });
+  const LI = { en: 'Listen', fil: 'Pakinggan', ceb: 'Paminawa', es: 'Escuchar', pt: 'Ouvir', fr: 'Écouter', de: 'Anhören', it: 'Ascolta', id: 'Dengarkan', vi: 'Nghe', th: 'ฟัง', ja: '聞く', ko: '듣기', zh: '收听', hi: 'सुनें', ar: 'استمع' };
+  for (const l in LI) T[l].listen = LI[l]; }
 const LEVELS = LD.levels;
 let MODE = 0; // 0 = endless, 1..n = level
 const fact = id => (LD.facts[LANG] && LD.facts[LANG][id]) || LD.facts.en[id] || '';
@@ -1772,7 +1808,7 @@ function drawPost(c, id, w, h) {
   const water = kind === 'bridge' || kind === 'mall';
   c.fillStyle = water ? '#2a8fc4' : '#6fae4a'; c.fillRect(0, gy, w, h - gy);
   if (water) { c.strokeStyle = 'rgba(255,255,255,0.5)'; c.lineWidth = 1; for (let i = 0; i < 6; i++) { c.beginPath(); c.moveTo(i * w / 6 + 4, gy + 6 + (i % 2) * 5); c.lineTo(i * w / 6 + 14, gy + 6 + (i % 2) * 5); c.stroke(); } }
-  const S = h / 80; c.save(); c.translate(w / 2, gy); c.scale(S, S);
+  const S = Math.min(h / (kind === 'statue' ? 118 : 86), w / 130); c.save(); c.translate(w / 2, gy); c.scale(S, S);
   const stone = '#d8c7a4';
   switch (kind) {
     case 'obelisk':
@@ -1836,7 +1872,24 @@ function drawPost(c, id, w, h) {
 let cardQ = [], cardT = 0;
 function showCard(id) {
   if (!save.album[id]) { save.album[id] = 1; persist(); }
-  cardQ.push(id); if (cardT <= 0) nextCard();
+  cardQ.push(id);
+  if (state === 'play') openLearn();
+}
+// the game pauses and the postcard sits in front of the player until they continue
+function openLearn() {
+  const id = cardQ.shift(); if (!id) return;
+  state = 'learn'; Voice.stop();
+  const cvs = $('lcCv'), dp = Math.min(3, window.devicePixelRatio || 1), w = 320, h = 200;
+  cvs.width = w * dp; cvs.height = h * dp; const g = cvs.getContext('2d'); g.setTransform(dp, 0, 0, dp, 0, 0); drawPost(g, id, w, h);
+  $('lcNew').textContent = t('newCard'); $('lcTitle').textContent = LD.cards[id].title; $('lcText').textContent = fact(id);
+  $('lcRead').style.display = Voice.status() === 'nospeech' ? 'none' : '';
+  learnId = id; show('learn'); Snd.sfx('buy'); buzz(25);
+}
+let learnId = null, countT = 0;
+function closeLearn() {
+  if (state !== 'learn') return; Voice.stop();
+  if (cardQ.length) { openLearn(); return; }
+  state = 'count'; countT = 1.5; show(null); last = performance.now();
 }
 function nextCard() {
   const id = cardQ.shift(); const el = $('card');
@@ -1846,7 +1899,7 @@ function nextCard() {
   $('pcNew').textContent = t('newCard'); $('pcTitle').textContent = LD.cards[id].title; $('pcText').textContent = fact(id);
   el.classList.add('on'); cardT = 6; Snd.sfx('buy');
 }
-function cardUpd(dt) { if (cardT > 0) { cardT -= dt; if (cardT <= 0) nextCard(); } }
+function cardUpd(dt) { if (state === 'count') { countT -= dt; if (countT <= 0) state = 'play'; } }
 
 /* --- level spawning hook (called every frame while playing) --- */
 function levelUpd(g) {
@@ -1945,12 +1998,13 @@ let last = performance.now();
 function frame(ts) {
   requestAnimationFrame(frame);
   const dt = Math.min(0.034, Math.max(0, (ts - last) / 1000)); last = ts;
-  if (state === 'pause') { render(); return; }
+  if (state === 'pause' || state === 'learn') { render(); return; }
+  if (state === 'count') { cardUpd(dt); render(); drawCount(); return; }
   let spd = 150;
   if (G && (state === 'play' || state === 'over' || state === 'win')) spd = G.speed;
   worldUpd(spd, dt);
   if (G && (state === 'play' || state === 'over' || state === 'win')) updPlay(dt);
-  cardUpd(dt);
+  
   fxUpd(dt, spd);
   render();
   if (state === 'play') hud();
