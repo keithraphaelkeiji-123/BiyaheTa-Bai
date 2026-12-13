@@ -16,7 +16,9 @@ game/
 2. Download **biyaheta-bai-test-apk**, unzip it, and open the `.apk` on your Android phone
    (allow "install unknown apps" when asked).
 
-## 2. Make your upload key (once, keep it forever)
+## 2. Your upload key
+A ready-made key was generated for you in Dec 2026 (biyaheta-bai-upload-key.zip, sent in the chat, not stored
+in this repo). Its README says which 4 GitHub secrets to add. To make your own instead:
 Google Play needs every upload signed with the same key. On any computer with Java:
 
 ```

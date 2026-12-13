@@ -21,12 +21,13 @@ LUGAR LANG stops for a big bonus. But watch out: potholes, roadworks, parked jee
 slow-walking carabaos are all in your way. Hit the BUSINA to honk them aside!
 
 FEATURES
-• 6 levels through real Cebu: Colon and the Basilica del Santo Niño, Osmeña Boulevard and the Capitol, the South Road Properties and the CCLEX bridge, Mactan where Lapu-Lapu defeated Magellan in 1521, the Sinulog festival, and the Busay hills with the Taoist Temple and the Temple of Leah
+• 7 levels through real Cebu and Bohol: Colon and the Basilica del Santo Niño, Osmeña Boulevard and the Capitol, the South Road Properties and the CCLEX bridge, Mactan where Lapu-Lapu defeated Magellan in 1521, the Sinulog festival, the Busay hills with the Taoist Temple and the Temple of Leah, and the Bohol countryside to the Chocolate Hills
 • The game pauses at every landmark with a history postcard you can read or listen to, then quizzes you at the finish line
-• Collect 19 history postcards of landmarks and heroes like Lapu-Lapu, León Kilat, Sergio Osmeña and José Rizal
+• Collect 23 history postcards of landmarks and heroes like Lapu-Lapu, León Kilat, Sergio Osmeña and José Rizal
 • Learn mode for kids and classrooms: no crashes, no fuel, just drive and learn
 • Daily challenge, power-ups (Turbo, Magnet, Double Fare), traffic checkpoints, a rival jeepney and rainy days
-• Dress up your jeepney with roof cargo, chrome trumpets and fiesta flags
+• Dress up your jeepney with roof cargo, chrome trumpets and fiesta flags, and earn special paint jobs by completing the album
+• 10 badges to earn, volume and graphics settings for every phone
 • Simple one-thumb controls: swipe or tap left and right
 • Pick up passengers, fill your seats, and drop them off for bonus fares
 • Keep your tank full: grab gas cans before you run dry
@@ -58,8 +59,8 @@ How far can your jeepney go? Biyahe' ta, Bai!
   gambling, no user interaction/chat, no purchases. Expect "Everyone / PEGI 3".
 - Target audience: choose 13+ (or 13-15, 16-17, 18+). Picking under-13 ages adds Google's Families
   policy review; the game is fine for kids, but 13+ is the simplest path for a first release.
-- Privacy policy URL: host PRIVACY_POLICY.md somewhere public (e.g. a free Google Sites page or a
-  public GitHub Gist) and paste the link.
+- Privacy policy URL: https://claude.ai/artifact/5acFB9f2vstoHCDrmhRPZy (open it, Share > anyone with the link,
+  then paste the link).
 - In-app purchases: none. Price: free.
 
 ---
