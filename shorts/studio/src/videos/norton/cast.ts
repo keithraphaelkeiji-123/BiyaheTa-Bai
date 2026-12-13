@@ -223,6 +223,7 @@ export type Stage = { places: Place[]; fx: FxPlace[]; cars: CarPlace[] };
 
 type Fig = { i: number; o: Outfit; key: string; at: V3; fo: FrontOpts; scale?: number; blob?: boolean; roll?: number };
 const put = (cam: CamInfo, out: Stage, t: number, g: Fig) => {
+  if (!g.o || !g.o.jacket || !g.o.pants) throw new Error("bad outfit " + g.key + " " + JSON.stringify(g.o));
   const [x, y, z] = g.at, sc = g.scale ?? 1;
   const fo: FrontOpts = { blink: lidAt(t, g.i), ...g.fo };
   const pl = person(cam, { i: g.i, o: g.o, okey: g.key }, x, y, z, { side: false, mirror: false }, fo, {}, sc);
@@ -440,8 +441,8 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       pigeonsUp(x + 0.8, y, z + 0.6, T_EMP - 0.1, 8);
       card(out, `flag${PH(t, 1.5, 8)}`, 480, 300, flagDraw(PH(t, 1.5, 8)), Ci(-6.9, 7.6, 9.6), 1.9, 1.2, { yaw: Math.PI / 2 });
       // behind him on the walk: a gentleman lifts his newspaper and bows, a lady curtsies with her basket on "yes, Your Majesty"
-      P({ i: 20, o: CIT(0), key: "c0", at: Ci(-8.0, SW, 8.6), fo: stand(ex<Expr>(t, [0, "neutral"], [T_SAID, "smile"]), { prop: "paper", headTilt: t > T_SAID ? 0.22 : 0, tilt: t > T_SAID ? 0.06 : 0 }) });
-      P({ i: 21, o: CIT(1), key: "c1", at: Ci(-7.4, SW, 7.4), fo: stand(ex<Expr>(t, [0, "neutral"], [T_YES, "smile_closed"]), { prop: "basket", headTilt: t > T_YES ? 0.18 : 0, lift: t > T_YES ? -0.05 : 0 }) });
+      P({ i: 20, o: CIT(0), key: "c0", at: Ci(-8.3, SW, 9.6), fo: stand(ex<Expr>(t, [0, "neutral"], [T_SAID, "smile"]), { prop: "paper", headTilt: t > T_SAID ? 0.22 : 0, tilt: t > T_SAID ? 0.06 : 0 }) });
+      P({ i: 21, o: CIT(1), key: "c1", at: Ci(-8.33, SW, 9.0), fo: stand(ex<Expr>(t, [0, "neutral"], [T_YES, "smile_closed"]), { prop: "basket", headTilt: t > T_YES ? 0.18 : 0, lift: t > T_YES ? -0.05 : 0 }) });
       break;
     }
     case 2: {
@@ -457,7 +458,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       // 1849: the young merchant on his wharf flips a gold coin, then waves at his stacks of rice; stevedores carry sacks
       const at = Ba(MERCH[0], MERCH[1], MERCH[2] - 0.4);
       P({ i: 1, o: YOUNG, key: "young", at, fo: stand(ex<Expr>(t, [0, "smile"], [T_GOLD, "grin"], [T_BET, "proud"], [T_RICE, "laugh"]), { prop: t < T_GOLD - 0.2 ? "bag" : t < T_BET - 0.1 ? "coinUp" : "point", headTilt: 0.04 * Math.sin(t * 2.2) }) });
-      for (let k = 0; k < 2; k++) { const u = ((t - 8.3) * 0.5 + k * 0.5) % 1; walker(50 + k, STEVE(k), `sv${k}`, Ba(2.4 - 0.5 * k, WHARF.y, lerp(22, 4, u)), 0, -1, k ? "stern" : "neutral", 1.5, "stroll", { prop: "sack" }); }
+      for (let k = 0; k < 2; k++) { const u = ((t - 8.3) * 0.5 + k * 0.5) % 1; walker(50 + k, STEVE(k), `sv${k}`, Ba(-3.0 + 0.5 * k, WHARF.y, lerp(12.5, 2, u)), 0, -1, k ? "stern" : "neutral", 1.5, "stroll", { prop: "sack" }); }
       P({ i: 52, o: CLERK, key: "clerk", at: Ba(-3.0, WHARF.y, 6.4), fo: stand("neutral", { prop: "paper", headTilt: 0.12 }) });
       flyers(Ba(0, 0, 0)[0] + 2, 12, 14, 3, 8);
       break;
@@ -492,10 +493,10 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     case 7: {
       // seven years later, broke: he slides a letter across the newspaper counter; the editor takes it and reads
       const reach = smooth((t - (T_HANDED - 0.3)) / 0.35) * (1 - smooth((t - (T_LETTER - 0.2)) / 0.4));
-      profile(1, POOR, "poor", Rm(1, -0.85, 0, 0.35), 1, 0, ex<Expr>(t, [0, "stern"], [T_HANDED, "proud"]), { mode: "push", pose: q(reach, 24) });
+      profile(1, POOR, "poor", Rm(1, -0.47, 0, 0.35), 1, 0, ex<Expr>(t, [0, "stern"], [T_HANDED, "proud"]), { mode: "push", pose: q(reach, 24) });
       const reading = t > T_LETTER;
-      if (!reading) profile(80, EDITOR, "ed", Rm(1, 0.85, 0, 0.15), -1, 0, ex<Expr>(t, [0, "neutral"], [T_HANDED + 0.4, "smile"]), { mode: "push", pose: q(smooth((t - T_HANDED) / 0.4) * (1 - smooth((t - T_LETTER + 0.1) / 0.2)), 24) });
-      else P({ i: 80, o: EDITOR, key: "ed", at: Rm(1, 0.85, 0, 0.15), fo: stand(ex<Expr>(t, [0, "dazed"], [T_LETTER + 0.5, "shock"]), { prop: "letter", headTilt: 0.12 }) });
+      if (!reading) profile(80, EDITOR, "ed", Rm(1, 0.47, 0, 0.15), -1, 0, ex<Expr>(t, [0, "neutral"], [T_HANDED + 0.4, "smile"]), { mode: "push", pose: q(smooth((t - T_HANDED) / 0.4) * (1 - smooth((t - T_LETTER + 0.1) / 0.2)), 24) });
+      else P({ i: 80, o: EDITOR, key: "ed", at: Rm(1, 0.5, 0, 0.15), fo: stand(ex<Expr>(t, [0, "dazed"], [T_LETTER + 0.5, "shock"]), { prop: "letter", headTilt: 0.12 }) });
       if (!reading) { const u = smooth((t - T_HANDED - 0.1) / 0.9), a = Rm(1, -0.3, 1.32, 0.32), b2 = Rm(1, 0.35, 1.32, 0.18); if (t > T_HANDED - 0.4) card(out, "letter", 300, 220, sheet(300, 220, "#fbf6e6", (p) => { p.stroke([[20, 20], [150, 120], [280, 20]], 6, "#9a8a70"); p.ell(150, 118, 16, 16, "#b8282e", 3); }), lerp3v(a, b2, u), 0.24, 0.17); }
       break;
     }
@@ -583,13 +584,13 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       // the cell: he waits with dignity on the bench; the chief swings the door open, cap in hand, keys jangling
       const up = t > T_FREE + 0.35;
       P({ i: 1, o: NORTON, key: "emp", at: Rm(3, 3.0, 0, 2.3), fo: up ? stand("proud", { prop: "cane", headTilt: -0.06 }) : { mode: "sit", expr: ex<Expr>(t, [0, "stern"], [T_CHIEF, "proud"]), blink: lidAt(t, 1) } });
-      P({ i: 111, o: CHIEF, key: "chief", at: Rm(3, 0.4, 0, 1.55), fo: stand(ex<Expr>(t, [0, "nervous"], [T_FREE, "smile"]), { prop: t < T_FREE ? "keys" : undefined, wave: t > T_FREE + 0.2 ? 0.2 : undefined, headTilt: t > T_FREE ? 0.16 : 0.05 }) });
+      P({ i: 111, o: CHIEF, key: "chief", at: Rm(3, 0.4, 0, 1.6), fo: stand(ex<Expr>(t, [0, "nervous"], [T_FREE, "smile"]), { prop: t < T_FREE ? "keys" : undefined, wave: t > T_FREE + 0.2 ? 0.2 : undefined, headTilt: t > T_FREE ? 0.16 : 0.05 }) });
       break;
     }
     case 18: {
       // low hero: a line of officers snaps a salute as the Emperor strolls past and returns it
       walker(1, NORTON, "emp", walk18(t), 0, 1, ex<Expr>(t, [0, "proud"], [T_SALUTE, "grin"]), 1.5, "stroll", { prop: "cane" });
-      for (let k = 0; k < 3; k++) { const t0 = T_SALUTE - 0.1 + 0.12 * k; P({ i: 120 + k, o: OFFICER(k), key: `off${k}`, at: Ci(-8.05, SW, 53.4 + 1.8 * k), fo: stand(ex<Expr>(t, [0, "stern"], [t0, "proud"]), { wave: t > t0 ? 0 : undefined, headTilt: t > t0 ? -0.04 : 0 }) }); }
+      for (let k = 0; k < 3; k++) { const t0 = T_SALUTE - 0.1 + 0.12 * k; P({ i: 120 + k, o: OFFICER(k), key: `off${k}`, at: Ci(-8.05, SW, 53.4 + 1.3 * k), fo: stand(ex<Expr>(t, [0, "stern"], [t0, "proud"]), { wave: t > t0 ? 0 : undefined, headTilt: t > t0 ? -0.04 : 0 }) }); }
       break;
     }
     case 19: {
@@ -616,7 +617,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       else { put(cam, out, t, { i: 1, o: { ...NORTON, hat: null }, key: "empF", at: p0, fo: { mode: "fall", expr: "sleep", blink: 1 }, roll: -1.48 * fu, blob: false }); blob(out, p0[0] + 0.9, 0, p0[2], 1.4); }
       if (fallen) { const u = clamp01((t - T_COLLAPSE) / 0.9), hx = p0[0] + 0.5 + 0.9 * u, hy = lerp(1.9, 0.13, Math.min(1, u * 2.2)) + 0.25 * Math.sin(Math.min(1, u * 2.2) * Math.PI) * (1 - u);
         card(out, `hat${PH(t, 1, 4)}`, 320, 280, hatDraw(PH(t, 1, 4)), [hx, hy, p0[2] + 0.5 + 0.6 * u], 0.34, 0.3, { rot: -3.5 * u * (1 - 0.3 * u) }); }
-      if (t > T_DIED - 0.4) walker(130, CIT(7), "c7", Ci(lerp(9.5, 6.2, smooth((t - T_DIED + 0.4) / 0.9)), SW, 6.9), -1, 0, "shock", 2.2, "stroll");
+      if (t > T_DIED - 0.4) walker(130, CIT(7), "c7", Ci(lerp(9.5, 6.4, smooth((t - T_DIED + 0.4) / 0.9)), 0, 0.6), -1, 0, "shock", 2.2, "stroll");
       break;
     }
     case 22: {
@@ -630,7 +631,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
         P({ i: 200 + (k % 23), o: MOURN(v), key: `m${v}`, at: Ci(x, SW, zz), fo: { mode: "stand", expr: "sad", headTilt: 0.14, blink: 0, prop: v % 4 === 1 ? "cane" : undefined }, blob: false });
         k++;
       }
-      for (let r2 = 0; r2 < 2; r2++) for (let x = -30; x < 30; x += 1.0) if (Math.abs(x) > 8.6) P({ i: 230 + ((r2 * 60 + Math.round(x)) % 17), o: MOURN((r2 * 5 + Math.round(x * 3)) % 12), key: `m${(r2 * 5 + Math.round(x * 3) + 1200) % 12}`, at: Ci(x + 0.2 * r2, SW, -6.6 - 0.75 * r2), fo: { mode: "stand", expr: "sad", headTilt: 0.14, blink: 0 }, blob: false });
+      for (let r2 = 0; r2 < 2; r2++) for (let x = -30; x < 30; x += 1.0) if (Math.abs(x) > 8.6) { const v = (((r2 * 5 + Math.round(x * 3)) % 12) + 12) % 12; P({ i: 230 + (((r2 * 60 + Math.round(x)) % 17) + 17) % 17, o: MOURN(v), key: `m${v}`, at: Ci(x + 0.2 * r2, SW, -6.6 - 0.75 * r2), fo: { mode: "stand", expr: "sad", headTilt: 0.14, blink: 0 }, blob: false }); }
       break;
     }
     case 23: {

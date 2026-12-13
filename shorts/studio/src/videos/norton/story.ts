@@ -106,7 +106,7 @@ export const walk12 = (t: number): V3 => Ci(-7.0, SW, lerp(24, 31.5, clamp01((t 
 /** shot 13: the horsecar rolling south on the rails */
 export const car13 = (t: number): V3 => Ci(-1.6, 0, lerp(66, 26, clamp01((t - 37.6) / 2.6)));
 /** shot 18: walking past the line of officers */
-export const walk18 = (t: number): V3 => Ci(-7.1, SW, lerp(52, 58, clamp01((t - 49.7) / 1.9)));
+export const walk18 = (t: number): V3 => Ci(-7.1, SW, lerp(52, 56.5, clamp01((t - 49.7) / 1.9)));
 /** shot 21: the last walk up California Street (along x), the fall at T_COLLAPSE */
 export const walk21 = (t: number): V3 => Ci(lerp(1, 4.6, clamp01((t - 56.8) / 1.25)), 0, 2.2);
 /** shot 22: the hearse rolling north up the street */
@@ -149,8 +149,8 @@ const add = (a: V3, x: number, y: number, z: number): V3 => [a[0] + x, a[1] + y,
 export const EMP1: V3 = Ci(-7.0, SW, 12);
 // 1 hook: low under the Emperor, the street and the church tower behind; he raises the sword on "Emperor"; push in
 const S1 = (f: number) => run([
-  { f: 0, s: (g) => dolly(Ci(-4.6, 0.55, 14.2), Ci(-7.2, 2.15, 11.6), pushK(g, 0, 0.0035), { fov: 50, roll: 0.05 }) },
-  { f: 96, dur: 60, s: () => ({ pos: Ci(-5.4, 0.7, 13.6), look: Ci(-7.3, 2.25, 11.7), fov: 48, roll: 0.03 }) }], f);
+  { f: 0, s: (g) => dolly(Ci(-4.6, 0.55, 14.2), Ci(-7.2, 1.55, 11.6), pushK(g, 0, 0.0035), { fov: 50, roll: 0.05 }) },
+  { f: 96, dur: 60, s: () => ({ pos: Ci(-5.4, 0.7, 13.6), look: Ci(-7.3, 1.65, 11.7), fov: 48, roll: 0.03 }) }], f);
 // 2 the city bows: high over the street, craning down toward the Emperor walking up the middle
 const S2 = (f: number) => crane(f, 162, 87, Ci(3.0, 9.0, 34), Ci(-1.0, 1.4, 14), Ci(1.6, 3.6, 24.5), Ci(-0.6, 1.6, 14), 52, 50, -0.02);
 // 3 1849 on the wharf: tracking in along the deck toward the young merchant by his warehouse sign
@@ -165,9 +165,9 @@ const S5 = (f: number) => { const u = (f - 537) / 54; return { pos: Ba(30 + 10 *
 // 6 the merchant's office: the price board on the back wall, rack down to the merchant's face
 const S6 = (f: number) => run([
   { f: 591, s: (g) => dolly(Rm(0, 0.9, 1.75, 0.9), Rm(0, -0.4, 2.0, -3.9), pushK(g, 591, 0.002), { fov: 46, roll: 0.03 }) },
-  { f: 610, dur: 20, s: () => ({ pos: Rm(0, 1.05, 1.6, 0.75), look: Rm(0, 0.15, 1.72, -1.0), fov: 42, roll: 0.05 }) }], f);
+  { f: 618, dur: 22, s: () => ({ pos: Rm(0, 0.85, 1.6, 0.75), look: Rm(0, -0.05, 1.45, -1.0), fov: 42, roll: 0.05 }) }], f);
 // 7 the newspaper counter: a two-shot across the counter from the editor's side, pushing in as the letter crosses
-const S7 = (f: number) => dolly(Rm(1, 0.75, 1.7, 2.9), Rm(1, -0.15, 1.55, 0.2), pushK(f, 672, 0.004), { fov: 46, roll: -0.03 });
+const S7 = (f: number) => dolly(Rm(1, 0.0, 1.62, 3.75), Rm(1, 0.0, 1.42, 0.25), pushK(f, 672, 0.0018), { fov: 54, roll: -0.03 });
 // 8 the press: top-down macro on the sheet, then tilt up to the editor laughing behind it
 const S8 = (f: number) => run([
   { f: 759, s: (g) => dolly(Rm(1, -1.85, 2.3, -2.0), Rm(1, -1.85, 0.93, -2.36), pushK(g, 759, 0.002), { fov: 44, roll: 0.0 }) },
@@ -183,16 +183,16 @@ const S12 = (f: number) => { const p = walk12(T(f)); const k = glide((f - 1070) 
 // 13 inspecting: ground level on the planks by the shop fronts, the Emperor taps a plank with his cane; the horsecar
 // rolls past behind him on the street and he turns to inspect it
 export const INSP: V3 = Ci(-6.7, SW, 40);
-const S13 = (f: number) => dolly(Ci(-8.15, 0.5, 42.6), Ci(-5.7, 1.15, 39.6), pushK(f, 1113, 0.003), { fov: 50, roll: -0.04 });
+const S13 = (f: number) => dolly(Ci(-8.15, 0.5, 42.6), Ci(-6.1, 1.3, 39.6), pushK(f, 1113, 0.003), { fov: 50, roll: -0.04 });
 // 14 the restaurant: a two-shot across the table
-const S14 = (f: number) => dolly(Rm(2, 1.6, 1.45, 1.9), Rm(2, -0.3, 1.2, -0.5), pushK(f, 1200, 0.004), { fov: 46, roll: 0.02 });
+const S14 = (f: number) => dolly(Rm(2, 0.6, 1.5, 2.9), Rm(2, 0.35, 1.2, -0.72), pushK(f, 1200, 0.0025), { fov: 54, roll: 0.02 });
 // 15 the banknote: top-down macro on the tablecloth
 const S15 = (f: number) => dolly(Rm(2, 0.05, 1.62, 0.35), Rm(2, 0.05, 0.78, -0.05), pushK(f, 1260, 0.003), { fov: 42, roll: 0.0 });
 // 16 night: low under a gas lamp, the guard grabs the Emperor's arm; slow push
 export const ARREST: V3 = Ci(-7.0, SW, 60);
-const S16 = (f: number) => dolly(Ci(-3.6, 0.8, 64.2), Ci(-7.4, 1.75, 59.8), pushK(f, 1323, 0.0035), { fov: 46, roll: -0.05 });
+const S16 = (f: number) => dolly(Ci(-3.2, 0.8, 63.0), Ci(-7.05, 1.75, 58.7), pushK(f, 1323, 0.0035), { fov: 46, roll: -0.05 });
 // 17 the cell: through the bars, the chief swings the door open and steps aside
-const S17 = (f: number) => dolly(Rm(3, -2.6, 1.55, -1.2), Rm(3, 0.6, 1.55, 0.5), pushK(f, 1437, 0.004), { fov: 48, roll: 0.03 });
+const S17 = (f: number) => dolly(Rm(3, -2.6, 1.55, -1.2), Rm(3, 0.37, 1.55, 0.94), pushK(f, 1437, 0.004), { fov: 48, roll: 0.03 });
 // 18 the salute: low hero angle up at the officers' line as he passes
 const S18 = (f: number) => dolly(Ci(-4.4, 0.35, 62.0), Ci(-7.4, 2.1, 54.5), pushK(f, 1495, 0.003), { fov: 52, roll: 0.05 });
 // 19 the bridge decree: close on the paper in his hands, the bay soft behind
@@ -202,7 +202,7 @@ const S20 = (f: number) => crane(f, 1620, 87, add(HILL_TOP, -2.2, 2.0, -2.6), ad
 // 21 dusk rain on California Street: tracking with him, then low on the cobbles as the hat rolls
 const S21 = (f: number) => run([
   { f: 1707, s: (g) => { const p = walk21(T(g)); return { pos: add(p, 0.6, 1.4, 4.2), look: add(p, 0, 1.4, 0), fov: 46, roll: 0.02 }; } },
-  { f: 1748, dur: 24, s: () => ({ pos: Ci(3.6, 0.45, 5.4), look: Ci(5.0, 0.4, 2.3), fov: 46, roll: -0.05 }) }], f);
+  { f: 1748, dur: 24, s: () => ({ pos: Ci(3.2, 0.6, 6.4), look: Ci(5.6, 0.4, 2.4), fov: 46, roll: -0.05 }) }], f);
 // 22 the funeral: high and wide over the street, crowds on both sidewalks, the hearse rolling up the middle
 const S22 = (f: number) => crane(f, 1806, 93, Ci(4.0, 15, 30), Ci(-0.5, 1, -10), Ci(3.2, 10.5, 18), Ci(0.6, 1, -6), 54, 52, -0.03);
 // 23 the final image: his plumed hat on a post, the bridge across the island at sunset; crane up past the hat

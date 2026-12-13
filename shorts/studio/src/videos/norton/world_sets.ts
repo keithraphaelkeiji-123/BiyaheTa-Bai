@@ -246,8 +246,8 @@ const building = (b: Batch, parent: THREE.Object3D, k: number, w: number, H: num
   add(quad(V(0, 0, 0), V(w, 0, 0), V(w, H, 0), V(0, H, 0)), fm);
   const side = col(brick ? "#8a4a34" : "#a89a84");
   add(boxGeo(V(0.02, 0, -d), V(w - 0.02, H - 0.4, -0.15)), side);
-  add(boxGeo(V(-0.05, H - 0.05, -0.5), V(w + 0.05, H + 0.6, 0.18), 0, true), col(trim)); // the cornice / false front cap
-  add(boxGeo(V(0.1, H - 0.6, -d + 0.2), V(w - 0.1, H - 0.4, -0.4)), col("#5a5a62")); // the flat roof
+  add(boxGeo(V(0.015, H - 0.05, -0.5), V(w - 0.015, H + 0.6, 0.18 + 0.07 * (k % 3)), 0, true), col(trim)); // the cornice / false front cap
+  add(boxGeo(V(0.1, H - 0.6, -d + 0.2), V(w - 0.1, H - 0.22, -0.4)), col("#5a5a62")); // the flat roof
   if (k % 3 === 0) add(boxGeo(V(w * 0.7, H - 0.4, -d * 0.6), V(w * 0.7 + 0.9, H + 1.6, -d * 0.6 + 0.6)), side); // a chimney
   if (awning) {
     // a wooden awning over the sidewalk on posts at the curb
@@ -290,13 +290,13 @@ export function buildCity(g: THREE.Group, refs: Refs) {
   // plank sidewalks (top at SW) with stone curbs, an L in each block corner (Montgomery along z, California along x)
   for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
     const zA = sz * 6, zB = sz * 170, xA = sx * 6, xB = sx * 120;
-    bx(b, plank, Math.min(sx * 6.15, sx * 8.5), -0.3, Math.min(zA, zB), Math.max(sx * 6.15, sx * 8.5), SW, Math.max(zA, zB), 2);
-    bx(b, curb, Math.min(sx * 6.0, sx * 6.15), -0.3, Math.min(zA, zB), Math.max(sx * 6.0, sx * 6.15), SW + 0.01, Math.max(zA, zB));
-    bx(b, plank, Math.min(sx * 8.5, xB), -0.3, Math.min(sz * 6.15, sz * 8.5), Math.max(sx * 8.5, xB), SW, Math.max(sz * 6.15, sz * 8.5), 2);
-    bx(b, curb, Math.min(sx * 6.0, xB), -0.3, Math.min(sz * 6.0, sz * 6.15), Math.max(sx * 6.0, xB), SW + 0.01, Math.max(sz * 6.0, sz * 6.15));
+    bx(b, plank, Math.min(sx * 6.2, sx * 8.5), -0.3, Math.min(zA, zB), Math.max(sx * 6.2, sx * 8.5), SW, Math.max(zA, zB), 2);
+    bx(b, curb, Math.min(sx * 6.0, sx * 6.2), -0.3, Math.min(zA, zB), Math.max(sx * 6.0, sx * 6.2), SW + 0.06, Math.max(zA, zB));
+    bx(b, plank, Math.min(sx * 8.5, xB), -0.3, Math.min(sz * 6.2, sz * 8.5), Math.max(sx * 8.5, xB), SW, Math.max(sz * 6.2, sz * 8.5), 2);
+    bx(b, curb, Math.min(sx * 8.5, xB), -0.3, Math.min(sz * 6.0, sz * 6.2), Math.max(sx * 8.5, xB), SW + 0.06, Math.max(sz * 6.0, sz * 6.2));
   }
   // horsecar rails down the middle (iron, 4 cm proud of the cobbles)
-  for (const cx of [-1.6, 1.6]) for (const dx of [-0.72, 0.72]) bx(b, col("#4a4a50"), cx + dx - 0.04, 0, -170, cx + dx + 0.04, 0.045, 170);
+  for (const cx of [-1.6, 1.6]) for (const dx of [-0.72, 0.72]) bx(b, col("#4a4a50"), cx + dx - 0.04, -0.1, -90, cx + dx + 0.04, 0.075, 140);
   // the street fronts. Montgomery: west side faces +x, east side faces -x; California: north side faces -z, south faces +z
   let k = 0;
   k = row(b, g, k, 160, front(-8.5, 170, 0, -1), () => false);                         // west, north block (front faces +x)
@@ -309,7 +309,7 @@ export function buildCity(g: THREE.Group, refs: Refs) {
   k = row(b, g, k, 100, front(22.5, -8.5, 1, 0), () => false);                          // California south side, east of the church
   // back lots: rooftops behind the fronts so no gap shows from above
   for (const [x0, x1] of [[-120, -22.5], [22.5, 120]] as const) for (const [z0, z1] of [[22.5, 170], [-170, -22.5]] as const) {
-    for (let x = x0; x < x1 - 4; x += 16) for (let z = z0; z < z1 - 4; z += 16) { const hgt = 7 + 5 * hash(x * 3 + z, 7); bx(b, col(["#9a6a52", "#a89a84", "#8a5a44", "#b8a88a"][Math.abs(Math.round(x + z)) % 4]), x + 1, 0, z + 1, x + 14, hgt, z + 14); bx(b, col("#5a5a62"), x + 0.8, hgt, z + 0.8, x + 14.2, hgt + 0.3, z + 14.2); }
+    for (let x = x0; x < x1 - 4; x += 16) for (let z = z0; z < z1 - 4; z += 16) { const hgt = 7 + 5 * hash(x * 3 + z, 7); bx(b, col(["#9a6a52", "#a89a84", "#8a5a44", "#b8a88a"][Math.abs(Math.round(x + z)) % 4]), x + 1, 0, z + 1, x + 14, hgt, z + 14); bx(b, col("#5a5a62"), x + 0.8, hgt - 0.15, z + 0.8, x + 14.2, hgt + 0.3, z + 14.2); }
   }
   // Old St. Mary's on the SE corner: a brick nave along z with a gable roof, a square tower with a clock at the corner
   {
@@ -329,7 +329,7 @@ export function buildCity(g: THREE.Group, refs: Refs) {
     for (let i = 0; i < 3; i++) { const z = z0 + 3 + i * 4.5; bx(b, col("#2a3040"), x0 + 1.38, 3, z, x0 + 1.52, 9, z + 1.4); }
   }
   // gas lamps along both curbs (gaps where a camera works close to the west walk)
-  for (const z of [-60, -34, 22, 47, 61.2, 75, 96, 120]) lampPost(b, g, refs, -6.3, z);
+  for (const z of [-60, -34, 22, 47, 60.8, 75, 96, 120]) lampPost(b, g, refs, -6.3, z);
   for (const z of [-48, -22, 14, 30, 44, 58, 72, 90, 110]) lampPost(b, g, refs, 6.3, z);
   for (const x of [-40, -20, 30, 50]) { lampPost(b, g, refs, x, -6.3); lampPost(b, g, refs, x + 8, 6.3); }
   // hitching posts, crates, barrels, a water trough and a few street details along the east walk
@@ -463,7 +463,7 @@ export function buildRooms(g: THREE.Group, refs: Refs, ROOM_X: number[]) {
   const b = new Batch(); NO_BOTTOM.add(b);
   const shelf = (x0: number, z0: number, x1: number, z1: number, hgt: number, n: number) => { bx(b, col("#5a3420"), x0, 0, z0, x1, hgt, z1); for (let s2 = 0; s2 < n; s2++) for (let j = 0; j < 10; j++) { const along = Math.abs(x1 - x0) > Math.abs(z1 - z0), u0 = j / 10, u1 = (j + 0.8) / 10;
     const c = col(["#8a2a2a", "#2a4a6a", "#3a5a3a", "#6a5a3a", "#d8c49a"][(s2 + j) % 5]), y0 = 0.2 + s2 * (hgt - 0.3) / n, y1 = y0 + (hgt - 0.3) / n * 0.75;
-    if (along) bx(b, c, x0 + (x1 - x0) * u0, y0, z1 - 0.02, x0 + (x1 - x0) * u1, y1, z1 + 0.06); else bx(b, c, x1 - 0.02, y0, z0 + (z1 - z0) * u0, x1 + 0.06, y1, z0 + (z1 - z0) * u1); } };
+    if (along) bx(b, c, x0 + (x1 - x0) * u0, y0, z1 - 0.02, x0 + (x1 - x0) * u1, y1, z1 + 0.06); else bx(b, c, x0 - 0.06, y0, z0 + (z1 - z0) * u0, x0 + 0.02, y1, z0 + (z1 - z0) * u1); } };
   // 0: the merchant's office (and his room, years later): green paper, the rice price board, sacks, a desk
   { const o = ROOM_X[0];
     room(b, g, refs, o, lam("wp0", () => ({ map: rep(paperTex("0", "#4a6a4a", "#3a583a")) })), "#4a3020", "#d8ccb0", [[3.95, 1.2, -Math.PI / 2]]);

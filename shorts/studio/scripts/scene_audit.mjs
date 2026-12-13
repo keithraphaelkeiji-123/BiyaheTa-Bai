@@ -77,7 +77,9 @@ export async function run(o) {
         if (d < 0.8) issues.push({ sev: "FAIL", type: "card-in-lens", shot, frames: [f, f], detail: card + " at " + d.toFixed(2) + " m" });
         const hgt = Math.max(...ys) - Math.min(...ys);
         if (hgt > 1.2 && d < 0.5 * fd) issues.push({ sev: "WARN", type: "foreground-card", shot, frames: [f, f], detail: card + " at " + d.toFixed(1) + " m, focus " + fd.toFixed(1) + " m" });
-        const hp = [P(bb.min.x, yH), P(bb.max.x, yH), P(bb.min.x, bb.max.y), P(bb.max.x, bb.max.y)];
+        // the head sits in the middle of the card (arms and props fill the sides), so test the centre 56 % of its width
+        const cx = (bb.min.x + bb.max.x) / 2, hw = (bb.max.x - bb.min.x) * 0.28;
+        const hp = [P(cx - hw, yH), P(cx + hw, yH), P(cx - hw, bb.max.y), P(cx + hw, bb.max.y)];
         const hx = hp.map((p) => p.x), hy = hp.map((p) => p.y);
         const x0 = Math.min(...hx), x1 = Math.max(...hx), y0 = Math.min(...hy), y1 = Math.max(...hy);
         const side = x0 < -1 && x1 > -1 ? "left" : x0 < 1 && x1 > 1 ? "right" : null;
