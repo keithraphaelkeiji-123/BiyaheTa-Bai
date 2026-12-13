@@ -52,6 +52,12 @@ Then run the workflow again (Actions > Build Android game > Run workflow). The
 
 Each GitHub build has a higher version code automatically, so you can upload a new build any time.
 
+## Feedback button (optional)
+The Settings screen has a "Send feedback" button that stays hidden until you set an address. Open
+`web/index.html`, find `const FEEDBACK_EMAIL = '';` and put your support email between the quotes.
+On the phone it opens the email app with the device and language filled in. Use an address you are happy
+to show publicly (Play shows your developer email anyway).
+
 ## Changing the package name
 `com.biyahetabai.game` is set in `android/app/build.gradle` (`applicationId`). Change it before your first
 upload if you want your own (e.g. `com.yourname.biyaheta`); it can never change after publishing.

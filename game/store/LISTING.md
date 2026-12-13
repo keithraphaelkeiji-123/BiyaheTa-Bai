@@ -21,9 +21,12 @@ LUGAR LANG stops for a big bonus. But watch out: potholes, roadworks, parked jee
 slow-walking carabaos are all in your way. Hit the BUSINA to honk them aside!
 
 FEATURES
-• 7 levels through real Cebu and Bohol: Colon and the Basilica del Santo Niño, Osmeña Boulevard and the Capitol, the South Road Properties and the CCLEX bridge, Mactan where Lapu-Lapu defeated Magellan in 1521, the Sinulog festival, the Busay hills with the Taoist Temple and the Temple of Leah, and the Bohol countryside to the Chocolate Hills
+• 9 levels through real Cebu, Bohol, Manila and Vigan: Colon and the Basilica del Santo Niño, Osmeña Boulevard and the Capitol, the South Road Properties and the CCLEX bridge, Mactan where Lapu-Lapu defeated Magellan in 1521, the Sinulog festival, the Busay hills with the Taoist Temple and the Temple of Leah, the Bohol countryside to the Chocolate Hills, Intramuros and Fort Santiago in Manila, and Calle Crisologo in Vigan with its horse-drawn kalesas
+• Story mode: ride along with Kuya Jun, your jeepney driver, who opens every route
+• A hands-on first ride teaches swiping, pick-ups, honking and drop-offs in under a minute
+• Easy, Normal and Hard difficulty
 • The game pauses at every landmark with a history postcard you can read or listen to, then quizzes you at the finish line
-• Collect 23 history postcards of landmarks and heroes like Lapu-Lapu, León Kilat, Sergio Osmeña and José Rizal
+• Collect 30 history postcards of landmarks and heroes like Lapu-Lapu, León Kilat, Sergio Osmeña and José Rizal
 • Learn mode for kids and classrooms: no crashes, no fuel, just drive and learn
 • Daily challenge, power-ups (Turbo, Magnet, Double Fare), traffic checkpoints, a rival jeepney and rainy days
 • Dress up your jeepney with roof cargo, chrome trumpets and fiesta flags, and earn special paint jobs by completing the album
@@ -225,3 +228,8 @@ Short: `قُد الجيبني في شوارع سيبو! أقِلّ الركاب�
 • ألوان جديدة في المرآب وخزان وقود أكبر
 • تعمل دون إنترنت. بلا إعلانات وبلا تتبّع.
 ```
+
+
+TRAILER AND TRANSLATED SCREENSHOTS
+• store/trailer-30s.mp4: 30-second vertical trailer (1080x1920). Upload it to YouTube (unlisted is fine) and paste the link in Play Console > Main store listing > Video.
+• store/screenshots_fil/ (Filipino) and store/screenshots_ceb/ (Cebuano): add them under the Filipino translation of the listing.

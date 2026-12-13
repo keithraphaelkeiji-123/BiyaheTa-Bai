@@ -2,6 +2,8 @@ package com.biyahetabai.game;
 
 import android.annotation.SuppressLint;
 import android.app.Activity;
+import android.content.Intent;
+import android.webkit.RenderProcessGoneDetail;
 import android.graphics.Color;
 import android.os.Build;
 import android.os.Bundle;
@@ -86,7 +88,19 @@ public class MainActivity extends Activity {
         web.setWebViewClient(new WebViewClient() {
             @Override
             public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
-                return !request.getUrl().toString().startsWith("file:///android_asset/");
+                String url = request.getUrl().toString();
+                if (url.startsWith("mailto:")) {   // in-game feedback button opens the email app
+                    try { startActivity(new Intent(Intent.ACTION_SENDTO, request.getUrl())); } catch (Exception ignored) { }
+                    return true;
+                }
+                return !url.startsWith("file:///android_asset/");
+            }
+
+            @Override
+            public boolean onRenderProcessGone(WebView view, RenderProcessGoneDetail detail) {
+                // the web engine crashed or was killed for memory: rebuild the screen instead of closing the app
+                recreate();
+                return true;
             }
         });
         setContentView(web);
