@@ -5,6 +5,9 @@ import android.app.Activity;
 import android.graphics.Color;
 import android.os.Build;
 import android.os.Bundle;
+import android.speech.tts.TextToSpeech;
+import android.webkit.JavascriptInterface;
+import java.util.Locale;
 import android.view.View;
 import android.view.Window;
 import android.view.WindowInsets;
@@ -20,6 +23,37 @@ import android.window.OnBackInvokedDispatcher;
 /** Hosts the HTML5 game (assets/index.html) full screen. No network access is used. */
 public class MainActivity extends Activity {
     private WebView web;
+    private TextToSpeech tts;
+    private volatile boolean ttsReady = false;
+
+    /** Lets the game speak passenger lines with the phone's own voice engine (no internet needed). */
+    private class Speech {
+        private Locale locale(String lang) {
+            switch (lang) {
+                case "fil": case "ceb": return new Locale("fil", "PH");
+                case "zh": return Locale.SIMPLIFIED_CHINESE;
+                case "pt": return new Locale("pt", "BR");
+                case "en": return Locale.US;
+                default: return new Locale(lang);
+            }
+        }
+        @JavascriptInterface
+        public boolean has(String lang) {
+            if (!ttsReady) return false;
+            int r = tts.isLanguageAvailable(locale(lang));
+            return r >= TextToSpeech.LANG_AVAILABLE;
+        }
+        @JavascriptInterface
+        public void speak(String text, String lang, float pitch, float rate) {
+            if (!has(lang)) return;   // never read a line with the wrong language's voice
+            tts.setLanguage(locale(lang));
+            tts.setPitch(pitch);
+            tts.setSpeechRate(rate);
+            tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, "bai");
+        }
+        @JavascriptInterface
+        public void stop() { if (ttsReady) tts.stop(); }
+    }
 
     @SuppressLint("SetJavaScriptEnabled")
     @Override
@@ -47,6 +81,8 @@ public class MainActivity extends Activity {
         web.setVerticalScrollBarEnabled(false);
         web.setHorizontalScrollBarEnabled(false);
         web.setWebChromeClient(new WebChromeClient());
+        tts = new TextToSpeech(this, status -> ttsReady = status == TextToSpeech.SUCCESS);
+        web.addJavascriptInterface(new Speech(), "BaiTTS");
         web.setWebViewClient(new WebViewClient() {
             @Override
             public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
@@ -104,6 +140,7 @@ public class MainActivity extends Activity {
     protected void onPause() {
         super.onPause();
         web.evaluateJavascript("window.baiBack && typeof pauseGame==='function' && pauseGame()", null);
+        if (ttsReady) tts.stop();
         web.onPause();
     }
 
@@ -121,6 +158,7 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onDestroy() {
+        if (tts != null) tts.shutdown();
         if (web != null) web.destroy();
         super.onDestroy();
     }

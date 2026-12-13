@@ -318,13 +318,35 @@ const Voice = (() => {
     const now = performance.now(); if (!force && now < busyUntil) return null;
     const i = Math.floor(Math.random() * V[kind].length);
     const a = cache[kind + (i + 1)];
-    if (save.sfx && a && !a.bad) {
+    const [text, g] = V[kind][i];
+    if (save.sfx && a && !a.bad && a.readyState > 0) {
       try { if (cur && cur !== a) cur.pause(); a.currentTime = 0; a.preservesPitch = false; a.playbackRate = rnd(0.97, 1.07); const p = a.play(); if (p) p.catch(() => {}); cur = a; } catch (e) {}
-    }
-    busyUntil = now + 1500;
-    return V[kind][i][0];
+    } else if (save.sfx) speak(text, g);
+    busyUntil = now + 1600;
+    return text;
   }
-  function stop() { try { if (cur) cur.pause(); } catch (e) {} }
+  // Fallback: the device's own voices. Only speaks when a voice for this exact language exists.
+  const BCP = { en: 'en-US', fil: 'fil-PH', ceb: 'fil-PH', es: 'es-ES', pt: 'pt-BR', fr: 'fr-FR', de: 'de-DE', it: 'it-IT', id: 'id-ID', vi: 'vi-VN', th: 'th-TH', ja: 'ja-JP', ko: 'ko-KR', zh: 'zh-CN', hi: 'hi-IN', ar: 'ar-SA' };
+  function webVoice(lang) {
+    try {
+      const want = BCP[lang].toLowerCase(), pre = want.split('-')[0], alt = pre === 'fil' ? 'tl' : pre;
+      const vs = speechSynthesis.getVoices();
+      return vs.find(v => v.lang.toLowerCase().replace('_', '-') === want) || vs.find(v => { const l = v.lang.toLowerCase().split(/[-_]/)[0]; return l === pre || l === alt; }) || null;
+    } catch (e) { return null; }
+  }
+  function speak(text, g) {
+    const pitch = g === 'f' ? rnd(1.15, 1.3) : rnd(0.8, 0.92), rate = rnd(1.0, 1.1);
+    try {
+      if (window.BaiTTS) { window.BaiTTS.speak(text, LANG, pitch, rate); return; }
+      if (!window.speechSynthesis) return;
+      const v = webVoice(LANG); if (!v) return;
+      speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text); u.voice = v; u.lang = v.lang; u.pitch = pitch; u.rate = rate; u.volume = 1;
+      speechSynthesis.speak(u);
+    } catch (e) {}
+  }
+  try { if (window.speechSynthesis) { speechSynthesis.getVoices(); speechSynthesis.onvoiceschanged = () => {}; } } catch (e) {}
+  function stop() { try { if (cur) cur.pause(); if (window.BaiTTS) window.BaiTTS.stop(); else if (window.speechSynthesis) speechSynthesis.cancel(); } catch (e) {} }
   return { load, say, stop };
 })();
 function buzz(ms) { if (save.sfx && navigator.vibrate) try { navigator.vibrate(ms); } catch (e) {} }
