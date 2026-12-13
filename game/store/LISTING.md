@@ -38,7 +38,7 @@ FEATURES
 • Simple one-thumb controls: swipe or tap left and right
 • Pick up passengers, fill your seats, and drop them off for bonus fares
 • Keep your tank full: grab gas cans before you run dry
-• 3D city: houses, glass towers, churches and bridge towers rise up as you drive past
+• Real 3D: drive from behind your jeepney through 3D streets, glass towers, palm trees, bridges and giant 3D landmark flashcards (a Classic top-down view is in Settings for older phones)
 • Honk tricycles and carabaos out of your lane, and honk to call passengers over. Unlock an air horn and the classic musical jeepney horn
 • Day turns to sunset and night as you drive, with street lamps and fiesta banderitas
 • Earn pesos and buy new paint jobs in the Garahe: Asul sa Dagat, Mangga, Ube, Sunset, Pista and the golden Bulawan

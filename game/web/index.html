@@ -323,6 +323,7 @@ body.big .ltext,body.big .atx,body.big .small,body.big .qopts button{font-size:1
       <div class="setrow"><button class="ibtn" id="musBtn"></button><label class="small" for="musVol" data-i="musVol"></label><input type="range" id="musVol" min="0" max="100"></div>
       <div class="setrow two"><button class="ibtn" id="vibBtn"></button><button class="ibtn" id="gfxBtn"></button></div>
       <div class="setrow"><label class="small" data-i="diff"></label><div class="seg" id="diffSeg"><button data-d="easy" data-i="easy"></button><button data-d="normal" data-i="normal"></button><button data-d="hard" data-i="hard"></button></div></div>
+      <div class="setrow"><label class="small" data-i="view"></label><div class="seg" id="viewSeg"><button data-v="3d">3D</button><button data-v="2d" data-i="classic"></button></div></div>
       <div class="setrow two"><button class="ibtn" id="bigBtn"></button><button class="ibtn" id="hzBtn"></button></div>
       <div class="setrow two"><button class="ibtn" id="autoBtn"></button><button class="ibtn" id="bkBtn" data-i="backup"></button></div>
       <button class="ibtn fb" id="fbBtn" data-i="feedback"></button>
@@ -404,6 +405,8 @@ body.big .ltext,body.big .atx,body.big .small,body.big .qopts button{font-size:1
 
 <script src="voice/lines.js"></script>
 <script src="levels.js"></script>
+<script src="lib/three.min.js"></script>
+<script src="r3d.js"></script>
 <script>
 'use strict';
 /* ================= helpers ================= */
@@ -416,6 +419,7 @@ const sstep = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t 
 
 const cv = $('c'), ctx = cv.getContext('2d');
 const dark = document.createElement('canvas'), dctx = dark.getContext('2d');
+let AHEAD = 0;  // in 3D, things appear this far up the road so the player can see them coming
 const W = 360, ROAD_L = 60, ROAD_R = 300, LANES = [100, 180, 260], CAP = 10, FARE = 13;
 let H = 640, SC = 1, DPR = 1, OX = 0, PY = 480;
 
@@ -430,7 +434,7 @@ const save = {
   music: store.get('music', true), tut: store.get('tut', false), runs: store.get('runs', 0),
   stars: store.get('stars', {}), album: store.get('album', {}), horn: store.get('horn', 'classic'), horns: store.get('horns', ['classic']),
   sfxVol: store.get('sfxVol', 1), musVol: store.get('musVol', 0.8), vib: store.get('vib', true), gfx: store.get('gfx', 'high'), badges: store.get('badges', {}), stats: store.get('stats', { pax: 0 }),
-  diff: store.get('diff', 'normal'), big: store.get('big', false), hz: store.get('hz', false), auto: store.get('auto', false), gfxAuto: store.get('gfxAuto', false), learn: store.get('learn', false), dailyDone: store.get('dailyDone', 0), accOwn: store.get('accOwn', []), accOn: store.get('accOn', [])
+  view: store.get('view', '3d'), viewAuto: store.get('viewAuto', false), diff: store.get('diff', 'normal'), big: store.get('big', false), hz: store.get('hz', false), auto: store.get('auto', false), gfxAuto: store.get('gfxAuto', false), learn: store.get('learn', false), dailyDone: store.get('dailyDone', 0), accOwn: store.get('accOwn', []), accOn: store.get('accOn', [])
 };
 const DIFFS = { easy: { spd: 0.86, obst: 0.65, fuel: 0.7, gas: 1.5, pay: 0.8 }, normal: { spd: 1, obst: 1, fuel: 1, gas: 1, pay: 1 }, hard: { spd: 1.14, obst: 1.3, fuel: 1.25, gas: 0.75, pay: 1.35 } };
 const DF = () => DIFFS[save.diff] || DIFFS.normal;
@@ -942,10 +946,11 @@ function scenSpawn(side, y) {
   return it.h;
 }
 function worldInit() {
+  AHEAD = typeof R3D !== 'undefined' && R3D && R3D.on() ? 1150 : 0;
   world.scen = []; world.banners = [];
   for (const side of [0, 1]) {
     let y = H + 60;
-    while (y > -60) { const h = scenSpawn(side, y); world.scen[world.scen.length - 1].y = y - h / 2; y -= h + rnd(6, 34); }
+    while (y > -60 - AHEAD) { const h = scenSpawn(side, y); world.scen[world.scen.length - 1].y = y - h / 2; y -= h + rnd(6, 34); }
     world.acc[side] = 0; world.gap[side] = rnd(20, 60);
   }
   world.banners.push({ y: H * 0.22, seed: Math.random() });
@@ -958,11 +963,11 @@ function worldUpd(spd, dt) {
   world.banners = world.banners.filter(b => b.y < H + 60);
   for (const side of [0, 1]) {
     world.acc[side] += d;
-    if (world.acc[side] >= world.gap[side]) { world.acc[side] = 0; const h = scenSpawn(side, 0); world.scen[world.scen.length - 1].y = -h / 2 - 10; world.gap[side] = h + rnd(6, 34); }
+    if (world.acc[side] >= world.gap[side]) { world.acc[side] = 0; const h = scenSpawn(side, -AHEAD); world.scen[world.scen.length - 1].y = -h / 2 - 10 - AHEAD; world.gap[side] = h + rnd(6, 34); }
   }
   world.bAcc += d;
   if (world.lv && world.lv.theme === 'sinulog') world.bGap = Math.min(world.bGap, 420);
-  if (world.bAcc > world.bGap && !(world.lv && (bridgeAt(-40) || seaAt(0, -40) || nearLandmark(-1, -40, 60)))) { world.bAcc = 0; world.bGap = rnd(1600, 3200); world.banners.push({ y: -40, seed: Math.random() }); }
+  if (world.bAcc > world.bGap && !(world.lv && (bridgeAt(-40 - AHEAD) || seaAt(0, -40 - AHEAD) || nearLandmark(-1, -40 - AHEAD, 60)))) { world.bAcc = 0; world.bGap = rnd(1600, 3200); world.banners.push({ y: -40 - AHEAD, seed: Math.random() }); }
 }
 
 let roadTex = null;
@@ -1198,7 +1203,7 @@ function newGame() {
 }
 
 function spawnRow() {
-  const g = G, y = -150;
+  const g = G, y = -150 - AHEAD;
   const d = g.lv ? g.lv.diff[0] + (g.lv.diff[1] - g.lv.diff[0]) * g.prog : Math.min(1, g.dist / 40000);
   if (g.lv && lvMeters(y) > g.lv.len - 45) { g.nextGap = 120; return; }
   g.rowIdx++;
@@ -1509,6 +1514,7 @@ function lighting(c, night, sunset, dawn) {
 }
 
 function render() {
+  if (typeof R3D !== 'undefined' && R3D && R3D.on()) { render3D(); return; }
   const c = ctx;
   c.setTransform(1, 0, 0, 1, 0, 0); c.fillStyle = '#3d7a2c'; c.fillRect(0, 0, cv.width, cv.height);
   let sx = 0, sy = 0;
@@ -1553,6 +1559,48 @@ function render() {
   c.restore();
 }
 
+// 3D view: Three.js draws the world; the 2D canvas on top carries speech bubbles, pop-up text and effects
+function render3D() {
+  const inGame = G && (state === 'play' || state === 'pause' || state === 'over' || state === 'win');
+  let tod = world.tod;
+  if (inGame) tod = G.night ? 0.66 : G.lv ? (G.lv.tod0 + G.t / 600) % 1 : (0.12 + G.t / 120) % 1;
+  const night = sstep(0.45, 0.53, tod) * (1 - sstep(0.86, 0.94, tod)), sunset = Math.max(0, 1 - Math.abs(tod - 0.43) / 0.08), dawn = Math.max(0, 1 - Math.abs(tod - 0.93) / 0.06);
+  R3D.render(inGame, tod, night, sunset, dawn);
+  const c = ctx; c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, cv.width, cv.height);
+  c.setTransform(DPR * SC, 0, 0, DPR * SC, OX * DPR, 0);
+  if (!inGame) return;
+  c.textAlign = 'center'; c.textBaseline = 'middle';
+  for (const o of G.objs) {
+    if (o.done && o.type !== 'stop' || o.hit || o.gone) continue;
+    if (o.type === 'pax' && !o.full && o.y > -AHEAD * 0.75 && o.y < PY - 40) {
+      const q = R3D.proj(o.x, o.y, 2.05); if (!q[2]) continue;
+      const talk = o.sayT > 0, msg = talk ? o.say : 'PARA!', k = clamp(0.55 + (o.y + AHEAD) / (PY + AHEAD) * 0.6, 0.55, 1.15);
+      c.save(); c.translate(q[0], q[1]); c.scale(k, k);
+      c.font = '900 ' + (talk ? 11 : 10) + 'px system-ui,Roboto,sans-serif';
+      const bw = c.measureText(msg).width + 14, by = -24;
+      c.fillStyle = talk ? '#ffd23f' : '#fff'; rr(c, -bw / 2, by, bw, 18, 6); c.fill();
+      c.beginPath(); c.moveTo(-4, by + 17); c.lineTo(4, by + 17); c.lineTo(0, by + 24); c.fill();
+      c.fillStyle = '#1b1430'; c.fillText(msg, 0, by + 9.5);
+      if (o.rush) { c.font = '900 15px system-ui,Roboto,sans-serif'; c.lineWidth = 3; c.strokeStyle = '#1b1430'; c.strokeText('⭐⏱', 0, by - 12); c.fillStyle = '#ffd23f'; c.fillText('⭐⏱', 0, by - 12); }
+      c.restore();
+    }
+    if (o.alert > 0 || (save.hz && (CRASH[o.type] || o.type === 'pothole') && !o.scared && o.y > -AHEAD * 0.6 && o.y < PY + 10)) {
+      const q = R3D.proj(o.x, o.y, o.type === 'pothole' ? 0.8 : 2.6); if (!q[2]) continue;
+      c.font = '900 20px system-ui,Roboto,sans-serif'; c.lineWidth = 4; c.strokeStyle = '#1b1430';
+      const s2 = o.alert > 0 ? '!' : '⚠'; c.strokeText(s2, q[0], q[1]); c.fillStyle = o.alert > 0 ? '#ffd23f' : '#ff3b3b'; c.fillText(s2, q[0], q[1]);
+    }
+  }
+  const js = R3D.proj(G.px, PY, 2.3);
+  c.save(); c.translate(js[0] - G.px, js[1] - (PY - 58));
+  const all = fx; fx = all.filter(p => p.k !== 'dust' && p.k !== 'spark'); fxDraw(c); fx = all;
+  c.restore();
+  drawRain(c, G.rain);
+  if (G.flash > 0) { c.fillStyle = 'rgba(230,57,70,' + G.flash + ')'; c.fillRect(-OX / SC, 0, innerWidth / SC, H); }
+  if (G.fuel < 20 && !G.dead) { c.fillStyle = 'rgba(230,57,70,' + (0.1 + 0.1 * Math.sin(G.t * 10)) + ')'; c.fillRect(-OX / SC, 0, innerWidth / SC, 6); c.fillRect(-OX / SC, H - 6, innerWidth / SC, 6); }
+}
+// screen point for an object on the road (3D aware), used by the tutorial pointers
+function SP(x, y, h) { return typeof R3D !== 'undefined' && R3D && R3D.on() ? R3D.proj(x, y, h) : [x, y - (h || 0) * 30]; }
+function setView(v) { save.view = v; persist(); if (typeof R3D !== 'undefined' && R3D) R3D.setOn(v === '3d'); worldInit(); if (G) { G.objs = []; } }
 function drawCount() {
   const c = ctx, n = Math.ceil(countT / 0.5), f = (countT % 0.5) / 0.5;
   c.save(); c.setTransform(DPR * SC, 0, 0, DPR * SC, OX * DPR, 0);
@@ -1604,14 +1652,14 @@ function tutUpd(g, dt) {
   if (g.tut === 1) { if (g.tutMoves >= 2 && g.tutT > 1) next(); }
   else if (g.tut === 2) {
     if (g.seats > 0) next();
-    else if (!alive('pax') && g.tutT > 0.6) { const l = g.lane === 1 ? pick([0, 2]) : 1; g.objs.push({ type: 'pax', x: LANES[l], y: -40, o: mkPerson(), t: 0, tutArrow: 1 }); }
+    else if (!alive('pax') && g.tutT > 0.6) { const l = g.lane === 1 ? pick([0, 2]) : 1; g.objs.push({ type: 'pax', x: LANES[l], y: -40 - AHEAD * 0.45, o: mkPerson(), t: 0, tutArrow: 1 }); }
   } else if (g.tut === 3) {
     if (g.tutOk) next();
-    else if (!alive('trike') && g.tutT > 0.6) g.objs.push({ type: 'trike', x: LANES[g.lane], y: -60, sv: 0.25, col: '#2563eb', roof: '#ffd23f', t: 0 });
+    else if (!alive('trike') && g.tutT > 0.6) g.objs.push({ type: 'trike', x: LANES[g.lane], y: -60 - AHEAD * 0.45, sv: 0.25, col: '#2563eb', roof: '#ffd23f', t: 0 });
   } else if (g.tut === 4) {
     if (g.delivered > 0) next();
     else if (g.seats === 0) { g.tut = 2; g.tutT = 0; }
-    else if (!alive('stop') && g.tutT > 0.6) g.objs.push({ type: 'stop', side: 0, x: LANES[0], y: -60, t: 0 });
+    else if (!alive('stop') && g.tutT > 0.6) g.objs.push({ type: 'stop', side: 0, x: LANES[0], y: -60 - AHEAD * 0.45, t: 0 });
   } else if (g.tut === 5 && g.tutT > 2.6) {
     save.tut = true; persist(); MODE = tutBack; if (!MODE) { toMenu(); return; } startGame();
   }
@@ -1634,9 +1682,9 @@ function drawTut() {
   c.fillStyle = '#ffd23f'; c.strokeStyle = '#1b1430'; c.lineWidth = 3;
   const arrow = (x, y, dir) => { c.beginPath(); c.moveTo(x, y + 14 * dir); c.lineTo(x - 13, y - 6 * dir); c.lineTo(x - 5, y - 6 * dir); c.lineTo(x - 5, y - 18 * dir); c.lineTo(x + 5, y - 18 * dir); c.lineTo(x + 5, y - 6 * dir); c.lineTo(x + 13, y - 6 * dir); c.closePath(); c.stroke(); c.fill(); };
   if (g.tut === 1) { c.font = '900 34px system-ui,Roboto,sans-serif'; c.fillStyle = '#ffd23f'; c.strokeText('⟵', 70 - bob, PY - 120); c.fillText('⟵', 70 - bob, PY - 120); c.strokeText('⟶', 290 + bob, PY - 120); c.fillText('⟶', 290 + bob, PY - 120); }
-  if (g.tut === 2) for (const o of g.objs) if (o.type === 'pax' && !o.done && o.y > 0) arrow(o.x, o.y - 70 + bob, 1);
+  if (g.tut === 2) for (const o of g.objs) if (o.type === 'pax' && !o.done && o.y > -AHEAD) { const q = SP(o.x, o.y, 2.4); arrow(q[0], q[1] - 8 + bob, 1); }
   if (g.tut === 3) { const hb = $('hornBtn').getBoundingClientRect(); arrow((hb.left + hb.width / 2 - OX) / SC, hb.top / SC - 30 + bob, 1); }
-  if (g.tut === 4) for (const o of g.objs) if (o.type === 'stop' && !o.done && o.y > 0) arrow(LANES[0], o.y - 60 + bob, 1);
+  if (g.tut === 4) for (const o of g.objs) if (o.type === 'stop' && !o.done && o.y > -AHEAD) { const q = SP(LANES[0], o.y, 2); arrow(q[0], q[1] + bob, 1); }
   c.restore();
 }
 function pauseGame() { if (state !== 'play' || G.dead) return; Voice.stop(); state = 'pause'; syncToggles(); show('pause'); Snd.suspend(); }
@@ -1753,6 +1801,7 @@ onTap('albumBtn', () => { Snd.sfx('click'); albumScreen(); });
 onTap('lcGo', () => { Snd.sfx('click'); closeLearn(); });
 onTap('qNext', () => { Snd.sfx('click'); quizNext(); });
 onTap('setBtn', () => { Snd.sfx('click'); settingsScreen(); });
+for (const b of $('viewSeg').children) onTap(b, () => { if (b.dataset.v === '3d' && !(R3D && R3D.init())) { Snd.sfx('no'); return; } setView(b.dataset.v); save.viewAuto = false; persist(); Snd.sfx('click'); settingsScreen(); });
 for (const b of $('diffSeg').children) onTap(b, () => { save.diff = b.dataset.d; persist(); Snd.sfx('click'); settingsScreen(); });
 for (const [id, k] of [['bigBtn', 'big'], ['hzBtn', 'hz'], ['autoBtn', 'auto']]) onTap(id, () => { save[k] = !save[k]; persist(); document.body.classList.toggle('big', !!save.big); Snd.sfx('click'); settingsScreen(); });
 // progress backup: a copyable code with a checksum
@@ -1955,7 +2004,8 @@ function seaAt(side, y) { const lv = world.lv; if (!lv || !lv.sea) return false;
 function bridgeAt(y) { const lv = world.lv; if (!lv || !lv.bridge) return false; const m = lvMeters(y); return lv.bridge.some(r => m >= r[0] && m < r[1]); }
 function nearLandmark(side, y, pad) {
   const lv = world.lv; if (!lv) return false;
-  return lv.items.some(it => (it.side === side || side < 0) && Math.abs(yOfMeter(it.at) - y) < (it.finish ? 190 : 140) + (pad || 0));
+  // in 3D the camera looks up the road, so also keep the stretch in front of a landmark clear (larger y = nearer the camera)
+  return lv.items.some(it => { if (!(it.side === side || side < 0)) return false; const d = y - yOfMeter(it.at), r = (it.finish ? 190 : 140) + (pad || 0); return d > -r && d < r + (AHEAD ? 520 : 0); });
 }
 
 /* --- top-down landmarks beside the road --- */
@@ -2348,7 +2398,7 @@ function levelUpd(g) {
   for (const it of g.items) {
     if (it.spawned) continue;
     const y = yOfMeter(it.at);
-    if (y > -260) { it.spawned = 1; g.objs.push({ type: it.finish ? 'finish' : 'lm', c: it.c, side: it.side, x: it.side ? 330 : 30, y, t: 0 }); }
+    if (y > -260 - AHEAD) { it.spawned = 1; g.objs.push({ type: it.finish ? 'finish' : 'lm', c: it.c, side: it.side, x: it.side ? 330 : 30, y, t: 0 }); }
   }
   const m = (world.scroll - world.base) / 10;
   g.prog = clamp(m / lv.len, 0, 1);
@@ -2710,6 +2760,7 @@ function settingsScreen() {
   $('vibBtn').textContent = t('vibrate') + ': ' + t(save.vib ? 'on' : 'off'); $('vibBtn').classList.toggle('off', !save.vib);
   $('gfxBtn').textContent = t('gfx') + ': ' + t(save.gfx === 'low' ? 'low' : 'high');
   for (const b of $('diffSeg').children) b.classList.toggle('on', b.dataset.d === save.diff);
+  for (const b of $('viewSeg').children) b.classList.toggle('on', b.dataset.v === (R3D && R3D.on() ? '3d' : '2d'));
   $('fbBtn').style.display = FEEDBACK_EMAIL ? '' : 'none';
   for (const [id, k, key] of [['bigBtn', 'big', 'bigText'], ['hzBtn', 'hz', 'hazard'], ['autoBtn', 'auto', 'autoSteer']]) { $(id).textContent = t(key) + ': ' + t(save[k] ? 'on' : 'off'); $(id).classList.toggle('off', !save[k]); }
   show('settings');
@@ -2756,6 +2807,7 @@ function resize() {
   cv.width = Math.round(vw * DPR); cv.height = Math.round(vh * DPR);
   cv.style.width = vw + 'px'; cv.style.height = vh + 'px';
   dark.width = cv.width; dark.height = cv.height;
+  if (typeof R3D !== 'undefined' && R3D && R3D.on()) R3D.resize();
   document.documentElement.style.setProperty('--gw', Math.min(vw, W * SC) + 'px');
 }
 let last = performance.now();
@@ -2769,10 +2821,11 @@ function frame(ts) {
 }
 let perfT = 0, perfN = 0;
 function perfCheck(dt) {
-  if (save.gfx === 'low' || save.gfxAuto || state !== 'play') { perfT = 0; perfN = 0; return; }
+  if (state !== 'play' || (save.gfxAuto || save.gfx === 'low') && (save.viewAuto || !(R3D && R3D.on()))) { perfT = 0; perfN = 0; return; }
   perfT += dt; perfN++;
   if (perfT > 6) { const fps = perfN / perfT; perfT = 0; perfN = 0;
-    if (fps < 34) { save.gfx = 'low'; save.gfxAuto = true; LOWGFX = true; persist(); resize(); _stand.__k = 0; const el = $('toast'); el.textContent = t('lowAuto'); el.classList.remove('on'); void el.offsetWidth; el.classList.add('on'); } }
+    if (fps < 26 && save.gfx === 'low' && R3D && R3D.on()) { save.viewAuto = true; R3D.setOn(false); save.view = '2d'; persist(); AHEAD = 0; const el = $('toast'); el.textContent = t('lowAuto'); el.classList.remove('on'); void el.offsetWidth; el.classList.add('on'); return; }
+    if (fps < 34 && save.gfx !== 'low') { save.gfx = 'low'; save.gfxAuto = true; LOWGFX = true; persist(); resize(); if (R3D && R3D.on()) R3D.resize(); _stand.__k = 0; const el = $('toast'); el.textContent = t('lowAuto'); el.classList.remove('on'); void el.offsetWidth; el.classList.add('on'); } }
 }
 function step(ts) {
   const dt = Math.min(0.034, Math.max(0, (ts - last) / 1000)); last = ts;
@@ -2789,7 +2842,8 @@ function step(ts) {
 }
 window.addEventListener('resize', () => { resize(); });
 LOWGFX = save.gfx === 'low'; document.body.classList.toggle('big', !!save.big);
-resize(); makeRoadTex(); worldInit(); LANG = detectLang(); applyLang(); toMenu();
+resize(); makeRoadTex();
+if (typeof R3D !== 'undefined' && R3D && save.view === '3d') R3D.setOn(true); worldInit(); LANG = detectLang(); applyLang(); toMenu();
 { const id = randomTipId(), st2 = $('stip'), b0 = document.createElement('b'); b0.textContent = '💡 ' + t('didYou'); st2.append(b0, document.createTextNode(fact(id)));
   setTimeout(() => { $('splash').classList.add('out'); setTimeout(() => $('splash').remove(), 600); }, 1800); }
 requestAnimationFrame(frame);

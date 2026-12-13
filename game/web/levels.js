@@ -500,3 +500,8 @@ ar: ['بالعبّارة إلى باناي ونيغروس! كنائس قديمة
   };
   for (const l in U) K.forEach((k, i) => D.ui[l][k] = U[l][i]);
 })();
+/* v6: 3D view setting */
+(function () {
+  const U = { en: ['View', 'Classic'], fil: ['Tanaw', 'Klasiko'], ceb: ['Tan-aw', 'Klasiko'], es: ['Vista', 'Clásica'], pt: ['Visão', 'Clássica'], fr: ['Vue', 'Classique'], de: ['Ansicht', 'Klassisch'], it: ['Vista', 'Classica'], id: ['Tampilan', 'Klasik'], vi: ['Góc nhìn', 'Cổ điển'], th: ['มุมมอง', 'คลาสสิก'], ja: ['視点', 'クラシック'], ko: ['시점', '클래식'], zh: ['视角', '经典'], hi: ['व्यू', 'क्लासिक'], ar: ['العرض', 'كلاسيكي'] };
+  for (const l in U) { window.LEVEL_DATA.ui[l].view = U[l][0]; window.LEVEL_DATA.ui[l].classic = U[l][1]; }
+})();

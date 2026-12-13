@@ -52,6 +52,12 @@ Then run the workflow again (Actions > Build Android game > Run workflow). The
 
 Each GitHub build has a higher version code automatically, so you can upload a new build any time.
 
+## 3D view
+The game draws its world with Three.js r149 (`web/lib/three.min.js`, MIT licence in `web/lib/THREE_LICENSE.txt`),
+bundled so the app still works offline. `web/r3d.js` turns the game's road positions into a 3D scene with a camera
+behind the jeepney. Settings > View switches to the Classic top-down view; slow phones switch to Low graphics
+and then to Classic on their own.
+
 ## For teachers
 `teacher/worksheet_en.pdf`, `worksheet_fil.pdf` and `worksheet_ceb.pdf` are printable history worksheets with
 every postcard fact by level, a 28-question "What year?" quiz and an answer key. Regenerate them after
