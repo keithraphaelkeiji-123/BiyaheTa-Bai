@@ -180,7 +180,7 @@ h2{margin:0 0 4px;font-size:34px;font-weight:900;font-style:italic;color:var(--y
 #progDots i.fin{background:#e63946;border-radius:3px}
 #progJeep{position:absolute;top:-6px;width:18px;height:18px;margin-left:-9px;border-radius:50%;background:#ffd23f;border:3px solid #1b1430;transition:left .2s linear}
 #card{position:absolute;left:10px;right:10px;top:calc(env(safe-area-inset-top) + 124px);display:flex;gap:9px;align-items:center;background:rgba(255,247,230,.95);color:#1b1430;border-radius:12px;padding:6px;box-shadow:0 8px 22px rgba(0,0,0,.4),0 0 0 3px #1b1430;transform:translateY(-16px) scale(.96);opacity:0;transition:.3s;pointer-events:none}
-#card.on{transform:none;opacity:1}
+#card.on{transform:none;opacity:1;pointer-events:auto;cursor:pointer}
 #pcCv{position:static;width:84px;height:63px;border-radius:8px;flex:0 0 auto;border:3px solid #fff;box-shadow:0 0 0 1px #c9b28a}
 .pctx{min-width:0;flex:1}
 .pcnew{font:900 11px/1 system-ui,Roboto,sans-serif;color:#e63946;text-transform:uppercase}
@@ -327,6 +327,7 @@ body.big .ltext,body.big .atx,body.big .small,body.big .qopts button{font-size:1
       <div class="setrow"><button class="ibtn" id="musBtn"></button><label class="small" for="musVol" data-i="musVol"></label><input type="range" id="musVol" min="0" max="100"></div>
       <div class="setrow two"><button class="ibtn" id="vibBtn"></button><button class="ibtn" id="gfxBtn"></button></div>
       <div class="setrow"><label class="small" data-i="diff"></label><div class="seg" id="diffSeg"><button data-d="easy" data-i="easy"></button><button data-d="normal" data-i="normal"></button><button data-d="hard" data-i="hard"></button></div></div>
+      <div class="setrow"><label class="small" data-i="pcWhen"></label><div class="seg" id="pcSeg"><button data-p="end" data-i="pcEnd"></button><button data-p="now" data-i="pcNow"></button></div></div>
       <div class="setrow"><label class="small" data-i="view"></label><div class="seg" id="viewSeg"><button data-v="3d">3D</button><button data-v="2d" data-i="classic"></button></div></div>
       <div class="setrow two"><button class="ibtn" id="bigBtn"></button><button class="ibtn" id="hzBtn"></button></div>
       <div class="setrow two"><button class="ibtn" id="autoBtn"></button><button class="ibtn" id="bkBtn" data-i="backup"></button></div>
@@ -439,7 +440,7 @@ const save = {
   music: store.get('music', true), tut: store.get('tut', false), runs: store.get('runs', 0),
   stars: store.get('stars', {}), album: store.get('album', {}), horn: store.get('horn', 'classic'), horns: store.get('horns', ['classic']),
   sfxVol: store.get('sfxVol', 1), musVol: store.get('musVol', 0.8), vib: store.get('vib', true), gfx: store.get('gfx', 'high'), badges: store.get('badges', {}), stats: store.get('stats', { pax: 0 }),
-  streak: store.get('streak', { last: 0, n: 0 }), week: store.get('week', null), view: store.get('view', '3d'), viewAuto: store.get('viewAuto', false), diff: store.get('diff', 'normal'), big: store.get('big', false), hz: store.get('hz', false), auto: store.get('auto', false), gfxAuto: store.get('gfxAuto', false), learn: store.get('learn', false), dailyDone: store.get('dailyDone', 0), accOwn: store.get('accOwn', []), accOn: store.get('accOn', [])
+  streak: store.get('streak', { last: 0, n: 0 }), week: store.get('week', null), pcMode: store.get('pcMode', 'end'), view: store.get('view', '3d'), viewAuto: store.get('viewAuto', false), diff: store.get('diff', 'normal'), big: store.get('big', false), hz: store.get('hz', false), auto: store.get('auto', false), gfxAuto: store.get('gfxAuto', false), learn: store.get('learn', false), dailyDone: store.get('dailyDone', 0), accOwn: store.get('accOwn', []), accOn: store.get('accOn', [])
 };
 const DIFFS = { easy: { spd: 0.86, obst: 0.65, fuel: 0.7, gas: 1.5, pay: 0.8 }, normal: { spd: 1, obst: 1, fuel: 1, gas: 1, pay: 1 }, hard: { spd: 1.14, obst: 1.3, fuel: 1.25, gas: 0.75, pay: 1.35 } };
 const DF = () => DIFFS[save.diff] || DIFFS.normal;
@@ -1228,7 +1229,7 @@ const CRASH = { barrier: 1, jeep: 1, trike: 1, carabao: 1, tartanilla: 1, rival:
 function newGame() {
   G = { t: 0, speed: 260, dist: 0, pesos: 0, fuel: 100, hearts: 3, seats: 0, delivered: 0, lane: 1, px: LANES[1], tilt: 0, inv: 0,
         hornCd: 0, shake: 0, flash: 0, objs: [], rowAcc: 0, nextGap: 380, rowIdx: 0, prevFree: 1, reserved: [0, 0, 0], nextStop: 7,
-        dead: false, deadT: 0, reason: '', dustT: 0, lastHud: '', hits: 0, prog: 0, pw: { turbo: 0, magnet: 0, double: 0 }, rain: 0, quizList: [], qi: 0, qRight: 0 };
+        dead: false, deadT: 0, reason: '', rideCards: [], cardsShown: 0, dustT: 0, lastHud: '', hits: 0, prog: 0, pw: { turbo: 0, magnet: 0, double: 0 }, rain: 0, quizList: [], qi: 0, qRight: 0 };
   G.lv = MODE ? LEVELS[MODE - 1] : null; G.night = !!(NIGHT && G.lv); G.auto = !!save.auto;
   G.items = G.lv ? G.lv.items.map(it => Object.assign({}, it)) : [];
   world.lv = G.lv; world.base = world.scroll; worldInit();
@@ -1368,10 +1369,11 @@ function updPlay(dt) {
     if (g.fuel <= 0) { g.fuel = 0; die('fuel'); }
   } else {
     g.speed = Math.max(0, g.speed - 650 * dt); g.deadT += dt;
-    if (g.deadT > (g.won ? 2.2 : 1.2) && state === 'play') { if (g.won) { if (g.quizList.length && !g.quizDone) showQuiz(); else showWin(); } else showOver(); }
+    if (g.deadT > (g.won ? 2.2 : 1.2) && state === 'play') { if (!rideCardsDone()) showRideCards(); else if (g.won) { if (g.quizList.length && !g.quizDone) showQuiz(); else showWin(); } else showOver(); }
   }
   const tx = LANES[g.lane], dx = tx - g.px;
   g.px += dx * Math.min(1, dt * (g.rain > 0.5 ? 9 : 15)); g.tilt = clamp(dx * 0.006, -0.28, 0.28);
+  if (cardT > 0) { cardT -= dt; if (cardT <= 0) $('card').classList.remove('on'); }
   g.inv = Math.max(0, g.inv - dt); g.hornCd = Math.max(0, g.hornCd - dt); g.hailCd = Math.max(0, (g.hailCd || 0) - dt);
   g.shake = Math.max(0, g.shake - dt * 2); g.flash = Math.max(0, g.flash - dt);
   for (const k in g.pw) g.pw[k] = Math.max(0, g.pw[k] - dt); g.pwCd = Math.max(0, (g.pwCd || 0) - dt);
@@ -1839,6 +1841,7 @@ onTap('albumBtn', () => { Snd.sfx('click'); albumScreen(); });
 onTap('lcGo', () => { Snd.sfx('click'); closeLearn(); });
 onTap('qNext', () => { Snd.sfx('click'); quizNext(); });
 onTap('setBtn', () => { Snd.sfx('click'); settingsScreen(); });
+for (const b of $('pcSeg').children) onTap(b, () => { save.pcMode = b.dataset.p; persist(); Snd.sfx('click'); settingsScreen(); });
 for (const b of $('viewSeg').children) onTap(b, () => { if (b.dataset.v === '3d' && !(R3D && R3D.init())) { Snd.sfx('no'); return; } setView(b.dataset.v); save.viewAuto = false; persist(); Snd.sfx('click'); settingsScreen(); });
 for (const b of $('diffSeg').children) onTap(b, () => { save.diff = b.dataset.d; persist(); Snd.sfx('click'); settingsScreen(); });
 for (const [id, k] of [['bigBtn', 'big'], ['hzBtn', 'hz'], ['autoBtn', 'auto']]) onTap(id, () => { save[k] = !save[k]; persist(); document.body.classList.toggle('big', !!save.big); Snd.sfx('click'); settingsScreen(); });
@@ -2404,11 +2407,23 @@ function drawPost2D(c, id, w, h, noBg) {
 
 /* --- postcard popup --- */
 let cardQ = [], cardT = 0;
+// passing a landmark: by default the game keeps going and a small postcard slides in (tap it to read now);
+// the full postcards open at the finish, right before the quiz. Settings can switch back to "right away".
 function showCard(id) {
   if (!save.album[id]) { save.album[id] = 1; persist(); }
-  cardQ.push(id);
-  if (state === 'play') openLearn();
+  if (save.pcMode === 'now' || !G || state !== 'play' || G.dead) { cardQ.push(id); if (state === 'play') openLearn(); return; }
+  if (!G.rideCards.includes(id)) G.rideCards.push(id);
+  miniCard(id);
 }
+function miniCard(id) {
+  const el = $('card'), cvs = $('pcCv'), dp = Math.min(3, window.devicePixelRatio || 1); cvs.width = 84 * dp; cvs.height = 63 * dp;
+  const g = cvs.getContext('2d'); g.setTransform(dp, 0, 0, dp, 0, 0); drawPost(g, id, 84, 63);
+  $('pcNew').textContent = t('newCard'); $('pcTitle').textContent = LD.cards[id].title; $('pcText').textContent = '👆 ' + t('tapRead');
+  el.dataset.id = id; el.classList.remove('on'); void el.offsetWidth; el.classList.add('on'); cardT = 4.5; Snd.sfx('buy');
+}
+// show the postcards collected on this ride (end of a level or a crash), then carry on
+function rideCardsDone() { return !G || G.cardsShown || !G.rideCards.length; }
+function showRideCards() { G.cardsShown = 1; $('card').classList.remove('on'); cardQ = G.rideCards.slice(); openLearn(); }
 // the game pauses and the postcard sits in front of the player until they continue
 function openLearn() {
   const id = cardQ.shift(); if (!id) return; $('lcStory').classList.remove('on');
@@ -2418,12 +2433,14 @@ function openLearn() {
   if (typeof LM3D !== 'undefined' && LM3D) setTimeout(() => LM3D.spin(cvs, id, w, h), 30);
   $('lcNew').textContent = t('newCard'); $('lcTitle').textContent = LD.cards[id].title; $('lcText').textContent = fact(id);
   $('lcRead').style.display = Voice.status() === 'nospeech' ? 'none' : '';
+  $('lcGo').textContent = G && G.dead ? t('go') : t('resume');
   learnId = id; show('learn'); Snd.sfx('buy'); buzz(25);
 }
 let learnId = null, countT = 0;
 function closeLearn() {
   if (state !== 'learn') return; Voice.stop();
   if (cardQ.length) { openLearn(); return; }
+  if (G && G.dead) { const g = G; if (g.won) { if (g.quizList.length && !g.quizDone) showQuiz(); else showWin(); } else showOver(); return; }
   state = 'count'; countT = 1.5; show(null); last = performance.now();
 }
 function nextCard() {
@@ -2435,6 +2452,7 @@ function nextCard() {
   el.classList.add('on'); cardT = 6; Snd.sfx('buy');
 }
 function cardUpd(dt) { if (state === 'count') { countT -= dt; if (countT <= 0) state = 'play'; } }
+onTap('card', () => { const id = $('card').dataset.id; if (state !== 'play' || !G || G.dead || !id) return; $('card').classList.remove('on'); cardT = 0; G.rideCards = G.rideCards.filter(x => x !== id); cardQ = [id]; openLearn(); });
 
 /* --- level spawning hook (called every frame while playing) --- */
 function levelUpd(g) {
@@ -2530,7 +2548,7 @@ function winLevel() {
   const mtr = Math.floor(g.dist / 10); if (mtr > save.best) save.best = mtr;
   save.stats.m = (save.stats.m || 0) + Math.floor(g.dist / 10);
   save.wallet += g.pesos; save.runs++; weekAdd(g.delivered); if (g.night) award('night'); persist();
-  const fin = lv.items.find(it => it.finish).c; showCard(fin);
+  const fin = lv.items.find(it => it.finish).c; if (!save.album[fin]) { save.album[fin] = 1; persist(); } if (!g.rideCards.includes(fin)) g.rideCards.push(fin);
   Snd.sfx('drop'); confetti(g.px, PY - 60, 60); buzz(60);
   g.winInfo = { ok, st };
   save.stats.pax = (save.stats.pax || 0) + g.delivered; award('first'); if (g.dailyOK) award('daily'); checkBadges();
@@ -2814,7 +2832,7 @@ function openTip(id, lvN) {
   const g = cvs.getContext('2d'); g.setTransform(dp, 0, 0, dp, 0, 0); drawPost(g, id, 320, 200);
   if (typeof LM3D !== 'undefined' && LM3D) setTimeout(() => LM3D.spin(cvs, id, 320, 200), 30);
   $('lcNew').textContent = '💡 ' + t('didYou'); $('lcTitle').textContent = LD.cards[id].title; $('lcText').textContent = fact(id);
-  $('lcRead').style.display = Voice.status() === 'nospeech' ? 'none' : '';
+  $('lcRead').style.display = Voice.status() === 'nospeech' ? 'none' : ''; $('lcGo').textContent = t('resume');
   show('learn');
 }
 function settingsScreen() {
@@ -2823,6 +2841,7 @@ function settingsScreen() {
   $('vibBtn').textContent = t('vibrate') + ': ' + t(save.vib ? 'on' : 'off'); $('vibBtn').classList.toggle('off', !save.vib);
   $('gfxBtn').textContent = t('gfx') + ': ' + t(save.gfx === 'low' ? 'low' : 'high');
   for (const b of $('diffSeg').children) b.classList.toggle('on', b.dataset.d === save.diff);
+  for (const b of $('pcSeg').children) b.classList.toggle('on', b.dataset.p === save.pcMode);
   for (const b of $('viewSeg').children) b.classList.toggle('on', b.dataset.v === (R3D && R3D.on() ? '3d' : '2d'));
   $('fbBtn').style.display = FEEDBACK_EMAIL ? '' : 'none';
   for (const [id, k, key] of [['bigBtn', 'big', 'bigText'], ['hzBtn', 'hz', 'hazard'], ['autoBtn', 'auto', 'autoSteer']]) { $(id).textContent = t(key) + ': ' + t(save[k] ? 'on' : 'off'); $(id).classList.toggle('off', !save[k]); }

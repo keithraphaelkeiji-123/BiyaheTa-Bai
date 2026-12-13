@@ -528,3 +528,12 @@ ar: ['بومة الليل', 'أكمل رحلة ليلية', 'سائق سريع',
   };
   for (const l in U) K.forEach((k, i) => window.LEVEL_DATA.ui[l][k] = U[l][i]);
 })();
+/* v9: when postcards open */
+(function () {
+  const U = { en: ['Postcards', 'At the finish', 'Right away', 'Tap to read'], fil: ['Mga postcard', 'Sa dulo', 'Agad-agad', 'I-tap para basahin'], ceb: ['Mga postcard', 'Sa kataposan', 'Dayon dayon', 'I-tap aron basahon'],
+    es: ['Postales', 'Al final', 'Al momento', 'Toca para leer'], pt: ['Cartões-postais', 'No final', 'Na hora', 'Toque para ler'], fr: ['Cartes postales', 'À l’arrivée', 'Tout de suite', 'Touche pour lire'],
+    de: ['Postkarten', 'Am Ziel', 'Sofort', 'Zum Lesen tippen'], it: ['Cartoline', 'All’arrivo', 'Subito', 'Tocca per leggere'], id: ['Kartu pos', 'Di akhir', 'Langsung', 'Ketuk untuk membaca'],
+    vi: ['Bưu thiếp', 'Khi về đích', 'Ngay lập tức', 'Chạm để đọc'], th: ['โปสการ์ด', 'ตอนเข้าเส้นชัย', 'ทันที', 'แตะเพื่ออ่าน'], ja: ['ポストカード', 'ゴールで', 'すぐに', 'タップして読む'],
+    ko: ['엽서', '도착할 때', '바로', '탭해서 읽기'], zh: ['明信片', '到终点时', '立即', '点击阅读'], hi: ['पोस्टकार्ड', 'फ़िनिश पर', 'तुरंत', 'पढ़ने के लिए टैप करें'], ar: ['البطاقات البريدية', 'عند النهاية', 'فورًا', 'انقر للقراءة'] };
+  for (const l in U) ['pcWhen', 'pcEnd', 'pcNow', 'tapRead'].forEach((k, i) => window.LEVEL_DATA.ui[l][k] = U[l][i]);
+})();
