@@ -1563,7 +1563,7 @@ function render() {
   drawGround(c); drawSea(c); drawRoad(c);
   const scen = world.scen.slice().sort((a, b) => (a.y + a.h / 2) - (b.y + b.h / 2));
   for (const s of scen) if (s.type !== 'palm' && s.type !== 'mango' && s.type !== 'pine') drawScen(c, s);
-  const inGame = G && (state === 'play' || state === 'pause' || state === 'over' || state === 'win');
+  const inGame = G && (state === 'play' || state === 'pause' || state === 'over' || state === 'win' || state === 'count' || state === 'learn' || state === 'quiz');
   if (inGame) {
     const objs = G.objs.slice().sort((a, b) => (ORDER[a.type] - ORDER[b.type]) || (a.y - b.y));
     for (const o of objs) if (ORDER[o.type] <= 1) drawObj(c, o);
@@ -1600,7 +1600,7 @@ function render() {
 
 // 3D view: Three.js draws the world; the 2D canvas on top carries speech bubbles, pop-up text and effects
 function render3D() {
-  const inGame = G && (state === 'play' || state === 'pause' || state === 'over' || state === 'win');
+  const inGame = G && (state === 'play' || state === 'pause' || state === 'over' || state === 'win' || state === 'count' || state === 'learn' || state === 'quiz');
   let tod = world.tod;
   if (inGame) tod = G.night ? 0.66 : G.lv ? (G.lv.tod0 + G.t / 600) % 1 : (0.12 + G.t / 120) % 1;
   const night = sstep(0.45, 0.53, tod) * (1 - sstep(0.86, 0.94, tod)), sunset = Math.max(0, 1 - Math.abs(tod - 0.43) / 0.08), dawn = Math.max(0, 1 - Math.abs(tod - 0.93) / 0.06);
