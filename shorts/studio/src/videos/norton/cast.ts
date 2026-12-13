@@ -416,7 +416,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
   };
   const flyers = (cx: number, cy: number, cz: number, n = 3, r = 9, kind: "gull" | "pigeon" = "gull", sc = 0.9) => { for (let k = 0; k < n; k++) { const a = t * 0.35 + k * 2.1, ph = PH(t + k * 0.3, 2.2, 6); card(out, `${kind}${ph}`, 200, 120, kind === "gull" ? gull(ph) : pigeon(ph), [cx + r * Math.cos(a), cy + 1.2 * Math.sin(a * 2 + k), cz + r * 0.6 * Math.sin(a)], sc, sc * 0.6); } };
   /** a burst of pigeons taking off from (x, z) at t0 */
-  const pigeonsUp = (x: number, y: number, z: number, t0: number, n = 7) => { if (t < t0) return; const u = t - t0; for (let k = 0; k < n; k++) { const a = hh(k, 61) * Math.PI * 2, ph = PH(t + k * 0.17, 4, 6); card(out, `pigeon${ph}`, 200, 120, pigeon(ph), [x + Math.cos(a) * (0.6 + 2.2 * u), y + 0.3 + u * (2.4 + 1.2 * hh(k, 62)), z + Math.sin(a) * (0.6 + 2.2 * u)], 0.42, 0.25); } };
+  const pigeonsUp = (x: number, y: number, z: number, t0: number, n = 7, a0 = 0, spread = Math.PI * 2) => { if (t < t0) return; const u = t - t0; for (let k = 0; k < n; k++) { const a = a0 + hh(k, 61) * spread, ph = PH(t + k * 0.17, 4, 6); card(out, `pigeon${ph}`, 200, 120, pigeon(ph), [x + Math.cos(a) * (0.6 + 2.2 * u), y + 0.3 + u * (2.4 + 1.2 * hh(k, 62)), z + Math.sin(a) * (0.6 + 2.2 * u)], 0.42, 0.25); } };
   const rain = (k: number) => {
     if (k < 0.55) return;
     const fwd = new THREE.Vector3(-cam.right.z, 0, cam.right.x);
@@ -438,7 +438,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       // hook: low under the Emperor as he throws up his arm; the flag ripples over the street, pigeons burst off the walk
       const [x, y, z] = EMP1;
       P({ i: 1, o: NORTON, key: "emp", at: EMP1, fo: stand(ex<Expr>(t, [0, "stern"], [T_EMP - 0.2, "proud"], [T_YES, "grin"]), { wave: t > T_EMP - 0.25 ? 1 : undefined, prop: t > T_EMP - 0.25 ? undefined : "cane", headTilt: -0.06 + 0.03 * Math.sin(t * 2) }) });
-      pigeonsUp(x + 0.8, y, z + 0.6, T_EMP - 0.1, 8);
+      pigeonsUp(x + 0.5, y, z - 0.5, T_EMP - 0.1, 8, -Math.PI / 2 - 0.5, 1.4); // fan out up the street, away from the lens (QA: one crossed the camera)
       card(out, `flag${PH(t, 1.5, 8)}`, 480, 300, flagDraw(PH(t, 1.5, 8)), Ci(-6.9, 7.6, 9.6), 1.9, 1.2, { yaw: Math.PI / 2 });
       // behind him on the walk: a gentleman lifts his newspaper and bows, a lady curtsies with her basket on "yes, Your Majesty"
       P({ i: 20, o: CIT(0), key: "c0", at: Ci(-8.3, SW, 9.6), fo: stand(ex<Expr>(t, [0, "neutral"], [T_SAID, "smile"]), { prop: "paper", headTilt: t > T_SAID ? 0.22 : 0, tilt: t > T_SAID ? 0.06 : 0 }) });

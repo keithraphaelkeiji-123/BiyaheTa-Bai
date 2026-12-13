@@ -19,6 +19,7 @@ const discTex = () => ctex("sunDisc2", 128, 128, (g) => {
 const STORM_SKY = ["#9aa2ac", "#8a939e", "#747e8a", "#626c78", "#545d68"];
 const STORM_CLOUD = { lit: "#9aa0aa", mid: "#7a8290", shade: "#5a6270" };
 
+const FIXED_SHADOW = new Set([20, 23]);
 export class World {
   root = new THREE.Group();
   private pool = new Pool();
@@ -82,6 +83,18 @@ export class World {
     }
     return r;
   }
+  private shadowPinCache = new Map<number, { c: THREE.Vector3; r: number }>();
+  private shotShadowPin(id: number, s: ShotDef) {
+    let v = this.shadowPinCache.get(id);
+    if (!v) {
+      const pts: THREE.Vector3[] = [];
+      for (let f = s.a; f < s.b; f += 2) { const c = camAt(id, f), p = V(...c.pos), d = V(...c.look).sub(p).normalize(); pts.push(p.clone().addScaledVector(d, 10)); }
+      const cen = pts.reduce((a, b) => a.add(b), new THREE.Vector3()).multiplyScalar(1 / pts.length);
+      const r = Math.ceil(Math.max(...pts.map((q) => q.distanceTo(cen))) + 22);
+      v = { c: cen, r }; this.shadowPinCache.set(id, v);
+    }
+    return v;
+  }
   private shotSun(id: number, s: ShotDef) {
     let v = this.sunCache.get(id);
     if (v) return v;
@@ -127,9 +140,13 @@ export class World {
     this.sun.color.set(L.sunCol); this.sun.intensity = L.sunI;
     let Rr = this.shotShadowR(id, s);
     if (inside) Rr = 10;
+    // shots whose look swings far out to sea (20, 23): the box following the look point dropped the hill's near shadows
+    // mid-shot (QA pops at 55.2 s, 65.7 s). Pin one box per shot around the camera path instead.
+    const pin = FIXED_SHADOW.has(id) ? this.shotShadowPin(id, s) : null;
+    const sfoc = pin ? pin.c : focus; if (pin) Rr = pin.r;
     { const right = new THREE.Vector3(0, 1, 0).cross(sunDir).normalize(), up = sunDir.clone().cross(right).normalize();
-      const tx = (2 * Rr) / this.sun.shadow.mapSize.x, a = focus.dot(right), b = focus.dot(up);
-      const sf = focus.clone().addScaledVector(right, Math.round(a / tx) * tx - a).addScaledVector(up, Math.round(b / tx) * tx - b);
+      const tx = (2 * Rr) / this.sun.shadow.mapSize.x, a = sfoc.dot(right), b = sfoc.dot(up);
+      const sf = sfoc.clone().addScaledVector(right, Math.round(a / tx) * tx - a).addScaledVector(up, Math.round(b / tx) * tx - b);
       this.sun.position.copy(sf).addScaledVector(sunDir, 300); this.sun.target.position.copy(sf); }
     const sc = this.sun.shadow.camera;
     sc.left = -Rr; sc.right = Rr; sc.top = Rr; sc.bottom = -Rr; sc.near = 20; sc.far = 600; sc.updateProjectionMatrix();
