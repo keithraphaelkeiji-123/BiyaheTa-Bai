@@ -71,6 +71,8 @@ def main():
                 print(row); report.append(row)
     open(os.path.join(ROOT, 'qa_report.txt'), 'w', encoding='utf-8').write('\n'.join(report) + '\n')
     print(f'{bad} clip(s) need a look')
+    lj = os.path.join(ROOT, 'lines.js'); txt = open(lj, encoding='utf-8').read().replace('window.VOICE_CLIPS = false;', 'window.VOICE_CLIPS = true;')
+    open(lj, 'w', encoding='utf-8').write(txt)
 
 if __name__ == '__main__':
     main()

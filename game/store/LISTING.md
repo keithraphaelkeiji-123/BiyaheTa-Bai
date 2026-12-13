@@ -19,8 +19,12 @@ LUGAR LANG stops for a big bonus. But watch out: potholes, roadworks, parked jee
 slow-walking carabaos are all in your way. Hit the BUSINA to honk them aside!
 
 FEATURES
-• 4 levels through real Cebu: Colon and the Basilica del Santo Niño, Osmeña Boulevard and the Capitol, the South Road Properties and the CCLEX bridge, and Mactan, where Lapu-Lapu defeated Magellan in 1521
-• Collect 13 history postcards of landmarks and heroes like Lapu-Lapu, León Kilat, Sergio Osmeña and José Rizal
+• 6 levels through real Cebu: Colon and the Basilica del Santo Niño, Osmeña Boulevard and the Capitol, the South Road Properties and the CCLEX bridge, Mactan where Lapu-Lapu defeated Magellan in 1521, the Sinulog festival, and the Busay hills with the Taoist Temple and the Temple of Leah
+• The game pauses at every landmark with a history postcard you can read or listen to, then quizzes you at the finish line
+• Collect 19 history postcards of landmarks and heroes like Lapu-Lapu, León Kilat, Sergio Osmeña and José Rizal
+• Learn mode for kids and classrooms: no crashes, no fuel, just drive and learn
+• Daily challenge, power-ups (Turbo, Magnet, Double Fare), traffic checkpoints, a rival jeepney and rainy days
+• Dress up your jeepney with roof cargo, chrome trumpets and fiesta flags
 • Simple one-thumb controls: swipe or tap left and right
 • Pick up passengers, fill your seats, and drop them off for bonus fares
 • Keep your tank full: grab gas cans before you run dry
