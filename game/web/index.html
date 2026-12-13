@@ -657,25 +657,27 @@ function drawCoin(c, x, y, t) {
 }
 
 function drawStop(c, o, t) {
-  const y = o.y;
+  // curbside loading bay in one outer lane (left or right), with a waiting shed on that sidewalk
+  const y = o.y, side = o.side || 0, lx = LANES[side ? 2 : 0], x0 = lx - 38, bw = 76;
   c.save();
-  c.fillStyle = 'rgba(255,210,63,0.2)'; c.fillRect(ROAD_L + 4, y - 46, ROAD_R - ROAD_L - 8, 92);
-  c.strokeStyle = '#ffd23f'; c.lineWidth = 4; c.strokeRect(ROAD_L + 6, y - 44, ROAD_R - ROAD_L - 12, 88);
-  c.save(); c.beginPath(); c.rect(ROAD_L + 6, y - 44, ROAD_R - ROAD_L - 12, 88); c.clip();
-  c.strokeStyle = 'rgba(255,210,63,0.55)'; c.lineWidth = 3;
-  for (let i = 0; i < 24; i++) { const xx = ROAD_L + i * 14; c.beginPath(); c.moveTo(xx, y - 44); c.lineTo(xx - 12, y - 30); c.moveTo(xx, y + 30); c.lineTo(xx - 12, y + 44); c.stroke(); }
+  c.fillStyle = 'rgba(255,210,63,0.22)'; c.fillRect(x0, y - 52, bw, 104);
+  c.strokeStyle = '#ffd23f'; c.lineWidth = 3.5; c.setLineDash([10, 6]); c.strokeRect(x0 + 2, y - 50, bw - 4, 100); c.setLineDash([]);
+  c.save(); c.beginPath(); c.rect(x0 + 2, y - 50, bw - 4, 100); c.clip();
+  c.strokeStyle = 'rgba(255,210,63,0.5)'; c.lineWidth = 3;
+  for (let i = 0; i < 9; i++) { const xx = x0 + i * 12; c.beginPath(); c.moveTo(xx, y - 50); c.lineTo(xx - 10, y - 38); c.moveTo(xx, y + 38); c.lineTo(xx - 10, y + 50); c.stroke(); }
   c.restore();
-  c.fillStyle = o.done ? 'rgba(255,255,255,0.55)' : '#fff';
-  c.font = 'italic 900 27px system-ui,Roboto,sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
-  c.fillText('LUGAR LANG', 180, y + 1);
-  // waiting sheds
-  for (const side of [0, 1]) {
-    const sx = side ? 306 : 0, sw = 54;
-    c.fillStyle = 'rgba(0,0,0,0.25)'; c.fillRect(sx + 4, y - 26, sw, 56);
-    c.fillStyle = '#1d4ed8'; c.fillRect(sx, y - 30, sw, 56);
-    c.fillStyle = '#2b62f0'; for (let i = 0; i < 5; i++) c.fillRect(sx, y - 30 + i * 12, sw, 5);
-    c.fillStyle = '#ffd23f'; c.fillRect(sx + (side ? 0 : sw - 6), y - 30, 6, 56);
-  }
+  c.fillStyle = o.done ? 'rgba(255,255,255,0.5)' : '#fff';
+  c.font = 'italic 900 17px system-ui,Roboto,sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
+  c.fillText('LUGAR', lx, y - 9); c.fillText('LANG', lx, y + 11);
+  if (!o.done) { c.fillStyle = 'rgba(255,210,63,0.85)'; const d = side ? 1 : -1, ax = 180 + d * 6;
+    c.beginPath(); c.moveTo(ax - d * 10, y - 70); c.lineTo(ax + d * 14, y - 82); c.lineTo(ax - d * 10, y - 94); c.closePath(); c.fill(); }
+  const sx = side ? 306 : 0, sw = 54;
+  box3d(c, sx + 4, y - 28, sw - 8, 52, 20, '#9aa3ab');
+  c.save(); liftT(c, 20);
+  c.fillStyle = '#1d4ed8'; c.fillRect(sx, y - 32, sw, 60);
+  c.fillStyle = '#2b62f0'; for (let i = 0; i < 5; i++) c.fillRect(sx, y - 32 + i * 12, sw, 5);
+  c.fillStyle = '#ffd23f'; c.fillRect(sx + (side ? 0 : sw - 7), y - 32, 7, 60);
+  c.restore();
   c.restore();
 }
 
@@ -957,7 +959,8 @@ function fxDraw(c) {
     const a = clamp(t.life * 2, 0, 1), s = t.big ? 22 : 15;
     c.direction = /[\u0590-\u08FF]/.test(t.s) ? 'rtl' : 'ltr';
     c.globalAlpha = a; c.font = 'italic 900 ' + s + 'px system-ui,Roboto,sans-serif';
-    c.lineWidth = 4; c.strokeStyle = '#1b1430'; c.lineJoin = 'round'; c.strokeText(t.s, t.x, t.y); c.fillStyle = t.col; c.fillText(t.s, t.x, t.y);
+    const hw = c.measureText(t.s).width / 2 + 6, tx = clamp(t.x, Math.min(180, hw), Math.max(180, W - hw));
+    c.lineWidth = 4; c.strokeStyle = '#1b1430'; c.lineJoin = 'round'; c.strokeText(t.s, tx, t.y); c.fillStyle = t.col; c.fillText(t.s, tx, t.y);
   }
   c.globalAlpha = 1; c.direction = 'ltr';
 }
@@ -988,9 +991,10 @@ function spawnRow() {
   let gap = 170 + g.speed * 0.42 + rnd(0, 140) * (1 - d * 0.5);
   if (g.rowIdx >= g.nextStop && !(g.lv && (nearLandmark(-1, y, 80) || bridgeAt(y)))) {
     g.nextStop = g.rowIdx + ri(8, 11);
-    g.objs.push({ type: 'stop', x: 180, y, t: 0 });
-    for (let i = 0; i < 2; i++) g.objs.push({ type: 'deco', x: i ? 330 : 30, y: y + 8, o: mkPerson(), t: rnd(0, 3) });
-    g.reserved = [0, 0, 0]; g.nextGap = gap + 80; return;
+    const side = Math.random() < 0.5 ? 0 : 1;
+    g.objs.push({ type: 'stop', side, x: LANES[side ? 2 : 0], y, t: 0 });
+    for (let i = 0; i < 2; i++) g.objs.push({ type: 'deco', x: side ? 322 + i * 16 : 22 + i * 16, y: y + 30 + i * 4, o: mkPerson(), t: rnd(0, 3) });
+    g.reserved = [0, 0, 0]; g.prevFree = side ? 2 : 0; g.nextGap = gap + 80; return;
   }
   let cand = [0, 1, 2].filter(l => Math.abs(l - g.prevFree) <= 1 && !g.reserved[l]);
   if (!cand.length) cand = [0, 1, 2].filter(l => !g.reserved[l]);
@@ -1127,12 +1131,14 @@ function updPlay(dt) {
     if (o.type === 'stop') {
       if (o.y > PY - 30) {
         o.done = 1;
-        if (g.seats > 0) {
+        const inBay = Math.abs(g.px - LANES[o.side ? 2 : 0]) < 42;
+        if (!inBay) { if (g.seats > 0) { addTxt(clamp(LANES[o.side ? 2 : 0], 80, W - 80), PY - 90, t('missed'), '#ff8080', true); Snd.sfx('full'); } }
+        else if (g.seats > 0) {
           const full = g.seats >= CAP, bonus = g.seats * 4 + (full ? 30 : 0);
           g.pesos += bonus; g.delivered += g.seats;
           addTxt(g.px, PY - 90, t('fStop', bonus), '#ffd23f', true);
           if (full) addTxt(g.px, PY - 120, t('fFullBonus'), '#7fd1ff');
-          for (let i = 0; i < Math.min(g.seats, 6); i++) { const side = i % 2; const o2 = mkPerson(); fx.push({ k: 'hop', x: g.px, y: PY, tx: () => side ? 330 : 30, ty: () => PY - 10 - i * 6, t: -i * 0.06, dur: 0.45, life: 1, o: o2 }); }
+          for (let i = 0; i < Math.min(g.seats, 6); i++) { const side = o.side; const o2 = mkPerson(); fx.push({ k: 'hop', x: g.px, y: PY, tx: () => side ? 330 : 30, ty: () => PY - 10 - i * 6, t: -i * 0.06, dur: 0.45, life: 1, o: o2 }); }
           { const s = Voice.say('thanks', true); if (s) addTxt(clamp(g.px, 70, W - 70), PY - 150, s, '#fff'); }
           confetti(g.px, PY - 40, 26); g.seats = 0; g.fuel = Math.min(100, g.fuel + 6);
           Snd.sfx('drop'); buzz(40);
@@ -1223,7 +1229,7 @@ function lighting(c, night, sunset, dawn) {
   if (G) for (const o of G.objs) {
     if (o.type === 'trike') hole(o.x - 12, o.y - 60, 40, 0.7, 0.7, 1.5);
     if (o.type === 'jeep') hole(o.x, o.y - 70, 40, 0.5, 0.8, 1.4);
-    if (o.type === 'stop') { hole(30, o.y, 50, 0.9); hole(330, o.y, 50, 0.9); }
+    if (o.type === 'stop') { hole(o.side ? 330 : 30, o.y, 50, 0.9); hole(LANES[o.side ? 2 : 0], o.y, 46, 0.6); }
     if (o.type === 'gas' || o.type === 'coin' || o.type === 'pax') hole(o.x, o.y - 8, 28, 0.7);
     if (o.type === 'barrier' || o.type === 'pothole' || o.type === 'carabao') hole(o.x, o.y, 40, 0.55);
   }
@@ -1580,7 +1586,9 @@ for (const l in LD.ui) T[l] = Object.assign({}, LD.ui[l], T[l] || {});
     ko: ['경적', '클래식', '에어 혼', '멜로디 경적'], zh: ['喇叭', '经典', '气喇叭', '音乐喇叭'], hi: ['हॉर्न', 'क्लासिक', 'एयर हॉर्न', 'म्यूज़िकल हॉर्न'], ar: ['الأبواق', 'كلاسيكي', 'بوق هوائي', 'بوق موسيقي'] };
   for (const l in HN) Object.assign(T[l] = T[l] || {}, { hornT: HN[l][0], h_classic: HN[l][1], h_air: HN[l][2], h_music: HN[l][3] });
   const LI = { en: 'Listen', fil: 'Pakinggan', ceb: 'Paminawa', es: 'Escuchar', pt: 'Ouvir', fr: 'Écouter', de: 'Anhören', it: 'Ascolta', id: 'Dengarkan', vi: 'Nghe', th: 'ฟัง', ja: '聞く', ko: '듣기', zh: '收听', hi: 'सुनें', ar: 'استمع' };
-  for (const l in LI) T[l].listen = LI[l]; }
+  for (const l in LI) T[l].listen = LI[l];
+  const MI = { en: 'Missed the stop!', fil: 'Lumampas sa hintuan!', ceb: 'Nalabyan ang hunonganan!', es: '¡Te pasaste la parada!', pt: 'Passou do ponto!', fr: 'Arrêt raté !', de: 'Haltestelle verpasst!', it: 'Fermata mancata!', id: 'Halte terlewat!', vi: 'Lỡ trạm rồi!', th: 'เลยป้ายแล้ว!', ja: '停留所を通り過ぎた！', ko: '정류장을 놓쳤어요!', zh: '错过站点了！', hi: 'स्टॉप छूट गया!', ar: 'فاتتك المحطة!' };
+  for (const l in MI) T[l].missed = MI[l]; }
 const LEVELS = LD.levels;
 let MODE = 0; // 0 = endless, 1..n = level
 const fact = id => (LD.facts[LANG] && LD.facts[LANG][id]) || LD.facts.en[id] || '';
