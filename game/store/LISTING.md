@@ -2,8 +2,10 @@
 
 ## App name (max 30 characters)
 ```
-Biyahe Ta, Bai! Jeepney Rush
+Biyahe' ta Bai Travel & Tours
 ```
+The full name "Biyahe' ta Bai Travel and Tours" is 31 characters; Google Play allows 30, so the listing uses "&".
+Inside the game and on the phone the full name is used.
 
 ## Short description (max 80 characters)
 ```
@@ -37,7 +39,7 @@ FEATURES
 • Plays completely offline
 • No ads, no tracking, no data collected
 
-How far can your jeepney go? Biyahe ta, bai!
+How far can your jeepney go? Biyahe' ta, Bai!
 ```
 
 ## Category and tags
@@ -66,7 +68,7 @@ How far can your jeepney go? Biyahe ta, bai!
 
 The game itself switches automatically to the phone's language (16 languages, changeable with the globe
 button on the title screen). Add these so each country's Play Store page matches. Keep the app name the
-same in every language: `Biyahe Ta, Bai! Jeepney Rush`. Bisaya (Cebuano) is in the game but is not a
+same in every language: `Biyahe' ta Bai Travel & Tours`. Bisaya (Cebuano) is in the game but is not a
 Play Store listing language, so Filipino covers the Philippines.
 
 ## Filipino (fil)

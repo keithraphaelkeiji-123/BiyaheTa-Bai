@@ -1,4 +1,4 @@
-# Biyahe Ta, Bai! (jeepney rush game)
+# Biyahe' ta Bai Travel and Tours (jeepney game)
 
 An original, offline, one-thumb arcade game: drive a jeepney through Cebu, pick up passengers, drop them
 at LUGAR LANG stops, grab gas, and honk tricycles and carabaos out of the way.
@@ -41,7 +41,7 @@ Then run the workflow again (Actions > Build Android game > Run workflow). The
 ## 3. Publish on Google Play
 1. Create a Google Play developer account at https://play.google.com/console (one-time US$25 fee,
    ID verification).
-2. **Create app**: name "Biyahe Ta, Bai! Jeepney Rush", Game, Free.
+2. **Create app**: name "Biyahe' ta Bai Travel & Tours" (Google Play allows 30 characters, so "&" replaces "and"), Game, Free.
 3. Fill in the store listing from `store/LISTING.md` and upload the graphics in `store/`.
 4. Complete the forms (Data safety, Content rating, Target audience, Ads); answers are in `store/LISTING.md`.
 5. Upload the `.aab` to **Testing > Closed testing** first. New personal developer accounts must run a

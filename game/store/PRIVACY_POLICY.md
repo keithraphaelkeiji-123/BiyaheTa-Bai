@@ -1,8 +1,8 @@
-# Privacy Policy: Biyahe Ta, Bai!
+# Privacy Policy: Biyahe' ta Bai Travel and Tours
 
 Last updated: December 13, 2026
 
-Biyahe Ta, Bai! is an offline game. It does not collect, store on a server, share or sell any personal
+Biyahe' ta Bai Travel and Tours is an offline game. It does not collect, store on a server, share or sell any personal
 information.
 
 - No account, sign-in or registration.
