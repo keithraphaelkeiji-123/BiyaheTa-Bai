@@ -52,16 +52,20 @@ var LM3D = typeof THREE === 'undefined' ? null : (() => {
   }
   /* ---------- people (bronze statues and festival dancers) ---------- */
   function person(g, o) {
-    o = Object.assign({ x: 0, z: 0, y: 0, h: 1.8, mat: null, skin: '#c68642', shirt: '#e63946', pants: '#2b2b30', pose: 'stand', ry: 0, coat: false }, o);
+    o = Object.assign({ x: 0, z: 0, y: 0, h: 1.8, mat: null, skin: '#c68642', shirt: '#e63946', pants: '#2b2b30', pose: 'stand', ry: 0, coat: false, hair: null, bag: null }, o);
     const p = new T.Group(), u = o.h / 1.8, m = k => o.mat || M(k === 'skin' ? o.skin : k === 'shirt' ? o.shirt : o.pants, o.mat ? null : { roughness: 0.8 });
     for (const sx of [-0.12, 0.12]) C(p, m('pants'), 0.09 * u, 0.85 * u, sx * u, 0, 0);
     B(p, m('shirt'), 0.46 * u, 0.62 * u, 0.26 * u, 0, 0.85 * u, 0);
     if (o.coat) { const c = C(p, m('shirt'), 0.3 * u, 0.6 * u, 0, 0.45 * u, 0); c.scale.z = 0.36 * u; }
     S(p, m('skin'), 0.14 * u, 0, 1.62 * u, 0); C(p, m('skin'), 0.06 * u, 0.12 * u, 0, 1.43 * u, 0);
-    const arm = (side, ang, fw) => { const a = new T.Group(); a.position.set(side * 0.29 * u, 1.42 * u, 0); a.rotation.z = side * ang; a.rotation.x = -(fw || 0); C(a, m('shirt'), 0.065 * u, 0.62 * u, 0, -0.62 * u, 0); S(a, m('skin'), 0.07 * u, 0, -0.64 * u, 0); p.add(a); return a; };
+    if (o.hair && !o.mat) { const hr = add(p, new T.SphereGeometry(0.5, 14, 8, 0, 6.3, 0, Math.PI * 0.55), M(o.hair), 0, 1.65 * u, -0.01 * u, 0.3 * u, 0.3 * u, 0.3 * u); }
+    if (o.bag && !o.mat) B(p, M(o.bag), 0.12 * u, 0.3 * u, 0.26 * u, -0.32 * u, 0.75 * u, 0);
+    p.userData.arms = [];
+    const arm = (side, ang, fw) => { const a = new T.Group(); a.position.set(side * 0.29 * u, 1.42 * u, 0); a.rotation.z = side * ang; a.rotation.x = -(fw || 0); C(a, m('shirt'), 0.065 * u, 0.62 * u, 0, -0.62 * u, 0); S(a, m('skin'), 0.07 * u, 0, -0.64 * u, 0); p.add(a); p.userData.arms.push(a); return a; };
     if (o.pose === 'bolo') { arm(-1, 0.15); const a = arm(1, 2.6, 0.2); B(a, o.mat || M('#c9ced3', { metalness: 0.8, roughness: 0.3 }), 0.06 * u, 0.6 * u, 0.12 * u, 0, -1.25 * u, 0); }
     else if (o.pose === 'warrior') { const l = arm(-1, 0.5, 0.6); const sh = C(l, o.mat || M('#5a3d1a'), 0.32 * u, 0.06 * u, 0, -0.5 * u, 0.12 * u); sh.rotation.x = Math.PI / 2; sh.scale.z = 1.6; const a = arm(1, 2.7, 0.1); B(a, o.mat || M('#c9ced3', { metalness: 0.8 }), 0.06 * u, 0.9 * u, 0.1 * u, 0, -1.45 * u, 0); }
     else if (o.pose === 'dance') { arm(-1, 2.3, 0.3); arm(1, 2.3, -0.3); }
+    else if (o.pose === 'wave') { arm(-1, 0.15); arm(1, 2.7, 0.2); }
     else if (o.pose === 'hand') { arm(-1, 0.12); arm(1, 1.2, 0.9); }
     else if (o.pose === 'book') { arm(-1, 0.4, 0.9); arm(1, 0.12); }
     else { arm(-1, 0.12); arm(1, 0.12); }
@@ -373,5 +377,5 @@ var LM3D = typeof THREE === 'undefined' ? null : (() => {
   function stop() { spinEl = null; cancelAnimationFrame(raf); }
   // a copy of the model for the 3D road scene
   function clone(id) { const m = build(id); const c = m.clone(true); c.userData = Object.assign({}, m.userData); return c; }
-  return { ok: () => setup(), draw, snap, spin, stop, clone, build };
+  return { ok: () => setup(), draw, snap, spin, stop, clone, build, person: (g, o) => person(g, o), kalesa: () => BUILD._kalesa(new T.Group()) };
 })();

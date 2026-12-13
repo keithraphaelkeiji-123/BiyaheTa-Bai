@@ -32,9 +32,12 @@ FEATURES
 • The game pauses at every landmark with a 3D history postcard: the landmark turns in front of you and you can spin it with your finger, read the story or listen to it, then take the quiz at the finish line
 • Collect 38 history postcards of landmarks and heroes like Lapu-Lapu, León Kilat, Sergio Osmeña and José Rizal
 • Learn mode for kids and classrooms: no crashes, no fuel, just drive and learn
+• Daily streak rewards, a weekly challenge and 15 badges
+• 3D garage showroom: spin your jeepney and see every paint job and accessory
+• Weather and light: rain with puddles on the road, sunsets, moving sea, night rides
 • Daily challenge, power-ups (Turbo, Magnet, Double Fare), traffic checkpoints, a rival jeepney and rainy days
 • Dress up your jeepney with roof cargo, chrome trumpets and fiesta flags, and earn special paint jobs by completing the album
-• 10 badges to earn, volume and graphics settings for every phone
+• Badges to earn, volume and graphics settings for every phone
 • Simple one-thumb controls: swipe or tap left and right
 • Pick up passengers, fill your seats, and drop them off for bonus fares
 • Keep your tank full: grab gas cans before you run dry

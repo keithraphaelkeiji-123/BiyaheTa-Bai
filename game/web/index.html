@@ -190,6 +190,8 @@ h2{margin:0 0 4px;font-size:34px;font-weight:900;font-style:italic;color:var(--y
 .lvcard{display:flex;gap:12px;align-items:center;text-align:start;background:rgba(255,255,255,.1);border:2px solid rgba(255,255,255,.18);border-radius:16px;padding:10px;color:#fff;cursor:pointer;font:inherit}
 .lvcard canvas{position:static;width:96px;height:72px;border-radius:10px;flex:0 0 auto}
 .lvcard.lock{opacity:.55}
+.dcard.wk{background:linear-gradient(135deg,#2563eb,#7b3fbf)}.wbar{height:6px;border-radius:4px;background:rgba(255,255,255,.25);margin-top:5px;overflow:hidden}.wbar div{height:100%;background:#ffd23f}
+#showroom{position:static;width:100%;height:190px;display:block;border-radius:16px;background:linear-gradient(#8fd3ff,#e8f6ff);margin:4px 0 10px;touch-action:none;cursor:grab}
 #bkCode{width:100%;height:110px;border-radius:12px;border:2px solid #ffd23f;background:#120d22;color:#fff;font:12px/1.3 monospace;padding:8px;resize:none;word-break:break-all}
 body.big .ltext,body.big .atx,body.big .small,body.big .qopts button{font-size:1.18em!important}body.big .ltitle{font-size:1.15em}
 .ibtn.on2{background:#2b9348}
@@ -437,7 +439,7 @@ const save = {
   music: store.get('music', true), tut: store.get('tut', false), runs: store.get('runs', 0),
   stars: store.get('stars', {}), album: store.get('album', {}), horn: store.get('horn', 'classic'), horns: store.get('horns', ['classic']),
   sfxVol: store.get('sfxVol', 1), musVol: store.get('musVol', 0.8), vib: store.get('vib', true), gfx: store.get('gfx', 'high'), badges: store.get('badges', {}), stats: store.get('stats', { pax: 0 }),
-  view: store.get('view', '3d'), viewAuto: store.get('viewAuto', false), diff: store.get('diff', 'normal'), big: store.get('big', false), hz: store.get('hz', false), auto: store.get('auto', false), gfxAuto: store.get('gfxAuto', false), learn: store.get('learn', false), dailyDone: store.get('dailyDone', 0), accOwn: store.get('accOwn', []), accOn: store.get('accOn', [])
+  streak: store.get('streak', { last: 0, n: 0 }), week: store.get('week', null), view: store.get('view', '3d'), viewAuto: store.get('viewAuto', false), diff: store.get('diff', 'normal'), big: store.get('big', false), hz: store.get('hz', false), auto: store.get('auto', false), gfxAuto: store.get('gfxAuto', false), learn: store.get('learn', false), dailyDone: store.get('dailyDone', 0), accOwn: store.get('accOwn', []), accOn: store.get('accOn', [])
 };
 const DIFFS = { easy: { spd: 0.86, obst: 0.65, fuel: 0.7, gas: 1.5, pay: 0.8 }, normal: { spd: 1, obst: 1, fuel: 1, gas: 1, pay: 1 }, hard: { spd: 1.14, obst: 1.3, fuel: 1.25, gas: 0.75, pay: 1.35 } };
 const DF = () => DIFFS[save.diff] || DIFFS.normal;
@@ -594,9 +596,20 @@ const Snd = (() => {
     amb.sea.gain.setTargetAtTime(sea * (0.07 + 0.05 * Math.sin(t0 * 0.8)), t0, 0.3);
     amb.crowd.gain.setTargetAtTime(crowd * 0.06, t0, 0.3); amb.rain.gain.setTargetAtTime(rain * 0.08, t0, 0.3);
   }
+  // diesel jeepney engine: two detuned low oscillators, a chugging tremolo and a lowpass that opens with speed
+  let eng = null;
+  function engine(v) {
+    if (!ac) return; if (!save.sfx) v = 0;
+    if (!eng) { if (v <= 0) return; const o1 = ac.createOscillator(), o2 = ac.createOscillator(), lp = ac.createBiquadFilter(), g = ac.createGain(), trem = ac.createOscillator(), tg = ac.createGain(), mix = ac.createGain();
+      o1.type = 'sawtooth'; o2.type = 'square'; o1.frequency.value = 42; o2.frequency.value = 63; lp.type = 'lowpass'; lp.frequency.value = 260; lp.Q.value = 2;
+      trem.type = 'square'; trem.frequency.value = 9; tg.gain.value = 0.35; mix.gain.value = 0.65; trem.connect(tg); tg.connect(mix.gain);
+      o1.connect(lp); o2.connect(lp); lp.connect(mix); mix.connect(g); g.gain.value = 0; g.connect(sfxG); o1.start(); o2.start(); trem.start(); eng = { o1, o2, lp, g, trem }; }
+    const t0 = ac.currentTime; eng.g.gain.setTargetAtTime(v > 0 ? 0.05 + v * 0.05 : 0, t0, 0.15);
+    eng.o1.frequency.setTargetAtTime(38 + v * 34, t0, 0.3); eng.o2.frequency.setTargetAtTime(57 + v * 51, t0, 0.3); eng.trem.frequency.setTargetAtTime(7 + v * 9, t0, 0.3); eng.lp.frequency.setTargetAtTime(220 + v * 520, t0, 0.3);
+  }
   function suspend() { if (ac && ac.state === 'running') ac.suspend(); }
   function resume() { if (ac && ac.state === 'suspended') ac.resume(); }
-  return { init, sfx, apply, suspend, resume, setSong, ambient };
+  return { init, sfx, apply, suspend, resume, setSong, ambient, engine };
 })();
 /* ================= passenger voices (recorded per language, see voice/lines.js) ================= */
 const Voice = (() => {
@@ -656,7 +669,7 @@ const Voice = (() => {
   }
   try { if (window.speechSynthesis) { speechSynthesis.getVoices(); speechSynthesis.onvoiceschanged = () => {}; } } catch (e) {}
   function stop() { try { if (cur) cur.pause(); if (window.BaiTTS) window.BaiTTS.stop(); else if (window.speechSynthesis) speechSynthesis.cancel(); } catch (e) {} }
-  return { load, say, stop, unlock, test, status, read: txt => speak(txt, 'n') };
+  return { load, say, stop, unlock, test, status, read: txt => speak(txt, 'n'), bark: txt => { if (performance.now() < busyUntil || status() !== 'ok') return; busyUntil = performance.now() + 2500; speak(txt, 'm'); } };
 })();
 function buzz(ms) { if (save.vib && navigator.vibrate) try { navigator.vibrate(ms); } catch (e) {} }
 
@@ -1341,7 +1354,7 @@ function die(reason) {
   g.newBest = m > save.best; if (g.newBest) save.best = m;
   if (PAYM() !== 1) g.pesos = Math.round(g.pesos * PAYM());
   save.stats.m = (save.stats.m || 0) + Math.floor(g.dist / 10);
-  save.wallet += g.pesos; save.runs++; save.stats.pax = (save.stats.pax || 0) + g.delivered; persist();
+  save.wallet += g.pesos; save.runs++; save.stats.pax = (save.stats.pax || 0) + g.delivered; weekAdd(g.delivered); persist();
   if (!g.lv && m >= 2000) award('far'); checkBadges();
 }
 
@@ -1373,6 +1386,9 @@ function updPlay(dt) {
     const good = l => g.objs.filter(o => (o.type === 'pax' || o.type === 'gas' || o.type === 'coin') && !o.done && Math.abs(o.x - LANES[l]) < 30 && o.y > PY - 380 && o.y < PY - 40).length + (g.seats && g.objs.some(o => o.type === 'stop' && !o.done && o.y > PY - 420 && LANES[o.side ? 2 : 0] === LANES[l]) ? 3 : 0);
     let best = g.lane, sc = -1e9; for (const l of [0, 1, 2]) { if (Math.abs(l - g.lane) > 1) continue; const v = (danger(l) ? -100 : 0) + good(l) - Math.abs(l - g.lane) * 0.3; if (v > sc) { sc = v; best = l; } }
     if (best !== g.lane) move(Math.sign(best - g.lane)); } }
+  // the driver calls out the route, like a real barker
+  if (!g.dead && !g.tut) { g.barkT = (g.barkT === undefined ? 6 : g.barkT) - dt;
+    if (g.barkT <= 0) { g.barkT = rnd(14, 22); if (g.seats < CAP) { const rt = ['COLON', 'CAPITOL', 'SRP', 'MACTAN', 'CARBON', 'BUSAY', 'TAGBILARAN', 'INTRAMUROS', 'VIGAN', 'ILOILO', 'DAVAO'][(MODE || 1) - 1] || 'COLON'; const txt2 = rt + '! ' + rt + '! Sakay na!'; addTxt(g.px, PY - 150, txt2, '#ffd23f'); Voice.bark(rt.charAt(0) + rt.slice(1).toLowerCase() + '! ' + rt.charAt(0) + rt.slice(1).toLowerCase() + '! Sakay na!'); } } }
   if (!g.dead) { if (g.tut) tutUpd(g, dt); else { g.rowAcc += g.speed * dt; if (g.rowAcc >= g.nextGap) { g.rowAcc = 0; spawnRow(); } } }
   if (!G) return;
   if (g.lv) levelUpd(g);
@@ -1410,7 +1426,7 @@ function updPlay(dt) {
         if (!inBay) { if (g.seats > 0) { addTxt(clamp(LANES[o.side ? 2 : 0], 80, W - 80), PY - 90, t('missed'), '#ff8080', true); Snd.sfx('full'); } if (g.rush) { addTxt(clamp(g.px, 90, W - 90), PY - 120, t('rushLost'), '#ff8080'); g.rush = 0; } }
         else if (g.seats > 0) {
           const full = g.seats >= CAP, rb = (g.rush || 0) * 15, bonus = (g.seats * 4 + (full ? 30 : 0) + rb) * (g.pw.double > 0 ? 2 : 1);
-          if (rb) { addTxt(g.px, PY - 150, t('rushBonus', rb * (g.pw.double > 0 ? 2 : 1)), '#ffd23f', true); g.rush = 0; }
+          if (rb) { save.stats.rush = (save.stats.rush || 0) + rb / 15; addTxt(g.px, PY - 150, t('rushBonus', rb * (g.pw.double > 0 ? 2 : 1)), '#ffd23f', true); g.rush = 0; }
           g.pesos += bonus; g.delivered += g.seats;
           addTxt(g.px, PY - 90, t('fStop', bonus), '#ffd23f', true);
           if (full) addTxt(g.px, PY - 120, t('fFullBonus'), '#7fd1ff');
@@ -1446,7 +1462,7 @@ function updPlay(dt) {
       } else if (o.type === 'pw') {
         o.done = 1; o.gone = 1; g.pw[o.kind] = PW[o.kind].dur; Snd.sfx('power'); buzz(40); addTxt(g.px, PY - 110, t(PW[o.kind].key), PW[o.kind].col, true);
       } else if (o.type === 'coin') {
-        o.done = 1; o.gone = 1; g.pesos += 1; Snd.sfx('coin'); buzz(6); fx.push({ k: 'glint', x: o.x, y: o.y - 20, vx: 0, vy: -60, t: 0, life: 0.4 });
+        o.done = 1; o.gone = 1; g.pesos += 1; Snd.sfx('coin'); buzz(6); save.stats.coins = (save.stats.coins || 0) + 1; fx.push({ k: 'glint', x: o.x, y: o.y - 20, vx: 0, vy: -60, t: 0, life: 0.4 });
       }
     }
   }
@@ -1657,7 +1673,7 @@ function toMenu() { Snd.setSong(0); Snd.ambient(0, 0, 0); state = 'menu'; if (wo
 function startGame() {
   Snd.init();
   if (!save.tut) { startTutorial(MODE); return; }
-  newGame(); state = 'play'; show(null); Snd.sfx('horn');
+  newGame(); state = 'play'; show(null); Snd.sfx('horn'); checkStreak();
   if (G.lv) { addTxt(180, H * 0.4, t('lvl', MODE) + ': ' + G.lv.name, '#ffd23f', true); openTip(randomTipId(), MODE); }
   Snd.setSong(G.lv ? ({ downtown: 0, boulevard: 1, seaside: 2, mactan: 3, sinulog: 4, hills: 5, bohol: 2, manila: 1, vigan: 0, negros: 4, mindanao: 3 })[G.lv.theme] || 0 : 0);
 }
@@ -1726,6 +1742,7 @@ function syncToggles() {
 }
 function garage() {
   state = 'garage'; $('gWallet').textContent = save.wallet;
+  if (typeof R3D !== 'undefined' && R3D && R3D.init()) { let sr = $('showroom'); if (!sr) { sr = document.createElement('canvas'); sr.id = 'showroom'; $('glist').before(sr); } setTimeout(() => R3D.showroom(sr, Object.assign({}, paintById(save.paint), { acc: save.accOn })), 20); }
   const L = $('glist'); L.innerHTML = '';
   for (const p of PAINTS) {
     const own = save.owned.includes(p.id), sel = save.paint === p.id;
@@ -1982,7 +1999,7 @@ function detectLang() {
   }
   return 'en';
 }
-function t(k, a, b) { let s = (T[LANG] && T[LANG][k] !== undefined) ? T[LANG][k] : T.en[k]; if (a !== undefined) s = s.replace('{0}', a); if (b !== undefined) s = s.replace('{1}', b); return s; }
+function t(k, a, b) { let s = (T[LANG] && T[LANG][k] !== undefined) ? T[LANG][k] : T.en[k]; if (a !== undefined) s = s.split('{0}').join(a); if (b !== undefined) s = s.split('{1}').join(b); return s; }
 function applyLang() {
   document.documentElement.lang = LANG === 'ceb' ? 'ceb' : LANG;
   document.documentElement.dir = LANG === 'ar' ? 'rtl' : 'ltr';
@@ -2450,7 +2467,12 @@ function levelsScreen() {
   const s1 = document.createElement('span'); s1.textContent = dI.done ? t('dDone') : t('lvl', dI.lv) + ' · ' + LEVELS[dI.lv - 1].name + ': ' + dailyText(dI);
   dt2.append(b1, s1); db.append(dt2); if (!dI.done) { const rw = document.createElement('i'); rw.textContent = '₱' + dI.reward; db.append(rw); }
   db.onclick = () => { if (dI.done) { Snd.sfx('no'); return; } Snd.sfx('click'); DAILY = true; NIGHT = false; MODE = dI.lv; startGame(); };
-  top.append(db, lb);
+  const wI = weekInfo(), wb = document.createElement('div'); wb.className = 'dcard wk' + (wI.done ? ' done' : '');
+  { const d1 = document.createElement('div'), b2 = document.createElement('b'), s2 = document.createElement('span'), bar = document.createElement('i');
+    b2.textContent = '🗓️ ' + t('weekly'); s2.textContent = wI.done ? t('weekDone') : t('weekPax', WEEK_TARGET, Math.min(WEEK_TARGET, wI.pax));
+    const pr = document.createElement('div'); pr.className = 'wbar'; const pf = document.createElement('div'); pf.style.width = Math.min(100, wI.pax / WEEK_TARGET * 100) + '%'; pr.append(pf);
+    d1.append(b2, s2, pr); wb.append(d1); if (!wI.done) { bar.textContent = '₱' + WEEK_REWARD; wb.append(bar); } }
+  top.append(db, wb, lb);
   LEVELS.forEach((lv, i) => {
     const n = i + 1, unlocked = n === 1 || (save.stars[n - 1] || 0) > 0, st = save.stars[n] || 0;
     const fin = lv.items.find(it => it.finish).c;
@@ -2507,7 +2529,7 @@ function winLevel() {
   if (DAILY) { const d = dailyInfo(); g.dailyOK = !d.done && d.lv === n && (d.type === 'pax' ? g.delivered >= d.target : d.type === 'coins' ? earned >= d.target : g.hits === 0); if (g.dailyOK) { save.dailyDone = d.k; g.pesos += d.reward; } }
   const mtr = Math.floor(g.dist / 10); if (mtr > save.best) save.best = mtr;
   save.stats.m = (save.stats.m || 0) + Math.floor(g.dist / 10);
-  save.wallet += g.pesos; save.runs++; persist();
+  save.wallet += g.pesos; save.runs++; weekAdd(g.delivered); if (g.night) award('night'); persist();
   const fin = lv.items.find(it => it.finish).c; showCard(fin);
   Snd.sfx('drop'); confetti(g.px, PY - 60, 60); buzz(60);
   g.winInfo = { ok, st };
@@ -2751,7 +2773,18 @@ function drawJeep3D(c, x, y, p, rot, t, seats) {
 
 /* ================= v3: settings, splash, tips, badges, album rewards ================= */
 let LOWGFX = false;
-const BADGES = [['first', '🚐'], ['pax', '👥'], ['cards', '📜'], ['levels', '🏝️'], ['stars', '⭐'], ['quiz', '🧠'], ['close', '😎'], ['daily', '📅'], ['far', '🛣️'], ['rich', '💰']];
+const BADGES = [['first', '🚐'], ['pax', '👥'], ['cards', '📜'], ['levels', '🏝️'], ['stars', '⭐'], ['quiz', '🧠'], ['close', '😎'], ['daily', '📅'], ['far', '🛣️'], ['rich', '💰'], ['night', '🌙'], ['rush', '⚡'], ['coins', '🪙'], ['streak', '🔥'], ['weekly', '🗓️']];
+// daily streak and weekly challenge
+function dayIndex() { const d = new Date(); return Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5); }
+const WEEK_TARGET = 60, WEEK_REWARD = 800;
+function weekInfo() { const k = Math.floor((dayIndex() + 3) / 7), w = save.week && save.week.k === k ? save.week : { k, pax: 0, done: 0 }; return w; }
+function weekAdd(n) { const w = weekInfo(); w.pax += n; save.week = w; if (!w.done && w.pax >= WEEK_TARGET) { w.done = 1; save.wallet += WEEK_REWARD; award('weekly'); toast2('🗓️ ' + t('weekDone') + ' +₱' + WEEK_REWARD); } }
+function checkStreak() {
+  const d = dayIndex(), st = save.streak || { last: 0, n: 0 }; if (st.last === d) return;
+  st.n = st.last === d - 1 ? st.n + 1 : 1; st.last = d; save.streak = st; const rw = Math.min(200, 20 * st.n); save.wallet += rw; persist();
+  setTimeout(() => toast2('🔥 ' + t('streakT', st.n, rw)), 900); if (st.n >= 7) award('streak');
+}
+function toast2(msg) { const el = $('toast'); el.textContent = msg; el.classList.remove('on'); void el.offsetWidth; el.classList.add('on'); Snd.sfx('buy'); }
 function award(id) {
   if (save.badges[id]) return; save.badges[id] = 1; persist();
   const el = $('toast'); el.textContent = '🏅 ' + t('b_' + id); el.classList.remove('on'); void el.offsetWidth; el.classList.add('on'); Snd.sfx('buy'); buzz([20, 30, 20]);
@@ -2763,6 +2796,7 @@ function checkBadges() {
   if (LEVELS.every((_, i) => (save.stars[i + 1] || 0) > 0)) award('levels');
   if (LEVELS.every((_, i) => (save.stars[i + 1] || 0) >= 3)) award('stars');
   if (save.wallet >= 5000) award('rich');
+  if ((save.stats.rush || 0) >= 10) award('rush'); if ((save.stats.coins || 0) >= 1000) award('coins');
   // album rewards: special paint jobs
   const lv13 = LEVELS.slice(0, 3).flatMap(l => l.items.map(i => i.c));
   if (lv13.every(id => save.album[id]) && !save.owned.includes('pamana')) save.owned.push('pamana');
@@ -2857,6 +2891,7 @@ function perfCheck(dt) {
     if (fps < 34 && save.gfx !== 'low') { save.gfx = 'low'; save.gfxAuto = true; LOWGFX = true; persist(); resize(); if (R3D && R3D.on()) R3D.resize(); _stand.__k = 0; const el = $('toast'); el.textContent = t('lowAuto'); el.classList.remove('on'); void el.offsetWidth; el.classList.add('on'); } }
 }
 function step(ts) {
+  Snd.engine(state === 'play' && G && !G.dead ? clamp((G.speed - 150) / 450, 0, 1) : 0);
   const dt = Math.min(0.034, Math.max(0, (ts - last) / 1000)); last = ts;
   if (state === 'pause' || state === 'learn') { render(); return; }
   if (state === 'count') { cardUpd(dt); render(); drawCount(); return; }
