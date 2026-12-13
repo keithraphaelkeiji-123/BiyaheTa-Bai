@@ -143,7 +143,7 @@ h2{margin:0 0 4px;font-size:34px;font-weight:900;font-style:italic;color:var(--y
 #hornLbl{font-weight:900}
 .lcard{width:100%;max-width:360px;background:#fff7e6;color:#1b1430;border-radius:20px;padding:14px 14px 16px;box-shadow:0 0 0 4px #1b1430,0 14px 40px rgba(0,0,0,.5);display:flex;flex-direction:column;gap:9px;text-align:start;transform:rotate(-1.2deg);animation:pop .32s cubic-bezier(.2,1.4,.4,1)}
 @keyframes pop{from{transform:scale(.6) rotate(-6deg);opacity:0}}
-.lcard{transform-style:preserve-3d}#learn.on .lcard,#quiz.on .lcard{animation:pcflip .55s cubic-bezier(.2,.9,.3,1.2)}
+.lcard{transform-style:preserve-3d}.pcwrap{position:relative}.pcflip{position:absolute;right:10px;bottom:12px;border:0;border-radius:10px;padding:5px 9px;background:rgba(27,20,48,.8);color:#fff;font:800 12px system-ui,Roboto,sans-serif;cursor:pointer}#learn.on .lcard,#quiz.on .lcard{animation:pcflip .55s cubic-bezier(.2,.9,.3,1.2)}
 @keyframes pcflip{from{transform:perspective(900px) rotateY(-75deg) rotateX(12deg) scale(.85);opacity:0}to{transform:perspective(900px) rotateY(0) rotateX(0) scale(1);opacity:1}}
 .lcard canvas{cursor:grab;position:static;width:100%;height:auto;aspect-ratio:16/10;border-radius:12px;border:4px solid #fff;box-shadow:0 0 0 1px #c9b28a}
 .lnew{font:900 13px/1 system-ui,Roboto,sans-serif;color:#e63946;text-transform:uppercase;letter-spacing:.5px}
@@ -309,7 +309,7 @@ body.big .ltext,body.big .atx,body.big .small,body.big .qopts button{font-size:1
     <div class="lcard">
       <div class="lstory" id="lcStory"><canvas id="lcDrv" width="88" height="88"></canvas><div><b id="lcDrvN"></b><div id="lcDrvT"></div></div></div>
       <div class="lnew" id="lcNew"></div>
-      <canvas id="lcCv"></canvas>
+      <div class="pcwrap"><canvas id="lcCv"></canvas><button class="pcflip"></button></div>
       <div class="ltitle" id="lcTitle"></div>
       <div class="ltext" id="lcText"></div>
       <div class="row" style="flex-wrap:nowrap">
@@ -353,7 +353,7 @@ body.big .ltext,body.big .atx,body.big .small,body.big .qopts button{font-size:1
     <h2 data-i="quizT"></h2>
     <div class="lcard qcard">
       <div class="lnew" id="qNum"></div>
-      <canvas id="qCv"></canvas>
+      <div class="pcwrap"><canvas id="qCv"></canvas><button class="pcflip"></button></div>
       <div class="ltitle" id="qTitle"></div>
       <div class="small qq" data-i="quizQ"></div>
       <div class="ltext" id="qText"></div>
@@ -410,6 +410,7 @@ body.big .ltext,body.big .atx,body.big .small,body.big .qopts button{font-size:1
 
 <script src="voice/lines.js"></script>
 <script src="levels.js"></script>
+<script src="photos/photos.js"></script>
 <script src="lib/three.min.js"></script>
 <script src="lm3d.js"></script>
 <script src="r3d.js"></script>
@@ -440,7 +441,7 @@ const save = {
   music: store.get('music', true), tut: store.get('tut', false), runs: store.get('runs', 0),
   stars: store.get('stars', {}), album: store.get('album', {}), horn: store.get('horn', 'classic'), horns: store.get('horns', ['classic']),
   sfxVol: store.get('sfxVol', 1), musVol: store.get('musVol', 0.8), vib: store.get('vib', true), gfx: store.get('gfx', 'high'), badges: store.get('badges', {}), stats: store.get('stats', { pax: 0 }),
-  streak: store.get('streak', { last: 0, n: 0 }), week: store.get('week', null), pcMode: store.get('pcMode', 'end'), view: store.get('view', '3d'), viewAuto: store.get('viewAuto', false), diff: store.get('diff', 'normal'), big: store.get('big', false), hz: store.get('hz', false), auto: store.get('auto', false), gfxAuto: store.get('gfxAuto', false), learn: store.get('learn', false), dailyDone: store.get('dailyDone', 0), accOwn: store.get('accOwn', []), accOn: store.get('accOn', [])
+  streak: store.get('streak', { last: 0, n: 0 }), week: store.get('week', null), pcMode: store.get('pcMode', 'end'), pcView: store.get('pcView', 'photo'), view: store.get('view', '3d'), viewAuto: store.get('viewAuto', false), diff: store.get('diff', 'normal'), big: store.get('big', false), hz: store.get('hz', false), auto: store.get('auto', false), gfxAuto: store.get('gfxAuto', false), learn: store.get('learn', false), dailyDone: store.get('dailyDone', 0), accOwn: store.get('accOwn', []), accOn: store.get('accOn', [])
 };
 const DIFFS = { easy: { spd: 0.86, obst: 0.65, fuel: 0.7, gas: 1.5, pay: 0.8 }, normal: { spd: 1, obst: 1, fuel: 1, gas: 1, pay: 1 }, hard: { spd: 1.14, obst: 1.3, fuel: 1.25, gas: 0.75, pay: 1.35 } };
 const DF = () => DIFFS[save.diff] || DIFFS.normal;
@@ -2186,7 +2187,26 @@ function drawSea(c) {
 
 /* --- side-view postcard art --- */
 // postcards show the 3D model of the landmark (lm3d.js); the hand-drawn art is the fallback when WebGL is missing
-function drawPost(c, id, w, h, noBg) {
+// real photos (photos/*.jpg), preloaded; a postcard shows the photo, or the 3D model when there is none
+const PH = {};
+(window.PHOTOS || []).forEach(id => { const im = new Image(); im.src = 'photos/' + id + '.jpg'; PH[id] = im; });
+const hasPhoto = id => { const im = PH[id]; return !!(im && im.complete && im.naturalWidth); };
+function drawPhoto(c, id, w, h) {
+  const im = PH[id], s = Math.max(w / im.naturalWidth, h / im.naturalHeight), dw = im.naturalWidth * s, dh = im.naturalHeight * s;
+  c.drawImage(im, (w - dw) / 2, (h - dh) / 2, dw, dh);
+}
+// the big postcard picture: photo (default) or the turning 3D model, with a button to flip between them
+function postcardArt(cvs, id, w, h) {
+  const g = cvs.getContext('2d'), dp = cvs.width / w; g.setTransform(dp, 0, 0, dp, 0, 0);
+  const flip = cvs.parentElement.querySelector('.pcflip'), photo = hasPhoto(id) && save.pcView !== '3d';
+  if (flip) { flip.style.display = hasPhoto(id) ? '' : 'none'; flip.textContent = photo ? '🧊 3D' : '📷'; flip.onclick = e => { e.stopPropagation(); save.pcView = photo ? '3d' : 'photo'; persist(); Snd.sfx('click'); postcardArt(cvs, id, w, h); }; }
+  clearTimeout(postcardArt.tm); if (typeof LM3D !== 'undefined' && LM3D) LM3D.stop();
+  if (photo) { g.clearRect(0, 0, w, h); drawPhoto(g, id, w, h); return; }
+  drawPost(g, id, w, h, false, true);
+  if (typeof LM3D !== 'undefined' && LM3D) postcardArt.tm = setTimeout(() => LM3D.spin(cvs, id, w, h), 30);
+}
+function drawPost(c, id, w, h, noBg, no3dPhoto) {
+  if (!noBg && !no3dPhoto && hasPhoto(id) && save.pcView !== '3d') { drawPhoto(c, id, w, h); return; }
   if (typeof LM3D !== 'undefined' && LM3D) { const im = LM3D.snap(id, w, h, noBg); if (im) { c.drawImage(im, 0, 0, w, h); return; } }
   drawPost2D(c, id, w, h, noBg);
 }
@@ -2429,8 +2449,7 @@ function openLearn() {
   const id = cardQ.shift(); if (!id) return; $('lcStory').classList.remove('on');
   state = 'learn'; Voice.stop();
   const cvs = $('lcCv'), dp = Math.min(3, window.devicePixelRatio || 1), w = 320, h = 200;
-  cvs.width = w * dp; cvs.height = h * dp; const g = cvs.getContext('2d'); g.setTransform(dp, 0, 0, dp, 0, 0); drawPost(g, id, w, h);
-  if (typeof LM3D !== 'undefined' && LM3D) setTimeout(() => LM3D.spin(cvs, id, w, h), 30);
+  cvs.width = w * dp; cvs.height = h * dp; postcardArt(cvs, id, w, h);
   $('lcNew').textContent = t('newCard'); $('lcTitle').textContent = LD.cards[id].title; $('lcText').textContent = fact(id);
   $('lcRead').style.display = Voice.status() === 'nospeech' ? 'none' : '';
   $('lcGo').textContent = G && G.dead ? t('go') : t('resume');
@@ -2591,8 +2610,7 @@ function showQuiz() {
   const id = g.quizList[g.qi], yr = QY[id];
   g.qType = yr && Math.random() < 0.6 ? 'year' : 'which';
   const cvs = $('qCv'), dp = Math.min(3, window.devicePixelRatio || 1); cvs.width = 300 * dp; cvs.height = 150 * dp;
-  const c2 = cvs.getContext('2d'); c2.setTransform(dp, 0, 0, dp, 0, 0); drawPost(c2, id, 300, 150);
-  if (typeof LM3D !== 'undefined' && LM3D) setTimeout(() => LM3D.spin(cvs, id, 300, 150), 30);
+  postcardArt(cvs, id, 300, 150);
   $('qNum').textContent = (g.qi + 1) + ' / ' + g.quizList.length;
   $('qTitle').textContent = g.qType === 'year' ? LD.cards[id].title : '???';
   $('qText').textContent = g.qType === 'year' ? fact(id).replace(String(yr), '____') : '';
@@ -2829,8 +2847,7 @@ function openTip(id, lvN) {
     box.classList.toggle('on', !!line);
     if (line) { $('lcDrvN').textContent = t('driver'); $('lcDrvT').textContent = '“' + line + '”'; drawDriver($('lcDrv').getContext('2d')); } }
   const cvs = $('lcCv'), dp = Math.min(3, window.devicePixelRatio || 1); cvs.width = 320 * dp; cvs.height = 200 * dp;
-  const g = cvs.getContext('2d'); g.setTransform(dp, 0, 0, dp, 0, 0); drawPost(g, id, 320, 200);
-  if (typeof LM3D !== 'undefined' && LM3D) setTimeout(() => LM3D.spin(cvs, id, 320, 200), 30);
+  postcardArt(cvs, id, 320, 200);
   $('lcNew').textContent = '💡 ' + t('didYou'); $('lcTitle').textContent = LD.cards[id].title; $('lcText').textContent = fact(id);
   $('lcRead').style.display = Voice.status() === 'nospeech' ? 'none' : ''; $('lcGo').textContent = t('resume');
   show('learn');
