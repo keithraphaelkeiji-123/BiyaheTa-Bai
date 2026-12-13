@@ -19,6 +19,8 @@ LUGAR LANG stops for a big bonus. But watch out: potholes, roadworks, parked jee
 slow-walking carabaos are all in your way. Hit the BUSINA to honk them aside!
 
 FEATURES
+• 4 levels through real Cebu: Colon and the Basilica del Santo Niño, Osmeña Boulevard and the Capitol, the South Road Properties and the CCLEX bridge, and Mactan, where Lapu-Lapu defeated Magellan in 1521
+• Collect 13 history postcards of landmarks and heroes like Lapu-Lapu, León Kilat, Sergio Osmeña and José Rizal
 • Simple one-thumb controls: swipe or tap left and right
 • Pick up passengers, fill your seats, and drop them off for bonus fares
 • Keep your tank full: grab gas cans before you run dry
