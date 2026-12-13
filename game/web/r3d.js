@@ -155,13 +155,22 @@ var R3D = typeof THREE === 'undefined' ? null : (() => {
   /* landmarks: the postcard art as a thick 3D flashcard standing beside the road */
   function landmarkMesh(o) {
     const g = new THREE.Group(), st = standee(o.c), sw = (STAND_W[o.c] || 100) * K * 2.6, sh = sw * st.h / st.w;
-    const tImg = new THREE.CanvasTexture(st.img), tDark = new THREE.CanvasTexture(st.dark);
-    const card = new THREE.Group();
-    for (let i = 6; i >= 1; i--) { const d = new THREE.Mesh(PLANE, new THREE.MeshLambertMaterial({ map: tDark, alphaTest: 0.5, side: THREE.DoubleSide })); d.scale.set(sw, sh, 1); d.position.set(0, sh / 2, -i * 0.07); card.add(d); }
-    const f = new THREE.Mesh(PLANE, new THREE.MeshLambertMaterial({ map: tImg, alphaTest: 0.5 })); f.scale.set(sw, sh, 1); f.position.y = sh / 2; card.add(f);
-    card.rotation.y = o.side ? -0.45 : 0.45; g.add(card);
+    let card;
+    if (typeof LM3D !== 'undefined' && LM3D && LM3D.ok()) {   // the real 3D model of the landmark
+      const mdl = LM3D.clone(o.c), bb = mdl.userData.bb, sz = bb.getSize(new THREE.Vector3()), ctr = bb.getCenter(new THREE.Vector3());
+      const big = { volcano: 1, hills2: 1, bridge: 1 }[mdl.userData.kind], k = (big ? 26 : 15) / Math.max(sz.x, sz.z * 0.8, sz.y * 1.1);
+      card = new THREE.Group(); mdl.position.set(-ctr.x * k, -bb.min.y * k, -ctr.z * k); mdl.scale.setScalar(k); card.add(mdl);
+      const half = Math.max(sz.x, sz.z) * k / 2; g.userData.ox = o.side ? X(ROAD_R + 16) + half * 0.8 : X(ROAD_L - 16) - half * 0.8;
+      card.rotation.y = o.side ? -0.55 : 0.55; g.add(card);
+    } else {
+      const tImg = new THREE.CanvasTexture(st.img), tDark = new THREE.CanvasTexture(st.dark);
+      card = new THREE.Group();
+      for (let i = 6; i >= 1; i--) { const d = new THREE.Mesh(PLANE, new THREE.MeshLambertMaterial({ map: tDark, alphaTest: 0.5, side: THREE.DoubleSide })); d.scale.set(sw, sh, 1); d.position.set(0, sh / 2, -i * 0.07); card.add(d); }
+      const f = new THREE.Mesh(PLANE, new THREE.MeshLambertMaterial({ map: tImg, alphaTest: 0.5 })); f.scale.set(sw, sh, 1); f.position.y = sh / 2; card.add(f);
+      card.rotation.y = o.side ? -0.45 : 0.45; g.add(card);
+    }
     const plaza = new THREE.Mesh(DISC, mat('#ddd3c0')); plaza.scale.set(sw * 1.1, sw * 0.7, 1); plaza.rotation.x = -Math.PI / 2; plaza.position.y = 0.03; g.add(plaza);
-    g.userData.ox = o.side ? X(ROAD_R + 16) + sw * 0.42 : X(ROAD_L - 16) - sw * 0.42;
+    if (g.userData.ox === undefined) g.userData.ox = o.side ? X(ROAD_R + 16) + sw * 0.42 : X(ROAD_L - 16) - sw * 0.42;
     if (o.type === 'finish') {   // finish arch over the road
       const a = new THREE.Group(), span = (ROAD_R - ROAD_L) * K + 2;
       for (const x of [-span / 2, span / 2]) box(a, '#3d444e', 0.4, 5.4, 0.4, x, 2.7, 0);

@@ -143,7 +143,9 @@ h2{margin:0 0 4px;font-size:34px;font-weight:900;font-style:italic;color:var(--y
 #hornLbl{font-weight:900}
 .lcard{width:100%;max-width:360px;background:#fff7e6;color:#1b1430;border-radius:20px;padding:14px 14px 16px;box-shadow:0 0 0 4px #1b1430,0 14px 40px rgba(0,0,0,.5);display:flex;flex-direction:column;gap:9px;text-align:start;transform:rotate(-1.2deg);animation:pop .32s cubic-bezier(.2,1.4,.4,1)}
 @keyframes pop{from{transform:scale(.6) rotate(-6deg);opacity:0}}
-.lcard canvas{position:static;width:100%;height:auto;aspect-ratio:16/10;border-radius:12px;border:4px solid #fff;box-shadow:0 0 0 1px #c9b28a}
+.lcard{transform-style:preserve-3d}#learn.on .lcard,#quiz.on .lcard{animation:pcflip .55s cubic-bezier(.2,.9,.3,1.2)}
+@keyframes pcflip{from{transform:perspective(900px) rotateY(-75deg) rotateX(12deg) scale(.85);opacity:0}to{transform:perspective(900px) rotateY(0) rotateX(0) scale(1);opacity:1}}
+.lcard canvas{cursor:grab;position:static;width:100%;height:auto;aspect-ratio:16/10;border-radius:12px;border:4px solid #fff;box-shadow:0 0 0 1px #c9b28a}
 .lnew{font:900 13px/1 system-ui,Roboto,sans-serif;color:#e63946;text-transform:uppercase;letter-spacing:.5px}
 .ltitle{font:900 22px/1.1 system-ui,Roboto,sans-serif}
 .ltext{font:600 16.5px/1.4 system-ui,Roboto,sans-serif}
@@ -406,6 +408,7 @@ body.big .ltext,body.big .atx,body.big .small,body.big .qopts button{font-size:1
 <script src="voice/lines.js"></script>
 <script src="levels.js"></script>
 <script src="lib/three.min.js"></script>
+<script src="lm3d.js"></script>
 <script src="r3d.js"></script>
 <script>
 'use strict';
@@ -2144,7 +2147,12 @@ function drawSea(c) {
 }
 
 /* --- side-view postcard art --- */
+// postcards show the 3D model of the landmark (lm3d.js); the hand-drawn art is the fallback when WebGL is missing
 function drawPost(c, id, w, h, noBg) {
+  if (typeof LM3D !== 'undefined' && LM3D) { const im = LM3D.snap(id, w, h, noBg); if (im) { c.drawImage(im, 0, 0, w, h); return; } }
+  drawPost2D(c, id, w, h, noBg);
+}
+function drawPost2D(c, id, w, h, noBg) {
   const k = LD.cards[id] || {}; const kind = k.kind;
   if (!noBg) {
   const sky = c.createLinearGradient(0, 0, 0, h); sky.addColorStop(0, kind === 'bridge' || kind === 'mall' ? '#ff9a5a' : '#7cc7f2'); sky.addColorStop(1, kind === 'bridge' || kind === 'mall' ? '#ffd9a0' : '#e6f6ff');
@@ -2372,6 +2380,7 @@ function openLearn() {
   state = 'learn'; Voice.stop();
   const cvs = $('lcCv'), dp = Math.min(3, window.devicePixelRatio || 1), w = 320, h = 200;
   cvs.width = w * dp; cvs.height = h * dp; const g = cvs.getContext('2d'); g.setTransform(dp, 0, 0, dp, 0, 0); drawPost(g, id, w, h);
+  if (typeof LM3D !== 'undefined' && LM3D) setTimeout(() => LM3D.spin(cvs, id, w, h), 30);
   $('lcNew').textContent = t('newCard'); $('lcTitle').textContent = LD.cards[id].title; $('lcText').textContent = fact(id);
   $('lcRead').style.display = Voice.status() === 'nospeech' ? 'none' : '';
   learnId = id; show('learn'); Snd.sfx('buy'); buzz(25);
@@ -2525,6 +2534,7 @@ function showQuiz() {
   g.qType = yr && Math.random() < 0.6 ? 'year' : 'which';
   const cvs = $('qCv'), dp = Math.min(3, window.devicePixelRatio || 1); cvs.width = 300 * dp; cvs.height = 150 * dp;
   const c2 = cvs.getContext('2d'); c2.setTransform(dp, 0, 0, dp, 0, 0); drawPost(c2, id, 300, 150);
+  if (typeof LM3D !== 'undefined' && LM3D) setTimeout(() => LM3D.spin(cvs, id, 300, 150), 30);
   $('qNum').textContent = (g.qi + 1) + ' / ' + g.quizList.length;
   $('qTitle').textContent = g.qType === 'year' ? LD.cards[id].title : '???';
   $('qText').textContent = g.qType === 'year' ? fact(id).replace(String(yr), '____') : '';
@@ -2750,6 +2760,7 @@ function openTip(id, lvN) {
     if (line) { $('lcDrvN').textContent = t('driver'); $('lcDrvT').textContent = '“' + line + '”'; drawDriver($('lcDrv').getContext('2d')); } }
   const cvs = $('lcCv'), dp = Math.min(3, window.devicePixelRatio || 1); cvs.width = 320 * dp; cvs.height = 200 * dp;
   const g = cvs.getContext('2d'); g.setTransform(dp, 0, 0, dp, 0, 0); drawPost(g, id, 320, 200);
+  if (typeof LM3D !== 'undefined' && LM3D) setTimeout(() => LM3D.spin(cvs, id, 320, 200), 30);
   $('lcNew').textContent = '💡 ' + t('didYou'); $('lcTitle').textContent = LD.cards[id].title; $('lcText').textContent = fact(id);
   $('lcRead').style.display = Voice.status() === 'nospeech' ? 'none' : '';
   show('learn');

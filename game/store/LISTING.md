@@ -29,7 +29,7 @@ FEATURES
 • Story mode: ride along with Kuya Jun, your jeepney driver, who opens every route
 • A hands-on first ride teaches swiping, pick-ups, honking and drop-offs in under a minute
 • Easy, Normal and Hard difficulty
-• The game pauses at every landmark with a history postcard you can read or listen to, then quizzes you at the finish line
+• The game pauses at every landmark with a 3D history postcard: the landmark turns in front of you and you can spin it with your finger, read the story or listen to it, then take the quiz at the finish line
 • Collect 38 history postcards of landmarks and heroes like Lapu-Lapu, León Kilat, Sergio Osmeña and José Rizal
 • Learn mode for kids and classrooms: no crashes, no fuel, just drive and learn
 • Daily challenge, power-ups (Turbo, Magnet, Double Fare), traffic checkpoints, a rival jeepney and rainy days
