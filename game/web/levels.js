@@ -537,3 +537,26 @@ ar: ['بومة الليل', 'أكمل رحلة ليلية', 'سائق سريع',
     ko: ['엽서', '도착할 때', '바로', '탭해서 읽기'], zh: ['明信片', '到终点时', '立即', '点击阅读'], hi: ['पोस्टकार्ड', 'फ़िनिश पर', 'तुरंत', 'पढ़ने के लिए टैप करें'], ar: ['البطاقات البريدية', 'عند النهاية', 'فورًا', 'انقر للقراءة'] };
   for (const l in U) ['pcWhen', 'pcEnd', 'pcNow', 'tapRead'].forEach((k, i) => window.LEVEL_DATA.ui[l][k] = U[l][i]);
 })();
+/* v10: share card, lucky spin, driver rank, quick settings */
+(function () {
+  const K = ['share', 'shareText', 'spin', 'spinFree', 'spinDone', 'spinWin', 'pwStart', 'rank', 'rankUp', 'allSet', 'spinGo'];
+  const U = {
+en: ['Share', "I drove {0} m in Biyahe' ta Bai! Can you beat me?", 'Lucky spin', 'Free spin today!', 'Come back tomorrow for another spin', 'You won {0}!', 'Ready for your next ride', 'Driver rank', 'Rank up! {0}', 'All settings', 'SPIN!'],
+fil: ['Ibahagi', "Nakabiyahe ako ng {0} m sa Biyahe' ta Bai! Kaya mo bang talunin?", 'Swerteng ikot', 'Libreng ikot ngayon!', 'Bumalik bukas para sa isa pang ikot', 'Nanalo ka ng {0}!', 'Handa na sa susunod mong biyahe', 'Ranggo ng drayber', 'Umakyat ang ranggo! {0}', 'Lahat ng setting', 'IKOT!'],
+ceb: ['Ipaambit', "Nakabiyahe ko og {0} m sa Biyahe' ta Bai! Kaya ba nimo ko pildihon?", 'Swerteng tuyok', 'Libreng tuyok karon!', 'Balik ugma para sa laing tuyok', 'Nakadaog ka og {0}!', 'Andam na sa imong sunod nga biyahe', 'Ranggo sa drayber', 'Misaka ang ranggo! {0}', 'Tanang setting', 'TUYOK!'],
+es: ['Compartir', "¡Recorrí {0} m en Biyahe' ta Bai! ¿Me superas?", 'Ruleta de la suerte', '¡Tirada gratis hoy!', 'Vuelve mañana para otra tirada', '¡Ganaste {0}!', 'Listo para tu próximo viaje', 'Rango de conductor', '¡Subiste de rango! {0}', 'Todos los ajustes', '¡GIRA!'],
+pt: ['Compartilhar', "Rodei {0} m em Biyahe' ta Bai! Consegue me superar?", 'Roleta da sorte', 'Giro grátis hoje!', 'Volte amanhã para outro giro', 'Você ganhou {0}!', 'Pronto para a próxima corrida', 'Nível de motorista', 'Subiu de nível! {0}', 'Todas as configurações', 'GIRAR!'],
+fr: ['Partager', "J'ai roulé {0} m dans Biyahe' ta Bai ! Tu peux faire mieux ?", 'Roue de la chance', 'Tour gratuit aujourd’hui !', 'Reviens demain pour un autre tour', 'Tu as gagné {0} !', 'Prêt pour ta prochaine course', 'Grade de chauffeur', 'Nouveau grade ! {0}', 'Tous les réglages', 'TOURNE !'],
+de: ['Teilen', "Ich bin {0} m in Biyahe' ta Bai gefahren! Schaffst du mehr?", 'Glücksrad', 'Heute gratis drehen!', 'Komm morgen wieder zum Drehen', 'Du hast {0} gewonnen!', 'Bereit für deine nächste Fahrt', 'Fahrer-Rang', 'Rang aufgestiegen! {0}', 'Alle Einstellungen', 'DREHEN!'],
+it: ['Condividi', "Ho guidato per {0} m in Biyahe' ta Bai! Riesci a battermi?", 'Ruota della fortuna', 'Giro gratis oggi!', 'Torna domani per un altro giro', 'Hai vinto {0}!', 'Pronto per la prossima corsa', 'Grado di autista', 'Nuovo grado! {0}', 'Tutte le impostazioni', 'GIRA!'],
+id: ['Bagikan', "Aku menempuh {0} m di Biyahe' ta Bai! Bisa mengalahkanku?", 'Putaran keberuntungan', 'Putaran gratis hari ini!', 'Kembali besok untuk putaran lagi', 'Kamu menang {0}!', 'Siap untuk perjalanan berikutnya', 'Peringkat sopir', 'Naik peringkat! {0}', 'Semua pengaturan', 'PUTAR!'],
+vi: ['Chia sẻ', "Mình đã chạy {0} m trong Biyahe' ta Bai! Bạn vượt được không?", 'Vòng quay may mắn', 'Hôm nay quay miễn phí!', 'Mai quay lại để quay tiếp', 'Bạn trúng {0}!', 'Sẵn sàng cho chuyến tiếp theo', 'Hạng tài xế', 'Lên hạng! {0}', 'Tất cả cài đặt', 'QUAY!'],
+th: ['แชร์', "ฉันขับได้ {0} ม. ใน Biyahe' ta Bai! เธอเอาชนะได้ไหม?", 'วงล้อนำโชค', 'วันนี้หมุนฟรี!', 'พรุ่งนี้กลับมาหมุนอีกนะ', 'คุณได้ {0}!', 'พร้อมสำหรับเที่ยวถัดไป', 'ระดับคนขับ', 'เลื่อนระดับ! {0}', 'การตั้งค่าทั้งหมด', 'หมุน!'],
+ja: ['シェア', "Biyahe' ta Baiで{0} m走ったよ！勝てるかな？", 'ラッキースピン', '今日は無料で回せる！', 'また明日回しに来てね', '{0} をゲット！', '次のドライブで使えるよ', 'ドライバーランク', 'ランクアップ！ {0}', 'すべての設定', 'まわす！'],
+ko: ['공유', "Biyahe' ta Bai에서 {0} m 달렸어! 나를 이길 수 있어?", '행운 룰렛', '오늘 무료 돌리기!', '내일 또 돌리러 와요', '{0} 당첨!', '다음 운행에서 사용돼요', '운전기사 등급', '등급 상승! {0}', '전체 설정', '돌려!'],
+zh: ['分享', "我在 Biyahe' ta Bai 里开了 {0} 米！你能超过我吗？", '幸运转盘', '今天免费转一次！', '明天再来转一次', '你赢得了 {0}！', '下次行车时生效', '司机等级', '等级提升！{0}', '全部设置', '转！'],
+hi: ['शेयर करें', "मैंने Biyahe' ta Bai में {0} मी चलाया! क्या तुम मुझे हरा सकते हो?", 'लकी स्पिन', 'आज मुफ़्त स्पिन!', 'कल फिर स्पिन करने आएँ', 'आपने {0} जीता!', 'अगली सवारी में मिलेगा', 'ड्राइवर रैंक', 'रैंक बढ़ी! {0}', 'सभी सेटिंग्स', 'घुमाओ!'],
+ar: ['مشاركة', "قطعت {0} م في Biyahe' ta Bai! هل تستطيع أن تتفوق علي؟", 'عجلة الحظ', 'دورة مجانية اليوم!', 'عد غدًا لدورة أخرى', 'ربحت {0}!', 'جاهزة لرحلتك القادمة', 'رتبة السائق', 'ترقية! {0}', 'كل الإعدادات', 'أدر!']
+  };
+  for (const l in U) K.forEach((k, i) => window.LEVEL_DATA.ui[l][k] = U[l][i]);
+})();

@@ -51,3 +51,9 @@ android {
         targetCompatibility JavaVersion.VERSION_17
     }
 }
+
+dependencies {
+    // in-app review prompt (Google Play) and FileProvider for sharing the score picture
+    implementation 'com.google.android.play:review:2.0.2'
+    implementation 'androidx.core:core:1.13.1'
+}

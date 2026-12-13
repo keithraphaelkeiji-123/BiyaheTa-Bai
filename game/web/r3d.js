@@ -386,7 +386,7 @@ var R3D = typeof THREE === 'undefined' ? null : (() => {
   }
   function resize() {
     if (!renderer) return;
-    renderer.setPixelRatio(LOWGFX ? 1 : Math.min(2, window.devicePixelRatio || 1));
+    renderer.setPixelRatio(LOWGFX ? 1 : Math.min(1.75, window.devicePixelRatio || 1));
     renderer.setSize(innerWidth, innerHeight, false); cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix();
   }
   function setOn(v) { on = !!v && init(); if (canvas) canvas.style.display = on ? 'block' : 'none'; document.body.classList.toggle('v3d', on); return on; }
@@ -427,15 +427,15 @@ var R3D = typeof THREE === 'undefined' ? null : (() => {
     if (inGame) for (const o of G.objs) {
       if (o.gone) continue;
       const m = sync(o, o, makeObj); if (!m) continue;
-      let x = X(o.x), z = Zof(o.y);
+      let x = X(o.x), z = Zof(o.y); if (o.ph === undefined) o.ph = Math.random() * 6.283;   // fixed animation phase (o.y changes every frame)
       if (o.type === 'lm' || o.type === 'finish') { x = m.userData.ox; if (m.userData.arch) { m.userData.arch.position.set(0, 0, z); m.userData.arch.visible = z < 2.5; } if (m.userData.pyl) m.userData.pyl.position.set(0, 0, z); }
       if (o.type === 'stop') x = X(o.x);
       m.position.set(x, 0, z);
       if (o.type === 'stop' || o.type === 'lm' || o.type === 'finish') m.visible = z < 4;   // nothing big right beside the lens
-      if (o.type === 'pax' || o.type === 'deco') { const c = m.userData.card; if (c) { c.material = texMat(personTex(o.o, o.type === 'pax' && !o.full && Math.sin(t * 9 + o.y) > 0)); } const p3 = m.userData.p3; if (p3) { p3.rotation.y = Math.atan2(-x * 0.6, 10) + 0.0; if (o.type === 'pax' && !o.full && p3.userData.arms[1]) p3.userData.arms[1].rotation.z = 2.5 + Math.sin(t * 9 + o.y) * 0.45; p3.position.y = o.type === 'pax' && !o.full ? Math.abs(Math.sin(t * 4 + o.y)) * 0.06 : 0; } m.visible = !o.done; }
-      if (m.userData.spin) m.userData.spin.rotation.y = t * 3 + o.y;
-      if (m.userData.glint) { const f = Math.cos(t * 3 + o.y); m.userData.glint.material.opacity = 1; m.userData.glint.visible = f > 0.93; m.userData.glint.scale.setScalar(0.3 + (f - 0.93) * 12); }
-      if (o.type === 'pw' || o.type === 'coin') m.position.y = Math.sin(t * 4 + o.y) * 0.12;
+      if (o.type === 'pax' || o.type === 'deco') { const c = m.userData.card; if (c) { c.material = texMat(personTex(o.o, o.type === 'pax' && !o.full && Math.sin(t * 9 + o.ph) > 0)); } const p3 = m.userData.p3; if (p3) { p3.rotation.y = Math.atan2(-x * 0.6, 10) + 0.0; if (o.type === 'pax' && !o.full && p3.userData.arms[1]) p3.userData.arms[1].rotation.z = 2.5 + Math.sin(t * 9 + o.ph) * 0.45; p3.position.y = o.type === 'pax' && !o.full ? Math.abs(Math.sin(t * 4 + o.ph)) * 0.06 : 0; } m.visible = !o.done; }
+      if (m.userData.spin) m.userData.spin.rotation.y = t * 3 + o.ph;
+      if (m.userData.glint) { const f = Math.cos(t * 3 + o.ph); m.userData.glint.material.opacity = 1; m.userData.glint.visible = f > 0.93; m.userData.glint.scale.setScalar(0.3 + (f - 0.93) * 12); }
+      if (o.type === 'pw' || o.type === 'coin') m.position.y = Math.sin(t * 4 + o.ph) * 0.12;
       if (o.hit) { m.rotation.z = (o.rot || 0); m.rotation.y = (o.rot || 0) * 0.6; m.position.y = 0.3; }
       else if (o.type === 'carabao') m.rotation.y = (o.dir || 1) > 0 ? -Math.PI / 2 : Math.PI / 2;
       else if (o.scared && (o.type === 'trike' || o.type === 'tartanilla')) m.rotation.y = -Math.sign(o.vx || 0) * 0.35;
