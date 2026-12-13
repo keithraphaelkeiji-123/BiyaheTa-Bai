@@ -70,18 +70,25 @@ h2{margin:0 0 4px;font-size:34px;font-weight:900;font-style:italic;color:var(--y
 #seats i{width:9px;height:11px;border-radius:5px 5px 2px 2px;background:rgba(255,255,255,.22)}
 #seats i.f{background:var(--yel)}
 #seats.full{box-shadow:0 0 0 2px var(--yel)}
-#hornBtn{pointer-events:auto;position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom) + 14px);transform:translateX(-50%);
-  width:74px;height:74px;border-radius:50%;border:0;cursor:pointer;padding:0;
-  background:conic-gradient(var(--yel) calc(var(--cd,1)*360deg),rgba(255,255,255,.15) 0);display:grid;place-items:center;box-shadow:0 6px 14px rgba(0,0,0,.4)}
-#hornBtn span{width:62px;height:62px;border-radius:50%;background:var(--red);display:grid;place-items:center;font:900 11px/1.05 system-ui,Roboto,sans-serif;color:#fff;letter-spacing:.5px}
-#hornBtn span svg{width:26px;height:26px;display:block;margin:0 auto 2px}
-#hornBtn.cool span{background:#6b5f7a}
+#hornBtn{pointer-events:auto;position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom) + 12px);transform:translateX(-50%);
+  width:88px;height:88px;border-radius:50%;border:0;cursor:pointer;padding:0;
+  background:conic-gradient(#ffd23f calc(var(--cd,1)*360deg),rgba(27,20,48,.6) 0);display:grid;place-items:center;
+  box-shadow:0 0 0 3px #1b1430,0 0 0 6px rgba(255,210,63,.25),0 10px 18px rgba(0,0,0,.45)}
+#hornBtn span{position:relative;width:74px;height:74px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
+  background:radial-gradient(circle at 34% 28%,#ff8a8a 0,#ef3b4a 34%,#c1121f 70%,#8f0d16 100%);border:2.5px solid #1b1430;
+  box-shadow:inset 0 -6px 0 rgba(0,0,0,.25),inset 0 4px 0 rgba(255,255,255,.3);font:900 10px/1 system-ui,Roboto,sans-serif;color:#fff;letter-spacing:1px}
+#hornBtn span::before{content:"";position:absolute;left:14px;top:7px;width:30px;height:13px;border-radius:50%;background:rgba(255,255,255,.35);transform:rotate(-18deg)}
+#hornBtn span svg{width:42px;height:42px;display:block;margin:-4px 0 0 2px;filter:drop-shadow(0 2px 0 rgba(0,0,0,.35))}
+#hornLbl{text-shadow:0 1.5px 0 #1b1430;background:rgba(27,20,48,.35);padding:2px 6px 2px;border-radius:6px}
+#hornBtn:active span{transform:translateY(2px);box-shadow:inset 0 -3px 0 rgba(0,0,0,.25),inset 0 4px 0 rgba(255,255,255,.3)}
+#hornBtn.cool span{background:radial-gradient(circle at 34% 28%,#a39bb0 0,#6b5f7a 50%,#4a3f58 100%)}
+#hornBtn.cool span svg{opacity:.55;filter:grayscale(1)}
 #hornBtn.honk{animation:honk .45s ease-out}
 #hornBtn.honk::after{content:"";position:absolute;inset:-6px;border-radius:50%;border:4px solid #ffd23f;animation:ring .5s ease-out forwards;pointer-events:none}
 @keyframes honk{0%{transform:translateX(-50%) scale(.86)}40%{transform:translateX(-50%) scale(1.14)}100%{transform:translateX(-50%) scale(1)}}
 @keyframes ring{from{opacity:1;transform:scale(1)}to{opacity:0;transform:scale(1.7)}}
 #hornBtn.hint span{animation:hint .35s infinite alternate}
-@keyframes hint{to{transform:scale(1.12);background:#ff5964}}
+@keyframes hint{to{transform:scale(1.1);filter:brightness(1.2)}}
 /* garage */
 #garage{justify-content:flex-start;gap:10px}
 .glist{width:100%;max-width:420px;overflow-y:auto;flex:1;display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:4px 2px 10px;touch-action:pan-y}
@@ -193,7 +200,14 @@ h2{margin:0 0 4px;font-size:34px;font-weight:900;font-style:italic;color:var(--y
     </div>
     <div id="prog"><div class="pname" id="progName"></div><div class="ptrack"><div id="progDots"></div><span id="progJeep"></span></div></div>
     <div id="card"><canvas id="pcCv"></canvas><div class="pctx"><div class="pcnew" id="pcNew"></div><div class="pctitle" id="pcTitle"></div><div class="pctext" id="pcText"></div></div></div>
-    <button id="hornBtn" aria-label="Horn"><span><svg viewBox="0 0 24 24"><path fill="#fff" d="M3 9h4l6-5v16l-6-5H3z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/></svg><b id="hornLbl">HORN</b></span></button>
+    <button id="hornBtn" aria-label="Horn"><span><svg viewBox="0 0 48 48" aria-hidden="true">
+      <defs><linearGradient id="hchr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".45" stop-color="#dfe5ea"/><stop offset="1" stop-color="#8a96a3"/></linearGradient>
+      <linearGradient id="hbell" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f6f8"/><stop offset="1" stop-color="#6b7785"/></linearGradient></defs>
+      <path d="M41 9a7 7 0 0 1 2.5 8.5M44.5 4.5a13 13 0 0 1 3 15" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" opacity=".95"/>
+      <g transform="translate(9,38) rotate(-14) scale(.86)"><path d="M0,-2.4 L20,-2.4 C26,-3.4 30,-9 34,-10 L34,10 C30,9 26,3.4 20,2.4 L0,2.4 Z" fill="url(#hchr)" stroke="#1b1430" stroke-width="1.6" stroke-linejoin="round"/><ellipse cx="34" cy="0" rx="2.8" ry="10" fill="url(#hbell)" stroke="#1b1430" stroke-width="1.6"/></g>
+      <g transform="translate(7,29) rotate(-34)"><path d="M0,-2.4 L20,-2.4 C26,-3.4 30,-9 34,-10 L34,10 C30,9 26,3.4 20,2.4 L0,2.4 Z" fill="url(#hchr)" stroke="#1b1430" stroke-width="1.6" stroke-linejoin="round"/><ellipse cx="34" cy="0" rx="2.8" ry="10" fill="url(#hbell)" stroke="#1b1430" stroke-width="1.6"/></g>
+      <rect x="2" y="30" width="10" height="13" rx="2.5" fill="#2b2b30" stroke="#1b1430" stroke-width="1.4"/><rect x="4" y="32" width="6" height="2" rx="1" fill="#6b7280"/>
+    </svg><b id="hornLbl">HORN</b></span></button>
   </div>
 
   <!-- MENU -->
