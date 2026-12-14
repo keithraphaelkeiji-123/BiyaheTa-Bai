@@ -2,7 +2,7 @@
    The game logic stays in 2D road coordinates (x across, y down the screen). This file maps them into a
    3D world: X = (x - 180) * K, Z = (y - PY) * K, so the player's jeepney sits at the origin, facing -Z. */
 var R3D = typeof THREE === 'undefined' ? null : (() => {
-  const K = 0.05;
+  const K = 0.05, JZK = 0.047;   // JZK: jump height (px) to metres
   let ok = false, on = false, renderer, scene, cam, hemi, sun, amb, head, canvas, built = false;
   const X = x => (x - 180) * K, Zof = y => (y - PY) * K;
   const LIN = c => new THREE.Color(c).convertSRGBToLinear();
@@ -137,6 +137,37 @@ var R3D = typeof THREE === 'undefined' ? null : (() => {
     const l = box(g, '#ffd23f', 0.16, 0.16, 0.16, -1.3, 1.35, 0, { emissive: '#aa7700' }); l.userData.blink = 1;
     return g;
   }
+  // a long bus: ride on its roof (ROOF_H px = about 3 m); a yellow ramp at the back on most of them
+  function busMesh(o) {
+    const g = new THREE.Group(), L = o.len * K, H = ROOF_H * JZK - 0.15;
+    const side = texC('busside' + o.col, 256, 64, (c, w, h) => { c.fillStyle = o.col; c.fillRect(0, 0, w, h); c.fillStyle = '#1b2a3a'; for (let x = 8; x < w - 8; x += 26) c.fillRect(x, 10, 20, 22); c.fillStyle = '#fff'; c.fillRect(0, 38, w, 5); c.fillStyle = '#ffd23f'; c.font = '900 14px system-ui,sans-serif'; c.fillText('BIYAHE EXPRESS', 70, 56); });
+    const m = [texMat(side, { alphaTest: 0 }), texMat(side, { alphaTest: 0 }), mat('#e5e7eb'), mat('#1f2937'), mat(o.col), mat(o.col)];
+    const body = new THREE.Mesh(BOX, m); body.scale.set(2.5, H - 0.45, L); body.position.y = 0.45 + (H - 0.45) / 2; g.add(body);
+    box(g, '#2b3a4a', 2.3, 0.8, 0.06, 0, H - 0.8, -L / 2 - 0.02, { emissive: '#0a1422' });
+    for (const z of [-L / 2 + 1.4, L / 2 - 1.6]) for (const x of [-1.2, 1.2]) cyl(g, '#1b1b1f', 0.48, 0.4, x, 0.48, z, 0, Math.PI / 2);
+    box(g, '#9ca3af', 2.2, 0.08, L - 1, 0, H + 0.04, 0);
+    if (o.ramp) { const rp = box(g, '#ffd23f', 2.2, 0.12, 3.6, 0, H / 2 - 0.1, L / 2 + 1.55); rp.rotation.x = Math.atan2(H, 3.4); for (let i = 0; i < 4; i++) { const st = box(g, '#1b1430', 0.4, 0.13, 3.4, -0.75 + i * 0.5, H / 2 - 0.08, L / 2 + 1.55); st.rotation.x = rp.rotation.x; } }
+    return g;
+  }
+  // a low hanging billboard over one lane: duck under it
+  function beamMesh(o) {
+    const g = new THREE.Group(), lt = label('⬇ MABABA ⬇', '#e63946', '#ffffff', 512, 128);
+    for (const x of [-2.1, 2.1]) box(g, '#3d444e', 0.22, 7, 0.22, x, 3.5, 0);
+    const bb = new THREE.Mesh(BOX, [mat('#9b1d27'), mat('#9b1d27'), mat('#9b1d27'), mat('#9b1d27'), texMat(lt, { alphaTest: 0 }), texMat(lt, { alphaTest: 0 })]); bb.scale.set(4.4, 1.3, 0.3); bb.position.y = 2.15; g.add(bb);
+    box(g, '#1f2937', 4.4, 4.2, 0.25, 0, 4.9, -0.05); const ad = new THREE.Mesh(PLANE, texMat(label('BIYAHE TA!', '#2563eb', '#ffd23f', 512, 128), { alphaTest: 0 })); ad.scale.set(4.1, 1.2, 1); ad.position.set(0, 5.0, 0.09); g.add(ad);
+    for (let i = 0; i < 6; i++) box(g, i % 2 ? '#ffffff' : '#ff7b00', 0.7, 0.18, 0.32, -1.85 + i * 0.74, 1.45, 0);
+    return g;
+  }
+  // the traffic enforcer on a motorbike, chasing the player
+  let ENF = null;
+  function enforcerMesh() {
+    const g = new THREE.Group();
+    box(g, '#1f2937', 0.35, 0.5, 1.8, 0, 0.6, 0); box(g, '#e5e7eb', 0.5, 0.3, 0.7, 0, 0.9, 0.55); cyl(g, '#1b1b1f', 0.35, 0.18, 0, 0.35, -0.75, 0, Math.PI / 2); cyl(g, '#1b1b1f', 0.35, 0.18, 0, 0.35, 0.75, 0, Math.PI / 2);
+    box(g, '#c9ced3', 0.9, 0.05, 0.05, 0, 1.25, -0.7);
+    if (typeof LM3D !== 'undefined' && LM3D && LM3D.ok()) LM3D.person(g, { y: 0.55, z: 0.1, h: 1.35, shirt: '#1e3a8a', pants: '#1f2937', skin: '#c68642', hair: '#f8fafc', pose: 'hand' }).rotation.x = 0.2;
+    const lt = box(g, '#ef4444', 0.25, 0.18, 0.25, 0, 1.45, 0.75, { emissive: '#ef4444' }); g.userData.light = lt;
+    return g;
+  }
   function coneMesh(g, x, z) { const m = new THREE.Mesh(CONE, mat('#ff7b00')); m.scale.set(0.5, 0.8, 0.5); m.position.set(x, 0.4, z); g.add(m); box(g, '#fff', 0.36, 0.1, 0.36, x, 0.45, z); }
 
   /* ---------- people and pick-ups: flat cartoon cards ---------- */
@@ -174,7 +205,7 @@ var R3D = typeof THREE === 'undefined' ? null : (() => {
   }
   function gasMesh() { const g = new THREE.Group(); box(g, '#e63946', 0.6, 0.8, 0.35, 0, 0.6, 0, { emissive: '#330000' }); box(g, '#1b1430', 0.3, 0.12, 0.12, 0, 1.08, 0); box(g, '#ffd23f', 0.1, 0.3, 0.1, 0.2, 1.1, 0); const s = new THREE.Mesh(PLANE, texMat(label('GAS', '#e63946', '#fff', 128, 64), { alphaTest: 0 })); s.scale.set(0.5, 0.25, 1); s.position.set(0, 0.62, -0.18); s.rotation.y = Math.PI; g.add(s); return g; }
   function pwMesh(o) {
-    const g = new THREE.Group(), col = PW[o.kind].col, ic = { turbo: '⚡', magnet: '🧲', double: '×2' }[o.kind];
+    const g = new THREE.Group(), col = PW[o.kind].col, ic = PW_IC[o.kind];
     const b = box(g, col, 0.8, 0.8, 0.8, 0, 1.0, 0, { emissive: col, emissiveIntensity: 0.35 }); g.userData.spin = b;
     const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: texC('pw' + o.kind, 96, 96, (c) => { c.fillStyle = '#fff'; c.beginPath(); c.arc(48, 48, 44, 0, 7); c.fill(); c.fillStyle = col; c.font = '900 54px system-ui,sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(ic, 48, 52); }) }));
     s.scale.set(0.9, 0.9, 1); s.position.y = 2.0; g.add(s); return g;
@@ -308,7 +339,7 @@ var R3D = typeof THREE === 'undefined' ? null : (() => {
   }
 
   /* ---------- static world: road, sidewalks, ground tiles, lamps ---------- */
-  let WATER, puddles = [], road, roadTex3, tiles = [], rails = [], lamps = [], player, playerPaint = '', headLight, glow, skyCol = new THREE.Color(), ground;
+  let PSH = null, WATER, puddles = [], road, roadTex3, tiles = [], rails = [], lamps = [], player, playerPaint = '', headLight, glow, skyCol = new THREE.Color(), ground;
   const TILE = 2, NT = 64, Z0 = 12;
   function buildStatic() {
     roadTex3 = tex(256, 256, (c, w, h) => {
@@ -435,7 +466,8 @@ var R3D = typeof THREE === 'undefined' ? null : (() => {
       if (o.type === 'pax' || o.type === 'deco') { const c = m.userData.card; if (c) { c.material = texMat(personTex(o.o, o.type === 'pax' && !o.full && Math.sin(t * 9 + o.ph) > 0)); } const p3 = m.userData.p3; if (p3) { p3.rotation.y = Math.atan2(-x * 0.6, 10) + 0.0; if (o.type === 'pax' && !o.full && p3.userData.arms[1]) p3.userData.arms[1].rotation.z = 2.5 + Math.sin(t * 9 + o.ph) * 0.45; p3.position.y = o.type === 'pax' && !o.full ? Math.abs(Math.sin(t * 4 + o.ph)) * 0.06 : 0; } m.visible = !o.done; }
       if (m.userData.spin) m.userData.spin.rotation.y = t * 3 + o.ph;
       if (m.userData.glint) { const f = Math.cos(t * 3 + o.ph); m.userData.glint.material.opacity = 1; m.userData.glint.visible = f > 0.93; m.userData.glint.scale.setScalar(0.3 + (f - 0.93) * 12); }
-      if (o.type === 'pw' || o.type === 'coin') m.position.y = Math.sin(t * 4 + o.ph) * 0.12;
+      if (o.type === 'pw' || o.type === 'coin') m.position.y = Math.sin(t * 4 + o.ph) * 0.12 + (o.z || 0) * JZK;
+      if (o.type === 'bus') { m.position.z = z; }
       if (o.hit) { m.rotation.z = (o.rot || 0); m.rotation.y = (o.rot || 0) * 0.6; m.position.y = 0.3; }
       else if (o.type === 'carabao') m.rotation.y = (o.dir || 1) > 0 ? -Math.PI / 2 : Math.PI / 2;
       else if (o.scared && (o.type === 'trike' || o.type === 'tartanilla')) m.rotation.y = -Math.sign(o.vx || 0) * 0.35;
@@ -448,14 +480,20 @@ var R3D = typeof THREE === 'undefined' ? null : (() => {
     let jx, jz = 0, jt = 0;
     if (inGame) { jx = X(G.px); jt = G.tilt; player.visible = !(G.inv > 0 && Math.floor(G.inv * 12) % 2 === 0); (player.userData.heads || []).forEach((h, i) => h.visible = i < G.seats); }
     else { jx = Math.sin(t * 0.9) * 1.6; jt = Math.cos(t * 0.9) * 0.08; player.visible = true; (player.userData.heads || []).forEach((h, i) => h.visible = i < 3); }
-    player.position.set(jx, Math.sin(t * 13) * 0.02, jz); player.rotation.y = -jt * 0.9; player.rotation.z = jt * 0.15;
+    const hj = inGame ? G.jz * JZK : 0, squash = inGame && G.duckT > 0 ? 0.62 : 1;
+    player.position.set(jx, Math.sin(t * 13) * 0.02 + hj, jz); player.rotation.y = -jt * 0.9; player.rotation.z = jt * 0.15;
+    player.scale.y += (squash - player.scale.y) * 0.35; player.scale.x = 1 + (1 - player.scale.y) * 0.3; player.rotation.x = inGame && G.jv ? Math.max(-0.25, Math.min(0.25, -G.jv / 2400)) : 0;
+    if (!PSH) { PSH = new THREE.Mesh(DISC, new THREE.MeshBasicMaterial({ color: '#000', transparent: true, opacity: 0.25, depthWrite: false })); PSH.rotation.x = -Math.PI / 2; scene.add(PSH); }
+    const groundY = inGame && G.onBus ? ROOF_H * JZK + 0.03 : 0.03; PSH.position.set(jx, groundY, 0.3); PSH.scale.set(2.6, 5, 1); PSH.visible = inGame && hj > 0.15; PSH.material.opacity = Math.max(0.08, 0.3 - (hj - groundY) * 0.04);
+    if (inGame && G.chaseT > 0) { if (!ENF) { ENF = enforcerMesh(); scene.add(ENF); } ENF.visible = true; ENF.position.set(jx + (jx > 0.5 ? -2.6 : 2.6) + Math.sin(t * 2.5) * 0.5, 0, 2.4 + Math.max(0, 2 - G.chaseT) * 4); ENF.userData.light.material.emissive.set(Math.sin(t * 16) > 0 ? '#ef4444' : '#3b82f6'); }
+    else if (ENF) ENF.visible = false;
     headLight.intensity = night * 1.6; headLight.position.set(jx, 1.6, -5);
     glow.material.opacity = night * 0.9; glow.position.set(jx, 0.06, -8.3);
     // chase camera
     let sx = 0, sy = 0; if (inGame && G.shake > 0 && state === 'play') { sx = (Math.random() - 0.5) * G.shake * 0.8; sy = (Math.random() - 0.5) * G.shake * 0.6; }
     const turbo = inGame && G.pw.turbo > 0 ? 1 : 0;
     cam.fov = 64 + turbo * 6; cam.updateProjectionMatrix();
-    if (inGame) { cam.position.set(jx * 0.6 + sx, 10.5 + sy, 12.5 + turbo * 1.2); cam.lookAt(jx * 0.4, 0, -17); }
+    if (inGame) { const cy = G.jz * JZK * 0.55; cam.position.set(jx * 0.6 + sx, 10.5 + sy + cy, 12.5 + turbo * 1.2); cam.lookAt(jx * 0.4, cy * 0.6, -17); }
     else { cam.position.set(Math.sin(t * 0.15) * 3, 9, 12.5); cam.lookAt(0, 0.5, -10); }
     sweep();
     renderer.render(scene, cam);
@@ -476,6 +514,8 @@ var R3D = typeof THREE === 'undefined' ? null : (() => {
       case 'deco': return personMesh(o.o, false);
       case 'stop': return stopMesh(o);
       case 'checkpoint': return checkpointMesh(o);
+      case 'bus': return busMesh(o);
+      case 'beam': return beamMesh(o);
       case 'lm': case 'finish': return landmarkMesh(o);
     }
     return null;

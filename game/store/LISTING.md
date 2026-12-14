@@ -38,7 +38,9 @@ FEATURES
 • Daily challenge, power-ups (Turbo, Magnet, Double Fare), traffic checkpoints, a rival jeepney and rainy days
 • Dress up your jeepney with roof cargo, chrome trumpets and fiesta flags, and earn special paint jobs by completing the album
 • Badges to earn, volume and graphics settings for every phone
-• Simple one-thumb controls: swipe or tap left and right
+• Runner action: swipe up to JUMP over roadworks and potholes, swipe down to DUCK under low billboards, ride on top of buses, fly with the paraglider and grab coins in the sky
+• Endless mode: bump something and a traffic enforcer chases you. Bump again and you're caught! Spare tires save you once
+• Simple one-thumb controls: swipe left and right to change lanes
 • Pick up passengers, fill your seats, and drop them off for bonus fares
 • Keep your tank full: grab gas cans before you run dry
 • Real 3D: drive from behind your jeepney through 3D streets, glass towers, palm trees, bridges and giant 3D landmark flashcards (a Classic top-down view is in Settings for older phones)

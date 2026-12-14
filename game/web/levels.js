@@ -560,3 +560,26 @@ ar: ['مشاركة', "قطعت {0} م في Biyahe' ta Bai! هل تستطيع أ�
   };
   for (const l in U) K.forEach((k, i) => window.LEVEL_DATA.ui[l][k] = U[l][i]);
 })();
+/* v11: runner moves (jump, duck, bus roofs), enforcer chase, spare tires, score */
+(function () {
+  const K = ['jumpTip', 'duckTip', 'enfChase', 'caught', 'tireSave', 'tire', 'tireD', 'score', 'pFly', 'pSpring', 'busTip'];
+  const U = {
+en: ['Swipe UP to jump!', 'Swipe DOWN to duck!', 'The enforcer is after you!', 'Caught by the traffic enforcer!', 'Your spare tire saved you!', 'Spare tire', 'Saves you from one crash', 'Score', 'Fly', 'Super jump', 'Jump onto the bus roof!'],
+fil: ['Mag-swipe PATAAS para tumalon!', 'Mag-swipe PABABA para yumuko!', 'Hinahabol ka ng enforcer!', 'Nahuli ng traffic enforcer!', 'Iniligtas ka ng reserbang gulong!', 'Reserbang gulong', 'Iligtas ka sa isang bangga', 'Iskor', 'Lipad', 'Super talon', 'Tumalon sa bubong ng bus!'],
+ceb: ['I-swipe PATAAS aron molukso!', 'I-swipe PAUBOS aron moyuko!', 'Gigukod ka sa enforcer!', 'Nadakpan sa traffic enforcer!', 'Giluwas ka sa reserbang ligid!', 'Reserbang ligid', 'Luwason ka sa usa ka bangga', 'Iskor', 'Lupad', 'Super lukso', 'Lukso sa atop sa bus!'],
+es: ['¡Desliza ARRIBA para saltar!', '¡Desliza ABAJO para agacharte!', '¡El agente de tránsito te persigue!', '¡Te atrapó el agente de tránsito!', '¡La llanta de repuesto te salvó!', 'Llanta de repuesto', 'Te salva de un choque', 'Puntos', 'Volar', 'Súper salto', '¡Salta al techo del autobús!'],
+pt: ['Deslize para CIMA para pular!', 'Deslize para BAIXO para abaixar!', 'O agente de trânsito está atrás de você!', 'Pego pelo agente de trânsito!', 'O estepe salvou você!', 'Estepe', 'Salva você de uma batida', 'Pontos', 'Voar', 'Super pulo', 'Pule no teto do ônibus!'],
+fr: ['Glisse vers le HAUT pour sauter !', 'Glisse vers le BAS pour te baisser !', 'L’agent de la circulation te poursuit !', 'Attrapé par l’agent de la circulation !', 'Ta roue de secours t’a sauvé !', 'Roue de secours', 'Te sauve d’un accident', 'Score', 'Voler', 'Super saut', 'Saute sur le toit du bus !'],
+de: ['Nach OBEN wischen zum Springen!', 'Nach UNTEN wischen zum Ducken!', 'Der Verkehrspolizist ist hinter dir her!', 'Vom Verkehrspolizisten erwischt!', 'Dein Ersatzreifen hat dich gerettet!', 'Ersatzreifen', 'Rettet dich vor einem Unfall', 'Punkte', 'Fliegen', 'Supersprung', 'Spring aufs Busdach!'],
+it: ['Scorri in SU per saltare!', 'Scorri in GIÙ per abbassarti!', 'Il vigile ti sta inseguendo!', 'Preso dal vigile!', 'La ruota di scorta ti ha salvato!', 'Ruota di scorta', 'Ti salva da un incidente', 'Punti', 'Vola', 'Super salto', 'Salta sul tetto del bus!'],
+id: ['Geser ke ATAS untuk melompat!', 'Geser ke BAWAH untuk menunduk!', 'Polisi lalu lintas mengejarmu!', 'Tertangkap polisi lalu lintas!', 'Ban serep menyelamatkanmu!', 'Ban serep', 'Menyelamatkanmu dari satu tabrakan', 'Skor', 'Terbang', 'Lompatan super', 'Lompat ke atap bus!'],
+vi: ['Vuốt LÊN để nhảy!', 'Vuốt XUỐNG để cúi!', 'Cảnh sát giao thông đang đuổi theo!', 'Bị cảnh sát giao thông bắt!', 'Lốp dự phòng đã cứu bạn!', 'Lốp dự phòng', 'Cứu bạn khỏi một lần đâm', 'Điểm', 'Bay', 'Siêu nhảy', 'Nhảy lên nóc xe buýt!'],
+th: ['ปัดขึ้นเพื่อกระโดด!', 'ปัดลงเพื่อหมอบ!', 'ตำรวจจราจรไล่ตามมาแล้ว!', 'โดนตำรวจจราจรจับได้!', 'ยางอะไหล่ช่วยคุณไว้!', 'ยางอะไหล่', 'ช่วยคุณจากการชนหนึ่งครั้ง', 'คะแนน', 'บิน', 'กระโดดสูง', 'กระโดดขึ้นหลังคารถบัส!'],
+ja: ['上にスワイプでジャンプ！', '下にスワイプでしゃがむ！', '交通警官が追ってくる！', '交通警官につかまった！', 'スペアタイヤが助けてくれた！', 'スペアタイヤ', '1回の衝突から守る', 'スコア', 'フライ', 'スーパージャンプ', 'バスの屋根に飛び乗れ！'],
+ko: ['위로 스와이프해서 점프!', '아래로 스와이프해서 숙이기!', '교통 단속원이 쫓아와요!', '교통 단속원에게 잡혔어요!', '스페어타이어가 살려 줬어요!', '스페어타이어', '한 번의 충돌에서 지켜 줘요', '점수', '비행', '슈퍼 점프', '버스 지붕으로 점프!'],
+zh: ['向上滑动跳跃！', '向下滑动低头！', '交警追上来了！', '被交警抓住了！', '备胎救了你！', '备胎', '可抵挡一次碰撞', '得分', '飞行', '超级跳', '跳上巴士车顶！'],
+hi: ['कूदने के लिए ऊपर स्वाइप करें!', 'झुकने के लिए नीचे स्वाइप करें!', 'ट्रैफ़िक पुलिस पीछे पड़ी है!', 'ट्रैफ़िक पुलिस ने पकड़ लिया!', 'स्पेयर टायर ने बचा लिया!', 'स्पेयर टायर', 'एक टक्कर से बचाता है', 'स्कोर', 'उड़ान', 'सुपर जंप', 'बस की छत पर कूदें!'],
+ar: ['اسحب لأعلى للقفز!', 'اسحب لأسفل للانحناء!', 'شرطي المرور يطاردك!', 'أمسك بك شرطي المرور!', 'أنقذك الإطار الاحتياطي!', 'إطار احتياطي', 'ينقذك من اصطدام واحد', 'النقاط', 'طيران', 'قفزة خارقة', 'اقفز إلى سقف الحافلة!']
+  };
+  for (const l in U) K.forEach((k, i) => window.LEVEL_DATA.ui[l][k] = U[l][i]);
+})();
