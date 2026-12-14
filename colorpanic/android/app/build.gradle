@@ -1,0 +1,55 @@
+plugins {
+    id 'com.android.application'
+}
+
+// Release signing comes from environment variables (GitHub secrets in CI)
+// or from android/keystore.properties when you build on your own computer. Never commit the keystore.
+def ksProps = new Properties()
+def ksFile = rootProject.file('keystore.properties')
+if (ksFile.exists()) ksFile.withInputStream { ksProps.load(it) }
+def ksPath = System.getenv('CP_KEYSTORE') ?: ksProps['storeFile']
+def hasSigning = ksPath && new File(ksPath.toString()).exists()
+
+android {
+    namespace 'com.colorpanic.game'
+    compileSdk 36
+
+    defaultConfig {
+        // The package name is permanent once uploaded to Google Play. Change it here BEFORE the first upload
+        // if com.colorpanic.game is already taken (e.g. com.yourname.colorpanic).
+        applicationId 'com.colorpanic.game'
+        minSdk 24
+        targetSdk 36
+        // Every CI build gets a higher versionCode, as Google Play requires for each upload.
+        versionCode((System.getenv('GITHUB_RUN_NUMBER') ?: '1').toInteger())
+        versionName '1.0.' + (System.getenv('GITHUB_RUN_NUMBER') ?: '0')
+    }
+
+    sourceSets {
+        // The game itself lives in colorpanic/web and is packaged as app assets.
+        main.assets.srcDirs = ['../../web']
+    }
+
+    signingConfigs {
+        if (hasSigning) {
+            release {
+                storeFile file(ksPath)
+                storePassword System.getenv('CP_KEYSTORE_PASSWORD') ?: ksProps['storePassword']
+                keyAlias System.getenv('CP_KEY_ALIAS') ?: ksProps['keyAlias']
+                keyPassword System.getenv('CP_KEY_PASSWORD') ?: ksProps['keyPassword']
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            if (hasSigning) signingConfig signingConfigs.release
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}

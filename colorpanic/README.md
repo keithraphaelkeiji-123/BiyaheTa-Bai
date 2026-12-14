@@ -1,0 +1,132 @@
+# COLOR PANIC
+
+A portrait, single-player color-reaction arcade game for Android. Read the instruction, tap the right tile before the bar runs out, and survive as new rules unlock. One mistake ends the run.
+
+**Status:** the game is complete and playable in a browser and as an Android app built by GitHub Actions. It has **not** been published on Google Play (that needs your developer account; see `store/RELEASE.md`).
+
+---
+
+## Play it right now (no install)
+1. Open `colorpanic/web/index.html` in Chrome, Edge or Firefox (double-click it).
+2. Use your mouse as your finger. `Esc` works like the Android back button.
+
+For a phone-like view: press F12 in Chrome, then click the phone icon (device toolbar).
+
+## Get the Android app
+Push to GitHub, then go to **Actions → COLOR PANIC → newest run → Artifacts**:
+- `color-panic-test-apk` → install `app-debug.apk` on your phone.
+- `color-panic-playstore-aab` → the file for Google Play (signed once you add the secrets; see `store/RELEASE.md`).
+
+## Run the tests
+Logic tests need only Node.js 18+:
+```
+cd colorpanic
+node tests/logic.test.js
+```
+Browser tests play the real game in a hidden Chrome:
+```
+cd colorpanic
+npm install
+npx playwright install chromium
+node tests/e2e.test.js
+```
+GitHub Actions runs both on every push (job `test`).
+
+---
+
+## Where every file belongs
+```
+.github/workflows/colorpanic.yml     cloud build: tests + APK + AAB
+colorpanic/
+  README.md                          this file
+  package.json                       test / tool commands (only Playwright as a dev tool)
+  docs/ARCHITECTURE.md               Phase 1: engine comparison, decision, structure
+  web/                               THE GAME (copied into the Android app as assets)
+    index.html                       all screens and panels (markup only)
+    css/style.css                    dark neon look, tile styles, themes, animations, responsive layout
+    js/config.js                     colors + symbols, mechanics and unlock points, tuning numbers
+    js/rng.js                        seeded random numbers (daily challenge)
+    js/difficulty.js                 round -> tile count, palette, timer, which mechanic
+    js/challenge.js                  builds a fair challenge, decides if a tap is correct, instruction text
+    js/scoring.js                    points, speed bonus, streak multiplier
+    js/storage.js                    the only file that saves (localStorage, versioned, crash-safe)
+    js/stats.js                      statistics
+    js/daily.js                      daily challenge (local date, same for everyone)
+    js/cosmetics.js                  backgrounds, tiles, effects, sound packs + unlock rules
+    js/audio.js                      synthesized sound effects, 3 sound packs, music loop, vibration
+    js/fx.js                         animated background, particles, late-game distractions
+    js/ui.js                         screens, overlays, settings/statistics/style/daily/how-to panels
+    js/game.js                       the run: countdown, timer, taps, pause, game over, saving results
+    js/main.js                       start-up, settings/cosmetics apply, Android hooks
+  tests/logic.test.js                16 Node tests for the rules
+  tests/e2e.test.js                  17 browser tests (Playwright)
+  android/                           Android Studio / Gradle project (WebView shell)
+    app/build.gradle                 package name, versions, signing from secrets
+    app/src/main/AndroidManifest.xml portrait, no internet permission
+    app/src/main/java/com/colorpanic/game/MainActivity.java   full-screen WebView + pause/back hooks
+    app/src/main/res/                icons, splash screen, app name
+  tools/make-icons.js                draws icons, splash logo, Play icon, feature graphic
+  tools/store-screenshots.js         takes the 6 Play Store screenshots from the real game
+  store/LISTING.md                   Play Store texts, category, rating and data-safety answers
+  store/privacy-policy.html          privacy policy page to host
+  store/RELEASE.md                   step-by-step release instructions
+  store/MONETIZATION.md              monetization design (not implemented)
+  store/graphics/                    512 icon, 1024x500 feature graphic, 6 screenshots
+```
+
+To change the difficulty, edit only `CP.TUNE` and `CP.MECHANICS` in `web/js/config.js`, then run the logic tests.
+
+---
+
+## Phase reports
+
+### Phase 1: technology and architecture ✅
+- **Completed:** compared Unity, Godot and native Android; chose **HTML5 + Android WebView shell** (see `docs/ARCHITECTURE.md`). Defined the folder structure and one-job-per-file modules.
+- **Remaining:** none.
+
+### Phase 2: core gameplay ✅
+- **Completed:** board of tiles, instruction, timer bar, score, pause button. A correct tap gives points, a tile flash, particles, sound and vibration, then the next challenge. A wrong tap or timeout ends the run: the screen shakes, the correct tile is outlined, then the game-over panel shows the final score with RETRY.
+- **Remaining:** none.
+
+### Phase 3: difficulty and special mechanics ✅
+- **Completed:** the timer shrinks from 3.6 s to 1.35 s; tiles grow 4 → 6 → 9 → 12; the palette grows from 4 to 8 colors. Rules unlock in order: MATCH (5 correct), REVERSE (10), FAKE INK (16), DOUBLE (21), SWITCH (26), MOVING (31), MEMORY (37). Distraction flashes start at 45. A new rule gets a "NEW RULE" card with the timer stopped, and appears more often for its first few rounds. The same special rule never comes 3 times in a row. A fairness check guarantees every challenge has a valid answer (tested on 5,000 generated challenges).
+- **Remaining:** none.
+
+### Phase 4: screens and visual design ✅
+- **Completed:** splash, main menu (animated logo, big PLAY, best score, DAILY, STYLE, statistics and settings buttons, animated background), gameplay HUD, pause, game over, settings, statistics, style, daily, how-to-play, reset confirmation. Dark neon look with rounded glowing tiles. Fits 320×568 phones up to tablets and desktop (tested).
+- **Remaining:** none.
+
+### Phase 5: scoring, statistics, unlocks, daily challenge ✅
+- **Completed:** points = (10 + up to 10 speed bonus + rule bonus) × streak multiplier (+0.5× every 5 in a row, max ×4). Statistics: games, best score, average, total correct, best streak, best daily, daily stars, time played. 17 cosmetic items (5 backgrounds, 5 tile styles, 4 effects, 3 sound packs) unlock from statistics and are announced on the game-over screen. Daily challenge: 20 fixed challenges per local date (the same for everyone), today's best, a ★ star once per day for 12 correct, a "new today" dot on the menu.
+- **Remaining:** none.
+
+### Phase 6: sound, settings, accessibility ✅
+- **Completed:** synthesized sounds (correct notes rise with the streak, wrong, button, countdown, game over, new rule, switch alert, shuffle, unlock, new best), a background music loop that speeds up late in a run, sound effects volume, music on/off plus volume, vibration on/off, colorblind symbols (a unique shape for every color, on tiles and in the instruction), reduced motion (still background, no shaking), large bold text, and a "TAP THE WORD" hint on fake-ink rounds.
+- **Remaining:** none.
+
+### Phase 7: testing and debugging ✅
+- **Completed:** 16 logic tests and 17 browser tests, all passing. They cover: correct tap, wrong tap, timeout, pause/resume (timer frozen, board hidden), restart, quit, score/streak, best score after reload, daily date change at local midnight, one star per day, settings persistence, symbols visible, locked styles, reset progress, Android back/pause hooks, every mechanic in one long run, and 5 screen sizes with 4/6/9/12 tiles.
+- **Bugs found and fixed:** the board was readable during the resume countdown, giving free thinking time (now blurred). The test harness overwrote the save on reload (test-only bug, fixed).
+- **Remaining:** testing on a real Android phone (needs you; see the checklist below).
+
+### Phase 8: Android and Google Play preparation ✅ (publishing itself is yours)
+- **Completed:** Android project (package `com.colorpanic.game`, portrait, full screen, offline, no internet permission, back button, pause when the app goes to the background, recovers if the WebView crashes). Adaptive icon, Android 12+ splash and older-Android splash. Cloud build of APK + AAB with optional signing. Store texts, privacy policy, data-safety answers, 512 icon, feature graphic, 6 screenshots, release guide, monetization plan.
+- **Remaining (your steps):** pay the $25 Play Console fee, create the upload key and GitHub secrets, host the privacy policy, run the 14-day closed test with 12 testers, then submit.
+
+---
+
+## Known limitations (honest list)
+- I could not build the APK on this machine (the Android SDK download is blocked here), so the Android build is verified only by GitHub Actions. Check that the `android` job is green.
+- I have not run it on a physical phone. Please try the checklist below.
+- Sound is generated in code. The tests check that it runs without errors, but nobody has judged how it sounds on a phone speaker yet. Music only starts after your first tap (a browser/Android rule).
+- The daily challenge uses the phone's clock, so changing the clock lets someone replay a day. This is acceptable for an offline game with no online leaderboard.
+- Quitting a run with 0 correct answers is not counted as a game.
+
+## Real-phone checklist
+1. Install `app-debug.apk`. The icon and splash look right.
+2. Play to at least 40 correct answers. All 7 rules appear, each with a NEW RULE card.
+3. Press the home button mid-run, return: the game is paused, with no sound in the background.
+4. Back button: in game it pauses; on the pause screen it resumes; on the menu it closes the app.
+5. Turn on colorblind symbols and reduced motion, restart the app: both are still on.
+6. Turn the phone sideways: the game stays portrait.
+7. Airplane mode: everything still works.

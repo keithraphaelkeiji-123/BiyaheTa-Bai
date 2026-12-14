@@ -41,15 +41,15 @@ colorpanic/
     logic.test.js           node tests for rules, scoring, streaks, daily seed
     e2e.test.js             browser tests (Playwright): taps, timeout, pause, saves, sizes
   android/                  native shell (WebView), Gradle project
-  store/                    icon, screenshots, listing text, privacy policy
-  tools/                    icon/screenshot generators
-  docs/                     this file, release guide
+  store/                    listing text, privacy policy, release guide, monetization plan, graphics/
+  tools/                    icon and store-screenshot generators (Playwright)
+  docs/                     this file
 ```
 
 ## How the parts talk
 
 - `config` / `difficulty` / `challenge` / `scoring` / `rng` / `daily` are **pure logic**: no screen code, so they are tested in Node.
-- `game.js` owns the run state machine: `idle -> intro -> playing -> (paused) -> feedback -> next | over`.
+- `game.js` owns the run state machine: `countdown -> (intro, first time a rule appears) -> (show, MEMORY only) -> play -> gap -> next challenge ... -> over`. A `paused` flag freezes every clock; resuming always runs a 3-2-1 countdown with the board blurred.
 - `ui.js` only draws what `game.js` and the saved data say.
 - `storage.js` is the only file that touches `localStorage`.
 - `audio.js` and `fx.js` are cosmetic; the game works if they fail.

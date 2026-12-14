@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Shown while the app starts (Android 7 to 11). The logo is centered on the dark background. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:drawable="@color/splash" />
+    <item android:gravity="center" android:width="240dp" android:height="144dp" android:drawable="@drawable/splash_logo" />
+</layer-list>
