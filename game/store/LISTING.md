@@ -26,11 +26,9 @@ FEATURES
 • Rush passengers who pay a bonus if you drop them at the very next stop
 • Your stats, and a backup code to move your progress to a new phone
 • Accessibility: big text, hazard markers and auto-steer for young kids
-• Story mode: ride along with Kuya Jun, your jeepney driver, who opens every route
+• Drive past real landmarks in 3D: Magellan's Cross, Fort San Pedro, the Chocolate Hills, Intramuros, Vigan and more
 • A hands-on first ride teaches swiping, pick-ups, honking and drop-offs in under a minute
 • Easy, Normal and Hard difficulty
-• Collect a 3D history postcard at every landmark without stopping the ride (tap it to read it right away), then read them all at the finish: the landmark turns in front of you, you can spin it with your finger or listen to the story, then take the quiz
-• Collect 38 history postcards of landmarks and heroes like Lapu-Lapu, León Kilat, Sergio Osmeña and José Rizal
 • Learn mode for kids and classrooms: no crashes, no fuel, just drive and learn
 • Daily streak rewards, a weekly challenge and 15 badges
 • 3D garage showroom: spin your jeepney and see every paint job and accessory

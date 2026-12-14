@@ -583,3 +583,12 @@ ar: ['اسحب لأعلى للقفز!', 'اسحب لأسفل للانحناء!',
   };
   for (const l in U) K.forEach((k, i) => window.LEVEL_DATA.ui[l][k] = U[l][i]);
 })();
+/* v12: the driving game has no postcards; reward paints come from finishing levels */
+(function () {
+  const U = { en: ['Coins collected', 'Best score', 'Finish levels to unlock'], fil: ['Nakolektang barya', 'Pinakamataas na iskor', 'Tapusin ang mga level para makuha'], ceb: ['Nakolektang sensilyo', 'Labing taas nga iskor', 'Humana ang mga level aron makuha'],
+    es: ['Monedas recogidas', 'Mejor puntuación', 'Termina niveles para desbloquear'], pt: ['Moedas coletadas', 'Melhor pontuação', 'Conclua fases para desbloquear'], fr: ['Pièces ramassées', 'Meilleur score', 'Finis des niveaux pour débloquer'],
+    de: ['Gesammelte Münzen', 'Bester Punktestand', 'Level beenden zum Freischalten'], it: ['Monete raccolte', 'Punteggio migliore', 'Finisci i livelli per sbloccare'], id: ['Koin terkumpul', 'Skor terbaik', 'Selesaikan level untuk membuka'],
+    vi: ['Xu đã nhặt', 'Điểm cao nhất', 'Hoàn thành màn để mở khóa'], th: ['เหรียญที่เก็บได้', 'คะแนนสูงสุด', 'ผ่านด่านเพื่อปลดล็อก'], ja: ['集めたコイン', 'ベストスコア', 'レベルをクリアで解放'],
+    ko: ['모은 동전', '최고 점수', '레벨을 깨면 해제'], zh: ['收集的硬币', '最高分', '通关以解锁'], hi: ['जमा किए सिक्के', 'सबसे अच्छा स्कोर', 'अनलॉक के लिए लेवल पूरे करें'], ar: ['العملات المجمعة', 'أفضل نتيجة', 'أكمل المستويات لفتحها'] };
+  for (const l in U) { const u = window.LEVEL_DATA.ui[l]; u.sxCoins = U[l][0]; u.sxScore = U[l][1]; u.lvReward = U[l][2]; }
+})();

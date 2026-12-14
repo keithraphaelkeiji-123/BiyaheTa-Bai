@@ -264,7 +264,7 @@ body.big .ltext,body.big .atx,body.big .small,body.big .qopts button{font-size:1
     <div class="menuTop"></div>
     <div class="menuBot">
       <button class="btn" id="playBtn" data-i="play"></button>
-      <div class="row"><button class="btn blu half" id="garageBtn" data-i="garage"></button><button class="btn blu half" id="albumBtn" data-i="album"></button></div>
+      <div class="row"><button class="btn blu half" id="garageBtn" data-i="garage"></button><button class="btn blu half" id="albumBtn" data-i="badges"></button></div>
       <div class="toggles">
         <button class="ibtn" id="setBtn">⚙ <span data-i="settings"></span></button>
         <button class="ibtn" id="helpBtn" data-i="help"></button>
@@ -306,7 +306,6 @@ body.big .ltext,body.big .atx,body.big .small,body.big .qopts button{font-size:1
       <button class="ibtn" id="musBtn2">MUSIC</button>
       <button class="ibtn" id="vibBtn2"></button>
       <button class="ibtn" id="viewBtn2"></button>
-      <button class="ibtn" id="pcBtn2"></button>
     </div>
     <button class="ibtn" id="allSetBtn">⚙ <span data-i="allSet"></span></button>
   </div>
@@ -350,7 +349,6 @@ body.big .ltext,body.big .atx,body.big .small,body.big .qopts button{font-size:1
       <div class="setrow"><button class="ibtn" id="musBtn"></button><label class="small" for="musVol" data-i="musVol"></label><input type="range" id="musVol" min="0" max="100"></div>
       <div class="setrow two"><button class="ibtn" id="vibBtn"></button><button class="ibtn" id="gfxBtn"></button></div>
       <div class="setrow"><label class="small" data-i="diff"></label><div class="seg" id="diffSeg"><button data-d="easy" data-i="easy"></button><button data-d="normal" data-i="normal"></button><button data-d="hard" data-i="hard"></button></div></div>
-      <div class="setrow"><label class="small" data-i="pcWhen"></label><div class="seg" id="pcSeg"><button data-p="end" data-i="pcEnd"></button><button data-p="now" data-i="pcNow"></button></div></div>
       <div class="setrow"><label class="small" data-i="view"></label><div class="seg" id="viewSeg"><button data-v="3d">3D</button><button data-v="2d" data-i="classic"></button></div></div>
       <div class="setrow two"><button class="ibtn" id="bigBtn"></button><button class="ibtn" id="hzBtn"></button></div>
       <div class="setrow two"><button class="ibtn" id="autoBtn"></button><button class="ibtn" id="bkBtn" data-i="backup"></button></div>
@@ -1767,7 +1765,7 @@ function startGame() {
   if (!save.tut) { startTutorial(MODE); return; }
   newGame(); state = 'play'; show(null); Snd.sfx('horn'); checkStreak();
   if (G.startPwShow) addTxt(180, H * 0.5, '🎡 ' + t(PW[G.startPwShow].key), PW[G.startPwShow].col, true);
-  if (G.lv) { addTxt(180, H * 0.4, t('lvl', MODE) + ': ' + G.lv.name, '#ffd23f', true); openTip(randomTipId(), MODE); }
+  if (G.lv) { addTxt(180, H * 0.4, t('lvl', MODE) + ': ' + G.lv.name, '#ffd23f', true); }
   Snd.setSong(G.lv ? ({ downtown: 0, boulevard: 1, seaside: 2, mactan: 3, sinulog: 4, hills: 5, bohol: 2, manila: 1, vigan: 0, negros: 4, mindanao: 3 })[G.lv.theme] || 0 : 0);
 }
 /* interactive first ride: four small steps, no crashes or fuel use, then the real ride starts */
@@ -1881,7 +1879,6 @@ function shareScore() {
 function pauseBar() {
   $('vibBtn2').textContent = '📳 ' + t('vibrate') + ': ' + t(save.vib ? 'on' : 'off'); $('vibBtn2').classList.toggle('off', !save.vib);
   const v3 = typeof R3D !== 'undefined' && R3D && R3D.on(); $('viewBtn2').textContent = '🎥 ' + t('view') + ': ' + (v3 ? '3D' : t('classic'));
-  $('pcBtn2').textContent = '🖼️ ' + t('pcWhen') + ': ' + t(save.pcMode === 'now' ? 'pcNow' : 'pcEnd');
 }
 function backToPause() { setFrom = ''; state = 'pause'; syncToggles(); pauseBar(); show('pause'); }
 function resumeGame() { if (state !== 'pause') return; Snd.resume(); state = 'play'; show(null); last = performance.now(); }
@@ -1912,7 +1909,7 @@ function garage() {
     pc.width = 64 * dp; pc.height = 124 * dp; const g2 = pc.getContext('2d'); g2.scale(dp, dp); jeepPortrait(g2, 64, 124, p, 0.9);
     const nm = document.createElement('div'); nm.className = 'nm'; nm.textContent = p.name;
     const b = document.createElement('button'); b.className = 'btn sm' + (own ? (sel ? '' : ' blu') : '');
-    b.textContent = sel ? t('inUse') : own ? t('use') : p.reward ? '🎁 ' + t('albReward') : '₱' + p.price;
+    b.textContent = sel ? t('inUse') : own ? t('use') : p.reward ? '🎁 ' + t('lvReward') : '₱' + p.price;
     if (!own && (p.reward || save.wallet < p.price)) b.disabled = true;
     b.onclick = () => {
       if (!own) { if (save.wallet < p.price) { Snd.sfx('no'); return; } save.wallet -= p.price; save.owned.push(p.id); Snd.sfx('buy'); }
@@ -2007,7 +2004,6 @@ onTap('albumBtn', () => { Snd.sfx('click'); albumScreen(); });
 onTap('lcGo', () => { Snd.sfx('click'); closeLearn(); });
 onTap('qNext', () => { Snd.sfx('click'); quizNext(); });
 onTap('setBtn', () => { Snd.sfx('click'); settingsScreen(); });
-for (const b of $('pcSeg').children) onTap(b, () => { save.pcMode = b.dataset.p; persist(); Snd.sfx('click'); settingsScreen(); });
 for (const b of $('viewSeg').children) onTap(b, () => { if (b.dataset.v === '3d' && !(R3D && R3D.init())) { Snd.sfx('no'); return; } setView(b.dataset.v); save.viewAuto = false; persist(); Snd.sfx('click'); settingsScreen(); });
 for (const b of $('diffSeg').children) onTap(b, () => { save.diff = b.dataset.d; persist(); Snd.sfx('click'); settingsScreen(); });
 for (const [id, k] of [['bigBtn', 'big'], ['hzBtn', 'hz'], ['autoBtn', 'auto']]) onTap(id, () => { save[k] = !save[k]; persist(); document.body.classList.toggle('big', !!save.big); Snd.sfx('click'); settingsScreen(); });
@@ -2049,7 +2045,6 @@ onTap('oShare', () => { Snd.sfx('click'); shareScore(); });
 onTap('wShare', () => { Snd.sfx('click'); shareScore(); });
 onTap('vibBtn2', () => { save.vib = !save.vib; persist(); buzz(30); pauseBar(); });
 onTap('viewBtn2', () => { const to3 = !(R3D && R3D.on()); if (to3 && !(R3D && R3D.init())) { Snd.sfx('no'); return; } setView(to3 ? '3d' : '2d'); save.viewAuto = false; persist(); Snd.sfx('click'); pauseBar(); });
-onTap('pcBtn2', () => { save.pcMode = save.pcMode === 'now' ? 'end' : 'now'; persist(); Snd.sfx('click'); pauseBar(); });
 onTap('allSetBtn', () => { Snd.sfx('click'); setFrom = 'pause'; settingsScreen(); });
 onTap('quitBtn', () => { Snd.resume(); toMenu(); });
 onTap('againBtn', () => { Snd.sfx('click'); startGame(); });
@@ -2606,6 +2601,8 @@ let cardQ = [], cardT = 0;
 // the full postcards open at the finish, right before the quiz. Settings can switch back to "right away".
 function showCard(id) {
   if (!save.album[id]) { save.album[id] = 1; persist(); }
+  if (G && G.lv && !G.dead && state === 'play') addTxt(180, PY - 230, '📍 ' + LD.cards[id].title, '#fff');   // a short label, no pause
+  return;
   if (save.pcMode === 'now' || !G || state !== 'play' || G.dead) { cardQ.push(id); if (state === 'play') openLearn(); return; }
   if (!G.rideCards.includes(id)) G.rideCards.push(id);
   miniCard(id);
@@ -2617,7 +2614,7 @@ function miniCard(id) {
   el.dataset.id = id; el.classList.remove('on'); void el.offsetWidth; el.classList.add('on'); cardT = 4.5; Snd.sfx('buy');
 }
 // show the postcards collected on this ride (end of a level or a crash), then carry on
-function rideCardsDone() { return !G || G.cardsShown || !G.rideCards.length; }
+function rideCardsDone() { return true; }
 function showRideCards() { G.cardsShown = 1; $('card').classList.remove('on'); cardQ = G.rideCards.slice(); openLearn(); }
 // the game pauses and the postcard sits in front of the player until they continue
 function openLearn() {
@@ -2708,8 +2705,9 @@ function levelsScreen() {
 function albumScreen() {
   state = 'album'; const L = $('albList'); L.innerHTML = '';
   const ids = Object.keys(LD.cards); let got = 0;
-  for (const id of ids) {
-    const have = !!save.album[id]; got += have;
+  for (const id of ids) got += !!save.album[id];
+  if (0) for (const id of ids) {
+    const have = !!save.album[id];
     const d = document.createElement('div'); d.className = 'acard' + (have ? '' : ' lock');
     const cv2 = document.createElement('canvas'); const dp = Math.min(3, window.devicePixelRatio || 1); cv2.width = 150 * dp; cv2.height = 90 * dp;
     const g = cv2.getContext('2d'); g.setTransform(dp, 0, 0, dp, 0, 0); drawPost(g, id, 150, 90);
@@ -2723,11 +2721,11 @@ function albumScreen() {
   L.prepend(bh);
   { const sg = document.createElement('div'); sg.className = 'sgrid'; const h = document.createElement('div'); h.className = 'nm'; h.style.cssText = 'grid-column:1/-1;font-size:18px;color:#fff'; h.textContent = '📊 ' + t('stats'); sg.append(h);
     const km = (save.stats.m || 0) / 1000;
-    for (const [k, v] of [['sxKm', (km < 10 ? km.toFixed(1) : Math.round(km)) + ' km'], ['sxPax', save.stats.pax || 0], ['sxRuns', save.runs || 0], ['sxQuiz', save.stats.quiz || 0], ['sxCards', got + '/' + ids.length]]) {
+    for (const [k, v] of [['sxKm', (km < 10 ? km.toFixed(1) : Math.round(km)) + ' km'], ['sxPax', save.stats.pax || 0], ['sxRuns', save.runs || 0], ['sxCoins', (save.stats.coins || 0).toLocaleString()], ['sxScore', (save.bestScore || 0).toLocaleString()]]) {
       const d = document.createElement('div'); d.className = 'stile'; const b1 = document.createElement('b'); b1.textContent = v; const s1 = document.createElement('span'); s1.textContent = t(k); d.append(b1, s1); sg.append(d); }
     L.prepend(sg); }
-  $('albCount').textContent = got + ' / ' + ids.length;
-  $('albHint').textContent = got < ids.length ? t('albumEmpty') : '';
+  $('albCount').textContent = '🏅 ' + BADGES.filter(([id]) => save.badges[id]).length + '/' + BADGES.length;
+  $('albHint').textContent = '';
   show('album');
 }
 function winLevel() {
@@ -2737,7 +2735,7 @@ function winLevel() {
   save.stars[n] = Math.max(save.stars[n] || 0, st);
   const earned = g.pesos;
   const bonus = Math.round((100 * n + 50 * st) * PAYM()); g.pesos += bonus; g.bonus = bonus;
-  g.quizList = buildQuiz(lv);
+  g.quizList = [];
   if (DAILY) { const d = dailyInfo(); g.dailyOK = !d.done && d.lv === n && (d.type === 'pax' ? g.delivered >= d.target : d.type === 'coins' ? earned >= d.target : g.hits === 0); if (g.dailyOK) { save.dailyDone = d.k; g.pesos += d.reward; } }
   const mtr = Math.floor(g.dist / 10); if (mtr > save.best) save.best = mtr;
   save.stats.m = (save.stats.m || 0) + Math.floor(g.dist / 10);
@@ -3010,7 +3008,7 @@ function drawJeep3D(c, x, y, p, rot, t, seats) {
 
 /* ================= v3: settings, splash, tips, badges, album rewards ================= */
 let LOWGFX = false;
-const BADGES = [['first', '🚐'], ['pax', '👥'], ['cards', '📜'], ['levels', '🏝️'], ['stars', '⭐'], ['quiz', '🧠'], ['close', '😎'], ['daily', '📅'], ['far', '🛣️'], ['rich', '💰'], ['night', '🌙'], ['rush', '⚡'], ['coins', '🪙'], ['streak', '🔥'], ['weekly', '🗓️']];
+const BADGES = [['first', '🚐'], ['pax', '👥'], ['levels', '🏝️'], ['stars', '⭐'], ['close', '😎'], ['daily', '📅'], ['far', '🛣️'], ['rich', '💰'], ['night', '🌙'], ['rush', '⚡'], ['coins', '🪙'], ['streak', '🔥'], ['weekly', '🗓️']];
 // daily streak and weekly challenge
 function dayIndex() { const d = new Date(); return Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5); }
 const WEEK_TARGET = 60, WEEK_REWARD = 800;
@@ -3036,8 +3034,8 @@ function checkBadges() {
   if ((save.stats.rush || 0) >= 10) award('rush'); if ((save.stats.coins || 0) >= 1000) award('coins');
   // album rewards: special paint jobs
   const lv13 = LEVELS.slice(0, 3).flatMap(l => l.items.map(i => i.c));
-  if (lv13.every(id => save.album[id]) && !save.owned.includes('pamana')) save.owned.push('pamana');
-  if (ids.every(id => save.album[id]) && !save.owned.includes('sinulogpaint')) save.owned.push('sinulogpaint');
+  if ([1, 2, 3].every(n => (save.stars[n] || 0) > 0) && !save.owned.includes('pamana')) save.owned.push('pamana');
+  if (LEVELS.every((_, i) => (save.stars[i + 1] || 0) > 0) && !save.owned.includes('sinulogpaint')) save.owned.push('sinulogpaint');
   persist();
 }
 function randomTipId() { const ids = Object.keys(LD.cards); return ids[Math.floor(Math.random() * ids.length)]; }
@@ -3059,7 +3057,6 @@ function settingsScreen() {
   $('vibBtn').textContent = t('vibrate') + ': ' + t(save.vib ? 'on' : 'off'); $('vibBtn').classList.toggle('off', !save.vib);
   $('gfxBtn').textContent = t('gfx') + ': ' + t(save.gfx === 'low' ? 'low' : 'high');
   for (const b of $('diffSeg').children) b.classList.toggle('on', b.dataset.d === save.diff);
-  for (const b of $('pcSeg').children) b.classList.toggle('on', b.dataset.p === save.pcMode);
   for (const b of $('viewSeg').children) b.classList.toggle('on', b.dataset.v === (R3D && R3D.on() ? '3d' : '2d'));
   $('fbBtn').style.display = FEEDBACK_EMAIL ? '' : 'none';
   for (const [id, k, key] of [['bigBtn', 'big', 'bigText'], ['hzBtn', 'hz', 'hazard'], ['autoBtn', 'auto', 'autoSteer']]) { $(id).textContent = t(key) + ': ' + t(save[k] ? 'on' : 'off'); $(id).classList.toggle('off', !save[k]); }

@@ -15,12 +15,28 @@ android {
     compileSdk 36
 
     defaultConfig {
-        applicationId 'com.biyahetabai.game'
         minSdk 24
         targetSdk 36
         // Every CI build gets a higher versionCode, as Google Play requires for each upload.
         versionCode((System.getenv('GITHUB_RUN_NUMBER') ?: '1').toInteger())
         versionName '1.0.' + (System.getenv('GITHUB_RUN_NUMBER') ?: '0')
+    }
+
+    // Two apps from one project: the driving game and the History Cards game (separate Play listings)
+    flavorDimensions 'app'
+    productFlavors {
+        runner {
+            dimension 'app'
+            applicationId 'com.biyahetabai.game'
+            resValue 'string', 'app_name', "Biyahe\\' ta Bai Travel and Tours"
+            resValue 'string', 'start_page', 'index.html'
+        }
+        cards {
+            dimension 'app'
+            applicationId 'com.biyahetabai.cards'
+            resValue 'string', 'app_name', "Biyahe\\' ta Bai: History Cards"
+            resValue 'string', 'start_page', 'cards.html'
+        }
     }
 
     sourceSets {

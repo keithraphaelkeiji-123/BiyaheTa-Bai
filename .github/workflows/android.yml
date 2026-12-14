@@ -43,9 +43,19 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: biyaheta-bai-test-apk
-          path: game/android/app/build/outputs/apk/debug/*.apk
+          path: game/android/app/build/outputs/apk/runner/debug/*.apk
 
       - uses: actions/upload-artifact@v4
         with:
           name: biyaheta-bai-playstore-aab
-          path: game/android/app/build/outputs/bundle/release/*.aab
+          path: game/android/app/build/outputs/bundle/runnerRelease/*.aab
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: history-cards-test-apk
+          path: game/android/app/build/outputs/apk/cards/debug/*.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: history-cards-playstore-aab
+          path: game/android/app/build/outputs/bundle/cardsRelease/*.aab

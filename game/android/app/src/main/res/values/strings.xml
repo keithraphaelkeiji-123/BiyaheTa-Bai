@@ -1,4 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Biyahe\' ta Bai Travel and Tours</string>
+    <!-- app_name and start_page are set per app (flavor) in app/build.gradle -->
 </resources>

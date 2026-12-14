@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#1b1430">
+<title>Biyahe' ta Bai: History Cards</title>
+<style>
+:root{--bg:#1b1430;--bg2:#2a1f4f;--y:#ffd23f;--r:#e63946;--b:#2563eb;--g:#2b9348;--ink:#1b1430;--card:#fff7e6}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:#fff;font:600 15px/1.35 system-ui,Roboto,sans-serif;overflow:hidden;user-select:none}
+body{background:radial-gradient(120% 80% at 50% 0%,#3a2a6e 0%,var(--bg) 60%)}
+.scr{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;padding:calc(env(safe-area-inset-top) + 12px) 16px calc(env(safe-area-inset-bottom) + 14px);overflow-y:auto}
+.scr.on{display:flex;animation:fade .25s ease-out}
+.scr>*{flex-shrink:0}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.bar{width:100%;max-width:520px;display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.bar h2{flex:1;margin:0;text-align:center;font:italic 900 22px system-ui,Roboto,sans-serif;color:var(--y);text-shadow:0 3px 0 var(--ink)}
+.chip{background:rgba(255,255,255,.12);border-radius:12px;padding:6px 10px;font-weight:800;white-space:nowrap}
+button{font:inherit;cursor:pointer;border:0}
+.btn{background:var(--y);color:var(--ink);font:900 17px system-ui,Roboto,sans-serif;border-radius:16px;padding:14px 18px;box-shadow:0 5px 0 #b8890b;min-width:220px;transition:transform .08s}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 #b8890b}
+.btn.sm{min-width:0;padding:10px 14px;font-size:15px}
+.btn.red{background:var(--r);color:#fff;box-shadow:0 5px 0 #9b1d27}.btn.blu{background:var(--b);color:#fff;box-shadow:0 5px 0 #173e94}.btn.grn{background:var(--g);color:#fff;box-shadow:0 5px 0 #1b5e2f}
+.ib{background:rgba(255,255,255,.14);color:#fff;border-radius:12px;width:42px;height:42px;font-size:20px;display:grid;place-items:center;flex:none}
+.logo{margin-top:4vh;text-align:center;line-height:.9;transform:rotate(-3deg)}
+.logo .a{display:block;font:italic 900 30px system-ui,Roboto,sans-serif;color:#fff;text-shadow:0 4px 0 var(--ink)}
+.logo .b{display:block;font:italic 900 60px system-ui,Roboto,sans-serif;color:var(--y);text-shadow:0 6px 0 var(--ink),0 0 30px rgba(255,210,63,.35)}
+.logo .c{display:inline-block;margin-top:8px;background:var(--r);color:#fff;font:900 16px system-ui,Roboto,sans-serif;padding:6px 14px;border-radius:10px;box-shadow:0 4px 0 #9b1d27;letter-spacing:1px}
+.tag{margin:16px 0 8px;opacity:.85;text-align:center;max-width:320px}
+.fan{position:relative;width:260px;height:170px;margin:10px 0 6px}
+.fan canvas{position:absolute;left:50%;top:10px;width:150px;height:100px;border-radius:12px;border:4px solid #fff;box-shadow:0 10px 24px rgba(0,0,0,.45);background:#7cc7f2;transform-origin:50% 140%}
+.menu{display:flex;flex-direction:column;gap:14px;align-items:center;margin-top:auto;margin-bottom:2vh}
+.menu .row{display:flex;gap:10px}
+.prog{width:220px;height:10px;border-radius:6px;background:rgba(255,255,255,.15);overflow:hidden;margin-top:6px}.prog div{height:100%;background:var(--y)}
+.grid{width:100%;max-width:520px;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;padding-bottom:20px}
+.pc{background:var(--card);color:var(--ink);border-radius:12px;padding:6px;box-shadow:0 6px 14px rgba(0,0,0,.35);cursor:pointer;transition:transform .12s}
+.pc:active{transform:scale(.97)}
+.pc canvas{display:block;width:100%;aspect-ratio:16/10;border-radius:8px;background:#cfd8e3}
+.pc .t{font:900 12px system-ui,Roboto,sans-serif;margin-top:5px;min-height:30px}
+.pc.lock canvas{filter:grayscale(1) brightness(.35)}
+.pc.lock .t{opacity:.55}
+.tabs{width:100%;max-width:520px;display:flex;gap:6px;overflow-x:auto;padding-bottom:8px;margin-bottom:6px;scrollbar-width:none}
+.tabs button{flex:none;background:rgba(255,255,255,.12);color:#fff;border-radius:18px;padding:7px 12px;font-weight:800;font-size:13px}
+.tabs button.on{background:var(--y);color:var(--ink)}
+/* big flip card */
+.flip{width:min(92vw,440px);aspect-ratio:.72;perspective:1400px;margin:8px 0}
+.flip .in{position:relative;width:100%;height:100%;transition:transform .6s cubic-bezier(.2,.8,.2,1);transform-style:preserve-3d}
+.flip.back .in{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:var(--card);color:var(--ink);border-radius:20px;padding:14px;box-shadow:0 14px 34px rgba(0,0,0,.5);display:flex;flex-direction:column}
+.face.b{transform:rotateY(180deg)}
+.face canvas{width:100%;aspect-ratio:16/10;border-radius:12px;border:4px solid #fff;box-shadow:0 0 0 1px #c9b28a;background:#cfd8e3}
+.face h3{margin:12px 0 4px;font:900 22px system-ui,Roboto,sans-serif}
+.face .rt{color:var(--r);font-weight:900;font-size:13px;text-transform:uppercase;letter-spacing:.5px}
+.face .fx{font-size:17px;line-height:1.45;margin-top:8px;overflow:auto}
+.face .yr{font:italic 900 54px system-ui,Roboto,sans-serif;color:var(--r);margin-top:auto}
+.face .hint{margin-top:auto;font-size:13px;opacity:.6;text-align:center}
+.pcwrap{position:relative}.tog{position:absolute;right:10px;bottom:12px;background:rgba(27,20,48,.8);color:#fff;border-radius:10px;padding:5px 9px;font:800 12px system-ui,Roboto,sans-serif}
+/* quiz */
+.qbox{width:100%;max-width:460px;background:var(--card);color:var(--ink);border-radius:20px;padding:12px;box-shadow:0 12px 30px rgba(0,0,0,.45)}
+.qbox canvas{width:100%;aspect-ratio:16/10;border-radius:12px;background:#cfd8e3;display:block}
+.qq{font:900 18px system-ui,Roboto,sans-serif;margin:10px 2px 4px}
+.qt{font-size:15px;line-height:1.4;margin:4px 2px 8px}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.opts button{background:var(--b);color:#fff;border-radius:12px;padding:12px 8px;font:800 14px system-ui,Roboto,sans-serif;box-shadow:0 4px 0 #173e94;min-height:52px}
+.opts button.ok{background:var(--g);box-shadow:0 4px 0 #1b5e2f}.opts button.no{background:var(--r);box-shadow:0 4px 0 #9b1d27}.opts button:disabled{opacity:.85}
+.fb{min-height:24px;font-weight:900;margin:8px 2px 0;text-align:center}
+.dots{display:flex;gap:5px;margin:4px 0 10px}.dots i{width:14px;height:14px;border-radius:50%;background:rgba(255,255,255,.2)}.dots i.ok{background:var(--g)}.dots i.no{background:var(--r)}.dots i.now{outline:3px solid var(--y)}
+/* memory */
+.mgrid{width:100%;max-width:460px;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.tile{aspect-ratio:.8;perspective:800px;cursor:pointer}
+.tile .in{position:relative;width:100%;height:100%;transition:transform .4s;transform-style:preserve-3d}
+.tile.up .in,.tile.done .in{transform:rotateY(180deg)}
+.tile .f,.tile .k{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:12px;display:flex;align-items:center;justify-content:center;text-align:center}
+.tile .k{background:linear-gradient(135deg,#e63946,#ff7b00);box-shadow:0 5px 0 #9b1d27;font:italic 900 22px system-ui,Roboto,sans-serif;color:#fff;text-shadow:0 2px 0 var(--ink)}
+.tile .f{transform:rotateY(180deg);background:var(--card);color:var(--ink);padding:6px;font:900 13px system-ui,Roboto,sans-serif;flex-direction:column;gap:4px}
+.tile .f canvas{width:100%;aspect-ratio:16/10;border-radius:8px}
+.tile.done .f{outline:4px solid var(--g)}
+/* timeline */
+.tl{width:100%;max-width:460px;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tc{position:relative;background:var(--card);color:var(--ink);border-radius:14px;padding:6px;box-shadow:0 6px 14px rgba(0,0,0,.35);cursor:pointer}
+.tc canvas{width:100%;aspect-ratio:16/10;border-radius:8px;display:block}
+.tc .t{font:900 12px system-ui,Roboto,sans-serif;margin-top:5px;min-height:30px}
+.tc .n{position:absolute;top:-8px;left:-8px;width:34px;height:34px;border-radius:50%;background:var(--y);color:var(--ink);font:900 18px system-ui,sans-serif;display:none;place-items:center;box-shadow:0 3px 0 #b8890b}
+.tc.sel .n{display:grid}
+.tc .y{position:absolute;right:8px;top:8px;background:var(--ink);color:var(--y);border-radius:8px;padding:2px 8px;font:900 16px system-ui,sans-serif;display:none}
+.tc.show .y{display:block}.tc.good{outline:4px solid var(--g)}.tc.bad{outline:4px solid var(--r)}
+/* result */
+.stars{font-size:52px;letter-spacing:6px;margin:12px 0}.stars b{color:rgba(255,255,255,.2)}.stars b.on{color:var(--y);text-shadow:0 4px 0 #b8890b}
+.big{font:italic 900 34px system-ui,Roboto,sans-serif;color:var(--y);text-shadow:0 4px 0 var(--ink);text-align:center;margin-top:8vh}
+.newc{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;max-width:460px;margin:10px 0}
+.newc canvas{width:110px;aspect-ratio:16/10;border-radius:8px;border:3px solid #fff}
+.lang{width:100%;max-width:420px;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.lang button{background:rgba(255,255,255,.12);color:#fff;border-radius:12px;padding:12px;font-weight:800}.lang button.on{background:var(--y);color:var(--ink)}
+#toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 70px);transform:translate(-50%,-20px);background:var(--ink);color:var(--y);font:900 16px system-ui,sans-serif;padding:12px 16px;border-radius:12px;box-shadow:0 0 0 3px var(--y);opacity:0;pointer-events:none;transition:.3s;z-index:9}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+</style>
+</head>
+<body>
+<div id="home" class="scr on">
+  <div class="bar"><button class="ib" id="langBtn">🌐</button><div style="flex:1"></div><button class="ib" id="sndBtn">🔊</button></div>
+  <div class="logo"><span class="a">BIYAHE' ta BAI</span><span class="b">📜</span><span class="c" data-t="appT"></span></div>
+  <div class="tag" data-t="tag"></div>
+  <div class="fan" id="fan"></div>
+  <div class="chip" id="hCount"></div><div class="prog"><div id="hProg"></div></div>
+  <div class="menu">
+    <button class="btn" id="goQuiz">🧠 <span data-t="quiz"></span></button>
+    <div class="row"><button class="btn blu sm" id="goMem">🃏 <span data-t="memory"></span></button><button class="btn blu sm" id="goTl">📅 <span data-t="timeline"></span></button></div>
+    <button class="btn red sm" id="goColl">🗂️ <span data-t="collect"></span></button>
+  </div>
+</div>
+
+<div id="coll" class="scr">
+  <div class="bar"><button class="ib back">←</button><h2 data-t="collect"></h2><div class="chip" id="cCount"></div></div>
+  <div class="tabs" id="tabs"></div>
+  <div class="grid" id="cGrid"></div>
+</div>
+
+<div id="view" class="scr">
+  <div class="bar"><button class="ib back" data-to="coll">←</button><h2 id="vTitle"></h2><button class="ib" id="vRead">🔊</button></div>
+  <div class="flip" id="vFlip"><div class="in">
+    <div class="face"><div class="pcwrap"><canvas id="vCv"></canvas><button class="tog" id="vTog"></button></div><div class="rt" id="vRt"></div><h3 id="vH"></h3><div class="hint" data-t="tapFlip"></div></div>
+    <div class="face b"><div class="rt" id="vRt2"></div><h3 id="vH2"></h3><div class="fx" id="vFx"></div><div class="yr" id="vYr"></div></div>
+  </div></div>
+  <div style="display:flex;gap:12px"><button class="btn sm blu" id="vPrev">◀</button><button class="btn sm blu" id="vNext">▶</button></div>
+</div>
+
+<div id="quiz" class="scr">
+  <div class="bar"><button class="ib back">←</button><h2 data-t="quiz"></h2><div class="chip" id="qScore">0</div></div>
+  <div class="dots" id="qDots"></div>
+  <div class="qbox"><div class="pcwrap"><canvas id="qCv"></canvas></div><div class="qq" id="qQ"></div><div class="qt" id="qT"></div><div class="opts" id="qOpts"></div><div class="fb" id="qFb"></div></div>
+  <button class="btn" id="qNext" style="margin-top:14px;visibility:hidden" data-t="next"></button>
+</div>
+
+<div id="mem" class="scr">
+  <div class="bar"><button class="ib back">←</button><h2 data-t="memory"></h2><div class="chip" id="mMoves"></div></div>
+  <div class="tag" style="margin:0 0 10px" data-t="matchHelp"></div>
+  <div class="mgrid" id="mGrid"></div>
+</div>
+
+<div id="tl" class="scr">
+  <div class="bar"><button class="ib back">←</button><h2 data-t="timeline"></h2><div class="chip" id="tScore">0</div></div>
+  <div class="dots" id="tDots"></div>
+  <div class="tag" style="margin:0 0 10px" data-t="orderHelp"></div>
+  <div class="tl" id="tGrid"></div>
+  <button class="btn" id="tNext" style="margin-top:14px;visibility:hidden" data-t="next"></button>
+</div>
+
+<div id="res" class="scr">
+  <div class="big" id="rTitle"></div>
+  <div class="stars" id="rStars"></div>
+  <div class="chip" id="rBest"></div>
+  <div class="tag" id="rNewT"></div>
+  <div class="newc" id="rNew"></div>
+  <div class="menu"><button class="btn" id="rAgain" data-t="again"></button><button class="btn red sm" id="rHome" data-t="home"></button></div>
+</div>
+
+<div id="lang" class="scr">
+  <div class="bar"><button class="ib back">←</button><h2 data-t="lang"></h2><div style="width:42px"></div></div>
+  <div class="lang" id="langList"></div>
+</div>
+<div id="toast"></div>
+
+<script src="levels.js"></script>
+<script src="photos/photos.js"></script>
+<script src="cards-i18n.js"></script>
+<script src="lib/three.min.js"></script>
+<script src="lm3d.js"></script>
+<script>
+'use strict';
+const LD = window.LEVEL_DATA, $ = id => document.getElementById(id);
+const LANGS = [['en', 'English'], ['fil', 'Filipino'], ['ceb', 'Bisaya'], ['es', 'Español'], ['pt', 'Português'], ['fr', 'Français'], ['de', 'Deutsch'], ['it', 'Italiano'], ['id', 'Bahasa Indonesia'], ['vi', 'Tiếng Việt'], ['th', 'ไทย'], ['ja', '日本語'], ['ko', '한국어'], ['zh', '中文 (简体)'], ['hi', 'हिन्दी'], ['ar', 'العربية']];
+const store = { get(k, d) { try { const v = localStorage.getItem('hc_' + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem('hc_' + k, JSON.stringify(v)); } catch (e) {} } };
+const save = { got: store.get('got', {}), best: store.get('best', {}), snd: store.get('snd', true), lang: store.get('lang', null), view: store.get('view', 'photo') };
+const persist = () => { for (const k in save) store.set(k, save[k]); };
+let LANG = save.lang || (() => { for (const l of (navigator.languages || [navigator.language || 'en'])) { const c = String(l).toLowerCase(); if (c.startsWith('tl') || c.startsWith('fil')) return 'fil'; if (c.startsWith('ceb')) return 'ceb'; const b = c.split('-')[0]; if (window.HC_T[b]) return b; } return 'en'; })();
+const t = (k, a, b) => { let s = (HC_T[LANG] && HC_T[LANG][k]) || HC_T.en[k] || k; if (a !== undefined) s = s.split('{0}').join(a); if (b !== undefined) s = s.split('{1}').join(b); return s; };
+const fact = id => (LD.facts[LANG] && LD.facts[LANG][id]) || LD.facts.en[id] || '';
+const IDS = Object.keys(LD.cards), YEARS = LD.quizYear || {};
+const ROUTE = {}; LD.levels.forEach((lv, i) => lv.items.forEach(it => ROUTE[it.c] = i));
+const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const pick = a => a[Math.floor(Math.random() * a.length)];
+
+/* ---------- sound ---------- */
+let AC = null;
+function beep(f, d, type, v, f2) { if (!save.snd) return; try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); const o = AC.createOscillator(), g = AC.createGain(), t0 = AC.currentTime; o.type = type || 'sine'; o.frequency.setValueAtTime(f, t0); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t0 + d); g.gain.setValueAtTime(v || 0.15, t0); g.gain.exponentialRampToValueAtTime(0.001, t0 + d); o.connect(g); g.connect(AC.destination); o.start(t0); o.stop(t0 + d + 0.02); } catch (e) {} }
+const SFX = { ok() { beep(660, 0.12, 'triangle', 0.18); setTimeout(() => beep(990, 0.18, 'triangle', 0.18), 110); }, no() { beep(220, 0.3, 'sawtooth', 0.08, 140); }, flip() { beep(500, 0.08, 'sine', 0.08, 800); }, win() { [523, 659, 784, 1047].forEach((f, i) => setTimeout(() => beep(f, 0.2, 'triangle', 0.16), i * 120)); }, click() { beep(800, 0.05, 'square', 0.05); } };
+function speak(text) {
+  try { if (window.BaiTTS) { window.BaiTTS.speak(text, LANG, 1, 0.95); return; }
+    if (!window.speechSynthesis) return; speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); const v = speechSynthesis.getVoices().find(v => v.lang.toLowerCase().startsWith(LANG === 'fil' || LANG === 'ceb' ? 'fil' : LANG)); if (v) u.voice = v; u.lang = v ? v.lang : LANG; u.rate = 0.95; speechSynthesis.speak(u); } catch (e) {}
+}
+function toast(m) { const el = $('toast'); el.textContent = m; el.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('on'), 1800); }
+
+/* ---------- pictures: real photo, or the 3D model ---------- */
+const PH = {}; (window.PHOTOS || []).forEach(id => { const im = new Image(); im.src = 'photos/' + id + '.jpg'; PH[id] = im; });
+const hasPhoto = id => { const im = PH[id]; return !!(im && im.complete && im.naturalWidth); };
+const has3D = () => typeof LM3D !== 'undefined' && LM3D && LM3D.ok();
+function art(cv, id, w, h, opts) {
+  opts = opts || {}; const dp = Math.min(2, window.devicePixelRatio || 1); cv.width = Math.round(w * dp); cv.height = Math.round(h * dp);
+  const c = cv.getContext('2d'); c.setTransform(dp, 0, 0, dp, 0, 0);
+  const usePhoto = hasPhoto(id) && (opts.force === 'photo' || (opts.force !== '3d' && save.view !== '3d'));
+  if (usePhoto) { const im = PH[id], s = Math.max(w / im.naturalWidth, h / im.naturalHeight); c.drawImage(im, (w - im.naturalWidth * s) / 2, (h - im.naturalHeight * s) / 2, im.naturalWidth * s, im.naturalHeight * s); return 'photo'; }
+  if (has3D()) { if (opts.spin) { LM3D.spin(cv, id, w, h); } else { const im = LM3D.snap(id, w, h); if (im) c.drawImage(im, 0, 0, w, h); } return '3d'; }
+  const g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#7cc7f2'); g.addColorStop(1, '#e6f6ff'); c.fillStyle = g; c.fillRect(0, 0, w, h);
+  c.fillStyle = '#1b1430'; c.font = '900 ' + Math.round(h / 8) + 'px system-ui,sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(LD.cards[id].title, w / 2, h / 2, w - 16); return 'none';
+}
+// redraw pictures once photos finish loading
+let photoTimer = setInterval(() => { if ((window.PHOTOS || []).every(hasPhoto)) { clearInterval(photoTimer); if (cur === 'home') home(); if (cur === 'coll') coll(); } }, 400);
+
+/* ---------- screens ---------- */
+let cur = 'home';
+function show(id) { cur = id; if (typeof LM3D !== 'undefined' && LM3D) LM3D.stop(); document.querySelectorAll('.scr').forEach(s => s.classList.toggle('on', s.id === id)); window.scrollTo(0, 0); }
+function applyLang() { document.documentElement.lang = LANG; document.querySelectorAll('[data-t]').forEach(e => e.textContent = t(e.dataset.t)); document.body.dir = 'ltr'; }
+const gotN = () => IDS.filter(id => save.got[id]).length;
+function earn(id, list) { if (!save.got[id]) { save.got[id] = 1; persist(); if (list) list.push(id); } }
+
+function home() {
+  show('home'); $('hCount').textContent = '🗂️ ' + t('collected', gotN(), IDS.length); $('hProg').style.width = (gotN() / IDS.length * 100) + '%';
+  const fan = $('fan'); fan.innerHTML = ''; const ids = shuffle(IDS.filter(id => hasPhoto(id) || save.got[id]).concat(IDS)).slice(0, 3);
+  ids.forEach((id, i) => { const cv = document.createElement('canvas'); art(cv, id, 150, 100); cv.style.transform = 'translateX(-50%) rotate(' + ((i - 1) * 14) + 'deg)'; cv.style.zIndex = i === 1 ? 3 : 1; fan.append(cv); });
+}
+
+let tab = -1;
+function coll() {
+  show('coll'); $('cCount').textContent = gotN() + '/' + IDS.length;
+  const tabs = $('tabs'); tabs.innerHTML = '';
+  [[-1, t('all')]].concat(LD.levels.map((lv, i) => [i, lv.name])).forEach(([i, n]) => { const b = document.createElement('button'); b.textContent = n; b.className = tab === i ? 'on' : ''; b.onclick = () => { tab = i; SFX.click(); coll(); }; tabs.append(b); });
+  const G = $('cGrid'); G.innerHTML = '';
+  IDS.filter(id => tab < 0 || ROUTE[id] === tab).forEach(id => {
+    const d = document.createElement('div'), have = !!save.got[id]; d.className = 'pc' + (have ? '' : ' lock');
+    const cv = document.createElement('canvas'); art(cv, id, 150, 94); const tt = document.createElement('div'); tt.className = 't'; tt.textContent = have ? LD.cards[id].title : '❓ ' + t('locked');
+    d.append(cv, tt); d.onclick = () => { if (!have) { SFX.no(); toast('🔒 ' + t('locked')); return; } SFX.flip(); view(id); }; G.append(d);
+  });
+}
+
+let vId = null;
+function view(id) {
+  show('view'); vId = id; const f = $('vFlip'); f.classList.remove('back');
+  $('vTitle').textContent = (ROUTE[id] + 1) + ' · ' + LD.levels[ROUTE[id]].name; $('vRt').textContent = $('vRt2').textContent = LD.levels[ROUTE[id]].name;
+  $('vH').textContent = $('vH2').textContent = LD.cards[id].title; $('vFx').textContent = fact(id); $('vYr').textContent = YEARS[id] || '';
+  const draw = () => { const m = art($('vCv'), id, 400, 250, { spin: true }); $('vTog').style.display = hasPhoto(id) && has3D() ? '' : 'none'; $('vTog').textContent = m === 'photo' ? '🧊 3D' : '📷'; };
+  $('vTog').onclick = e => { e.stopPropagation(); save.view = save.view === '3d' ? 'photo' : '3d'; persist(); LM3D && LM3D.stop(); draw(); };
+  draw();
+}
+$('vFlip').onclick = () => { $('vFlip').classList.toggle('back'); SFX.flip(); };
+$('vRead').onclick = () => speak(LD.cards[vId].title + '. ' + fact(vId));
+const owned = () => IDS.filter(id => save.got[id]);
+$('vPrev').onclick = () => { const o = owned(), i = o.indexOf(vId); if (o.length) view(o[(i - 1 + o.length) % o.length]); };
+$('vNext').onclick = () => { const o = owned(), i = o.indexOf(vId); if (o.length) view(o[(i + 1) % o.length]); };
+
+/* ---------- quiz: 10 questions ---------- */
+let Q = null;
+function quiz() {
+  const qs = shuffle(IDS.slice()).slice(0, 10).map(id => ({ id, type: YEARS[id] && Math.random() < 0.45 ? 'year' : Math.random() < 0.7 ? 'which' : 'where' }));
+  Q = { qs, i: 0, right: 0, streak: 0, newc: [] }; show('quiz'); quizQ();
+}
+function quizQ() {
+  const q = Q.qs[Q.i], id = q.id; $('qNext').style.visibility = 'hidden'; $('qFb').textContent = ''; $('qScore').textContent = Q.right + ' / ' + Q.qs.length;
+  $('qDots').innerHTML = Q.qs.map((x, i) => '<i class="' + (x.ok === true ? 'ok' : x.ok === false ? 'no' : '') + (i === Q.i ? ' now' : '') + '"></i>').join('');
+  art($('qCv'), id, 420, 262, q.type === 'which' ? { force: hasPhoto(id) ? 'photo' : '3d' } : {});
+  let opts, answer;
+  if (q.type === 'which') { $('qQ').textContent = t('which'); $('qT').textContent = ''; answer = LD.cards[id].title; opts = [answer].concat(shuffle(IDS.filter(x => x !== id)).slice(0, 3).map(x => LD.cards[x].title)); }
+  else if (q.type === 'year') { const y = YEARS[id]; $('qQ').textContent = LD.cards[id].title + ' · ' + t('whatYear'); $('qT').textContent = fact(id).split(String(y)).join('____'); answer = String(y);
+    const s = new Set([y]); while (s.size < 4) { const d = y + (Math.random() < 0.5 ? -1 : 1) * (2 + Math.floor(Math.random() * 60)); if (d > 1400 && d < 2026) s.add(d); } opts = [...s].map(String); }
+  else { $('qQ').textContent = LD.cards[id].title + ' · ' + t('where'); $('qT').textContent = ''; answer = LD.levels[ROUTE[id]].name; opts = [answer].concat(shuffle(LD.levels.map(l => l.name).filter(n => n !== answer)).slice(0, 3)); }
+  const box = $('qOpts'); box.innerHTML = '';
+  shuffle(opts).forEach(o => { const b = document.createElement('button'); b.textContent = o; b.onclick = () => {
+    const ok = o === answer; q.ok = ok; [...box.children].forEach(x => { x.disabled = true; if (x.textContent === answer) x.className = 'ok'; else if (x === b) x.className = 'no'; });
+    if (ok) { Q.right++; Q.streak++; SFX.ok(); earn(id, Q.newc); $('qFb').textContent = '✅ ' + t('correct') + (Q.streak >= 3 ? '  🔥×' + Q.streak : ''); } else { Q.streak = 0; SFX.no(); $('qFb').textContent = '❌ ' + t('wrong') + '  ' + answer; }
+    $('qScore').textContent = Q.right + ' / ' + Q.qs.length; $('qNext').style.visibility = 'visible'; }; box.append(b); });
+}
+$('qNext').onclick = () => { SFX.click(); Q.i++; if (Q.i < Q.qs.length) quizQ(); else result('quiz', Q.right, Q.qs.length, Q.newc); };
+
+/* ---------- memory: match each picture with its name ---------- */
+let M = null;
+function mem() {
+  const ids = shuffle(IDS.slice()).slice(0, 6), tiles = shuffle(ids.flatMap(id => [{ id, k: 'pic' }, { id, k: 'name' }]));
+  M = { tiles, open: [], moves: 0, done: 0, newc: [], lock: false }; show('mem'); $('mMoves').textContent = t('moves', 0);
+  const G = $('mGrid'); G.innerHTML = '';
+  tiles.forEach((tl, i) => { const d = document.createElement('div'); d.className = 'tile'; d.innerHTML = '<div class="in"><div class="k">BAI</div><div class="f"></div></div>';
+    const f = d.querySelector('.f'); if (tl.k === 'pic') { const cv = document.createElement('canvas'); art(cv, tl.id, 140, 88, { force: hasPhoto(tl.id) ? 'photo' : '3d' }); f.append(cv); } else f.textContent = LD.cards[tl.id].title;
+    tl.el = d; d.onclick = () => memTap(tl); G.append(d); });
+}
+function memTap(tl) {
+  if (M.lock || tl.el.classList.contains('up') || tl.el.classList.contains('done')) return;
+  tl.el.classList.add('up'); SFX.flip(); M.open.push(tl);
+  if (M.open.length === 2) { M.moves++; $('mMoves').textContent = t('moves', M.moves); const [a, b] = M.open;
+    if (a.id === b.id && a.k !== b.k) { M.open = []; setTimeout(() => { a.el.classList.add('done'); b.el.classList.add('done'); SFX.ok(); earn(a.id, M.newc); M.done++; if (M.done === 6) setTimeout(() => result('memory', Math.max(0, 18 - M.moves), 12, M.newc, M.moves), 600); }, 250); }
+    else { M.lock = true; setTimeout(() => { a.el.classList.remove('up'); b.el.classList.remove('up'); M.open = []; M.lock = false; SFX.no(); }, 900); } }
+}
+
+/* ---------- timeline: put 4 landmarks in order, 5 rounds ---------- */
+let TL = null;
+function tline() { TL = { round: 0, score: 0, newc: [] }; show('tl'); tlRound(); }
+function tlRound() {
+  const pool = shuffle(Object.keys(YEARS)), set = [], ys = new Set(); for (const id of pool) { if (!ys.has(YEARS[id])) { set.push(id); ys.add(YEARS[id]); } if (set.length === 4) break; }
+  TL.set = set; TL.order = []; $('tNext').style.visibility = 'hidden'; $('tScore').textContent = TL.score + ' / 20';
+  $('tDots').innerHTML = [0, 1, 2, 3, 4].map(i => '<i class="' + (i < TL.round ? 'ok' : '') + (i === TL.round ? ' now' : '') + '"></i>').join('');
+  const G = $('tGrid'); G.innerHTML = '';
+  set.forEach(id => { const d = document.createElement('div'); d.className = 'tc'; const cv = document.createElement('canvas'); art(cv, id, 200, 125);
+    d.innerHTML = '<div class="n"></div><div class="y">' + YEARS[id] + '</div>'; d.prepend(cv); const tt = document.createElement('div'); tt.className = 't'; tt.textContent = LD.cards[id].title; d.append(tt);
+    d.onclick = () => { if (TL.order.includes(id) || TL.order.length === 4) return; TL.order.push(id); SFX.click(); d.classList.add('sel'); d.querySelector('.n').textContent = TL.order.length; if (TL.order.length === 4) tlCheck(); }; d.dataset.id = id; G.append(d); });
+}
+function tlCheck() {
+  const right = TL.set.slice().sort((a, b) => YEARS[a] - YEARS[b]); let n = 0;
+  [...$('tGrid').children].forEach(d => { const id = d.dataset.id, ok = TL.order.indexOf(id) === right.indexOf(id); d.classList.add('show', ok ? 'good' : 'bad'); if (ok) { n++; earn(id, TL.newc); } });
+  TL.score += n; $('tScore').textContent = TL.score + ' / 20'; n === 4 ? SFX.ok() : n >= 2 ? SFX.flip() : SFX.no(); $('tNext').style.visibility = 'visible';
+}
+$('tNext').onclick = () => { SFX.click(); TL.round++; if (TL.round < 5) tlRound(); else result('timeline', TL.score, 20, TL.newc); };
+
+/* ---------- result ---------- */
+let lastMode = 'quiz';
+function result(mode, got, max, newc, moves) {
+  lastMode = mode; show('res'); const r = got / max, st = r >= 0.9 ? 3 : r >= 0.6 ? 2 : r >= 0.3 ? 1 : 0;
+  $('rTitle').textContent = mode === 'memory' ? t('moves', moves) : t('result', got, max);
+  $('rStars').innerHTML = [0, 1, 2].map(i => '<b class="' + (i < st ? 'on' : '') + '">★</b>').join('');
+  const key = mode, prev = save.best[key]; const better = mode === 'memory' ? (prev === undefined || moves < prev) : (prev === undefined || got > prev);
+  if (better) { save.best[key] = mode === 'memory' ? moves : got; persist(); }
+  $('rBest').textContent = '🏆 ' + t('best', mode === 'memory' ? t('moves', save.best[key]) : save.best[key] + ' / ' + max);
+  $('rNewT').textContent = newc.length ? '✨ ' + t('newCard') + ' ×' + newc.length : ''; const N = $('rNew'); N.innerHTML = '';
+  newc.slice(0, 8).forEach(id => { const cv = document.createElement('canvas'); art(cv, id, 110, 69); N.append(cv); });
+  if (st >= 2) SFX.win();
+}
+$('rAgain').onclick = () => { SFX.click(); ({ quiz, memory: mem, timeline: tline })[lastMode](); };
+$('rHome').onclick = () => { SFX.click(); home(); };
+
+/* ---------- menu wiring ---------- */
+$('goQuiz').onclick = () => { SFX.click(); quiz(); };
+$('goMem').onclick = () => { SFX.click(); mem(); };
+$('goTl').onclick = () => { SFX.click(); tline(); };
+$('goColl').onclick = () => { SFX.click(); coll(); };
+$('sndBtn').onclick = () => { save.snd = !save.snd; persist(); $('sndBtn').textContent = save.snd ? '🔊' : '🔇'; SFX.click(); };
+$('langBtn').onclick = () => { SFX.click(); show('lang'); const L = $('langList'); L.innerHTML = ''; LANGS.forEach(([c, n]) => { const b = document.createElement('button'); b.textContent = n; b.className = c === LANG ? 'on' : ''; b.onclick = () => { LANG = c; save.lang = c; persist(); applyLang(); home(); }; L.append(b); }); };
+document.querySelectorAll('.back').forEach(b => b.onclick = () => { SFX.click(); if (b.dataset.to === 'coll') coll(); else home(); });
+// Android back button
+window.baiBack = function () { if (cur === 'home') return false; if (cur === 'view') coll(); else home(); return true; };
+$('sndBtn').textContent = save.snd ? '🔊' : '🔇';
+// first time: the 3 cards of the first route are already in the collection
+if (!gotN()) { LD.levels[0].items.forEach(it => save.got[it.c] = 1); persist(); }
+applyLang(); home();
+</script>
+</body>
+</html>

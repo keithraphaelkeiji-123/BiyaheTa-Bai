@@ -52,6 +52,13 @@ Then run the workflow again (Actions > Build Android game > Run workflow). The
 
 Each GitHub build has a higher version code automatically, so you can upload a new build any time.
 
+## Two apps
+The project builds two apps from the same code (Gradle product flavors in `android/app/build.gradle`):
+- **runner** (`com.biyahetabai.game`): the driving game, `web/index.html`. No postcards while driving.
+- **cards** (`com.biyahetabai.cards`): *Biyahe' ta Bai: History Cards*, `web/cards.html`: collection, quiz, memory
+  match and timeline with the 38 landmark cards. Store text: `store/LISTING_CARDS.md`.
+CI uploads a test APK and a Play bundle for each. One developer account publishes both.
+
 ## 3D view
 The game draws its world with Three.js r149 (`web/lib/three.min.js`, MIT licence in `web/lib/THREE_LICENSE.txt`),
 bundled so the app still works offline. `web/r3d.js` turns the game's road positions into a 3D scene with a camera
