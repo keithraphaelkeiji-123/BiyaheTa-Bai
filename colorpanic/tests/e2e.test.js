@@ -42,8 +42,17 @@ const tileIdx = (page, want) => page.evaluate(w => {
   const g = CP.Game;
   return g.ch.tiles.map((c, i) => i).filter(i => !g.tapped.includes(i) && CP.Challenge.isCorrect(g.ch, g.ch.tiles[i], g.elapsed) === w)[0];
 }, want);
-async function tapCorrect(page) { await waitPlay(page); const i = await tileIdx(page, true); await click(page, `.tile[data-i="${i}"]`); }
-async function tapWrong(page) { await waitPlay(page); const i = await tileIdx(page, false); await click(page, `.tile[data-i="${i}"]`); }
+// The test "player" taps like a careful human: in SWITCH it waits for the switch before choosing, and in MOVING
+// it sends the tap straight to the tile (a click aimed at a sliding tile could land on its neighbour mid-animation).
+async function tapTile(page, want) {
+  await waitPlay(page);
+  await page.waitForFunction(() => CP.Game.over || CP.Game.ch.mech !== 'switch' || CP.Game.switched, null, { timeout: 5000 });
+  const i = await tileIdx(page, want), sel = `.tile[data-i="${i}"]`;
+  if (await page.evaluate(() => CP.Game.ch.mech === 'moving')) await page.dispatchEvent(sel, 'pointerdown');
+  else await click(page, sel);
+}
+const tapCorrect = page => tapTile(page, true);
+const tapWrong = page => tapTile(page, false);
 async function solve(page) { // solve one whole challenge (two taps for DOUBLE)
   await waitPlay(page);
   const need = await page.evaluate(() => CP.Game.ch.need - CP.Game.tapped.length);
