@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#07060f">
+<title>COLOR PANIC</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body data-theme="midnight" data-tiles="neon">
+<canvas id="bg" aria-hidden="true"></canvas>
+
+<!-- SPLASH -->
+<div id="splash"><div class="logo big" aria-label="Color Panic"></div><div class="splash-tag">Tap fast. Think faster.</div></div>
+
+<!-- MAIN MENU -->
+<section id="scr-menu" class="screen">
+  <div class="menu-top">
+    <button class="icon-btn" id="btnStats" aria-label="Statistics"><svg viewBox="0 0 24 24"><path d="M5 20V11M12 20V4M19 20v-6" /></svg></button>
+    <button class="icon-btn" id="btnSettings" aria-label="Settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v2.6M12 18.6v2.6M21.2 12h-2.6M5.4 12H2.8M18.5 5.5l-1.8 1.8M7.3 16.7l-1.8 1.8M18.5 18.5l-1.8-1.8M7.3 7.3L5.5 5.5"/></svg></button>
+  </div>
+  <div class="logo" aria-label="Color Panic"></div>
+  <div class="tagline">Tap the right color. Before it's too late.</div>
+  <div class="best-box"><span>BEST</span><b id="menuBest">0</b></div>
+  <button class="btn-play" id="btnPlay">PLAY</button>
+  <div class="menu-cards">
+    <button class="card-btn" id="btnDaily"><span class="ico">📅</span><span class="lbl">DAILY</span><small id="dailyState">New challenge</small><i class="dot" id="dailyDot"></i></button>
+    <button class="card-btn" id="btnStyle"><span class="ico">🎨</span><span class="lbl">STYLE</span><small id="styleState">0 unlocked</small><i class="dot" id="styleDot"></i></button>
+  </div>
+</section>
+
+<!-- GAME -->
+<section id="scr-game" class="screen">
+  <header class="hud">
+    <button class="icon-btn" id="btnPause" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button>
+    <div class="hud-score"><b id="hudScore">0</b><small id="hudSub">BEST 0</small></div>
+    <div class="hud-streak" id="hudStreak"><b id="hudMult">x1</b><small id="hudStreakN">STREAK 0</small></div>
+  </header>
+  <div class="timer" aria-hidden="true"><div id="timerFill"></div></div>
+  <div class="instr" id="instr" aria-live="polite">
+    <div class="instr-tag" id="instrTag"></div>
+    <div class="instr-main" id="instrMain"></div>
+    <div class="instr-swatch" id="instrSwatch"></div>
+    <div class="instr-sub" id="instrSub"></div>
+  </div>
+  <div class="board-wrap" id="boardWrap"><div class="board" id="board"></div></div>
+  <div class="intro" id="intro"><div class="intro-card"><small>NEW RULE</small><b id="introTitle"></b><p id="introHelp"></p></div></div>
+  <div class="countdown" id="countdown"></div>
+</section>
+
+<!-- PAUSE -->
+<div class="overlay" id="ov-pause">
+  <div class="panel">
+    <h2>PAUSED</h2>
+    <button class="btn-main" id="btnResume">RESUME</button>
+    <button class="btn-sec" id="btnRestart">RESTART</button>
+    <div class="row2"><button class="btn-sec" id="btnPauseSettings">SETTINGS</button><button class="btn-sec" id="btnQuit">MENU</button></div>
+  </div>
+</div>
+
+<!-- GAME OVER -->
+<div class="overlay" id="ov-over">
+  <div class="panel over">
+    <div class="over-reason" id="overReason">GAME OVER</div>
+    <div class="over-mode" id="overMode"></div>
+    <div class="over-score" id="overScore">0</div>
+    <div class="new-best" id="overBest">NEW BEST!</div>
+    <div class="over-rows">
+      <div><span>Correct</span><b id="overCorrect">0</b></div>
+      <div><span>Best streak</span><b id="overStreak">0</b></div>
+      <div><span>Best score</span><b id="overBestScore">0</b></div>
+    </div>
+    <div class="over-daily" id="overDaily"></div>
+    <div class="over-unlocks" id="overUnlocks"></div>
+    <button class="btn-main" id="btnRetry">RETRY</button>
+    <button class="btn-sec" id="btnOverMenu">MENU</button>
+  </div>
+</div>
+
+<!-- SETTINGS -->
+<div class="overlay" id="ov-settings">
+  <div class="panel tall">
+    <div class="panel-head"><button class="icon-btn" data-close aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h2>SETTINGS</h2><span></span></div>
+    <div class="set-list">
+      <label class="set-row"><span>Sound effects</span><input type="range" id="setSfx" min="0" max="100" step="5"></label>
+      <div class="set-row"><span>Music</span><button class="toggle" id="setMusic" role="switch"></button></div>
+      <label class="set-row"><span>Music volume</span><input type="range" id="setMusicVol" min="0" max="100" step="5"></label>
+      <div class="set-row"><span>Vibration</span><button class="toggle" id="setVibrate" role="switch"></button></div>
+      <div class="set-row"><span>Colorblind symbols<small>A shape for every color, on tiles and instructions</small></span><button class="toggle" id="setSymbols" role="switch"></button></div>
+      <div class="set-row"><span>Reduced motion<small>Calmer background, no shaking</small></span><button class="toggle" id="setMotion" role="switch"></button></div>
+      <button class="btn-sec" id="btnHowTo">HOW TO PLAY</button>
+      <button class="btn-danger" id="btnReset">RESET PROGRESS</button>
+      <p class="fine">COLOR PANIC v1.0 · Works offline · No ads · No data leaves your phone</p>
+    </div>
+  </div>
+</div>
+
+<!-- STATISTICS -->
+<div class="overlay" id="ov-stats">
+  <div class="panel tall">
+    <div class="panel-head"><button class="icon-btn" data-close aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h2>STATISTICS</h2><span></span></div>
+    <div class="stat-grid" id="statGrid"></div>
+  </div>
+</div>
+
+<!-- STYLE (cosmetics) -->
+<div class="overlay" id="ov-style">
+  <div class="panel tall">
+    <div class="panel-head"><button class="icon-btn" data-close aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h2>STYLE</h2><span></span></div>
+    <p class="fine">Looks only: styles never make the game easier.</p>
+    <div id="styleList"></div>
+  </div>
+</div>
+
+<!-- DAILY -->
+<div class="overlay" id="ov-daily">
+  <div class="panel">
+    <div class="panel-head"><button class="icon-btn" data-close aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h2>DAILY</h2><span></span></div>
+    <div class="daily-date" id="dailyDate"></div>
+    <div class="daily-box">
+      <div><span>Challenges</span><b id="dailyLen">20</b></div>
+      <div><span>Goal</span><b id="dailyGoal">12 correct</b></div>
+      <div><span>Today's best</span><b id="dailyBest">0</b></div>
+      <div><span>Daily stars</span><b id="dailyStars">0 ★</b></div>
+    </div>
+    <div class="daily-status" id="dailyStatus"></div>
+    <button class="btn-main" id="btnDailyPlay">PLAY DAILY</button>
+  </div>
+</div>
+
+<!-- HOW TO PLAY -->
+<div class="overlay" id="ov-howto">
+  <div class="panel tall">
+    <div class="panel-head"><button class="icon-btn" data-close aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h2>HOW TO PLAY</h2><span></span></div>
+    <p class="howto-lead">Read the instruction, tap the right tile before the bar runs out. One mistake ends the run. New rules unlock as you get better:</p>
+    <div class="howto-list" id="howtoList"></div>
+    <button class="btn-main" id="btnHowToGo">GOT IT</button>
+  </div>
+</div>
+
+<!-- CONFIRM -->
+<div class="overlay" id="ov-confirm">
+  <div class="panel">
+    <h2 id="confirmTitle">ARE YOU SURE?</h2>
+    <p class="fine" id="confirmText"></p>
+    <button class="btn-danger" id="btnConfirmYes">YES, RESET</button>
+    <button class="btn-sec" id="btnConfirmNo">CANCEL</button>
+  </div>
+</div>
+
+<canvas id="fx" aria-hidden="true"></canvas>
+<div id="toast" role="status"></div>
+
+<script src="js/config.js"></script>
+<script src="js/rng.js"></script>
+<script src="js/difficulty.js"></script>
+<script src="js/challenge.js"></script>
+<script src="js/scoring.js"></script>
+<script src="js/storage.js"></script>
+<script src="js/stats.js"></script>
+<script src="js/daily.js"></script>
+<script src="js/cosmetics.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/fx.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/game.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

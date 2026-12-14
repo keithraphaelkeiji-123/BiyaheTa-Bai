@@ -1,0 +1,74 @@
+/* COLOR PANIC: start-up. Loads the save, applies settings and styles, shows the splash, then the menu.
+   Also the hooks the Android app calls: window.cpPause() when the app goes to the background,
+   window.cpResume() when it comes back, and window.cpBack() for the back button (returns true if handled). */
+(function (root) {
+  'use strict';
+  const CP = root.CP = root.CP || {};
+
+  CP.App = {
+    applySettings() {
+      const s = CP.Storage.data.settings;
+      document.body.classList.toggle('symbols', !!s.symbols);
+      document.body.classList.toggle('calm', !!s.reducedMotion);
+      CP.FX.setCalm(s.reducedMotion);
+      CP.Audio.configure(s, CP.Storage.data.cosmetics.sounds);
+      if (CP.Game.active && !CP.Game.over && CP.Game.ch) CP.Game.setInstr(CP.Challenge.describe(CP.Game.ch, CP.Game.elapsed, CP.Game.phase === 'show' ? 'show' : 'play'));
+    },
+    applyCosmetics() {
+      const d = CP.Storage.data;
+      CP.Cosmetics.sanitize(d.stats, d.cosmetics);
+      CP.Cosmetics.apply(d.cosmetics);
+      CP.FX.setTheme(d.cosmetics.theme);
+      CP.FX.setStyle(d.cosmetics.particles);
+      CP.Audio.setPack(d.cosmetics.sounds);
+    },
+    resetProgress() {
+      const keepSettings = CP.Storage.data.settings;
+      const d = CP.Storage.reset();
+      d.settings = keepSettings; CP.Storage.save();
+      this.applyCosmetics(); this.applySettings();
+      CP.UI.refreshMenu();
+      CP.UI.toast('Progress reset');
+    }
+  };
+
+  function boot() {
+    const d = CP.Storage.load();
+    CP.Daily.refresh(d.daily);
+    // items unlocked by older stats should not all pop up as "new" after an update
+    CP.Cosmetics.newlyUnlocked(d.stats, d.cosmetics);
+    CP.Storage.save();
+
+    CP.FX.init();
+    CP.UI.init();
+    CP.Game.init();
+    CP.App.applyCosmetics();
+    CP.App.applySettings();
+    CP.UI.show('scr-menu');
+
+    // first tap anywhere unlocks audio (browser rule) and starts the menu music
+    const first = () => { CP.Audio.unlock(); CP.Audio.startMusic(); document.removeEventListener('pointerdown', first, true); };
+    document.addEventListener('pointerdown', first, true);
+
+    const splash = document.getElementById('splash');
+    setTimeout(() => {
+      splash.classList.add('out');
+      setTimeout(() => { splash.remove(); if (d.firstRun) CP.UI.open('ov-howto'); }, 500);
+    }, 900);
+
+    if (!CP.Storage.available) setTimeout(() => CP.UI.toast('Saving is not available on this device'), 1600);
+  }
+
+  // ----- background / foreground -----
+  function goBackground() { CP.Game.pause(); CP.Audio.suspend(); CP.FX.setHidden(true); }
+  function goForeground() { CP.Audio.resume(); CP.FX.setHidden(false); }
+  document.addEventListener('visibilitychange', () => { if (document.hidden) goBackground(); else goForeground(); });
+  root.addEventListener('blur', () => CP.Game.pause());
+  root.cpPause = goBackground;
+  root.cpResume = goForeground;
+  root.cpBack = () => CP.UI.back();
+  // desktop browsers: Escape works like the Android back button
+  root.addEventListener('keydown', e => { if (e.key === 'Escape') CP.UI.back(); });
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
+})(typeof window !== 'undefined' ? window : globalThis);
