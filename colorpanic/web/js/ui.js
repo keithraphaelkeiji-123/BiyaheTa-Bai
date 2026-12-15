@@ -88,11 +88,6 @@
       tap('btnReadyRules', () => { CP.Game.toMenu(); this.open('ov-howto'); });
       tap('btnTutorial', () => CP.Game.start('tutorial'));
       tap('btnSkip', () => CP.Game.toMenu());
-      tap('btnReadyOff', () => {
-        const s = CP.Storage.data.settings; s.tutorial = !s.tutorial; CP.Storage.save();
-        $('btnReadyOff').textContent = s.tutorial ? "Don't show the tutorial at start" : 'Show the tutorial at start again';
-        this.toast(s.tutorial ? 'The tutorial will show at start' : 'Tutorial off. Turn it on again in Settings.');
-      });
       tap('btnShare', () => { if (CP.Game.lastResult) CP.Share.share(CP.Game.lastResult); });
       tap('btnSettings', () => this.open('ov-settings'));
       tap('btnStats', () => this.open('ov-stats'));

@@ -147,7 +147,7 @@ async function test(name, fn) {
     await ctx.close();
   });
 
-  await test('tutorial shows on every launch, can be skipped, and can be turned off', async () => {
+  await test('tutorial: shows every launch until finished once, skip does not count, never again after finishing', async () => {
     const { ctx, page } = await openGame({ firstRun: true });
     await page.waitForSelector('#scr-game.on'); await click(page, '#btnSkip');
     assert(await page.isVisible('#scr-menu.on'), 'skip goes to the menu');
@@ -155,17 +155,29 @@ async function test(name, fn) {
     // second launch: the tutorial is back, with its skip button
     await page.reload(); await page.waitForFunction(() => CP.Game.mode === 'tutorial' && CP.Game.active);
     assert(await page.isVisible('#btnSkip'));
-    // finish it and choose "don't show at start"
+    // skipped twice in a row: still comes back
+    await click(page, '#btnSkip');
+    await page.reload(); await page.waitForFunction(() => CP.Game.mode === 'tutorial' && CP.Game.active);
+    // finish all 3 rounds: it switches itself off
     for (let k = 0; k < 3; k++) await solve(page);
     await page.waitForSelector('#ov-ready.on');
-    await click(page, '#btnReadyOff');
+    assert((await page.textContent('#readyNote')).includes("won't show again"));
     assert.strictEqual((await saved(page)).settings.tutorial, false);
     await click(page, '#btnReadyPlay');
     assert(!(await page.isVisible('#btnSkip')), 'no skip button in a normal run');
     await page.reload(); await page.waitForFunction(() => !document.getElementById('splash'));
     await page.waitForTimeout(700);
-    assert(await page.isVisible('#scr-menu.on') && !(await page.evaluate(() => CP.Game.active)), 'no tutorial when turned off');
-    // turn it back on in Settings
+    assert(await page.isVisible('#scr-menu.on') && !(await page.evaluate(() => CP.Game.active)), 'no tutorial after finishing it');
+    await page.reload(); await page.waitForFunction(() => !document.getElementById('splash'));
+    await page.waitForTimeout(700);
+    assert(!(await page.evaluate(() => CP.Game.active)), 'still no tutorial on later launches');
+    // replay from Settings -> TUTORIAL works, and finishing it again keeps it off
+    await click(page, '#btnSettings'); await click(page, '#btnTutorial');
+    for (let k = 0; k < 3; k++) await solve(page);
+    await page.waitForSelector('#ov-ready.on');
+    assert.strictEqual((await saved(page)).settings.tutorial, false);
+    await click(page, '#btnReadyPlay'); await click(page, '#btnPause'); await click(page, '#btnQuit');
+    // a player can still turn the start tutorial back on in Settings
     await click(page, '#btnSettings'); await click(page, '#setTutorial');
     assert.strictEqual((await saved(page)).settings.tutorial, true);
     await page.reload(); await page.waitForFunction(() => CP.Game.mode === 'tutorial' && CP.Game.active);
@@ -334,6 +346,10 @@ async function test(name, fn) {
     assert.strictEqual(e1, e2, 'timer moved while paused');
     await click(page, '#btnResume');
     assert(await page.evaluate(() => CP.Game.cd > 0), 'countdown after resume');
+    // the pause button works during the countdown too (it used to be covered)
+    await click(page, '#btnPause');
+    assert(await page.isVisible('#ov-pause.on'), 'pause during the countdown');
+    await click(page, '#btnResume');
     assert(!(await page.isVisible('#ov-pause.on')));
     await waitPlay(page);
     await page.waitForTimeout(300);

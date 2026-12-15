@@ -54,8 +54,9 @@
     const splash = document.getElementById('splash');
     setTimeout(() => {
       splash.classList.add('out');
-      // every launch starts with the 3-round tutorial (no timer, SKIP button), unless the player turned it off
-      setTimeout(() => { splash.remove(); if (d.firstRun || d.settings.tutorial) CP.Game.start('tutorial'); }, 500);
+      // the 3-round tutorial (no timer, SKIP button) starts every launch until it has been finished once,
+      // or until the player turns it off in Settings. Skipping does not count as finishing.
+      setTimeout(() => { splash.remove(); if (d.settings.tutorial) CP.Game.start('tutorial'); }, 500);
     }, 900);
 
     if (!CP.Storage.available) setTimeout(() => CP.UI.toast('Saving is not available on this device'), 1600);

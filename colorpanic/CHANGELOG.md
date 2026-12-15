@@ -2,6 +2,23 @@
 
 Newest first. Each entry is the full summary of one round of work.
 
+## 1.3.1: tutorial stops after it is finished (December 15, 2026)
+**Game**
+- The tutorial still starts every time the game opens, **until the player finishes all 3 rounds once**. After that it never shows at start again.
+- Skipping doesn't count as finishing, so a player who skips sees it again next time and can always skip again.
+- The tutorial's end screen now says: "The tutorial won't show again. You can replay it any time in Settings → TUTORIAL."
+- Replaying from Settings → TUTORIAL still works and doesn't turn the start tutorial back on.
+- Settings → **Tutorial at start** shows whether it's still on. A player can switch it back on there to see it at start again (until they finish it again).
+- Removed the "Don't show the tutorial at start" button: finishing the tutorial now does that automatically.
+
+**Bugs found and fixed:** the pause button couldn't be tapped during the 3-2-1 countdown (after every start and resume), because the countdown overlay covered it. Taps now pass through the countdown; tiles still ignore taps until it ends. A test now checks this.
+
+**Tests:** 21 logic + 26 browser (the tutorial test was rewritten to check: skip twice → still returns; finish → off; later launches → off; replay from Settings → stays off; switch on in Settings → returns).
+
+**Not done:** the test APK can't be downloaded from this session (the GitHub file server is blocked here), so it can't be sent as a file. Get it from the GitHub link instead.
+
+**Your part:** download the APK from GitHub (link in chat).
+
 ## 1.3: tutorial on every launch + single-file copy (December 15, 2026)
 **Game**
 - The tutorial (3 guided rounds, no timer) now starts **every time the game opens**, not only the first time.

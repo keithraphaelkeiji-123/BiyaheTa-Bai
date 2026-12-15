@@ -139,8 +139,8 @@ To change the difficulty, edit only `CP.TUNE` and `CP.MECHANICS` in `web/js/conf
 - **Tests:** 2 new security tests (blocked injection and network; a tampered save). Details are in `SECURITY.md`.
 
 ### Update 1.3: tutorial on every launch ✅
-- The 3-round tutorial now starts every time the game opens, with a **Skip tutorial** button under the board.
-- Players can turn it off from the tutorial's end screen ("Don't show the tutorial at start") or in Settings → **Tutorial at start**, and back on the same way.
+- The 3-round tutorial starts every time the game opens (with a **Skip tutorial** button) until the player finishes it once; after that it never shows at start again (1.3.1).
+- Settings → **Tutorial at start** shows whether it is on and can switch it back on; Settings → TUTORIAL replays it any time.
 - New tool `tools/bundle.js` makes a single-file copy of the game to share or play with a double-click.
 
 ## Make a single file of the game (to share or to show an AI assistant)

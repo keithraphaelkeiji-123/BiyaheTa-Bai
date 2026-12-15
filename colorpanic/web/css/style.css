@@ -130,6 +130,8 @@ body.calm #scr-game.shake { animation: none; }
 .intro-card p { margin: 0; color: var(--ink); font-weight: 600; font-size: 17px; }
 .countdown { position: fixed; inset: 0; z-index: 25; display: none; align-items: center; justify-content: center; font-size: 110px; font-weight: 900; font-style: italic; color: var(--gold); text-shadow: 0 0 30px var(--gold), 0 8px 0 rgba(0,0,0,.5); background: rgba(5,4,12,.45); }
 .countdown.on { display: flex; }
+/* taps pass through the 3-2-1 so the pause button still works (tiles ignore taps until it ends) */
+.countdown { pointer-events: none; }
 #scr-game.counting .board, #scr-game.counting .instr { filter: blur(14px); opacity: .5; transition: filter .15s; }
 
 /* ---------- overlays / panels ---------- */

@@ -353,11 +353,13 @@
     tutorialDone() {
       this.over = true; this.phase = 'over';
       this.finishTutorial();
+      this.tutorialCompleted();
       CP.Audio.best();
-      $('btnReadyOff').textContent = CP.Storage.data.settings.tutorial ? "Don't show the tutorial at start" : 'Show the tutorial at start again';
       CP.UI.open('ov-ready');
     },
     finishTutorial() { const d = CP.Storage.data; if (d.firstRun) { d.firstRun = false; CP.Storage.save(); } },
+    // all 3 rounds finished: the tutorial never shows at start again (it can be replayed from Settings)
+    tutorialCompleted() { const d = CP.Storage.data; d.settings.tutorial = false; CP.Storage.save(); },
 
     // ---------- HUD and instruction ----------
     updateHud() {
