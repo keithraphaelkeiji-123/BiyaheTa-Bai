@@ -64,7 +64,7 @@ colorpanic/
     js/game.js                       the run (normal, daily, practice, tutorial): countdown, timer, taps, pause, game over, saving
     js/main.js                       start-up, settings/cosmetics apply, Android hooks
   tests/logic.test.js                21 Node tests for the rules
-  tests/e2e.test.js                  25 browser tests (Playwright, served from a local test server)
+  tests/e2e.test.js                  26 browser tests (Playwright, served from a local test server)
   android/                           Android Studio / Gradle project (WebView shell)
     app/build.gradle                 package name, versions, signing from secrets
     app/src/main/AndroidManifest.xml portrait, no internet permission
@@ -73,6 +73,7 @@ colorpanic/
     app/src/main/res/                icons, splash screen, app name
   tools/make-icons.js                draws icons, splash logo, Play icon, feature graphic
   tools/store-screenshots.js         takes the 6 Play Store screenshots from the real game
+  tools/bundle.js                    packs the whole game into ONE html file (dist/color-panic-single-file.html)
   store/LISTING.md                   Play Store texts, category, rating and data-safety answers
   store/privacy-policy.html          privacy policy page to host
   store/RELEASE.md                   step-by-step release instructions
@@ -136,6 +137,17 @@ To change the difficulty, edit only `CP.TUNE` and `CP.MECHANICS` in `web/js/conf
 - **Build:** least-privilege token, actions pinned to exact commits, Gradle wrapper check, locked and audited test tools, the signing key deleted after each build, and Dependabot for future updates.
 - **Updated:** GitHub Actions (checkout 7, setup-node 7, setup-java 6, upload-artifact 7), Node 24 in CI, Playwright 1.66.0, Gradle 8.14.9, androidx.core 1.16.0; added androidx.webkit 1.13.0.
 - **Tests:** 2 new security tests (blocked injection and network; a tampered save). Details are in `SECURITY.md`.
+
+### Update 1.3: tutorial on every launch ✅
+- The 3-round tutorial now starts every time the game opens, with a **Skip tutorial** button under the board.
+- Players can turn it off from the tutorial's end screen ("Don't show the tutorial at start") or in Settings → **Tutorial at start**, and back on the same way.
+- New tool `tools/bundle.js` makes a single-file copy of the game to share or play with a double-click.
+
+## Make a single file of the game (to share or to show an AI assistant)
+```
+node colorpanic/tools/bundle.js
+```
+This writes `colorpanic/dist/color-panic-single-file.html`. It needs no packages.
 
 ## Known limitations (honest list)
 - The Android Gradle plugin stays at 8.12.0: Google's library server is blocked from my machine, so I couldn't check which newer version is safe to use. Dependabot will open a pull request for it on GitHub.

@@ -254,3 +254,7 @@ body.calm .tile.hint { animation: none; }
 /* practice and tutorial keep the coach space reserved, so the board never jumps when a hint appears */
 #scr-game.mode-practice .coach, #scr-game.mode-tutorial .coach { display: flex; align-items: center; justify-content: center; min-height: 64px; }
 #scr-game.mode-practice .coach:empty, #scr-game.mode-tutorial .coach:empty { visibility: hidden; }
+
+/* tutorial skip button: only visible during the tutorial */
+.btn-skip { display: none; margin-top: 6px; }
+#scr-game.mode-tutorial .btn-skip { display: block; }

@@ -2,6 +2,25 @@
 
 Newest first. Each entry is the full summary of one round of work.
 
+## 1.3: tutorial on every launch + single-file copy (December 15, 2026)
+**Game**
+- The tutorial (3 guided rounds, no timer) now starts **every time the game opens**, not only the first time.
+- New **Skip tutorial ›** button under the board during the tutorial: one tap goes straight to the menu.
+- Players choose whether it keeps showing: "Don't show the tutorial at start" on the tutorial's end screen, or Settings → **Tutorial at start** (on by default). Both switch it back on as well.
+- Skipping or finishing the tutorial never counts as a game in the statistics.
+
+**Tools / docs**
+- New `tools/bundle.js` packs the whole game into one HTML file (`dist/color-panic-single-file.html`, 124 KB). That copy has its own security policy: inline code is allowed because it is one file, and all network access is still blocked. `dist/` is not committed; run the tool to make it.
+- Version text is now v1.3; README and this changelog updated.
+
+**Bugs found and fixed:** none new. Tests and tools that load a prepared save now turn the start tutorial off, so they still begin on the menu.
+
+**Tests:** 21 logic + 26 browser, all passing. New browser test: the tutorial comes back on the next launch, Skip goes to the menu, turning it off works, and turning it on in Settings brings it back. The single-file copy was also played (12 correct taps, no errors). GitHub build: see the summary in chat.
+
+**Not done:** not tried on a real phone.
+
+**Your part:** nothing required.
+
 ## 1.2: security and updates (December 15, 2026)
 **Android app**
 - Game loaded from a secure in-app address (`https://appassets.androidplatform.net`, WebViewAssetLoader) instead of `file://`; the WebView's file access is off.

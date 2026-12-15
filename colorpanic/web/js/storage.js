@@ -7,7 +7,7 @@
 
   const DEFAULTS = () => ({
     v: VERSION,
-    settings: { sfx: 0.8, music: true, musicVol: 0.5, vibrate: true, symbols: false, reducedMotion: false },
+    settings: { sfx: 0.8, music: true, musicVol: 0.5, vibrate: true, symbols: false, reducedMotion: false, tutorial: true },
     stats: { games: 0, totalScore: 0, bestScore: 0, totalCorrect: 0, bestStreak: 0, bestDaily: 0, dailyStars: 0, missionStars: 0, playSeconds: 0 },
     daily: { key: '', best: 0, played: false, rewarded: false },
     cosmetics: { theme: 'midnight', tiles: 'neon', particles: 'sparks', sounds: 'arcade', seen: [] },

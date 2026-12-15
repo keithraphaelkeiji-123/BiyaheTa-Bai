@@ -354,6 +354,7 @@
       this.over = true; this.phase = 'over';
       this.finishTutorial();
       CP.Audio.best();
+      $('btnReadyOff').textContent = CP.Storage.data.settings.tutorial ? "Don't show the tutorial at start" : 'Show the tutorial at start again';
       CP.UI.open('ov-ready');
     },
     finishTutorial() { const d = CP.Storage.data; if (d.firstRun) { d.firstRun = false; CP.Storage.save(); } },

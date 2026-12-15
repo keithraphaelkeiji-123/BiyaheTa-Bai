@@ -54,8 +54,8 @@
     const splash = document.getElementById('splash');
     setTimeout(() => {
       splash.classList.add('out');
-      // first launch: a 3-round tutorial with no timer instead of a wall of text
-      setTimeout(() => { splash.remove(); if (d.firstRun) CP.Game.start('tutorial'); }, 500);
+      // every launch starts with the 3-round tutorial (no timer, SKIP button), unless the player turned it off
+      setTimeout(() => { splash.remove(); if (d.firstRun || d.settings.tutorial) CP.Game.start('tutorial'); }, 500);
     }, 900);
 
     if (!CP.Storage.available) setTimeout(() => CP.UI.toast('Saving is not available on this device'), 1600);

@@ -43,7 +43,7 @@ async function openGame(opts = {}) {
   await page.goto(URL);
   if (!opts.firstRun) {
     // skip the first-run "How to play" panel: seed a save once, then load the page again
-    await page.evaluate(k => localStorage.setItem(k, JSON.stringify({ firstRun: false })), SAVE);
+    await page.evaluate(k => localStorage.setItem(k, JSON.stringify({ firstRun: false, settings: { tutorial: false } })), SAVE);
     await page.reload();
   }
   await page.waitForFunction(() => !document.getElementById('splash'), null, { timeout: 5000 });
@@ -104,7 +104,7 @@ async function test(name, fn) {
     await page.evaluate(([k, evil]) => localStorage.setItem(k, JSON.stringify({
       firstRun: false,
       stats: { bestScore: -50, games: 1e99, totalCorrect: 12 },
-      settings: { sfx: 99 },
+      settings: { sfx: 99, tutorial: false },
       days: ['2026-01-01', evil, 5],
       seenMech: ['basic', evil],
       cosmetics: { theme: evil, seen: [evil] },
@@ -143,8 +143,32 @@ async function test(name, fn) {
     assert.strictEqual(s.firstRun, false); assert.strictEqual(s.stats.games, 0, 'tutorial is not a game');
     await click(page, '#btnReadyPlay');
     assert.strictEqual(await page.evaluate(() => CP.Game.mode), 'normal');
+    assert.deepStrictEqual(page.errors, []);
+    await ctx.close();
+  });
+
+  await test('tutorial shows on every launch, can be skipped, and can be turned off', async () => {
+    const { ctx, page } = await openGame({ firstRun: true });
+    await page.waitForSelector('#scr-game.on'); await click(page, '#btnSkip');
+    assert(await page.isVisible('#scr-menu.on'), 'skip goes to the menu');
+    assert.strictEqual((await saved(page)).stats.games, 0);
+    // second launch: the tutorial is back, with its skip button
+    await page.reload(); await page.waitForFunction(() => CP.Game.mode === 'tutorial' && CP.Game.active);
+    assert(await page.isVisible('#btnSkip'));
+    // finish it and choose "don't show at start"
+    for (let k = 0; k < 3; k++) await solve(page);
+    await page.waitForSelector('#ov-ready.on');
+    await click(page, '#btnReadyOff');
+    assert.strictEqual((await saved(page)).settings.tutorial, false);
+    await click(page, '#btnReadyPlay');
+    assert(!(await page.isVisible('#btnSkip')), 'no skip button in a normal run');
     await page.reload(); await page.waitForFunction(() => !document.getElementById('splash'));
-    assert(await page.isVisible('#scr-menu.on'), 'no tutorial on the second launch');
+    await page.waitForTimeout(700);
+    assert(await page.isVisible('#scr-menu.on') && !(await page.evaluate(() => CP.Game.active)), 'no tutorial when turned off');
+    // turn it back on in Settings
+    await click(page, '#btnSettings'); await click(page, '#setTutorial');
+    assert.strictEqual((await saved(page)).settings.tutorial, true);
+    await page.reload(); await page.waitForFunction(() => CP.Game.mode === 'tutorial' && CP.Game.active);
     assert.deepStrictEqual(page.errors, []);
     await ctx.close();
   });
@@ -430,7 +454,7 @@ async function test(name, fn) {
 
   await test('reset progress clears scores but keeps settings', async () => {
     const { ctx, page } = await openGame();
-    await page.evaluate(k => localStorage.setItem(k, JSON.stringify({ firstRun: false, stats: { bestScore: 999, games: 9 }, settings: { sfx: 0.2 } })), SAVE);
+    await page.evaluate(k => localStorage.setItem(k, JSON.stringify({ firstRun: false, stats: { bestScore: 999, games: 9 }, settings: { sfx: 0.2, tutorial: false } })), SAVE);
     await page.reload(); await page.waitForFunction(() => !document.getElementById('splash'));
     assert.strictEqual(await page.textContent('#menuBest'), '999');
     await click(page, '#btnSettings'); await click(page, '#btnReset'); await click(page, '#btnConfirmYes');

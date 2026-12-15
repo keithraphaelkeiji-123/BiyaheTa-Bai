@@ -87,6 +87,12 @@
       tap('btnReadyPlay', () => CP.Game.start('normal'));
       tap('btnReadyRules', () => { CP.Game.toMenu(); this.open('ov-howto'); });
       tap('btnTutorial', () => CP.Game.start('tutorial'));
+      tap('btnSkip', () => CP.Game.toMenu());
+      tap('btnReadyOff', () => {
+        const s = CP.Storage.data.settings; s.tutorial = !s.tutorial; CP.Storage.save();
+        $('btnReadyOff').textContent = s.tutorial ? "Don't show the tutorial at start" : 'Show the tutorial at start again';
+        this.toast(s.tutorial ? 'The tutorial will show at start' : 'Tutorial off. Turn it on again in Settings.');
+      });
       tap('btnShare', () => { if (CP.Game.lastResult) CP.Share.share(CP.Game.lastResult); });
       tap('btnSettings', () => this.open('ov-settings'));
       tap('btnStats', () => this.open('ov-stats'));
@@ -140,13 +146,14 @@
         CP.Audio.unlock(); s()[key] = !s()[key]; this.fillSettings(); changed(); CP.Audio.click();
         if (key === 'vibrate' && s().vibrate) CP.Audio.vibrate(40);
       });
+      toggle('setTutorial', 'tutorial');
       toggle('setMusic', 'music'); toggle('setVibrate', 'vibrate'); toggle('setSymbols', 'symbols'); toggle('setMotion', 'reducedMotion');
     },
     fillSettings() {
       const s = CP.Storage.data.settings;
       $('setSfx').value = Math.round(s.sfx * 100);
       $('setMusicVol').value = Math.round(s.musicVol * 100);
-      for (const [id, key] of [['setMusic', 'music'], ['setVibrate', 'vibrate'], ['setSymbols', 'symbols'], ['setMotion', 'reducedMotion']]) {
+      for (const [id, key] of [['setTutorial', 'tutorial'], ['setMusic', 'music'], ['setVibrate', 'vibrate'], ['setSymbols', 'symbols'], ['setMotion', 'reducedMotion']]) {
         $(id).classList.toggle('on', !!s[key]); $(id).setAttribute('aria-checked', s[key] ? 'true' : 'false');
       }
       $('setMusicVol').disabled = !s.music;
