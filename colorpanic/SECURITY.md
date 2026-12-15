@@ -23,6 +23,14 @@ COLOR PANIC is an offline game with no accounts, no ads and no servers, so there
 | **Text escaped before it goes into HTML** | `ui.js` (`esc`) | Values that come from the save are escaped, so they can't add HTML to the page. |
 | **No third-party code** | whole `web/` folder | No libraries, no CDNs, no analytics. Everything the app runs is in this repository. |
 
+## New in 2.0
+| Item | Why it is safe |
+|---|---|
+| **Challenge codes** | A code is 6 letters/digits with a check character; the input is parsed with a strict pattern and never put into the page as HTML. Codes create challenges locally: nothing is sent anywhere. Scores typed after a code are on the honour system and only affect the comparison text. |
+| **Sharing a code** | Uses the phone's share sheet (Android bridge `shareText`, same checks as the picture: only while the game page is shown, 300 characters max) or the clipboard after your tap. |
+| **More saved data** (achievements, records, ghosts, codes, power-ups, weekly goals) | Every new field is cleaned on load (`storage.js`): unknown ids dropped, numbers clamped (power-ups 0–5), lists capped (10 records, 600 ghost points, 20 codes). Tested with a tampered save. |
+| **Leaderboard** | Local only. The online "provider" slot is empty and the app still has no INTERNET permission (see `docs/LEADERBOARD.md`). |
+
 ## Build pipeline (`.github/`)
 | Protection | Why |
 |---|---|

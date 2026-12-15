@@ -57,6 +57,40 @@
     dailyLength: 20,       // challenges in the daily challenge
     dailyTarget: 12,       // correct answers needed for the daily reward
     multStep: 5,           // every 5 in a row adds +0.5x
-    multMax: 4
+    multMax: 4,
+    // --- 2.0 ---
+    searchPerTile: 0.07,   // extra seconds per tile above 4 (bigger boards need more looking time)
+    learnBonus: 0.3,       // extra seconds for a rule's first rounds after it unlocks
+    bossEvery: 10,         // a BOSS round after every 10 correct answers (Classic, Endless, Mystery)
+    bossBonus: 0.6,        // extra seconds for a boss round
+    endlessLives: 3,       // ENDLESS: lives at the start (and the maximum)
+    lifeEvery: 30,         // ENDLESS: +1 life every 30 correct answers
+    endlessMinTime: 1.15,  // ENDLESS: after round 60 the timer may shrink to this
+    rushTime: 60,          // 60-SECOND RUSH: length of a run
+    rushPenalty: 3,        // RUSH: seconds lost for a mistake
+    modTime: 0.45,         // extra seconds per combined rule (MYSTERY, bosses)
+    revealTime: 1.0,       // MYSTERY: seconds the hidden rule is revealed before the timer starts
+    codeLength: 25,        // CHALLENGE CODE: challenges in one code
+    freezeTime: 3,         // TIME FREEZE: seconds the timer stops
+    powerCap: 5,           // max of each power-up you can hold
+    perfectFrac: 0.75      // answers with at least 75% of the time left count as PERFECT
+  };
+
+  // Rules that can be ADDED on top of another rule (MYSTERY mode and boss rounds).
+  CP.MODS = {
+    fake: { title: 'FAKE INK', on: ['basic', 'reverse', 'double', 'switch', 'moving'] },
+    moving: { title: 'MOVING', on: ['basic', 'match', 'reverse', 'fake', 'double', 'switch', 'memory'] }
+  };
+
+  // Game modes. power: power-ups allowed; boss: boss rounds; ghost: race your best run; lives: mistakes allowed + 1.
+  CP.MODES = {
+    normal: { name: 'CLASSIC', lives: 1, boss: true, power: true, ghost: true, desc: 'One mistake ends the run. New rules unlock as you score.' },
+    endless: { name: 'ENDLESS', lives: 3, boss: true, power: true, ghost: true, desc: '3 lives, no limit. It keeps getting harder. +1 life every 30 correct.' },
+    rush: { name: '60-SECOND RUSH', lives: 0, boss: false, power: true, ghost: true, desc: 'Score as much as you can in 60 seconds. A mistake costs 3 seconds.' },
+    mystery: { name: 'MYSTERY', lives: 1, boss: true, power: true, ghost: true, desc: 'Every round hides a surprise mix of rules. Revealed when it starts.' },
+    code: { name: 'CHALLENGE CODE', lives: 1, boss: false, power: false, ghost: false, desc: 'Same 25 challenges for you and a friend. Compare scores.' },
+    daily: { name: 'DAILY', lives: 1, boss: false, power: false, ghost: false },
+    practice: { name: 'PRACTICE', lives: 0, boss: false, power: false, ghost: false },
+    tutorial: { name: 'TUTORIAL', lives: 0, boss: false, power: false, ghost: false }
   };
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -28,7 +28,20 @@ NEW RULES UNLOCK AS YOU IMPROVE
 • MOVING – the tiles shuffle while you look
 • MEMORY – remember the color before the board appears
 
+GAME MODES
+• CLASSIC – one mistake ends the run
+• ENDLESS – 3 lives, no limit, it keeps getting harder
+• 60-SECOND RUSH – score as much as you can in one minute
+• MYSTERY – every round hides a surprise mix of rules
+• CHALLENGE CODE – send a code, your friend gets the exact same challenges, compare scores
+• BOSS ROUNDS every 10 correct answers
+
 FEATURES
+• Power-ups: Time Freeze, Second Chance and Hint (never needed to win)
+• Player levels, XP and 20 achievements
+• 5 worlds to unlock: Neon City, Galaxy, Lava, Ocean, Digital Dimension
+• Weekly challenges with exclusive rewards
+• Run recap and a ghost of your best run to race
 • Short runs, perfect for a 1-minute break
 • Streak multiplier up to x4: stay perfect for huge scores
 • Daily Challenge: the same 20 challenges for everyone today. Earn a daily star and keep your streak!

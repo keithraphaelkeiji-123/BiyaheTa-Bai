@@ -5,6 +5,21 @@
   const CP = root.CP = root.CP || {};
   const T = CP.TUNE;
 
+  // A fixed list of fair challenges from a seed text. The same seed always gives exactly the same list, on every
+  // phone. Used by the daily challenge and by challenge codes. roundOf(i) = difficulty of challenge i.
+  CP.Sequence = {
+    build(seedText, length, roundOf) {
+      const rng = CP.seeded(CP.hashString(seedText)), list = [], hist = [];
+      for (let i = 0; i < length; i++) {
+        const p = CP.Difficulty.params(roundOf(i), rng, hist);
+        let ch, tries = 0;
+        do { ch = CP.Challenge.build(p, rng); tries++; } while (!CP.Challenge.isFair(ch) && tries < 20);
+        hist.push(p.mech); list.push(ch);
+      }
+      return list;
+    }
+  };
+
   CP.Daily = {
     // local calendar date as YYYY-MM-DD (not UTC, so it changes at the player's midnight)
     key(d) { d = d || new Date(); const p = n => (n < 10 ? '0' : '') + n; return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()); },
@@ -12,16 +27,7 @@
     // reset the saved daily state when the date changed since it was last played
     refresh(daily, key) { key = key || this.key(); if (daily.key !== key) { daily.key = key; daily.best = 0; daily.played = false; daily.rewarded = false; } return daily; },
     // all challenges for the day, fixed difficulty
-    challenges(key) {
-      const rng = this.rng(key), list = [], hist = [];
-      for (let i = 0; i < T.dailyLength; i++) {
-        const p = CP.Difficulty.params(T.dailyRound, rng, hist);
-        let ch, tries = 0;
-        do { ch = CP.Challenge.build(p, rng); tries++; } while (!CP.Challenge.isFair(ch) && tries < 20);
-        hist.push(p.mech); list.push(ch);
-      }
-      return list;
-    },
+    challenges(key) { return CP.Sequence.build('colorpanic-daily-' + key, T.dailyLength, () => T.dailyRound); },
     // a date key moved by n days (local calendar, safe across month ends and daylight-saving changes)
     addDays(key, n) { const [y, m, d] = key.split('-').map(Number); return this.key(new Date(y, m - 1, d + n, 12)); },
     // the last 7 date keys, oldest first, ending with `key`

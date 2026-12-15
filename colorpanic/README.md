@@ -1,6 +1,8 @@
 # COLOR PANIC
 
-A portrait, single-player color-reaction arcade game for Android. Read the instruction, tap the right tile before the bar runs out, and survive as new rules unlock. One mistake ends the run.
+A portrait, single-player color-reaction arcade game for Android. Read the instruction, tap the right tile before the bar runs out, and survive as new rules unlock.
+
+**Version 2.0** adds Endless, 60-Second Rush, Mystery and Challenge Code modes, boss rounds, power-ups, player levels and XP, 20 achievements, weekly challenges, the Trophy Room (achievements, records, collection), run recaps, a ghost of your best run, five unlockable worlds with living backgrounds, and a performance pass. Everything works offline.
 
 **Status:** the game is complete and playable in a browser and as an Android app built by GitHub Actions. It has **not** been published on Google Play (that needs your developer account; see `store/RELEASE.md`).
 
@@ -43,6 +45,7 @@ colorpanic/
   SECURITY.md                        every security protection and why
   CHANGELOG.md                       summary of every update, newest first
   docs/ARCHITECTURE.md               Phase 1: engine comparison, decision, structure
+  docs/LEADERBOARD.md                local records now, how to add online rankings later
   web/                               THE GAME (copied into the Android app as assets)
     index.html                       all screens and panels (markup only)
     css/style.css                    dark neon look, tile styles, themes, animations, responsive layout
@@ -54,17 +57,22 @@ colorpanic/
     js/storage.js                    the only file that saves (localStorage, versioned, crash-safe)
     js/stats.js                      statistics
     js/daily.js                      daily challenge (local date, same for everyone)
-    js/cosmetics.js                  backgrounds, tiles, effects, sound packs + unlock rules
+    js/cosmetics.js                  worlds, tiles, effects, sound packs + unlock rules
     js/progress.js                   "next unlock" progress and "so close" messages for game over
-    js/missions.js                   3 daily missions, scaled to the player, mission stars
+    js/missions.js                   goal engine: 3 daily missions + 3 weekly challenges
+    js/codes.js                      challenge codes: create, check, read, same 25 challenges, compare scores
+    js/powerups.js                   Time Freeze, Second Chance, Hint: limits and the hint rule
+    js/levels.js                     XP and player levels
+    js/records.js                    personal records (local leaderboard), leaderboard front door, ghosts
+    js/achievements.js               20 achievements in 3 tiers
     js/audio.js                      synthesized sound effects, 3 sound packs, music loop, vibration
-    js/fx.js                         animated background, particles, late-game distractions
+    js/fx.js                         world backgrounds that react to play, particles, automatic quality
     js/share.js                      draws the 1080x1350 score picture and shares it
-    js/ui.js                         screens, overlays, settings/statistics/style/daily/how-to panels
-    js/game.js                       the run (normal, daily, practice, tutorial): countdown, timer, taps, pause, game over, saving
+    js/ui.js                         screens and every panel (modes, codes, power-ups, worlds, trophy room, recap, ...)
+    js/game.js                       the run in every mode: countdown, reveal, timer, taps, power-ups, lives, game over
     js/main.js                       start-up, settings/cosmetics apply, Android hooks
-  tests/logic.test.js                21 Node tests for the rules
-  tests/e2e.test.js                  26 browser tests (Playwright, served from a local test server)
+  tests/logic.test.js                37 Node tests for the rules
+  tests/e2e.test.js                  45 browser tests (Playwright, served from a local test server)
   android/                           Android Studio / Gradle project (WebView shell)
     app/build.gradle                 package name, versions, signing from secrets
     app/src/main/AndroidManifest.xml portrait, no internet permission
@@ -143,6 +151,25 @@ To change the difficulty, edit only `CP.TUNE` and `CP.MECHANICS` in `web/js/conf
 - Settings → **Tutorial at start** shows whether it is on and can switch it back on; Settings → TUTORIAL replays it any time.
 - New tool `tools/bundle.js` makes a single-file copy of the game to share or play with a double-click.
 
+### Update 2.0: new modes and progression ✅
+See `CHANGELOG.md` (2.0) for the full list. In short:
+- **Modes** (menu → MODES): Classic, Endless (3 lives), 60-Second Rush, Mystery (hidden mixes of rules), Challenge Code, Practice.
+- **Boss rounds** every 10 correct answers. **Power-ups**: Time Freeze, Second Chance, Hint (once each per run).
+- **Progress:** XP and levels, 20 achievements, weekly challenges next to daily missions, Trophy Room, run recap, ghost.
+- **Worlds:** Neon City, Galaxy, Lava, Ocean, Digital Dimension (by level) + 6 bonus worlds.
+- **Quality:** smoother difficulty, animations, smarter tutorial, expanded statistics, automatic graphics quality.
+
+## Build the Android APK yourself (optional)
+The GitHub workflow does this for you. To build on your own computer you need Android Studio (it includes the Android SDK and Java 17):
+1. Android Studio → **Open** → choose the `colorpanic/android` folder. Wait for "Gradle sync" to finish.
+2. **Build → Build App Bundle(s) / APK(s) → Build APK(s)**. The file appears in `colorpanic/android/app/build/outputs/apk/debug/`.
+3. Or from a terminal:
+```
+cd colorpanic/android
+./gradlew assembleDebug
+```
+On Windows use `gradlew.bat assembleDebug`. For the signed Play Store bundle, see `store/RELEASE.md`.
+
 ## Make a single file of the game (to share or to show an AI assistant)
 ```
 node colorpanic/tools/bundle.js
@@ -158,6 +185,10 @@ This writes `colorpanic/dist/color-panic-single-file.html`. It needs no packages
 - The daily challenge uses the phone's clock, so changing the clock lets someone replay a day. This is acceptable for an offline game with no online leaderboard.
 - Quitting a run with 0 correct answers is not counted as a game.
 - Sharing on Android has not been tried on a real phone yet. Try it: game over → SHARE should open the share sheet with the picture.
+- Challenge-code scores are on the honour system: a friend could type any number after the code. There is no server to check them.
+- Online leaderboards are not built (the Records screen says so). `docs/LEADERBOARD.md` explains how to add them.
+- Boss rounds come every 10 correct answers instead of "every 50 points": with this scoring, 50 points is only 2–3 answers. Change `bossEvery` in `web/js/config.js` if you want a different rhythm.
+- Automatic graphics quality was tested by simulating slow frames, not on a real low-end phone.
 
 ## Real-phone checklist
 1. Install `app-debug.apk`. The icon and splash look right.
@@ -168,3 +199,6 @@ This writes `colorpanic/dist/color-panic-single-file.html`. It needs no packages
 6. Turn the phone sideways: the game stays portrait.
 7. Airplane mode: everything still works.
 8. Game over → SHARE: the phone's share sheet opens with the score picture.
+9. MODES → CHALLENGE CODE → SEND CODE: the share sheet opens with the code. Enter it on a second phone: the same challenges appear.
+10. Play Classic to 10 correct: a BOSS ROUND card appears, and beating it gives a power-up.
+11. Use each power-up once in a run; the buttons grey out afterwards.

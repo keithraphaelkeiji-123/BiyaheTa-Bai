@@ -7,11 +7,23 @@
 
   const DEFAULTS = () => ({
     v: VERSION,
-    settings: { sfx: 0.8, music: true, musicVol: 0.5, vibrate: true, symbols: false, reducedMotion: false, tutorial: true },
-    stats: { games: 0, totalScore: 0, bestScore: 0, totalCorrect: 0, bestStreak: 0, bestDaily: 0, dailyStars: 0, missionStars: 0, playSeconds: 0 },
+    settings: { sfx: 0.8, music: true, musicVol: 0.5, vibrate: true, symbols: false, reducedMotion: false, tutorial: true, ghost: true, lowGfx: false },
+    stats: { games: 0, totalScore: 0, bestScore: 0, totalCorrect: 0, bestStreak: 0, bestDaily: 0, dailyStars: 0, missionStars: 0, playSeconds: 0,
+      sessions: 0, xp: 0, level: 1, bestEndless: 0, bestRush: 0, bestMystery: 0, bestMysteryCorrect: 0, endlessGames: 0, rushGames: 0,
+      mysteryGames: 0, codeRuns: 0, bossesBeaten: 0, perfects: 0, ghostsBeaten: 0, powerupsUsed: 0, weeklyTrophies: 0, achievements: 0 },
     daily: { key: '', best: 0, played: false, rewarded: false },
     cosmetics: { theme: 'midnight', tiles: 'neon', particles: 'sparks', sounds: 'arcade', seen: [] },
     missions: { key: '', list: [], seen: '' },
+    weekly: { key: '', list: [], seen: '' },
+    achievements: [],          // ids of unlocked achievements
+    achNew: false,             // a new achievement not seen in the Trophy Room yet
+    power: { freeze: 1, chance: 1, hint: 1 },   // power-ups held (one of each to learn with)
+    scores: { normal: [], endless: [], rush: [], mystery: [], daily: [] },   // local records, top 10 per mode
+    ghosts: {},                // best-run timelines per mode
+    codes: {},                 // challenge codes played: { CODE: { best, friend, at } }
+    seenTips: [],              // one-time explanations already shown (modes, boss, power-ups)
+    worldNew: false,           // a newly unlocked world not seen in the Worlds screen yet
+    myCode: '',                // the last challenge code you created
     days: [],
     seenMech: [],
     styleNew: false,
@@ -50,6 +62,45 @@
       .map(m => ({ type: m.type, mech: m.type === 'rule' ? m.mech : undefined, goal: Math.round(m.goal), prog: Math.round(num(m.prog, m.goal)), done: m.done }));
     d.missions.list = good.length === 3 ? good : [];   // an empty list makes the game build today's missions again
     if (!DAY.test(d.missions.key)) d.missions.key = '';
+    // weekly goals: same shape as missions
+    const wtypes = CP.Weekly ? Object.keys(CP.Weekly.TEMPLATES) : [];
+    const wl = Array.isArray(d.weekly.list) ? d.weekly.list : [];
+    const wgood = wl.filter(m => m && wtypes.includes(m.type) && typeof m.goal === 'number' && m.goal >= 1 && m.goal <= 1e6 && typeof m.prog === 'number' && typeof m.done === 'boolean')
+      .map(m => ({ type: m.type, goal: Math.round(m.goal), prog: Math.round(num(m.prog, m.goal)), done: m.done }));
+    d.weekly.list = wgood.length === 3 ? wgood : [];
+    if (!DAY.test(d.weekly.key)) d.weekly.key = '';
+    const achIds = CP.ACHIEVEMENTS ? CP.ACHIEVEMENTS.map(x => x.id) : [];
+    d.achievements = idList(d.achievements, x => achIds.includes(x), 50).filter((x, i, a) => a.indexOf(x) === i);
+    for (const k of ['freeze', 'chance', 'hint']) d.power[k] = Math.round(num(d.power[k], (CP.TUNE && CP.TUNE.powerCap) || 5));
+    for (const k in d.power) if (!['freeze', 'chance', 'hint'].includes(k)) delete d.power[k];
+    // records: top 10 lists of { s: score, c: correct, t: time, k: date }
+    for (const mode of ['normal', 'endless', 'rush', 'mystery', 'daily']) {
+      const list = Array.isArray(d.scores[mode]) ? d.scores[mode] : [];
+      d.scores[mode] = list.filter(e => e && typeof e.s === 'number' && e.s > 0).slice(0, 10)
+        .map(e => ({ s: Math.round(num(e.s, 1e9)), c: Math.round(num(e.c, 1e6)), t: num(e.t, 1e14), k: DAY.test(e.k) ? e.k : '' }));
+    }
+    for (const k in d.scores) if (!['normal', 'endless', 'rush', 'mystery', 'daily'].includes(k)) delete d.scores[k];
+    // ghosts: { mode: { score, pts: [[seconds, score], ...] } }
+    const gh = {};
+    for (const mode of ['normal', 'endless', 'rush', 'mystery']) {
+      const g = d.ghosts && d.ghosts[mode];
+      if (g && typeof g.score === 'number' && Array.isArray(g.pts)) {
+        const pts = g.pts.filter(p => Array.isArray(p) && p.length === 2 && typeof p[0] === 'number' && typeof p[1] === 'number').slice(0, 600)
+          .map(p => [num(p[0], 1e5), Math.round(num(p[1], 1e9))]);
+        if (pts.length) gh[mode] = { score: Math.round(num(g.score, 1e9)), pts };
+      }
+    }
+    d.ghosts = gh;
+    // challenge codes
+    const codes = {};
+    for (const k in (d.codes || {})) {
+      const e = d.codes[k];
+      if (CP.Codes && CP.Codes.valid(k) && e && typeof e === 'object') codes[k] = { best: Math.round(num(e.best, 1e9)), friend: typeof e.friend === 'number' ? Math.round(num(e.friend, 1e9)) : null, at: num(e.at, 1e14) };
+    }
+    d.codes = codes;
+    d.seenTips = idList(d.seenTips, x => /^[a-z]{1,12}$/.test(x), 30);
+    if (!(CP.Codes && CP.Codes.valid(d.myCode))) d.myCode = '';
+    d.stats.level = CP.Levels ? CP.Levels.level(d.stats.xp) : 1;
     return d;
   }
 
@@ -58,7 +109,12 @@
     data: DEFAULTS(),
     available: true,
     load() {
-      try { const raw = root.localStorage && root.localStorage.getItem(KEY); this.data = clean(merge(DEFAULTS(), raw ? JSON.parse(raw) : null)); }
+      try { const raw = root.localStorage && root.localStorage.getItem(KEY); const saved = raw ? JSON.parse(raw) : null;
+        const d = merge(DEFAULTS(), saved);
+        // these two have free-form keys (modes, codes), so merge() cannot copy them; clean() checks them instead
+        if (saved && saved.ghosts && typeof saved.ghosts === 'object') d.ghosts = saved.ghosts;
+        if (saved && saved.codes && typeof saved.codes === 'object') d.codes = saved.codes;
+        this.data = clean(d); }
       catch (e) { this.available = false; this.data = DEFAULTS(); }
       return this.data;
     },

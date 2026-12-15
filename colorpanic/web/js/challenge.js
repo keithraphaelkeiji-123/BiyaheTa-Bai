@@ -56,8 +56,22 @@
         default: // basic, match
           ch.tiles = board(n, { [target]: 1 }, others, rng);
       }
+      // ---- combined rules (MYSTERY mode, boss rounds) ----
+      ch.mods = (p.mods || []).filter(m => CP.MODS[m] && CP.MODS[m].on.includes(p.mech));
+      if (ch.mods.includes('moving')) ch.moveEvery = T.moveEvery;
+      if (ch.mods.includes('fake')) {
+        // the word is painted in a colour that is on the board but is never an answer to the word
+        const avoid = [target, ch.target2];
+        ch.ink = CP.pick(rng, ch.tiles.filter(c => !avoid.includes(c)));
+      }
+      ch.boss = !!p.boss;
+      // MOVING shuffles use their own seeded generator, so a challenge plays the same for everyone (codes, daily)
+      ch.shuffleSeed = Math.floor(rng() * 4294967296);
       return ch;
     },
+
+    // a readable name for the rule(s), e.g. "REVERSE + FAKE INK + MOVING"
+    title(ch) { return [CP.MECHANICS[ch.mech].title].concat((ch.mods || []).map(m => CP.MODS[m].title)).join(' + '); },
 
     // the colour that counts as the target at `elapsed` seconds into the round
     currentTarget(ch, elapsed) { return ch.mech === 'switch' && elapsed >= ch.switchAt ? ch.target2 : ch.target; },
@@ -77,12 +91,21 @@
       if (ch.mech === 'reverse') return cnt >= 1 && cnt < ch.tiles.length;
       if (ch.mech === 'double') return cnt === 2;
       if (ch.mech === 'switch') return cnt === 1 && this.correctCount(ch, ch.switchAt) === 1 && ch.target !== ch.target2;
-      if (ch.mech === 'fake') return cnt === 1 && ch.ink !== ch.target && ch.tiles.includes(ch.ink);
+      if (ch.ink !== undefined && !(ch.tiles.includes(ch.ink) && ch.ink !== ch.target && ch.ink !== ch.target2)) return false;
+      if (ch.mech === 'fake') return cnt === 1;
       return cnt === 1;
     },
 
     // Instruction text for the screen: { main, sub, ink (colour id for the main text), swatch (colour id) }
     describe(ch, elapsed, phase) {
+      const d = this.describeBase(ch, elapsed, phase), mods = ch.mods || [];
+      if (mods.includes('fake') && ch.mech !== 'fake' && d.main && d.main !== '?') {
+        d.ink = ch.ink; d.fake = true; d.sub = 'READ THE WORD' + (d.sub ? ' · ' + d.sub : '');
+      }
+      if (mods.includes('moving') && ch.mech !== 'moving') d.sub = (d.sub ? d.sub + ' · ' : '') + 'FOLLOW IT!';
+      return d;
+    },
+    describeBase(ch, elapsed, phase) {
       const cur = this.currentTarget(ch, elapsed || 0), name = CP.COLOR[cur].name;
       switch (ch.mech) {
         case 'match': return { main: '', sub: 'TAP THIS COLOR', swatch: cur };

@@ -11,6 +11,7 @@
       document.body.classList.toggle('symbols', !!s.symbols);
       document.body.classList.toggle('calm', !!s.reducedMotion);
       CP.FX.setCalm(s.reducedMotion);
+      CP.FX.setLowGfx(s.lowGfx);
       CP.Audio.configure(s, CP.Storage.data.cosmetics.sounds);
       if (CP.Game.active && !CP.Game.over && CP.Game.ch) CP.Game.setInstr(CP.Challenge.describe(CP.Game.ch, CP.Game.elapsed, CP.Game.phase === 'show' ? 'show' : 'play'));
     },
@@ -36,6 +37,11 @@
     const d = CP.Storage.load();
     CP.Daily.refresh(d.daily);
     CP.Missions.refresh(d.missions, CP.Daily.key(), d.stats);
+    CP.Weekly.refresh(d.weekly, CP.Weekly.key(), d.stats);
+    d.stats.sessions += 1;   // one play session per app start
+    // achievements reached before this version (or by stats alone) are granted quietly at start-up, with their XP
+    CP.Achievements.check(d, { dayStreak: CP.Daily.streak(d.days, CP.Daily.key()) }).forEach(a => { d.stats.xp += CP.Achievements.xp(a); d.achNew = true; });
+    d.stats.level = CP.Levels.level(d.stats.xp);
     // items unlocked by older stats should not all pop up as "new" after an update
     CP.Cosmetics.newlyUnlocked(d.stats, d.cosmetics);
     CP.Storage.save();
@@ -54,9 +60,10 @@
     const splash = document.getElementById('splash');
     setTimeout(() => {
       splash.classList.add('out');
-      // the 3-round tutorial (no timer, SKIP button) starts every launch until it has been finished once,
-      // or until the player turns it off in Settings. Skipping does not count as finishing.
-      setTimeout(() => { splash.remove(); if (d.settings.tutorial) CP.Game.start('tutorial'); }, 500);
+      // The guided tutorial (no timer, SKIP button) starts at launch only for NEW players: until they finish it once,
+      // and never once they have played 3 games (experienced players are not interrupted). Skipping does not count
+      // as finishing. It can always be replayed from Settings -> TUTORIAL.
+      setTimeout(() => { splash.remove(); if (d.settings.tutorial && d.stats.games < 3) CP.Game.start('tutorial'); }, 500);
     }, 900);
 
     if (!CP.Storage.available) setTimeout(() => CP.UI.toast('Saving is not available on this device'), 1600);

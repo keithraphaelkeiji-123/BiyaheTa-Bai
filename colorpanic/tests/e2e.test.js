@@ -23,6 +23,8 @@ const server = http.createServer((req, res) => {
 let URL = '';
 const SAVE = 'colorpanic.save';
 const CP_ALL = 8; // number of rules in the game
+// one-time explanation cards (modes, boss, power-ups); most tests start with them already seen
+const ALL_TIPS = ['power', 'boss', 'endless', 'rush', 'mystery', 'code'];
 let browser, passed = 0, failed = 0;
 
 // ---------- helpers ----------
@@ -43,7 +45,7 @@ async function openGame(opts = {}) {
   await page.goto(URL);
   if (!opts.firstRun) {
     // skip the first-run "How to play" panel: seed a save once, then load the page again
-    await page.evaluate(k => localStorage.setItem(k, JSON.stringify({ firstRun: false, settings: { tutorial: false } })), SAVE);
+    await page.evaluate(([k, tips]) => localStorage.setItem(k, JSON.stringify({ firstRun: false, settings: { tutorial: false }, seenTips: tips })), [SAVE, opts.tips || ALL_TIPS]);
     await page.reload();
   }
   await page.waitForFunction(() => !document.getElementById('splash'), null, { timeout: 5000 });
@@ -64,7 +66,7 @@ async function tapTile(page, want) {
   await waitPlay(page);
   await page.waitForFunction(() => CP.Game.over || CP.Game.ch.mech !== 'switch' || CP.Game.switched, null, { timeout: 5000 });
   const i = await tileIdx(page, want), sel = `.tile[data-i="${i}"]`;
-  if (await page.evaluate(() => CP.Game.ch.mech === 'moving')) await page.dispatchEvent(sel, 'pointerdown');
+  if (await page.evaluate(() => !!CP.Game.ch.moveEvery)) await page.dispatchEvent(sel, 'pointerdown');
   else await click(page, sel);
 }
 const tapCorrect = page => tapTile(page, true);
@@ -112,7 +114,7 @@ async function test(name, fn) {
     })), [SAVE, evil]);
     await page.reload(); await page.waitForFunction(() => !document.getElementById('splash'));
     await click(page, '#btnMissions');
-    assert.strictEqual(await page.locator('.mission').count(), 3, 'fresh valid missions');
+    assert.strictEqual(await page.locator('#missionList .mission').count(), 3, 'fresh valid missions');
     await click(page, '#ov-missions [data-close]');
     await click(page, '#btnStats');
     const d = await page.evaluate(() => CP.Storage.data);
@@ -138,6 +140,14 @@ async function test(name, fn) {
     assert(!(await page.evaluate(() => CP.Game.over)));
     assert(await page.isVisible('.tile.hint'), 'a mistake shows the hint');
     await solve(page); await solve(page);
+    // step 4 has a relaxed timer: running out restarts it instead of ending anything
+    await waitPlay(page);
+    await page.waitForFunction(() => CP.Game.ch.timed);
+    await page.waitForFunction(() => CP.Game.elapsed > 0.3);
+    await page.evaluate(() => { CP.Game.elapsed = CP.Game.ch.time - 0.05; });
+    await page.waitForFunction(() => CP.Game.elapsed < 1 && /Too slow/.test(document.getElementById('coach').textContent));
+    assert(!(await page.evaluate(() => CP.Game.over)));
+    await solve(page);
     await page.waitForSelector('#ov-ready.on', { timeout: 3000 });
     const s = await saved(page);
     assert.strictEqual(s.firstRun, false); assert.strictEqual(s.stats.games, 0, 'tutorial is not a game');
@@ -159,7 +169,7 @@ async function test(name, fn) {
     await click(page, '#btnSkip');
     await page.reload(); await page.waitForFunction(() => CP.Game.mode === 'tutorial' && CP.Game.active);
     // finish all 3 rounds: it switches itself off
-    for (let k = 0; k < 3; k++) await solve(page);
+    for (let k = 0; k < 4; k++) await solve(page);
     await page.waitForSelector('#ov-ready.on');
     assert((await page.textContent('#readyNote')).includes("won't show again"));
     assert.strictEqual((await saved(page)).settings.tutorial, false);
@@ -173,7 +183,7 @@ async function test(name, fn) {
     assert(!(await page.evaluate(() => CP.Game.active)), 'still no tutorial on later launches');
     // replay from Settings -> TUTORIAL works, and finishing it again keeps it off
     await click(page, '#btnSettings'); await click(page, '#btnTutorial');
-    for (let k = 0; k < 3; k++) await solve(page);
+    for (let k = 0; k < 4; k++) await solve(page);
     await page.waitForSelector('#ov-ready.on');
     assert.strictEqual((await saved(page)).settings.tutorial, false);
     await click(page, '#btnReadyPlay'); await click(page, '#btnPause'); await click(page, '#btnQuit');
@@ -187,7 +197,7 @@ async function test(name, fn) {
 
   await test('practice: one rule only, wrong taps and timeouts never end it, nothing is recorded', async () => {
     const { ctx, page } = await openGame();
-    await click(page, '#btnPractice');
+    await click(page, '#btnModes'); await click(page, '#btnPractice');
     await click(page, '.practice-opt[data-mech="fake"]');
     for (let k = 0; k < 3; k++) await solve(page);
     await tapWrong(page);
@@ -210,7 +220,7 @@ async function test(name, fn) {
 
   await test('a wrong tile shakes in place (does not jump to the corner)', async () => {
     const { ctx, page } = await openGame();
-    await click(page, '#btnPractice'); await click(page, '.practice-opt[data-mech="reverse"]');
+    await click(page, '#btnModes'); await click(page, '#btnPractice'); await click(page, '.practice-opt[data-mech="reverse"]');
     await waitPlay(page);
     // the forbidden tile that sits lowest on the board
     const j = await page.evaluate(() => { const g = CP.Game; let best = -1; g.ch.tiles.forEach((c, i) => { if (c === g.ch.target && (best < 0 || g.slots[i] > g.slots[best])) best = i; }); return best; });
@@ -229,7 +239,7 @@ async function test(name, fn) {
     await page.evaluate(() => { const m = CP.Storage.data.missions; m.list = [{ type: 'games', goal: 1, prog: 0, done: false }, { type: 'correct', goal: 2, prog: 0, done: false }, { type: 'daily', goal: 1, prog: 0, done: false }]; CP.Storage.save(); CP.UI.refreshMenu(); });
     assert(await page.isVisible('#missionDot.on'));
     await click(page, '#btnMissions');
-    assert.strictEqual(await page.locator('.mission').count(), 3);
+    assert.strictEqual(await page.locator('#missionList .mission').count(), 3);
     assert(!(await page.isVisible('#missionDot.on')), 'dot clears once seen');
     await click(page, '#btnMissionPlay');
     await solve(page); await solve(page); await tapWrong(page);
@@ -240,7 +250,7 @@ async function test(name, fn) {
     assert.strictEqual(s.stats.missionStars, 2);
     assert.strictEqual(s.missions.list.filter(m => m.done).length, 2);
     await click(page, '#btnOverMenu');
-    assert.strictEqual(await page.textContent('#missionState'), '2/3 done');
+    assert.strictEqual(await page.textContent('#missionState'), '2/3 · 🏆 0/3');
     await ctx.close();
   });
 
@@ -300,7 +310,8 @@ async function test(name, fn) {
     const run = await page.evaluate(() => CP.Game.run);
     assert.strictEqual(run.correct, 6); assert.strictEqual(run.streak, 6);
     assert(run.score >= 60, 'score ' + run.score);
-    assert.strictEqual(await page.textContent('#hudScore'), String(run.score));
+    // the score counts up with a short animation: wait for it to land on the real value
+    await page.waitForFunction(v => document.getElementById('hudScore').textContent === v, String(run.score), { timeout: 2000 });
     assert.strictEqual(await page.textContent('#hudMult'), 'x1.5');
     assert.deepStrictEqual(page.errors, []);
     await ctx.close();
@@ -314,7 +325,7 @@ async function test(name, fn) {
     await tapWrong(page);
     await page.waitForSelector('#ov-over.on', { timeout: 4000 });
     assert.strictEqual(await page.textContent('#overReason'), 'WRONG COLOR');
-    assert.strictEqual(await page.textContent('#overScore'), String(score));
+    await page.waitForFunction(v => document.getElementById('overScore').textContent === v, String(score), { timeout: 2000 });
     assert(await page.isVisible('#overBest'), 'NEW BEST badge');
     assert.strictEqual(await page.locator('.tile.answer').count() >= 1, true, 'correct tile is highlighted');
     await page.reload(); await page.waitForFunction(() => !document.getElementById('splash'));
@@ -454,17 +465,25 @@ async function test(name, fn) {
     await ctx.close();
   });
 
-  await test('styles: locked items cannot be chosen, unlocked ones apply', async () => {
+  await test('styles and worlds: locked items cannot be chosen, unlocked ones apply and persist', async () => {
     const { ctx, page } = await openGame();
-    await click(page, '#btnStyle');
-    await click(page, '.style-opt[data-kind="theme"][data-id="synthwave"]');
+    await click(page, '#btnWorlds');
+    await click(page, '.world-card[data-id="synthwave"]');
+    await page.waitForTimeout(450);
     assert.strictEqual(await page.evaluate(() => document.body.dataset.theme), 'midnight');
-    await page.evaluate(k => { const d = JSON.parse(localStorage.getItem(k)); d.stats = { bestScore: 400, games: 0 }; localStorage.setItem(k, JSON.stringify(d)); }, SAVE);
+    assert((await page.textContent('#toast')).includes('Locked'));
+    await page.evaluate(k => { const d = JSON.parse(localStorage.getItem(k)); d.stats = { bestScore: 400, games: 0, totalCorrect: 120 }; localStorage.setItem(k, JSON.stringify(d)); }, SAVE);
     await page.reload(); await page.waitForFunction(() => !document.getElementById('splash'));
-    await click(page, '#btnStyle');
-    await click(page, '.style-opt[data-kind="theme"][data-id="synthwave"]');
-    assert.strictEqual(await page.evaluate(() => document.body.dataset.theme), 'synthwave');
+    await click(page, '#btnWorlds');
+    await click(page, '.world-card[data-id="synthwave"]');
+    await page.waitForFunction(() => document.body.dataset.theme === 'synthwave');
     assert.strictEqual((await saved(page)).cosmetics.theme, 'synthwave');
+    await click(page, '#ov-worlds [data-close]');
+    await click(page, '#btnStyle');
+    await click(page, '.style-opt[data-kind="tiles"][data-id="glass"]');
+    assert.strictEqual(await page.evaluate(() => document.body.dataset.tiles), 'glass');
+    await page.reload(); await page.waitForFunction(() => !document.getElementById('splash'));
+    assert.strictEqual(await page.evaluate(() => document.body.dataset.theme + '/' + document.body.dataset.tiles), 'synthwave/glass');
     await ctx.close();
   });
 
@@ -481,6 +500,369 @@ async function test(name, fn) {
     await ctx.close();
   });
 
+  // ====================== 2.0 features ======================
+  const startMode = (page, mode, arg) => page.evaluate(([m, a]) => CP.Game.start(m, a), [mode, arg || null]);
+  const game = page => page.evaluate(() => ({ mode: CP.Game.mode, over: CP.Game.over, correct: CP.Game.run.correct, score: CP.Game.run.score, lives: CP.Game.lives, rush: CP.Game.rushLeft, phase: CP.Game.phase, misses: CP.Game.run.misses }));
+
+  await test('endless: 3 lives, a mistake costs one and the run goes on, "out of lives" ends it, best saved', async () => {
+    const { ctx, page } = await openGame();
+    await click(page, '#btnModes'); await click(page, '.mode-card[data-mode="endless"]');
+    for (let k = 0; k < 3; k++) await solve(page);
+    assert.strictEqual(await page.textContent('#hudLives'), '♥♥♥');
+    await tapWrong(page);
+    await page.waitForFunction(() => CP.Game.phase === 'gap' || CP.Game.phase === 'play');
+    let g = await game(page);
+    assert.strictEqual(g.lives, 2); assert(!g.over, 'a mistake does not end Endless');
+    await page.waitForFunction(() => document.getElementById('hudLives').textContent === '♥♥♡');
+    await solve(page);
+    await tapWrong(page); await waitPlay(page); await tapWrong(page);
+    await page.waitForSelector('#ov-over.on', { timeout: 5000 });
+    assert.strictEqual(await page.textContent('#overReason'), 'OUT OF LIVES');
+    const s = await saved(page);
+    assert(s.stats.bestEndless > 0 && s.stats.endlessGames === 1);
+    assert.strictEqual(s.stats.bestScore, 0, 'Endless does not change the Classic best');
+    assert(s.scores.endless.length === 1, 'local record saved');
+    assert.deepStrictEqual(page.errors, []);
+    await ctx.close();
+  });
+
+  await test('endless: +1 life every 30 correct (never above 3)', async () => {
+    const { ctx, page } = await openGame();
+    await startMode(page, 'endless');
+    await solve(page);
+    await page.evaluate(() => { CP.Game.lives = 2; CP.Game.run.correct = 29; CP.Game.run.streak = 0; });
+    await solve(page);
+    assert.strictEqual((await game(page)).lives, 3);
+    await page.evaluate(() => { CP.Game.run.correct = 59; });
+    await solve(page);
+    assert.strictEqual((await game(page)).lives, 3, 'max 3');
+    await ctx.close();
+  });
+
+  await test('60-second rush: one shared clock, no single-round timeout, a mistake costs 3 s, ends with TIME', async () => {
+    const { ctx, page } = await openGame();
+    await click(page, '#btnModes'); await click(page, '.mode-card[data-mode="rush"]');
+    await solve(page);
+    const before = (await game(page)).rush;
+    assert(before > 50 && before <= 60, 'clock ' + before);
+    await waitPlay(page);
+    await page.evaluate(() => { CP.Game.elapsed = CP.Game.ch.time + 5; });   // way past a normal round's time
+    await page.waitForTimeout(200);
+    assert(!(await game(page)).over, 'no single-round timeout in rush');
+    const r1 = (await game(page)).rush;
+    await tapWrong(page);
+    const r2 = (await game(page)).rush;
+    assert(r1 - r2 >= 2.9 && r1 - r2 < 3.6, 'penalty ' + (r1 - r2));
+    assert(!(await game(page)).over);
+    await page.evaluate(() => { CP.Game.rushLeft = 0.3; });
+    await page.waitForSelector('#ov-over.on', { timeout: 4000 });
+    assert.strictEqual(await page.textContent('#overReason'), 'TIME! RUSH OVER');
+    const s = await saved(page);
+    assert(s.stats.bestRush > 0 && s.stats.rushGames === 1);
+    await ctx.close();
+  });
+
+  await test('mystery: every round reveals a hidden rule first, mixes of rules appear, fair, best saved', async () => {
+    const { ctx, page } = await openGame();
+    await click(page, '#btnModes'); await click(page, '.mode-card[data-mode="mystery"]');
+    const titles = new Set();
+    for (let k = 0; k < 18; k++) {
+      await page.waitForFunction(() => CP.Game.phase === 'reveal' || CP.Game.over, null, { timeout: 8000 });
+      assert(await page.isVisible('#reveal.on'), 'the rule is revealed before the timer starts');
+      assert.strictEqual(await page.evaluate(() => CP.Game.elapsed), 0, 'timer stopped during the reveal');
+      titles.add(await page.textContent('#revealTitle'));
+      assert(await page.evaluate(() => CP.Challenge.isFair(CP.Game.ch)));
+      await solve(page);
+    }
+    assert(titles.size >= 6, 'variety: ' + [...titles].join(' | '));
+    assert([...titles].some(t => t.includes(' + ')), 'some rounds combine rules: ' + [...titles].join(' | '));
+    await page.waitForFunction(() => /ROUND 19$/.test(document.getElementById('instrTag').textContent));
+    await tapWrong(page);
+    await page.waitForSelector('#ov-over.on', { timeout: 5000 });
+    const s = await saved(page);
+    assert(s.stats.bestMystery > 0 && s.stats.bestMysteryCorrect === 18);
+    assert.deepStrictEqual(page.errors, []);
+    await ctx.close();
+  });
+
+  await test('boss rounds: after 10 correct, revealed, bigger board, double points, a power-up, then a calm round', async () => {
+    const { ctx, page } = await openGame();
+    await click(page, '#btnPlay');
+    for (let k = 0; k < 10; k++) await solve(page);
+    await page.waitForFunction(() => CP.Game.ch.boss && (CP.Game.phase === 'reveal' || CP.Game.phase === 'play'));
+    assert.strictEqual(await page.evaluate(() => CP.Game.ch.tiles.length), 6, 'boss uses the next board size');
+    assert(await page.evaluate(() => document.getElementById('scr-game').classList.contains('boss')));
+    assert.strictEqual(await page.textContent('#revealTag'), 'BOSS ROUND');
+    const inv = (await saved(page)).power;
+    const before = await page.evaluate(() => CP.Game.run.score);
+    await solve(page);
+    const after = await page.evaluate(() => ({ s: CP.Game.run.score, b: CP.Game.run.bosses }));
+    assert.strictEqual(after.b, 1);
+    assert(after.s - before >= 2 * 10 * 2, 'double points: +' + (after.s - before));
+    const inv2 = (await saved(page)).power;
+    assert.strictEqual(inv2.freeze + inv2.chance + inv2.hint, inv.freeze + inv.chance + inv.hint + 1, 'a power-up for beating the boss');
+    await waitPlay(page);
+    assert.strictEqual(await page.evaluate(() => CP.Game.ch.mech), 'basic', 'breather round after a boss');
+    await ctx.close();
+  });
+
+  await test('power-ups: freeze stops the timer, hint dims only wrong tiles, second chance forgives one mistake, once each per run', async () => {
+    const { ctx, page } = await openGame();
+    await click(page, '#btnPlay');
+    await solve(page);
+    await waitPlay(page);
+    assert(await page.isVisible('#powerBar'));
+    // FREEZE
+    await click(page, '#powerBar [data-p="freeze"]');
+    const e1 = await page.evaluate(() => CP.Game.elapsed);
+    await page.waitForTimeout(1200);
+    assert(Math.abs((await page.evaluate(() => CP.Game.elapsed)) - e1) < 0.05, 'timer frozen');
+    assert(await page.evaluate(() => document.getElementById('timerFill').classList.contains('frozen')));
+    assert(await page.isDisabled('#powerBar [data-p="freeze"]'), 'once per run');
+    // HINT
+    await click(page, '#powerBar [data-p="hint"]');
+    const dims = await page.evaluate(() => [...document.querySelectorAll('.tile.dim')].map(t => CP.Challenge.isCorrect(CP.Game.ch, t.dataset.color, CP.Game.elapsed)));
+    assert(dims.length >= 1 && dims.every(ok => !ok), 'only wrong tiles dimmed');
+    assert(await page.evaluate(() => [...document.querySelectorAll('.tile:not(.dim)')].some(t => !CP.Challenge.isCorrect(CP.Game.ch, t.dataset.color, CP.Game.elapsed))), 'at least one wrong tile is left');
+    // SECOND CHANCE
+    await click(page, '#powerBar [data-p="chance"]');
+    assert(await page.evaluate(() => CP.Game.used.armed));
+    await tapWrong(page);
+    await page.waitForTimeout(150);
+    const g = await game(page);
+    assert(!g.over, 'forgiven'); assert.strictEqual(g.misses, 1);
+    const s = await saved(page);
+    assert.deepStrictEqual(s.power, { freeze: 0, chance: 0, hint: 0 }, 'each one spent once');
+    // the next mistake ends the run as usual
+    await tapWrong(page);
+    await page.waitForSelector('#ov-over.on', { timeout: 4000 });
+    assert.strictEqual((await saved(page)).stats.powerupsUsed, 3);
+    await ctx.close();
+  });
+
+  await test('power-ups are off in daily and challenge-code runs (fair comparison)', async () => {
+    const { ctx, page } = await openGame();
+    await startMode(page, 'daily');
+    await waitPlay(page);
+    assert(!(await page.isVisible('#powerBar')));
+    await page.evaluate(() => CP.Game.usePower('freeze'));
+    assert.strictEqual((await saved(page)).power.freeze, 1, 'not spent');
+    await page.evaluate(() => CP.Game.toMenu());
+    await startMode(page, 'code', { code: await page.evaluate(() => CP.Codes.create([9, 9, 9, 9, 9])), friend: null });
+    await waitPlay(page);
+    assert(!(await page.isVisible('#powerBar')));
+    await ctx.close();
+  });
+
+  await test('challenge codes: two players with the same code get exactly the same challenges; score comparison', async () => {
+    const A = await openGame(), B = await openGame();
+    await click(A.page, '#btnModes'); await click(A.page, '.mode-card[data-mode="code"]');
+    const code = (await A.page.textContent('#codeShow')).trim();
+    assert(await A.page.evaluate(c => CP.Codes.valid(c), code), 'valid code ' + code);
+    await click(A.page, '#btnCodePlay');
+    // player B types the code with A's score, the way a friend would paste it
+    await click(B.page, '#btnModes'); await click(B.page, '.mode-card[data-mode="code"]');
+    await B.page.fill('#codeInput', 'beat me! ' + code.toLowerCase() + '-777');
+    await click(B.page, '#btnCodeEnter');
+    const seqA = [], seqB = [];
+    for (let k = 0; k < 6; k++) {
+      await waitPlay(A.page); await waitPlay(B.page);
+      seqA.push(await A.page.evaluate(() => JSON.stringify([CP.Game.ch.mech, CP.Game.ch.tiles, CP.Game.ch.target, CP.Game.ch.ink, CP.Game.ch.mods])));
+      seqB.push(await B.page.evaluate(() => JSON.stringify([CP.Game.ch.mech, CP.Game.ch.tiles, CP.Game.ch.target, CP.Game.ch.ink, CP.Game.ch.mods])));
+      await solve(A.page); await solve(B.page);
+    }
+    assert.deepStrictEqual(seqA, seqB, 'identical sequences');
+    await tapWrong(B.page);
+    await B.page.waitForSelector('#ov-over.on', { timeout: 4000 });
+    const score = await B.page.evaluate(() => CP.Game.run.score);
+    const cmp = await B.page.textContent('#overCompare');
+    assert(score < 777 ? cmp.includes('Your friend wins by ' + (777 - score)) : cmp.includes('You win'), cmp);
+    assert(await B.page.isVisible('#btnShareCode'));
+    const s = await saved(B.page);
+    assert.strictEqual(s.codes[code].friend, 777); assert.strictEqual(s.codes[code].best, score);
+    assert.strictEqual(s.stats.codeRuns, 1);
+    // history row
+    await click(B.page, '#btnOverMenu'); await click(B.page, '#btnModes'); await click(B.page, '.mode-card[data-mode="code"]');
+    assert.strictEqual(await B.page.locator('.code-row').count(), 1);
+    await A.ctx.close(); await B.ctx.close();
+  });
+
+  await test('challenge codes: a typo is refused with a clear message', async () => {
+    const { ctx, page } = await openGame();
+    await click(page, '#btnModes'); await click(page, '.mode-card[data-mode="code"]');
+    const code = (await page.textContent('#codeShow')).trim();
+    const typo = (code[0] === 'A' ? 'B' : 'A') + code.slice(1);
+    await page.fill('#codeInput', typo);
+    await click(page, '#btnCodeEnter');
+    assert((await page.textContent('#codeError')).includes('not valid'));
+    assert(await page.isVisible('#ov-code.on'), 'stays on the code screen');
+    await ctx.close();
+  });
+
+  await test('XP, levels, achievements and the trophy room', async () => {
+    const { ctx, page } = await openGame();
+    await click(page, '#btnPlay');
+    for (let k = 0; k < 10; k++) await solve(page);   // includes... the boss is round 11
+    await tapWrong(page);
+    await page.waitForSelector('#ov-over.on', { timeout: 5000 });
+    assert((await page.textContent('#overXPText')).startsWith('+'));
+    const s = await saved(page);
+    assert(s.stats.xp >= 20 && s.achievements.includes('first_steps') && s.achievements.includes('in_zone'), JSON.stringify(s.achievements));
+    assert.strictEqual(s.stats.achievements, s.achievements.length);
+    await page.waitForSelector('#achToast.on', { timeout: 4000 });
+    await click(page, '#btnOverMenu');
+    assert(await page.isVisible('#trophyDot.on'));
+    assert((await page.textContent('#menuLevel')).startsWith('LV '));
+    await click(page, '#btnTrophies');
+    assert(await page.locator('.ach.got').count() >= 2);
+    await click(page, '#ov-trophies [data-close]');
+    assert(!(await page.isVisible('#trophyDot.on')), 'dot clears once seen');
+    await click(page, '#btnTrophies');
+    await click(page, '#trophyTabs [data-tab="rec"]');
+    assert.strictEqual(await page.locator('.records li').count(), 1);
+    assert((await page.textContent('#trophyBody')).includes('Online rankings are not available yet'));
+    await click(page, '#trophyTabs [data-tab="col"]');
+    assert((await page.textContent('#trophyBody')).includes('LEVEL'));
+    await ctx.close();
+  });
+
+  await test('level-ups unlock worlds (World 2 Galaxy at level 3), with a smooth switch that persists', async () => {
+    const { ctx, page } = await openGame();
+    await click(page, '#btnWorlds');
+    assert(await page.isVisible('.world-card.lock[data-id="galaxy"]'));
+    await page.evaluate(() => { CP.Storage.data.stats.xp = 290; CP.Storage.save(); });
+    await click(page, '#ov-worlds [data-close]');
+    await click(page, '#btnPlay'); await solve(page); await tapWrong(page);   // a run pushes the XP over 300 -> level 3
+    await page.waitForSelector('#ov-over.on', { timeout: 5000 });
+    assert((await page.textContent('#overXPText')).includes('LEVEL UP'));
+    assert((await page.textContent('#overUnlocks')).includes('Galaxy'));
+    await click(page, '#btnOverMenu');
+    assert(await page.isVisible('#worldDot.on'));
+    await click(page, '#btnWorlds');
+    await click(page, '.world-card[data-id="galaxy"]');
+    await page.waitForFunction(() => document.body.dataset.theme === 'galaxy');
+    await page.reload(); await page.waitForFunction(() => !document.getElementById('splash'));
+    assert.strictEqual(await page.evaluate(() => document.body.dataset.theme), 'galaxy');
+    assert.deepStrictEqual(page.errors, []);
+    await ctx.close();
+  });
+
+  await test('weekly challenges: shown with today\'s missions, completing one gives a trophy, XP and a power-up', async () => {
+    const { ctx, page } = await openGame();
+    await click(page, '#btnMissions');
+    assert.strictEqual(await page.locator('#weeklyList .mission').count(), 3);
+    await click(page, '#ov-missions [data-close]');
+    await page.evaluate(() => { const w = CP.Storage.data.weekly; w.list = [{ type: 'games', goal: 1, prog: 0, done: false }, { type: 'bosses', goal: 5, prog: 0, done: false }, { type: 'mystery', goal: 40, prog: 0, done: false }]; CP.Storage.save(); });
+    const before = (await saved(page)).power;
+    await click(page, '#btnPlay'); await solve(page); await tapWrong(page);
+    await page.waitForSelector('#ov-over.on', { timeout: 5000 });
+    assert((await page.textContent('#overMissions')).includes('Weekly done'));
+    const s = await saved(page);
+    assert.strictEqual(s.stats.weeklyTrophies, 1);
+    // +1 for the weekly goal (its 150 XP may also level you up, which gives another one)
+    assert(s.power.freeze + s.power.chance + s.power.hint >= before.freeze + before.chance + before.hint + 1);
+    assert((await page.textContent('#overGifts')).startsWith('Power-ups earned'));
+    await ctx.close();
+  });
+
+  await test('ghost: the next run shows +/- against your best, beating it is counted', async () => {
+    const { ctx, page } = await openGame();
+    await click(page, '#btnPlay'); await solve(page); await solve(page); await tapWrong(page);
+    await page.waitForSelector('#ov-over.on', { timeout: 5000 });
+    assert((await saved(page)).ghosts.normal.score > 0);
+    await click(page, '#btnRetry');
+    await waitPlay(page);
+    assert(await page.isVisible('#hudGhost'));
+    assert((await page.textContent('#hudGhost')).startsWith('👻'));
+    for (let k = 0; k < 4; k++) await solve(page);
+    await tapWrong(page);
+    await page.waitForSelector('#ov-over.on', { timeout: 5000 });
+    assert((await page.textContent('#overCompare')).includes('ghost'));
+    assert.strictEqual((await saved(page)).stats.ghostsBeaten, 1);
+    await ctx.close();
+  });
+
+  await test('run recap: accuracy, answer speed, rules, XP after every game', async () => {
+    const { ctx, page } = await openGame();
+    await click(page, '#btnPlay');
+    for (let k = 0; k < 6; k++) await solve(page);
+    await tapWrong(page);
+    await page.waitForSelector('#ov-over.on', { timeout: 5000 });
+    await click(page, '#btnRecap');
+    const t = await page.textContent('#recapBody');
+    assert(t.includes('Accuracy') && t.includes('86%'), t);       // 6 right, 1 wrong
+    assert(t.includes('Avg answer') && t.includes('Fastest') && t.includes('XP'));
+    assert(t.includes('MATCH ×'), 'rules solved listed: ' + t);
+    assert.strictEqual(await page.evaluate(() => cpBack()), true);
+    assert(await page.isVisible('#ov-over.on'), 'back returns to game over');
+    await ctx.close();
+  });
+
+  await test('statistics: expanded sections (sessions, modes, challenges, trophies)', async () => {
+    const { ctx, page } = await openGame();
+    await page.reload(); await page.waitForFunction(() => !document.getElementById('splash'));
+    await click(page, '#btnStats');
+    const t = await page.textContent('#statGrid');
+    for (const k of ['Overview', 'Play sessions', 'Best Endless', 'Best Rush', 'Best Mystery', 'Weekly trophies', 'Challenges completed', 'Achievements', 'Bosses beaten', 'Ghosts beaten']) assert(t.includes(k), k);
+    assert((await saved(page)).stats.sessions >= 2, 'sessions counted per start');
+    await ctx.close();
+  });
+
+  await test('tutorial does not interrupt experienced players (3+ games), but is still in Settings', async () => {
+    const { ctx, page } = await openGame();
+    await page.evaluate(k => { const d = JSON.parse(localStorage.getItem(k)); d.settings.tutorial = true; d.stats = { games: 5 }; localStorage.setItem(k, JSON.stringify(d)); }, SAVE);
+    await page.reload(); await page.waitForFunction(() => !document.getElementById('splash'));
+    await page.waitForTimeout(700);
+    assert(!(await page.evaluate(() => CP.Game.active)), 'no tutorial for a player with 5 games');
+    await click(page, '#btnSettings'); await click(page, '#btnTutorial');
+    assert.strictEqual(await page.evaluate(() => CP.Game.mode), 'tutorial');
+    await ctx.close();
+  });
+
+  await test('first-time explanations: mode and power-up cards show once, with the timer stopped', async () => {
+    const { ctx, page } = await openGame({ tips: [] });
+    await startMode(page, 'rush');
+    await page.waitForFunction(() => CP.Game.phase === 'intro' && CP.Game.cd <= 0, null, { timeout: 6000 });
+    assert.strictEqual(await page.textContent('#introTitle'), '60-SECOND RUSH');
+    const r = await page.evaluate(() => CP.Game.rushLeft);
+    await page.waitForTimeout(500);
+    assert.strictEqual(await page.evaluate(() => CP.Game.rushLeft), r, 'clock stopped during the card');
+    await click(page, '.intro-card');   // tap to continue
+    await page.waitForFunction(() => document.getElementById('introTitle').textContent === 'POWER-UPS');
+    await click(page, '.intro-card');
+    await waitPlay(page);
+    const s = await saved(page);
+    assert(s.seenTips.includes('rush') && s.seenTips.includes('power'));
+    await page.evaluate(() => CP.Game.toMenu());
+    await startMode(page, 'rush');
+    await page.waitForTimeout(3600);
+    assert.notStrictEqual(await page.evaluate(() => CP.Game.phase), 'intro', 'not shown twice');
+    await ctx.close();
+  });
+
+  await test('Minimal White world: light background, dark readable text, board still fits', async () => {
+    const { ctx, page } = await openGame();
+    await page.evaluate(() => { CP.Storage.data.stats.weeklyTrophies = 1; CP.Storage.data.cosmetics.theme = 'minimal'; CP.Storage.save(); CP.App.applyCosmetics(); });
+    await click(page, '#btnPlay'); await waitPlay(page);
+    const c = await page.evaluate(() => ({ ink: getComputedStyle(document.getElementById('hudScore')).color, bg: getComputedStyle(document.body).getPropertyValue('--bg2').trim() }));
+    assert.strictEqual(c.bg, '#ffffff');
+    assert.strictEqual(c.ink, 'rgb(21, 19, 31)', 'dark text on the light world');
+    await ctx.close();
+  });
+
+  await test('performance: background quality drops automatically when frames are slow; battery saver draws it once', async () => {
+    const { ctx, page } = await openGame();
+    const q = await page.evaluate(() => { const F = CP.FX; F.quality = 2; F.perf = { sum: 0, n: 0, lastDrop: -1e9 }; for (let i = 0; i < 90; i++) F.watchPerformance(0.05, 1e6); return F.quality; });
+    assert.strictEqual(q, 1);
+    await click(page, '#btnSettings'); await click(page, '#setLowGfx');
+    assert(await page.evaluate(() => CP.FX.isStatic()));
+    // the game loop still runs smoothly: count frames for one second of play
+    await click(page, '#ov-settings [data-close]'); await click(page, '#btnPlay'); await waitPlay(page);
+    const fps = await page.evaluate(() => new Promise(res => { let n = 0; const t0 = performance.now(); const f = () => { n++; if (performance.now() - t0 < 1000) requestAnimationFrame(f); else res(n); }; requestAnimationFrame(f); }));
+    assert(fps >= 30, 'fps ' + fps);
+    await ctx.close();
+  });
+
   for (const vp of [{ width: 320, height: 568 }, { width: 360, height: 640 }, { width: 412, height: 915 }, { width: 768, height: 1024 }, { width: 1280, height: 720 }]) {
     await test(`layout fits ${vp.width}x${vp.height} (menu, 4/6/9/12 tiles, overlays)`, async () => {
       const { ctx, page } = await openGame({ viewport: vp });
@@ -489,12 +871,24 @@ async function test(name, fn) {
         return r.left >= -1 && r.top >= -1 && r.right <= innerWidth + 1 && r.bottom <= innerHeight + 1 && r.width > 0;
       }, sel);
       const noScroll = () => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth && document.documentElement.scrollHeight <= innerHeight);
-      for (const s of ['#btnPlay', '#btnPractice', '#btnDaily', '#btnMissions', '#btnStyle', '#btnSettings', '#btnStats', '#menuBest']) assert(await fits(s), s + ' off screen');
+      for (const s of ['#btnPlay', '#btnModes', '#btnPower', '#btnLevel', '#btnDaily', '#btnMissions', '#btnStyle', '#btnSettings', '#btnStats', '#btnTrophies', '#btnWorlds', '#menuBest']) assert(await fits(s), s + ' off screen');
       assert(await noScroll());
+      const noOverlap = await page.evaluate(() => { const a = document.querySelector('.menu-top').getBoundingClientRect(), b = document.querySelector('#scr-menu .logo').getBoundingClientRect(); return a.bottom <= b.top + 4; });
+      assert(noOverlap, 'top buttons overlap the logo');
+      for (const [btn, ov] of [['#btnModes', '#ov-modes'], ['#btnPower', '#ov-power'], ['#btnTrophies', '#ov-trophies'], ['#btnWorlds', '#ov-worlds'], ['#btnMissions', '#ov-missions'], ['#btnStats', '#ov-stats']]) {
+        await click(page, btn);
+        assert(await fits(ov + ' .panel'), ov + ' panel');
+        assert(await noScroll(), ov + ' scrolls sideways');
+        await click(page, ov + ' [data-close]');
+      }
+      await click(page, '#btnModes'); await click(page, '.mode-card[data-mode="code"]');
+      assert(await fits('#ov-code .panel')); assert(await noScroll());
+      await click(page, '#ov-code [data-close]'); await click(page, '#ov-modes [data-close]');
       await click(page, '#btnPlay'); await waitPlay(page);
+      for (const s of ['#powerBar']) assert(await fits(s), s);
       for (const n of [4, 6, 9, 12]) {
         await page.evaluate(n => { const g = CP.Game; g.ch = Object.assign({}, g.ch, { tiles: CP.COLORS.slice(0, 4).map(c => c.id).concat(Array(n - 4).fill('red')).slice(0, n) }); g.buildBoard(); }, n);
-        await page.waitForTimeout(50);
+        await page.waitForTimeout(650); // let the pop-in animation of the tiles finish before measuring
         const ok = await page.evaluate(() => [...document.querySelectorAll('.tile')].every(t => {
           const r = t.getBoundingClientRect(), i = document.getElementById('instr').getBoundingClientRect();
           return r.left >= 0 && r.right <= innerWidth && r.bottom <= innerHeight && r.top >= i.bottom - 1 && r.width >= 40;

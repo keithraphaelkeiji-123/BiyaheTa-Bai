@@ -11,7 +11,10 @@
     bestStreak: (left, n, cur) => 'Get a streak of ' + n + ' (best ' + cur + ')',
     totalCorrect: left => left + ' more correct answer' + (left > 1 ? 's' : ''),
     dailyStars: left => left + ' more daily star' + (left > 1 ? 's' : ''),
-    missionStars: left => left + ' more mission star' + (left > 1 ? 's' : '')
+    missionStars: left => left + ' more mission star' + (left > 1 ? 's' : ''),
+    level: (left, n) => 'Reach level ' + n,
+    achievements: left => left + ' more achievement' + (left > 1 ? 's' : ''),
+    weeklyTrophies: left => left + ' more weekly troph' + (left > 1 ? 'ies' : 'y')
   };
 
   CP.Progress = {

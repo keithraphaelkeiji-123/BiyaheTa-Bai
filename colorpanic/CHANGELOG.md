@@ -2,6 +2,67 @@
 
 Newest first. Each entry is the full summary of one round of work.
 
+## 2.0: new modes, progression and worlds (December 15, 2026)
+Built from three feature requests merged into one plan, so nothing exists twice. A backup of 1.3.1 is in git history (commit `2fc160f`) and in `dist/backup-color-panic-1.3.1.zip` (not committed).
+
+**New game modes** (menu → MODES)
+- **ENDLESS:** 3 lives, a mistake costs one, +1 life every 30 correct, and it keeps getting harder after round 60 (the timer may drop to 1.15 s).
+- **60-SECOND RUSH:** one shared 60-second clock, no single-round timeout, a mistake costs 3 seconds.
+- **MYSTERY** (this also covers the "Chaos mode" request): every round is a hidden mix of rules (e.g. REVERSE + FAKE INK + MOVING), revealed on a flip card just before the timer starts. It starts mild and adds mixed rules and bigger boards as you go. 20,000 generated rounds are tested for fairness.
+- **CHALLENGE CODE:** a 6-character code (e.g. `K7QM2X`) gives exactly the same 25 challenges on every phone. Add your score (`K7QM2X-1240`) and your friend sees "You win by …" or "Your friend wins by …". You can create, send, type or paste a code, and there's a history of played codes. It works offline, and it is **not** live multiplayer.
+- **BOSS ROUNDS** every 10 correct answers in Classic, Endless and Mystery: a bigger board, mixed rules the player has already met, a red "BOSS ROUND" reveal, double points and a power-up (max 2 per run). The next round is a calm "breather".
+
+**Power-ups** (menu → POWER-UPS, bar under the board)
+- **Time Freeze** (timer stops 3 s), **Second Chance** (arm it; the next mistake is forgiven) and **Hint** (dims some wrong tiles, never the right ones, and always leaves a wrong one).
+- Each can be used once per run, you hold at most 5 of each, and they're off in Daily and Challenge Code runs. Earned from bosses, level-ups and weekly challenges; new players start with one of each.
+
+**Progress**
+- **Player levels and XP:** from correct answers, score, bosses, perfect answers, achievements, missions, weekly goals and daily stars. Every level gives a power-up.
+- **20 achievements** (bronze 50 / silver 100 / gold 200 XP) with badges.
+- **Weekly challenges:** 3 goals per week next to today's missions (menu card renamed CHALLENGES). Each gives a trophy 🏆, 150 XP and a power-up. Trophies unlock exclusive Gem tiles, Fireworks and the Minimal White world.
+- **Trophy Room:** Achievements, Records (top 10 per mode, on this phone) and Collection (level, rewards, items owned).
+- **Run recap** after every game: accuracy, average and fastest answer, perfect answers, bosses, power-ups, rules solved, XP.
+- **Ghost:** races your best run per mode ("👻 +45" in the HUD); beating it is celebrated and counted. Can be switched off.
+- **Expanded statistics** in 5 sections, including play sessions, per-mode bests, challenge completions, achievements, bosses and ghosts.
+- **Leaderboard architecture:** `CP.Leaderboard` sends every run to local records now and has a slot for an online provider later (`docs/LEADERBOARD.md`). Nothing online exists, and the app says so.
+
+**Worlds** (menu → 🌍): backgrounds became worlds. They change the background only; tiles, colours and rules stay the same.
+- World 1 **Neon City** (skyline), 2 **Galaxy** (twinkling stars, level 3), 3 **Lava** (rising embers, level 6), 4 **Ocean** (light rays and bubbles, level 9), 5 **Digital Dimension** (moving grid and data rain, level 12).
+- Bonus worlds: Synthwave, Sunset, Aurora, Void, **Retro Arcade** (8 achievements) and **Minimal White** (1 weekly trophy, a light theme).
+- Switching worlds fades smoothly.
+
+**Feel and quality**
+- **Dynamic backgrounds:** more energy as your streak grows, a soft pulse on correct answers, a red tint in boss rounds and the last 10 s of Rush, a short flash on mistakes. All faint and behind the board.
+- **Animations:** tiles pop in, scores count up, "STREAK x2 / ON FIRE / UNSTOPPABLE" banners, a glowing streak counter, PERFECT +N texts, achievement pop-ups, level-up on game over, panel transitions. All of them are turned off by Reduced motion.
+- **Balanced difficulty:**
+  - The timer now shrinks along a smooth curve instead of a straight line (gentler late game).
+  - Bigger boards get +0.07 s per extra tile, and a newly unlocked rule gets +0.3 s for its first rounds.
+  - Combined rules get +0.45 s each.
+- **Tutorial:**
+  - 4 steps; the new 4th step teaches the timer bar, and running out just restarts it.
+  - It only starts by itself for new players (fewer than 3 games), so experienced players are never interrupted.
+  - One-time explanation cards for each new mode, boss rounds and power-ups, shown with the timer stopped and dismissed with a tap.
+- **Performance:**
+  - The background renders at half resolution and about 30 fps, from pre-drawn images.
+  - Quality drops automatically if frames get slow; weaker phones start at medium quality.
+  - New **Battery saver graphics** setting (still background).
+  - Particle limits, and two Android WebView settings for smoother drawing.
+- **Share card:** in your world's colours, with the mode, level, accuracy and a "beat my ghost" or "new best" badge. Code runs show the code to beat.
+- **Menu:** stays tidy. It has PLAY, MODES and POWER-UPS buttons, a level bar, and icons for stats, trophies, worlds and settings.
+
+**Bugs found and fixed while building**
+- **Challenge-code check letter:** it only depended on the last character, so it missed typos. Caught by a test and fixed; every single-character typo is now detected.
+- **Pause button blocked:** it couldn't be tapped while a "NEW RULE" or explanation card was showing. The card backdrop now lets taps through.
+- **Achievement pop-up blocked buttons:** it covered the top menu buttons. Pop-ups no longer catch taps.
+- **Score animation after RETRY:** the previous run's count-up kept running and overwrote the new "0".
+- **Hearts in every mode:** the lives display showed in all modes, because CSS overrode `hidden`.
+- **Tiles overlapping the power-up bar:** when the instruction grew taller, tiles could overlap the bar. They are now re-placed whenever the board area changes size.
+- **PERFECT text clipped:** it was cut off at the screen edge.
+- **Menu button wrapping:** "POWER-UPS" wrapped onto two lines on small phones.
+- **Lost save data:** saved ghosts and codes were dropped on load (the save merger only kept known keys).
+
+**Updated:** version text v2.0, Android `versionName` 2.0.x, README, SECURITY.md (2.0 section), store listing, store screenshots, new `docs/LEADERBOARD.md`.
+
 ## 1.3.1: tutorial stops after it is finished (December 15, 2026)
 **Game**
 - The tutorial still starts every time the game opens, **until the player finishes all 3 rounds once**. After that it never shows at start again.
