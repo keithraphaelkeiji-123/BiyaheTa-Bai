@@ -36,6 +36,7 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
+          cache: gradle   # reuse downloaded libraries between builds (fewer requests to Maven Central)
 
       - name: Set up the upload key (only if the signing secrets exist)
         env:
@@ -57,7 +58,8 @@ jobs:
           CP_KEY_PASSWORD: ${{ secrets.CP_KEY_PASSWORD }}
         run: |
           chmod +x gradlew
-          ./gradlew --no-daemon assembleDebug bundleRelease
+          # library servers sometimes answer "429 Too Many Requests": wait and try once more
+          ./gradlew --no-daemon assembleDebug bundleRelease || { echo "Build failed, retrying in 60 s"; sleep 60; ./gradlew --no-daemon assembleDebug bundleRelease; }
 
       - uses: actions/upload-artifact@v4
         with:

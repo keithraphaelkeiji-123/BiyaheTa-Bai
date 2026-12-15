@@ -7,6 +7,7 @@ const { chromium } = require('playwright');
 
 const URL = 'file://' + path.resolve(__dirname, '../web/index.html');
 const SAVE = 'colorpanic.save';
+const CP_ALL = 8; // number of rules in the game
 let browser, passed = 0, failed = 0;
 
 // ---------- helpers ----------
@@ -298,7 +299,11 @@ async function test(name, fn) {
   await test('every mechanic appears and is solvable in one long run', async () => {
     const { ctx, page } = await openGame();
     await click(page, '#btnPlay');
-    for (let k = 0; k < 50; k++) await solve(page);
+    // the rules appear at random after they unlock, so play until all 8 have shown up (MEMORY unlocks at 37)
+    for (let k = 0; k < 120; k++) {
+      await solve(page);
+      if (k >= 40 && (await page.evaluate(() => CP.Storage.data.seenMech.length)) === CP_ALL) break;
+    }
     const seen = await page.evaluate(() => CP.Storage.data.seenMech);
     for (const m of ['basic', 'match', 'reverse', 'fake', 'double', 'switch', 'moving', 'memory']) assert(seen.includes(m), 'missing ' + m);
     assert.strictEqual(await page.evaluate(() => CP.Game.over), false);
