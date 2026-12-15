@@ -2,6 +2,47 @@
 
 Newest first. Each entry is the full summary of one round of work.
 
+## 2.1: friendlier for new players, Filipino and Cebuano (December 15, 2026)
+**Game / menus**
+- **Features open step by step** so a new player isn't overwhelmed:
+  - First game: just PLAY.
+  - After 1 game: Daily, Challenges, Style and Trophy Room.
+  - After 3 games: Modes (Endless, Rush, Practice) and Power-ups.
+  - At level 3: Mystery, Challenge Codes and Worlds.
+  - Locked buttons are dimmed with a 🔒 and, when tapped, say what's needed ("Play 2 more games to unlock").
+  - A newly opened feature glows and gets a "NEW" banner.
+  - Saves with 3+ games and level 3+ keep everything open, with no flood of messages.
+- **Clearer labels:**
+  - The PLAY button now says "CLASSIC" under it.
+  - Every mode card has a short tag: 1 MISTAKE = OVER, 3 LIVES ♥♥♥, 60 SECONDS, HIDDEN RULES, VS A FRIEND, NO PRESSURE.
+  - Mode cards show your best score next to the tag, and the Modes screen explains that PLAY = Classic.
+- **Languages: English, Filipino and Cebuano** (Settings → Language: Auto / English / Filipino / Cebuano). *Auto* follows the phone's language. It covers every screen, instruction, rule, mode, goal, achievement and message, plus the share card and code messages. Long instructions (e.g. "PINDUTIN ANG DILAW") shrink to fit.
+- **Comfort options:**
+  - **Larger text.**
+  - **Left-handed layout:** the pause button and streak swap sides, and power-ups run in reverse order.
+  - A switch to turn off **score pop-ups** (PERFECT +points and streak banners).
+- **Version text:** v2.1.
+
+**Docs:** a tick-box **release checklist** at the top of `store/RELEASE.md`; README (2.1 section, file list), store listing (languages, comfort) and store screenshots updated.
+
+**Bugs found and fixed:**
+- **Mode cards:** the "best" column squeezed the description into a narrow strip; it now sits next to the tag.
+- **"NEW" banner:** it listed every feature when many opened at once and covered the logo; it now says "NEW FEATURES UNLOCKED!" in that case.
+- **STYLE card:** the word "unlocked" wasn't translated.
+- **Challenge-code share message:** it now starts with the code, so pasting a Filipino or Cebuano message back always finds the right code.
+
+**Tests:**
+- Logic: **40 passed, 0 failed.** New: feature pacing, translation, and a **translation coverage** test that fails if any on-screen text has no Filipino or Cebuano.
+- Browser: **50 passed, 0 failed.** New: features opening step by step with lock messages, experienced saves keeping everything, switching languages (saved, English restored), Auto following a Filipino phone, and the comfort options.
+- GitHub build: see the summary in chat.
+
+**Not done:**
+- The translations haven't been checked by native speakers (please do, see the release checklist).
+- Online leaderboards not built (they need internet access and accounts).
+- Real-phone tuning needs your playtest.
+
+**Your part:** play the new APK; have a Filipino and a Cebuano speaker read the texts.
+
 ## 2.0: new modes, progression and worlds (December 15, 2026)
 Built from three feature requests merged into one plan, so nothing exists twice. A backup of 1.3.1 is in git history (commit `2fc160f`) and in `dist/backup-color-panic-1.3.1.zip` (not committed).
 
