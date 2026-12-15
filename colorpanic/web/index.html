@@ -31,7 +31,7 @@
   <div class="logo" aria-label="Color Panic"></div>
   <button class="level-chip" id="btnLevel" aria-label="Level and XP"><b id="menuLevel">LV 1</b><span class="bar"><i id="menuXPBar"></i></span><small id="menuXP">0/100 XP</small></button>
   <div class="best-box"><span>BEST</span><b id="menuBest">0</b></div>
-  <button class="btn-play" id="btnPlay">PLAY</button>
+  <button class="btn-play" id="btnPlay"><span>PLAY</span><small>CLASSIC</small></button>
   <div class="menu-row">
     <button class="btn-sec" id="btnModes">🕹️ MODES</button>
     <button class="btn-sec" id="btnPower">⚡ POWER-UPS <b id="menuPower">3</b></button>
@@ -110,6 +110,7 @@
   <div class="panel tall">
     <div class="panel-head"><button class="icon-btn" data-close aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h2>SETTINGS</h2><span></span></div>
     <div class="set-list">
+      <div class="set-row"><span>Language</span><button class="btn-sec set-lang" id="setLang">Auto</button></div>
       <label class="set-row"><span>Sound effects</span><input type="range" id="setSfx" min="0" max="100" step="5"></label>
       <div class="set-row"><span>Music</span><button class="toggle" id="setMusic" role="switch"></button></div>
       <label class="set-row"><span>Music volume</span><input type="range" id="setMusicVol" min="0" max="100" step="5"></label>
@@ -118,10 +119,13 @@
       <div class="set-row"><span>Tutorial at start<small>Shows each time the game opens until you finish it once (always skippable)</small></span><button class="toggle" id="setTutorial" role="switch"></button></div>
       <div class="set-row"><span>Ghost of your best run<small>Shows 👻 +/- points against your best run</small></span><button class="toggle" id="setGhost" role="switch"></button></div>
       <div class="set-row"><span>Battery saver graphics<small>Simpler, still background (for older phones)</small></span><button class="toggle" id="setLowGfx" role="switch"></button></div>
+      <div class="set-row"><span>Larger text<small>Easier to read small labels</small></span><button class="toggle" id="setLargeText" role="switch"></button></div>
+      <div class="set-row"><span>Left-handed layout<small>Pause, power-ups and streak swap sides</small></span><button class="toggle" id="setLeftHand" role="switch"></button></div>
+      <div class="set-row"><span>Score pop-ups<small>PERFECT +points and streak banners</small></span><button class="toggle" id="setPopups" role="switch"></button></div>
       <div class="set-row"><span>Reduced motion<small>Calmer background, no shaking</small></span><button class="toggle" id="setMotion" role="switch"></button></div>
       <div class="row2"><button class="btn-sec" id="btnHowTo">HOW TO PLAY</button><button class="btn-sec" id="btnTutorial">TUTORIAL</button></div>
       <button class="btn-danger" id="btnReset">RESET PROGRESS</button>
-      <p class="fine">COLOR PANIC v2.0 · Works offline · No ads · No data leaves your phone</p>
+      <p class="fine">COLOR PANIC v2.1 · Works offline · No ads · No data leaves your phone</p>
     </div>
   </div>
 </div>
@@ -177,6 +181,7 @@
 <div class="overlay" id="ov-modes">
   <div class="panel tall">
     <div class="panel-head"><button class="icon-btn" data-close aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h2>MODES</h2><span></span></div>
+    <p class="fine">PLAY on the menu starts CLASSIC. Pick another way to play:</p>
     <div class="mode-list" id="modeList"></div>
   </div>
 </div>
@@ -300,6 +305,7 @@
 <div id="toast" role="status"></div>
 
 <script src="js/config.js"></script>
+<script src="js/i18n.js"></script>
 <script src="js/rng.js"></script>
 <script src="js/difficulty.js"></script>
 <script src="js/challenge.js"></script>
@@ -315,6 +321,7 @@
 <script src="js/levels.js"></script>
 <script src="js/records.js"></script>
 <script src="js/achievements.js"></script>
+<script src="js/features.js"></script>
 <script src="js/audio.js"></script>
 <script src="js/fx.js"></script>
 <script src="js/share.js"></script>

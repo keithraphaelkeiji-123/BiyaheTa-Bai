@@ -6,15 +6,15 @@
 
   // how a missing amount is described, per statistic
   const MORE = {
-    bestScore: (left, n) => 'Score ' + n + ' in one run (' + left + ' to go)',
-    games: left => left + ' more game' + (left > 1 ? 's' : ''),
-    bestStreak: (left, n, cur) => 'Get a streak of ' + n + ' (best ' + cur + ')',
-    totalCorrect: left => left + ' more correct answer' + (left > 1 ? 's' : ''),
-    dailyStars: left => left + ' more daily star' + (left > 1 ? 's' : ''),
-    missionStars: left => left + ' more mission star' + (left > 1 ? 's' : ''),
-    level: (left, n) => 'Reach level ' + n,
-    achievements: left => left + ' more achievement' + (left > 1 ? 's' : ''),
-    weeklyTrophies: left => left + ' more weekly troph' + (left > 1 ? 'ies' : 'y')
+    bestScore: (left, n) => CP.t('Score {n} in one run ({left} to go)', { n, left }),
+    games: left => CP.t(left > 1 ? '{left} more games' : '{left} more game', { left }),
+    bestStreak: (left, n, cur) => CP.t('Get a streak of {n} (best {cur})', { n, cur }),
+    totalCorrect: left => CP.t(left > 1 ? '{left} more correct answers' : '{left} more correct answer', { left }),
+    dailyStars: left => CP.t(left > 1 ? '{left} more daily stars' : '{left} more daily star', { left }),
+    missionStars: left => CP.t(left > 1 ? '{left} more mission stars' : '{left} more mission star', { left }),
+    level: (left, n) => CP.t('Reach level {n}', { n }),
+    achievements: left => CP.t(left > 1 ? '{left} more achievements' : '{left} more achievement', { left }),
+    weeklyTrophies: left => CP.t(left > 1 ? '{left} more weekly trophies' : '{left} more weekly trophy', { left })
   };
 
   CP.Progress = {
@@ -32,7 +32,7 @@
     nearBest(score, best) {
       if (!best || score < 20 || score >= best) return null;
       const gap = best - score;
-      return gap <= best * 0.25 ? 'So close! Only ' + gap + ' points from your best.' : null;
+      return gap <= best * 0.25 ? CP.t('So close! Only {n} points from your best.', { n: gap }) : null;
     }
   };
 })(typeof window !== 'undefined' ? window : globalThis);

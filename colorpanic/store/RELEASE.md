@@ -2,6 +2,19 @@
 
 Nothing has been published yet. These are the steps **you** take; each one says where it happens.
 
+## Checklist (tick as you go)
+- [ ] Play the newest test APK on your phone for 10 minutes and note anything that feels off (README → real-phone checklist)
+- [ ] Ask a Filipino speaker and a Cebuano speaker to read the translations (Settings → Language) and send fixes for `web/js/i18n.js`
+- [ ] Pay the US $25 Google Play developer fee and turn on 2-step verification for that Google account (section 0)
+- [ ] Create the upload key and back it up in two places (section 2)
+- [ ] Add the 4 GitHub secrets and check the next build is signed (section 3)
+- [ ] Check the package name `com.colorpanic.game` is free, or change it before the first upload (section 4)
+- [ ] Host the privacy policy and copy its URL (section 5)
+- [ ] Create the app, fill the store listing from `store/LISTING.md`, upload the icon, feature graphic and screenshots (section 6)
+- [ ] Fill App content: privacy URL, ads = No, content rating, target audience, data safety = no data collected (section 6)
+- [ ] Start a closed test with 12+ testers and keep them for 14 days (section 6)
+- [ ] Fix anything testers report, then release to Production (section 6)
+
 ## 0. Costs and accounts
 - A **Google Play developer account** costs a **one-time US $25** fee: https://play.google.com/console/signup
 - New **personal** developer accounts must run a **closed test with at least 12 testers for 14 days** before they can publish to Production. Plan for this: ask friends/family to join (they need a Google account and an Android phone).

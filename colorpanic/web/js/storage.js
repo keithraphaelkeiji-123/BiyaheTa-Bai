@@ -7,7 +7,8 @@
 
   const DEFAULTS = () => ({
     v: VERSION,
-    settings: { sfx: 0.8, music: true, musicVol: 0.5, vibrate: true, symbols: false, reducedMotion: false, tutorial: true, ghost: true, lowGfx: false },
+    settings: { sfx: 0.8, music: true, musicVol: 0.5, vibrate: true, symbols: false, reducedMotion: false, tutorial: true, ghost: true, lowGfx: false,
+      lang: 'auto', largeText: false, leftHand: false, popups: true },
     stats: { games: 0, totalScore: 0, bestScore: 0, totalCorrect: 0, bestStreak: 0, bestDaily: 0, dailyStars: 0, missionStars: 0, playSeconds: 0,
       sessions: 0, xp: 0, level: 1, bestEndless: 0, bestRush: 0, bestMystery: 0, bestMysteryCorrect: 0, endlessGames: 0, rushGames: 0,
       mysteryGames: 0, codeRuns: 0, bossesBeaten: 0, perfects: 0, ghostsBeaten: 0, powerupsUsed: 0, weeklyTrophies: 0, achievements: 0 },
@@ -24,6 +25,8 @@
     seenTips: [],              // one-time explanations already shown (modes, boss, power-ups)
     worldNew: false,           // a newly unlocked world not seen in the Worlds screen yet
     myCode: '',                // the last challenge code you created
+    allUnlocked: false,        // every feature open (experienced players); see features.js
+    featuresSeen: [],          // features already announced as "NEW"
     days: [],
     seenMech: [],
     styleNew: false,
@@ -100,6 +103,8 @@
     d.codes = codes;
     d.seenTips = idList(d.seenTips, x => /^[a-z]{1,12}$/.test(x), 30);
     if (!(CP.Codes && CP.Codes.valid(d.myCode))) d.myCode = '';
+    if (!['auto', 'en', 'fil', 'ceb'].includes(d.settings.lang)) d.settings.lang = 'auto';
+    d.featuresSeen = idList(d.featuresSeen, x => !CP.FEATURES || Object.prototype.hasOwnProperty.call(CP.FEATURES, x), 30).filter((x, i, a) => a.indexOf(x) === i);
     d.stats.level = CP.Levels ? CP.Levels.level(d.stats.xp) : 1;
     return d;
   }

@@ -45,12 +45,12 @@
 
   // ----- daily missions -----
   const TEMPLATES = {
-    games: { mode: 'sum', goal: () => 3, add: () => 1, text: m => 'Play ' + m.goal + ' games' },
-    correct: { mode: 'sum', goal: s => s.totalCorrect >= 200 ? 40 : s.totalCorrect >= 50 ? 30 : 20, add: r => r.correct, text: m => 'Get ' + m.goal + ' correct answers' },
-    streak: { mode: 'max', goal: s => Math.min(30, round5((s.bestStreak || 0) * 0.7)), val: r => r.bestStreak, text: m => 'Reach a streak of ' + m.goal + ' in one run' },
-    score: { mode: 'max', goal: s => Math.min(1500, Math.max(100, round50((s.bestScore || 0) * 0.6))), val: r => r.score, text: m => 'Score ' + m.goal + ' points in one run' },
-    rule: { mode: 'sum', goal: () => 3, pickMech: reachedRule, add: (r, m) => (r.mechs && r.mechs[m.mech]) || 0, text: m => 'Solve ' + m.goal + ' ' + CP.MECHANICS[m.mech].title + ' rounds' },
-    daily: { mode: 'sum', goal: () => 1, add: r => (r.dailyStar ? 1 : 0), text: () => "Earn today's daily star" }
+    games: { mode: 'sum', goal: () => 3, add: () => 1, text: m => CP.t('Play {n} games', { n: m.goal }) },
+    correct: { mode: 'sum', goal: s => s.totalCorrect >= 200 ? 40 : s.totalCorrect >= 50 ? 30 : 20, add: r => r.correct, text: m => CP.t('Get {n} correct answers', { n: m.goal }) },
+    streak: { mode: 'max', goal: s => Math.min(30, round5((s.bestStreak || 0) * 0.7)), val: r => r.bestStreak, text: m => CP.t('Reach a streak of {n} in one run', { n: m.goal }) },
+    score: { mode: 'max', goal: s => Math.min(1500, Math.max(100, round50((s.bestScore || 0) * 0.6))), val: r => r.score, text: m => CP.t('Score {n} points in one run', { n: m.goal }) },
+    rule: { mode: 'sum', goal: () => 3, pickMech: reachedRule, add: (r, m) => (r.mechs && r.mechs[m.mech]) || 0, text: m => CP.t('Solve {n} {rule} rounds', { n: m.goal, rule: CP.t(CP.MECHANICS[m.mech].title) }) },
+    daily: { mode: 'sum', goal: () => 1, add: r => (r.dailyStar ? 1 : 0), text: () => CP.t("Earn today's daily star") }
   };
 
   CP.Missions = {
@@ -69,14 +69,14 @@
 
   // ----- weekly challenges -----
   const WEEKLY = {
-    games: { mode: 'sum', goal: () => 15, add: () => 1, text: m => 'Play ' + m.goal + ' games this week' },
-    correct: { mode: 'sum', goal: s => (s.totalCorrect || 0) >= 500 ? 250 : 150, add: r => r.correct, text: m => 'Get ' + m.goal + ' correct answers' },
-    bosses: { mode: 'sum', goal: () => 5, add: r => r.bosses || 0, text: m => 'Beat ' + m.goal + ' BOSS rounds' },
-    rush: { mode: 'max', goal: s => Math.min(2000, Math.max(250, round50((s.bestRush || 0) * 0.9))), val: r => (r.mode === 'rush' ? r.score : 0), text: m => 'Score ' + m.goal + ' in 60-SECOND RUSH' },
-    endless: { mode: 'max', goal: s => Math.min(4000, Math.max(300, round50((s.bestEndless || 0) * 0.9))), val: r => (r.mode === 'endless' ? r.score : 0), text: m => 'Score ' + m.goal + ' in one ENDLESS run' },
-    mystery: { mode: 'sum', goal: () => 40, add: r => (r.mode === 'mystery' ? r.correct : 0), text: m => 'Solve ' + m.goal + ' MYSTERY rounds' },
-    dailies: { mode: 'sum', goal: () => 3, add: r => (r.newDailyStar ? 1 : 0), text: m => 'Earn ' + m.goal + ' daily stars this week' },
-    streak: { mode: 'max', goal: s => Math.min(40, round5((s.bestStreak || 0) * 0.9 + 5)), val: r => r.bestStreak, text: m => 'Reach a streak of ' + m.goal }
+    games: { mode: 'sum', goal: () => 15, add: () => 1, text: m => CP.t('Play {n} games this week', { n: m.goal }) },
+    correct: { mode: 'sum', goal: s => (s.totalCorrect || 0) >= 500 ? 250 : 150, add: r => r.correct, text: m => CP.t('Get {n} correct answers', { n: m.goal }) },
+    bosses: { mode: 'sum', goal: () => 5, add: r => r.bosses || 0, text: m => CP.t('Beat {n} BOSS rounds', { n: m.goal }) },
+    rush: { mode: 'max', goal: s => Math.min(2000, Math.max(250, round50((s.bestRush || 0) * 0.9))), val: r => (r.mode === 'rush' ? r.score : 0), text: m => CP.t('Score {n} in 60-SECOND RUSH', { n: m.goal }) },
+    endless: { mode: 'max', goal: s => Math.min(4000, Math.max(300, round50((s.bestEndless || 0) * 0.9))), val: r => (r.mode === 'endless' ? r.score : 0), text: m => CP.t('Score {n} in one ENDLESS run', { n: m.goal }) },
+    mystery: { mode: 'sum', goal: () => 40, add: r => (r.mode === 'mystery' ? r.correct : 0), text: m => CP.t('Solve {n} MYSTERY rounds', { n: m.goal }) },
+    dailies: { mode: 'sum', goal: () => 3, add: r => (r.newDailyStar ? 1 : 0), text: m => CP.t('Earn {n} daily stars this week', { n: m.goal }) },
+    streak: { mode: 'max', goal: s => Math.min(40, round5((s.bestStreak || 0) * 0.9 + 5)), val: r => r.bestStreak, text: m => CP.t('Reach a streak of {n}', { n: m.goal }) }
   };
 
   CP.Weekly = {

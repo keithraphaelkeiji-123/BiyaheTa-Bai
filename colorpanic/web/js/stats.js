@@ -38,7 +38,7 @@
         { title: 'Classic', rows: [['Best score', stats.bestScore], ['Average score', this.average(stats)], ['Best streak', stats.bestStreak], ['Correct answers', stats.totalCorrect]] },
         { title: 'Other modes', rows: [['Best Endless', stats.bestEndless || 0], ['Best Rush', stats.bestRush || 0], ['Best Mystery', stats.bestMystery || 0],
           ['Code runs', stats.codeRuns || 0]] },
-        { title: 'Challenges', rows: [['Daily stars', stats.dailyStars], ['Daily streak', (extra.dayStreak || 0) + ' days'], ['Best daily challenge', stats.bestDaily],
+        { title: 'Challenges', rows: [['Daily stars', stats.dailyStars], ['Daily streak', CP.t('{n} days', { n: extra.dayStreak || 0 })], ['Best daily challenge', stats.bestDaily],
           ['Mission stars', stats.missionStars || 0], ['Weekly trophies', stats.weeklyTrophies || 0], ['Challenges completed', (stats.dailyStars || 0) + (stats.missionStars || 0) + (stats.weeklyTrophies || 0)]] },
         { title: 'Trophies', rows: [['Achievements', (stats.achievements || 0) + '/' + (CP.ACHIEVEMENTS ? CP.ACHIEVEMENTS.length : 0)], ['Bosses beaten', stats.bossesBeaten || 0],
           ['Perfect answers', stats.perfects || 0], ['Ghosts beaten', stats.ghostsBeaten || 0], ['Power-ups used', stats.powerupsUsed || 0]] }

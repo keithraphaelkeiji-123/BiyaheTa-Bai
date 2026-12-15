@@ -473,3 +473,40 @@ body[data-theme="minimal"] #toast, body[data-theme="minimal"] .ach-toast { backg
 .menu-row .btn-sec { white-space: nowrap; font-size: 13px; padding: 0 6px; }
 #codeInput { letter-spacing: 2px; }
 #codeInput::placeholder { font-size: 15px; letter-spacing: 1px; color: var(--dim); }
+
+/* ===================== 2.1 ===================== */
+/* PLAY says which mode it starts */
+.btn-play { display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1; gap: 4px; }
+.btn-play small { font-size: 12px; font-style: normal; letter-spacing: 3px; opacity: .85; }
+/* feature pacing: locked buttons are dimmed with a lock; a newly opened one glows */
+.locked { opacity: .45; filter: grayscale(.6); position: relative; }
+.locked::after { content: "🔒"; position: absolute; right: 6px; bottom: 4px; font-size: 12px; filter: none; }
+.icon-btn.locked::after { right: -2px; bottom: -4px; }
+.fresh { box-shadow: 0 0 0 2px var(--gold), 0 0 18px rgba(255,217,59,.55) !important; animation: freshPulse 1.4s ease-in-out infinite; }
+@keyframes freshPulse { 50% { box-shadow: 0 0 0 2px var(--gold), 0 0 4px rgba(255,217,59,.2); } }
+body.calm .fresh { animation: none; }
+.banner.new { color: var(--gold); font-size: clamp(20px, 6.5vw, 32px); white-space: normal; width: 90vw; text-align: center; }
+.mode-card.locked { opacity: .55; }
+.mode-card.locked::after { content: none; }
+.mode-tag { display: inline-block; font-style: normal; font-size: 10px; font-weight: 900; letter-spacing: 1px; color: var(--gold); background: rgba(255,217,59,.12); border-radius: 6px; padding: 1px 6px; margin: 2px 0 3px; }
+.set-lang { height: 38px; min-width: 120px; font-size: 13px; padding: 0 10px; }
+/* long translated instructions shrink to fit */
+.instr-main.long { font-size: clamp(26px, 7.5vw, 44px); }
+.instr-main.xlong { font-size: clamp(22px, 6.2vw, 36px); }
+/* Larger text */
+body.big-text .instr-sub { font-size: 17px; }
+body.big-text .fine, body.big-text .set-row small, body.big-text .mode-txt small, body.big-text .power-row small, body.big-text .practice-opt span,
+body.big-text .howto-list span, body.big-text .ach small, body.big-text .records li small { font-size: 15px; }
+body.big-text .hud-score small, body.big-text .hud-streak small, body.big-text .card-btn small, body.big-text .level-chip small { font-size: 13px; }
+body.big-text .mission-top, body.big-text .coach, body.big-text .over-xp, body.big-text .over-next { font-size: 17px; }
+body.big-text .stat-cells span, body.big-text .over-rows span, body.big-text .daily-box span { font-size: 14px; }
+/* Left-handed: pause on the right, streak on the left, power-ups in reverse order */
+body.left-hand .hud { flex-direction: row-reverse; }
+body.left-hand .hud-streak { text-align: left; }
+body.left-hand .power-bar { direction: rtl; }
+body.left-hand .power-bar button { direction: ltr; }
+
+/* mode cards: best score sits next to the tag, so the description keeps the full width */
+.mode-card { grid-template-columns: 44px 1fr; }
+.mode-best { display: inline-block; text-align: left; font-style: normal; font-size: 11px; font-weight: 900; color: var(--gold); margin-left: 6px; }
+.banner.new { font-size: clamp(18px, 6vw, 28px); background: rgba(10,8,22,.85); border: 2px solid var(--gold); border-radius: 18px; padding: 10px 14px; width: min(90vw, 360px); }

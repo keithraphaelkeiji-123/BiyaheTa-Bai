@@ -4,7 +4,7 @@ const fs = require('fs'), path = require('path'), vm = require('vm'), assert = r
 const ctx = { console, Math, Date, JSON };
 ctx.globalThis = ctx;
 vm.createContext(ctx);
-for (const f of ['config', 'rng', 'difficulty', 'challenge', 'scoring', 'storage', 'stats', 'daily', 'cosmetics', 'progress', 'missions', 'codes', 'powerups', 'levels', 'records', 'achievements'])
+for (const f of ['config', 'i18n', 'rng', 'difficulty', 'challenge', 'scoring', 'storage', 'stats', 'daily', 'cosmetics', 'progress', 'missions', 'codes', 'powerups', 'levels', 'records', 'achievements', 'features'])
   vm.runInContext(fs.readFileSync(path.join(__dirname, '../web/js', f + '.js'), 'utf8'), ctx, { filename: f + '.js' });
 const CP = ctx.CP;
 let passed = 0;
@@ -450,6 +450,59 @@ test('storage: 2.0 data survives a reload and bad values are cleaned', () => {
   same(Object.keys(d.ghosts), ['normal']); assert.strictEqual(d.ghosts.normal.pts.length, 1);
   assert.strictEqual(Object.keys(d.codes).length, 1);
   assert.strictEqual(d.scores.normal.length, 1); assert.strictEqual(d.stats.level, 3);
+});
+
+// ======================= 2.1 =======================
+test('features open step by step: 1 game, 3 games, level 3; experienced saves keep everything', () => {
+  const d = CP.Storage.defaults();
+  const open = () => Object.keys(CP.FEATURES).filter(id => CP.Features.has(id, d));
+  same(open(), []);
+  assert.strictEqual(CP.Features.need('modes', d), 'Play 3 more games to unlock');
+  d.stats.games = 1; same(open(), ['daily', 'challenges', 'style', 'trophies']);
+  same(CP.Features.newlyOpen(d), ['daily', 'challenges', 'style', 'trophies']);
+  same(CP.Features.newlyOpen(d), [], 'announced once');
+  d.stats.games = 3; assert.ok(CP.Features.has('modes', d) && CP.Features.has('power', d) && !CP.Features.has('mystery', d));
+  assert.strictEqual(CP.Features.need('mystery', d), 'Reach level 3 to unlock');
+  d.stats.level = 3; assert.ok(CP.Features.has('mystery', d) && CP.Features.has('code', d) && CP.Features.has('worlds', d));
+  const old = CP.Storage.defaults(); Object.assign(old.stats, { games: 40, level: 5 });
+  CP.Features.grandfather(old);
+  assert.ok(old.allUnlocked); same(CP.Features.newlyOpen(old), [], 'no flood of NEW messages for experienced players');
+});
+
+test('translation: English stays as written, Filipino and Cebuano switch, missing text falls back to English', () => {
+  CP.lang = 'en'; assert.strictEqual(CP.t('TAP {c}', { c: 'RED' }), 'TAP RED');
+  CP.lang = 'fil'; assert.strictEqual(CP.t('TAP {c}', { c: CP.t('RED') }), 'PINDUTIN ANG PULA'); assert.strictEqual(CP.t('PLAY'), 'LARO');
+  assert.strictEqual(CP.t('Some text nobody translated'), 'Some text nobody translated');
+  CP.lang = 'ceb'; assert.strictEqual(CP.t('NOT {c}', { c: CP.t('YELLOW') }), 'DILI DALAG');
+  const ch = { mech: 'fake', target: 'green', ink: 'red', tiles: ['red', 'green'], mods: [] };
+  assert.strictEqual(CP.Challenge.describe(ch, 0, 'play').main, 'BERDE');
+  CP.lang = 'en';
+  assert.strictEqual(CP.I18N.resolve('fil'), 'fil'); assert.strictEqual(CP.I18N.resolve('en'), 'en');
+});
+
+test('translation coverage: every rule, mode, colour, instruction, goal, achievement and screen text has Filipino and Cebuano', () => {
+  const missing = [];
+  const need = t => { for (const l of ['fil', 'ceb']) if (!Object.prototype.hasOwnProperty.call(CP.DICT[l], t)) missing.push(l + ': ' + t); };
+  CP.COLORS.forEach(c => need(c.name));
+  Object.values(CP.MECHANICS).forEach(m => { need(m.title); need(m.help); });
+  Object.values(CP.MODS).forEach(m => need(m.title));
+  ['normal', 'endless', 'rush', 'mystery', 'code'].forEach(m => { need(CP.MODES[m].name); need(CP.MODES[m].desc); });
+  Object.values(CP.POWERUPS).forEach(p => { need(p.name); need(p.help); });
+  CP.ACHIEVEMENTS.forEach(a => { need(a.name); need(a.desc); });
+  Object.values(CP.FEATURES).forEach(f => need(f.name));
+  ['TAP {c}', 'NOT {c}', 'BOTH {c}', 'TAP THIS COLOR', 'TAP ANY OTHER COLOR', 'TAP THE WORD, NOT THE INK', 'TAP 2 TILES', 'WAIT FOR IT...', 'SWITCHED!', 'FOLLOW IT!',
+   'REMEMBER THIS COLOR', 'TAP THE COLOR YOU SAW', 'READ THE WORD'].forEach(need);
+  // every goal text template
+  // the goal texts: read the template each one passes to CP.t
+  for (const T of [CP.Missions.TEMPLATES, CP.Weekly.TEMPLATES]) for (const k in T) {
+    const src = T[k].text.toString().match(/CP\.t\((['"])(.*?)\1/);
+    if (src) need(src[2]);
+  }
+  // every text in the page itself
+  const html = fs.readFileSync(path.join(__dirname, '../web/index.html'), 'utf8').replace(/<(script|style|svg)[\s\S]*?<\/\1>/g, '');
+  const texts = [...html.matchAll(/>([^<>]+)</g)].map(m => m[1].trim()).filter(t => t && /[A-Za-z]{2}/.test(t) && !/^COLOR PANIC$/.test(t) && !/^(BEST 0|STREAK 0|0\/100 XP|LV 1|x1|0\/3 done|0 unlocked|New challenge|0 day streak)$/.test(t));
+  texts.forEach(need);
+  assert.strictEqual(missing.length, 0, 'missing translations:\n' + missing.join('\n'));
 });
 
 console.log('\n' + passed + ' tests passed' + (process.exitCode ? ', some FAILED' : ''));

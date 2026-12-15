@@ -59,13 +59,14 @@
     },
     // compare two scores: { text, result: 'win' | 'lose' | 'tie' | 'none' }
     compare(mine, friend) {
-      if (friend == null) return { result: 'none', text: 'Share your code so a friend can try to beat ' + mine + '.' };
-      if (mine > friend) return { result: 'win', text: 'You win by ' + (mine - friend) + '! (' + mine + ' vs ' + friend + ')' };
-      if (mine < friend) return { result: 'lose', text: 'Your friend wins by ' + (friend - mine) + '. (' + mine + ' vs ' + friend + ')' };
-      return { result: 'tie', text: "It's a tie! (" + mine + ' each)' };
+      if (friend == null) return { result: 'none', text: CP.t('Share your code so a friend can try to beat {a}.', { a: mine }) };
+      if (mine > friend) return { result: 'win', text: CP.t('You win by {d}! ({a} vs {b})', { d: mine - friend, a: mine, b: friend }) };
+      if (mine < friend) return { result: 'lose', text: CP.t('Your friend wins by {d}. ({a} vs {b})', { d: friend - mine, a: mine, b: friend }) };
+      return { result: 'tie', text: CP.t("It's a tie! ({a} each)", { a: mine }) };
     },
     shareText(code, score) {
-      return 'Can you beat me at COLOR PANIC? Enter challenge code ' + this.format(code, score) + ' in Modes → Challenge Code.';
+      // the code comes first, so it is always the first code found when the message is pasted back (any language)
+      return CP.t('{code} is my COLOR PANIC challenge code. Can you beat me? Enter it in Modes → Challenge Code.', { code: this.format(code, score) });
     }
   };
 })(typeof window !== 'undefined' ? window : globalThis);

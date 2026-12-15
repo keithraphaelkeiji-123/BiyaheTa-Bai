@@ -27,8 +27,8 @@
     // r = { score, bestStreak, correct, daily, newBest, key, mode, modeName, level, accuracy, code, ghostBeaten }
     text(r) {
       if (r.mode === 'code' && r.code) return CP.Codes.shareText(r.code, r.score);
-      const where = r.daily ? "today's COLOR PANIC daily challenge" : 'COLOR PANIC' + (r.modeName && r.mode !== 'normal' ? ' (' + r.modeName + ')' : '');
-      return 'I scored ' + r.score + ' in ' + where + '! Streak ' + r.bestStreak + '. Can you beat me?';
+      const where = r.daily ? CP.t("today's COLOR PANIC daily challenge") : 'COLOR PANIC' + (r.modeName && r.mode !== 'normal' ? ' (' + r.modeName + ')' : '');
+      return CP.t('I scored {s} in {where}! Streak {k}. Can you beat me?', { s: r.score, where, k: r.bestStreak });
     },
     draw(r) {
       const W = 1080, H = 1350, c = document.createElement('canvas');
@@ -60,20 +60,20 @@
       g.restore(); g.shadowBlur = 0;
       // mode pill
       g.textAlign = 'center';
-      const label = r.daily ? 'DAILY · ' + r.key : r.mode === 'code' && r.code ? 'CHALLENGE CODE ' + r.code : (r.modeName || 'CLASSIC');
+      const label = r.daily ? CP.t('DAILY') + ' · ' + r.key : r.mode === 'code' && r.code ? CP.t('CHALLENGE CODE') + ' ' + r.code : (r.modeName || CP.t('CLASSIC'));
       g.font = '800 38px ' + FONT;
       const pw = Math.min(900, g.measureText(label).width + 80);
       g.fillStyle = 'rgba(255,255,255,0.1)'; roundRect(g, (W - pw) / 2, 432, pw, 70, 35); g.fill();
       g.fillStyle = '#ffffff'; g.fillText(label, W / 2, 480);
       // badge line
-      const badge = r.newBest ? '🏆 NEW PERSONAL BEST' : r.ghostBeaten ? '👻 BEAT MY GHOST' : 'MY SCORE';
+      const badge = r.newBest ? '🏆 ' + CP.t('NEW PERSONAL BEST') : r.ghostBeaten ? '👻 ' + CP.t('BEAT MY GHOST') : CP.t('MY SCORE');
       g.fillStyle = r.newBest || r.ghostBeaten ? '#ffd93b' : '#cfc9ee'; g.font = '800 40px ' + FONT;
       g.fillText(badge, W / 2, 580);
       // score
       g.font = 'italic 900 250px ' + FONT; g.fillStyle = '#ffffff'; g.shadowColor = accent; g.shadowBlur = 50;
       g.fillText(String(r.score), W / 2, 810); g.shadowBlur = 0;
       // three stat boxes
-      [['STREAK', r.bestStreak], ['CORRECT', r.correct], [r.accuracy != null ? 'ACCURACY' : 'LEVEL', r.accuracy != null ? r.accuracy + '%' : (r.level || 1)]].forEach(([lab, val], i) => {
+      [[CP.t('STREAK'), r.bestStreak], [CP.t('CORRECT'), r.correct], [r.accuracy != null ? CP.t('ACCURACY') : CP.t('LEVEL'), r.accuracy != null ? r.accuracy + '%' : (r.level || 1)]].forEach(([lab, val], i) => {
         const bw = 290, x = 90 + i * (bw + 25), y = 880;
         g.fillStyle = 'rgba(255,255,255,0.08)'; roundRect(g, x, y, bw, 170, 34); g.fill();
         g.fillStyle = '#cfc9ee'; g.font = '800 32px ' + FONT; g.fillText(lab, x + bw / 2, y + 58);
@@ -81,14 +81,14 @@
       });
       // level chip + tiles
       g.fillStyle = accent; roundRect(g, 120, 1100, 230, 80, 40); g.fill();
-      g.fillStyle = '#0b0718'; g.font = '900 40px ' + FONT; g.fillText('LV ' + (r.level || 1), 235, 1153);
+      g.fillStyle = '#0b0718'; g.font = '900 40px ' + FONT; g.fillText(CP.t('LV') + ' ' + (r.level || 1), 235, 1153);
       ['#ff3b5c', '#3d7bff', '#2fe08a', '#ffd93b'].forEach((col, i) => {
         const x = 420 + i * 125, y = 1088;
         g.fillStyle = col; g.shadowColor = col; g.shadowBlur = 24; roundRect(g, x, y, 105, 105, 26); g.fill();
       });
       g.shadowBlur = 0;
       g.fillStyle = '#ffffff'; g.font = '800 46px ' + FONT;
-      g.fillText(r.mode === 'code' && r.code ? 'Beat me: code ' + CP.Codes.format(r.code, r.score) : 'Can you beat me?', W / 2, 1268);
+      g.fillText(r.mode === 'code' && r.code ? CP.t('Beat me: code {c}', { c: CP.Codes.format(r.code, r.score) }) : CP.t('Can you beat me?'), W / 2, 1268);
       return c;
     },
     async share(r) {
@@ -113,8 +113,8 @@
     async shareText(text, short) {
       if (root.CPShare && root.CPShare.shareText) { try { root.CPShare.shareText(text); return 'android'; } catch (e) { /* fall through */ } }
       try { if (root.navigator && navigator.share) { await navigator.share({ text }); return 'web'; } } catch (e) { if (e && e.name === 'AbortError') return 'cancelled'; }
-      try { if (root.navigator && navigator.clipboard) { await navigator.clipboard.writeText(text); CP.UI.toast('Copied! Paste it to your friend: ' + short, 3200); return 'copied'; } } catch (e) { /* fall through */ }
-      CP.UI.toast('Send this code to your friend: ' + short, 4500);
+      try { if (root.navigator && navigator.clipboard) { await navigator.clipboard.writeText(text); CP.UI.toast(CP.t('Copied! Paste it to your friend: {c}', { c: short }), 3200); return 'copied'; } } catch (e) { /* fall through */ }
+      CP.UI.toast(CP.t('Send this code to your friend: {c}', { c: short }), 4500);
       return 'shown';
     },
     showPanel(url, text) {

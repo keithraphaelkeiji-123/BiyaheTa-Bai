@@ -6,15 +6,16 @@
   'use strict';
   const CP = root.CP = root.CP || {};
 
+  // unlock requirements, in the player's language (see CP.t)
   const NEED = {
-    bestScore: n => 'Score ' + n + ' in one run', games: n => 'Play ' + n + ' games', bestStreak: n => 'Streak of ' + n,
-    totalCorrect: n => n + ' correct answers', dailyStars: n => 'Earn ' + n + ' daily star' + (n > 1 ? 's' : ''),
-    missionStars: n => 'Earn ' + n + ' mission stars', level: n => 'Reach level ' + n,
-    achievements: n => 'Unlock ' + n + ' achievements', weeklyTrophies: n => 'Earn ' + n + ' weekly troph' + (n > 1 ? 'ies' : 'y')
+    bestScore: n => CP.t('Score {n} in one run', { n }), games: n => CP.t('Play {n} games', { n }), bestStreak: n => CP.t('Streak of {n}', { n }),
+    totalCorrect: n => CP.t('{n} correct answers', { n }), dailyStars: n => CP.t(n > 1 ? 'Earn {n} daily stars' : 'Earn {n} daily star', { n }),
+    missionStars: n => CP.t('Earn {n} mission stars', { n }), level: n => CP.t('Reach level {n}', { n }),
+    achievements: n => CP.t('Unlock {n} achievements', { n }), weeklyTrophies: n => CP.t(n > 1 ? 'Earn {n} weekly trophies' : 'Earn {n} weekly trophy', { n })
   };
-  // stat + n: the unlock rule. extra: { world: 1-5, desc }
+  // stat + n: the unlock rule. extra: { world: 1-5, desc }. `need` is worked out when shown, so it follows the language.
   const item = (id, name, stat, n, extra) => Object.assign({
-    id, name, stat, n, need: stat ? NEED[stat](n) : 'Starter', ok: s => !stat || (s[stat] || 0) >= n
+    id, name, stat, n, get need() { return stat ? NEED[stat](n) : CP.t('Starter'); }, ok: s => !stat || (s[stat] || 0) >= n
   }, extra || {});
 
   CP.COSMETICS = {

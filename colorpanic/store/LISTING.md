@@ -51,6 +51,8 @@ FEATURES
 • Unlock backgrounds, tile styles, particle effects and sound packs by playing
 • Detailed statistics: best score, best streak, average score, daily stars and more
 • Colorblind mode: every color also has its own symbol
+• English, Filipino and Cebuano
+• Larger text and a left-handed layout
 • Reduced motion option, adjustable sound and music, vibration on/off
 • Works 100% offline – no account, no internet needed
 • No ads interrupting your game

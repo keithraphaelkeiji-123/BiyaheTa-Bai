@@ -10,6 +10,9 @@
       const s = CP.Storage.data.settings;
       document.body.classList.toggle('symbols', !!s.symbols);
       document.body.classList.toggle('calm', !!s.reducedMotion);
+      document.body.classList.toggle('big-text', !!s.largeText);
+      document.body.classList.toggle('left-hand', !!s.leftHand);
+      if (CP.I18N.resolve(s.lang) !== CP.lang || !this.langDone) { CP.I18N.set(s.lang); this.langDone = true; }
       CP.FX.setCalm(s.reducedMotion);
       CP.FX.setLowGfx(s.lowGfx);
       CP.Audio.configure(s, CP.Storage.data.cosmetics.sounds);
@@ -29,7 +32,8 @@
       d.settings = keepSettings; CP.Storage.save();
       this.applyCosmetics(); this.applySettings();
       CP.UI.refreshMenu();
-      CP.UI.toast('Progress reset');
+      CP.UI.myCode = null;
+      CP.UI.toast(CP.t('Progress reset'));
     }
   };
 
@@ -39,6 +43,7 @@
     CP.Missions.refresh(d.missions, CP.Daily.key(), d.stats);
     CP.Weekly.refresh(d.weekly, CP.Weekly.key(), d.stats);
     d.stats.sessions += 1;   // one play session per app start
+    CP.Features.grandfather(d);   // experienced players keep every feature open
     // achievements reached before this version (or by stats alone) are granted quietly at start-up, with their XP
     CP.Achievements.check(d, { dayStreak: CP.Daily.streak(d.days, CP.Daily.key()) }).forEach(a => { d.stats.xp += CP.Achievements.xp(a); d.achNew = true; });
     d.stats.level = CP.Levels.level(d.stats.xp);

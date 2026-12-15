@@ -3,6 +3,19 @@
   'use strict';
   const CP = root.CP = root.CP || {};
 
+  // ---- translation: CP.t('Play {n} games', { n: 3 }) ----
+  // Text is looked up by its English wording in the dictionaries added by i18n.js (Filipino, Cebuano).
+  // Anything without a translation simply stays English, so a missing entry can never break the game.
+  CP.lang = 'en';
+  CP.DICT = CP.DICT || {};
+  CP.t = (text, vars) => {
+    let s = text;
+    const d = CP.DICT[CP.lang];
+    if (d && Object.prototype.hasOwnProperty.call(d, text)) s = d[text];
+    if (vars) s = s.replace(/\{(\w+)\}/g, (m, k) => (vars[k] !== undefined ? vars[k] : m));
+    return s;
+  };
+
   // Each colour has a name, a neon value and its own symbol (for colourblind players).
   // Order matters: the first 4 are the easy, very different colours; later ones are added as the game gets harder.
   CP.COLORS = [

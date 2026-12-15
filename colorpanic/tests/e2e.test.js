@@ -29,7 +29,7 @@ let browser, passed = 0, failed = 0;
 
 // ---------- helpers ----------
 async function openGame(opts = {}) {
-  const ctx = await browser.newContext({ viewport: opts.viewport || { width: 390, height: 844 } });
+  const ctx = await browser.newContext({ viewport: opts.viewport || { width: 390, height: 844 }, locale: opts.locale || 'en-US' });
   const page = await ctx.newPage();
   page.errors = [];
   page.on('pageerror', e => page.errors.push(e.message));
@@ -45,7 +45,8 @@ async function openGame(opts = {}) {
   await page.goto(URL);
   if (!opts.firstRun) {
     // skip the first-run "How to play" panel: seed a save once, then load the page again
-    await page.evaluate(([k, tips]) => localStorage.setItem(k, JSON.stringify({ firstRun: false, settings: { tutorial: false }, seenTips: tips })), [SAVE, opts.tips || ALL_TIPS]);
+    // most tests are about features, not about the pacing for new players: start with everything open
+    await page.evaluate(([k, tips, all]) => localStorage.setItem(k, JSON.stringify({ firstRun: false, settings: { tutorial: false }, seenTips: tips, allUnlocked: all })), [SAVE, opts.tips || ALL_TIPS, opts.locked ? false : true]);
     await page.reload();
   }
   await page.waitForFunction(() => !document.getElementById('splash'), null, { timeout: 5000 });
@@ -862,6 +863,102 @@ async function test(name, fn) {
     await click(page, '#ov-settings [data-close]'); await click(page, '#btnPlay'); await waitPlay(page);
     const fps = await page.evaluate(() => new Promise(res => { let n = 0; const t0 = performance.now(); const f = () => { n++; if (performance.now() - t0 < 1000) requestAnimationFrame(f); else res(n); }; requestAnimationFrame(f); }));
     assert(fps >= 30, 'fps ' + fps);
+    await ctx.close();
+  });
+
+  // ====================== 2.1 ======================
+  await test('new players: features open step by step, locked buttons explain why, NEW message', async () => {
+    const { ctx, page } = await openGame({ locked: true });
+    for (const b of ['#btnModes', '#btnPower', '#btnDaily', '#btnMissions', '#btnStyle', '#btnTrophies', '#btnWorlds']) assert(await page.evaluate(s => document.querySelector(s).classList.contains('locked'), b), b + ' locked');
+    await click(page, '#btnModes');
+    assert((await page.textContent('#toast')).includes('Play 3 more games to unlock'));
+    assert(!(await page.isVisible('#ov-modes.on')), 'does not open');
+    // game 1
+    await click(page, '#btnPlay'); await waitPlay(page);
+    assert(!(await page.isVisible('#powerBar')), 'no power-ups before 3 games');
+    await tapWrong(page); await page.waitForSelector('#ov-over.on', { timeout: 5000 }); await click(page, '#btnOverMenu');
+    assert(!(await page.evaluate(() => document.getElementById('btnDaily').classList.contains('locked'))), 'daily open after 1 game');
+    assert(await page.evaluate(() => document.getElementById('btnDaily').classList.contains('fresh')), 'glows as new');
+    await page.waitForSelector('#banner.on.new', { timeout: 3000 });
+    assert((await page.textContent('#banner')).startsWith('NEW'));
+    assert(await page.evaluate(() => document.getElementById('btnModes').classList.contains('locked')));
+    // games 2 and 3
+    for (let k = 0; k < 2; k++) { await click(page, '#btnPlay'); await waitPlay(page); await tapWrong(page); await page.waitForSelector('#ov-over.on', { timeout: 5000 }); await click(page, '#btnOverMenu'); }
+    assert(!(await page.evaluate(() => document.getElementById('btnModes').classList.contains('locked'))), 'modes open after 3 games');
+    await click(page, '#btnModes');
+    assert(await page.evaluate(() => document.querySelector('.mode-card[data-mode="mystery"]').classList.contains('locked')), 'mystery waits for level 3');
+    await click(page, '.mode-card[data-mode="mystery"]');
+    assert((await page.textContent('#toast')).includes('Reach level 3'));
+    assert(!(await page.evaluate(() => document.querySelector('.mode-card[data-mode="endless"]').classList.contains('locked'))));
+    await click(page, '#ov-modes [data-close]');
+    await click(page, '#btnPlay'); await waitPlay(page);
+    assert(await page.isVisible('#powerBar'), 'power-ups after 3 games');
+    assert.deepStrictEqual(page.errors, []);
+    await ctx.close();
+  });
+
+  await test('an experienced save keeps every feature (no locks after updating)', async () => {
+    const { ctx, page } = await openGame({ locked: true });
+    await page.evaluate(k => { const d = JSON.parse(localStorage.getItem(k)); d.stats = { games: 40, xp: 2000 }; localStorage.setItem(k, JSON.stringify(d)); }, SAVE);
+    await page.reload(); await page.waitForFunction(() => !document.getElementById('splash'));
+    assert.strictEqual(await page.locator('#scr-menu .locked').count(), 0);
+    assert(!(await page.isVisible('#banner.on.new')), 'no flood of NEW messages');
+    await ctx.close();
+  });
+
+  await test('language: Filipino and Cebuano everywhere, saved, and English comes back', async () => {
+    const { ctx, page } = await openGame();
+    assert.strictEqual(await page.textContent('#btnPlay span'), 'PLAY');
+    await click(page, '#btnSettings');
+    await click(page, '#setLang');          // Auto -> English
+    await click(page, '#setLang');          // -> Filipino
+    assert.strictEqual(await page.textContent('#setLang'), 'Filipino');
+    assert.strictEqual(await page.textContent('#ov-settings h2'), 'SETTINGS');
+    await click(page, '#ov-settings [data-close]');
+    assert.strictEqual(await page.textContent('#btnPlay span'), 'LARO');
+    await click(page, '#btnPlay'); await waitPlay(page);
+    await page.evaluate(() => { const g = CP.Game; g.ch = Object.assign({}, g.ch, { mech: 'basic', target: 'yellow', mods: [] }); g.setInstr(CP.Challenge.describe(g.ch, 0, 'play')); });
+    assert.strictEqual(await page.textContent('#instrMain'), 'PINDUTIN ANG DILAW');
+    const fits = await page.evaluate(() => { const m = document.getElementById('instrMain'); return m.scrollWidth <= m.clientWidth + 1; });
+    assert(fits, 'long instruction fits');
+    await page.evaluate(() => CP.Game.toMenu());
+    await page.reload(); await page.waitForFunction(() => !document.getElementById('splash'));
+    assert.strictEqual(await page.textContent('#btnPlay span'), 'LARO', 'saved');
+    await click(page, '#btnSettings'); await click(page, '#setLang');   // -> Cebuano
+    await click(page, '#ov-settings [data-close]');
+    assert.strictEqual(await page.textContent('#btnPlay span'), 'DULA');
+    await click(page, '#btnModes');
+    assert((await page.textContent('#modeList')).includes('WAY KATAPUSAN'));
+    await click(page, '#ov-modes [data-close]');
+    await click(page, '#btnSettings'); await click(page, '#setLang');   // -> Auto (English phone)
+    await click(page, '#ov-settings [data-close]');
+    assert.strictEqual(await page.textContent('#btnPlay span'), 'PLAY');
+    assert.deepStrictEqual(page.errors, []);
+    await ctx.close();
+  });
+
+  await test('language Auto follows a Filipino phone', async () => {
+    const { ctx, page } = await openGame({ locale: 'fil-PH' });
+    assert.strictEqual(await page.textContent('#btnPlay span'), 'LARO');
+    await ctx.close();
+  });
+
+  await test('comfort: larger text, left-handed layout, score pop-ups off', async () => {
+    const { ctx, page } = await openGame();
+    await click(page, '#btnSettings');
+    const before = await page.evaluate(() => parseFloat(getComputedStyle(document.querySelector('.set-row small')).fontSize));
+    await click(page, '#setLargeText'); await click(page, '#setLeftHand'); await click(page, '#setPopups');
+    const after = await page.evaluate(() => parseFloat(getComputedStyle(document.querySelector('.set-row small')).fontSize));
+    assert(after > before, 'larger text ' + before + ' -> ' + after);
+    await click(page, '#ov-settings [data-close]');
+    await click(page, '#btnPlay'); await waitPlay(page);
+    const sides = await page.evaluate(() => ({ pause: document.getElementById('btnPause').getBoundingClientRect().left, streak: document.getElementById('hudStreak').getBoundingClientRect().left }));
+    assert(sides.pause > sides.streak, 'pause button on the right for left-handed players');
+    await solve(page);
+    await page.waitForTimeout(100);
+    assert.strictEqual(await page.locator('.float').count(), 0, 'no +points pop-up');
+    await page.reload(); await page.waitForFunction(() => !document.getElementById('splash'));
+    assert(await page.evaluate(() => document.body.classList.contains('big-text') && document.body.classList.contains('left-hand')), 'saved');
     await ctx.close();
   });
 

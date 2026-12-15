@@ -113,13 +113,13 @@
       if (mode === 'code') this.list = CP.Codes.challenges(this.code);
       // one-time explanations for this mode and for power-ups
       if (TIPS[mode] && !d.seenTips.includes(mode)) this.queueTip(mode);
-      if (M.power && !d.seenTips.includes('power')) this.queueTip('power');
+      if (this.powerOn() && !d.seenTips.includes('power')) this.queueTip('power');
       CP.UI.countUp($('hudScore'), 0, 0, 0);   // also stops a count-up still running from the last run
       $('hudScore').textContent = '0'; $('hudScore').dataset.v = '0';
       this.updateHud(); this.updatePowerBar();
       $('board').innerHTML = ''; this.tileEls = [];
       this.setInstr({ main: '', sub: '' });
-      $('instrTag').textContent = { daily: 'DAILY CHALLENGE', practice: 'PRACTICE', tutorial: 'TUTORIAL', code: 'CODE ' + (this.code || '') }[mode] || M.name;
+      $('instrTag').textContent = { daily: CP.t('DAILY CHALLENGE'), practice: CP.t('PRACTICE'), tutorial: CP.t('TUTORIAL'), code: CP.t('CODE') + ' ' + (this.code || '') }[mode] || CP.t(M.name);
       $('timerFill').style.transform = 'scaleX(1)'; $('timerFill').classList.remove('low', 'frozen');
       CP.FX.clear(); CP.FX.setDistract(false); CP.FX.setMood({ energy: 0, boss: false, danger: false });
       CP.Audio.setIntensity(0); CP.Audio.startMusic();
@@ -179,8 +179,8 @@
         this.buildBoard();
         $('scr-game').classList.toggle('tut-timed', !!st.timed);
         $('timerFill').style.transform = 'scaleX(1)'; $('timerFill').classList.remove('low');
-        $('instrTag').textContent = 'TUTORIAL ' + this.tutStep + '/' + TUTORIAL.length;
-        this.coach(st.coach);
+        $('instrTag').textContent = CP.t('TUTORIAL') + ' ' + this.tutStep + '/' + TUTORIAL.length;
+        this.coach(CP.t(st.coach));
         this.enter('play');
         if (st.hint) this.showHint();
         return;
@@ -220,9 +220,9 @@
       CP.FX.setMood({ boss: !!ch.boss });
       if (this.mode !== 'rush') { $('timerFill').style.transform = 'scaleX(1)'; $('timerFill').classList.remove('low', 'frozen'); }
       const title = CP.Challenge.title(ch);
-      $('instrTag').textContent = this.list ? (this.daily ? 'DAILY ' : 'CODE ') + this.listIdx + '/' + this.list.length :
-        this.mode === 'practice' ? 'PRACTICE · ' + title : ch.boss ? 'BOSS · ' + title :
-        this.mode === 'mystery' ? 'MYSTERY · ROUND ' + (round + 1) : (ch.mech !== 'basic' ? title : '');
+      $('instrTag').textContent = this.list ? CP.t(this.daily ? 'DAILY' : 'CODE') + ' ' + this.listIdx + '/' + this.list.length :
+        this.mode === 'practice' ? CP.t('PRACTICE') + ' · ' + title : ch.boss ? 'BOSS · ' + title :
+        this.mode === 'mystery' ? CP.t('MYSTERY · ROUND {n}', { n: round + 1 }) : (ch.mech !== 'basic' ? title : '');
 
       if (ch.boss && !d.seenTips.includes('boss')) this.queueTip('boss');
       // a rule seen for the first time gets its "NEW RULE" card (MYSTERY explains every rule in its reveal)
@@ -257,8 +257,8 @@
       if (phase === 'intro') {
         const id = this.tips[0];
         let title, help;
-        if (id.startsWith('mech:')) { const m = CP.MECHANICS[id.slice(5)]; title = m.title; help = m.help; $('introTag').textContent = 'NEW RULE'; }
-        else { [title, help] = TIPS[id]; $('introTag').textContent = id === 'power' ? 'NEW' : id === 'boss' ? 'WATCH OUT' : 'HOW IT WORKS'; }
+        if (id.startsWith('mech:')) { const m = CP.MECHANICS[id.slice(5)]; title = CP.t(m.title); help = CP.t(m.help); $('introTag').textContent = CP.t('NEW RULE'); }
+        else { [title, help] = TIPS[id].map(x => CP.t(x)); $('introTag').textContent = CP.t(id === 'power' ? 'NEW' : id === 'boss' ? 'WATCH OUT' : 'HOW IT WORKS'); }
         $('introTitle').textContent = title; $('introHelp').textContent = help;
         this.clock = id.startsWith('mech:') ? T.introTime + 0.6 : 3.6;
         this.setInstr({ main: '', sub: '' });
@@ -267,10 +267,10 @@
       } else if (phase === 'reveal') {
         this.revealed = true;
         const rules = [ch.mech].concat(ch.mods || []);
-        $('revealTag').textContent = ch.boss ? 'BOSS ROUND' : 'NEXT RULE';
+        $('revealTag').textContent = CP.t(ch.boss ? 'BOSS ROUND' : 'NEXT RULE');
         $('revealTitle').textContent = CP.Challenge.title(ch);
         const HELP = { fake: 'Read the WORD, not the ink.', moving: 'The tiles shuffle.' };
-        $('revealHelp').textContent = rules.map(r => HELP[r] || CP.MECHANICS[r].help).join(' ');
+        $('revealHelp').textContent = rules.map(r => CP.t(HELP[r] || CP.MECHANICS[r].help)).join(' ');
         $('reveal').classList.toggle('boss', !!ch.boss);
         const card = $('revealCard'); card.classList.remove('flip'); void card.offsetWidth; card.classList.add('flip');
         this.clock = T.revealTime + (ch.boss ? 0.5 : 0);
@@ -362,8 +362,8 @@
       if (ch.mech !== 'basic') this.mechs[ch.mech] = (this.mechs[ch.mech] || 0) + 1;
       (ch.mods || []).forEach(m => { this.mechs[m] = (this.mechs[m] || 0) + 1; });
       this.timeline.push([this.runClock, this.run.score]);
-      if (this.mode === 'tutorial') { this.tileEls.forEach(t => t.classList.remove('hint')); this.coach('Nice!'); }
-      this.floatText((perfect ? 'PERFECT +' : '+') + pts, r, CP.COLOR[color].hex, perfect);
+      if (this.mode === 'tutorial') { this.tileEls.forEach(t => t.classList.remove('hint')); this.coach(CP.t('Nice!')); }
+      if (CP.Storage.data.settings.popups) this.floatText((perfect ? CP.t('PERFECT') + ' +' : '+') + pts, r, CP.COLOR[color].hex, perfect);
       CP.Audio.correct(this.run.streak); CP.Audio.vibrate(15);
       CP.FX.pulse(CP.COLOR[color].hex);
       CP.FX.setMood({ energy: Math.min(1, this.run.streak / 25) });
@@ -380,14 +380,14 @@
         const d = CP.Storage.data, id = CP.Power.leastHeld(d.power);
         if (CP.Power.grant(d.power, id)) { this.bossRewards++; gift = ' +1 ' + CP.POWERUPS[id].icon; CP.Storage.save(); }
       }
-      CP.UI.banner('BOSS BEATEN!' + gift, 'boss');
+      CP.UI.banner(CP.t('BOSS BEATEN!') + gift, 'boss');
       $('scr-game').classList.remove('boss'); CP.FX.setMood({ boss: false });
       CP.Audio.reward();
     },
     streakMilestone() {
       const s = this.run.streak, m = CP.Scoring.multiplier(s);
       const h = $('hudStreak'); h.classList.remove('hot'); void h.offsetWidth; h.classList.add('hot');
-      CP.UI.banner(s >= 50 ? 'LEGENDARY x' + m : s >= 25 ? 'UNSTOPPABLE x' + m : s >= 15 ? 'ON FIRE x' + m : 'STREAK x' + m, 'streak');
+      if (CP.Storage.data.settings.popups) CP.UI.banner(CP.t(s >= 50 ? 'LEGENDARY' : s >= 25 ? 'UNSTOPPABLE' : s >= 15 ? 'ON FIRE' : 'STREAK') + ' x' + m, 'streak');
       const r = $('hudStreak').getBoundingClientRect();
       CP.FX.burst(r.left + r.width / 2, r.top + r.height / 2, '#ffd93b', s >= 15);
     },
@@ -406,7 +406,7 @@
     // one place decides what a mistake costs in each mode
     miss(i, reason) {
       if (this.mode === 'tutorial' || this.mode === 'practice') { this.softMiss(i); return; }
-      if (this.used && this.used.armed) { this.used.armed = false; this.recover(i, '🛡️ SECOND CHANCE!'); this.updatePowerBar(); return; }
+      if (this.used && this.used.armed) { this.used.armed = false; this.recover(i, '🛡️ ' + CP.t('SECOND CHANCE!')); this.updatePowerBar(); return; }
       if (this.mode === 'rush') { this.rushLeft = Math.max(0, this.rushLeft - T.rushPenalty); this.recover(i, '-' + T.rushPenalty + ' s'); return; }
       if (this.mode === 'endless' && this.lives > 1) { this.lives--; this.run.livesLost++; this.recover(i, '-1 ♥'); return; }
       if (this.mode === 'endless') { this.lives = 0; this.run.livesLost++; }
@@ -450,20 +450,22 @@
       const d = CP.Storage.data;
       // freeze and hint only help during a round; second chance can be armed any time
       if (id !== 'chance' && !(this.phase === 'play' || (id === 'freeze' && this.phase === 'show'))) return;
-      if (!CP.Power.use(d.power, this.used, id, this.mode)) return;
+      if (!this.powerOn() || !CP.Power.use(d.power, this.used, id, this.mode)) return;
       this.run.powerUsed++;
       CP.Storage.save();
       CP.Audio.reward(); CP.Audio.vibrate(20);
-      if (id === 'freeze') { this.freeze = T.freezeTime; $('timerFill').classList.add('frozen'); CP.UI.banner('❄️ TIME FREEZE', 'freeze'); }
-      if (id === 'chance') CP.UI.banner('🛡️ SECOND CHANCE READY', 'chance');
+      if (id === 'freeze') { this.freeze = T.freezeTime; $('timerFill').classList.add('frozen'); CP.UI.banner('❄️ ' + CP.t('TIME FREEZE'), 'freeze'); }
+      if (id === 'chance') CP.UI.banner('🛡️ ' + CP.t('SECOND CHANCE READY'), 'chance');
       if (id === 'hint') {
         CP.Power.hintTiles(this.ch, this.elapsed).forEach(k => this.tileEls[k].classList.add('dim'));
-        CP.UI.banner('💡 HINT', 'hint');
+        CP.UI.banner('💡 ' + CP.t('HINT'), 'hint');
       }
       this.updatePowerBar();
     },
+    // power-ups need the mode to allow them AND the player to have unlocked them (after 3 games)
+    powerOn() { return CP.Power.allowed(this.mode) && CP.Features.has('power'); },
     updatePowerBar() {
-      const bar = $('powerBar'), allowed = CP.Power.allowed(this.mode);
+      const bar = $('powerBar'), allowed = this.powerOn();
       bar.hidden = !allowed;
       if (!allowed || !this.used) return;
       const inv = CP.Storage.data.power;
@@ -546,36 +548,36 @@
       CP.FX.setMood({ energy: 0, boss: false, danger: false });
       const out = this.record(), d = CP.Storage.data, mode = this.mode, M = CP.MODES[mode];
       const bestKey = { normal: 'bestScore', endless: 'bestEndless', rush: 'bestRush', mystery: 'bestMystery' }[mode];
-      $('overReason').textContent = reason === 'complete' ? (this.daily ? 'DAILY COMPLETE!' : 'CHALLENGE COMPLETE!') :
-        reason === 'rush' ? "TIME! RUSH OVER" : reason === 'lives' ? 'OUT OF LIVES' : reason === 'time' ? "TIME'S UP" : 'WRONG COLOR';
+      $('overReason').textContent = CP.t(reason === 'complete' ? (this.daily ? 'DAILY COMPLETE!' : 'CHALLENGE COMPLETE!') :
+        reason === 'rush' ? "TIME! RUSH OVER" : reason === 'lives' ? 'OUT OF LIVES' : reason === 'time' ? "TIME'S UP" : 'WRONG COLOR');
       $('overReason').style.color = reason === 'complete' || reason === 'rush' ? 'var(--ok)' : '';
-      $('overMode').textContent = this.daily ? 'Daily challenge · ' + d.daily.key : mode === 'code' ? 'Challenge code ' + this.code : M.name;
+      $('overMode').textContent = this.daily ? CP.t('Daily challenge') + ' · ' + d.daily.key : mode === 'code' ? CP.t('Challenge code') + ' ' + this.code : CP.t(M.name);
       CP.UI.countUp($('overScore'), 0, this.run.score, 700);
       $('overBest').classList.toggle('on', out.newBest);
       $('overCorrect').textContent = this.run.correct;
       $('overStreak').textContent = this.run.bestStreak;
       $('overBestScore').textContent = this.daily ? d.daily.best : mode === 'code' ? out.codeResult.best : d.stats[bestKey];
-      $('overBestScore').previousElementSibling.textContent = this.daily ? "Today's best" :
-        { normal: 'Best score', endless: 'Best endless', rush: 'Best rush', mystery: 'Best mystery', code: 'Best on code' }[mode];
-      $('overDaily').textContent = !this.daily ? '' : out.dailyRes.rewarded ? '★ Daily star earned!' :
-        d.daily.rewarded ? '★ Already completed today' : (T.dailyTarget - this.run.correct) + ' more correct needed for the daily star';
-      $('overUnlocks').textContent = out.unlocks.length ? '🎨 Unlocked: ' + out.unlocks.map(u => u.name).join(', ') : '';
-      $('overMissions').textContent = out.missions.map(m => '🎯 Mission done: ' + CP.Missions.text(m) + ' (+1 ★)')
-        .concat(out.weekly.map(m => '🏆 Weekly done: ' + CP.Weekly.text(m)))
-        .concat(out.achs.map(a => a.icon + ' Achievement: ' + a.name)).join('\n');
-      $('overCompare').textContent = out.codeResult ? out.codeResult.text : out.ghostBeaten ? '👻 You beat your ghost!' :
-        (out.rank > 0 && M.ghost ? '#' + out.rank + ' in your ' + M.name.toLowerCase() + ' records' : '');
+      $('overBestScore').previousElementSibling.textContent = CP.t(this.daily ? "Today's best" :
+        { normal: 'Best score', endless: 'Best endless', rush: 'Best rush', mystery: 'Best mystery', code: 'Best on code' }[mode]);
+      $('overDaily').textContent = !this.daily ? '' : out.dailyRes.rewarded ? '★ ' + CP.t('Daily star earned!') :
+        d.daily.rewarded ? '★ ' + CP.t('Already completed today') : CP.t('{n} more correct needed for the daily star', { n: T.dailyTarget - this.run.correct });
+      $('overUnlocks').textContent = out.unlocks.length ? '🎨 ' + CP.t('Unlocked:') + ' ' + out.unlocks.map(u => u.name).join(', ') : '';
+      $('overMissions').textContent = out.missions.map(m => '🎯 ' + CP.t('Mission done:') + ' ' + CP.Missions.text(m) + ' (+1 ★)')
+        .concat(out.weekly.map(m => '🏆 ' + CP.t('Weekly done:') + ' ' + CP.Weekly.text(m)))
+        .concat(out.achs.map(a => a.icon + ' ' + CP.t('Achievement:') + ' ' + CP.t(a.name))).join('\n');
+      $('overCompare').textContent = out.codeResult ? out.codeResult.text : out.ghostBeaten ? '👻 ' + CP.t('You beat your ghost!') :
+        (out.rank > 0 && M.ghost ? CP.t('#{n} in your {mode} records', { n: out.rank, mode: CP.t(M.name) }) : '');
       $('overCompare').className = 'over-compare' + (out.codeResult ? ' ' + out.codeResult.result : '');
       $('overNear').textContent = this.daily || out.newBest || mode !== 'normal' ? '' : (CP.Progress.nearBest(this.run.score, d.stats.bestScore) || '');
       // XP and level
       const lv = CP.Levels.progress(d.stats.xp);
-      $('overXPText').textContent = '+' + out.xp + ' XP · Level ' + lv.level + (lv.level > out.levelBefore ? '  ⬆ LEVEL UP!' : '');
+      $('overXPText').textContent = '+' + out.xp + ' XP · ' + CP.t('Level {n}', { n: lv.level }) + (lv.level > out.levelBefore ? '  ⬆ ' + CP.t('LEVEL UP!') : '');
       $('overXPBar').style.width = Math.round(lv.frac * 100) + '%';
       $('overXP').classList.toggle('up', lv.level > out.levelBefore);
-      $('overGifts').textContent = out.gifts.length ? 'Power-ups earned: ' + out.gifts.map(id => CP.POWERUPS[id].icon).join(' ') : '';
+      $('overGifts').textContent = out.gifts.length ? CP.t('Power-ups earned:') + ' ' + out.gifts.map(id => CP.POWERUPS[id].icon).join(' ') : '';
       const nx = CP.Progress.nextUnlock(d.stats);
       $('overNext').hidden = !nx;
-      if (nx) { $('overNextText').textContent = 'Next unlock: ' + nx.name + ' · ' + nx.text; $('overNextBar').style.width = Math.round(nx.frac * 100) + '%'; }
+      if (nx) { $('overNextText').textContent = CP.t('Next unlock:') + ' ' + nx.name + ' · ' + nx.text; $('overNextBar').style.width = Math.round(nx.frac * 100) + '%'; }
       $('btnShareCode').hidden = mode !== 'code';
       this.lastResult = {
         score: this.run.score, bestStreak: this.run.bestStreak, correct: this.run.correct, daily: this.daily, newBest: out.newBest, key: d.daily.key,
@@ -596,15 +598,15 @@
       CP.Audio.wrong(); CP.Audio.vibrate(60);
       if (i != null) { const el = this.tileEls[i]; el.classList.remove('wrong'); void el.offsetWidth; el.classList.add('wrong'); }
       if (this.mode === 'tutorial') {
-        if (i == null) { this.elapsed = 0; this.coach('Too slow! The bar restarts. Tap YELLOW before it runs out.'); }
-        else this.coach('Not that one. Look at the glowing tile!');
+        if (i == null) { this.elapsed = 0; this.coach(CP.t('Too slow! The bar restarts. Tap YELLOW before it runs out.')); }
+        else this.coach(CP.t('Not that one. Look at the glowing tile!'));
         this.showHint(); return;
       }
       // practice: show the answer for a moment, then a new challenge
       this.phase = 'gap'; this.clock = 0.9;
       this.tileEls.forEach((el, k) => { el.classList.remove('hidden'); if (CP.Challenge.isCorrect(ch, ch.tiles[k], this.elapsed)) el.classList.add('answer'); });
       this.setInstr(CP.Challenge.describe(ch, this.elapsed, 'play'));
-      this.coach(i == null ? "Time's up! The outlined tile was right." : 'The outlined tile was right. Keep practising!');
+      this.coach(CP.t(i == null ? "Time's up! The outlined tile was right." : 'The outlined tile was right. Keep practising!'));
     },
     showHint() { this.tileEls.forEach((el, k) => el.classList.toggle('hint', CP.Challenge.isCorrect(this.ch, this.ch.tiles[k], 0))); },
     coach(text) {
@@ -630,11 +632,11 @@
       const prev = +$('hudScore').dataset.v || 0;
       if (prev !== r.score) { CP.UI.countUp($('hudScore'), prev, r.score, 220); $('hudScore').dataset.v = r.score; }
       const bestKey = { normal: 'bestScore', endless: 'bestEndless', rush: 'bestRush', mystery: 'bestMystery' }[mode];
-      $('hudSub').textContent = this.daily ? 'GOAL ' + Math.min(r.correct, T.dailyTarget) + '/' + T.dailyTarget :
-        mode === 'practice' ? 'PRACTICE · ' + r.correct + ' RIGHT' : mode === 'tutorial' ? 'NO TIMER' :
-        mode === 'code' ? 'CODE ' + this.code : 'BEST ' + Math.max(d.stats[bestKey] || 0, r.score);
+      $('hudSub').textContent = this.daily ? CP.t('GOAL') + ' ' + Math.min(r.correct, T.dailyTarget) + '/' + T.dailyTarget :
+        mode === 'practice' ? CP.t('PRACTICE · {n} RIGHT', { n: r.correct }) : mode === 'tutorial' ? CP.t('NO TIMER') :
+        mode === 'code' ? CP.t('CODE') + ' ' + this.code : CP.t('BEST') + ' ' + Math.max(d.stats[bestKey] || 0, r.score);
       $('hudMult').textContent = 'x' + CP.Scoring.multiplier(r.streak);
-      $('hudStreakN').textContent = 'STREAK ' + r.streak;
+      $('hudStreakN').textContent = CP.t('STREAK') + ' ' + r.streak;
       $('hudStreak').classList.toggle('fire', r.streak >= 10);
       const lives = $('hudLives');
       lives.hidden = mode !== 'endless';
@@ -651,7 +653,9 @@
     },
     setInstr(desc) {
       const main = $('instrMain'), sub = $('instrSub'), sw = $('instrSwatch');
-      main.className = 'instr-main' + (desc.strike ? ' strike' : '') + (desc.alert ? ' alert' : '');
+      // translated instructions can be long ("PINDUTIN ANG DILAW"): shrink them so they always fit one or two lines
+      const len = (desc.main || '').length;
+      main.className = 'instr-main' + (desc.strike ? ' strike' : '') + (desc.alert ? ' alert' : '') + (len > 18 ? ' xlong' : len > 12 ? ' long' : '');
       main.style.color = desc.ink ? CP.COLOR[desc.ink].hex : '';
       main.style.textShadow = desc.ink ? '0 0 18px ' + CP.COLOR[desc.ink].hex + '88' : '';
       let html = '';

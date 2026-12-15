@@ -65,14 +65,16 @@ colorpanic/
     js/levels.js                     XP and player levels
     js/records.js                    personal records (local leaderboard), leaderboard front door, ghosts
     js/achievements.js               20 achievements in 3 tiers
+    js/features.js                   feature pacing for new players (what opens when)
+    js/i18n.js                       Filipino and Cebuano translations + page translator
     js/audio.js                      synthesized sound effects, 3 sound packs, music loop, vibration
     js/fx.js                         world backgrounds that react to play, particles, automatic quality
     js/share.js                      draws the 1080x1350 score picture and shares it
     js/ui.js                         screens and every panel (modes, codes, power-ups, worlds, trophy room, recap, ...)
     js/game.js                       the run in every mode: countdown, reveal, timer, taps, power-ups, lives, game over
     js/main.js                       start-up, settings/cosmetics apply, Android hooks
-  tests/logic.test.js                37 Node tests for the rules
-  tests/e2e.test.js                  45 browser tests (Playwright, served from a local test server)
+  tests/logic.test.js                40 Node tests for the rules
+  tests/e2e.test.js                  50 browser tests (Playwright, served from a local test server)
   android/                           Android Studio / Gradle project (WebView shell)
     app/build.gradle                 package name, versions, signing from secrets
     app/src/main/AndroidManifest.xml portrait, no internet permission
@@ -159,6 +161,13 @@ See `CHANGELOG.md` (2.0) for the full list. In short:
 - **Worlds:** Neon City, Galaxy, Lava, Ocean, Digital Dimension (by level) + 6 bonus worlds.
 - **Quality:** smoother difficulty, animations, smarter tutorial, expanded statistics, automatic graphics quality.
 
+### Update 2.1: friendlier for new players, Filipino and Cebuano ✅
+- **Features open step by step:** first just PLAY; after 1 game Daily, Challenges, Style and Trophy Room; after 3 games Modes and Power-ups; at level 3 Mystery, Challenge Codes and Worlds. Locked buttons say what's needed, and each newly opened feature glows with a "NEW" message. Experienced saves keep everything open.
+- **Clearer labels:** PLAY says "CLASSIC"; every mode card has a tag (1 MISTAKE = OVER, 3 LIVES ♥♥♥, 60 SECONDS, HIDDEN RULES, VS A FRIEND, NO PRESSURE) and shows your best; the Modes screen explains that PLAY = Classic.
+- **Languages:** English, Filipino and Cebuano (Settings → Language; *Auto* follows the phone). Long instructions shrink to fit.
+- **Comfort:** Larger text, Left-handed layout, and a switch for score pop-ups.
+- **Release checklist** at the top of `store/RELEASE.md`.
+
 ## Build the Android APK yourself (optional)
 The GitHub workflow does this for you. To build on your own computer you need Android Studio (it includes the Android SDK and Java 17):
 1. Android Studio → **Open** → choose the `colorpanic/android` folder. Wait for "Gradle sync" to finish.
@@ -189,6 +198,7 @@ This writes `colorpanic/dist/color-panic-single-file.html`. It needs no packages
 - Online leaderboards are not built (the Records screen says so). `docs/LEADERBOARD.md` explains how to add them.
 - Boss rounds come every 10 correct answers instead of "every 50 points": with this scoring, 50 points is only 2–3 answers. Change `bossEvery` in `web/js/config.js` if you want a different rhythm.
 - Automatic graphics quality was tested by simulating slow frames, not on a real low-end phone.
+- The Filipino and Cebuano translations were written without a native-speaker review. Please have them checked before release (Settings → Language to see them).
 
 ## Real-phone checklist
 1. Install `app-debug.apk`. The icon and splash look right.

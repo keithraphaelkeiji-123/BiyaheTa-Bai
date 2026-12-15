@@ -9,7 +9,7 @@ const URL = 'file://' + path.resolve(__dirname, '../web/index.html');
 const OUT = path.resolve(__dirname, '../store/graphics');
 // a believable save so the menus show progress (this is only used for the pictures)
 const SAVE = { firstRun: false, stats: { games: 42, totalScore: 21000, bestScore: 1240, totalCorrect: 760, bestStreak: 31, bestDaily: 690, dailyStars: 4, playSeconds: 5400, xp: 3200, bestEndless: 1800, bestRush: 520 },
-  cosmetics: { theme: 'synthwave', tiles: 'neon', particles: 'stars', sounds: 'arcade', seen: [] }, settings: { music: false, tutorial: false }, seenTips: ['power', 'boss', 'endless', 'rush', 'mystery', 'code'] };
+  cosmetics: { theme: 'synthwave', tiles: 'neon', particles: 'stars', sounds: 'arcade', seen: [] }, allUnlocked: true, settings: { music: false, tutorial: false }, seenTips: ['power', 'boss', 'endless', 'rush', 'mystery', 'code'] };
 
 (async () => {
   fs.mkdirSync(OUT, { recursive: true });

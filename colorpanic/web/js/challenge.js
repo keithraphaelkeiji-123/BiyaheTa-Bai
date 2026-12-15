@@ -71,7 +71,7 @@
     },
 
     // a readable name for the rule(s), e.g. "REVERSE + FAKE INK + MOVING"
-    title(ch) { return [CP.MECHANICS[ch.mech].title].concat((ch.mods || []).map(m => CP.MODS[m].title)).join(' + '); },
+    title(ch) { return [CP.t(CP.MECHANICS[ch.mech].title)].concat((ch.mods || []).map(m => CP.t(CP.MODS[m].title))).join(' + '); },
 
     // the colour that counts as the target at `elapsed` seconds into the round
     currentTarget(ch, elapsed) { return ch.mech === 'switch' && elapsed >= ch.switchAt ? ch.target2 : ch.target; },
@@ -100,22 +100,22 @@
     describe(ch, elapsed, phase) {
       const d = this.describeBase(ch, elapsed, phase), mods = ch.mods || [];
       if (mods.includes('fake') && ch.mech !== 'fake' && d.main && d.main !== '?') {
-        d.ink = ch.ink; d.fake = true; d.sub = 'READ THE WORD' + (d.sub ? ' · ' + d.sub : '');
+        d.ink = ch.ink; d.fake = true; d.sub = CP.t('READ THE WORD') + (d.sub ? ' · ' + d.sub : '');
       }
-      if (mods.includes('moving') && ch.mech !== 'moving') d.sub = (d.sub ? d.sub + ' · ' : '') + 'FOLLOW IT!';
+      if (mods.includes('moving') && ch.mech !== 'moving') d.sub = (d.sub ? d.sub + ' · ' : '') + CP.t('FOLLOW IT!');
       return d;
     },
     describeBase(ch, elapsed, phase) {
-      const cur = this.currentTarget(ch, elapsed || 0), name = CP.COLOR[cur].name;
+      const cur = this.currentTarget(ch, elapsed || 0), c = CP.t(CP.COLOR[cur].name), t = CP.t;
       switch (ch.mech) {
-        case 'match': return { main: '', sub: 'TAP THIS COLOR', swatch: cur };
-        case 'reverse': return { main: 'NOT ' + name, sub: 'TAP ANY OTHER COLOR', ink: cur, strike: true };
-        case 'fake': return { main: name, sub: 'TAP THE WORD, NOT THE INK', ink: ch.ink, fake: true };
-        case 'double': return { main: 'BOTH ' + name, sub: 'TAP 2 TILES', ink: cur };
-        case 'switch': return elapsed >= ch.switchAt ? { main: 'TAP ' + name, sub: 'SWITCHED!', ink: cur, alert: true } : { main: 'TAP ' + name, sub: 'WAIT FOR IT...', ink: cur };
-        case 'moving': return { main: 'TAP ' + name, sub: 'FOLLOW IT!', ink: cur };
-        case 'memory': return phase === 'show' ? { main: '', sub: 'REMEMBER THIS COLOR', swatch: cur } : { main: '?', sub: 'TAP THE COLOR YOU SAW' };
-        default: return { main: 'TAP ' + name, sub: '', ink: cur };
+        case 'match': return { main: '', sub: t('TAP THIS COLOR'), swatch: cur };
+        case 'reverse': return { main: t('NOT {c}', { c }), sub: t('TAP ANY OTHER COLOR'), ink: cur, strike: true };
+        case 'fake': return { main: c, sub: t('TAP THE WORD, NOT THE INK'), ink: ch.ink, fake: true };
+        case 'double': return { main: t('BOTH {c}', { c }), sub: t('TAP 2 TILES'), ink: cur };
+        case 'switch': return elapsed >= ch.switchAt ? { main: t('TAP {c}', { c }), sub: t('SWITCHED!'), ink: cur, alert: true } : { main: t('TAP {c}', { c }), sub: t('WAIT FOR IT...'), ink: cur };
+        case 'moving': return { main: t('TAP {c}', { c }), sub: t('FOLLOW IT!'), ink: cur };
+        case 'memory': return phase === 'show' ? { main: '', sub: t('REMEMBER THIS COLOR'), swatch: cur } : { main: '?', sub: t('TAP THE COLOR YOU SAW') };
+        default: return { main: t('TAP {c}', { c }), sub: '', ink: cur };
       }
     }
   };
