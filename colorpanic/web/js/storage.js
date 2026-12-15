@@ -28,11 +28,37 @@
     return base;
   }
 
+  // Defence in depth: a save is only data on this phone, but it could be corrupted or edited by hand.
+  // Every value is forced back into its expected shape before the game uses it.
+  const num = (v, max) => (typeof v === 'number' && isFinite(v) ? Math.max(0, Math.min(max, v)) : 0);
+  const idList = (arr, ok, max) => (Array.isArray(arr) ? arr.filter(x => typeof x === 'string' && ok(x)) : []).slice(-max);
+  const DAY = /^\d{4}-\d{2}-\d{2}$/, ID = /^[a-z]{1,12}(:[a-z]{1,12})?$/;
+  function clean(d) {
+    for (const k in d.stats) d.stats[k] = Math.round(num(d.stats[k], 1e9));
+    d.settings.sfx = num(d.settings.sfx, 1); d.settings.musicVol = num(d.settings.musicVol, 1);
+    d.daily.best = Math.round(num(d.daily.best, 1e9));
+    if (!DAY.test(d.daily.key)) d.daily.key = '';
+    d.days = idList(d.days, x => DAY.test(x), 60);
+    const mechs = CP.MECH_ORDER || [];
+    d.seenMech = idList(d.seenMech, x => mechs.includes(x), 20);
+    d.cosmetics.seen = idList(d.cosmetics.seen, x => ID.test(x), 100);
+    for (const k of ['theme', 'tiles', 'particles', 'sounds']) if (!ID.test(d.cosmetics[k])) d.cosmetics[k] = DEFAULTS().cosmetics[k];
+    const types = CP.Missions ? Object.keys(CP.Missions.TEMPLATES) : [];
+    const list = Array.isArray(d.missions.list) ? d.missions.list : [];
+    const good = list.filter(m => m && types.includes(m.type) && (m.type !== 'rule' || mechs.includes(m.mech)) &&
+      typeof m.goal === 'number' && m.goal >= 1 && m.goal <= 1e6 && typeof m.prog === 'number' && typeof m.done === 'boolean')
+      .map(m => ({ type: m.type, mech: m.type === 'rule' ? m.mech : undefined, goal: Math.round(m.goal), prog: Math.round(num(m.prog, m.goal)), done: m.done }));
+    d.missions.list = good.length === 3 ? good : [];   // an empty list makes the game build today's missions again
+    if (!DAY.test(d.missions.key)) d.missions.key = '';
+    return d;
+  }
+
   CP.Storage = {
+    clean,
     data: DEFAULTS(),
     available: true,
     load() {
-      try { const raw = root.localStorage && root.localStorage.getItem(KEY); this.data = merge(DEFAULTS(), raw ? JSON.parse(raw) : null); }
+      try { const raw = root.localStorage && root.localStorage.getItem(KEY); this.data = clean(merge(DEFAULTS(), raw ? JSON.parse(raw) : null)); }
       catch (e) { this.available = false; this.data = DEFAULTS(); }
       return this.data;
     },

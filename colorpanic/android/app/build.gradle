@@ -43,7 +43,10 @@ android {
 
     buildTypes {
         release {
-            minifyEnabled false
+            // R8 shrinks and obfuscates the Java code and removes unused resources
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
             if (hasSigning) signingConfig signingConfigs.release
         }
     }
@@ -56,5 +59,7 @@ android {
 
 dependencies {
     // FileProvider, used to share the score picture
-    implementation 'androidx.core:core:1.13.1'
+    implementation 'androidx.core:core:1.16.0'
+    // WebViewAssetLoader: serves the game from a secure https:// address instead of file://
+    implementation 'androidx.webkit:webkit:1.13.0'
 }

@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#07060f">
+<!-- Security: only the game's own files may run. No network connections, no plugins, no forms, no framing. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src data: blob:; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
 <title>COLOR PANIC</title>
 <link rel="stylesheet" href="css/style.css">
 </head>
@@ -96,7 +99,7 @@
       <div class="set-row"><span>Reduced motion<small>Calmer background, no shaking</small></span><button class="toggle" id="setMotion" role="switch"></button></div>
       <div class="row2"><button class="btn-sec" id="btnHowTo">HOW TO PLAY</button><button class="btn-sec" id="btnTutorial">TUTORIAL</button></div>
       <button class="btn-danger" id="btnReset">RESET PROGRESS</button>
-      <p class="fine">COLOR PANIC v1.1 · Works offline · No ads · No data leaves your phone</p>
+      <p class="fine">COLOR PANIC v1.2 · Works offline · No ads · No data leaves your phone</p>
     </div>
   </div>
 </div>

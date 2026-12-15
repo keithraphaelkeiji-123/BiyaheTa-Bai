@@ -3,63 +3,98 @@ package com.colorpanic.game;
 import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.content.Intent;
+import android.graphics.Bitmap;
 import android.graphics.Color;
 import android.net.Uri;
-import android.util.Base64;
-import android.webkit.JavascriptInterface;
-import androidx.core.content.FileProvider;
-import java.io.File;
-import java.io.FileOutputStream;
 import android.os.Build;
 import android.os.Bundle;
+import android.util.Base64;
 import android.view.View;
 import android.view.Window;
 import android.view.WindowInsets;
 import android.view.WindowInsetsController;
 import android.view.WindowManager;
+import android.webkit.JavascriptInterface;
 import android.webkit.RenderProcessGoneDetail;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceRequest;
+import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.window.OnBackInvokedDispatcher;
+import androidx.core.content.FileProvider;
+import androidx.webkit.WebViewAssetLoader;
+import java.io.File;
+import java.io.FileOutputStream;
 
 /**
- * COLOR PANIC: shows the HTML5 game (assets/index.html, copied from colorpanic/web) full screen.
- * The game works fully offline. This class only connects Android events to the game:
+ * COLOR PANIC: shows the HTML5 game (assets/, copied from colorpanic/web) full screen. Fully offline.
+ *
+ * Security:
+ *  - The game is served by WebViewAssetLoader from https://appassets.androidplatform.net/assets/ (a secure,
+ *    app-private address), so the WebView needs NO file access at all.
+ *  - Only that address may load; every other navigation is blocked. The app has no INTERNET permission.
+ *  - The JavaScript bridge (window.CPShare) only answers while the game page is loaded, and checks its input.
+ *
+ * Android events connected to the game:
  *   app goes to background -> window.cpPause()   (the game pauses and mutes)
  *   app comes back         -> window.cpResume()  (sound resumes; the game stays paused until RESUME is tapped)
  *   back button            -> window.cpBack()    (closes panels / pauses; returns false on the main menu -> app closes)
- * It also gives the game window.CPShare.shareImage(pngDataUrl, text) to open the phone's share sheet.
  */
 public class MainActivity extends Activity {
+    static final String HOST = "appassets.androidplatform.net";
+    static final String START_URL = "https://" + HOST + "/assets/index.html";
+    private static final int MAX_PICTURE_CHARS = 8 * 1024 * 1024;   // a 1080x1350 PNG is far smaller
+    private static final int MAX_TEXT_CHARS = 300;
+
     private WebView web;
+    private WebViewAssetLoader assets;
+    /** true only while our own game page is shown (set on the UI thread, read by the bridge thread) */
+    private volatile boolean trustedPage = false;
+
+    static boolean isGameUrl(Uri u) {
+        return u != null && "https".equals(u.getScheme()) && HOST.equals(u.getHost())
+                && u.getPath() != null && u.getPath().startsWith("/assets/");
+    }
 
     /** Shares the score picture through the phone's share sheet. Nothing is uploaded by the app itself. */
     private class Share {
         @JavascriptInterface
         public void shareImage(String dataUrl, String text) {
+            if (!trustedPage) return;
+            String prefix = "data:image/png;base64,";
+            if (dataUrl == null || !dataUrl.startsWith(prefix) || dataUrl.length() > MAX_PICTURE_CHARS) return;
+            String safeText = clean(text);
             try {
-                byte[] png = Base64.decode(dataUrl.substring(dataUrl.indexOf(',') + 1), Base64.DEFAULT);
+                byte[] png = Base64.decode(dataUrl.substring(prefix.length()), Base64.DEFAULT);
+                // must really be a PNG file (8-byte signature)
+                if (png.length < 8 || (png[0] & 0xFF) != 0x89 || png[1] != 'P' || png[2] != 'N' || png[3] != 'G') return;
                 File dir = new File(getCacheDir(), "shared");
-                dir.mkdirs();
-                File f = new File(dir, "color-panic-score.png");
+                if (!dir.exists() && !dir.mkdirs()) { shareText(safeText); return; }
+                File f = new File(dir, "color-panic-score.png");   // fixed name: the page cannot choose a path
                 try (FileOutputStream out = new FileOutputStream(f)) { out.write(png); }
                 Uri uri = FileProvider.getUriForFile(MainActivity.this, getPackageName() + ".files", f);
                 Intent send = new Intent(Intent.ACTION_SEND).setType("image/png")
-                        .putExtra(Intent.EXTRA_STREAM, uri).putExtra(Intent.EXTRA_TEXT, text)
+                        .putExtra(Intent.EXTRA_STREAM, uri).putExtra(Intent.EXTRA_TEXT, safeText)
                         .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
-                runOnUiThread(() -> startActivity(Intent.createChooser(send, null)));
+                runOnUiThread(() -> { try { startActivity(Intent.createChooser(send, null)); } catch (Exception ignored) { } });
             } catch (Exception e) {
-                shareText(text);
+                shareText(safeText);
             }
         }
 
         @JavascriptInterface
         public void shareText(String text) {
-            Intent send = new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text);
+            if (!trustedPage) return;
+            Intent send = new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, clean(text));
             runOnUiThread(() -> { try { startActivity(Intent.createChooser(send, null)); } catch (Exception ignored) { } });
+        }
+
+        private String clean(String text) {
+            if (text == null) return "";
+            String t = text.replaceAll("[\\p{Cntrl}&&[^\\n]]", "");
+            return t.length() > MAX_TEXT_CHARS ? t.substring(0, MAX_TEXT_CHARS) : t;
         }
     }
 
@@ -74,17 +109,27 @@ public class MainActivity extends Activity {
                     WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
         }
 
+        // assets/ -> https://appassets.androidplatform.net/assets/
+        assets = new WebViewAssetLoader.Builder()
+                .setDomain(HOST)
+                .addPathHandler("/assets/", new WebViewAssetLoader.AssetsPathHandler(this))
+                .build();
+
         web = new WebView(this);
         web.setBackgroundColor(Color.parseColor("#07060F"));
         WebSettings s = web.getSettings();
         s.setJavaScriptEnabled(true);
-        s.setDomStorageEnabled(true);           // saves scores, statistics and settings (localStorage)
+        s.setDomStorageEnabled(true);            // saves scores, statistics and settings (localStorage)
         s.setMediaPlaybackRequiresUserGesture(false);
-        s.setAllowFileAccess(true);             // only to read the bundled game files
+        s.setAllowFileAccess(false);             // not needed: files come through the asset loader
         s.setAllowContentAccess(false);
+        s.setGeolocationEnabled(false);
+        s.setJavaScriptCanOpenWindowsAutomatically(false);
+        s.setSupportMultipleWindows(false);
         s.setSupportZoom(false);
         s.setBuiltInZoomControls(false);
-        s.setTextZoom(100);                     // the game sizes its own text; avoids broken layouts with huge system fonts
+        s.setTextZoom(100);                      // the game sizes its own text; avoids broken layouts with huge system fonts
+        s.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
         web.setOverScrollMode(View.OVER_SCROLL_NEVER);
         web.setVerticalScrollBarEnabled(false);
         web.setHorizontalScrollBarEnabled(false);
@@ -93,20 +138,36 @@ public class MainActivity extends Activity {
         web.addJavascriptInterface(new Share(), "CPShare");
         web.setWebViewClient(new WebViewClient() {
             @Override
+            public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
+                Uri u = request.getUrl();
+                if (isGameUrl(u)) return assets.shouldInterceptRequest(u);
+                // data: URLs (the share picture) are handled by the WebView itself; anything else is refused
+                if ("data".equals(u.getScheme())) return null;
+                return new WebResourceResponse("text/plain", "utf-8", 403, "Blocked", null, null);
+            }
+
+            @Override
             public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
-                // the game never navigates away; block anything that is not a bundled file
-                return !request.getUrl().toString().startsWith("file:///android_asset/");
+                // the game never navigates away; block anything that is not the bundled game
+                return !isGameUrl(request.getUrl());
+            }
+
+            @Override
+            public void onPageStarted(WebView view, String url, Bitmap favicon) {
+                trustedPage = isGameUrl(Uri.parse(url));
+                super.onPageStarted(view, url, favicon);
             }
 
             @Override
             public boolean onRenderProcessGone(WebView view, RenderProcessGoneDetail detail) {
                 // the web engine was killed (e.g. low memory): rebuild the screen instead of crashing
+                trustedPage = false;
                 recreate();
                 return true;
             }
         });
         setContentView(web);
-        web.loadUrl("file:///android_asset/index.html");
+        web.loadUrl(START_URL);
 
         if (Build.VERSION.SDK_INT >= 33) {
             getOnBackInvokedDispatcher().registerOnBackInvokedCallback(
@@ -166,7 +227,10 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onDestroy() {
-        if (web != null) web.destroy();
+        if (web != null) {
+            web.removeJavascriptInterface("CPShare");
+            web.destroy();
+        }
         super.onDestroy();
     }
 }

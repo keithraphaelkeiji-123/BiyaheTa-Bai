@@ -5,7 +5,22 @@ const path = require('path');
 const assert = require('assert');
 const { chromium } = require('playwright');
 
-const URL = 'file://' + path.resolve(__dirname, '../web/index.html');
+const http = require('http');
+const fs = require('fs');
+
+// The game is served over http from a tiny local server, like the Android app serves it from
+// https://appassets.androidplatform.net (a real web origin, so the Content-Security-Policy applies normally).
+const WEB = path.resolve(__dirname, '../web');
+const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png' };
+const server = http.createServer((req, res) => {
+  const file = path.join(WEB, decodeURIComponent(req.url.split('?')[0]).replace(/^\/+/, '') || 'index.html');
+  if (!file.startsWith(WEB)) { res.writeHead(403); res.end(); return; }
+  fs.readFile(file, (err, data) => {
+    if (err) { res.writeHead(404); res.end(); return; }
+    res.writeHead(200, { 'Content-Type': TYPES[path.extname(file)] || 'application/octet-stream' }); res.end(data);
+  });
+});
+let URL = '';
 const SAVE = 'colorpanic.save';
 const CP_ALL = 8; // number of rules in the game
 let browser, passed = 0, failed = 0;
@@ -64,12 +79,50 @@ const saved = page => page.evaluate(k => JSON.parse(localStorage.getItem(k)), SA
 async function test(name, fn) {
   if (process.env.ONLY && !name.includes(process.env.ONLY)) return;
   try { await fn(); passed++; console.log('  ok   ' + name); }
-  catch (e) { failed++; console.log('  FAIL ' + name + '\n       ' + (e && e.stack || e).toString().split('\n').slice(0, 3).join('\n       ')); }
+  catch (e) { failed++; console.log('  FAIL ' + name + '\n       ' + (e && e.stack || e).toString().split('\n').slice(0, 12).join('\n       ')); }
 }
 
 (async () => {
+  await new Promise(r => server.listen(0, '127.0.0.1', r));
+  URL = 'http://127.0.0.1:' + server.address().port + '/index.html';
   browser = await chromium.launch();
   console.log('COLOR PANIC browser tests');
+
+  await test('security: injected HTML cannot run scripts, and the page cannot reach the network', async () => {
+    const { ctx, page } = await openGame();
+    await page.evaluate(() => { document.getElementById('toast').innerHTML = '<img src="x" onerror="window.__pwned = 1">'; });
+    await page.waitForTimeout(300);
+    assert.strictEqual(await page.evaluate(() => window.__pwned), undefined, 'inline event handler must be blocked');
+    const blocked = await page.evaluate(() => fetch('https://example.com/').then(() => false, () => true));
+    assert(blocked, 'network request must be blocked');
+    await ctx.close();
+  });
+
+  await test('security: a tampered save is cleaned and cannot inject code', async () => {
+    const { ctx, page } = await openGame();
+    const evil = '<img src=x onerror="window.__pwned=1">';
+    await page.evaluate(([k, evil]) => localStorage.setItem(k, JSON.stringify({
+      firstRun: false,
+      stats: { bestScore: -50, games: 1e99, totalCorrect: 12 },
+      settings: { sfx: 99 },
+      days: ['2026-01-01', evil, 5],
+      seenMech: ['basic', evil],
+      cosmetics: { theme: evil, seen: [evil] },
+      missions: { key: '2026-12-15', list: [{ type: 'games', goal: evil, prog: 0, done: false }, { type: evil }, { type: 'rule', mech: evil, goal: 3, prog: 0, done: false }] }
+    })), [SAVE, evil]);
+    await page.reload(); await page.waitForFunction(() => !document.getElementById('splash'));
+    await click(page, '#btnMissions');
+    assert.strictEqual(await page.locator('.mission').count(), 3, 'fresh valid missions');
+    await click(page, '#ov-missions [data-close]');
+    await click(page, '#btnStats');
+    const d = await page.evaluate(() => CP.Storage.data);
+    assert.strictEqual(d.stats.bestScore, 0); assert.strictEqual(d.stats.games, 1e9); assert.strictEqual(d.settings.sfx, 1);
+    assert.deepStrictEqual(d.days, ['2026-01-01']); assert.deepStrictEqual(d.seenMech, ['basic']);
+    assert.strictEqual(d.cosmetics.theme, 'midnight'); assert(d.cosmetics.seen.every(x => /^[a-z]+:[a-z]+$/.test(x)), 'no injected ids');
+    assert.strictEqual(await page.evaluate(() => window.__pwned), undefined);
+    assert.deepStrictEqual(page.errors, []);
+    await ctx.close();
+  });
 
   await test('first launch: tutorial with no timer, mistakes teach, then "You\'re ready"', async () => {
     const { ctx, page } = await openGame({ firstRun: true });
@@ -420,6 +473,7 @@ async function test(name, fn) {
   }
 
   await browser.close();
+  server.close();
   console.log(`\n${passed} passed, ${failed} failed`);
   process.exit(failed ? 1 : 0);
 })();

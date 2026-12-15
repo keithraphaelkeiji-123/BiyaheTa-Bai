@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 6-11 backup: only the game's saved progress (scores, settings), never the cache (shared pictures). -->
+<full-backup-content>
+    <include domain="root" path="app_webview/" />
+</full-backup-content>

@@ -26,7 +26,7 @@ node tests/logic.test.js
 Browser tests play the real game in a hidden Chrome:
 ```
 cd colorpanic
-npm install
+npm ci
 npx playwright install chromium
 node tests/e2e.test.js
 ```
@@ -39,7 +39,8 @@ GitHub Actions runs both on every push (job `test`).
 .github/workflows/colorpanic.yml     cloud build: tests + APK + AAB
 colorpanic/
   README.md                          this file
-  package.json                       test / tool commands (only Playwright as a dev tool)
+  package.json, package-lock.json    test / tool commands (only Playwright as a dev tool, exact locked version)
+  SECURITY.md                        every security protection and why
   docs/ARCHITECTURE.md               Phase 1: engine comparison, decision, structure
   web/                               THE GAME (copied into the Android app as assets)
     index.html                       all screens and panels (markup only)
@@ -62,7 +63,7 @@ colorpanic/
     js/game.js                       the run (normal, daily, practice, tutorial): countdown, timer, taps, pause, game over, saving
     js/main.js                       start-up, settings/cosmetics apply, Android hooks
   tests/logic.test.js                21 Node tests for the rules
-  tests/e2e.test.js                  23 browser tests (Playwright)
+  tests/e2e.test.js                  25 browser tests (Playwright, served from a local test server)
   android/                           Android Studio / Gradle project (WebView shell)
     app/build.gradle                 package name, versions, signing from secrets
     app/src/main/AndroidManifest.xml portrait, no internet permission
@@ -128,7 +129,16 @@ To change the difficulty, edit only `CP.TUNE` and `CP.MECHANICS` in `web/js/conf
 - **Share:** a 1080×1350 score picture. The Android app uses the phone's share sheet; browsers use Web Share, or show the picture to long-press.
 - **Bugs fixed:** a wrong tile's shake animation made it jump to the top-left corner for 0.4 s (it now shakes in place); the board no longer shifts when a practice hint appears. Both have regression tests.
 
+### Update 1.2: security and updates ✅
+- **Android:** the game is now served from a secure in-app https address (WebViewAssetLoader) with file access off. Only the game page may load, the share bridge checks its input, unencrypted traffic is refused, backups contain only game progress, and the release build is shrunk by R8.
+- **Game page:** a Content-Security-Policy blocks injected scripts and all network access; saved data is cleaned on load and escaped before display.
+- **Build:** least-privilege token, actions pinned to exact commits, Gradle wrapper check, locked and audited test tools, the signing key deleted after each build, and Dependabot for future updates.
+- **Updated:** GitHub Actions (checkout 7, setup-node 7, setup-java 6, upload-artifact 7), Node 24 in CI, Playwright 1.66.0, Gradle 8.14.9, androidx.core 1.16.0; added androidx.webkit 1.13.0.
+- **Tests:** 2 new security tests (blocked injection and network; a tampered save). Details are in `SECURITY.md`.
+
 ## Known limitations (honest list)
+- The Android Gradle plugin stays at 8.12.0: Google's library server is blocked from my machine, so I couldn't check which newer version is safe to use. Dependabot will open a pull request for it on GitHub.
+- Because the app now loads from a new secure address, scores saved by an earlier test APK on your phone start fresh once. Nobody else has the app yet, so nobody else is affected.
 - I could not build the APK on this machine (the Android SDK download is blocked here), so the Android build is verified only by GitHub Actions. Check that the `android` job is green.
 - I have not run it on a physical phone. Please try the checklist below.
 - Sound is generated in code. The tests check that it runs without errors, but nobody has judged how it sounds on a phone speaker yet. Music only starts after your first tap (a browser/Android rule).

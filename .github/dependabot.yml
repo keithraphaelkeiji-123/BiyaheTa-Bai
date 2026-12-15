@@ -1,0 +1,22 @@
+# Dependabot opens a pull request when a newer version of something COLOR PANIC uses is released.
+# Review and merge them like any change; the workflow runs all tests and builds the app for each one.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      actions:
+        patterns: ['*']
+
+  - package-ecosystem: npm
+    directory: /colorpanic
+    schedule:
+      interval: monthly
+
+  # Android Gradle plugin, AndroidX libraries and the Gradle wrapper
+  - package-ecosystem: gradle
+    directory: /colorpanic/android
+    schedule:
+      interval: monthly

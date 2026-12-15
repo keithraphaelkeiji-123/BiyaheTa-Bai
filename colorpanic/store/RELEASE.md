@@ -64,6 +64,8 @@ Play requires a public privacy-policy URL. Easiest free option:
 5. Afterwards: **Production → Create release** → upload the newest `.aab` → **Review release** → **Start rollout**. Google reviews it (usually hours to a few days).
 
 ## 7. Updating the game later
+Dependabot opens pull requests for newer library and tool versions about once a month. Merge one when its checks are green.
+
 Change files in `colorpanic/web/`, push. The workflow gives each build a higher `versionCode` automatically (it uses the run number). Upload the new `.aab` as a new release.
 
 ## Screenshot and graphic requirements (Google Play, for reference)
@@ -77,7 +79,8 @@ Change files in `colorpanic/web/`, push. The workflow gives each build a higher 
 To remake the graphics after changing the look:
 ```
 cd colorpanic
-npm install
+npm ci
+npx playwright install chromium
 node tools/make-icons.js
 node tools/store-screenshots.js
 ```

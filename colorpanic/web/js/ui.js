@@ -4,6 +4,8 @@
   'use strict';
   const CP = root.CP = root.CP || {};
   const $ = id => document.getElementById(id);
+  // escape text before it is put into HTML (all game texts are ours, but values come from the save)
+  const esc = v => String(v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
   const LOGO = [['C', 'O', 'L', 'O', 'R'], ['P', 'A', 'N', 'I', 'C']];
   const LOGO_COLORS = ['#ff3b5c', '#ffd93b', '#2fe08a', '#22e3f2', '#3d7bff', '#a45cff', '#ff4fd1', '#ff8a2b', '#ffd93b', '#ff3b5c'];
@@ -154,7 +156,7 @@
     fillStats() {
       const d = CP.Storage.data;
       $('statGrid').innerHTML = CP.Stats.rows(d.stats, CP.Daily.streak(d.days, CP.Daily.key()))
-        .map(([k, v]) => '<div><span>' + k + '</span><b>' + v + '</b></div>').join('');
+        .map(([k, v]) => '<div><span>' + esc(k) + '</span><b>' + esc(v) + '</b></div>').join('');
     },
 
     // ----- style (cosmetics) -----
@@ -210,8 +212,8 @@
       $('missionDot').classList.remove('on');
       $('missionList').innerHTML = d.missions.list.map(m => {
         const pct = Math.round(Math.min(1, m.prog / m.goal) * 100);
-        return '<div class="mission' + (m.done ? ' done' : '') + '"><div class="mission-top"><b>' + CP.Missions.text(m) + '</b><span>' +
-          (m.done ? '★' : m.prog + '/' + m.goal) + '</span></div><div class="bar"><i style="width:' + pct + '%"></i></div></div>';
+        return '<div class="mission' + (m.done ? ' done' : '') + '"><div class="mission-top"><b>' + esc(CP.Missions.text(m)) + '</b><span>' +
+          (m.done ? '★' : esc(m.prog + '/' + m.goal)) + '</span></div><div class="bar"><i style="width:' + pct + '%"></i></div></div>';
       }).join('');
       $('missionTotal').textContent = 'Mission stars: ' + (d.stats.missionStars || 0) + ' ★ · new missions at midnight';
     },
