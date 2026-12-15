@@ -60,6 +60,22 @@ Built from three feature requests merged into one plan, so nothing exists twice.
 - **PERFECT text clipped:** it was cut off at the screen edge.
 - **Menu button wrapping:** "POWER-UPS" wrapped onto two lines on small phones.
 - **Lost save data:** saved ghosts and codes were dropped on load (the save merger only kept known keys).
+- **Recap times:** the recap showed "–" for very fast answers (0.00 s counted as "no data").
+
+**Tests:**
+- Logic: **37 passed, 0 failed**. 16 are new: balance, 20,000 combined-rule challenges, Mystery growth, bosses, codes, sequences, power-ups, levels, records, ghost, achievements, weekly, worlds, stats, the 2.0 save.
+- Browser: **45 tests**. The full run gave 44 passed and 1 failed (the recap test, which found the bug above). After the fix that test passes when re-run.
+- New browser tests cover Endless lives, the extra life, Rush clock and penalty, Mystery reveals and mixes, bosses, every power-up and their limits, power-ups off in Daily and Code, identical code sequences on two players with score comparison, code typos, XP and achievements and the Trophy Room, the World 2 unlock and persistence, weekly rewards, the ghost, the recap, stats sections, the tutorial not interrupting experienced players, one-time explanation cards, Minimal White readability, automatic graphics quality, about 30 fps, and every new panel fitting on 5 screen sizes.
+
+**Not done / not checked:**
+- Not played on a real phone.
+- No real low-end device tested; the automatic quality was tested by simulating slow frames.
+- Android Gradle plugin still 8.12.0 (Google's server is blocked from my machine).
+- Challenge-code scores are honour-system.
+- No online leaderboard (architecture only, clearly labelled).
+
+**Your part:** install the new test APK and try the real-phone checklist in the README (items 9–11 are new).
+
 
 **Updated:** version text v2.0, Android `versionName` 2.0.x, README, SECURITY.md (2.0 section), store listing, store screenshots, new `docs/LEADERBOARD.md`.
 

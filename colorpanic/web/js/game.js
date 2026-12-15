@@ -533,7 +533,7 @@
         powerUsed: run.powerUsed, livesLost: run.livesLost, seconds: this.runSeconds,
         accuracy: run.correct + run.misses ? Math.round(run.correct / (run.correct + run.misses) * 100) : 0,
         avg: times.length ? times.reduce((a, b) => a + b, 0) / times.length : 0, fastest: times.length ? Math.min(...times) : 0,
-        rules: Object.assign({}, this.mechs), xp, xpRun, levelBefore, level: d.stats.level, rank,
+        answered: times.length, rules: Object.assign({}, this.mechs), xp, xpRun, levelBefore, level: d.stats.level, rank,
         ghost: this.ghost ? { score: this.ghost.score, beaten: ghostBeaten } : null
       };
       return { newBest: res.newBest, dailyRes, unlocks, missions, weekly, achs, gifts, xp, levelBefore, rank, ghostBeaten, codeResult };

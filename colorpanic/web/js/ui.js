@@ -424,7 +424,7 @@
         '<div class="recap-head"><small>' + esc(r.mode === 'normal' ? 'CLASSIC' : CP.MODES[r.mode].name) + '</small><b>' + r.score + '</b><span>points</span></div>' +
         '<div class="stat-cells">' + [
           cell('Accuracy', r.accuracy + '%'), cell('Correct', r.correct), cell('Mistakes', r.misses), cell('Best streak', r.bestStreak),
-          cell('Avg answer', r.avg ? r.avg.toFixed(2) + ' s' : '–'), cell('Fastest', r.fastest ? r.fastest.toFixed(2) + ' s' : '–'),
+          cell('Avg answer', r.answered ? r.avg.toFixed(2) + ' s' : '–'), cell('Fastest', r.answered ? r.fastest.toFixed(2) + ' s' : '–'),
           cell('Perfect answers', r.perfects), cell('Bosses beaten', r.bosses), cell('Power-ups used', r.powerUsed), cell('Run time', Math.round(r.seconds) + ' s')
         ].join('') + (r.mode === 'endless' ? cell('Lives lost', r.livesLost) : '') + '</div>' +
         (rules.length ? '<h3 class="sec-title">Special rules solved</h3><div class="chips">' + rules.map(k => '<span>' + esc((CP.MECHANICS[k] || CP.MODS[k]).title) + ' ×' + r.rules[k] + '</span>').join('') + '</div>' : '') +

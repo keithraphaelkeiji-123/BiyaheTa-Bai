@@ -792,7 +792,9 @@ async function test(name, fn) {
     const t = await page.textContent('#recapBody');
     assert(t.includes('Accuracy') && t.includes('86%'), t);       // 6 right, 1 wrong
     assert(t.includes('Avg answer') && t.includes('Fastest') && t.includes('XP'));
-    assert(t.includes('MATCH ×'), 'rules solved listed: ' + t);
+    assert(/Avg answer\d+\.\d\d s/.test(t) && /Fastest\d+\.\d\d s/.test(t), 'answer times shown: ' + t);
+    const rules = await page.evaluate(() => CP.Game.recap.rules);
+    for (const k of Object.keys(rules)) assert(t.includes(' ×' + rules[k]), 'rule ' + k + ' listed');
     assert.strictEqual(await page.evaluate(() => cpBack()), true);
     assert(await page.isVisible('#ov-over.on'), 'back returns to game over');
     await ctx.close();
