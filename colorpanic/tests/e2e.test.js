@@ -70,12 +70,136 @@ async function test(name, fn) {
   browser = await chromium.launch();
   console.log('COLOR PANIC browser tests');
 
-  await test('menu loads without errors; first run shows How to play', async () => {
+  await test('first launch: tutorial with no timer, mistakes teach, then "You\'re ready"', async () => {
     const { ctx, page } = await openGame({ firstRun: true });
-    assert(await page.isVisible('#btnPlay'));
-    assert(await page.isVisible('#ov-howto.on'), 'how to play should open on the first run');
-    assert.strictEqual(await page.textContent('#menuBest'), '0');
+    await page.waitForSelector('#scr-game.on', { timeout: 3000 });
+    assert.strictEqual(await page.evaluate(() => CP.Game.mode), 'tutorial');
+    assert(await page.isVisible('.tile.hint'), 'first step shows the glowing answer');
+    assert((await page.textContent('#coach')).length > 10);
+    await page.waitForTimeout(1200);
+    assert.strictEqual(await page.evaluate(() => CP.Game.elapsed), 0, 'no timer in the tutorial');
+    await solve(page);
+    await tapWrong(page); // step 2: a mistake does not end anything
+    await page.waitForTimeout(200);
+    assert(!(await page.evaluate(() => CP.Game.over)));
+    assert(await page.isVisible('.tile.hint'), 'a mistake shows the hint');
+    await solve(page); await solve(page);
+    await page.waitForSelector('#ov-ready.on', { timeout: 3000 });
+    const s = await saved(page);
+    assert.strictEqual(s.firstRun, false); assert.strictEqual(s.stats.games, 0, 'tutorial is not a game');
+    await click(page, '#btnReadyPlay');
+    assert.strictEqual(await page.evaluate(() => CP.Game.mode), 'normal');
+    await page.reload(); await page.waitForFunction(() => !document.getElementById('splash'));
+    assert(await page.isVisible('#scr-menu.on'), 'no tutorial on the second launch');
     assert.deepStrictEqual(page.errors, []);
+    await ctx.close();
+  });
+
+  await test('practice: one rule only, wrong taps and timeouts never end it, nothing is recorded', async () => {
+    const { ctx, page } = await openGame();
+    await click(page, '#btnPractice');
+    await click(page, '.practice-opt[data-mech="fake"]');
+    for (let k = 0; k < 3; k++) await solve(page);
+    await tapWrong(page);
+    await page.waitForTimeout(150);
+    assert(!(await page.evaluate(() => CP.Game.over)) && !(await page.isVisible('#ov-over.on')));
+    assert(await page.locator('.tile.answer').count() >= 1, 'answer shown');
+    await waitPlay(page);
+    const t = await page.evaluate(() => CP.Game.ch.time);
+    await page.waitForFunction(() => CP.Game.phase === 'gap', null, { timeout: (t + 2) * 1000 }); // timeout -> keeps going
+    await waitPlay(page);
+    assert(!(await page.isVisible('#ov-over.on')));
+    const mechs = await page.evaluate(() => [...new Set(CP.Game.history)]);
+    assert.deepStrictEqual(mechs, ['fake']);
+    await click(page, '#btnPause'); await click(page, '#btnQuit');
+    const s = await saved(page);
+    assert.strictEqual(s.stats.games, 0); assert.strictEqual(s.stats.totalCorrect, 0);
+    assert.deepStrictEqual(page.errors, []);
+    await ctx.close();
+  });
+
+  await test('a wrong tile shakes in place (does not jump to the corner)', async () => {
+    const { ctx, page } = await openGame();
+    await click(page, '#btnPractice'); await click(page, '.practice-opt[data-mech="reverse"]');
+    await waitPlay(page);
+    // the forbidden tile that sits lowest on the board
+    const j = await page.evaluate(() => { const g = CP.Game; let best = -1; g.ch.tiles.forEach((c, i) => { if (c === g.ch.target && (best < 0 || g.slots[i] > g.slots[best])) best = i; }); return best; });
+    const rect = () => page.evaluate(j => { const r = document.querySelector(`.tile[data-i="${j}"]`).getBoundingClientRect(); return [r.left, r.top]; }, j);
+    const [x0, y0] = await rect();
+    await page.dispatchEvent(`.tile[data-i="${j}"]`, 'pointerdown');
+    await page.waitForTimeout(90);
+    const [x1, y1] = await rect();
+    assert(Math.abs(y1 - y0) < 1 && Math.abs(x1 - x0) <= 9, `moved from ${x0},${y0} to ${x1},${y1}`);
+    await ctx.close();
+  });
+
+  await test('missions: progress after a run, mission star and message on game over', async () => {
+    const { ctx, page } = await openGame();
+    // make today's missions known: play 1 game, get 2 correct, earn the daily star
+    await page.evaluate(() => { const m = CP.Storage.data.missions; m.list = [{ type: 'games', goal: 1, prog: 0, done: false }, { type: 'correct', goal: 2, prog: 0, done: false }, { type: 'daily', goal: 1, prog: 0, done: false }]; CP.Storage.save(); CP.UI.refreshMenu(); });
+    assert(await page.isVisible('#missionDot.on'));
+    await click(page, '#btnMissions');
+    assert.strictEqual(await page.locator('.mission').count(), 3);
+    assert(!(await page.isVisible('#missionDot.on')), 'dot clears once seen');
+    await click(page, '#btnMissionPlay');
+    await solve(page); await solve(page); await tapWrong(page);
+    await page.waitForSelector('#ov-over.on', { timeout: 4000 });
+    const txt = await page.textContent('#overMissions');
+    assert(txt.includes('Play 1 games') && txt.includes('Get 2 correct'), txt);
+    const s = await saved(page);
+    assert.strictEqual(s.stats.missionStars, 2);
+    assert.strictEqual(s.missions.list.filter(m => m.done).length, 2);
+    await click(page, '#btnOverMenu');
+    assert.strictEqual(await page.textContent('#missionState'), '2/3 done');
+    await ctx.close();
+  });
+
+  await test('game over: next-unlock progress bar and "so close" message', async () => {
+    const { ctx, page } = await openGame();
+    await page.evaluate(() => { Object.assign(CP.Storage.data.stats, { bestScore: 70, games: 3 }); CP.Storage.save(); });
+    await click(page, '#btnPlay');
+    for (let k = 0; k < 3; k++) await solve(page);
+    const score = await page.evaluate(() => CP.Game.run.score);
+    await tapWrong(page);
+    await page.waitForSelector('#ov-over.on', { timeout: 4000 });
+    assert(await page.isVisible('#overNext'));
+    assert((await page.textContent('#overNextText')).startsWith('Next unlock: '));
+    const w = await page.evaluate(() => parseFloat(document.getElementById('overNextBar').style.width));
+    assert(w > 0 && w <= 100, 'bar ' + w);
+    if (score < 70 && score >= 53) assert((await page.textContent('#overNear')).includes('So close'));
+    if (score > 70) assert(await page.isVisible('#overBest'));
+    await ctx.close();
+  });
+
+  await test('share: a score picture is made and offered', async () => {
+    const { ctx, page } = await openGame();
+    await click(page, '#btnPlay');
+    await solve(page); await tapWrong(page);
+    await page.waitForSelector('#ov-over.on', { timeout: 4000 });
+    await click(page, '#btnShare');
+    await page.waitForSelector('#ov-share.on', { timeout: 4000 });
+    const src = await page.getAttribute('#shareImg', 'src');
+    assert(src.startsWith('data:image/png') && src.length > 20000, 'picture made');
+    const size = await page.evaluate(() => { const i = document.getElementById('shareImg'); return [i.naturalWidth, i.naturalHeight]; });
+    assert.deepStrictEqual(size, [1080, 1350]);
+    assert((await page.textContent('#shareText')).includes('Can you beat me?'));
+    assert.strictEqual(await page.evaluate(() => cpBack()), true);
+    assert(!(await page.isVisible('#ov-share.on')));
+    assert.deepStrictEqual(page.errors, []);
+    await ctx.close();
+  });
+
+  await test('daily week: today lights up after playing, streak counts days in a row', async () => {
+    const { ctx, page } = await openGame({ date: '2026-03-04T09:00:00' });
+    await page.evaluate(() => { CP.Storage.data.days = ['2026-03-02', '2026-03-03']; CP.Storage.save(); });
+    await click(page, '#btnDaily');
+    assert.strictEqual(await page.textContent('#dailyStreak'), '2 day streak');
+    assert.strictEqual(await page.locator('#dailyWeek .day').count(), 7);
+    await click(page, '#btnDailyPlay'); await tapWrong(page);
+    await page.waitForSelector('#ov-over.on', { timeout: 4000 });
+    await click(page, '#btnOverMenu'); await click(page, '#btnDaily');
+    assert.strictEqual(await page.textContent('#dailyStreak'), '3 day streak 🔥');
+    assert(await page.isVisible('#dailyWeek .day.today.on'));
     await ctx.close();
   });
 
@@ -267,7 +391,7 @@ async function test(name, fn) {
         return r.left >= -1 && r.top >= -1 && r.right <= innerWidth + 1 && r.bottom <= innerHeight + 1 && r.width > 0;
       }, sel);
       const noScroll = () => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth && document.documentElement.scrollHeight <= innerHeight);
-      for (const s of ['#btnPlay', '#btnDaily', '#btnStyle', '#btnSettings', '#btnStats', '#menuBest']) assert(await fits(s), s + ' off screen');
+      for (const s of ['#btnPlay', '#btnPractice', '#btnDaily', '#btnMissions', '#btnStyle', '#btnSettings', '#btnStats', '#menuBest']) assert(await fits(s), s + ' off screen');
       assert(await noScroll());
       await click(page, '#btnPlay'); await waitPlay(page);
       for (const n of [4, 6, 9, 12]) {

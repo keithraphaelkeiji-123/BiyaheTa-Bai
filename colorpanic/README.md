@@ -53,17 +53,21 @@ colorpanic/
     js/stats.js                      statistics
     js/daily.js                      daily challenge (local date, same for everyone)
     js/cosmetics.js                  backgrounds, tiles, effects, sound packs + unlock rules
+    js/progress.js                   "next unlock" progress and "so close" messages for game over
+    js/missions.js                   3 daily missions, scaled to the player, mission stars
     js/audio.js                      synthesized sound effects, 3 sound packs, music loop, vibration
     js/fx.js                         animated background, particles, late-game distractions
+    js/share.js                      draws the 1080x1350 score picture and shares it
     js/ui.js                         screens, overlays, settings/statistics/style/daily/how-to panels
-    js/game.js                       the run: countdown, timer, taps, pause, game over, saving results
+    js/game.js                       the run (normal, daily, practice, tutorial): countdown, timer, taps, pause, game over, saving
     js/main.js                       start-up, settings/cosmetics apply, Android hooks
-  tests/logic.test.js                16 Node tests for the rules
-  tests/e2e.test.js                  17 browser tests (Playwright)
+  tests/logic.test.js                21 Node tests for the rules
+  tests/e2e.test.js                  23 browser tests (Playwright)
   android/                           Android Studio / Gradle project (WebView shell)
     app/build.gradle                 package name, versions, signing from secrets
     app/src/main/AndroidManifest.xml portrait, no internet permission
-    app/src/main/java/com/colorpanic/game/MainActivity.java   full-screen WebView + pause/back hooks
+    app/src/main/java/com/colorpanic/game/MainActivity.java   full-screen WebView + pause/back hooks + share sheet
+    app/src/main/res/xml/file_paths.xml  where the shared score picture is stored (app cache)
     app/src/main/res/                icons, splash screen, app name
   tools/make-icons.js                draws icons, splash logo, Play icon, feature graphic
   tools/store-screenshots.js         takes the 6 Play Store screenshots from the real game
@@ -115,12 +119,22 @@ To change the difficulty, edit only `CP.TUNE` and `CP.MECHANICS` in `web/js/conf
 
 ---
 
+### Update 1.1: replay value ✅
+- **Next unlock on game over:** a progress bar toward the closest locked style ("Synthwave · Score 300 in one run (60 to go)"), plus "So close! Only 23 points from your best." when a run nearly beat the best.
+- **Daily missions:** 3 goals per day (e.g. "Reach a streak of 10 in one run", "Solve 3 REVERSE rounds"), the same for everyone on a date but scaled to your records. Each gives a mission star ★. Two new styles unlock from mission stars: the **Sunset** background (6 ★) and **Candy** tiles (15 ★).
+- **Daily streak calendar:** the daily panel shows this week with ✓ on days you played, and your streak ("3 day streak 🔥"). Missing today doesn't break it until the day is over.
+- **Practice mode:** "Practice a rule" under PLAY. Train any of the 8 rules with 40% more time. Mistakes show the answer and continue, and nothing is recorded.
+- **Tutorial:** the first launch starts 3 guided rounds with no timer (tap a color, NOT a color, fake ink) instead of a text list. You can replay it from Settings → TUTORIAL.
+- **Share:** a 1080×1350 score picture. The Android app uses the phone's share sheet; browsers use Web Share, or show the picture to long-press.
+- **Bugs fixed:** a wrong tile's shake animation made it jump to the top-left corner for 0.4 s (it now shakes in place); the board no longer shifts when a practice hint appears. Both have regression tests.
+
 ## Known limitations (honest list)
 - I could not build the APK on this machine (the Android SDK download is blocked here), so the Android build is verified only by GitHub Actions. Check that the `android` job is green.
 - I have not run it on a physical phone. Please try the checklist below.
 - Sound is generated in code. The tests check that it runs without errors, but nobody has judged how it sounds on a phone speaker yet. Music only starts after your first tap (a browser/Android rule).
 - The daily challenge uses the phone's clock, so changing the clock lets someone replay a day. This is acceptable for an offline game with no online leaderboard.
 - Quitting a run with 0 correct answers is not counted as a game.
+- Sharing on Android has not been tried on a real phone yet. Try it: game over → SHARE should open the share sheet with the picture.
 
 ## Real-phone checklist
 1. Install `app-debug.apk`. The icon and splash look right.
@@ -130,3 +144,4 @@ To change the difficulty, edit only `CP.TUNE` and `CP.MECHANICS` in `web/js/conf
 5. Turn on colorblind symbols and reduced motion, restart the app: both are still on.
 6. Turn the phone sideways: the game stays portrait.
 7. Airplane mode: everything still works.
+8. Game over → SHARE: the phone's share sheet opens with the score picture.

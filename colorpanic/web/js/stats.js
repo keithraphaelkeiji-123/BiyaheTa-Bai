@@ -18,7 +18,7 @@
     },
     average(stats) { return stats.games ? Math.round(stats.totalScore / stats.games) : 0; },
     // the rows shown on the statistics screen
-    rows(stats) {
+    rows(stats, dayStreak) {
       const h = Math.floor(stats.playSeconds / 3600), m = Math.floor((stats.playSeconds % 3600) / 60);
       return [
         ['Games played', stats.games],
@@ -28,6 +28,8 @@
         ['Best streak', stats.bestStreak],
         ['Best daily challenge', stats.bestDaily],
         ['Daily stars', stats.dailyStars],
+        ['Mission stars', stats.missionStars || 0],
+        ['Daily streak', (dayStreak || 0) + ' days'],
         ['Time played', (h ? h + 'h ' : '') + m + 'm']
       ];
     }

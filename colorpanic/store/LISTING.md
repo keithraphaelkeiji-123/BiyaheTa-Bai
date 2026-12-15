@@ -31,7 +31,10 @@ NEW RULES UNLOCK AS YOU IMPROVE
 FEATURES
 • Short runs, perfect for a 1-minute break
 • Streak multiplier up to x4: stay perfect for huge scores
-• Daily Challenge: the same 20 challenges for everyone today. Earn a daily star!
+• Daily Challenge: the same 20 challenges for everyone today. Earn a daily star and keep your streak!
+• 3 new daily missions every day
+• Practice mode: train any rule without pressure
+• Share your score picture with friends
 • Unlock backgrounds, tile styles, particle effects and sound packs by playing
 • Detailed statistics: best score, best streak, average score, daily stars and more
 • Colorblind mode: every color also has its own symbol

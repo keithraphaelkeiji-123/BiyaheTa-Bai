@@ -7,12 +7,25 @@
   const $ = id => document.getElementById(id);
   const T = CP.TUNE;
 
+  // The first-launch tutorial: three hand-made rounds with no timer.
+  const TUTORIAL = [
+    { ch: { mech: 'basic', target: 'red', tiles: ['blue', 'green', 'red', 'yellow'] }, hint: true,
+      coach: 'Tap the tile with the named color. The glowing one!' },
+    { ch: { mech: 'reverse', target: 'blue', tiles: ['blue', 'blue', 'yellow', 'blue'] },
+      coach: 'Rules change as you score. NOT BLUE means: tap any tile that is not blue.' },
+    { ch: { mech: 'fake', target: 'green', ink: 'red', tiles: ['red', 'yellow', 'blue', 'green'] },
+      coach: 'Tricky one: read the WORD, not its paint color.' }
+  ];
+
   const G = {
     active: false,      // a run exists (playing, paused or just ended)
     over: false,
     paused: false,
+    mode: 'normal',     // 'normal' | 'daily' | 'practice' (no game over) | 'tutorial' (first launch, no timer)
     daily: false,
     dailyList: null, dailyIdx: 0,
+    practiceMech: null, tutStep: 0,
+    mechs: {},          // special rounds solved this run, for missions: { reverse: 2, ... }
     run: null, history: [], rng: Math.random,
     ch: null, p: null,
     phase: 'idle', clock: 0, elapsed: 0, moveClock: 0, switched: false,
@@ -34,11 +47,18 @@
     },
 
     // ---------- run control ----------
-    start(daily) {
+    start(mode, mech) {
+      if (mode === true) mode = 'daily';
+      if (!mode) mode = 'normal';
       CP.UI.closeAll();
       CP.UI.show('scr-game');
       const d = CP.Storage.data;
-      this.daily = !!daily;
+      this.mode = mode; this.daily = mode === 'daily';
+      this.practiceMech = mode === 'practice' ? (mech || 'basic') : null;
+      this.tutStep = 0; this.mechs = {};
+      const sg = $('scr-game');
+      sg.classList.toggle('mode-practice', mode === 'practice'); sg.classList.toggle('mode-tutorial', mode === 'tutorial');
+      this.coach('');
       this.run = CP.Scoring.newRun();
       this.history = [];
       this.over = false; this.paused = false; this.active = true;
@@ -50,25 +70,30 @@
       }
       this.updateHud();
       $('board').innerHTML = ''; this.tileEls = [];
-      this.setInstr({ main: '', sub: '' }); $('instrTag').textContent = this.daily ? 'DAILY CHALLENGE' : '';
+      this.setInstr({ main: '', sub: '' });
+      $('instrTag').textContent = { daily: 'DAILY CHALLENGE', practice: 'PRACTICE', tutorial: 'TUTORIAL' }[mode] || '';
       $('timerFill').style.transform = 'scaleX(1)'; $('timerFill').classList.remove('low');
       CP.FX.clear(); CP.FX.setDistract(false);
       CP.Audio.setIntensity(0); CP.Audio.startMusic();
       this.phase = 'wait';
-      this.beginCountdown();
+      if (mode === 'tutorial') this.cd = 0; else this.beginCountdown();
       this.next();
       this.loop();
     },
-    restart() { this.finishIfRunning(); this.start(this.daily); },
+    restart() { this.finishIfRunning(); this.start(this.mode, this.practiceMech); },
     toMenu() {
       this.finishIfRunning();
+      if (this.mode === 'tutorial') this.finishTutorial();
+      this.coach('');
       this.active = false; this.phase = 'idle'; this.paused = false;
       CP.FX.setDistract(false); CP.Audio.setIntensity(0);
       $('countdown').classList.remove('on'); $('intro').classList.remove('on'); $('scr-game').classList.remove('counting');
       CP.UI.closeAll(); CP.UI.show('scr-menu');
     },
     // a run quit from the pause menu still counts in the statistics
-    finishIfRunning() { if (this.active && !this.over && this.run && this.run.correct > 0) this.record(); },
+    finishIfRunning() { if (this.counts() && this.active && !this.over && this.run && this.run.correct > 0) this.record(); },
+    // only normal and daily runs count in statistics, missions and unlocks
+    counts() { return this.mode === 'normal' || this.mode === 'daily'; },
 
     pause() {
       if (!this.active || this.over || this.paused) return;
@@ -93,7 +118,30 @@
     // ---------- challenges ----------
     next() {
       const d = CP.Storage.data;
-      if (this.daily) {
+      if (this.mode === 'tutorial') {
+        if (this.tutStep >= TUTORIAL.length) { this.tutorialDone(); return; }
+        const st = TUTORIAL[this.tutStep++];
+        this.ch = Object.assign({ round: 0, time: 99, need: 1 }, st.ch, { tiles: st.ch.tiles.slice() });
+        this.p = { distract: false, gap: 350, round: 0 };
+        this.history.push(this.ch.mech);
+        this.tapped = []; this.elapsed = 0; this.moveClock = 0; this.switched = false;
+        this.buildBoard();
+        $('instrTag').textContent = 'TUTORIAL ' + this.tutStep + '/' + TUTORIAL.length;
+        this.coach(st.coach);
+        this.enter('play');
+        if (st.hint) this.showHint();
+        return;
+      }
+      if (this.mode === 'practice') {
+        // a fixed, slightly relaxed difficulty a few rounds after the rule normally unlocks
+        const m = this.practiceMech;
+        this.p = CP.Difficulty.params(CP.MECHANICS[m].at + 4, this.rng, this.history, m);
+        this.p.time = Math.round(this.p.time * 1.4 * 100) / 100;
+        let ch, tries = 0;
+        do { ch = CP.Challenge.build(this.p, this.rng); tries++; } while (!CP.Challenge.isFair(ch) && tries < 20);
+        this.ch = ch;
+        this.coach('');
+      } else if (this.daily) {
         if (this.dailyIdx >= this.dailyList.length) { this.end('complete'); return; }
         this.ch = this.dailyList[this.dailyIdx++];
         this.p = { distract: false, gap: CP.Difficulty.gap(T.dailyRound), round: T.dailyRound };
@@ -110,7 +158,8 @@
       CP.FX.setDistract(!!this.p.distract && !this.paused);
       CP.Audio.setIntensity(this.run.correct >= 45 ? 2 : this.run.correct >= 21 ? 1 : 0);
       $('timerFill').style.transform = 'scaleX(1)'; $('timerFill').classList.remove('low');
-      $('instrTag').textContent = this.daily ? 'DAILY ' + this.dailyIdx + '/' + this.dailyList.length : (this.ch.mech !== 'basic' ? CP.MECHANICS[this.ch.mech].title : '');
+      $('instrTag').textContent = this.daily ? 'DAILY ' + this.dailyIdx + '/' + this.dailyList.length :
+        this.mode === 'practice' ? 'PRACTICE · ' + CP.MECHANICS[this.ch.mech].title : (this.ch.mech !== 'basic' ? CP.MECHANICS[this.ch.mech].title : '');
 
       if (!d.seenMech.includes(this.ch.mech)) {
         d.seenMech.push(this.ch.mech); CP.Storage.save();
@@ -188,15 +237,17 @@
       CP.Audio.unlock();
       const ch = this.ch, el = this.tileEls[i], color = ch.tiles[i];
       if (this.tapped.includes(i)) return; // DOUBLE: same tile twice does nothing
-      if (!CP.Challenge.isCorrect(ch, color, this.elapsed)) { this.fail('wrong', i); return; }
+      if (!CP.Challenge.isCorrect(ch, color, this.elapsed)) { if (this.counts()) this.fail('wrong', i); else this.softMiss(i); return; }
       el.classList.remove('hit'); void el.offsetWidth; el.classList.add('hit');
       const r = el.getBoundingClientRect();
       CP.FX.burst(r.left + r.width / 2, r.top + r.height / 2, CP.COLOR[color].hex, this.run.streak >= 9);
       this.tapped.push(i);
       if (this.tapped.length < ch.need) { el.classList.add('marked'); CP.Audio.click(); CP.Audio.vibrate(12); return; }
       // challenge solved
-      const frac = Math.max(0, 1 - this.elapsed / ch.time);
+      const frac = this.mode === 'tutorial' ? 1 : Math.max(0, 1 - this.elapsed / ch.time);
       const pts = CP.Scoring.correct(this.run, frac, ch.mech);
+      if (ch.mech !== 'basic') this.mechs[ch.mech] = (this.mechs[ch.mech] || 0) + 1;
+      if (this.mode === 'tutorial') { this.tileEls.forEach(t => t.classList.remove('hint')); this.coach('Nice!'); }
       this.floatText('+' + pts, r, CP.COLOR[color].hex);
       CP.Audio.correct(this.run.streak); CP.Audio.vibrate(15);
       if (this.run.streak % T.multStep === 0) { const h = $('hudStreak'); h.classList.remove('hot'); void h.offsetWidth; h.classList.add('hot'); }
@@ -236,13 +287,20 @@
       this.runSeconds = (performance.now() - this.runStart) / 1000;
       const res = CP.Stats.recordRun(d.stats, this.run, this.runSeconds, this.daily);
       let dailyRes = null;
-      if (this.daily) dailyRes = CP.Daily.finish(d.daily, d.stats, this.run);
+      if (this.daily) { dailyRes = CP.Daily.finish(d.daily, d.stats, this.run); CP.Daily.markPlayed(d.days, d.daily.key); }
+      // missions: refresh first in case midnight passed during the run
+      CP.Missions.refresh(d.missions, CP.Daily.key(), d.stats);
+      const missions = CP.Missions.update(d.missions, {
+        score: this.run.score, bestStreak: this.run.bestStreak, correct: this.run.correct, mechs: this.mechs,
+        dailyStar: d.daily.key === CP.Daily.key() && d.daily.rewarded
+      });
+      d.stats.missionStars = (d.stats.missionStars || 0) + missions.length;
       const unlocks = CP.Cosmetics.newlyUnlocked(d.stats, d.cosmetics);
       if (unlocks.length) d.styleNew = true;
       d.firstRun = false;
       CP.Storage.save();
       this.recorded = true;
-      return { newBest: res.newBest, dailyRes, unlocks };
+      return { newBest: res.newBest, dailyRes, unlocks, missions };
     },
     end(reason) {
       if (!this.active) return;
@@ -260,17 +318,52 @@
       $('overDaily').textContent = !this.daily ? '' : out.dailyRes.rewarded ? '★ Daily star earned!' :
         d.daily.rewarded ? '★ Already completed today' : (T.dailyTarget - this.run.correct) + ' more correct needed for the daily star';
       $('overUnlocks').textContent = out.unlocks.length ? '🎨 Unlocked: ' + out.unlocks.map(u => u.name).join(', ') : '';
+      $('overMissions').textContent = out.missions.map(m => '🎯 Mission done: ' + CP.Missions.text(m) + ' (+1 ★)').join('\n');
+      $('overNear').textContent = this.daily || out.newBest ? '' : (CP.Progress.nearBest(this.run.score, d.stats.bestScore) || '');
+      const nx = CP.Progress.nextUnlock(d.stats);
+      $('overNext').hidden = !nx;
+      if (nx) { $('overNextText').textContent = 'Next unlock: ' + nx.name + ' · ' + nx.text; $('overNextBar').style.width = Math.round(nx.frac * 100) + '%'; }
+      this.lastResult = { score: this.run.score, bestStreak: this.run.bestStreak, correct: this.run.correct, daily: this.daily, newBest: out.newBest, key: d.daily.key };
       CP.UI.open('ov-over');
       if (out.newBest || (out.dailyRes && out.dailyRes.rewarded)) CP.Audio.best(); else CP.Audio.gameOver();
-      if (out.unlocks.length) setTimeout(() => CP.Audio.reward(), 700);
+      if (out.unlocks.length || out.missions.length) setTimeout(() => CP.Audio.reward(), 700);
       if (out.newBest) { const r = $('overScore').getBoundingClientRect(); CP.FX.burst(r.left + r.width / 2, r.top + r.height / 2, '#ffd93b', true); }
     },
+
+    // ---------- practice and tutorial: a mistake teaches instead of ending the run ----------
+    softMiss(i) {
+      const ch = this.ch;
+      CP.Scoring.miss(this.run); this.updateHud();
+      CP.Audio.wrong(); CP.Audio.vibrate(60);
+      if (i != null) { const el = this.tileEls[i]; el.classList.remove('wrong'); void el.offsetWidth; el.classList.add('wrong'); }
+      if (this.mode === 'tutorial') { this.coach('Not that one. Look at the glowing tile!'); this.showHint(); return; }
+      // practice: show the answer for a moment, then a new challenge
+      this.phase = 'gap'; this.clock = 0.9;
+      this.tileEls.forEach((el, k) => { el.classList.remove('hidden'); if (CP.Challenge.isCorrect(ch, ch.tiles[k], this.elapsed)) el.classList.add('answer'); });
+      this.setInstr(CP.Challenge.describe(ch, this.elapsed, 'play'));
+      this.coach(i == null ? "Time's up! The outlined tile was right." : 'The outlined tile was right. Keep practising!');
+    },
+    showHint() { this.tileEls.forEach((el, k) => el.classList.toggle('hint', CP.Challenge.isCorrect(this.ch, this.ch.tiles[k], 0))); },
+    coach(text) {
+      const el = $('coach'); if (!el) return;
+      if (el.textContent === text) return;
+      el.textContent = text;
+      this.layout(true); // the board gets a little shorter or taller
+    },
+    tutorialDone() {
+      this.over = true; this.phase = 'over';
+      this.finishTutorial();
+      CP.Audio.best();
+      CP.UI.open('ov-ready');
+    },
+    finishTutorial() { const d = CP.Storage.data; if (d.firstRun) { d.firstRun = false; CP.Storage.save(); } },
 
     // ---------- HUD and instruction ----------
     updateHud() {
       const d = CP.Storage.data, r = this.run;
       $('hudScore').textContent = r.score;
-      $('hudSub').textContent = this.daily ? 'GOAL ' + Math.min(r.correct, T.dailyTarget) + '/' + T.dailyTarget : 'BEST ' + Math.max(d.stats.bestScore, r.score);
+      $('hudSub').textContent = this.daily ? 'GOAL ' + Math.min(r.correct, T.dailyTarget) + '/' + T.dailyTarget :
+        this.mode === 'practice' ? 'PRACTICE · ' + r.correct + ' RIGHT' : this.mode === 'tutorial' ? 'NO TIMER' : 'BEST ' + Math.max(d.stats.bestScore, r.score);
       $('hudMult').textContent = 'x' + CP.Scoring.multiplier(r.streak);
       $('hudStreakN').textContent = 'STREAK ' + r.streak;
     },
@@ -327,7 +420,7 @@
       if (this.phase === 'intro') { this.clock -= dt; if (this.clock <= 0) { $('intro').classList.remove('on'); this.afterIntro(); } return; }
       if (this.phase === 'show') { this.clock -= dt; if (this.clock <= 0) this.enter('play'); return; }
       if (this.phase === 'gap') { this.clock -= dt; if (this.clock <= 0) this.next(); return; }
-      if (this.phase !== 'play') return;
+      if (this.phase !== 'play' || this.mode === 'tutorial') return;
 
       this.elapsed += dt;
       const frac = Math.max(0, 1 - this.elapsed / ch.time);
@@ -343,7 +436,7 @@
         this.moveClock += dt;
         if (this.moveClock >= ch.moveEvery) { this.moveClock = 0; this.shuffleTiles(); }
       }
-      if (this.elapsed >= ch.time) this.fail('time', null);
+      if (this.elapsed >= ch.time) { if (this.counts()) this.fail('time', null); else this.softMiss(null); }
     }
   };
 

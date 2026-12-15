@@ -23,8 +23,10 @@
   <div class="tagline">Tap the right color. Before it's too late.</div>
   <div class="best-box"><span>BEST</span><b id="menuBest">0</b></div>
   <button class="btn-play" id="btnPlay">PLAY</button>
+  <button class="btn-link" id="btnPractice">Practice a rule</button>
   <div class="menu-cards">
     <button class="card-btn" id="btnDaily"><span class="ico">📅</span><span class="lbl">DAILY</span><small id="dailyState">New challenge</small><i class="dot" id="dailyDot"></i></button>
+    <button class="card-btn" id="btnMissions"><span class="ico">🎯</span><span class="lbl">MISSIONS</span><small id="missionState">0/3 done</small><i class="dot" id="missionDot"></i></button>
     <button class="card-btn" id="btnStyle"><span class="ico">🎨</span><span class="lbl">STYLE</span><small id="styleState">0 unlocked</small><i class="dot" id="styleDot"></i></button>
   </div>
 </section>
@@ -44,6 +46,7 @@
     <div class="instr-sub" id="instrSub"></div>
   </div>
   <div class="board-wrap" id="boardWrap"><div class="board" id="board"></div></div>
+  <div class="coach" id="coach" aria-live="polite"></div>
   <div class="intro" id="intro"><div class="intro-card"><small>NEW RULE</small><b id="introTitle"></b><p id="introHelp"></p></div></div>
   <div class="countdown" id="countdown"></div>
 </section>
@@ -70,10 +73,13 @@
       <div><span>Best streak</span><b id="overStreak">0</b></div>
       <div><span>Best score</span><b id="overBestScore">0</b></div>
     </div>
+    <div class="over-near" id="overNear"></div>
     <div class="over-daily" id="overDaily"></div>
     <div class="over-unlocks" id="overUnlocks"></div>
+    <div class="over-missions" id="overMissions"></div>
+    <div class="over-next" id="overNext"><span id="overNextText"></span><div class="bar"><i id="overNextBar"></i></div></div>
     <button class="btn-main" id="btnRetry">RETRY</button>
-    <button class="btn-sec" id="btnOverMenu">MENU</button>
+    <div class="row2"><button class="btn-sec" id="btnShare">SHARE</button><button class="btn-sec" id="btnOverMenu">MENU</button></div>
   </div>
 </div>
 
@@ -88,9 +94,9 @@
       <div class="set-row"><span>Vibration</span><button class="toggle" id="setVibrate" role="switch"></button></div>
       <div class="set-row"><span>Colorblind symbols<small>A shape for every color, on tiles and instructions</small></span><button class="toggle" id="setSymbols" role="switch"></button></div>
       <div class="set-row"><span>Reduced motion<small>Calmer background, no shaking</small></span><button class="toggle" id="setMotion" role="switch"></button></div>
-      <button class="btn-sec" id="btnHowTo">HOW TO PLAY</button>
+      <div class="row2"><button class="btn-sec" id="btnHowTo">HOW TO PLAY</button><button class="btn-sec" id="btnTutorial">TUTORIAL</button></div>
       <button class="btn-danger" id="btnReset">RESET PROGRESS</button>
-      <p class="fine">COLOR PANIC v1.0 · Works offline · No ads · No data leaves your phone</p>
+      <p class="fine">COLOR PANIC v1.1 · Works offline · No ads · No data leaves your phone</p>
     </div>
   </div>
 </div>
@@ -123,8 +129,51 @@
       <div><span>Today's best</span><b id="dailyBest">0</b></div>
       <div><span>Daily stars</span><b id="dailyStars">0 ★</b></div>
     </div>
+    <div class="week-wrap"><div class="week-head"><span>This week</span><b id="dailyStreak">0 day streak</b></div><div class="week" id="dailyWeek"></div></div>
     <div class="daily-status" id="dailyStatus"></div>
     <button class="btn-main" id="btnDailyPlay">PLAY DAILY</button>
+  </div>
+</div>
+
+<!-- MISSIONS -->
+<div class="overlay" id="ov-missions">
+  <div class="panel">
+    <div class="panel-head"><button class="icon-btn" data-close aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h2>MISSIONS</h2><span></span></div>
+    <p class="fine">Three new goals every day. Each one gives a mission star ★ (stars unlock styles).</p>
+    <div class="mission-list" id="missionList"></div>
+    <div class="daily-status" id="missionTotal"></div>
+    <button class="btn-main" id="btnMissionPlay">PLAY</button>
+  </div>
+</div>
+
+<!-- PRACTICE -->
+<div class="overlay" id="ov-practice">
+  <div class="panel tall">
+    <div class="panel-head"><button class="icon-btn" data-close aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h2>PRACTICE</h2><span></span></div>
+    <p class="fine">Train one rule with extra time. Mistakes don't end the run, and practice never changes your scores.</p>
+    <div class="practice-list" id="practiceList"></div>
+  </div>
+</div>
+
+<!-- TUTORIAL DONE -->
+<div class="overlay" id="ov-ready">
+  <div class="panel over">
+    <div class="over-reason" style="color:var(--ok)">TUTORIAL COMPLETE</div>
+    <div class="ready-title">YOU'RE READY!</div>
+    <p class="fine">In a real run the bar runs out fast, and one mistake ends it. More rules unlock as you score.</p>
+    <button class="btn-main" id="btnReadyPlay">PLAY</button>
+    <button class="btn-sec" id="btnReadyRules">SEE ALL RULES</button>
+  </div>
+</div>
+
+<!-- SHARE (fallback when the phone cannot share directly) -->
+<div class="overlay" id="ov-share">
+  <div class="panel">
+    <div class="panel-head"><button class="icon-btn" data-close aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h2>SHARE</h2><span></span></div>
+    <img class="share-img" id="shareImg" alt="Your score card">
+    <p class="fine" id="shareText"></p>
+    <p class="fine">Long-press the picture to save or share it.</p>
+    <a class="btn-sec share-save" id="shareSave" download="color-panic-score.png">SAVE PICTURE</a>
   </div>
 </div>
 
@@ -160,8 +209,11 @@
 <script src="js/stats.js"></script>
 <script src="js/daily.js"></script>
 <script src="js/cosmetics.js"></script>
+<script src="js/progress.js"></script>
+<script src="js/missions.js"></script>
 <script src="js/audio.js"></script>
 <script src="js/fx.js"></script>
+<script src="js/share.js"></script>
 <script src="js/ui.js"></script>
 <script src="js/game.js"></script>
 <script src="js/main.js"></script>

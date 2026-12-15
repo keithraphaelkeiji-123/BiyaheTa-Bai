@@ -53,3 +53,8 @@ android {
         targetCompatibility JavaVersion.VERSION_17
     }
 }
+
+dependencies {
+    // FileProvider, used to share the score picture
+    implementation 'androidx.core:core:1.13.1'
+}

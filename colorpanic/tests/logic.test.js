@@ -4,7 +4,7 @@ const fs = require('fs'), path = require('path'), vm = require('vm'), assert = r
 const ctx = { console, Math, Date, JSON };
 ctx.globalThis = ctx;
 vm.createContext(ctx);
-for (const f of ['config', 'rng', 'difficulty', 'challenge', 'scoring', 'storage', 'stats', 'daily', 'cosmetics'])
+for (const f of ['config', 'rng', 'difficulty', 'challenge', 'scoring', 'storage', 'stats', 'daily', 'cosmetics', 'progress', 'missions'])
   vm.runInContext(fs.readFileSync(path.join(__dirname, '../web/js', f + '.js'), 'utf8'), ctx, { filename: f + '.js' });
 const CP = ctx.CP;
 let passed = 0;
@@ -148,6 +148,81 @@ test('cosmetics: unlock from stats, announced once, selection falls back when lo
   assert.ok(got.includes('Synthwave') && got.includes('Bubble') && got.includes('Soft Chimes'));
   assert.strictEqual(CP.Cosmetics.newlyUnlocked(s, cos).length, 0);
   cos.theme = 'void'; CP.Cosmetics.sanitize(s, cos); assert.strictEqual(cos.theme, 'midnight');
+});
+
+test('progress: next unlock is the closest locked style, with a readable hint', () => {
+  const s = CP.Storage.defaults().stats;
+  s.games = 4; // Soft Chimes needs 5 games: 80% of the way
+  let n = CP.Progress.nextUnlock(s);
+  assert.strictEqual(n.name, 'Soft Chimes'); assert.strictEqual(n.text, '1 more game'); assert.ok(Math.abs(n.frac - 0.8) < 1e-9);
+  s.games = 5; s.bestScore = 290;
+  n = CP.Progress.nextUnlock(s);
+  assert.strictEqual(n.name, 'Synthwave'); assert.strictEqual(n.text, 'Score 300 in one run (10 to go)');
+  // everything unlocked -> null
+  Object.assign(s, { bestScore: 5000, games: 100, bestStreak: 50, totalCorrect: 1000, dailyStars: 10, missionStars: 50 });
+  assert.strictEqual(CP.Progress.nextUnlock(s), null);
+});
+
+test('progress: near-best message only when close and below the best', () => {
+  assert.strictEqual(CP.Progress.nearBest(380, 400), 'So close! Only 20 points from your best.');
+  assert.strictEqual(CP.Progress.nearBest(100, 400), null);
+  assert.strictEqual(CP.Progress.nearBest(400, 400), null);
+  assert.strictEqual(CP.Progress.nearBest(10, 12), null);
+  assert.strictEqual(CP.Progress.nearBest(50, 0), null);
+});
+
+test('missions: 3 different missions per day, same for the same day, scaled to the player', () => {
+  const s = CP.Storage.defaults().stats;
+  const a = CP.Missions.make('2026-12-15', s), b = CP.Missions.make('2026-12-15', s);
+  assert.strictEqual(JSON.stringify(a), JSON.stringify(b));
+  assert.strictEqual(new Set(a.map(m => m.type)).size, 3);
+  let differs = false;
+  for (let d = 1; d <= 9; d++) if (JSON.stringify(CP.Missions.make('2026-12-0' + d, s)) !== JSON.stringify(a)) differs = true;
+  assert.ok(differs, 'missions change between days');
+  // a beginner never gets a rule they have not reached, and goals start small
+  for (let d = 1; d <= 28; d++) for (const m of CP.Missions.make('2026-02-' + String(d).padStart(2, '0'), s)) {
+    if (m.type === 'rule') assert.strictEqual(m.mech, 'match');
+    if (m.type === 'streak') assert.strictEqual(m.goal, 5);
+    if (m.type === 'score') assert.strictEqual(m.goal, 100);
+    assert.ok(CP.Missions.text(m).length > 5);
+  }
+  const pro = Object.assign(CP.Storage.defaults().stats, { bestStreak: 40, bestScore: 2000, totalCorrect: 900 });
+  for (let d = 1; d <= 28; d++) for (const m of CP.Missions.make('2026-03-' + String(d).padStart(2, '0'), pro)) {
+    if (m.type === 'streak') assert.strictEqual(m.goal, 30);
+    if (m.type === 'score') assert.strictEqual(m.goal, 1200);
+    if (m.type === 'correct') assert.strictEqual(m.goal, 40);
+  }
+});
+
+test('missions: progress adds up or keeps the best run, finishes once, resets the next day', () => {
+  const s = CP.Storage.defaults().stats;
+  const ms = { key: '', list: [] };
+  CP.Missions.refresh(ms, '2026-12-15', s);
+  ms.list = [{ type: 'games', goal: 3, prog: 0, done: false }, { type: 'streak', goal: 5, prog: 0, done: false }, { type: 'rule', mech: 'reverse', goal: 3, prog: 0, done: false }];
+  let done = CP.Missions.update(ms, { score: 50, bestStreak: 4, correct: 4, mechs: { reverse: 2 } });
+  assert.strictEqual(done.length, 0); assert.strictEqual(ms.list[1].prog, 4); assert.strictEqual(ms.list[2].prog, 2);
+  done = CP.Missions.update(ms, { score: 20, bestStreak: 2, correct: 2, mechs: {} });
+  assert.strictEqual(ms.list[1].prog, 4, 'a worse run does not lower the best');
+  done = CP.Missions.update(ms, { score: 90, bestStreak: 7, correct: 7, mechs: { reverse: 1 } });
+  assert.strictEqual(done.length, 3); assert.strictEqual(CP.Missions.doneCount(ms), 3);
+  assert.strictEqual(CP.Missions.update(ms, { score: 900, bestStreak: 70, correct: 70, mechs: { reverse: 9 } }).length, 0, 'no double reward');
+  CP.Missions.refresh(ms, '2026-12-15', s); assert.strictEqual(CP.Missions.doneCount(ms), 3, 'same day keeps progress');
+  CP.Missions.refresh(ms, '2026-12-16', s); assert.strictEqual(CP.Missions.doneCount(ms), 0, 'next day is fresh');
+});
+
+test('daily streak: week, month ends, streak survives until you miss a whole day', () => {
+  assert.strictEqual(CP.Daily.addDays('2026-03-01', -1), '2026-02-28');
+  assert.strictEqual(CP.Daily.addDays('2026-12-31', 1), '2027-01-01');
+  assert.strictEqual(CP.Daily.addDays('2026-03-29', 1), '2026-03-30'); // daylight-saving week in Europe
+  assert.strictEqual(JSON.stringify(CP.Daily.week('2026-12-02')), JSON.stringify(['2026-11-26', '2026-11-27', '2026-11-28', '2026-11-29', '2026-11-30', '2026-12-01', '2026-12-02']));
+  const days = [];
+  ['2026-12-10', '2026-12-12', '2026-12-13', '2026-12-14', '2026-12-13'].forEach(k => CP.Daily.markPlayed(days, k));
+  assert.strictEqual(days.length, 4);
+  assert.strictEqual(CP.Daily.streak(days, '2026-12-14'), 3);
+  assert.strictEqual(CP.Daily.streak(days, '2026-12-15'), 3, 'not played yet today: streak still alive');
+  assert.strictEqual(CP.Daily.streak(days, '2026-12-16'), 0, 'missed a whole day');
+  for (let i = 0; i < 80; i++) CP.Daily.markPlayed(days, CP.Daily.addDays('2027-01-01', i));
+  assert.strictEqual(days.length, 60);
 });
 
 console.log('\n' + passed + ' tests passed' + (process.exitCode ? ', some FAILED' : ''));

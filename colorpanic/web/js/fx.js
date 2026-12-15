@@ -11,6 +11,7 @@
     synthwave: ['#ff4fd1', '#22e3f2', '#ffd93b'],
     ocean: ['#22e3f2', '#3d7bff', '#2fe08a'],
     aurora: ['#2fe08a', '#a45cff', '#22e3f2'],
+    sunset: ['#ff8a2b', '#ff3b5c', '#ffd93b'],
     void: ['#ffffff', '#666666', '#ff3b5c']
   };
 

@@ -2,7 +2,14 @@ package com.colorpanic.game;
 
 import android.annotation.SuppressLint;
 import android.app.Activity;
+import android.content.Intent;
 import android.graphics.Color;
+import android.net.Uri;
+import android.util.Base64;
+import android.webkit.JavascriptInterface;
+import androidx.core.content.FileProvider;
+import java.io.File;
+import java.io.FileOutputStream;
 import android.os.Build;
 import android.os.Bundle;
 import android.view.View;
@@ -24,9 +31,37 @@ import android.window.OnBackInvokedDispatcher;
  *   app goes to background -> window.cpPause()   (the game pauses and mutes)
  *   app comes back         -> window.cpResume()  (sound resumes; the game stays paused until RESUME is tapped)
  *   back button            -> window.cpBack()    (closes panels / pauses; returns false on the main menu -> app closes)
+ * It also gives the game window.CPShare.shareImage(pngDataUrl, text) to open the phone's share sheet.
  */
 public class MainActivity extends Activity {
     private WebView web;
+
+    /** Shares the score picture through the phone's share sheet. Nothing is uploaded by the app itself. */
+    private class Share {
+        @JavascriptInterface
+        public void shareImage(String dataUrl, String text) {
+            try {
+                byte[] png = Base64.decode(dataUrl.substring(dataUrl.indexOf(',') + 1), Base64.DEFAULT);
+                File dir = new File(getCacheDir(), "shared");
+                dir.mkdirs();
+                File f = new File(dir, "color-panic-score.png");
+                try (FileOutputStream out = new FileOutputStream(f)) { out.write(png); }
+                Uri uri = FileProvider.getUriForFile(MainActivity.this, getPackageName() + ".files", f);
+                Intent send = new Intent(Intent.ACTION_SEND).setType("image/png")
+                        .putExtra(Intent.EXTRA_STREAM, uri).putExtra(Intent.EXTRA_TEXT, text)
+                        .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                runOnUiThread(() -> startActivity(Intent.createChooser(send, null)));
+            } catch (Exception e) {
+                shareText(text);
+            }
+        }
+
+        @JavascriptInterface
+        public void shareText(String text) {
+            Intent send = new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text);
+            runOnUiThread(() -> { try { startActivity(Intent.createChooser(send, null)); } catch (Exception ignored) { } });
+        }
+    }
 
     @SuppressLint("SetJavaScriptEnabled")
     @Override
@@ -55,6 +90,7 @@ public class MainActivity extends Activity {
         web.setHorizontalScrollBarEnabled(false);
         web.setHapticFeedbackEnabled(false);
         web.setWebChromeClient(new WebChromeClient());
+        web.addJavascriptInterface(new Share(), "CPShare");
         web.setWebViewClient(new WebViewClient() {
             @Override
             public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {

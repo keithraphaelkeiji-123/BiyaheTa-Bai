@@ -35,6 +35,7 @@
   function boot() {
     const d = CP.Storage.load();
     CP.Daily.refresh(d.daily);
+    CP.Missions.refresh(d.missions, CP.Daily.key(), d.stats);
     // items unlocked by older stats should not all pop up as "new" after an update
     CP.Cosmetics.newlyUnlocked(d.stats, d.cosmetics);
     CP.Storage.save();
@@ -53,7 +54,8 @@
     const splash = document.getElementById('splash');
     setTimeout(() => {
       splash.classList.add('out');
-      setTimeout(() => { splash.remove(); if (d.firstRun) CP.UI.open('ov-howto'); }, 500);
+      // first launch: a 3-round tutorial with no timer instead of a wall of text
+      setTimeout(() => { splash.remove(); if (d.firstRun) CP.Game.start('tutorial'); }, 500);
     }, 900);
 
     if (!CP.Storage.available) setTimeout(() => CP.UI.toast('Saving is not available on this device'), 1600);

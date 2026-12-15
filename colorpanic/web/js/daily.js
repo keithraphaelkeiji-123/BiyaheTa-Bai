@@ -22,6 +22,18 @@
       }
       return list;
     },
+    // a date key moved by n days (local calendar, safe across month ends and daylight-saving changes)
+    addDays(key, n) { const [y, m, d] = key.split('-').map(Number); return this.key(new Date(y, m - 1, d + n, 12)); },
+    // the last 7 date keys, oldest first, ending with `key`
+    week(key) { const out = []; for (let i = 6; i >= 0; i--) out.push(this.addDays(key, -i)); return out; },
+    // remember that the daily challenge was played on `key` (keeps the last 60 days)
+    markPlayed(days, key) { if (!days.includes(key)) days.push(key); days.sort(); while (days.length > 60) days.shift(); return days; },
+    // days in a row with a daily played, ending today (or yesterday, so the streak is not lost before you play today)
+    streak(days, key) {
+      let k = days.includes(key) ? key : this.addDays(key, -1), n = 0;
+      while (days.includes(k)) { n++; k = this.addDays(k, -1); }
+      return n;
+    },
     // record a daily run: returns { rewarded: true } the first time the target is reached today
     finish(daily, stats, run) {
       daily.played = true;

@@ -97,11 +97,13 @@ body.symbols .tile .sym { opacity: 1; }
 .tile.hit { animation: hit .3s ease-out; }
 @keyframes hit { 50% { filter: brightness(1.6); } }
 .tile.marked::after { content: "✓"; position: absolute; font-size: 42px; font-weight: 900; color: #fff; text-shadow: 0 2px 0 rgba(0,0,0,.4); }
-.tile.wrong { animation: shakeX .4s; filter: saturate(.4) brightness(.6); }
+.tile.wrong { animation: shakeTile .4s; filter: saturate(.4) brightness(.6); }
 .tile.answer { outline: 5px solid #fff; outline-offset: 4px; z-index: 2; }
 .tile.hidden { background: #2a2446; box-shadow: inset 0 0 0 2px var(--line); }
 .tile.hidden .sym { opacity: 0 !important; }
 .tile.hidden::before { content: "?"; font-size: 40px; font-weight: 900; color: rgba(255,255,255,.25); position: absolute; }
+/* tiles are positioned with `transform`, so they shake with the separate `translate` property */
+@keyframes shakeTile { 20% { translate: -8px 0; } 40% { translate: 8px 0; } 60% { translate: -5px 0; } 80% { translate: 5px 0; } }
 @keyframes shakeX { 20% { transform: translateX(-8px); } 40% { transform: translateX(8px); } 60% { transform: translateX(-5px); } 80% { transform: translateX(5px); } }
 body.calm .tile.wrong, body.calm .instr-main.alert { animation: none; }
 
@@ -195,3 +197,60 @@ body.calm #scr-game.shake { animation: none; }
 
 @media (max-height: 640px) { .instr { min-height: 100px; margin: 2px 0 6px; } .hud-score b { font-size: 32px; } .btn-play { height: 76px; font-size: 32px; } #scr-menu { gap: 12px; } }
 @media (prefers-reduced-motion: reduce) { .logo .w span, .btn-play { animation: none; } }
+
+/* ---------- v1.1: practice, missions, tutorial, progress, sharing ---------- */
+body[data-theme="sunset"] { --bg1: #1a0710; --bg2: #5a1a2e; --accent: #ff8a2b; --accent2: #ffd93b; }
+body[data-tiles="candy"] .tile { background: repeating-linear-gradient(135deg, var(--c) 0 16px, color-mix(in srgb, var(--c) 70%, #fff) 16px 26px); border-radius: 30px; }
+
+.btn-link { color: var(--dim); font-weight: 800; letter-spacing: 1px; text-decoration: underline; text-underline-offset: 4px; padding: 6px 14px; margin-top: -8px; min-height: 40px; }
+.btn-link:active { color: var(--ink); }
+.menu-cards { width: min(92vw, 380px); gap: 8px; }
+.card-btn { padding: 12px 4px; min-width: 0; }
+.card-btn .lbl { font-size: 13px; letter-spacing: .5px; }
+.card-btn small { font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+
+.coach { width: 100%; max-width: 560px; text-align: center; font-weight: 800; color: var(--gold); background: rgba(255,217,59,.1); border: 1px solid rgba(255,217,59,.35); border-radius: 14px; padding: 10px 14px; margin-top: 10px; font-size: 15px; }
+.coach:empty { display: none; }
+#scr-game.mode-tutorial .timer { visibility: hidden; }
+.tile.hint { animation: hintPulse 1s ease-in-out infinite; z-index: 2; }
+.tile.hint::before { content: ""; position: absolute; inset: -8px; border: 4px solid #fff; border-radius: calc(var(--radius) + 6px); opacity: .9; }
+@keyframes hintPulse { 50% { filter: brightness(1.35); } }
+body.calm .tile.hint { animation: none; }
+
+.over-near { color: var(--accent2); font-weight: 800; }
+.over-near:empty, .over-missions:empty { display: none; }
+.over-missions { color: var(--ok); font-weight: 800; white-space: pre-line; font-size: 14px; }
+.over-next { background: rgba(255,255,255,.06); border-radius: 14px; padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; text-align: left; font-size: 13px; font-weight: 700; color: var(--dim); }
+.over-next[hidden] { display: none; }
+.bar { height: 8px; border-radius: 6px; background: rgba(255,255,255,.1); overflow: hidden; }
+.bar i { display: block; height: 100%; border-radius: 6px; background: linear-gradient(90deg, var(--accent), var(--gold)); }
+
+.week-wrap { display: flex; flex-direction: column; gap: 8px; }
+.week-head { display: flex; justify-content: space-between; color: var(--dim); font-weight: 800; font-size: 13px; }
+.week-head b { color: var(--gold); }
+.week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+.day { display: flex; flex-direction: column; align-items: center; gap: 4px; color: var(--dim); font-size: 11px; font-weight: 800; }
+.day i { width: 100%; max-width: 38px; aspect-ratio: 1; border-radius: 10px; display: grid; place-items: center; font-style: normal; background: rgba(255,255,255,.06); color: var(--dim); font-size: 13px; }
+.day.on i { background: var(--ok); color: #06210f; box-shadow: 0 0 12px rgba(47,224,138,.5); }
+.day.today i { outline: 2px solid var(--gold); outline-offset: 1px; }
+
+.mission-list { display: flex; flex-direction: column; gap: 10px; }
+.mission { background: rgba(255,255,255,.06); border-radius: 14px; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+.mission-top { display: flex; justify-content: space-between; gap: 10px; font-size: 15px; }
+.mission-top span { color: var(--dim); font-weight: 800; white-space: nowrap; }
+.mission.done { border: 1px solid rgba(47,224,138,.5); }
+.mission.done .mission-top span { color: var(--gold); font-size: 18px; }
+.mission.done .bar i { background: var(--ok); }
+
+.practice-list { display: flex; flex-direction: column; gap: 8px; }
+.practice-opt { text-align: left; background: rgba(255,255,255,.06); border: 1px solid var(--line); border-radius: 14px; padding: 12px; display: flex; flex-direction: column; gap: 2px; }
+.practice-opt b { font-style: italic; font-size: 16px; }
+.practice-opt span { color: var(--dim); font-size: 14px; font-weight: 600; }
+.practice-opt:active { transform: scale(.98); }
+
+.ready-title { font-size: 44px; font-weight: 900; font-style: italic; line-height: 1; }
+.share-img { width: 100%; max-height: 46vh; object-fit: contain; border-radius: 16px; background: #07060f; }
+.share-save { display: grid; place-items: center; text-decoration: none; color: var(--ink); }
+/* practice and tutorial keep the coach space reserved, so the board never jumps when a hint appears */
+#scr-game.mode-practice .coach, #scr-game.mode-tutorial .coach { display: flex; align-items: center; justify-content: center; min-height: 64px; }
+#scr-game.mode-practice .coach:empty, #scr-game.mode-tutorial .coach:empty { visibility: hidden; }

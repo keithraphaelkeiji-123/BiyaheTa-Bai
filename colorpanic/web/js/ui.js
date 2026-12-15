@@ -44,6 +44,8 @@
       if (id === 'ov-style') this.fillStyle();
       if (id === 'ov-daily') this.fillDaily();
       if (id === 'ov-settings') this.fillSettings();
+      if (id === 'ov-missions') this.fillMissions();
+      if (id === 'ov-practice') this.fillPractice();
       el.classList.add('on');
       this.stack = this.stack.filter(x => x !== id); this.stack.push(id);
     },
@@ -59,7 +61,7 @@
     // Android back button: close the top overlay, else pause the game, else leave the app (return false)
     back() {
       const top = this.top();
-      if (top === 'ov-over') { CP.Game.toMenu(); return true; }
+      if (top === 'ov-over' || top === 'ov-ready') { CP.Game.toMenu(); return true; }
       if (top === 'ov-pause') { CP.Game.resume(); return true; }
       if (top === 'ov-confirm') { this.close(top); return true; }
       if (top) { this.close(top); return true; }
@@ -76,12 +78,19 @@
     // ----- main menu -----
     bindMenu() {
       const tap = (id, fn) => $(id).addEventListener('click', () => { CP.Audio.unlock(); CP.Audio.click(); fn(); });
-      tap('btnPlay', () => CP.Game.start(false));
+      tap('btnPlay', () => CP.Game.start('normal'));
+      tap('btnPractice', () => this.open('ov-practice'));
+      tap('btnMissions', () => this.open('ov-missions'));
+      tap('btnMissionPlay', () => CP.Game.start('normal'));
+      tap('btnReadyPlay', () => CP.Game.start('normal'));
+      tap('btnReadyRules', () => { CP.Game.toMenu(); this.open('ov-howto'); });
+      tap('btnTutorial', () => CP.Game.start('tutorial'));
+      tap('btnShare', () => { if (CP.Game.lastResult) CP.Share.share(CP.Game.lastResult); });
       tap('btnSettings', () => this.open('ov-settings'));
       tap('btnStats', () => this.open('ov-stats'));
       tap('btnStyle', () => this.open('ov-style'));
       tap('btnDaily', () => this.open('ov-daily'));
-      tap('btnDailyPlay', () => { this.close('ov-daily'); CP.Game.start(true); });
+      tap('btnDailyPlay', () => { this.close('ov-daily'); CP.Game.start('daily'); });
       tap('btnPause', () => CP.Game.pause());
       tap('btnResume', () => CP.Game.resume());
       tap('btnRestart', () => CP.Game.restart());
@@ -112,6 +121,10 @@
       for (const kind in CP.COSMETICS) for (const it of CP.COSMETICS[kind]) { total++; if (it.ok(d.stats)) n++; }
       $('styleState').textContent = n + '/' + total + ' unlocked';
       $('styleDot').classList.toggle('on', !!d.styleNew);
+      CP.Missions.refresh(d.missions, CP.Daily.key(), d.stats);
+      const md = CP.Missions.doneCount(d.missions);
+      $('missionState').textContent = md === 3 ? 'All done ★' : md + '/3 done';
+      $('missionDot').classList.toggle('on', d.missions.seen !== d.missions.key);
     },
 
     // ----- settings -----
@@ -139,7 +152,8 @@
 
     // ----- statistics -----
     fillStats() {
-      $('statGrid').innerHTML = CP.Stats.rows(CP.Storage.data.stats)
+      const d = CP.Storage.data;
+      $('statGrid').innerHTML = CP.Stats.rows(d.stats, CP.Daily.streak(d.days, CP.Daily.key()))
         .map(([k, v]) => '<div><span>' + k + '</span><b>' + v + '</b></div>').join('');
     },
 
@@ -178,8 +192,39 @@
       $('dailyGoal').textContent = CP.TUNE.dailyTarget + ' correct';
       $('dailyBest').textContent = d.daily.best;
       $('dailyStars').textContent = d.stats.dailyStars + ' ★';
+      const today = CP.Daily.key(), streak = CP.Daily.streak(d.days, today);
+      $('dailyStreak').textContent = streak + ' day streak' + (streak >= 3 ? ' 🔥' : '');
+      $('dailyWeek').innerHTML = CP.Daily.week(today).map(k => {
+        const [y, m, dd] = k.split('-').map(Number), day = new Date(y, m - 1, dd).toLocaleDateString(undefined, { weekday: 'narrow' });
+        return '<div class="day' + (d.days.includes(k) ? ' on' : '') + (k === today ? ' today' : '') + '"><span>' + day + '</span><i>' + (d.days.includes(k) ? '✓' : dd) + '</i></div>';
+      }).join('');
       $('dailyStatus').textContent = d.daily.rewarded ? '★ Completed today! Play again to beat your score.' :
         d.daily.played ? 'Not completed yet. Get ' + CP.TUNE.dailyTarget + ' correct for a star.' : 'Same challenges for everyone today. Earn a ★ to unlock styles.';
+    },
+
+    // ----- missions -----
+    fillMissions() {
+      const d = CP.Storage.data;
+      CP.Missions.refresh(d.missions, CP.Daily.key(), d.stats);
+      d.missions.seen = d.missions.key; CP.Storage.save();
+      $('missionDot').classList.remove('on');
+      $('missionList').innerHTML = d.missions.list.map(m => {
+        const pct = Math.round(Math.min(1, m.prog / m.goal) * 100);
+        return '<div class="mission' + (m.done ? ' done' : '') + '"><div class="mission-top"><b>' + CP.Missions.text(m) + '</b><span>' +
+          (m.done ? '★' : m.prog + '/' + m.goal) + '</span></div><div class="bar"><i style="width:' + pct + '%"></i></div></div>';
+      }).join('');
+      $('missionTotal').textContent = 'Mission stars: ' + (d.stats.missionStars || 0) + ' ★ · new missions at midnight';
+    },
+
+    // ----- practice -----
+    fillPractice() {
+      $('practiceList').innerHTML = CP.MECH_ORDER.map(id => {
+        const m = CP.MECHANICS[id];
+        return '<button class="practice-opt" data-mech="' + id + '"><b>' + m.title + '</b><span>' + m.help + '</span></button>';
+      }).join('');
+      $('practiceList').querySelectorAll('.practice-opt').forEach(b => b.addEventListener('click', () => {
+        CP.Audio.unlock(); CP.Audio.click(); CP.Game.start('practice', b.dataset.mech);
+      }));
     },
 
     // ----- how to play -----
@@ -193,13 +238,14 @@
 
   function preview(kind, id, ok) {
     if (kind === 'theme') {
-      const map = { midnight: '#160f2e,#07060f', synthwave: '#3a0a4f,#12021f', ocean: '#06304a,#020c18', aurora: '#0b2b2a,#04110f', void: '#111,#000' };
+      const map = { midnight: '#160f2e,#07060f', synthwave: '#3a0a4f,#12021f', ocean: '#06304a,#020c18', aurora: '#0b2b2a,#04110f', sunset: '#5a1a2e,#1a0710', void: '#111,#000' };
       return '<span class="prev" style="background:linear-gradient(160deg,' + map[id] + ');border:1px solid var(--line)">' + (ok ? '' : '🔒') + '</span>';
     }
     if (kind === 'tiles') {
       const st = { neon: 'background:#ff3b5c;border-radius:14px;box-shadow:0 0 12px #ff3b5c', glass: 'background:#ff3b5c55;border:2px solid #ff3b5c;border-radius:14px',
         bubble: 'border-radius:50%;background:radial-gradient(circle at 32% 28%,#fff 0 6%,#ff3b5c 34%,#8a1f32)', outline: 'border:4px solid #ff3b5c;border-radius:14px;box-shadow:0 0 10px #ff3b5c',
-        pixel: 'background:#ff3b5c;border-radius:3px;box-shadow:4px 4px 0 rgba(0,0,0,.5)' }[id];
+        pixel: 'background:#ff3b5c;border-radius:3px;box-shadow:4px 4px 0 rgba(0,0,0,.5)',
+        candy: 'border-radius:18px;background:repeating-linear-gradient(135deg,#ff3b5c 0 8px,#ff8fa3 8px 13px)' }[id];
       return '<span class="prev" style="' + st + '">' + (ok ? '' : '🔒') + '</span>';
     }
     const ico = { sparks: '✨', confetti: '🎉', stars: '⭐', rings: '⭕', arcade: '🕹️', chimes: '🔔', retro: '👾' }[id];
