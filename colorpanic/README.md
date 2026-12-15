@@ -41,6 +41,7 @@ colorpanic/
   README.md                          this file
   package.json, package-lock.json    test / tool commands (only Playwright as a dev tool, exact locked version)
   SECURITY.md                        every security protection and why
+  CHANGELOG.md                       summary of every update, newest first
   docs/ARCHITECTURE.md               Phase 1: engine comparison, decision, structure
   web/                               THE GAME (copied into the Android app as assets)
     index.html                       all screens and panels (markup only)
