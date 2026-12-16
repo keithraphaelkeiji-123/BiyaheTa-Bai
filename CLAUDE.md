@@ -15,3 +15,15 @@ Also add the same summary as a new entry at the top of `colorpanic/CHANGELOG.md`
 - Put text the user may want to copy (store texts, commands, messages to send) in code blocks.
 - Never claim something is published, finished or verified unless it really is.
 - Never commit secrets or signing keys (`*.jks`, `keystore.properties`).
+
+## COLOR PANIC: current state (keep in mind for every update)
+- Code: `colorpanic/` on branch `claude/color-panic`. Latest version 2.3 (backup codes). History in `colorpanic/CHANGELOG.md`.
+- After ANY game change, also do all of these:
+  1. `node colorpanic/tools/build-web.js` (rebuilds `/docs`; a test fails if it is stale), run logic + browser tests.
+  2. Update GitHub Pages: `git push origin "$(git subtree split --prefix docs HEAD):refs/heads/gh-pages"`.
+  3. Update Surge (`https://color-panic.surge.sh`, account under the user's Gmail; the user holds the password): `surge ./docs color-panic.surge.sh`, then delete `docs/CNAME` and `docs/.surge/`.
+  4. Make a new game-website zip (contents of `colorpanic/web/`: index.html, css, js; no manifest or service worker) and send it, so the user can re-upload it to CrazyGames.
+- Short link `https://tinyurl.com/colorpanic` points to the GitHub Pages address (cannot be edited).
+- CrazyGames: the user submitted the zip. Engine = HTML5 (no engine). Saving = local storage (NOT the CrazyGames Data module / SDK yet). If CrazyGames asks for full launch: add their SDK (ads, gameplay events, Data module) and send a new zip.
+- Play Store: not started (no Play account yet). Upload key was given to the user; the 4 GitHub signing secrets may not be set yet.
+- Paused older project: the jeepney game on branch `claude/jeepney-game`.
