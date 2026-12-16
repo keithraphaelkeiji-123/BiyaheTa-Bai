@@ -9,6 +9,12 @@ The game is live at:
 ```
 https://keithraphaelkeiji-123.github.io/BiyaheTa-Bai/
 ```
+**Short link to share (no username in it):**
+```
+https://tinyurl.com/colorpanic
+```
+It forwards to the address above. Made on TinyURL without an account, so it cannot be edited later; if the address ever changes, make a new short link.
+
 How it was done: the built `/docs` folder was pushed to a branch called **`gh-pages`**. GitHub turns Pages on
 automatically for that branch name, so no settings click was needed (GitHub reported the build as successful on
 December 16, 2026).

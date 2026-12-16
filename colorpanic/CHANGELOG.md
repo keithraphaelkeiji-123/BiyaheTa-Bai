@@ -2,6 +2,19 @@
 
 Newest first. Each entry is the full summary of one round of work.
 
+## 2.2.1: short link "tinyurl.com/colorpanic" (December 16, 2026)
+**What changed (web page):** a short link to share without your GitHub username: `https://tinyurl.com/colorpanic`. It forwards to `https://keithraphaelkeiji-123.github.io/BiyaheTa-Bai/` (checked: it answers with a redirect to the game). To make it, `tinyurl.com` was allowed in this cloud environment's network (you approved it). `store/PUBLISH-WEB.md` lists it.
+
+**Bugs found and fixed:** none. A Netlify upload was tried first, but you cancelled the token form, so nothing was uploaded there.
+
+**Tests:** no game code changed. Logic tests: 41 passed. Browser tests: unchanged, 51 passed in the last full run. GitHub build: see the chat summary.
+
+**Not done:**
+- After the redirect, the browser bar still shows the github.io address with your username. Only your own host (Netlify, itch.io or a paid domain) hides it completely.
+- TinyURL links made without an account can't be edited or deleted later.
+
+**What you need to do:** share `https://tinyurl.com/colorpanic` and open it once on your phone to check it.
+
 ## 2.2: free web version + Play Store upload key (December 16, 2026)
 **Web version (new)**
 - The game can now be published as a free **installable web app**:
