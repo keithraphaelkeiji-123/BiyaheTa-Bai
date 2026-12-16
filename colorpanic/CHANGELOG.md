@@ -30,10 +30,13 @@ Newest first. Each entry is the full summary of one round of work.
 **Tests:**
 - Logic: **41 passed, 0 failed.** New: `/docs` must match a fresh build, plus manifest, icon and security checks.
 - Browser: **51 tests.** New: the web version installs its offline worker, then the network is switched **off**, the page reloads, and a game is played.
-- GitHub build: see the summary in chat.
+- Browser: full run **51 passed, 0 failed**.
+- GitHub build for `d3c35dc`: still running when this entry was written (see the chat summary).
 
 **Not done (needs you):**
-- **GitHub Pages:** switch it on (Settings → Pages → branch `claude/color-panic`, folder `/docs`), because this session can't change repository settings.
+- ~~GitHub Pages: switch it on~~ **Done:** the web build was pushed to a `gh-pages` branch, and GitHub switched Pages on by itself (build reported successful). Address: `https://keithraphaelkeiji-123.github.io/BiyaheTa-Bai/`. It could not be opened from this session (github.io is blocked here), so check it on your phone.
+- `gh-pages` does not update automatically; `store/PUBLISH-WEB.md` has the 3 update commands.
+- "Control my phone": not possible from this cloud session; there is no link to any phone.
 - **Signing secrets:** add the 4 secrets.
 - **Back up the key:** save the key file and password in two places.
 
@@ -69,7 +72,8 @@ Newest first. Each entry is the full summary of one round of work.
 **Tests:**
 - Logic: **40 passed, 0 failed.** New: feature pacing, translation, and a **translation coverage** test that fails if any on-screen text has no Filipino or Cebuano.
 - Browser: **50 passed, 0 failed.** New: features opening step by step with lock messages, experienced saves keeping everything, switching languages (saved, English restored), Auto following a Filipino phone, and the comfort options.
-- GitHub build: see the summary in chat.
+- Browser: full run **51 passed, 0 failed**.
+- GitHub build for `d3c35dc`: still running when this entry was written (see the chat summary).
 
 **Not done:**
 - The translations haven't been checked by native speakers (please do, see the release checklist).

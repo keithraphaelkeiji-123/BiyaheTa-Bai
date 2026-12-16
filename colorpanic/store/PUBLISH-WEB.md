@@ -4,20 +4,26 @@ The web version is the same game as the Android app, built into the repository's
 `node colorpanic/tools/build-web.js`. It works on any phone or computer, can be **installed to the home screen**,
 and keeps working **offline** after the first visit. It costs nothing.
 
-## Option A: GitHub Pages (recommended, 2 minutes)
-Your repository is public, so GitHub hosts it for free.
-1. Open **github.com/keithraphaelkeiji-123/BiyaheTa-Bai** → **Settings** → **Pages** (left menu).
-2. Under **Build and deployment**: **Source** = *Deploy from a branch*.
-3. **Branch** = `claude/color-panic`, folder = `/docs` → **Save**.
-4. Wait 1–2 minutes and refresh the page. GitHub shows the address:
+## Option A: GitHub Pages (already switched on)
+The game is live at:
 ```
 https://keithraphaelkeiji-123.github.io/BiyaheTa-Bai/
 ```
-5. Open it on your phone. In Chrome: **⋮ menu → Install app** (or *Add to home screen*), or **Settings → Install app** inside the game.
+How it was done: the built `/docs` folder was pushed to a branch called **`gh-pages`**. GitHub turns Pages on
+automatically for that branch name, so no settings click was needed (GitHub reported the build as successful on
+December 16, 2026).
 
-**Updating:** every time the game changes, `/docs` is rebuilt and pushed (a test fails if it is out of date), and GitHub Pages republishes within minutes. Players get the new version within one or two openings of the game (it downloads in the background first).
+Open it on your phone. In Chrome: **⋮ menu → Install app** (or *Add to home screen*), or **Settings → Install app** inside the game.
 
-**Later:** when this branch is merged into `main`, change step 3 to branch `main`, folder `/docs`.
+**If the link ever shows "404":** Settings → Pages → *Deploy from a branch* → Branch `gh-pages`, folder `/ (root)` → Save.
+
+**Updating:** the `gh-pages` branch does **not** update by itself. After a change, rebuild `/docs`, commit, then copy it to `gh-pages`:
+```
+node colorpanic/tools/build-web.js
+git add docs && git commit -m "Rebuild web version"
+git push origin "$(git subtree split --prefix docs HEAD):refs/heads/gh-pages"
+```
+GitHub republishes within minutes. Players get the new version within one or two openings of the game (it downloads in the background first).
 
 ## Option B: itch.io (a games website with its own audience)
 1. Create a free account at itch.io → **Upload new project**.

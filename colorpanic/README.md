@@ -87,7 +87,7 @@ colorpanic/
   tools/build-web.js                 builds the installable, offline web version into /docs (GitHub Pages)
   web/icons/                         home-screen icons for the web version
   store/PUBLISH-WEB.md               how to publish the web version (GitHub Pages or itch.io)
-../docs/                             the built web version that GitHub Pages serves (do not edit by hand)
+../docs/                             the built web version that is copied to the gh-pages branch for GitHub Pages (do not edit by hand)
   store/LISTING.md                   Play Store texts, category, rating and data-safety answers
   store/privacy-policy.html          privacy policy page to host
   store/RELEASE.md                   step-by-step release instructions
@@ -173,7 +173,7 @@ See `CHANGELOG.md` (2.0) for the full list. In short:
 - **Release checklist** at the top of `store/RELEASE.md`.
 
 ## Publish the free web version
-See `store/PUBLISH-WEB.md`. In short: GitHub → Settings → Pages → branch `claude/color-panic`, folder `/docs` → Save.
+See `store/PUBLISH-WEB.md`. Published with GitHub Pages at https://keithraphaelkeiji-123.github.io/BiyaheTa-Bai/ (served from the `gh-pages` branch, a copy of `/docs`).
 The web build lives in the repository's `/docs` folder; rebuild it after changing the game:
 ```
 node colorpanic/tools/build-web.js
