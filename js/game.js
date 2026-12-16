@@ -62,7 +62,7 @@
     runClock: 0, timeline: [], ghost: null, lastGhostText: '',
     lastBossRound: -1, bossRewards: 0,
     shuffleRng: null,
-    runStart: 0, runSeconds: 0,
+    runStart: 0, runSeconds: 0, pausedAt: 0,
     lastT: 0, loopOn: false,
 
     init() {
@@ -101,7 +101,7 @@
       Object.assign(this.run, { bosses: 0, perfects: 0, misses: 0, times: [], powerUsed: 0, livesLost: 0 });
       this.history = [];
       this.over = false; this.paused = false; this.active = true;
-      this.runStart = performance.now(); this.runSeconds = 0;
+      this.runStart = performance.now(); this.runSeconds = 0; this.pausedAt = 0;
       this.lives = mode === 'endless' ? T.endlessLives : 0;
       this.rushLeft = mode === 'rush' ? T.rushTime : 0;
       this.freeze = 0; this.used = CP.Power.newRun();
@@ -146,7 +146,7 @@
 
     pause() {
       if (!this.active || this.over || this.paused) return;
-      this.paused = true;
+      this.paused = true; this.pausedAt = performance.now();
       $('countdown').classList.remove('on');
       $('scr-game').classList.add('counting'); // board stays hidden while paused: no free thinking time
       CP.FX.setDistract(false);
@@ -156,6 +156,8 @@
       if (!this.paused) return;
       CP.UI.closeAll();
       this.paused = false;
+      // time spent paused (or with the app in the background) is not play time
+      if (this.pausedAt) { this.runStart += performance.now() - this.pausedAt; this.pausedAt = 0; }
       CP.FX.setDistract(!!(this.p && this.p.distract));
       // a short 3-2-1 so the player is ready again (never resume straight into a running timer)
       if (this.phase === 'play' || this.phase === 'show' || this.cd > 0) this.beginCountdown();
@@ -482,7 +484,8 @@
     // ---------- end of a run ----------
     record() {
       const d = CP.Storage.data, run = this.run, mode = this.mode, today = CP.Daily.key();
-      this.runSeconds = (performance.now() - this.runStart) / 1000;
+      const end = (this.paused && this.pausedAt) ? this.pausedAt : performance.now();   // quit from the pause menu
+      this.runSeconds = Math.max(0, (end - this.runStart) / 1000);
       const levelBefore = CP.Levels.level(d.stats.xp);
       const res = CP.Stats.recordRun(d.stats, run, this.runSeconds, mode);
       let dailyRes = null;

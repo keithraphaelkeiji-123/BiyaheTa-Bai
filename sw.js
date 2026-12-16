@@ -1,5 +1,5 @@
 /* COLOR PANIC offline service worker (made by colorpanic/tools/build-web.js, do not edit by hand) */
-const VERSION = 'colorpanic-a6d26ad797ce';
+const VERSION = 'colorpanic-f0355925d3a9';
 const FILES = [
   "./",
   "css/style.css",
@@ -10,6 +10,7 @@ const FILES = [
   "index.html",
   "js/achievements.js",
   "js/audio.js",
+  "js/backup.js",
   "js/challenge.js",
   "js/codes.js",
   "js/config.js",

@@ -55,7 +55,7 @@
       const fill = {
         'ov-stats': 'fillStats', 'ov-style': 'fillStyle', 'ov-daily': 'fillDaily', 'ov-settings': 'fillSettings', 'ov-missions': 'fillMissions',
         'ov-practice': 'fillPractice', 'ov-modes': 'fillModes', 'ov-code': 'fillCode', 'ov-power': 'fillPower', 'ov-worlds': 'fillWorlds',
-        'ov-trophies': 'fillTrophies', 'ov-recap': 'fillRecap'
+        'ov-trophies': 'fillTrophies', 'ov-recap': 'fillRecap', 'ov-backup': 'fillBackup'
       }[id];
       if (fill) this[fill]();
       CP.I18N.translate(el);
@@ -158,6 +158,11 @@
       tap('btnInstall', () => { CP.App.install(); });
       tap('btnHowToGo', () => this.close('ov-howto'));
       tap('btnReset', () => this.confirm(CP.t('RESET PROGRESS?'), CP.t('Scores, statistics, levels, achievements, records, power-ups and unlocked styles will be deleted. Settings are kept.'), () => CP.App.resetProgress()));
+      // backup codes (no account, no server; see backup.js)
+      tap('btnBackup', () => this.open('ov-backup'));
+      tap('btnBackupCopy', () => this.copyBackup());
+      tap('btnBackupEmail', () => this.emailBackup());
+      tap('btnRestore', () => this.restoreBackup());
       tap('btnConfirmYes', () => { const f = this.onConfirm; this.onConfirm = null; this.close('ov-confirm'); if (f) f(); });
       tap('btnConfirmNo', () => { this.onConfirm = null; this.close('ov-confirm'); });
       // challenge codes
@@ -377,6 +382,49 @@
       this.myCode = CP.Codes.createRandom();
       CP.Storage.data.myCode = this.myCode; CP.Storage.save();
       if (!quiet) this.fillCode();
+    },
+    // ---------- backup ----------
+    openLink(url) { root.location.href = url; },
+    fillBackup() {
+      $('backupCode').value = CP.Backup.make(CP.Storage.data);
+      $('backupEmail').placeholder = CP.t('you@example.com');
+      $('restoreInput').placeholder = CP.t('Paste your backup code (or the whole email)');
+      $('backupEmailError').textContent = ''; $('restoreError').textContent = '';
+    },
+    async copyBackup() {
+      const box = $('backupCode'), code = box.value;
+      let ok = false;
+      try { if (navigator.clipboard && root.isSecureContext) { await navigator.clipboard.writeText(code); ok = true; } } catch (e) { /* fall back below */ }
+      if (!ok) { try { box.focus(); box.select(); ok = document.execCommand('copy'); } catch (e) { ok = false; } }
+      if (!ok) { box.focus(); box.select(); }
+      this.toast(ok ? CP.t('Code copied') : CP.t('Code selected: hold it and choose Copy'));
+    },
+    emailBackup() {
+      const email = $('backupEmail').value.trim();
+      if (email && !CP.Backup.validEmail(email)) { $('backupEmailError').textContent = CP.t('That email address does not look right.'); CP.Audio.wrong(); return; }
+      $('backupEmailError').textContent = '';
+      const link = CP.Backup.mailto(email, CP.Backup.make(CP.Storage.data));
+      $('backupEmail').value = '';   // not kept, not even on screen
+      this.openLink(link);           // opens the phone's own mail app; the game itself sends nothing
+    },
+    restoreBackup() {
+      const res = CP.Backup.read($('restoreInput').value);
+      if (!res.ok) {
+        $('restoreError').textContent = res.reason === 'empty' ? CP.t('Paste your backup code first.')
+          : res.reason === 'damaged' ? CP.t('This code is incomplete or changed. Copy the whole code again.')
+          : CP.t('That is not a COLOR PANIC backup code.');
+        CP.Audio.wrong(); return;
+      }
+      $('restoreError').textContent = '';
+      const s = CP.Backup.summary(res.data);
+      this.confirm(CP.t('RESTORE THIS BACKUP?'),
+        CP.t('Level {l} · best score {b} · {g} games · {t} trophies. Your current progress on this phone will be replaced.', { l: s.level, b: s.best, g: s.games, t: s.trophies }),
+        () => {
+          if (CP.Game.active) CP.Game.toMenu();
+          CP.Storage.data = res.data;
+          if (!CP.Storage.save()) { this.toast(CP.t('Saving is not available on this device')); return; }
+          root.location.reload();
+        });
     },
     enterCode() {
       const parsed = CP.Codes.parse($('codeInput').value);
