@@ -962,6 +962,82 @@ async function test(name, fn) {
     await ctx.close();
   });
 
+  await test('backup: copy a code on one phone, restore it on another (Settings → Backup)', async () => {
+    const a = await openGame();
+    await a.page.evaluate(() => { const d = CP.Storage.data; d.stats.games = 7; d.stats.bestScore = 777; d.stats.xp = 500; d.settings.symbols = true; CP.Storage.save(); });
+    await click(a.page, '#btnSettings'); await click(a.page, '#btnBackup');
+    await a.page.waitForSelector('#ov-backup.on');
+    const code = await a.page.inputValue('#backupCode');
+    assert.ok(/^CPSAVE1\./.test(code), code.slice(0, 20));
+    await click(a.page, '#btnBackupCopy');
+    await a.page.waitForFunction(() => /copied|selected/i.test(document.getElementById('toast') ? document.getElementById('toast').textContent : document.body.innerText));
+    await a.ctx.close();
+
+    const b = await openGame();
+    assert.strictEqual(await b.page.textContent('#menuBest'), '0');
+    await click(b.page, '#btnSettings'); await click(b.page, '#btnBackup');
+    // a wrong code first: clear message, nothing changes
+    await b.page.fill('#restoreInput', 'not a code');
+    await click(b.page, '#btnRestore');
+    assert.match(await b.page.textContent('#restoreError'), /not a COLOR PANIC backup/);
+    await b.page.fill('#restoreInput', 'Keep this email.\n\n' + code.match(/.{1,40}/g).join('\n') + '\n');
+    await click(b.page, '#btnRestore');
+    await b.page.waitForSelector('#ov-confirm.on');
+    assert.match(await b.page.textContent('#confirmText'), /best score 777 · 7 games/);
+    await Promise.all([b.page.waitForNavigation(), click(b.page, '#btnConfirmYes')]);
+    await b.page.waitForFunction(() => !document.getElementById('splash'), null, { timeout: 5000 });
+    assert.strictEqual(await b.page.textContent('#menuBest'), '777');
+    const s = await saved(b.page);
+    assert.strictEqual(s.stats.games, 7);
+    assert.strictEqual(s.settings.symbols, true);
+    assert.ok(await b.page.evaluate(() => document.body.classList.contains('symbols')));
+    assert.deepStrictEqual(b.page.errors, []);
+    await b.ctx.close();
+  });
+
+  await test('backup email: opens the mail app with the code, checks the address, never keeps it', async () => {
+    const { ctx, page } = await openGame();
+    await page.evaluate(() => { window.__links = []; CP.UI.openLink = u => window.__links.push(u); });
+    await click(page, '#btnSettings'); await click(page, '#btnBackup');
+    await page.fill('#backupEmail', 'not-an-email');
+    await click(page, '#btnBackupEmail');
+    assert.match(await page.textContent('#backupEmailError'), /does not look right/);
+    assert.strictEqual((await page.evaluate(() => window.__links)).length, 0);
+    await page.fill('#backupEmail', 'player@gmail.com');
+    await click(page, '#btnBackupEmail');
+    const links = await page.evaluate(() => window.__links);
+    assert.strictEqual(links.length, 1);
+    assert.ok(links[0].startsWith('mailto:player@gmail.com?subject='), links[0].slice(0, 60));
+    const code = await page.inputValue('#backupCode');
+    assert.ok(decodeURIComponent(links[0]).includes(code));
+    assert.strictEqual(await page.inputValue('#backupEmail'), '', 'the address is cleared from the screen');
+    const all = await page.evaluate(() => JSON.stringify(localStorage) + document.cookie);
+    assert.ok(!all.includes('player@gmail.com'), 'the address is not stored anywhere');
+    // empty address is allowed: the mail app asks for it
+    await click(page, '#btnBackupEmail');
+    assert.ok((await page.evaluate(() => window.__links))[1].startsWith('mailto:?subject='));
+    assert.deepStrictEqual(page.errors, []);
+    await ctx.close();
+  });
+
+  await test('play time: time on the pause screen is not counted', async () => {
+    const { ctx, page } = await openGame();
+    await click(page, '#btnPlay');
+    await solve(page);
+    await page.evaluate(() => CP.Game.pause());
+    // pretend the game stayed paused for an hour, then RESUME, then quit from the pause menu
+    await page.evaluate(() => { CP.Game.pausedAt -= 3600 * 1000; });
+    await click(page, '#btnResume');
+    await solve(page);
+    await page.evaluate(() => CP.Game.pause());
+    await page.evaluate(() => { CP.Game.pausedAt -= 3600 * 1000; });
+    await click(page, '#btnQuit');
+    const s = await saved(page);
+    assert.strictEqual(s.stats.games, 1);
+    assert.ok(s.stats.playSeconds < 120, 'play seconds ' + s.stats.playSeconds);
+    await ctx.close();
+  });
+
   await test('web version: installable manifest, works offline after the first visit', async () => {
     const DOCS = path.resolve(__dirname, '../../docs');
     const srv = http.createServer((req, res) => {

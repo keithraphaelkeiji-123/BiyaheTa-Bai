@@ -125,9 +125,35 @@
       <div class="set-row"><span>Score pop-ups<small>PERFECT +points and streak banners</small></span><button class="toggle" id="setPopups" role="switch"></button></div>
       <div class="set-row"><span>Reduced motion<small>Calmer background, no shaking</small></span><button class="toggle" id="setMotion" role="switch"></button></div>
       <div class="row2"><button class="btn-sec" id="btnHowTo">HOW TO PLAY</button><button class="btn-sec" id="btnTutorial">TUTORIAL</button></div>
+      <div class="set-row"><span>Backup<small>Save your progress as a code, or email it to yourself. No account needed.</small></span><button class="btn-sec set-lang" id="btnBackup">BACKUP</button></div>
       <button class="btn-danger" id="btnReset">RESET PROGRESS</button>
-      <p class="fine">COLOR PANIC v2.2 · Works offline · No ads · No data leaves your phone</p>
+      <p class="fine">COLOR PANIC v2.3 · Works offline · No ads · No data leaves your phone</p>
     </div>
+  </div>
+</div>
+
+<!-- BACKUP (no account, no server: see js/backup.js) -->
+<div class="overlay" id="ov-backup">
+  <div class="panel tall">
+    <div class="panel-head"><button class="icon-btn" data-close aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h2>BACKUP</h2><span></span></div>
+    <p class="fine">Your progress stays on this phone. To move it to a new phone, or keep it safe if the game is deleted, keep this code.</p>
+    <div class="code-box">
+      <small>YOUR BACKUP CODE</small>
+      <textarea class="backup-text" id="backupCode" rows="3" readonly spellcheck="false" aria-label="Your backup code"></textarea>
+      <button class="btn-sec" id="btnBackupCopy">COPY CODE</button>
+      <small>EMAIL IT TO YOURSELF (OPTIONAL)</small>
+      <input class="backup-email" id="backupEmail" type="email" inputmode="email" maxlength="254" autocomplete="email" spellcheck="false" aria-label="Your email address">
+      <div class="code-error" id="backupEmailError" aria-live="polite"></div>
+      <button class="btn-main" id="btnBackupEmail">EMAIL IT TO ME</button>
+      <p class="fine">Your email is only used to open your own mail app. COLOR PANIC never saves it or sends it anywhere. If nothing opens, use COPY CODE and paste it into an email or a note.</p>
+    </div>
+    <div class="code-box">
+      <small>RESTORE FROM A CODE</small>
+      <textarea class="backup-text" id="restoreInput" rows="3" spellcheck="false" autocomplete="off" aria-label="Paste a backup code"></textarea>
+      <div class="code-error" id="restoreError" aria-live="polite"></div>
+      <button class="btn-main" id="btnRestore">RESTORE</button>
+    </div>
+    <p class="fine">The code holds only game progress and settings: no name, no email, nothing about your phone. Anyone who has it can copy your progress, so keep it to yourself.</p>
   </div>
 </div>
 
@@ -326,6 +352,7 @@
 <script src="js/audio.js"></script>
 <script src="js/fx.js"></script>
 <script src="js/share.js"></script>
+<script src="js/backup.js"></script>
 <script src="js/ui.js"></script>
 <script src="js/game.js"></script>
 <script src="js/main.js"></script>

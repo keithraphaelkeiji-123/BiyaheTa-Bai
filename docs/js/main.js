@@ -71,7 +71,7 @@
       setTimeout(() => { splash.remove(); if (d.settings.tutorial && d.stats.games < 3) CP.Game.start('tutorial'); }, 500);
     }, 900);
 
-    if (!CP.Storage.available) setTimeout(() => CP.UI.toast('Saving is not available on this device'), 1600);
+    if (!CP.Storage.available) setTimeout(() => CP.UI.toast(CP.t('Saving is not available on this device')), 1600);
   }
 
   // ----- web version: offline support and "Install app" -----

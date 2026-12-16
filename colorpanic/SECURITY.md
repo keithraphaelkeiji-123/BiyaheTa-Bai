@@ -31,6 +31,15 @@ COLOR PANIC is an offline game with no accounts, no ads and no servers, so there
 | **More saved data** (achievements, records, ghosts, codes, power-ups, weekly goals) | Every new field is cleaned on load (`storage.js`): unknown ids dropped, numbers clamped (power-ups 0–5), lists capped (10 records, 600 ghost points, 20 codes). Tested with a tampered save. |
 | **Leaderboard** | Local only. The online "provider" slot is empty and the app still has no INTERNET permission (see `docs/LEADERBOARD.md`). |
 
+## New in 2.3: backup codes (`web/js/backup.js`)
+| Item | Why it is safe |
+|---|---|
+| **No accounts, no server** | Logging in with email would need a server holding everyone's emails and progress, which is the thing that gets hacked. Instead progress becomes a code the player keeps. The app still has **no INTERNET permission** and the page's security policy still blocks all network requests. |
+| **Email it to me** | The address is only put into a `mailto:` link for the player's own mail app, then cleared from the screen. It is never written to storage (tested). Addresses are checked with a strict pattern; anything odd (line breaks, commas, `<`, header injection such as `Bcc:`) leaves the "To" field empty. The Android app hands `mailto:` links, and only those, to the mail app (`MainActivity.openMail`: only from the game page, 100 000 characters max, address checked again). |
+| **Restoring a code** | A pasted code is untrusted: max 200 000 characters, a checksum catches typos and cut-off codes, the JSON is parsed (never run), then cleaned exactly like a save (`Storage.fromObject` → `clean`): unknown fields dropped, numbers clamped, ids checked, lists capped (challenge codes now capped at 100). A forged "booby-trapped" code with HTML, huge numbers and `__proto__` keys is tested. The restore screen shows level, best score, games and trophies and asks before replacing anything. |
+| **What the code contains** | Only game progress and settings. No name, email, device or location data. Anyone holding a code can copy that progress, which the screen tells the player. |
+| **Checksum is not a lock** | Someone can edit their own code to cheat. That only affects their own phone: there are no online leaderboards. |
+
 ## Build pipeline (`.github/`)
 | Protection | Why |
 |---|---|

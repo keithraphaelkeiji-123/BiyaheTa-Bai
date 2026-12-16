@@ -70,6 +70,7 @@ colorpanic/
     js/audio.js                      synthesized sound effects, 3 sound packs, music loop, vibration
     js/fx.js                         world backgrounds that react to play, particles, automatic quality
     js/share.js                      draws the 1080x1350 score picture and shares it
+    js/backup.js                     backup codes: progress as a code, "Email it to me", restore (no account, no server)
     js/ui.js                         screens and every panel (modes, codes, power-ups, worlds, trophy room, recap, ...)
     js/game.js                       the run in every mode: countdown, reveal, timer, taps, power-ups, lives, game over
     js/main.js                       start-up, settings/cosmetics apply, Android hooks

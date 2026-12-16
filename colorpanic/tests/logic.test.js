@@ -1,10 +1,10 @@
 /* COLOR PANIC logic tests. Run: node colorpanic/tests/logic.test.js  (no packages needed) */
 'use strict';
 const fs = require('fs'), path = require('path'), vm = require('vm'), assert = require('assert');
-const ctx = { console, Math, Date, JSON };
+const ctx = { console, Math, Date, JSON, TextEncoder, TextDecoder, btoa, atob, Uint8Array };
 ctx.globalThis = ctx;
 vm.createContext(ctx);
-for (const f of ['config', 'i18n', 'rng', 'difficulty', 'challenge', 'scoring', 'storage', 'stats', 'daily', 'cosmetics', 'progress', 'missions', 'codes', 'powerups', 'levels', 'records', 'achievements', 'features'])
+for (const f of ['config', 'i18n', 'rng', 'difficulty', 'challenge', 'scoring', 'storage', 'stats', 'daily', 'cosmetics', 'progress', 'missions', 'codes', 'powerups', 'levels', 'records', 'achievements', 'features', 'backup'])
   vm.runInContext(fs.readFileSync(path.join(__dirname, '../web/js', f + '.js'), 'utf8'), ctx, { filename: f + '.js' });
 const CP = ctx.CP;
 let passed = 0;
@@ -503,6 +503,99 @@ test('translation coverage: every rule, mode, colour, instruction, goal, achieve
   const texts = [...html.matchAll(/>([^<>]+)</g)].map(m => m[1].trim()).filter(t => t && /[A-Za-z]{2}/.test(t) && !/^COLOR PANIC$/.test(t) && !/^(BEST 0|STREAK 0|0\/100 XP|LV 1|x1|0\/3 done|0 unlocked|New challenge|0 day streak)$/.test(t));
   texts.forEach(need);
   assert.strictEqual(missing.length, 0, 'missing translations:\n' + missing.join('\n'));
+});
+
+// ---------- backup codes (2.3) ----------
+function sampleSave() {
+  const d = CP.Storage.defaults();
+  d.firstRun = false; d.stats.games = 42; d.stats.bestScore = 1234; d.stats.xp = 900; d.stats.level = CP.Levels.level(900);
+  d.settings.lang = 'fil'; d.settings.symbols = true; d.achievements = [CP.ACHIEVEMENTS[0].id];
+  d.scores.normal = [{ s: 1234, c: 40, t: 1700000000000, k: '2026-12-01' }];
+  d.ghosts = { normal: { score: 1234, pts: [[1, 10], [2, 30]] } };
+  return CP.Storage.clean(d);
+}
+// re-sign a hand-made payload, like an attacker could
+function forge(obj) {
+  const body = Buffer.from(JSON.stringify(obj), 'utf8').toString('base64').replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  let h = 0x811c9dc5; for (let i = 0; i < body.length; i++) { h ^= body.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; }
+  return 'CPSAVE1.' + body + '.' + ('0000000' + h.toString(16)).slice(-8);
+}
+
+test('backup: a code restores the same progress and settings (ghost runs left out)', () => {
+  const d = sampleSave(), code = CP.Backup.make(d);
+  assert.ok(/^CPSAVE1\.[A-Za-z0-9_-]+\.[0-9a-f]{8}$/.test(code), code.slice(0, 40));
+  const r = CP.Backup.read(code);
+  assert.ok(r.ok, r.reason);
+  same(r.data.stats, d.stats); same(r.data.scores, d.scores); same(r.data.achievements, d.achievements);
+  assert.strictEqual(r.data.settings.lang, 'fil'); assert.strictEqual(r.data.settings.symbols, true);
+  same(r.data.ghosts, {}); assert.strictEqual(r.data.firstRun, false);
+  assert.ok(code.length < 6000, 'code length ' + code.length);
+});
+
+test('backup: works when pasted from an email (line breaks, spaces, text around it, invisible characters)', () => {
+  const code = CP.Backup.make(sampleSave());
+  const wrapped = 'Keep this email.\n\n' + code.match(/.{1,38}/g).join('\r\n ') + '­​\n-- \nSent from my phone';
+  const r = CP.Backup.read(wrapped);
+  assert.ok(r.ok, r.reason); assert.strictEqual(r.data.stats.bestScore, 1234);
+});
+
+test('backup: empty, foreign, changed and cut-off codes are refused with a clear reason', () => {
+  const code = CP.Backup.make(sampleSave());
+  assert.strictEqual(CP.Backup.read('').reason, 'empty');
+  assert.strictEqual(CP.Backup.read('   ').reason, 'empty');
+  assert.strictEqual(CP.Backup.read(null).reason, 'empty');
+  assert.strictEqual(CP.Backup.read('hello world').reason, 'bad');
+  assert.strictEqual(CP.Backup.read('K7QM2X-1240').reason, 'bad');
+  assert.strictEqual(CP.Backup.read('x'.repeat(300000)).reason, 'bad');
+  const i = 20, changed = code.slice(0, i) + (code[i] === 'A' ? 'B' : 'A') + code.slice(i + 1);
+  assert.strictEqual(CP.Backup.read(changed).reason, 'damaged');
+  const parts = code.split('.'), cut = parts[0] + '.' + parts[1].slice(0, -10) + '.' + parts[2];
+  assert.strictEqual(CP.Backup.read(cut).reason, 'damaged');
+  // valid checksum but not a save
+  assert.strictEqual(CP.Backup.read(forge([1, 2, 3])).reason, 'bad');
+  assert.strictEqual(CP.Backup.read(forge({ hello: 1 })).reason, 'bad');
+});
+
+test('backup: a booby-trapped code (forged checksum) is cleaned like any save', () => {
+  const evil = {
+    stats: { games: -5, bestScore: '<img src=x onerror=alert(1)>', xp: 1e300, level: 999, totalScore: NaN },
+    settings: { lang: '"><script>', sfx: 99, tutorial: 'yes' },
+    achievements: ['<b>', 'nope', CP.ACHIEVEMENTS[1].id, CP.ACHIEVEMENTS[1].id],
+    cosmetics: { theme: 'javascript:alert(1)', tiles: '../../etc' },
+    power: { freeze: 1e9, chance: -3, steal: 5 },
+    scores: { normal: [{ s: 1e99, c: 'x', t: -1, k: '<i>' }], hack: [{ s: 1 }] },
+    codes: { '__proto__': { best: 1 }, 'ZZZZZZ': { best: 5 } },
+    myCode: '<svg onload=alert(1)>', days: ['2026-01-01', 'DROP TABLE'], email: 'someone@example.com', extra: { a: 1 }
+  };
+  const r = CP.Backup.read(forge(evil));
+  assert.ok(r.ok, r.reason);
+  const d = r.data;
+  assert.strictEqual(d.stats.games, 0); assert.strictEqual(typeof d.stats.bestScore, 'number');
+  assert.ok(d.stats.xp <= 1e9); assert.strictEqual(d.stats.level, CP.Levels.level(d.stats.xp));
+  assert.strictEqual(d.settings.lang, 'auto'); assert.ok(d.settings.sfx <= 1); assert.strictEqual(d.settings.tutorial, true);
+  same(d.achievements, [CP.ACHIEVEMENTS[1].id]);
+  assert.strictEqual(d.cosmetics.theme, 'midnight'); assert.strictEqual(d.cosmetics.tiles, 'neon');
+  assert.ok(d.power.freeze <= 5 && d.power.chance === 0 && !('steal' in d.power));
+  assert.ok(d.scores.normal[0].s <= 1e9 && d.scores.normal[0].k === '' && !('hack' in d.scores));
+  same(Object.keys(d.codes), []); assert.strictEqual(d.myCode, '');
+  same(d.days, ['2026-01-01']);
+  assert.ok(!('email' in d) && !('extra' in d), 'unknown fields are dropped');
+  assert.strictEqual(Object.getPrototypeOf(d.codes), vm.runInContext('Object.prototype', ctx), 'no prototype pollution');
+});
+
+test('backup email: only a valid address is used, and it is never stored in the save', () => {
+  ['me@gmail.com', 'juan.dela-cruz+cp@yahoo.com.ph'].forEach(e => assert.ok(CP.Backup.validEmail(e), e));
+  ['', 'me', 'me@', '@gmail.com', 'a b@c.com', 'me@gmail', '<x>@a.com', 'me@gmail.com\nBcc: x@y.com', 'a@b.com,c@d.com'].forEach(e => assert.ok(!CP.Backup.validEmail(e), JSON.stringify(e)));
+  const code = CP.Backup.make(sampleSave());
+  const link = CP.Backup.mailto('me@gmail.com', code);
+  assert.ok(link.startsWith('mailto:me@gmail.com?subject='), link.slice(0, 50));
+  assert.ok(link.includes(encodeURIComponent(code)));
+  // a bad address (or a header injection attempt) leaves "To" empty
+  assert.ok(CP.Backup.mailto('x@y.com\r\nBcc: evil@z.com', code).startsWith('mailto:?subject='));
+  assert.ok(CP.Backup.mailto('', code).startsWith('mailto:?subject='));
+  // the save has no place for an email address at all
+  assert.ok(!JSON.stringify(CP.Storage.defaults()).includes('@'));
+  assert.ok(!Buffer.from(code.split('.')[1], 'base64').toString().includes('gmail'));
 });
 
 test('web version (/docs) is up to date with the game (run: node colorpanic/tools/build-web.js)', () => {

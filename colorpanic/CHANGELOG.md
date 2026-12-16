@@ -2,6 +2,60 @@
 
 Newest first. Each entry is the full summary of one round of work.
 
+## 2.3: backup codes with optional email, bug hunt, security check (December 16, 2026)
+**Game: new Backup screen (Settings → BACKUP)**
+- **Your backup code:** your progress becomes one text code, with a **COPY CODE** button.
+- **Email it to me (optional):** type your email, and your own email app opens with the code already in it. You press Send yourself.
+- **Restore:** paste the code (or the whole email) and tap **RESTORE**. The game shows level, best score, games and trophies, and asks before replacing anything.
+- **Translations:** all new text is in Filipino and Cebuano too.
+
+**Why no "log in with email" account:**
+- Accounts need a server that stores everyone's email and progress, and that server is what hackers target.
+- With codes there is **no server and nothing to steal**:
+  - The game never saves or sends your email. It only fills in the "To" box of your own email app, then clears it from the screen.
+  - The code holds only game progress and settings (no name, email or phone info).
+
+**Android app:**
+- It can now open your email app for "Email it to me". Only `mailto:` links are allowed out, only from the game page, and the address and size are checked again.
+- The app still has no internet permission. Version name is now 2.3.
+
+**Bugs found and fixed:**
+- **Play time was wrong:** time spent paused, or with the app in the background, counted as play time, so a game left paused overnight added hours. Fixed, and tested with a fake one-hour pause.
+- **Untranslated message:** "Saving is not available on this device" was never translated. Fixed.
+- **Bug hunt:** a random "monkey" tester tapped 3,500 times over 5 screen sizes, and 900 more times on the new version. No errors, no broken text (NaN/undefined), and no sideways scrolling found.
+- **My own mistakes, caught while building:**
+  - a missing comma that would have broken all translations
+  - two wrong test expectations (a cross-sandbox comparison, and the game count after a restore)
+
+**Security:**
+- **Restore codes are treated as untrusted:**
+  - 200,000 characters max
+  - a checksum catches typos and cut-off codes
+  - the code is read as data (never run) and cleaned like a save
+  - the challenge-code history is now capped at 100
+- **Tested against a fake "booby-trapped" code** (HTML, huge numbers, `__proto__` tricks, extra fields such as an email): everything bad is removed.
+- **Email checks:** odd email addresses, including header tricks like `Bcc:`, are rejected and the "To" box stays empty.
+- **Tools:** `npm audit` found 0 vulnerabilities, and GitHub build steps stay locked to exact versions.
+- **Docs:** `SECURITY.md` and the privacy policy were updated (new "Backup codes and email" section; Surge named as a host).
+
+**Tests:**
+- Logic: **46 passed, 0 failed** (5 new backup tests).
+- Browser: **54 passed, 0 failed** (3 new tests: back up and restore across two "phones", the email button, play time).
+- GitHub build: see the chat summary.
+
+**Web page:**
+- `/docs` was rebuilt and copied to the `gh-pages` branch.
+- The new version was uploaded to Surge, but **Surge now shows a "403" page** until the account is verified by email.
+
+**Not done / can't be checked here:**
+- I couldn't try the email button on a real phone. It was tested in a browser with the mail app replaced by a stand-in.
+- The Android part compiles only on GitHub (Android tools can't be downloaded here).
+- Online accounts were deliberately not built.
+
+**What you need to do:**
+- **Tap the verify link in Surge's email** (check Spam too). Until then, color-panic.surge.sh is down.
+- Then try Settings → BACKUP on your phone: COPY CODE, EMAIL IT TO ME, and RESTORE.
+
 ## 2.2.2: own address with no GitHub in it: color-panic.surge.sh (December 16, 2026)
 **What changed (web page):**
 - The game is now also at `https://color-panic.surge.sh`, on Surge, a free website host.

@@ -100,7 +100,9 @@
       const e = d.codes[k];
       if (CP.Codes && CP.Codes.valid(k) && e && typeof e === 'object') codes[k] = { best: Math.round(num(e.best, 1e9)), friend: typeof e.friend === 'number' ? Math.round(num(e.friend, 1e9)) : null, at: num(e.at, 1e14) };
     }
-    d.codes = codes;
+    // keep the 100 most recent (a pasted backup code could otherwise carry thousands)
+    const keep = Object.keys(codes).sort((a, b) => codes[b].at - codes[a].at).slice(0, 100);
+    d.codes = {}; keep.forEach(k => { d.codes[k] = codes[k]; });
     d.seenTips = idList(d.seenTips, x => /^[a-z]{1,12}$/.test(x), 30);
     if (!(CP.Codes && CP.Codes.valid(d.myCode))) d.myCode = '';
     if (!['auto', 'en', 'fil', 'ceb'].includes(d.settings.lang)) d.settings.lang = 'auto';
@@ -111,15 +113,19 @@
 
   CP.Storage = {
     clean,
+    /** Turns any parsed object (a save, or a pasted backup code) into a complete, cleaned save. */
+    fromObject(saved) {
+      const d = merge(DEFAULTS(), saved);
+      // these two have free-form keys (modes, codes), so merge() cannot copy them; clean() checks them instead
+      if (saved && saved.ghosts && typeof saved.ghosts === 'object') d.ghosts = saved.ghosts;
+      if (saved && saved.codes && typeof saved.codes === 'object') d.codes = saved.codes;
+      return clean(d);
+    },
     data: DEFAULTS(),
     available: true,
     load() {
       try { const raw = root.localStorage && root.localStorage.getItem(KEY); const saved = raw ? JSON.parse(raw) : null;
-        const d = merge(DEFAULTS(), saved);
-        // these two have free-form keys (modes, codes), so merge() cannot copy them; clean() checks them instead
-        if (saved && saved.ghosts && typeof saved.ghosts === 'object') d.ghosts = saved.ghosts;
-        if (saved && saved.codes && typeof saved.codes === 'object') d.codes = saved.codes;
-        this.data = clean(d); }
+        this.data = this.fromObject(saved); }
       catch (e) { this.available = false; this.data = DEFAULTS(); }
       return this.data;
     },

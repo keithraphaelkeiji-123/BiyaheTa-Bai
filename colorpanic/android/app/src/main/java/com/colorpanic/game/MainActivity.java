@@ -5,6 +5,7 @@ import android.app.Activity;
 import android.content.Intent;
 import android.graphics.Bitmap;
 import android.graphics.Color;
+import android.net.MailTo;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
@@ -98,6 +99,25 @@ public class MainActivity extends Activity {
         }
     }
 
+    private static final int MAX_MAIL_CHARS = 100_000;
+
+    /** Opens the phone's mail app with a mailto: link from the game page (backup code). Checked and size-limited. */
+    private void openMail(String url) {
+        if (!trustedPage || url == null || url.length() > MAX_MAIL_CHARS || !MailTo.isMailTo(url)) return;
+        try {
+            MailTo m = MailTo.parse(url);
+            String to = m.getTo() == null ? "" : m.getTo().trim();
+            if (!to.isEmpty() && !to.matches("[^\\s@<>(),;:\"\\[\\]]{1,64}@[A-Za-z0-9.-]{1,253}")) to = "";
+            Intent mail = new Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:"));
+            if (!to.isEmpty()) mail.putExtra(Intent.EXTRA_EMAIL, new String[] { to });
+            if (m.getSubject() != null) mail.putExtra(Intent.EXTRA_SUBJECT, m.getSubject());
+            if (m.getBody() != null) mail.putExtra(Intent.EXTRA_TEXT, m.getBody());
+            startActivity(Intent.createChooser(mail, null));
+        } catch (Exception ignored) {
+            // no mail app: the player can still use COPY CODE
+        }
+    }
+
     @SuppressLint("SetJavaScriptEnabled")
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -150,8 +170,11 @@ public class MainActivity extends Activity {
 
             @Override
             public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
+                Uri u = request.getUrl();
+                // "Email it to me" (backup code): hand it to the phone's own mail app. The app sends nothing itself.
+                if (u != null && "mailto".equals(u.getScheme())) { openMail(u.toString()); return true; }
                 // the game never navigates away; block anything that is not the bundled game
-                return !isGameUrl(request.getUrl());
+                return !isGameUrl(u);
             }
 
             @Override
