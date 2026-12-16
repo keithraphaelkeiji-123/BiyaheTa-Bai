@@ -41,7 +41,7 @@ Newest first. Each entry is the full summary of one round of work.
 **Tests:**
 - Logic: **46 passed, 0 failed** (5 new backup tests).
 - Browser: **54 passed, 0 failed** (3 new tests: back up and restore across two "phones", the email button, play time).
-- GitHub build: see the chat summary.
+- GitHub build `8c2c251`: **passed** (tests + Android app compiled). GitHub Pages rebuilt: **passed**.
 
 **Web page:**
 - `/docs` was rebuilt and copied to the `gh-pages` branch.
