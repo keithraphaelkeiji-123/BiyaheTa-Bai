@@ -2,6 +2,28 @@
 
 Newest first. Each entry is the full summary of one round of work.
 
+## 2.2.2: own address with no GitHub in it: color-panic.surge.sh (December 16, 2026)
+**What changed (web page):**
+- The game is now also at `https://color-panic.surge.sh`, on Surge, a free website host.
+- With your OK, a Surge account was created under your Gmail.
+- The password was sent to you in a private file. It is **not** in git.
+- Checked from here:
+  - the page, the offline worker and the install file all load
+  - the game opens on the tutorial with no errors
+  - the offline worker registers
+- The GitHub Pages address and `tinyurl.com/colorpanic` still work. The short link still points to GitHub, because a TinyURL made without an account can't be changed.
+- To do all this, your Default cloud environment now allows `surge.surge.sh` and `color-panic.surge.sh` (you approved both).
+
+**Bugs found and fixed:**
+- The Surge tool ignored the network proxy at first ("Invalid token"). Fixed by running it with the proxy turned on.
+- Surge left a `docs/CNAME` file behind. It was removed: kept on GitHub Pages, it would have tried to use the wrong address. `docs/CNAME` and `docs/.surge/` are now ignored by git.
+
+**Tests:** no game code changed. Logic tests: 41 passed. Live check of the Surge site: passed. GitHub build: see the chat summary.
+
+**Not done / needs you:**
+- **Verify the Surge account:** tap the link in the "verify your account" email from Surge, or the site may be taken down.
+- **Updates:** the Surge site does not update by itself. Ask me, or use the 3 commands in `store/PUBLISH-WEB.md`.
+
 ## 2.2.1: short link "tinyurl.com/colorpanic" (December 16, 2026)
 **What changed (web page):** a short link to share without your GitHub username: `https://tinyurl.com/colorpanic`. It forwards to `https://keithraphaelkeiji-123.github.io/BiyaheTa-Bai/` (checked: it answers with a redirect to the game). To make it, `tinyurl.com` was allowed in this cloud environment's network (you approved it). `store/PUBLISH-WEB.md` lists it.
 

@@ -173,7 +173,7 @@ See `CHANGELOG.md` (2.0) for the full list. In short:
 - **Release checklist** at the top of `store/RELEASE.md`.
 
 ## Publish the free web version
-See `store/PUBLISH-WEB.md`. Published with GitHub Pages at https://keithraphaelkeiji-123.github.io/BiyaheTa-Bai/ (served from the `gh-pages` branch, a copy of `/docs`).
+See `store/PUBLISH-WEB.md`. Main address: https://color-panic.surge.sh . Backup on GitHub Pages at https://keithraphaelkeiji-123.github.io/BiyaheTa-Bai/ (served from the `gh-pages` branch, a copy of `/docs`).
 The web build lives in the repository's `/docs` folder; rebuild it after changing the game:
 ```
 node colorpanic/tools/build-web.js

@@ -4,7 +4,23 @@ The web version is the same game as the Android app, built into the repository's
 `node colorpanic/tools/build-web.js`. It works on any phone or computer, can be **installed to the home screen**,
 and keeps working **offline** after the first visit. It costs nothing.
 
-## Option A: GitHub Pages (already switched on)
+## Main address: Surge (live, no GitHub in the name)
+```
+https://color-panic.surge.sh
+```
+Published on December 16, 2026 with a free Surge account under your Gmail. The password is in the private file
+`color-panic-surge-LOGIN.txt` that was sent to you (it is **not** in the repository). Surge asked for the account to be
+verified by email; tap the link in that email, or the site may be taken down.
+
+**Updating Surge** (on a PC with Node.js):
+```
+npm install -g surge
+node colorpanic/tools/build-web.js
+surge ./docs color-panic.surge.sh
+```
+Surge leaves a `docs/CNAME` file and a `docs/.surge/` folder behind; both are ignored by git.
+
+## Option A: GitHub Pages (already switched on, backup address)
 The game is live at:
 ```
 https://keithraphaelkeiji-123.github.io/BiyaheTa-Bai/
