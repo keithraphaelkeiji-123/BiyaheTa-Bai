@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#07060f">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="description" content="Tap the right color before time runs out. A fast, offline color-reaction arcade game.">
+<!-- Security: only the game's own files may run. No network connections, no plugins, no forms, no framing. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src data: blob:; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'; worker-src 'self'; manifest-src 'self'">
+<meta name="referrer" content="no-referrer">
+<title>COLOR PANIC</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body data-theme="midnight" data-tiles="neon">
+<canvas id="bg" aria-hidden="true"></canvas>
+
+<!-- SPLASH -->
+<div id="splash"><div class="logo big" aria-label="Color Panic"></div><div class="splash-tag">Tap fast. Think faster.</div></div>
+
+<!-- MAIN MENU -->
+<section id="scr-menu" class="screen">
+  <div class="menu-top">
+    <div class="menu-top-row">
+      <button class="icon-btn" id="btnStats" aria-label="Statistics"><svg viewBox="0 0 24 24"><path d="M5 20V11M12 20V4M19 20v-6" /></svg></button>
+      <button class="icon-btn" id="btnTrophies" aria-label="Trophy room"><svg viewBox="0 0 24 24"><path d="M8 4h8v5a4 4 0 0 1-8 0V4zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8 20h8M9 17h6"/></svg><i class="dot" id="trophyDot"></i></button>
+    </div>
+    <div class="menu-top-row">
+      <button class="icon-btn" id="btnWorlds" aria-label="Worlds"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c3 3.2 3 13.8 0 17M12 3.5c-3 3.2-3 13.8 0 17"/></svg><i class="dot" id="worldDot"></i></button>
+      <button class="icon-btn" id="btnSettings" aria-label="Settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v2.6M12 18.6v2.6M21.2 12h-2.6M5.4 12H2.8M18.5 5.5l-1.8 1.8M7.3 16.7l-1.8 1.8M18.5 18.5l-1.8-1.8M7.3 7.3L5.5 5.5"/></svg></button>
+    </div>
+  </div>
+  <div class="logo" aria-label="Color Panic"></div>
+  <button class="level-chip" id="btnLevel" aria-label="Level and XP"><b id="menuLevel">LV 1</b><span class="bar"><i id="menuXPBar"></i></span><small id="menuXP">0/100 XP</small></button>
+  <div class="best-box"><span>BEST</span><b id="menuBest">0</b></div>
+  <button class="btn-play" id="btnPlay"><span>PLAY</span><small>CLASSIC</small></button>
+  <div class="menu-row">
+    <button class="btn-sec" id="btnModes">🕹️ MODES</button>
+    <button class="btn-sec" id="btnPower">⚡ POWER-UPS <b id="menuPower">3</b></button>
+  </div>
+  <div class="menu-cards">
+    <button class="card-btn" id="btnDaily"><span class="ico">📅</span><span class="lbl">DAILY</span><small id="dailyState">New challenge</small><i class="dot" id="dailyDot"></i></button>
+    <button class="card-btn" id="btnMissions"><span class="ico">🎯</span><span class="lbl">CHALLENGES</span><small id="missionState">0/3 done</small><i class="dot" id="missionDot"></i></button>
+    <button class="card-btn" id="btnStyle"><span class="ico">🎨</span><span class="lbl">STYLE</span><small id="styleState">0 unlocked</small><i class="dot" id="styleDot"></i></button>
+  </div>
+</section>
+
+<!-- GAME -->
+<section id="scr-game" class="screen">
+  <header class="hud">
+    <button class="icon-btn" id="btnPause" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button>
+    <div class="hud-score"><b id="hudScore">0</b><small id="hudSub">BEST 0</small><small class="hud-lives" id="hudLives" hidden></small><small class="hud-ghost" id="hudGhost" hidden></small></div>
+    <div class="hud-streak" id="hudStreak"><b id="hudMult">x1</b><small id="hudStreakN">STREAK 0</small></div>
+  </header>
+  <div class="timer" aria-hidden="true"><div id="timerFill"></div></div>
+  <div class="instr" id="instr" aria-live="polite">
+    <div class="instr-tag" id="instrTag"></div>
+    <div class="instr-main" id="instrMain"></div>
+    <div class="instr-swatch" id="instrSwatch"></div>
+    <div class="instr-sub" id="instrSub"></div>
+  </div>
+  <div class="board-wrap" id="boardWrap"><div class="board" id="board"></div></div>
+  <div class="coach" id="coach" aria-live="polite"></div>
+  <div class="power-bar" id="powerBar" hidden>
+    <button data-p="freeze"><span>❄️</span><small>FREEZE</small><b>0</b></button>
+    <button data-p="chance"><span>🛡️</span><small>2ND CHANCE</small><b>0</b></button>
+    <button data-p="hint"><span>💡</span><small>HINT</small><b>0</b></button>
+  </div>
+  <button class="btn-link btn-skip" id="btnSkip">Skip tutorial ›</button>
+  <div class="intro" id="intro"><div class="intro-card"><small id="introTag">NEW RULE</small><b id="introTitle"></b><p id="introHelp"></p><em>Tap to continue</em></div></div>
+  <div class="reveal" id="reveal"><div class="reveal-card" id="revealCard"><div class="face front">?</div><div class="face back"><small id="revealTag">NEXT RULE</small><b id="revealTitle"></b><p id="revealHelp"></p></div></div></div>
+  <div class="countdown" id="countdown"></div>
+</section>
+
+<!-- PAUSE -->
+<div class="overlay" id="ov-pause">
+  <div class="panel">
+    <h2>PAUSED</h2>
+    <button class="btn-main" id="btnResume">RESUME</button>
+    <button class="btn-sec" id="btnRestart">RESTART</button>
+    <div class="row2"><button class="btn-sec" id="btnPauseSettings">SETTINGS</button><button class="btn-sec" id="btnQuit">MENU</button></div>
+  </div>
+</div>
+
+<!-- GAME OVER -->
+<div class="overlay" id="ov-over">
+  <div class="panel over">
+    <div class="over-reason" id="overReason">GAME OVER</div>
+    <div class="over-mode" id="overMode"></div>
+    <div class="over-score" id="overScore">0</div>
+    <div class="new-best" id="overBest">NEW BEST!</div>
+    <div class="over-rows">
+      <div><span>Correct</span><b id="overCorrect">0</b></div>
+      <div><span>Best streak</span><b id="overStreak">0</b></div>
+      <div><span>Best score</span><b id="overBestScore">0</b></div>
+    </div>
+    <div class="over-near" id="overNear"></div>
+    <div class="over-daily" id="overDaily"></div>
+    <div class="over-unlocks" id="overUnlocks"></div>
+    <div class="over-missions" id="overMissions"></div>
+    <div class="over-compare" id="overCompare"></div>
+    <div class="over-xp" id="overXP"><span id="overXPText"></span><div class="bar"><i id="overXPBar"></i></div><small id="overGifts"></small></div>
+    <div class="over-next" id="overNext"><span id="overNextText"></span><div class="bar"><i id="overNextBar"></i></div></div>
+    <button class="btn-main" id="btnRetry">RETRY</button>
+    <button class="btn-sec" id="btnShareCode" hidden>📨 SEND THIS CODE + MY SCORE</button>
+    <div class="row3"><button class="btn-sec" id="btnShare">SHARE</button><button class="btn-sec" id="btnRecap">RECAP</button><button class="btn-sec" id="btnOverMenu">MENU</button></div>
+  </div>
+</div>
+
+<!-- SETTINGS -->
+<div class="overlay" id="ov-settings">
+  <div class="panel tall">
+    <div class="panel-head"><button class="icon-btn" data-close aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h2>SETTINGS</h2><span></span></div>
+    <div class="set-list">
+      <div class="set-row" id="installRow" hidden><span>Install app<small>Add COLOR PANIC to your home screen. Works offline.</small></span><button class="btn-sec set-lang" id="btnInstall">INSTALL</button></div>
+      <div class="set-row"><span>Language</span><button class="btn-sec set-lang" id="setLang">Auto</button></div>
+      <label class="set-row"><span>Sound effects</span><input type="range" id="setSfx" min="0" max="100" step="5"></label>
+      <div class="set-row"><span>Music</span><button class="toggle" id="setMusic" role="switch"></button></div>
+      <label class="set-row"><span>Music volume</span><input type="range" id="setMusicVol" min="0" max="100" step="5"></label>
+      <div class="set-row"><span>Vibration</span><button class="toggle" id="setVibrate" role="switch"></button></div>
+      <div class="set-row"><span>Colorblind symbols<small>A shape for every color, on tiles and instructions</small></span><button class="toggle" id="setSymbols" role="switch"></button></div>
+      <div class="set-row"><span>Tutorial at start<small>Shows each time the game opens until you finish it once (always skippable)</small></span><button class="toggle" id="setTutorial" role="switch"></button></div>
+      <div class="set-row"><span>Ghost of your best run<small>Shows 👻 +/- points against your best run</small></span><button class="toggle" id="setGhost" role="switch"></button></div>
+      <div class="set-row"><span>Battery saver graphics<small>Simpler, still background (for older phones)</small></span><button class="toggle" id="setLowGfx" role="switch"></button></div>
+      <div class="set-row"><span>Larger text<small>Easier to read small labels</small></span><button class="toggle" id="setLargeText" role="switch"></button></div>
+      <div class="set-row"><span>Left-handed layout<small>Pause, power-ups and streak swap sides</small></span><button class="toggle" id="setLeftHand" role="switch"></button></div>
+      <div class="set-row"><span>Score pop-ups<small>PERFECT +points and streak banners</small></span><button class="toggle" id="setPopups" role="switch"></button></div>
+      <div class="set-row"><span>Reduced motion<small>Calmer background, no shaking</small></span><button class="toggle" id="setMotion" role="switch"></button></div>
+      <div class="row2"><button class="btn-sec" id="btnHowTo">HOW TO PLAY</button><button class="btn-sec" id="btnTutorial">TUTORIAL</button></div>
+      <button class="btn-danger" id="btnReset">RESET PROGRESS</button>
+      <p class="fine">COLOR PANIC v2.2 · Works offline · No ads · No data leaves your phone</p>
+    </div>
+  </div>
+</div>
+
+<!-- STATISTICS -->
+<div class="overlay" id="ov-stats">
+  <div class="panel tall">
+    <div class="panel-head"><button class="icon-btn" data-close aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h2>STATISTICS</h2><span></span></div>
+    <div class="stat-grid" id="statGrid"></div>
+  </div>
+</div>
+
+<!-- STYLE (cosmetics) -->
+<div class="overlay" id="ov-style">
+  <div class="panel tall">
+    <div class="panel-head"><button class="icon-btn" data-close aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h2>STYLE</h2><span></span></div>
+    <p class="fine">Looks only: styles never make the game easier.</p>
+    <div id="styleList"></div>
+  </div>
+</div>
+
+<!-- DAILY -->
+<div class="overlay" id="ov-daily">
+  <div class="panel">
+    <div class="panel-head"><button class="icon-btn" data-close aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h2>DAILY</h2><span></span></div>
+    <div class="daily-date" id="dailyDate"></div>
+    <div class="daily-box">
+      <div><span>Challenges</span><b id="dailyLen">20</b></div>
+      <div><span>Goal</span><b id="dailyGoal">12 correct</b></div>
+      <div><span>Today's best</span><b id="dailyBest">0</b></div>
+      <div><span>Daily stars</span><b id="dailyStars">0 ★</b></div>
+    </div>
+    <div class="week-wrap"><div class="week-head"><span>This week</span><b id="dailyStreak">0 day streak</b></div><div class="week" id="dailyWeek"></div></div>
+    <div class="daily-status" id="dailyStatus"></div>
+    <button class="btn-main" id="btnDailyPlay">PLAY DAILY</button>
+  </div>
+</div>
+
+<!-- MISSIONS -->
+<div class="overlay" id="ov-missions">
+  <div class="panel tall">
+    <div class="panel-head"><button class="icon-btn" data-close aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h2>CHALLENGES</h2><span></span></div>
+    <h3 class="sec-title">Today's missions <small id="missionTotal"></small></h3>
+    <div class="mission-list" id="missionList"></div>
+    <h3 class="sec-title">This week <small id="weeklyInfo"></small></h3>
+    <div class="mission-list" id="weeklyList"></div>
+    <p class="fine">Missions: +1 ★ and 25 XP each. Weekly: a trophy 🏆, 150 XP and a power-up each. Trophies unlock exclusive styles (Gem tiles, Fireworks, Minimal White).</p>
+    <button class="btn-main" id="btnMissionPlay">PLAY</button>
+  </div>
+</div>
+
+<!-- MODES -->
+<div class="overlay" id="ov-modes">
+  <div class="panel tall">
+    <div class="panel-head"><button class="icon-btn" data-close aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h2>MODES</h2><span></span></div>
+    <p class="fine">PLAY on the menu starts CLASSIC. Pick another way to play:</p>
+    <div class="mode-list" id="modeList"></div>
+  </div>
+</div>
+
+<!-- CHALLENGE CODES -->
+<div class="overlay" id="ov-code">
+  <div class="panel tall">
+    <div class="panel-head"><button class="icon-btn" data-close aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h2>CHALLENGE CODE</h2><span></span></div>
+    <p class="fine">Make a code, send it to a friend, and you both get exactly the same 25 challenges. Not live multiplayer: you each play, then compare scores.</p>
+    <div class="code-box">
+      <small>YOUR CODE</small>
+      <b id="codeShow">------</b>
+      <div class="row2"><button class="btn-sec" id="btnCodeNew">NEW CODE</button><button class="btn-sec" id="btnCodeShare">SEND CODE</button></div>
+      <button class="btn-main" id="btnCodePlay">PLAY THIS CODE</button>
+    </div>
+    <div class="code-box">
+      <small>GOT A CODE FROM A FRIEND?</small>
+      <input id="codeInput" maxlength="40" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="e.g. K7QM2X-1240" aria-label="Challenge code">
+      <div class="code-error" id="codeError" aria-live="polite"></div>
+      <button class="btn-main" id="btnCodeEnter">PLAY FRIEND'S CODE</button>
+    </div>
+    <h3 class="sec-title">Played codes</h3>
+    <div class="code-history" id="codeHistory"></div>
+  </div>
+</div>
+
+<!-- POWER-UPS -->
+<div class="overlay" id="ov-power">
+  <div class="panel">
+    <div class="panel-head"><button class="icon-btn" data-close aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h2>POWER-UPS</h2><span></span></div>
+    <div class="power-list" id="powerList"></div>
+    <p class="fine">Each power-up works once per run, you can hold up to 5 of each, and they are off in Daily and Challenge Code runs so those scores stay fair. You never need them to win.</p>
+    <p class="fine"><b>How to earn:</b> beat a BOSS round (up to 2 per run), level up, or finish a weekly challenge.</p>
+  </div>
+</div>
+
+<!-- WORLDS -->
+<div class="overlay" id="ov-worlds">
+  <div class="panel tall">
+    <div class="panel-head"><button class="icon-btn" data-close aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h2>WORLDS</h2><span></span></div>
+    <p class="fine">Worlds change the background only. Tiles, colors and rules stay exactly the same.</p>
+    <div class="world-list" id="worldList"></div>
+  </div>
+</div>
+
+<!-- TROPHY ROOM -->
+<div class="overlay" id="ov-trophies">
+  <div class="panel tall">
+    <div class="panel-head"><button class="icon-btn" data-close aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h2>TROPHY ROOM</h2><span></span></div>
+    <div class="tabs" id="trophyTabs" role="tablist">
+      <button data-tab="ach" class="on" role="tab">Achievements</button><button data-tab="rec" role="tab">Records</button><button data-tab="col" role="tab">Collection</button>
+    </div>
+    <div id="trophyBody"></div>
+  </div>
+</div>
+
+<!-- RUN RECAP -->
+<div class="overlay" id="ov-recap">
+  <div class="panel tall">
+    <div class="panel-head"><button class="icon-btn" data-close aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h2>RUN RECAP</h2><span></span></div>
+    <div id="recapBody"></div>
+  </div>
+</div>
+
+<!-- PRACTICE -->
+<div class="overlay" id="ov-practice">
+  <div class="panel tall">
+    <div class="panel-head"><button class="icon-btn" data-close aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h2>PRACTICE</h2><span></span></div>
+    <p class="fine">Train one rule with extra time. Mistakes don't end the run, and practice never changes your scores.</p>
+    <div class="practice-list" id="practiceList"></div>
+  </div>
+</div>
+
+<!-- TUTORIAL DONE -->
+<div class="overlay" id="ov-ready">
+  <div class="panel over">
+    <div class="over-reason" style="color:var(--ok)">TUTORIAL COMPLETE</div>
+    <div class="ready-title">YOU'RE READY!</div>
+    <p class="fine">In a real run the bar runs out fast, and one mistake ends it. More rules unlock as you score.</p>
+    <button class="btn-main" id="btnReadyPlay">PLAY</button>
+    <button class="btn-sec" id="btnReadyRules">SEE ALL RULES</button>
+    <p class="fine" id="readyNote">The tutorial won't show again. You can replay it any time in Settings → TUTORIAL. Try more modes, power-ups and challenge codes from the menu.</p>
+  </div>
+</div>
+
+<!-- SHARE (fallback when the phone cannot share directly) -->
+<div class="overlay" id="ov-share">
+  <div class="panel">
+    <div class="panel-head"><button class="icon-btn" data-close aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h2>SHARE</h2><span></span></div>
+    <img class="share-img" id="shareImg" alt="Your score card">
+    <p class="fine" id="shareText"></p>
+    <p class="fine">Long-press the picture to save or share it.</p>
+    <a class="btn-sec share-save" id="shareSave" download="color-panic-score.png">SAVE PICTURE</a>
+  </div>
+</div>
+
+<!-- HOW TO PLAY -->
+<div class="overlay" id="ov-howto">
+  <div class="panel tall">
+    <div class="panel-head"><button class="icon-btn" data-close aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h2>HOW TO PLAY</h2><span></span></div>
+    <p class="howto-lead">Read the instruction, tap the right tile before the bar runs out. One mistake ends the run. New rules unlock as you get better:</p>
+    <div class="howto-list" id="howtoList"></div>
+    <button class="btn-main" id="btnHowToGo">GOT IT</button>
+  </div>
+</div>
+
+<!-- CONFIRM -->
+<div class="overlay" id="ov-confirm">
+  <div class="panel">
+    <h2 id="confirmTitle">ARE YOU SURE?</h2>
+    <p class="fine" id="confirmText"></p>
+    <button class="btn-danger" id="btnConfirmYes">YES, RESET</button>
+    <button class="btn-sec" id="btnConfirmNo">CANCEL</button>
+  </div>
+</div>
+
+<canvas id="fx" aria-hidden="true"></canvas>
+<div class="banner" id="banner" aria-live="polite"></div>
+<div class="ach-toast" id="achToast" aria-live="polite"></div>
+<div class="world-fade" id="worldFade"></div>
+<div id="toast" role="status"></div>
+
+<script src="js/config.js"></script>
+<script src="js/i18n.js"></script>
+<script src="js/rng.js"></script>
+<script src="js/difficulty.js"></script>
+<script src="js/challenge.js"></script>
+<script src="js/scoring.js"></script>
+<script src="js/storage.js"></script>
+<script src="js/stats.js"></script>
+<script src="js/daily.js"></script>
+<script src="js/cosmetics.js"></script>
+<script src="js/progress.js"></script>
+<script src="js/missions.js"></script>
+<script src="js/codes.js"></script>
+<script src="js/powerups.js"></script>
+<script src="js/levels.js"></script>
+<script src="js/records.js"></script>
+<script src="js/achievements.js"></script>
+<script src="js/features.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/fx.js"></script>
+<script src="js/share.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/game.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
