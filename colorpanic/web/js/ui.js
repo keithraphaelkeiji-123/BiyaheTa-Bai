@@ -155,6 +155,7 @@
       tap('btnRetry', () => CP.Game.restart());
       tap('btnOverMenu', () => CP.Game.toMenu());
       tap('btnHowTo', () => this.open('ov-howto'));
+      tap('btnInstall', () => { CP.App.install(); });
       tap('btnHowToGo', () => this.close('ov-howto'));
       tap('btnReset', () => this.confirm(CP.t('RESET PROGRESS?'), CP.t('Scores, statistics, levels, achievements, records, power-ups and unlocked styles will be deleted. Settings are kept.'), () => CP.App.resetProgress()));
       tap('btnConfirmYes', () => { const f = this.onConfirm; this.onConfirm = null; this.close('ov-confirm'); if (f) f(); });

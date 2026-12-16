@@ -962,6 +962,41 @@ async function test(name, fn) {
     await ctx.close();
   });
 
+  await test('web version: installable manifest, works offline after the first visit', async () => {
+    const DOCS = path.resolve(__dirname, '../../docs');
+    const srv = http.createServer((req, res) => {
+      let rel = decodeURIComponent(req.url.split('?')[0]).replace(/^\/+/, '') || 'index.html';
+      const file = path.join(DOCS, rel);
+      if (!file.startsWith(DOCS)) { res.writeHead(403); res.end(); return; }
+      fs.readFile(file, (err, data) => {
+        if (err) { res.writeHead(404); res.end(); return; }
+        const types = Object.assign({ '.webmanifest': 'application/manifest+json', '.png': 'image/png' }, TYPES);
+        res.writeHead(200, { 'Content-Type': types[path.extname(file)] || 'application/octet-stream' }); res.end(data);
+      });
+    });
+    await new Promise(r => srv.listen(0, '127.0.0.1', r));
+    const base = 'http://127.0.0.1:' + srv.address().port + '/';
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
+    const page = await ctx.newPage();
+    const errors = []; page.on('pageerror', e => errors.push(e.message));
+    await page.goto(base);
+    // (the game's own scripts may not fetch anything, so the test reads the manifest from outside the page)
+    const href = await page.evaluate(() => document.querySelector('link[rel=manifest]').href);
+    const man = await (await page.request.get(href)).json();
+    assert.strictEqual(man.name, 'Color Panic');
+    await page.evaluate(() => navigator.serviceWorker.ready);
+    await page.reload(); await page.waitForFunction(() => !!navigator.serviceWorker.controller, null, { timeout: 10000 });
+    // no connection at all
+    await ctx.setOffline(true);
+    await page.reload();
+    await page.waitForFunction(() => window.CP && CP.Game && !document.getElementById('splash'), null, { timeout: 10000 });
+    await page.evaluate(() => { CP.Game.toMenu(); CP.Game.start('normal'); });
+    await page.waitForFunction(() => CP.Game.phase === 'play' && CP.Game.cd <= 0, null, { timeout: 10000 });
+    assert(await page.locator('.tile').count() >= 4, 'the game runs offline');
+    assert.deepStrictEqual(errors, []);
+    await ctx.close(); srv.close();
+  });
+
   for (const vp of [{ width: 320, height: 568 }, { width: 360, height: 640 }, { width: 412, height: 915 }, { width: 768, height: 1024 }, { width: 1280, height: 720 }]) {
     await test(`layout fits ${vp.width}x${vp.height} (menu, 4/6/9/12 tiles, overlays)`, async () => {
       const { ctx, page } = await openGame({ viewport: vp });

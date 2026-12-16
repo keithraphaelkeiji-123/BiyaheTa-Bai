@@ -505,4 +505,20 @@ test('translation coverage: every rule, mode, colour, instruction, goal, achieve
   assert.strictEqual(missing.length, 0, 'missing translations:\n' + missing.join('\n'));
 });
 
+test('web version (/docs) is up to date with the game (run: node colorpanic/tools/build-web.js)', () => {
+  const { buildFiles } = require('../tools/build-web.js');
+  const files = buildFiles(), docs = path.resolve(__dirname, '../../docs');
+  const stale = [];
+  for (const rel in files) {
+    const f = path.join(docs, rel);
+    if (!fs.existsSync(f) || !Buffer.from(files[rel]).equals(fs.readFileSync(f))) stale.push(rel);
+  }
+  assert.strictEqual(stale.length, 0, 'out of date in /docs: ' + stale.join(', '));
+  const m = JSON.parse(files['manifest.webmanifest']);
+  assert.strictEqual(m.display, 'standalone'); assert.strictEqual(m.orientation, 'portrait');
+  m.icons.forEach(i => assert.ok(files[i.src], 'icon file ' + i.src));
+  assert.ok(files['sw.js'].includes("'./'") || files['sw.js'].includes('"./"'));
+  assert.ok(/worker-src 'self'; manifest-src 'self'/.test(files['index.html']));
+});
+
 console.log('\n' + passed + ' tests passed' + (process.exitCode ? ', some FAILED' : ''));

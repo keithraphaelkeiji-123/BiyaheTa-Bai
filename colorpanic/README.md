@@ -73,8 +73,8 @@ colorpanic/
     js/ui.js                         screens and every panel (modes, codes, power-ups, worlds, trophy room, recap, ...)
     js/game.js                       the run in every mode: countdown, reveal, timer, taps, power-ups, lives, game over
     js/main.js                       start-up, settings/cosmetics apply, Android hooks
-  tests/logic.test.js                40 Node tests for the rules
-  tests/e2e.test.js                  50 browser tests (Playwright, served from a local test server)
+  tests/logic.test.js                41 Node tests for the rules
+  tests/e2e.test.js                  51 browser tests (Playwright, served from a local test server)
   android/                           Android Studio / Gradle project (WebView shell)
     app/build.gradle                 package name, versions, signing from secrets
     app/src/main/AndroidManifest.xml portrait, no internet permission
@@ -84,6 +84,10 @@ colorpanic/
   tools/make-icons.js                draws icons, splash logo, Play icon, feature graphic
   tools/store-screenshots.js         takes the 6 Play Store screenshots from the real game
   tools/bundle.js                    packs the whole game into ONE html file (dist/color-panic-single-file.html)
+  tools/build-web.js                 builds the installable, offline web version into /docs (GitHub Pages)
+  web/icons/                         home-screen icons for the web version
+  store/PUBLISH-WEB.md               how to publish the web version (GitHub Pages or itch.io)
+../docs/                             the built web version that GitHub Pages serves (do not edit by hand)
   store/LISTING.md                   Play Store texts, category, rating and data-safety answers
   store/privacy-policy.html          privacy policy page to host
   store/RELEASE.md                   step-by-step release instructions
@@ -167,6 +171,13 @@ See `CHANGELOG.md` (2.0) for the full list. In short:
 - **Languages:** English, Filipino and Cebuano (Settings → Language; *Auto* follows the phone). Long instructions shrink to fit.
 - **Comfort:** Larger text, Left-handed layout, and a switch for score pop-ups.
 - **Release checklist** at the top of `store/RELEASE.md`.
+
+## Publish the free web version
+See `store/PUBLISH-WEB.md`. In short: GitHub → Settings → Pages → branch `claude/color-panic`, folder `/docs` → Save.
+The web build lives in the repository's `/docs` folder; rebuild it after changing the game:
+```
+node colorpanic/tools/build-web.js
+```
 
 ## Build the Android APK yourself (optional)
 The GitHub workflow does this for you. To build on your own computer you need Android Studio (it includes the Android SDK and Java 17):

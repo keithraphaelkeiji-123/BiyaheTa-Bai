@@ -64,6 +64,12 @@ const wrap = (svg, w, h) => `<!doctype html><html><body style="margin:0;width:${
   }
   // splash logo (drawn centered on the dark splash background)
   await render(page, LOGO_HTML(600, 360, false), 600, 360, `${RES}/drawable-nodpi/splash_logo.png`, true);
+  // web app (home-screen) icons: normal and "maskable" (Android crops these to a circle or squircle)
+  const WEBI = path.join(ROOT, 'web/icons');
+  await render(page, wrap(tilesSVG(192, { bg: true, round: true, pad: 0.17 }), 192, 192), 192, 192, `${WEBI}/icon-192.png`, true);
+  await render(page, wrap(tilesSVG(512, { bg: true, round: true, pad: 0.17 }), 512, 512), 512, 512, `${WEBI}/icon-512.png`, true);
+  await render(page, wrap(tilesSVG(512, { bg: true, pad: 0.26 }), 512, 512), 512, 512, `${WEBI}/maskable-512.png`, false);
+  await render(page, wrap(tilesSVG(180, { bg: true, pad: 0.17 }), 180, 180), 180, 180, `${WEBI}/apple-touch-icon.png`, false);
   // Play Store: 512x512 icon (no transparency allowed) and 1024x500 feature graphic
   await render(page, wrap(tilesSVG(512, { bg: true, pad: 0.17 }), 512, 512), 512, 512, `${STORE}/play-icon-512.png`, false);
   await render(page, LOGO_HTML(1024, 500, true), 1024, 500, `${STORE}/feature-graphic-1024x500.png`, false);

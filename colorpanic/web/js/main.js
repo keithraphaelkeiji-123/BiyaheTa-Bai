@@ -74,6 +74,26 @@
     if (!CP.Storage.available) setTimeout(() => CP.UI.toast('Saving is not available on this device'), 1600);
   }
 
+  // ----- web version: offline support and "Install app" -----
+  // Only the published web build links a manifest (see tools/build-web.js). Inside the Android app the files are
+  // already on the phone, so no service worker is used there.
+  let installEvent = null;
+  if (root.document && document.querySelector('link[rel="manifest"]') && 'serviceWorker' in navigator && root.isSecureContext && location.hostname !== 'appassets.androidplatform.net') {
+    root.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => { /* offline support is optional */ }); });
+  }
+  root.addEventListener('beforeinstallprompt', e => {
+    e.preventDefault(); installEvent = e;
+    const row = document.getElementById('installRow'); if (row) row.hidden = false;
+  });
+  root.addEventListener('appinstalled', () => { installEvent = null; const row = document.getElementById('installRow'); if (row) row.hidden = true; CP.UI.toast(CP.t('Installed! Find COLOR PANIC on your home screen.')); });
+  CP.App.install = async () => {
+    if (!installEvent) return false;
+    installEvent.prompt();
+    try { await installEvent.userChoice; } catch (e) { /* the player closed it */ }
+    installEvent = null;
+    return true;
+  };
+
   // ----- background / foreground -----
   function goBackground() { CP.Game.pause(); CP.Audio.suspend(); CP.FX.setHidden(true); }
   function goForeground() { CP.Audio.resume(); CP.FX.setHidden(false); }

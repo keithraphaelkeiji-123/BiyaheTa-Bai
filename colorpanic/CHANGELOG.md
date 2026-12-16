@@ -2,6 +2,41 @@
 
 Newest first. Each entry is the full summary of one round of work.
 
+## 2.2: free web version + Play Store upload key (December 16, 2026)
+**Web version (new)**
+- The game can now be published as a free **installable web app**:
+  - Works on any phone or computer.
+  - "Install app" adds it to the home screen.
+  - Keeps working **offline** after the first visit.
+- New `tools/build-web.js` builds it into the repository's `/docs` folder for **GitHub Pages**. It adds:
+  - a web-app manifest
+  - home-screen icons (normal + round "maskable")
+  - an offline service worker, whose version comes from the files so updates reach players
+  - a security policy that allows exactly that and still blocks all network access for the game
+- **Settings → Install app** appears when the browser offers installation (translated into Filipino and Cebuano).
+- Inside the Android app nothing changes: no service worker is used there.
+- New guide `store/PUBLISH-WEB.md` covers GitHub Pages (2 minutes) and itch.io, with a checklist.
+- `dist/color-panic-web.zip` is ready for itch.io (not committed).
+- Privacy policy: a "Web version" section (still no data collected; GitHub as the host keeps normal server logs).
+
+**Play Store upload key (made for you, as you chose)**
+- A 2048-bit RSA upload key (`colorpanic-upload.jks`, alias `colorpanic`, valid about 27 years) was generated **outside the repository** and sent to you with a private file holding its password, the 4 GitHub secret values and the steps.
+- It is **not** in git, and it could not be added to GitHub secrets from this session (that API is blocked here), so you paste the 4 secrets yourself.
+
+**Bugs found and fixed:**
+- **Web build test:** my first version read the manifest from inside the page, which the security policy blocks (correctly).
+- **Update wording:** the guide promised updates "the next time" the game opens; it can take one more opening.
+
+**Tests:**
+- Logic: **41 passed, 0 failed.** New: `/docs` must match a fresh build, plus manifest, icon and security checks.
+- Browser: **51 tests.** New: the web version installs its offline worker, then the network is switched **off**, the page reloads, and a game is played.
+- GitHub build: see the summary in chat.
+
+**Not done (needs you):**
+- **GitHub Pages:** switch it on (Settings → Pages → branch `claude/color-panic`, folder `/docs`), because this session can't change repository settings.
+- **Signing secrets:** add the 4 secrets.
+- **Back up the key:** save the key file and password in two places.
+
 ## 2.1: friendlier for new players, Filipino and Cebuano (December 15, 2026)
 **Game / menus**
 - **Features open step by step** so a new player isn't overwhelmed:
