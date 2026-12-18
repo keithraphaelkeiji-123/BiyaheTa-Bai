@@ -255,8 +255,11 @@ export function createGame(env) {
   function update(dt, inp, rig, time) {
     if (G.mode === 'build') {
       if (inp.pause) { camp.endPlace(); G.mode = 'play'; ui.toast('Building cancelled: the kit is still in your bag'); }
-      else if (inp.rotate) camp.rotate(Math.PI / 4);
-      else if (inp.interact) { if (camp.confirmPlace(G)) { G.mode = 'play'; checkObjective(); hud(true); saveNow(); } }
+      else {
+        // rotate and place can both arrive in the same frame on a slow device: do both, in that order
+        if (inp.rotate) camp.rotate(Math.PI / 4);
+        if (inp.interact && camp.confirmPlace(G)) { G.mode = 'play'; checkObjective(); hud(true); saveNow(); }
+      }
       inp = { ...inp, interact: false, rest: false, bag: false };
     }
     if (inp.bag && G.mode === 'play') { openBag(); return; }

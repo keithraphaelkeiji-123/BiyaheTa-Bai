@@ -59,6 +59,7 @@ Newest first. Each entry is the full summary of one round of work.
 - **Axe head** was too small and dark to see.
 - **Crafting with the tool in hand:** a recipe could have counted the stick in your hand and then failed half-way. Recipes now only count the bag.
 - **Collision for new buildings:** a new building was only registered in one grid cell, so you could clip its edge. Buildings are now registered properly and removed when a new game starts.
+- **Found by the first GitHub build:** pressing Q (rotate) and E (place) in the same frame (easy on a slow phone) dropped the E, so nothing was built. Both are handled now.
 - **My test mistakes:** a resting test ran long enough for both sides to reach full energy, and my playtest scripts searched too short a distance for fishing water and pointed the camera the wrong way.
 
 **Tests**
