@@ -80,7 +80,7 @@ Newest first. Each entry is the full summary of one round of work.
   - swimming
   - settings kept and the quality restart prompt
   - the phone layout with joystick and ✋ button
-- **GitHub build:** see the chat summary.
+- **GitHub build `5e646ae`: passed** (logic + browser tests), after two fixes to the tests described above.
 
 **Not done / honest limits**
 - **Stages 2–7** are not built yet (survival needs, inventory, crafting, building, the other areas' content, day/night, weather, wildlife, music, quests).
