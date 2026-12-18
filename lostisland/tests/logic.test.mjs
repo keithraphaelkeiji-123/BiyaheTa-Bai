@@ -14,6 +14,7 @@ import { STRUCTURES, canPlace, structureColliders, cleanStructures, baseHeight }
 import { transfer, bagCount } from '../web/js/core/inventory.js';
 import * as THREE from '../web/vendor/three.module.js';
 import { createProps } from '../web/js/world/props.js';
+import { buildBody } from '../web/js/player/body-mesh.js';
 
 let passed = 0, failed = 0;
 function test(name, fn) {
@@ -457,6 +458,27 @@ test('jungle trees can be chopped (with an axe) and every source names an existi
   assert.strictEqual(trees.length, data.trees.length);
   assert.strictEqual(SOURCE.tree.needs, 'axe'); assert.strictEqual(SOURCE.tree.gives, 'wood');
   assert.ok(ITEM_DEFS.coconut.needs.includes('knife'), 'a stone knife also opens coconuts');
+});
+
+test('the castaway is one smooth skinned body: weights add up to 1, at most 4 bones, hands and feet in the right place', () => {
+  const b = buildBody({ cell: 0.017 });
+  const g = b.skinned.geometry, n = g.attributes.position.count;
+  assert.ok(n > 4000 && g.index.count / 3 > 8000, 'enough detail: ' + n);
+  const w = g.attributes.skinWeight, idx = g.attributes.skinIndex, bones = b.skinned.skeleton.bones.length;
+  for (let i = 0; i < n; i++) {
+    const sum = w.getX(i) + w.getY(i) + w.getZ(i) + w.getW(i);
+    assert.ok(Math.abs(sum - 1) < 1e-3, 'weights of vertex ' + i + ' add up to ' + sum);
+    for (const k of [idx.getX(i), idx.getY(i), idx.getZ(i), idx.getW(i)]) assert.ok(k >= 0 && k < bones);
+  }
+  // built in an A-pose, then reset so the animation starts from a straight standing pose
+  for (const s of [-1, 1]) { assert.strictEqual(b.arms[s].shoulder.rotation.z, 0); assert.strictEqual(b.legs[s].hip.rotation.z, 0); }
+  b.root.updateMatrixWorld(true);
+  const p = new THREE.Vector3();
+  const head = b.head.getWorldPosition(p).y; assert.ok(head > 1.6 && head < 1.8, 'head height ' + head);
+  for (const s of [-1, 1]) {
+    const hand = b.arms[s].hand.getWorldPosition(p.clone()); assert.ok(hand.y > 0.7 && hand.y < 1.0 && Math.sign(hand.x) === s, 'hand ' + hand.toArray());
+    const ankle = b.legs[s].ankle.getWorldPosition(p.clone()).y; assert.ok(ankle > 0 && ankle < 0.15, 'ankle ' + ankle);
+  }
 });
 
 console.log(`\n${passed} passed, ${failed} failed`);

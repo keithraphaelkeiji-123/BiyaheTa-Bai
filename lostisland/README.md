@@ -77,7 +77,8 @@ lostisland/
     js/world/icons.js           bag icons, drawn in code
     js/world/fx.js              particle bursts (leaves, berries, splashes, sparkles, dust, wood chips, embers, steam)
     js/world/build-models.js    campfire, shelter, chest, leaf bed, the placement preview, tools in the hand, fishing float
-    js/player/character.js      the castaway: jointed body and code animations
+    js/player/body-mesh.js      the castaway's body: one smooth skinned mesh (face, hair, clothes) built in code on a real skeleton
+    js/player/character.js      the castaway: animations (walk, run, swim, chop, sit, kneel...) on that skeleton
     js/player/controller.js     movement physics: walk, run, crouch, jump, slopes, swimming, collisions
     js/player/camera.js         third-person camera that never goes into the ground or water
   tests/logic.test.mjs          world, movement, saving and story tests (Node only)

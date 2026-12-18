@@ -6,9 +6,9 @@ const num = (v, lo, hi, d) => (typeof v === 'number' && isFinite(v) ? Math.min(h
 const bool = (v, d) => (typeof v === 'boolean' ? v : d);
 
 export const QUALITY = {
-  low: { name: 'Low', pixelRatio: 0.85, shadows: 0, density: 0.55, grassDensity: 0, grassDistance: 0, oceanSegments: 160, ripples: false, texSize: 256, antialias: false },
-  medium: { name: 'Medium', pixelRatio: 1.25, shadows: 1024, density: 0.8, grassDensity: 0.45, grassDistance: 55, oceanSegments: 220, ripples: true, texSize: 512, antialias: false },
-  high: { name: 'High', pixelRatio: 2, shadows: 2048, density: 1, grassDensity: 1, grassDistance: 85, oceanSegments: 300, ripples: true, texSize: 512, antialias: true }
+  low: { name: 'Low', pixelRatio: 0.85, shadows: 0, density: 0.55, grassDensity: 0, grassDistance: 0, oceanSegments: 160, ripples: false, texSize: 256, antialias: false, charCell: 0.017 },
+  medium: { name: 'Medium', pixelRatio: 1.25, shadows: 1024, density: 0.8, grassDensity: 0.45, grassDistance: 55, oceanSegments: 220, ripples: true, texSize: 512, antialias: false, charCell: 0.0145 },
+  high: { name: 'High', pixelRatio: 2, shadows: 2048, density: 1, grassDensity: 1, grassDistance: 85, oceanSegments: 300, ripples: true, texSize: 512, antialias: true, charCell: 0.0125 }
 };
 
 export function cleanSettings(s) {

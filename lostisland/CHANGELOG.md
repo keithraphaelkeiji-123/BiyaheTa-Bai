@@ -2,6 +2,48 @@
 
 Newest first. Each entry is the full summary of one round of work.
 
+## New castaway: a smooth 3D character (December 18, 2026)
+**Game: the castaway, rebuilt from scratch**
+- **One smooth body instead of separate blocks.**
+  - Before, the castaway was made of separate shapes (spheres and tubes) stuck together.
+  - Now it is a single smooth 3D surface that bends at the joints, the way characters in 3D games do.
+  - Shoulders flow into the arms, the neck flows into the head, and there are muscles on the arms, chest and legs.
+- **A real skeleton:** 17 bones (hips, spine, chest, neck, head, and on each side a shoulder, elbow, hand, hip, knee and ankle).
+  - Every point of the skin follows up to 4 bones, so elbows and knees bend smoothly instead of showing seams.
+- **A real face:**
+  - eyes with white, iris, pupil and upper and lower eyelids
+  - eyebrows, nose with nostrils, cheeks, lips, ears, jaw and chin, and light stubble
+- **Hair:** a separate shell of short dark hair with a slight messy texture.
+- **Clothes are part of the body:**
+  - a torn white shirt and rolled-up brown shorts, with ragged edges and patches
+  - bare arms, legs and feet
+- **Skin lighting:** a soft glow at the edges (a cheap trick that looks like light passing through skin), so it no longer looks like plastic.
+- **Animations kept and improved:**
+  - walk, run, crouch, jump, swim, gather, chop, kneel, hurt, holding tools
+  - **sitting** by the fire or on the ground is now a real sit on the ground with knees up (it used to look like sitting on an invisible chair)
+- **Detail follows the graphics setting:** low, medium or high (cell size 1.7 cm, 1.45 cm or 1.25 cm). High is about 35,000 triangles for the body plus about 13,000 for the hair.
+- **The body is built when the game loads**, with a "Shaping the castaway…" step on the loading bar. It takes about 1.5 s on a PC and longer on a phone. No downloads are needed.
+
+**Bugs found and fixed while building it**
+- The neck was long and thin and the shoulders were too low. Fixed by moving the bones and adding shoulder muscles.
+- The hands were melting into the hips and stretched like rubber when the arms moved.
+  - Cause: the gap between the hand and the hip was smaller than the detail grid.
+  - Fixed by building the body with the arms slightly out (an "A-pose") and only letting each part follow its own bones.
+- The hands were cut off, because the arms reached outside the building box. Fixed by widening the box.
+- The eyes looked "googly". Fixed with smaller eyes set deeper, plus eyelids.
+- The nose was too red and the stubble looked muddy. Fixed by toning the colours down.
+- The hair looked like a helmet. Fixed with a softer, less shiny texture.
+
+**Tests**
+- Logic tests: 33, up from 32, and they pass.
+  - New test: every skin point's bone weights add up to 1, it uses at most 4 bones, and the head, hands and feet are where they should be.
+- Browser tests: 25, all pass on this computer with the new body.
+- GitHub build: RESULT_CI.
+
+**Not done / not checked**
+- It is **not** GTA 6 quality. GTA 6 uses film-quality scanned actors and huge downloads that a phone browser cannot run. This is a clean, stylised 3D game character that runs on phones.
+- Speed on real phones has not been measured, only on a PC and in the test robot. If loading feels slow, set Graphics to Low.
+
 ## Stage 3: crafting and your camp (December 18, 2026)
 **Game: crafting** (bag → **CRAFT** tab)
 - **8 recipes**, as in the brief:
