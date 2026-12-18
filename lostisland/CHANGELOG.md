@@ -75,7 +75,7 @@ Newest first. Each entry is the full summary of one round of work.
   - regrowing, resting, passing out
   - a stage 1 save continuing
   - the bag on a sideways phone
-- **GitHub build:** see the chat summary.
+- **GitHub build `7c162a4`: passed** (after the fixes above). The website and the single file were updated.
 
 **Not done / honest limits**
 - **Uses for materials:** sticks, stones, leaves, fiber and driftwood are only used for objectives and coconuts until crafting (stage 3).
