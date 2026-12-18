@@ -81,7 +81,7 @@ Newest first. Each entry is the full summary of one round of work.
   - the chest (kept after reload), the bed, and waking at the bed
   - a stage 2 save continuing
   - crafting and building on a sideways phone
-- **GitHub build:** see the chat summary.
+- **GitHub build `79d755c`: passed** (after the fix above). The website and the single file were updated.
 
 **Not done / honest limits**
 - **Base building piece by piece** (floors, walls, roofs) and **taking buildings down** are not built yet.
