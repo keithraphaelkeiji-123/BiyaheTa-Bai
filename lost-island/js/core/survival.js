@@ -12,7 +12,8 @@ export const RATES = {
   healthRegen: 0.3,               // when well fed and watered
   starve: 0.45, dehydrate: 0.65, exhaustedSwim: 2.2,
   fallSafe: 11.5, fallDamage: 7,  // landing faster than this hurts (m/s), per extra m/s
-  drink: 25                       // one sip of fresh water
+  drink: 25,                      // one sip of fresh water
+  cozyHeal: 0.8                   // extra healing while resting by a fire or in a shelter
 };
 export const START = { health: 100, hunger: 80, thirst: 70, energy: 100 };
 export const AFTER_COLLAPSE = { health: 60, hunger: 45, thirst: 45, energy: 60 };
@@ -36,7 +37,7 @@ export function createSurvival(saved) {
     // energy: spent by running, swimming and jumping; rest restores it fastest
     let e = 0;
     if (a.swimming) e = a.moving ? -(a.swimFast ? RATES.energySwimFast : RATES.energySwim) : RATES.energyWalk * 0.5;
-    else if (a.resting) e = RATES.energyRest;
+    else if (a.resting) e = RATES.energyRest * (a.cozy ? 1.5 : 1);   // by the fire or in the shelter: faster
     else if (a.running && a.moving) e = -RATES.energyRun;
     else e = a.moving ? RATES.energyWalk : RATES.energyIdle;
     if (e > 0 && (s.hunger < 15 || s.thirst < 15)) e *= 0.5;     // hard to recover when starving or parched
@@ -49,6 +50,7 @@ export function createSurvival(saved) {
     if (a.swimming && s.energy <= 0) dmg += RATES.exhaustedSwim;
     if (dmg > 0) s.damage(dmg * dt, 'needs', true);
     else if (s.hunger > 40 && s.thirst > 40 && s.hurtT > 5) s.health = clamp(s.health + RATES.healthRegen * dt);
+    if (a.cozy && dmg === 0 && s.hunger > 20 && s.thirst > 20) s.health = clamp(s.health + RATES.cozyHeal * dt);
     // warnings, once each time a need drops past a line
     for (const k of ['hunger', 'thirst', 'energy']) for (const line of [30, 10]) {
       const key = k + line;
@@ -74,6 +76,7 @@ export function createSurvival(saved) {
     const f = ITEMS[id] && ITEMS[id].food;
     if (!f) return false;
     s.hunger = clamp(s.hunger + f.hunger); s.thirst = clamp(s.thirst + f.thirst);
+    if (f.harm) s.damage(f.harm, 'food');   // raw fish
     return true;
   };
   s.drink = function () { s.thirst = clamp(s.thirst + RATES.drink); };

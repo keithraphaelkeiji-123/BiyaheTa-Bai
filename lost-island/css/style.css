@@ -167,6 +167,51 @@ kbd { display: inline-block; min-width: 28px; padding: 3px 7px; border-radius: 7
 .inv-actions { display: flex; gap: 8px; margin-top: auto; }
 .inv-actions button { padding: 10px 14px; font-size: 13px; }
 
+
+/* ---------- crafting, building, chest (stage 3) ---------- */
+.tabs { display: flex; gap: 4px; }
+.tab { padding: 8px 14px; font-size: 13px; letter-spacing: 0.14em; color: var(--ink); background: rgba(255, 255, 255, 0.06); border: 1px solid var(--line); box-shadow: none; }
+.tab.on { color: #1d1404; background: linear-gradient(180deg, #ffe4a6, var(--sand2)); }
+.craft-pane { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 12px; min-height: 0; }
+.craft-list { display: flex; flex-direction: column; gap: 6px; max-height: 300px; overflow: auto; padding-right: 4px; }
+.recipe { display: flex; align-items: center; gap: 10px; padding: 6px 10px; border-radius: 12px; background: rgba(255, 255, 255, 0.05); border: 1px solid var(--line); cursor: pointer; text-align: left; color: var(--ink); font: inherit; letter-spacing: 0; box-shadow: none; width: 100%; }
+.recipe:hover { transform: none; background: rgba(255, 255, 255, 0.09); }
+.recipe img { width: 38px; height: 38px; flex: none; }
+.recipe span { display: flex; flex-direction: column; min-width: 0; }
+.recipe b { font-size: 14px; }
+.recipe small { font-size: 11px; color: var(--dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.recipe.ready small { color: #9fe0a0; }
+.recipe.locked { opacity: 0.45; }
+.recipe.sel { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(255, 207, 110, 0.45); }
+.craft-info { display: flex; flex-direction: column; gap: 6px; padding: 10px; border-radius: 14px; background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(241, 223, 184, 0.12); }
+.craft-info img { width: 56px; height: 56px; }
+.craft-info b { font: 700 17px var(--display); color: var(--sand); }
+.craft-info p { margin: 0; text-align: left !important; font-size: 13px !important; }
+.craft-needs { display: flex; flex-wrap: wrap; gap: 6px; }
+.craft-needs div { display: flex; align-items: center; gap: 4px; padding: 3px 8px 3px 4px; border-radius: 10px; background: rgba(255, 255, 255, 0.06); font-size: 12px; font-weight: 700; }
+.craft-needs img { width: 22px; height: 22px; }
+.craft-needs .short { color: #ff8a7a; }
+.craft-bar { width: 100%; margin: 4px 0 0; }
+#btnCraft:disabled { filter: grayscale(0.8) brightness(0.7); cursor: default; transform: none; }
+#buildBar { position: absolute; left: 50%; bottom: 18px; transform: translateX(-50%); pointer-events: auto; display: flex; align-items: center; gap: 10px; padding: 8px 10px 8px 14px; border-radius: 14px; background: var(--glass); border: 1px solid rgba(108, 255, 138, 0.6); }
+#buildBar.bad { border-color: rgba(255, 90, 90, 0.7); }
+#buildBar > span:first-child { display: flex; flex-direction: column; }
+#buildBar small { color: #9fe0a0; font-size: 12px; }
+#buildBar.bad small { color: #ff8a7a; }
+#buildBar .keys { font-size: 12px; color: var(--dim); }
+#actionBar { position: absolute; left: 50%; bottom: 30%; transform: translateX(-50%); padding: 9px 16px; border-radius: 14px; background: var(--glass); border: 1px solid var(--line); font-weight: 700; font-size: 14px; }
+#actionBar.hot { border-color: var(--accent); color: var(--accent); animation: pop 0.5s ease infinite; }
+.chest-panel { width: min(720px, 100%); align-items: stretch; }
+.chest-body { display: grid; grid-template-columns: auto auto; gap: 18px; justify-content: center; }
+.chest-body small { display: block; font-size: 10px; letter-spacing: 0.18em; color: var(--accent); font-weight: 800; margin-bottom: 6px; }
+.chest-grid { display: grid; grid-template-columns: repeat(4, 52px); gap: 5px; }
+.chest-grid.bag { grid-template-columns: repeat(5, 52px); }
+.chest-grid .slot { width: 52px; height: 52px; }
+.chest-grid .slot img { width: 40px; height: 40px; }
+#sleep { position: fixed; inset: 0; z-index: 45; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; background: #020c12; text-align: center; animation: fadein 0.8s ease; }
+#sleep b { font: 700 34px var(--display); color: var(--sand); letter-spacing: 0.2em; }
+#sleep span { color: var(--dim); }
+
 /* ---------- landscape only on phones and tablets ---------- */
 #rotate { display: none; position: fixed; inset: 0; z-index: 100; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 24px; text-align: center; background: radial-gradient(ellipse at 50% 120%, #1c6f7c 0%, #0a3340 45%, #041820 100%); }
 #rotate b { font: 700 20px var(--display); letter-spacing: 0.12em; color: var(--sand); }
@@ -220,6 +265,20 @@ kbd { display: inline-block; min-width: 28px; padding: 3px 7px; border-radius: 7
   .inv-info p { font-size: 12px !important; }
   #invTip { display: none; }
   #tRest { right: 168px; bottom: 18px; }
+  .craft-list { max-height: 230px; }
+  .recipe { padding: 4px 8px; }
+  .recipe img { width: 30px; height: 30px; }
+  .craft-info { padding: 8px; gap: 4px; }
+  .craft-info img { width: 40px; height: 40px; }
+  .craft-info p { font-size: 12px !important; }
+  #buildBar { bottom: 10px; padding: 6px 8px 6px 10px; gap: 6px; }
+  #buildBar .keys { display: none; }
+  #actionBar { bottom: auto; top: 62px; font-size: 12px; }
+  .chest-panel { padding: 10px 12px; }
+  .chest-grid { grid-template-columns: repeat(4, 42px); gap: 4px; }
+  .chest-grid.bag { grid-template-columns: repeat(5, 42px); }
+  .chest-grid .slot { width: 42px; height: 42px; }
+  .chest-grid .slot img { width: 32px; height: 32px; }
   #readerBody p { font-size: 14px; margin-bottom: 6px; }
 }
 
@@ -230,3 +289,4 @@ kbd { display: inline-block; min-width: 28px; padding: 3px 7px; border-radius: 7
   #hintTouch { max-width: 52vw; font-size: 12px; }
 }
 #compassStrip b.small { font-size: 9px; color: var(--dim); top: 4px; }
+body.building #tAct, body.building #tRest { display: none; }

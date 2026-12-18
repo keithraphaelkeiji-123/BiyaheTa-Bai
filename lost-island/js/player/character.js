@@ -54,8 +54,9 @@ export function createCharacter() {
     const upper = capsule(0.052, 0.2, skin); upper.position.y = -0.14; shoulder.add(upper);
     const elbow = joint(shoulder, 0, -0.28, 0);
     const fore = capsule(0.045, 0.2, skin); fore.position.y = -0.12; elbow.add(fore);
-    const hand = new THREE.Mesh(new THREE.SphereGeometry(0.05, 10, 8), skin); hand.position.y = -0.27; hand.scale.set(0.8, 1.15, 0.55); hand.castShadow = true; elbow.add(hand);
-    arms[s] = { shoulder, elbow };
+    const handM = new THREE.Mesh(new THREE.SphereGeometry(0.05, 10, 8), skin); handM.position.y = -0.27; handM.scale.set(0.8, 1.15, 0.55); handM.castShadow = true; elbow.add(handM);
+    const hand = joint(elbow, 0, -0.28, 0.02);   // where a tool is held
+    arms[s] = { shoulder, elbow, hand };
 
     const hipJ = joint(hips, s * 0.1, -0.02, 0);
     const thigh = capsule(0.088, 0.22, shorts); thigh.position.y = -0.16; hipJ.add(thigh);
@@ -68,7 +69,7 @@ export function createCharacter() {
   }
 
   // ---------- animation ----------
-  const st = { walk: 0, run: 0, crouch: 0, air: 0, swim: 0, phase: 0, land: 0, reach: 0, reachT: 0, t: 0, vy: 0, sit: 0, kneel: 0, kneelT: 0, hurt: 0 };
+  const st = { walk: 0, run: 0, crouch: 0, air: 0, swim: 0, phase: 0, land: 0, reach: 0, reachT: 0, t: 0, vy: 0, sit: 0, kneel: 0, kneelT: 0, hurt: 0, chopT: 0, chop: 0, fish: 0 };
   const ease = (cur, target, rate, dt) => cur + (target - cur) * (1 - Math.exp(-rate * dt));
 
   /**
@@ -91,6 +92,9 @@ export function createCharacter() {
     if (st.kneelT > 0) st.kneelT = Math.max(0, st.kneelT - dt);
     st.kneel = ease(st.kneel, st.kneelT > 0.2 ? 1 : 0, 10, dt);
     st.hurt = Math.max(0, st.hurt - dt * 4);
+    if (st.chopT > 0) st.chopT = Math.max(0, st.chopT - dt);
+    st.chop = ease(st.chop, st.chopT > 0 ? 1 : 0, 12, dt);
+    st.fish = ease(st.fish, s.fishing ? 1 : 0, 6, dt);
     // stride phase follows distance travelled
     const stride = 1.35 + st.run * 0.9;
     st.phase += (s.mode === 'swim' ? Math.max(0.6, s.speed) * 0.9 : s.speed / stride * Math.PI) * dt;
@@ -142,6 +146,13 @@ export function createCharacter() {
       side = side * (1 - st.swim) + sd * 0.2 * st.swim;
       // reaching down to pick something up (right arm)
       if (sd === -1) { sh = sh * (1 - st.reach) - 1.1 * st.reach; el = el * (1 - st.reach) - 0.2 * st.reach; }
+      // swinging the axe: right arm up high, then down to the side of the tree, again and again
+      if (sd === -1 && st.chop > 0.01) {
+        const sw = (Math.sin(st.chopT * 10.5) + 1) / 2;
+        sh = sh * (1 - st.chop) + (-2.6 + sw * 1.9) * st.chop; el = el * (1 - st.chop) + (-0.9 + sw * 0.7) * st.chop;
+      }
+      // fishing: the rod held out in front
+      if (sd === -1) { sh = sh * (1 - st.fish) - 0.95 * st.fish; el = el * (1 - st.fish) - 0.35 * st.fish; }
       sh = sh * (1 - st.kneel) + st.kneel * (-0.9 + Math.sin(st.t * 9) * 0.12);
       el = el * (1 - st.kneel) - st.kneel * 0.6;
       // sitting: hands resting on the knees
@@ -159,6 +170,16 @@ export function createCharacter() {
     /** kneel down for `t` seconds (drinking, gathering from low plants) */
     kneel(t = 1) { st.kneelT = t; },
     hurt() { st.hurt = 1; },
+    /** swings the axe for `t` seconds */
+    chop(t = 1.3) { st.chopT = t; },
+    /** world position of the held tool's tip (the fishing rod), written into `out`; false if there is none */
+    toolTip(out) { const t = arms[-1].hand.getObjectByName('tip'); if (!t) return false; t.getWorldPosition(out); return true; },
+    /** puts a tool model in the right hand (null = empty hand) */
+    hold(mesh) {
+      const h = arms[-1].hand;
+      while (h.children.length) h.remove(h.children[0]);
+      if (mesh) h.add(mesh);   // tool models point along the arm (down when the arm hangs)
+    },
     landed(strength) { st.land = Math.min(1, strength); }
   };
 }

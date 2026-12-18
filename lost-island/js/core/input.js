@@ -5,13 +5,13 @@ export function createInput(canvas, settings) {
   const keys = new Set();
   const st = {
     move: { x: 0, y: 0 }, run: false, crouch: false,
-    jump: false, interact: false, pause: false, bag: false, rest: false,   // "pressed" flags: true for one frame
+    jump: false, interact: false, pause: false, bag: false, rest: false, rotate: false,   // "pressed" flags: true for one frame
     look: { x: 0, y: 0 }, zoom: 1, enabled: false, touch: false, locked: false
   };
   let runToggle = false, crouchToggle = false;
 
   // ---------- keyboard ----------
-  const GAME_KEYS = ['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space', 'ShiftLeft', 'ShiftRight', 'KeyC', 'ControlLeft', 'KeyE', 'KeyF', 'KeyI', 'Tab', 'KeyR'];
+  const GAME_KEYS = ['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space', 'ShiftLeft', 'ShiftRight', 'KeyC', 'ControlLeft', 'KeyE', 'KeyF', 'KeyI', 'Tab', 'KeyR', 'KeyQ'];
   addEventListener('keydown', e => {
     if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT')) return;
     if (st.enabled && GAME_KEYS.includes(e.code)) e.preventDefault();
@@ -24,6 +24,7 @@ export function createInput(canvas, settings) {
     if (e.code === 'Escape' || e.code === 'KeyP') st.pause = true;
     if (e.code === 'KeyI' || e.code === 'Tab') st.bag = true;
     if (e.code === 'KeyR') st.rest = true;
+    if (e.code === 'KeyQ') st.rotate = true;
   });
   addEventListener('keyup', e => keys.delete(e.code));
   addEventListener('blur', () => keys.clear());
@@ -103,14 +104,16 @@ export function createInput(canvas, settings) {
     st.crouch = crouchToggle || keys.has('ControlLeft');
     const sens = settings.get().sensitivity * 0.0024;
     const inv = settings.get().invertY ? -1 : 1;
-    return { move: st.move, run: st.run, crouch: st.crouch, jump: st.jump, interact: st.interact, pause: st.pause, bag: st.bag, rest: st.rest, lookX: st.look.x * sens, lookY: st.look.y * sens * inv, zoom: st.zoom };
+    return { move: st.move, run: st.run, crouch: st.crouch, jump: st.jump, interact: st.interact, pause: st.pause, bag: st.bag, rest: st.rest, rotate: st.rotate, lookX: st.look.x * sens, lookY: st.look.y * sens * inv, zoom: st.zoom };
   };
-  st.endFrame = function () { st.jump = st.interact = st.pause = st.bag = st.rest = false; st.look.x = st.look.y = 0; st.zoom = 1; };
+  st.endFrame = function () { st.jump = st.interact = st.pause = st.bag = st.rest = st.rotate = false; st.look.x = st.look.y = 0; st.zoom = 1; };
   st.setEnabled = function (on) {
     st.enabled = on;
     if (ui.root) ui.root.hidden = !(on && isTouch);
     if (!on) { keys.clear(); st.move.x = st.move.y = 0; if (document.pointerLockElement && document.exitPointerLock) document.exitPointerLock(); }
   };
+  /** while placing a building the on-screen bar has its own buttons; the hand button is hidden */
+  st.setBuildButtons = function (on) { document.body.classList.toggle('building', on); };
   st.showAct = function (on) { if (ui.act) ui.act.classList.toggle('show', on); };
   return st;
 }

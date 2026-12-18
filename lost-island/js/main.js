@@ -21,6 +21,7 @@ import { createUI } from './ui.js';
 import { createFX } from './world/fx.js';
 import { makeIcons } from './world/icons.js';
 import { createGame } from './game.js';
+import { createBuildModels } from './world/build-models.js';
 
 const frame = () => new Promise(r => requestAnimationFrame(() => r()));
 const store = createStore();
@@ -73,12 +74,16 @@ async function boot() {
   const input = createInput(canvas, store.settings);
   const fx = createFX(scene);
   const icons = makeIcons();
+  const models = createBuildModels(T);
+  // one light for the nearest campfire (created now: adding lights later would make every material recompile)
+  const fireLight = new THREE.PointLight(0xff9a40, 0, 14, 1.6);
+  scene.add(fireLight);
   ui.loading(0.92, 'Compiling shaders…'); await frame();
   renderer.compile(scene, camera);
   ui.loading(1, 'Ready'); await frame();
 
   // ---------- the game rules (game.js) ----------
-  const game = createGame({ island, data, props, veg, fx, hero, player, audio, ui, store, input, icons, rig });
+  const game = createGame({ island, data, props, veg, fx, hero, player, audio, ui, store, input, icons, rig, models, colliders, scene, camera, light: fireLight });
   const G = game.G;
   const saveNow = () => game.saveNow();
   function applySettings(s) {
@@ -193,18 +198,18 @@ async function boot() {
   function loop() {
     timer.update(); const dt = Math.min(timer.getDelta(), 0.1);
     time += dt;
-    if (G.mode === 'play') {
+    if (G.mode === 'play' || G.mode === 'build') {
       const inp = input.read();
-      if (inp.pause) { input.endFrame(); pause(); }
+      if (inp.pause && G.mode === 'play') { input.endFrame(); pause(); }
       else {
         rig.rotate(inp.lookX, inp.lookY);
         if (inp.zoom !== 1) rig.zoom(inp.zoom);
-        game.update(dt, inp, rig);
+        game.update(dt, inp, rig, time);
         input.endFrame();
       }
       hero.root.position.set(player.x, player.y, player.z);
       hero.root.rotation.y = player.yaw;
-      hero.animate(dt, { speed: player.speed, mode: player.mode, grounded: player.grounded, crouching: player.crouching, vy: player.vy, resting: G.resting });
+      hero.animate(dt, { speed: player.speed, mode: player.mode, grounded: player.grounded, crouching: player.crouching, vy: player.vy, resting: G.resting, fishing: !!game.camp.fishing });
       rig.update(dt, player);
       compass();
       const coastR = Math.hypot(player.x, player.z);
@@ -218,6 +223,10 @@ async function boot() {
       camera.lookAt(titleCentre.x, 2, titleCentre.z - 4);
       hero.root.position.set(player.x, player.y, player.z); hero.root.rotation.y = player.yaw;
       hero.animate(dt, { speed: 0, mode: 'ground', grounded: true, crouching: false, vy: 0 });
+    } else if (G.mode === 'chest' || G.mode === 'sleeping' || G.mode === 'reading') {
+      // the world keeps living behind the panel (fire, water, wind), the castaway stands or rests
+      hero.animate(dt, { speed: 0, mode: player.mode, grounded: true, crouching: false, vy: 0, resting: G.mode === 'sleeping' });
+      game.camp.update(dt, time, G, {}, camera.position);
     } else if (G.mode === 'collapsed') {
       hero.animate(dt, { speed: 0, mode: 'ground', grounded: true, crouching: false, vy: 0, resting: true });
     } else {

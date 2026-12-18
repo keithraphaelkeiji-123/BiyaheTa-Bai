@@ -4,22 +4,35 @@
 export const ITEMS = {
   coconut: {
     name: 'Coconut', stack: 10, kind: 'food', verb: 'Pick up',
-    desc: 'Sweet coconut water and white flesh. Hard shell: you need a stone to crack it open.',
-    food: { hunger: 14, thirst: 20 }, needs: 'stone'
+    desc: 'Sweet coconut water and white flesh. Hard shell: you need a stone or a stone knife to crack it open.',
+    food: { hunger: 14, thirst: 20 }, needs: ['stone', 'knife']
   },
   berries: {
     name: 'Berries', stack: 30, kind: 'food', verb: 'Pick up',
     desc: 'A handful of sweet red berries. A small snack.',
     food: { hunger: 6, thirst: 3 }
   },
-  stone: { name: 'Stone', stack: 20, kind: 'material', verb: 'Pick up', desc: 'A hand-sized stone. Cracks coconuts open. Later: tools.' },
+  stone: { name: 'Stone', stack: 20, kind: 'material', verb: 'Pick up', desc: 'A hand-sized stone. Cracks coconuts open, and makes tools and campfires.' },
   driftwood: { name: 'Driftwood', stack: 10, kind: 'material', verb: 'Pick up', desc: 'Sea-bleached wood, light and dry. Good for building and fires.' },
   stick: {
     name: 'Long stick', stack: 20, kind: 'tool', verb: 'Pick up', equip: 'tool',
-    desc: 'A straight branch. Equip it to knock coconuts down from palm trees. Later: tools.'
+    desc: 'A straight branch. In hand: knock coconuts down from palm trees. Also a handle for tools.'
   },
   leaves: { name: 'Leaves', stack: 40, kind: 'material', verb: 'Gather', desc: 'Big tropical leaves. Good for roofs and bedding.' },
   fiber: { name: 'Plant fiber', stack: 40, kind: 'material', verb: 'Gather', desc: 'Tough strands from ferns. Twisted together they make rope.' },
+  // ---- stage 3: crafting ----
+  wood: { name: 'Wood', stack: 30, kind: 'material', verb: 'Pick up', desc: 'Split logs from jungle trees. Chop trees with an axe.' },
+  knife: { name: 'Stone knife', stack: 1, kind: 'tool', equip: 'tool', desc: 'A sharp flake of stone with a fiber-wrapped grip. In hand: twice the fiber from ferns. Opens coconuts.' },
+  axe: { name: 'Wooden axe', stack: 1, kind: 'tool', equip: 'tool', desc: 'A stone head lashed to a stick. In hand: chop jungle trees for wood.' },
+  rod: { name: 'Fishing rod', stack: 1, kind: 'tool', equip: 'tool', desc: 'A long stick with a fiber line and a bone hook. In hand: fish from the shore or the lake.' },
+  flask: { name: 'Coconut flask (empty)', stack: 5, kind: 'tool', desc: 'An empty coconut shell with a stopper. Fills up when you drink at the lake.' },
+  waterflask: { name: 'Coconut flask (water)', stack: 5, kind: 'food', desc: 'Fresh water to drink anywhere.', food: { hunger: 0, thirst: 30 }, after: 'flask' },
+  rawfish: { name: 'Raw fish', stack: 10, kind: 'food', desc: 'A fresh catch. Better cooked on a campfire: raw fish can upset your stomach.', food: { hunger: 6, thirst: 2, harm: 6 } },
+  cookedfish: { name: 'Cooked fish', stack: 10, kind: 'food', desc: 'Hot, flaky and filling. The best meal on the island.', food: { hunger: 32, thirst: 6 } },
+  campfireKit: { name: 'Campfire kit', stack: 3, kind: 'build', builds: 'campfire', desc: 'Stones, driftwood and dry leaves. PLACE it to build a campfire: cook fish and rest by it.' },
+  shelterKit: { name: 'Shelter kit', stack: 2, kind: 'build', builds: 'shelter', desc: 'A wooden frame and a leaf roof. PLACE it: rest inside, and wake up here after passing out.' },
+  chestKit: { name: 'Chest kit', stack: 3, kind: 'build', builds: 'chest', desc: 'A wooden box with a lid. PLACE it to store 12 more stacks of items.' },
+  bedKit: { name: 'Leaf bed kit', stack: 2, kind: 'build', builds: 'bed', desc: 'A soft bed of leaves on a log frame. PLACE it, then sleep: full energy, more health, game saved.' },
   note: { name: 'Journal page', stack: 1, kind: 'story', verb: 'Read', desc: '' }
 };
 

@@ -107,6 +107,8 @@ export function createAudio() {
     gulp() { for (let i = 0; i < 3; i++) setTimeout(() => { tone(220 + i * 30, 0.12, 0.08, 'sine', 0, 0.6); burst({ freq: 900, type: 'lowpass', dur: 0.1, gain: 0.1 }); }, i * 260); },
     knock() { tone(140, 0.18, 0.2, 'triangle', 0, 0.7); burst({ freq: 700, type: 'bandpass', q: 3, dur: 0.08, gain: 0.25 }); setTimeout(() => burst({ freq: 300, type: 'lowpass', dur: 0.2, gain: 0.3 }), 420); },
     hurt() { burst({ freq: 260, type: 'lowpass', dur: 0.25, gain: 0.4 }); tone(180, 0.25, 0.08, 'sawtooth', 0, 0.6); },
+    sizzle() { for (let i = 0; i < 10; i++) setTimeout(() => burst({ freq: 5000 + Math.random() * 3000, type: 'highpass', dur: 0.2, gain: 0.05 }), i * 230); },
+    craft() { for (let i = 0; i < 3; i++) setTimeout(() => burst({ freq: 900 + i * 300, type: 'bandpass', q: 2, dur: 0.06, gain: 0.2 }), i * 180); },
     warn() { tone(520, 0.12, 0.06, 'triangle'); tone(390, 0.2, 0.06, 'triangle', 0.12); },
     get running() { return !!ctx && ctx.state === 'running'; }
   };

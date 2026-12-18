@@ -1,7 +1,8 @@
 // LOST ISLAND: the bag screen. Tap a slot to see the item; EAT / EQUIP buttons; drag and drop to move items
 // between slots or onto the IN HAND slot (works with mouse and touch through pointer events).
 import { ITEMS } from './core/items.js';
-import { SLOTS, move, equip, unequip, freeSlots } from './core/inventory.js';
+import { SLOTS, move, equip, unequip, freeSlots, count } from './core/inventory.js';
+import { RECIPES, unlocked, missing, canCraft, recipe } from './core/recipes.js';
 
 const $ = id => document.getElementById(id);
 
@@ -26,6 +27,7 @@ export function createInventoryUI(opts) {
   }
 
   function render() {
+    if (tab === 'craft') renderCraft();
     inv.slots.forEach((s, i) => { paintSlot(cells[i], s); cells[i].classList.toggle('sel', selected === i); });
     paintSlot(equipEl, inv.equip.tool ? { id: inv.equip.tool, n: 1 } : null);
     equipEl.classList.toggle('has', !!inv.equip.tool); equipEl.classList.toggle('sel', selected === 'tool');
@@ -44,9 +46,9 @@ export function createInventoryUI(opts) {
     const def = ITEMS[entry.id];
     $('infoIcon').src = icons[entry.id] || ''; $('infoName').textContent = def.name + (entry.n > 1 ? ' ×' + entry.n : '');
     $('infoDesc').textContent = def.desc;
-    $('infoFood').textContent = def.food ? `Food +${def.food.hunger} · Water +${def.food.thirst}` : '';
-    use.hidden = !def.food || selected === 'tool';
-    use.textContent = entry.id === 'coconut' ? 'CRACK & EAT' : 'EAT';
+    $('infoFood').textContent = def.food ? `Food +${def.food.hunger} · Water +${def.food.thirst}` + (def.food.harm ? ` · Health −${def.food.harm}` : '') : '';
+    use.hidden = !(def.food || def.builds) || selected === 'tool';
+    use.textContent = def.builds ? 'PLACE' : entry.id === 'coconut' ? 'CRACK & EAT' : entry.id === 'waterflask' ? 'DRINK' : 'EAT';
     eq.hidden = !def.equip;
     eq.textContent = selected === 'tool' ? 'PUT AWAY' : 'EQUIP';
   }
@@ -118,11 +120,73 @@ export function createInventoryUI(opts) {
   addEventListener('pointerup', up);
   addEventListener('pointercancel', up);
 
+  // ---------- CRAFT tab ----------
+  let tab = 'bag', pick = 'knife', crafting = null;
+  function setTab(t) {
+    tab = t;
+    $('tabBag').classList.toggle('on', t === 'bag'); $('tabCraft').classList.toggle('on', t === 'craft');
+    $('bagPane').hidden = t !== 'bag'; $('craftPane').hidden = t !== 'craft'; $('invTip').hidden = t !== 'bag';
+    render();
+  }
+  function renderCraft() {
+    const crafted = actions.crafted(), list = $('craftList');
+    list.textContent = '';
+    for (const r of RECIPES) {
+      const open = unlocked(r, crafted), ready = open && canCraft(inv, r, crafted);
+      const d = document.createElement('button');
+      d.className = 'recipe' + (ready ? ' ready' : '') + (open ? '' : ' locked') + (pick === r.id ? ' sel' : '');
+      d.dataset.recipe = r.id;
+      const img = document.createElement('img'); img.src = icons[r.makes] || ''; img.alt = '';
+      const sp = document.createElement('span'), b = document.createElement('b'), sm = document.createElement('small');
+      b.textContent = ITEMS[r.makes].name;
+      sm.textContent = !open ? '🔒 First make: ' + r.after.map(a => ITEMS[recipe(a).makes].name.toLowerCase()).join(', ') : ready ? 'Ready to craft' : 'Missing ' + missing(inv, r).map(m => (m.need - m.have) + ' ' + ITEMS[m.id].name.toLowerCase()).join(', ');
+      sp.append(b, sm); d.append(img, sp); list.appendChild(d);
+    }
+    const r = recipe(pick), open = unlocked(r, crafted);
+    $('craftIcon').src = icons[r.makes] || ''; $('craftName').textContent = ITEMS[r.makes].name;
+    $('craftDesc').textContent = ITEMS[r.makes].desc;
+    const needs = $('craftNeeds'); needs.textContent = '';
+    for (const [id, n] of Object.entries(r.needs)) {
+      const have = count(inv, id) - (inv.equip.tool === id ? 1 : 0);
+      const d = document.createElement('div'); if (have < n) d.className = 'short';
+      const img = document.createElement('img'); img.src = icons[id] || ''; img.alt = '';
+      d.append(img, document.createTextNode(Math.min(have, n) + '/' + n + ' ' + ITEMS[id].name.toLowerCase()));
+      d.title = inv.equip.tool === id ? 'The one in your hand is not used: put it away first' : '';
+      needs.appendChild(d);
+    }
+    const btn = $('btnCraft');
+    btn.disabled = !!crafting || !canCraft(inv, r, crafted);
+    btn.textContent = crafting ? 'CRAFTING…' : !open ? 'LOCKED' : 'CRAFT (' + r.time + ' s)';
+  }
+  $('tabBag').addEventListener('click', () => { actions.click(); setTab('bag'); });
+  $('tabCraft').addEventListener('click', () => { actions.click(); setTab('craft'); });
+  $('craftList').addEventListener('click', e => { const b = e.target.closest('.recipe'); if (!b) return; pick = b.dataset.recipe; actions.click(); renderCraft(); });
+  $('btnCraft').addEventListener('click', () => {
+    const r = recipe(pick);
+    if (crafting || !canCraft(inv, r, actions.crafted())) return;
+    crafting = { r, t0: performance.now() };
+    actions.craftStart();
+    $('craftBarWrap').hidden = false;
+    const tick = () => {
+      if (!crafting) return;
+      const k = Math.min(1, (performance.now() - crafting.t0) / (crafting.r.time * 1000));
+      $('craftBar').style.width = Math.round(k * 100) + '%';
+      if (k < 1) { requestAnimationFrame(tick); return; }
+      const done = crafting.r; crafting = null; $('craftBarWrap').hidden = true; $('craftBar').style.width = '0%';
+      actions.craftDone(done);
+      render();
+    };
+    requestAnimationFrame(tick);
+    renderCraft();
+  });
+
   return {
     render,
+    setTab,
+    get crafting() { return !!crafting; },
     /** a new or loaded game brings its own bag */
     setInventory(i, s) { inv = i; survival = s; selected = -1; },
-    open() { selected = inv.slots.findIndex(Boolean); if (selected < 0) selected = inv.equip.tool ? 'tool' : -1; render(); $('inv').hidden = false; },
+    open(t) { selected = inv.slots.findIndex(Boolean); if (selected < 0) selected = inv.equip.tool ? 'tool' : -1; setTab(t || tab); $('inv').hidden = false; },
     close() { $('inv').hidden = true; },
     isOpen: () => !$('inv').hidden
   };

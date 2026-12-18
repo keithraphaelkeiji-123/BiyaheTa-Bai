@@ -66,6 +66,70 @@ const DRAW = {
   }
 };
 
+// ---- stage 3 ----
+const wood2 = (g, x, y, a, len = 56, r = 9) => {
+  g.save(); g.translate(x, y); g.rotate(a);
+  g.beginPath(); g.rect(-len / 2, -r, len, r * 2);
+  const gr = g.createLinearGradient(0, -r, 0, r); gr.addColorStop(0, '#b07a48'); gr.addColorStop(1, '#5c3a1c'); g.fillStyle = gr; g.fill(); outline(g, 2.5);
+  g.beginPath(); g.ellipse(len / 2, 0, r * 0.45, r, 0, 0, Math.PI * 2); g.fillStyle = '#e6c08a'; g.fill(); outline(g, 2);
+  g.strokeStyle = 'rgba(120,70,30,0.8)'; g.lineWidth = 1.2; g.beginPath(); g.ellipse(len / 2, 0, r * 0.2, r * 0.5, 0, 0, Math.PI * 2); g.stroke();
+  g.restore();
+};
+const stoneHead = (g, x, y, w, h, a) => {
+  g.save(); g.translate(x, y); g.rotate(a);
+  g.beginPath(); g.moveTo(-w / 2, -h / 3); g.lineTo(0, -h / 2); g.lineTo(w / 2, -h / 4); g.lineTo(w / 2, h / 3); g.lineTo(-w / 3, h / 2); g.closePath();
+  g.fillStyle = shade(g, 0, 0, w, '#d0cac0', '#5e5850'); g.fill(); outline(g, 2.5); g.restore();
+};
+const fish = (g, cooked) => {
+  g.beginPath(); g.moveTo(-30, 0); g.quadraticCurveTo(-4, -20, 22, -4); g.lineTo(34, -14); g.lineTo(32, 0); g.lineTo(34, 14); g.lineTo(22, 4); g.quadraticCurveTo(-4, 20, -30, 0);
+  g.fillStyle = cooked ? shade(g, 0, 0, 34, '#e8a65a', '#8a4a1c') : shade(g, 0, 0, 34, '#bfe6f0', '#3a7a96'); g.fill(); outline(g, 2.5);
+  g.fillStyle = '#111'; g.beginPath(); g.arc(-20, -3, 2.6, 0, Math.PI * 2); g.fill();
+  if (cooked) { g.strokeStyle = 'rgba(60,25,8,0.8)'; g.lineWidth = 3; for (const x of [-8, 2, 12]) { g.beginPath(); g.moveTo(x, -8); g.lineTo(x + 5, 8); g.stroke(); } }
+  else { g.strokeStyle = 'rgba(255,255,255,0.6)'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(-14, 6); g.quadraticCurveTo(2, 10, 16, 4); g.stroke(); }
+};
+const kit = (g, draw) => {
+  g.fillStyle = 'rgba(120,80,40,0.9)'; g.beginPath(); g.roundRect(-34, -30, 68, 60, 10); g.fill(); outline(g, 2.5);
+  g.strokeStyle = 'rgba(240,210,150,0.5)'; g.setLineDash([4, 4]); g.lineWidth = 2; g.beginPath(); g.roundRect(-29, -25, 58, 50, 7); g.stroke(); g.setLineDash([]);
+  g.save(); g.scale(0.62, 0.62); draw(g); g.restore();
+};
+Object.assign(DRAW, {
+  wood(g) { wood2(g, -4, 10, -0.15); wood2(g, 6, -6, -0.15, 50, 8); wood2(g, -2, -20, -0.15, 44, 7); },
+  knife(g) {
+    g.rotate(-0.7);
+    g.beginPath(); g.rect(-34, -6, 26, 12); g.fillStyle = '#9da25a'; g.fill(); outline(g, 2.5);
+    g.strokeStyle = 'rgba(70,60,20,0.8)'; g.lineWidth = 2; for (let x = -30; x < -8; x += 5) { g.beginPath(); g.moveTo(x, -6); g.lineTo(x + 3, 6); g.stroke(); }
+    g.beginPath(); g.moveTo(-8, -8); g.lineTo(36, -2); g.lineTo(-8, 9); g.closePath(); g.fillStyle = shade(g, 10, 0, 40, '#e0dbd2', '#6a645c'); g.fill(); outline(g, 2.5);
+  },
+  axe(g) {
+    g.rotate(-0.6);
+    g.beginPath(); g.rect(-38, -4, 70, 8); const gr = g.createLinearGradient(0, -4, 0, 4); gr.addColorStop(0, '#a9784a'); gr.addColorStop(1, '#5a3a1e'); g.fillStyle = gr; g.fill(); outline(g, 2.5);
+    stoneHead(g, 26, -8, 30, 34, 0.1);
+    g.fillStyle = '#9da25a'; g.fillRect(18, -6, 10, 12); g.strokeStyle = 'rgba(20,12,4,0.85)'; g.lineWidth = 2; g.strokeRect(18, -6, 10, 12);
+  },
+  rod(g) {
+    g.strokeStyle = '#6b4424'; g.lineWidth = 5; g.beginPath(); g.moveTo(-34, 34); g.quadraticCurveTo(0, -10, 30, -34); g.stroke();
+    g.strokeStyle = 'rgba(230,230,200,0.9)'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(30, -34); g.quadraticCurveTo(34, 0, 22, 20); g.stroke();
+    g.fillStyle = '#ff3b2f'; g.beginPath(); g.arc(22, 22, 5, 0, Math.PI * 2); g.fill(); outline(g, 1.5);
+  },
+  flask(g) {
+    g.beginPath(); g.ellipse(0, 6, 26, 24, 0, 0, Math.PI * 2); g.fillStyle = shade(g, 0, 6, 28, '#a5743f', '#4d3018'); g.fill(); outline(g);
+    g.fillStyle = '#7a5530'; g.fillRect(-7, -26, 14, 10); g.strokeStyle = 'rgba(20,12,4,0.85)'; g.lineWidth = 2.5; g.strokeRect(-7, -26, 14, 10);
+    g.strokeStyle = '#9da25a'; g.lineWidth = 3; g.beginPath(); g.ellipse(0, -10, 16, 5, 0, 0, Math.PI * 2); g.stroke();
+  },
+  waterflask(g) {
+    DRAW.flask(g);
+    g.beginPath(); g.moveTo(10, 4); g.bezierCurveTo(4, 14, 4, 22, 12, 24); g.bezierCurveTo(20, 22, 20, 14, 14, 4); g.closePath();
+    g.fillStyle = '#5ec8ff'; g.fill(); outline(g, 2);
+    g.fillStyle = 'rgba(255,255,255,0.8)'; g.beginPath(); g.arc(10, 16, 2, 0, Math.PI * 2); g.fill();
+  },
+  rawfish(g) { fish(g, false); },
+  cookedfish(g) { fish(g, true); g.strokeStyle = 'rgba(255,255,255,0.5)'; g.lineWidth = 2; for (const x of [-8, 6]) { g.beginPath(); g.moveTo(x, -22); g.quadraticCurveTo(x + 6, -30, x, -38); g.stroke(); } },
+  campfireKit(g) { kit(g, k => { for (let i = 0; i < 6; i++) { const a = i / 6 * Math.PI * 2; k.beginPath(); k.arc(Math.cos(a) * 26, Math.sin(a) * 14 + 10, 9, 0, Math.PI * 2); k.fillStyle = '#8f8a84'; k.fill(); outline(k, 2); } k.beginPath(); k.moveTo(-14, 10); k.quadraticCurveTo(0, -40, 14, 10); k.fillStyle = '#ff9a3c'; k.fill(); k.beginPath(); k.moveTo(-6, 10); k.quadraticCurveTo(0, -16, 6, 10); k.fillStyle = '#ffe9a0'; k.fill(); }); },
+  shelterKit(g) { kit(g, k => { k.beginPath(); k.moveTo(-40, 30); k.lineTo(30, -30); k.lineTo(44, -30); k.lineTo(44, 30); k.closePath(); k.fillStyle = '#5c9a32'; k.fill(); outline(k, 3); k.fillStyle = '#6b4424'; k.fillRect(38, -32, 7, 62); }); },
+  chestKit(g) { kit(g, k => { k.beginPath(); k.rect(-36, -10, 72, 40); k.fillStyle = '#8a6440'; k.fill(); outline(k, 3); k.beginPath(); k.moveTo(-36, -10); k.quadraticCurveTo(0, -42, 36, -10); k.closePath(); k.fillStyle = '#a07650'; k.fill(); outline(k, 3); k.fillStyle = '#9da25a'; k.fillRect(-24, -26, 8, 56); k.fillRect(16, -26, 8, 56); }); },
+  bedKit(g) { kit(g, k => { k.beginPath(); k.rect(-42, -6, 84, 22); k.fillStyle = '#9bb85a'; k.fill(); outline(k, 3); k.fillStyle = '#6b4424'; k.fillRect(-46, 14, 92, 8); k.beginPath(); k.ellipse(-26, -10, 14, 7, 0, 0, Math.PI * 2); k.fillStyle = '#c7d08a'; k.fill(); outline(k, 2); }); }
+});
+
 export function makeIcons() {
   const out = {};
   for (const id of Object.keys(DRAW)) out[id] = make(DRAW[id]);
