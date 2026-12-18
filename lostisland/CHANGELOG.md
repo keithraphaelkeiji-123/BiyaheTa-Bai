@@ -38,7 +38,7 @@ Newest first. Each entry is the full summary of one round of work.
 - Logic tests: 33, up from 32, and they pass.
   - New test: every skin point's bone weights add up to 1, it uses at most 4 bones, and the head, hands and feet are where they should be.
 - Browser tests: 25, all pass on this computer with the new body.
-- GitHub build: RESULT_CI.
+- GitHub build: passed (checked on GitHub). The new version is live on GitHub Pages.
 
 **Not done / not checked**
 - It is **not** GTA 6 quality. GTA 6 uses film-quality scanned actors and huge downloads that a phone browser cannot run. This is a clean, stylised 3D game character that runs on phones.
