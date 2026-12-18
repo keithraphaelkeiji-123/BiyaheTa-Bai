@@ -481,5 +481,16 @@ test('the castaway is one smooth skinned body: weights add up to 1, at most 4 bo
   }
 });
 
+test('blocked storage (private window, sandboxed artifact page) never stops the game, and saving says it failed', () => {
+  Object.defineProperty(globalThis, 'localStorage', { configurable: true, get() { throw new Error('SecurityError: access denied'); } });
+  try {
+    const st = createStore();
+    assert.strictEqual(st.canSave(), false); assert.strictEqual(st.saveGame({}), false); assert.strictEqual(st.hasSave(), false);
+    st.settings.set({ volume: 0.3 }); assert.strictEqual(st.settings.get().volume, 0.3);   // settings still work for this visit
+  } finally { delete globalThis.localStorage; }
+  const mem = new Map(), ok = createStore({ getItem: k => mem.get(k) ?? null, setItem: (k, v) => mem.set(k, v), removeItem: k => mem.delete(k) });
+  assert.strictEqual(ok.canSave(), true);
+});
+
 console.log(`\n${passed} passed, ${failed} failed`);
 if (failed) process.exitCode = 1;

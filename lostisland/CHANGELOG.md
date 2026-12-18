@@ -2,6 +2,24 @@
 
 Newest first. Each entry is the full summary of one round of work.
 
+## Bug hunt (December 18, 2026)
+**Game: bugs found and fixed**
+- **The game could fail to start in a locked-down page.** Private windows and sandboxed pages, such as the Claude artifact, can refuse access to saved games. The old check for saved games could then throw an error before the title screen. Now the game starts, and simply can't save.
+- **"Saved" when nothing was saved.** The pause screen said "Saved on this device", and waking up from the bed said "Game saved", even when saving had failed. Both now tell the truth. The pause screen says the page can't save and that progress is lost when you close it.
+- **A stuck building preview after passing out.** If you passed out (hunger, thirst or a fall) while placing a building, the see-through preview stayed on screen after you woke up. Passing out now cancels the preview (the kit stays in your bag), and also cancels a half-done action and resting.
+
+**How the bugs were found**
+- I read the game-rules code.
+- I played the artifact copy inside a locked-down frame, the way Claude shows it. It starts and plays.
+- I ran three "chaos" playtests, two on a computer and one as a phone. Each gave the castaway a full set of materials, kits and tools, then made 160 random moves (keys, buttons, mouse). No crashes, no broken numbers, nobody fell through the ground. One run reloaded the page because it picked a new graphics quality, which reloads on purpose.
+
+**Tests**
+- Logic tests: 34, up from 33, and all pass. The new test checks that blocked storage never stops the game, and that saving then reports failure.
+- Browser tests: 25, all pass.
+
+**Not done**
+- The castaway's looks. The user is still not happy with them. The next step is a professionally made, free-licensed 3D character model. This session's network blocks the free 3D model websites, so the user has to allow them first.
+
 ## The game is now also a Claude artifact (December 18, 2026)
 **Web page**
 - LOST ISLAND is now playable as a Claude artifact: https://claude.ai/artifact/7uyxMH7dVvqy87BtFYvydd
