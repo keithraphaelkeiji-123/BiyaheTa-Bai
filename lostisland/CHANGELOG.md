@@ -2,6 +2,28 @@
 
 Newest first. Each entry is the full summary of one round of work.
 
+## Always landscape (December 18, 2026)
+**What changed**
+- **Game (phones and tablets):** Lost Island is now always played sideways.
+  - **Android Chrome:** pressing NEW GAME, CONTINUE or RESUME switches to full screen and locks the screen sideways.
+  - **Where locking isn't allowed** (iPhone, in-app viewers): holding the phone upright shows a "TURN YOUR PHONE SIDEWAYS" screen with a turning-phone animation, and a running game pauses.
+- **Layout for short, wide screens (phones sideways):**
+  - the title menu uses two columns
+  - the objective box, labels, hints and touch buttons are smaller and placed so nothing overlaps
+- **Computers:** unchanged, and they never see the rotate screen.
+- **Docs:** README section "Screen orientation". `CLAUDE.md` notes that every new screen must work sideways.
+
+**Bugs found and fixed:** a leftover CSS rule I wrote while making the layout (it did nothing) was removed.
+
+**Tests**
+- Logic: **13 passed, 0 failed.**
+- Browser: **10 passed, 0 failed.** The phone test now plays sideways (844 × 390): the title fits on screen, the joystick walks and the ✋ button picks up. A new test checks that the rotate screen appears on a phone held upright and never on a computer.
+- GitHub build: see the chat summary.
+
+**Not checked:** the real full-screen lock on an actual phone. Test browsers cannot rotate a real screen, so only the rotate screen and the layout were tested.
+
+**What you need to do:** open the game on your phone and turn it sideways.
+
 ## Single-file version (December 18, 2026)
 - **What changed:**
   - New `lostisland/tools/single-file.py` packs the whole game and the 3D engine into one HTML file (about 670 KB) that opens straight from the phone or PC, with no website needed.

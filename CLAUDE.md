@@ -30,6 +30,7 @@ Also add the same summary as a new entry at the top of that game's changelog (`c
 
 ## LOST ISLAND: current state (3D survival game)
 - Code: `lostisland/` on branch `claude/lost-island` (three.js 0.187 bundled in `lostisland/web/vendor/`, no build step). History in `lostisland/CHANGELOG.md`, plan and file map in `lostisland/README.md`.
+- Always landscape (sideways) on phones and tablets: full screen + orientation lock where possible, otherwise a "turn your phone sideways" screen. Keep every new screen working on short, wide phone screens (about 844 x 390).
 - Built in 7 stages from the user's design brief. Stage 1 (foundation) is done; next is stage 2 (survival: hunger, thirst, energy, health, inventory).
 - Tests: `node lostisland/tests/logic.test.mjs` and `NODE_PATH=$(npm root -g) node lostisland/tests/e2e.test.mjs` (software 3D, about 1 frame per second, takes minutes; run in the background). GitHub workflow: `.github/workflows/lostisland.yml`.
 - Publish: `bash lostisland/tools/publish-pages.sh lostisland` puts it at https://keithraphaelkeiji-123.github.io/BiyaheTa-Bai/lost-island/ and keeps COLOR PANIC at the site root. Also send a zip of `lostisland/web/` for game websites.

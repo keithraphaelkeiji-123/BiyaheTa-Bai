@@ -213,9 +213,20 @@ await test('settings: values are kept after a reload; changing graphics quality 
   await ctx.close();
 });
 
-await test('phone: touch controls appear, the joystick walks, the hand button picks things up, everything fits', async () => {
+await test('phone held upright: a "turn your phone sideways" screen covers the game', async () => {
   const { ctx, page } = await open({ viewport: { width: 390, height: 780 }, touch: true });
-  const fits = await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth && [...document.querySelectorAll('#title button')].every(b => b.getBoundingClientRect().right <= innerWidth));
+  assert.ok(await page.isVisible('#rotate'));
+  assert.match(await page.textContent('#rotate'), /TURN YOUR PHONE SIDEWAYS/);
+  // a computer never sees it
+  const pc = await open({ viewport: { width: 780, height: 900 } });
+  assert.ok(await pc.page.isHidden('#rotate'), 'not on computers, even with a tall window');
+  assert.deepStrictEqual(page.errors, []);
+});
+
+await test('phone sideways: touch controls appear, the joystick walks, the hand button picks things up, everything fits', async () => {
+  const { ctx, page } = await open({ viewport: { width: 844, height: 390 }, touch: true });
+  assert.ok(await page.isHidden('#rotate'));
+  const fits = await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth && [...document.querySelectorAll('#title button:not([hidden])')].every(b => { const r = b.getBoundingClientRect(); return r.right <= innerWidth && r.bottom <= innerHeight && r.top >= 0; }));
   assert.ok(fits, 'title fits');
   await page.tap('#btnNew'); await page.waitForFunction(() => window.__LI.G.mode === 'play');
   assert.ok(await page.isVisible('#touch'));
@@ -231,8 +242,8 @@ await test('phone: touch controls appear, the joystick walks, the hand button pi
   await page.evaluate(() => {
     const c = document.getElementById('game');
     const t = (x, y) => new Touch({ identifier: 7, target: c, clientX: x, clientY: y });
-    c.dispatchEvent(new TouchEvent('touchstart', { changedTouches: [t(80, 600)], touches: [t(80, 600)], bubbles: true, cancelable: true }));
-    c.dispatchEvent(new TouchEvent('touchmove', { changedTouches: [t(80, 540)], touches: [t(80, 540)], bubbles: true, cancelable: true }));
+    c.dispatchEvent(new TouchEvent('touchstart', { changedTouches: [t(120, 300)], touches: [t(120, 300)], bubbles: true, cancelable: true }));
+    c.dispatchEvent(new TouchEvent('touchmove', { changedTouches: [t(120, 240)], touches: [t(120, 240)], bubbles: true, cancelable: true }));
   });
   await page.waitForTimeout(3000);
   const b = await state(page);

@@ -104,6 +104,44 @@ kbd { display: inline-block; min-width: 28px; padding: 3px 7px; border-radius: 7
 #fade.on { opacity: 1; }
 .noscript { position: fixed; inset: 0; display: grid; place-items: center; }
 
+/* ---------- landscape only on phones and tablets ---------- */
+#rotate { display: none; position: fixed; inset: 0; z-index: 100; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 24px; text-align: center; background: radial-gradient(ellipse at 50% 120%, #1c6f7c 0%, #0a3340 45%, #041820 100%); }
+#rotate b { font: 700 20px var(--display); letter-spacing: 0.12em; color: var(--sand); }
+#rotate span { color: var(--dim); font-size: 14px; }
+.phone-icon { width: 54px; height: 92px; border: 4px solid var(--sand); border-radius: 12px; position: relative; animation: turn 2.2s ease-in-out infinite; margin-bottom: 10px; }
+.phone-icon i { position: absolute; left: 50%; bottom: 6px; width: 10px; height: 10px; margin-left: -5px; border-radius: 50%; background: var(--sand); }
+@keyframes turn { 0%, 25% { transform: rotate(0); } 55%, 85% { transform: rotate(-90deg); } 100% { transform: rotate(0); } }
+@media (orientation: portrait) and (pointer: coarse) { #rotate { display: flex; } }
+
+/* short, wide screens (phones sideways): everything more compact */
+@media (max-height: 520px) {
+  #title { padding: 3vh 24px 2vh; }
+  .logo b { font-size: clamp(40px, 11vh, 72px); }
+  .logo span { font-size: 14px; }
+  .tag { font-size: 14px; }
+  #title .menu { display: grid; grid-template-columns: 1fr 1fr; width: min(460px, 70vw); gap: 8px; }
+  #title .menu button { padding: 10px 12px; font-size: 13px; }
+  .panel { padding: 14px 16px 12px; gap: 10px; }
+  .panel h2 { font-size: 20px; }
+  .row { padding: 6px 4px; }
+  #objective { padding: 7px 11px; max-width: 40vw; }
+  #objective b { font-size: 13px; }
+  #objective span { font-size: 11px; }
+  #found div { padding: 5px 8px; font-size: 12px; }
+  #btnPauseHud { top: 52px; width: 40px; height: 40px; }
+  #prompt { bottom: auto; top: 16px; left: 50%; padding: 7px 12px 7px 8px; font-size: 13px; }
+  #hint, #hintTouch { max-width: 44vw; font-size: 11px; padding: 7px 10px; bottom: 10px; }
+  #toasts { top: 22%; }
+  .tb { width: 58px; height: 58px; font-size: 20px; }
+  .tb.small { width: 46px; height: 46px; font-size: 11px; }
+  #tJump { bottom: 22px; }
+  #tRun { right: 96px; bottom: 18px; }
+  #tCrouch { right: 30px; bottom: 98px; }
+  #tAct { right: 100px; bottom: 86px; width: 64px; height: 64px; }
+  .paper { padding: 18px 20px 14px; }
+  #readerBody p { font-size: 14px; margin-bottom: 6px; }
+}
+
 @media (max-width: 600px) {
   #objective { padding: 8px 11px; }
   #objective b { font-size: 13px; }

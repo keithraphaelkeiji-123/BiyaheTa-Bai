@@ -110,7 +110,18 @@ async function boot() {
     }
   };
 
+  // phones and tablets: full screen and locked sideways where the browser allows it (Android Chrome);
+  // elsewhere a "turn your phone" screen covers the game while it is held upright (see #rotate in style.css)
+  const portrait = matchMedia('(orientation: portrait) and (pointer: coarse)');
+  async function goLandscape() {
+    if (!input.touch) return;
+    try { if (!document.fullscreenElement && document.documentElement.requestFullscreen) await document.documentElement.requestFullscreen({ navigationUI: 'hide' }); } catch (e) { /* not allowed here */ }
+    try { if (screen.orientation && screen.orientation.lock) await screen.orientation.lock('landscape'); } catch (e) { /* not supported (e.g. iPhone): the rotate screen asks instead */ }
+  }
+  portrait.addEventListener('change', () => { if (portrait.matches && G.mode === 'play') pause(); });
+
   function startGame(save) {
+    goLandscape();
     G.picked = new Set(); G.notes = new Set(); G.counts = { coconut: 0, stone: 0, driftwood: 0 }; G.objective = 0; G.walked = 0; G.played = 0;
     // un-hide every item first (a new game after playing), then hide picked ones
     props.showAllItems();
@@ -139,6 +150,7 @@ async function boot() {
     ui.show('pause');
   }
   function resume() {
+    goLandscape();
     ui.closePanels(); G.mode = 'play'; input.setEnabled(true); audio.resume();
     if (!input.touch && canvas.requestPointerLock) { try { const p = canvas.requestPointerLock(); if (p && p.catch) p.catch(() => {}); } catch (e) { /* drag to look */ } }
   }

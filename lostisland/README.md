@@ -22,6 +22,11 @@ python3 -m http.server 8000
 Then open http://localhost:8000. (Opening `index.html` straight from the disk does not work: browsers block
 JavaScript modules from `file://` addresses.)
 
+## Screen orientation
+Lost Island is always played **sideways (landscape)**. On phones it switches to full screen and locks sideways when
+you press NEW GAME or CONTINUE (Android Chrome). Where the browser cannot lock it (iPhone, in-app viewers), holding
+the phone upright shows a "turn your phone sideways" screen and pauses the game.
+
 ## Controls
 | Action | Computer | Phone / tablet |
 |---|---|---|
