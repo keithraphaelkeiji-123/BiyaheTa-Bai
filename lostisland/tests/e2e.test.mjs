@@ -22,15 +22,21 @@ const URL = `http://127.0.0.1:${server.address().port}/`;
 const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 
 let passed = 0, failed = 0;
+const openContexts = new Set();
 async function test(name, fn) {
   if (process.env.ONLY && !name.includes(process.env.ONLY)) return;
   try { await fn(); passed++; console.log('  ok   ' + name); } catch (e) { failed++; console.log('  FAIL ' + name + '\n       ' + (e.stack || e.message).split('\n').slice(0, 4).join('\n       ')); }
+  // always close the test's browser window, also after a failure: a forgotten window keeps drawing 3D and slows every later test
+  for (const c of openContexts) await c.close().catch(() => {});
+  openContexts.clear();
 }
 
 /** Opens the game with low graphics (fast in software 3D). */
 async function open(opts = {}) {
   const ctx = await browser.newContext({ viewport: opts.viewport || { width: 1024, height: 640 }, hasTouch: !!opts.touch, isMobile: !!opts.touch });
+  openContexts.add(ctx);
   const page = await ctx.newPage();
+  page.setDefaultTimeout(90000); page.setDefaultNavigationTimeout(180000);
   page.errors = []; page.requests = [];
   page.on('pageerror', e => page.errors.push(e.message));
   page.on('console', m => { if (m.type() === 'error') page.errors.push(m.text()); });
@@ -40,7 +46,7 @@ async function open(opts = {}) {
     if (save) localStorage.setItem('lostisland.save', JSON.stringify(save));
   }, [{ quality: 'low', hints: true, ...(opts.settings || {}) }, opts.save || null]);
   await page.goto(URL);
-  await page.waitForSelector('#title:not([hidden])', { timeout: 120000 });
+  await page.waitForSelector('#title:not([hidden])', { timeout: 180000 });
   return { ctx, page };
 }
 const state = page => page.evaluate(() => { const L = window.__LI, P = L.player; return { x: P.x, z: P.z, y: P.y, mode: P.mode, G: { mode: L.G.mode, counts: L.G.counts, objective: L.G.objective, picked: [...L.G.picked], notes: [...L.G.notes] } }; });
@@ -85,10 +91,11 @@ await test('picking things up: prompt appears, E collects, the counter and objec
   await page.evaluate(() => { window.__LI.G.walked = 20; });   // skip the walking objective
   for (const [n, it] of items.entries()) {
     await teleport(page, it.x + 0.9, it.z);
-    await page.waitForSelector('#prompt:not([hidden])', { timeout: 15000 });
+    // wait until the game itself offers this item (the label may still show the previous one for a frame)
+    await page.waitForFunction(id => window.__LI.G.near && window.__LI.G.near.id === id, it.id, { timeout: 45000 });
     assert.match(await page.textContent('#promptText'), new RegExp('Pick up ' + it.type));
     await page.keyboard.press('KeyE');
-    await page.waitForFunction(id => window.__LI.G.picked.has(id), it.id, { timeout: 15000 });
+    await page.waitForFunction(id => window.__LI.G.picked.has(id), it.id, { timeout: 45000 });
     const s = await state(page);
     assert.strictEqual(Object.values(s.G.counts).reduce((a, b) => a + b, 0), n + 1);
   }
@@ -108,11 +115,12 @@ await test('the journal page at the wreck opens a reader and is kept in the paus
   const { ctx, page } = await open();
   await newGame(page);
   const note = await page.evaluate(() => window.__LI.data.items.find(i => i.type === 'note'));
-  await teleport(page, note.x + 1.2, note.z);
-  await page.waitForSelector('#prompt:not([hidden])', { timeout: 15000 });
+  // stand right next to it (another item may lie within reach too; the closest one is offered)
+  await teleport(page, note.x + 0.5, note.z);
+  await page.waitForFunction(() => window.__LI.G.near && window.__LI.G.near.type === 'note', null, { timeout: 30000 });
   assert.match(await page.textContent('#promptText'), /Read journal page/);
   await page.keyboard.press('KeyE');
-  await page.waitForSelector('#reader:not([hidden])', { timeout: 15000 });
+  await page.waitForSelector('#reader:not([hidden])', { timeout: 45000 });
   assert.match(await page.textContent('#readerTitle'), /Captain/);
   assert.match(await page.textContent('#readerBody'), /lights on the island/);
   await page.click('#btnReaderClose');
@@ -133,9 +141,9 @@ await test('pause, save, main menu and CONTINUE bring back the position and the 
   await newGame(page);
   const it = await page.evaluate(() => { const L = window.__LI, s = L.data.landmarks.spawn; return L.data.items.find(i => i.type === 'coconut' && Math.hypot(i.x - s.x, i.z - s.z) < 9); });
   await teleport(page, it.x + 0.9, it.z);
-  await page.waitForSelector('#prompt:not([hidden])', { timeout: 15000 });
+  await page.waitForFunction(id => window.__LI.G.near && window.__LI.G.near.id === id, it.id, { timeout: 45000 });
   await page.keyboard.press('KeyE');
-  await page.waitForFunction(id => window.__LI.G.picked.has(id), it.id, { timeout: 15000 });
+  await page.waitForFunction(id => window.__LI.G.picked.has(id), it.id, { timeout: 45000 });
   await teleport(page, it.x + 6, it.z - 3);
   await page.keyboard.press('Escape');
   await page.waitForSelector('#pause:not([hidden])');
@@ -178,7 +186,7 @@ await test('swimming: deep water switches to swimming at the surface', async () 
   const { ctx, page } = await open();
   await newGame(page);
   await teleport(page, 0, 205);
-  await page.waitForFunction(() => window.__LI.player.mode === 'swim', null, { timeout: 15000 });
+  await page.waitForFunction(() => window.__LI.player.mode === 'swim', null, { timeout: 45000 });
   await page.waitForTimeout(2000);
   const s = await state(page);
   assert.ok(s.y > -0.6 && s.y < 0, 'floating ' + s.y);
@@ -213,9 +221,10 @@ await test('phone: touch controls appear, the joystick walks, the hand button pi
   assert.ok(await page.isVisible('#hintTouch'));
   const it = await page.evaluate(() => { const L = window.__LI, s = L.data.landmarks.spawn; return L.data.items.find(i => i.type !== 'note' && Math.hypot(i.x - s.x, i.z - s.z) < 9); });
   await teleport(page, it.x + 0.9, it.z);
-  await page.waitForSelector('#tAct.show', { timeout: 15000 });
+  await page.waitForFunction(id => window.__LI.G.near && window.__LI.G.near.id === id, it.id, { timeout: 45000 });
+  await page.waitForSelector('#tAct.show', { timeout: 45000 });
   await page.tap('#tAct');
-  await page.waitForFunction(id => window.__LI.G.picked.has(id), it.id, { timeout: 15000 });
+  await page.waitForFunction(id => window.__LI.G.picked.has(id), it.id, { timeout: 45000 });
   // joystick: drag on the left half of the screen
   const a = await state(page);
   await page.evaluate(() => {

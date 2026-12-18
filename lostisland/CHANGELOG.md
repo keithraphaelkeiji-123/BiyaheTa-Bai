@@ -55,6 +55,9 @@ Newest first. Each entry is the full summary of one round of work.
 - **Engine updates:** two outdated engine features (a soft-shadow type and the old clock) were replaced with their current versions.
 - **Phone layout:** the "Pick up" label covered the character's legs, and the controls hint ran under the RUN button.
 - **My own test mistakes:** a cliff test looked for a steeper slope than the island has, and a test name described the wrong behaviour.
+- **First GitHub build failed (6 of 9 browser tests), fixed:**
+  - *Timing race:* a test read the "pick up" label one frame too early. A stone lies right next to the start point, so the label still said "Pick up stone". The tests now wait until the game itself offers the intended item.
+  - *Leftover windows:* after a failed test, its browser window was never closed. It kept drawing 3D in the background and starved every later test on GitHub's small machine. Windows now always close, and time limits are longer.
 
 **Tests**
 - **Logic: 13 passed, 0 failed:**
