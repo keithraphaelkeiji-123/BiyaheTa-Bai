@@ -1,0 +1,84 @@
+# LOST ISLAND: changelog
+
+Newest first. Each entry is the full summary of one round of work.
+
+## Stage 1: playable foundation (December 18, 2026)
+**Technology**
+- **three.js 0.187** (a free 3D engine for browsers). One link runs on phones, PCs and game websites.
+- **Bundled engine:** three.js is bundled with the game (about 770 KB), so the game works offline and never contacts other servers. A security policy enforces that.
+- **No build step:** plain JavaScript modules, split into small files by job (see README).
+
+**Game: the island**
+- **The island:** 512 × 512 m, the same for every player (seeded), with deep sea at the edges.
+- **Landscape:**
+  - a wide sandy south beach with a shallow lagoon
+  - grassy hills and jungle
+  - a 65 m rocky mountain in the north-east
+  - a freshwater lake basin in the west (with water; its content comes in stage 4)
+- **Ground:** sand, grass, rock and dirt blend per pixel. Sand looks wet and darker at the waterline, and rock follows cliffs without stretching.
+- **Ocean:** rolling waves, small ripples, sky reflections, sun glitter, clear turquoise shallows where the sand shows through, and white foam lines rolling onto the beach.
+- **Sky:** blue gradient, sun glow, drifting clouds, fog towards the horizon, and sunlight with soft shadows.
+- **Plants and things on the ground:**
+  - about 300 palms (3 shapes, curved trunks, drooping fronds, coconuts)
+  - about 500 jungle trees
+  - about 1,000 bushes and ferns
+  - up to 17,000 grass tufts, swaying in the wind
+  - rocks with moss, pebbles and shells
+- **The shipwreck:** a broken hull on its side, ribs showing through missing planks, a fallen mast with a torn sail, crates and a barrel.
+
+**Game: the castaway**
+- **Body:** a jointed body (shirt, shorts, hair, face) animated in code: idle breathing, walk, run, crouch, jump, fall, landing, front-crawl swimming, and reaching down to pick things up.
+- **Movement:** smooth acceleration and turning, running, crouching, jumping with gravity, cliffs that cannot be climbed, bumping into trees, rocks and the wreck, swimming at the surface in deep water, and a sea current at the edge of the world.
+- **Camera:** third person, smooth, never goes into the ground or water. Mouse-wheel zoom and a camera distance setting.
+
+**Game: playing**
+- **Picking things up:** coconuts, stones and driftwood ("E" / ✋ button). There's a counter at the top right; it becomes the real inventory in stage 2.
+- **Story:** the first story clue, a torn page of the captain's log at the wreck, opens in a paper-style reader and stays readable from the pause menu.
+- **Guided start:** objectives take new players from "Look around" to "Gather 3 things" to "Search the shipwreck".
+- **Sound (all made in code):** ocean surf that is louder at the coast, wind that is stronger up high, birds, footsteps that sound different on sand, grass, dirt and rock, splashes, swim strokes, jump and landing, pick-up chimes and menu clicks.
+
+**Menus and settings**
+- **Title screen:** a slow camera flight over the beach and wreck, with CONTINUE (only when a save exists), NEW GAME (asks before replacing a save), SETTINGS and CREDITS.
+- **Pause menu:** RESUME, JOURNAL, SETTINGS, SAVE GAME, MAIN MENU.
+- **Settings:** graphics quality (Auto/Low/Medium/High; changing it saves and reloads), camera sensitivity, camera distance, invert look, volume, FPS counter, control hints, full screen.
+- **Saving:** on this device only. Autosaves every 20 s, on pause and when the tab is hidden. A damaged save is cleaned, never trusted.
+- **Phones:** a joystick on the left, looking around on the right, and buttons for jump, run, crouch and pick up.
+
+**Bugs found and fixed while building**
+- **Swimming:** the castaway floated completely under water, so the camera saw only blue. They now swim at the surface.
+- **Sideways movement** was reversed (left and right swapped).
+- **Fallen coconuts** could land in the sea, where they could not be picked up. They now land only on dry ground (found by a test).
+- **Leaves** looked almost black from above. Both sides of a leaf are now lit, like thin real leaves.
+- **Character:** gaps showed at the knees, and the arms hung stiffly.
+- **Shipwreck:** too deep in the sand, so it read as bare ribs. It now sits higher with fewer missing planks.
+- **Colours:** grass tufts were too dark, and the sky was too grey.
+- **Engine updates:** two outdated engine features (a soft-shadow type and the old clock) were replaced with their current versions.
+- **Phone layout:** the "Pick up" label covered the character's legs, and the controls hint ran under the RUN button.
+- **My own test mistakes:** a cliff test looked for a steeper slope than the island has, and a test name described the wrong behaviour.
+
+**Tests**
+- **Logic: 13 passed, 0 failed:**
+  - same island every time
+  - beach, mountain and lake exist
+  - the ground matches the drawn mesh
+  - the start point and every item can be reached (including next to the wreck)
+  - walking, running, strafing, trees blocking, jumping and landing, crouching
+  - swimming and returning to the beach
+  - cliffs that cannot be climbed, the sea current
+  - collision grid, settings and save cleaning, quality levels, objectives
+- **Browser: 9 passed, 0 failed:**
+  - the title loads with no errors and **nothing is fetched from the internet**
+  - new game and keyboard walking
+  - picking up 3 items and the objective progress
+  - the journal page and reader
+  - pause, save, reload and CONTINUE, NEW GAME after playing
+  - a damaged save
+  - swimming
+  - settings kept and the quality restart prompt
+  - the phone layout with joystick and ✋ button
+- **GitHub build:** see the chat summary.
+
+**Not done / honest limits**
+- **Stages 2–7** are not built yet (survival needs, inventory, crafting, building, the other areas' content, day/night, weather, wildlife, music, quests).
+- **Character model:** made in code, not a professionally modelled character.
+- **Speed:** not measured on a real phone or PC. The test computer has no graphics card and runs at about 1 frame per second. On the High level a frame is about 1.8 million triangles, which is fine for PCs; phones get Low/Medium automatically.

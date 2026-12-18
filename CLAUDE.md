@@ -9,7 +9,7 @@ After every update, new feature, fix or security change, end with a complete sum
 4. **What was NOT done or could not be checked**, and why.
 5. **What the user needs to do**, if anything.
 
-Also add the same summary as a new entry at the top of `colorpanic/CHANGELOG.md` (newest first) and commit it with the work.
+Also add the same summary as a new entry at the top of that game's changelog (`colorpanic/CHANGELOG.md` or `lostisland/CHANGELOG.md`, newest first) and commit it with the work.
 
 ## Other preferences
 - Put text the user may want to copy (store texts, commands, messages to send) in code blocks.
@@ -20,10 +20,16 @@ Also add the same summary as a new entry at the top of `colorpanic/CHANGELOG.md`
 - Code: `colorpanic/` on branch `claude/color-panic`. Latest version 2.3 (backup codes). History in `colorpanic/CHANGELOG.md`.
 - After ANY game change, also do all of these:
   1. `node colorpanic/tools/build-web.js` (rebuilds `/docs`; a test fails if it is stale), run logic + browser tests.
-  2. Update GitHub Pages: `git push origin "$(git subtree split --prefix docs HEAD):refs/heads/gh-pages"`.
+  2. Update GitHub Pages with `bash lostisland/tools/publish-pages.sh colorpanic` (keeps the `lost-island/` folder; do NOT use `git subtree split` any more, it would delete Lost Island).
   3. Update Surge (`https://color-panic.surge.sh`, account under the user's Gmail; the user holds the password): `surge ./docs color-panic.surge.sh`, then delete `docs/CNAME` and `docs/.surge/`.
   4. Make a new game-website zip (contents of `colorpanic/web/`: index.html, css, js; no manifest or service worker) and send it, so the user can re-upload it to CrazyGames.
 - Short link `https://tinyurl.com/colorpanic` points to the GitHub Pages address (cannot be edited).
 - CrazyGames: the user submitted the zip. Engine = HTML5 (no engine). Saving = local storage (NOT the CrazyGames Data module / SDK yet). If CrazyGames asks for full launch: add their SDK (ads, gameplay events, Data module) and send a new zip.
 - Play Store: not started (no Play account yet). Upload key was given to the user; the 4 GitHub signing secrets may not be set yet.
 - Paused older project: the jeepney game on branch `claude/jeepney-game`.
+
+## LOST ISLAND: current state (3D survival game)
+- Code: `lostisland/` on branch `claude/lost-island` (three.js 0.187 bundled in `lostisland/web/vendor/`, no build step). History in `lostisland/CHANGELOG.md`, plan and file map in `lostisland/README.md`.
+- Built in 7 stages from the user's design brief. Stage 1 (foundation) is done; next is stage 2 (survival: hunger, thirst, energy, health, inventory).
+- Tests: `node lostisland/tests/logic.test.mjs` and `NODE_PATH=$(npm root -g) node lostisland/tests/e2e.test.mjs` (software 3D, about 1 frame per second, takes minutes; run in the background). GitHub workflow: `.github/workflows/lostisland.yml`.
+- Publish: `bash lostisland/tools/publish-pages.sh lostisland` puts it at https://keithraphaelkeiji-123.github.io/BiyaheTa-Bai/lost-island/ and keeps COLOR PANIC at the site root. Also send a zip of `lostisland/web/` for game websites.
