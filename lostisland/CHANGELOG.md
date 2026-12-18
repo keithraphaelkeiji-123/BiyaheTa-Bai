@@ -18,7 +18,7 @@ Newest first. Each entry is the full summary of one round of work.
 **Tests**
 - Logic: **13 passed, 0 failed.**
 - Browser: **10 passed, 0 failed.** The phone test now plays sideways (844 × 390): the title fits on screen, the joystick walks and the ✋ button picks up. A new test checks that the rotate screen appears on a phone held upright and never on a computer.
-- GitHub build: see the chat summary.
+- GitHub build `d483f4b`: **passed**. Website updated (GitHub Pages build `fe6b35f` passed), and the single file was rebuilt and sent.
 
 **Not checked:** the real full-screen lock on an actual phone. Test browsers cannot rotate a real screen, so only the rotate screen and the layout were tested.
 
