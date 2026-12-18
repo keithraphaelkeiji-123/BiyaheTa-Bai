@@ -54,7 +54,10 @@ export function cleanSave(s) {
   };
 }
 
-export function createStore(storage = (typeof localStorage !== 'undefined' ? localStorage : null)) {
+// Some pages (private windows, sandboxed frames such as a Claude artifact) block storage: even looking at it throws.
+function deviceStorage() { try { const s = globalThis.localStorage; s && s.length; return s || null; } catch (e) { return null; } }
+
+export function createStore(storage = deviceStorage()) {
   let settings = cleanSettings(null);
   const read = k => { try { const t = storage && storage.getItem(k); return t ? JSON.parse(t) : null; } catch (e) { return null; } };
   const write = (k, v) => { try { storage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } };
@@ -67,6 +70,7 @@ export function createStore(storage = (typeof localStorage !== 'undefined' ? loc
     loadGame: () => cleanSave(read(SAVE_KEY)),
     saveGame: data => write(SAVE_KEY, { ...data, v: 1, savedAt: Date.now() }),
     hasSave: () => !!cleanSave(read(SAVE_KEY)),
+    canSave: () => { try { storage.setItem('li.probe', '1'); storage.removeItem('li.probe'); return true; } catch (e) { return false; } },
     deleteSave() { try { storage.removeItem(SAVE_KEY); } catch (e) { /* ignore */ } }
   };
 }

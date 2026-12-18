@@ -124,8 +124,10 @@ async function boot() {
   function pause() {
     if (G.mode !== 'play') return;
     G.mode = 'paused'; input.setEnabled(false);
-    saveNow();
-    document.getElementById('saveInfo').textContent = 'Saved on this device · ' + new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    const ok = saveNow();
+    document.getElementById('saveInfo').textContent = ok
+      ? 'Saved on this device · ' + new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+      : 'This page cannot save (private window or blocked storage): progress is lost when you close it';
     ui.show('pause');
   }
   function resume() {

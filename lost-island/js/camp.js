@@ -125,8 +125,8 @@ export function createCamp(env) {
       S.hunger = Math.max(5, S.hunger - 8); S.thirst = Math.max(5, S.thirst - 12);
       G.stats.slept = (G.stats.slept || 0) + 1;
       $('sleep').hidden = true; sleeping = false; G.mode = 'play'; input.setEnabled(true);
-      ui.toast('You wake up rested. Game saved.');
-      done();
+      const saved = done();
+      ui.toast(saved ? 'You wake up rested. Game saved.' : 'You wake up rested.');
     }, 2600);
   }
 

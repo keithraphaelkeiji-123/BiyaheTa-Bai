@@ -189,7 +189,7 @@ export function createGame(env) {
     } else if (t.kind === 'fish') {
       camp.cast(t); return;
     } else if (t.kind === 'build') {
-      camp.use(t, G, () => { checkObjective(); hud(true); saveNow(); }); hud(); return;
+      camp.use(t, G, () => { checkObjective(); hud(true); return saveNow(); }); hud(); return;
     } else if (t.kind === 'sea') {
       G.surv.thirst = Math.max(0, G.surv.thirst - 4);
       audio.warn(); fx.emit('splash', t.x, t.y + 0.1, t.z);
@@ -233,6 +233,8 @@ export function createGame(env) {
 
   // ---------- passing out ----------
   function collapse() {
+    // passing out also drops a building preview, a half-done action and resting
+    camp.endPlace(); G.pending = null; G.resting = false;
     G.mode = 'collapsed'; input.setEnabled(false); G.stats.collapses++;
     ui.closePanels(); $('collapse').hidden = false; audio.hurt();
     setTimeout(() => {
