@@ -68,7 +68,7 @@ export function createCharacter() {
   }
 
   // ---------- animation ----------
-  const st = { walk: 0, run: 0, crouch: 0, air: 0, swim: 0, phase: 0, land: 0, reach: 0, reachT: 0, t: 0, vy: 0 };
+  const st = { walk: 0, run: 0, crouch: 0, air: 0, swim: 0, phase: 0, land: 0, reach: 0, reachT: 0, t: 0, vy: 0, sit: 0, kneel: 0, kneelT: 0, hurt: 0 };
   const ease = (cur, target, rate, dt) => cur + (target - cur) * (1 - Math.exp(-rate * dt));
 
   /**
@@ -87,6 +87,10 @@ export function createCharacter() {
     st.vy = s.vy;
     if (st.reachT > 0) { st.reachT = Math.max(0, st.reachT - dt); }
     st.reach = ease(st.reach, st.reachT > 0.25 ? 1 : 0, 14, dt);
+    st.sit = ease(st.sit, s.resting && s.mode === 'ground' && !moving ? 1 : 0, 6, dt);
+    if (st.kneelT > 0) st.kneelT = Math.max(0, st.kneelT - dt);
+    st.kneel = ease(st.kneel, st.kneelT > 0.2 ? 1 : 0, 10, dt);
+    st.hurt = Math.max(0, st.hurt - dt * 4);
     // stride phase follows distance travelled
     const stride = 1.35 + st.run * 0.9;
     st.phase += (s.mode === 'swim' ? Math.max(0.6, s.speed) * 0.9 : s.speed / stride * Math.PI) * dt;
@@ -99,8 +103,11 @@ export function createCharacter() {
     body.rotation.x = run * 0.22 * w + st.swim * 1.35 + st.reach * 0.0;
     body.position.y = -st.crouch * 0.3 - st.land * 0.18 + Math.abs(Math.sin(P)) * 0.045 * w * (1 + run);
     body.position.z = -st.swim * 0.85;   // lying flat in the water, centred on the player
+    // sitting (resting) and kneeling (drinking, gathering low plants)
+    body.position.y -= st.sit * 0.5 + st.kneel * 0.38;
+    body.rotation.x -= st.sit * 0.1 - st.hurt * 0.15;
     hips.rotation.y = Math.sin(P) * 0.12 * w;
-    spine.rotation.x = st.reach * 0.95 + st.crouch * 0.25 + breathe;
+    spine.rotation.x = st.reach * 0.95 + st.crouch * 0.25 + breathe + st.kneel * 0.7 - st.sit * 0.1;
     spine.rotation.y = -Math.sin(P) * 0.18 * w;
     chest.scale.setScalar(1 + breathe * 0.6);
     neck.rotation.x = -st.reach * 0.5 - st.swim * 0.9 - run * 0.15 * w;
@@ -113,6 +120,10 @@ export function createCharacter() {
       let knee = Math.max(0, Math.sin(ph + 1.3)) * (0.7 + run * 0.6) * w;
       hip += -st.crouch * 0.9 - st.air * 0.6 - st.land * 0.6 - st.reach * 0.5;
       knee += st.crouch * 1.6 + st.air * 1.1 + st.land * 1.0 + st.reach * 0.9;
+      hip = hip * (1 - st.sit) + st.sit * 1.45 * (1 - w);
+      knee = knee * (1 - st.sit) + st.sit * 1.35 * (1 - w);
+      hip = hip * (1 - st.kneel) + st.kneel * (sd === 1 ? 1.2 : -0.1);
+      knee = knee * (1 - st.kneel) + st.kneel * (sd === 1 ? 1.25 : 1.9);
       // swimming: flutter kick
       hip = hip * (1 - st.swim) + Math.sin(st.t * 7 + (sd === 1 ? 0 : Math.PI)) * 0.3 * st.swim;
       knee = knee * (1 - st.swim) + (0.25 + Math.sin(st.t * 7 + (sd === 1 ? 0.6 : 3.7)) * 0.2) * st.swim;
@@ -131,6 +142,10 @@ export function createCharacter() {
       side = side * (1 - st.swim) + sd * 0.2 * st.swim;
       // reaching down to pick something up (right arm)
       if (sd === -1) { sh = sh * (1 - st.reach) - 1.1 * st.reach; el = el * (1 - st.reach) - 0.2 * st.reach; }
+      sh = sh * (1 - st.kneel) + st.kneel * (-0.9 + Math.sin(st.t * 9) * 0.12);
+      el = el * (1 - st.kneel) - st.kneel * 0.6;
+      // sitting: hands resting on the knees
+      sh = sh * (1 - st.sit) - st.sit * 0.75; el = el * (1 - st.sit) - st.sit * 0.35;
       A.shoulder.rotation.x = sh; A.shoulder.rotation.z = side; A.elbow.rotation.x = el;
     }
   }
@@ -141,6 +156,9 @@ export function createCharacter() {
     animate,
     /** plays the "reach down" move (picking something up) */
     reach() { st.reachT = 0.7; },
+    /** kneel down for `t` seconds (drinking, gathering from low plants) */
+    kneel(t = 1) { st.kneelT = t; },
+    hurt() { st.hurt = 1; },
     landed(strength) { st.land = Math.min(1, strength); }
   };
 }

@@ -6,7 +6,8 @@ import { scatter, colliderGrid } from './core/scatter.js';
 import { createStore, QUALITY, pickQuality } from './core/store.js';
 import { createInput } from './core/input.js';
 import { createAudio } from './core/audio.js';
-import { ITEMS, JOURNAL, advance, objectiveText } from './core/story.js';
+import { JOURNAL } from './core/story.js';
+import { LAKE } from './core/island.js';
 import { makeTextures } from './world/textures.js';
 import { createSky } from './world/sky.js';
 import { createTerrain } from './world/terrain.js';
@@ -17,6 +18,9 @@ import { createCharacter } from './player/character.js';
 import { createController } from './player/controller.js';
 import { createCameraRig } from './player/camera.js';
 import { createUI } from './ui.js';
+import { createFX } from './world/fx.js';
+import { makeIcons } from './world/icons.js';
+import { createGame } from './game.js';
 
 const frame = () => new Promise(r => requestAnimationFrame(() => r()));
 const store = createStore();
@@ -67,35 +71,16 @@ async function boot() {
   const player = createController(world, L.spawn);
   const rig = createCameraRig(camera, world);
   const input = createInput(canvas, store.settings);
+  const fx = createFX(scene);
+  const icons = makeIcons();
   ui.loading(0.92, 'Compiling shaders…'); await frame();
   renderer.compile(scene, camera);
   ui.loading(1, 'Ready'); await frame();
 
-  // ---------- game state ----------
-  const items = new Map(data.items.map(i => [i.id, i]));
-  const G = {
-    mode: 'title', picked: new Set(), notes: new Set(), counts: { coconut: 0, stone: 0, driftwood: 0 },
-    objective: 0, walked: 0, played: 0, saveTimer: 0, near: null, pending: null, edgeTimer: 0, swimTimer: 0
-  };
-  const objState = () => ({ walked: G.walked, picked: G.counts.coconut + G.counts.stone + G.counts.driftwood, notes: G.notes.size });
-  function refreshHUD(pop) {
-    const o = objectiveText(G.objective, objState());
-    ui.objective(o.title, o.sub, false);
-    ui.found(G.counts, pop);
-    document.getElementById('btnJournal').hidden = G.notes.size === 0;
-  }
-  function checkObjective() {
-    const r = advance(G.objective, objState());
-    if (r.changed) {
-      G.objective = r.index;
-      const o = objectiveText(G.objective, objState());
-      ui.objective(o.title, o.sub, true);
-      ui.toast('New objective: ' + o.title);
-    }
-  }
-  function saveNow() {
-    return store.saveGame({ x: player.x, z: player.z, yaw: player.yaw, picked: [...G.picked], notes: [...G.notes], counts: G.counts, objective: G.objective, played: G.played });
-  }
+  // ---------- the game rules (game.js) ----------
+  const game = createGame({ island, data, props, veg, fx, hero, player, audio, ui, store, input, icons, rig });
+  const G = game.G;
+  const saveNow = () => game.saveNow();
   function applySettings(s) {
     rig.distance = s.cameraDistance; audio.setVolume(s.volume);
   }
@@ -122,25 +107,13 @@ async function boot() {
 
   function startGame(save) {
     goLandscape();
-    G.picked = new Set(); G.notes = new Set(); G.counts = { coconut: 0, stone: 0, driftwood: 0 }; G.objective = 0; G.walked = 0; G.played = 0;
-    // un-hide every item first (a new game after playing), then hide picked ones
-    props.showAllItems();
-    if (save) {
-      for (const id of save.picked) if (items.has(id)) { G.picked.add(id); props.hideItem(id); }
-      for (const id of save.notes) if (JOURNAL[id]) G.notes.add(id);
-      G.counts = { ...save.counts }; G.objective = save.objective; G.played = save.played;
-      player.place(save.x, save.z, save.yaw);
-      G.walked = 99;
-    } else player.place(L.spawn.x, L.spawn.z, L.spawn.yaw);
+    game.start(save);
     rig.yaw = player.yaw; rig.pitch = 0.3; rig.first = true;
-    refreshHUD();
     ui.hide('title'); ui.show('hud'); ui.closePanels();
     ui.hints(store.settings.get().hints, input.touch);
     input.setEnabled(true);
     audio.start(); audio.resume();
-    G.mode = 'play';
     if (!save) setTimeout(() => ui.toast('Washed ashore…', true), 600);
-    saveNow();
   }
   function pause() {
     if (G.mode !== 'play') return;
@@ -159,19 +132,6 @@ async function boot() {
     document.getElementById('btnContinue').hidden = !store.hasSave();
     ui.show('title');
   }
-  function collect(item) {
-    G.picked.add(item.id); props.hideItem(item.id);
-    if (item.type === 'note') {
-      G.notes.add(item.id); audio.page();
-      G.mode = 'reading'; input.setEnabled(false);
-      ui.read(JOURNAL[item.id]);
-    } else {
-      G.counts[item.type]++; audio.pickup();
-      ui.toast('+1 ' + ITEMS[item.type].name);
-    }
-    refreshHUD(item.type); checkObjective(); saveNow();
-  }
-
   // ---------- menu buttons ----------
   const $ = id => document.getElementById(id);
   $('btnContinue').addEventListener('click', () => { const s = store.loadGame(); if (s) startGame(s); });
@@ -202,6 +162,30 @@ async function boot() {
   ui.hide('loading'); ui.show('title');
   const titleCentre = new THREE.Vector3((L.spawn.x + L.wreck.x) / 2, 0, (L.spawn.z + L.wreck.z) / 2);
 
+  // ---------- compass: N/E/S/W along the top; the lake is marked while fresh water is the objective ----------
+  const strip = document.getElementById('compassStrip');
+  const marks = [['N', Math.PI, 'n'], ['E', Math.PI / 2, ''], ['S', 0, ''], ['W', -Math.PI / 2, ''], ['NE', Math.PI * 0.75, 'small'], ['SE', Math.PI * 0.25, 'small'], ['SW', -Math.PI * 0.25, 'small'], ['NW', -Math.PI * 0.75, 'small']]
+    .map(([t, a, c]) => { const b = document.createElement('b'); b.textContent = t; if (c) b.className = c; strip.appendChild(b); return { b, a }; });
+  const goal = document.createElement('b'); goal.className = 'goal'; goal.textContent = '◆'; strip.appendChild(goal);
+  function compass() {
+    // direction angles use the same convention as the camera: atan2(x, z); screen right is the camera's right
+    const place = (el, a) => {
+      let d = a - rig.yaw; d = Math.atan2(Math.sin(d), Math.cos(d));
+      const on = Math.abs(d) < 1.6;
+      el.hidden = !on; if (on) el.style.left = (50 - (d / 1.6) * 50) + '%';
+    };
+    for (const m of marks) place(m.b, m.a);
+    const wantLake = G.objective === 4;
+    goal.hidden = !wantLake;
+    if (wantLake) {
+      // in view: a diamond over the lake; behind you: an arrow at the edge showing which way to turn
+      let d = Math.atan2(LAKE.x - player.x, LAKE.z - player.z) - rig.yaw; d = Math.atan2(Math.sin(d), Math.cos(d));
+      const inView = Math.abs(d) < 1.45;
+      goal.textContent = inView ? '◆' : d > 0 ? '◀' : '▶';
+      goal.style.left = (inView ? 50 - (d / 1.6) * 50 : d > 0 ? 24 : 76) + '%';   // inside the faded edges
+    }
+  }
+
   // ---------- the loop ----------
   const timer = new THREE.Timer();
   let time = 0, fpsT = 0, fpsN = 0;
@@ -215,37 +199,14 @@ async function boot() {
       else {
         rig.rotate(inp.lookX, inp.lookY);
         if (inp.zoom !== 1) rig.zoom(inp.zoom);
-        const before = { x: player.x, z: player.z };
-        player.update(dt, { x: inp.move.x, y: inp.move.y, run: inp.run, crouch: inp.crouch, jump: inp.jump }, rig.yaw);
-        G.walked += Math.hypot(player.x - before.x, player.z - before.z);
-        G.played += dt;
-        for (const ev of player.events) {
-          if (ev === 'step') audio.step(island.surfaceName(player.x, player.z));
-          else if (ev === 'jump') audio.jump();
-          else if (ev === 'land') { audio.land(Math.min(1, (player.landSpeed || 0) / 14)); hero.landed(Math.min(1, (player.landSpeed || 0) / 12)); }
-          else if (ev === 'splash' || ev === 'swimStart') audio.splash();
-          else if (ev === 'edge' && G.edgeTimer <= 0) { ui.toast('A strong current pulls you back to the island'); G.edgeTimer = 4; }
-        }
-        G.edgeTimer -= dt;
-        if (player.mode === 'swim' && player.speed > 0.5) { G.swimTimer -= dt; if (G.swimTimer <= 0) { audio.swimStroke(); G.swimTimer = 0.95; } }
-        // interaction: the closest item within reach
-        let best = null, bd = 1e9;
-        if (!G.pending && player.mode === 'ground') for (const it of data.items) {
-          if (G.picked.has(it.id)) continue;
-          const d = Math.hypot(it.x - player.x, it.z - player.z), reach = it.type === 'note' ? 2.4 : 1.9;
-          if (d < reach && d < bd) { bd = d; best = it; }
-        }
-        if (best !== G.near) { G.near = best; ui.prompt(best, input.touch); input.showAct(!!best); }
-        if (inp.interact && best) { hero.reach(); G.pending = { item: best, t: best.type === 'note' ? 0.15 : 0.32 }; ui.prompt(null); input.showAct(false); G.near = null; }
-        if (G.pending) { G.pending.t -= dt; if (G.pending.t <= 0) { const it = G.pending.item; G.pending = null; collect(it); } }
-        if (G.objective === 0) checkObjective();
-        G.saveTimer += dt; if (G.saveTimer > 20) { G.saveTimer = 0; saveNow(); }
+        game.update(dt, inp, rig);
         input.endFrame();
       }
       hero.root.position.set(player.x, player.y, player.z);
       hero.root.rotation.y = player.yaw;
-      hero.animate(dt, { speed: player.speed, mode: player.mode, grounded: player.grounded, crouching: player.crouching, vy: player.vy });
+      hero.animate(dt, { speed: player.speed, mode: player.mode, grounded: player.grounded, crouching: player.crouching, vy: player.vy, resting: G.resting });
       rig.update(dt, player);
+      compass();
       const coastR = Math.hypot(player.x, player.z);
       const coast = Math.max(1 - THREE.MathUtils.smoothstep(player.y, 2, 16), THREE.MathUtils.smoothstep(coastR, 150, 195));
       audio.ambience(dt, { coast, height: player.y, inland: 1 - coast });
@@ -257,6 +218,8 @@ async function boot() {
       camera.lookAt(titleCentre.x, 2, titleCentre.z - 4);
       hero.root.position.set(player.x, player.y, player.z); hero.root.rotation.y = player.yaw;
       hero.animate(dt, { speed: 0, mode: 'ground', grounded: true, crouching: false, vy: 0 });
+    } else if (G.mode === 'collapsed') {
+      hero.animate(dt, { speed: 0, mode: 'ground', grounded: true, crouching: false, vy: 0, resting: true });
     } else {
       hero.animate(dt * 0.0, { speed: 0, mode: player.mode, grounded: player.grounded, crouching: player.crouching, vy: 0 });
     }
@@ -264,6 +227,7 @@ async function boot() {
     sky.follow(G.mode === 'title' ? titleCentre : new THREE.Vector3(player.x, player.y, player.z), dt, time);
     sky.dome.position.copy(camera.position);
     water.update(time, camXZ);
+    fx.update(dt, renderer);
     veg.update(time, camXZ);
     renderer.render(scene, camera);
     // FPS counter
@@ -274,7 +238,7 @@ async function boot() {
   requestAnimationFrame(loop);
 
   // for automated tests (read-only use)
-  window.__LI = { G, player, island, data, rig, store, scene, renderer, camera, quality: qName, input };
+  window.__LI = { G, game, player, island, data, rig, store, scene, renderer, camera, quality: qName, input };
 }
 
 boot().catch(e => { console.error(e); ui.loading(0, 'Something went wrong while building the island: ' + (e && e.message)); });

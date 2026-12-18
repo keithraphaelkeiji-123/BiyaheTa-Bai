@@ -1,8 +1,9 @@
 # LOST ISLAND
 
 A 3D survival and exploration game for the browser (phones, tablets and computers). You wake up on the beach of
-a mysterious tropical island after a shipwreck. **Stage 1 of 7 is built**: the island, the castaway, movement,
-swimming, picking things up, the first story clue, menus, settings and saving.
+a mysterious tropical island after a shipwreck. **Stages 1 and 2 of 7 are built**: the island, the castaway, movement,
+swimming, the first story clue, menus, settings and saving (stage 1); hunger, thirst, energy, health, gathering and the
+bag/inventory (stage 2).
 
 ## Technology (and why)
 - **three.js** (version 0.187, MIT licence), a widely used WebGL 3D engine. It runs in any modern browser, so one
@@ -36,7 +37,9 @@ the phone upright shows a "turn your phone sideways" screen and pauses the game.
 | Run | Shift | RUN button (toggle) |
 | Jump | Space | ⤒ button |
 | Crouch | C (toggle) or Ctrl | ⤓ button |
-| Pick up / read | E | ✋ button (appears near items) |
+| Pick up / gather / drink / read | E | ✋ button (appears when something is in reach) |
+| Bag (inventory) | I or Tab | 🎒 button (top right) |
+| Rest (sit down) | R | REST button |
 | Pause | Esc or P | II button |
 
 ## Where every file belongs
@@ -47,20 +50,27 @@ lostisland/
     css/style.css               the interface design (sand and deep-sea colours)
     vendor/three.*.js           the 3D engine (minified, unchanged) + THREE-LICENSE.txt
     js/main.js                  start-up (builds the world behind the loading bar) and the game loop
+    js/game.js                  the rules of play: bag, needs, gathering, eating, drinking, resting, passing out, saving
     js/ui.js                    menus, settings panel, HUD, messages, journal reader
+    js/inventory-ui.js          the bag screen: slots, details, EAT / EQUIP, drag and drop
     js/core/noise.js            seeded random numbers and simplex noise
     js/core/island.js           the island's shape: heights, slopes, surfaces (sand/grass/rock/dirt), water
     js/core/scatter.js          where palms, trees, bushes, grass, rocks and items go; collision circles
     js/core/input.js            keyboard, mouse (pointer lock) and touch joystick/buttons
     js/core/audio.js            all sounds, synthesised with the Web Audio API
     js/core/store.js            settings, saved game (cleaned on load), graphics quality levels
-    js/core/story.js            objectives and journal pages
+    js/core/story.js            objectives, journal pages, what each plant gives and how fast it grows back
+    js/core/items.js            every item: name, description, stack size, food values
+    js/core/inventory.js        the bag: 20 slots, stacking, drag-and-drop moves, the IN HAND slot
+    js/core/survival.js         health, hunger, thirst, energy: rates, eating, drinking, falls, passing out
     js/world/textures.js        procedural textures painted on canvases (tileable)
     js/world/sky.js             sky dome with sun and clouds, sunlight + shadows, fog
     js/world/terrain.js         the ground mesh with blended sand/grass/rock/dirt and wet sand
     js/world/water.js           ocean and lake: waves, reflections, glitter, shore foam, clear shallows
     js/world/vegetation.js      palms, jungle trees, bushes, ferns, grass (instanced, swaying in the wind)
     js/world/props.js           rocks, pebbles and shells, the shipwreck, pick-up items
+    js/world/icons.js           bag icons, drawn in code
+    js/world/fx.js              particle bursts (leaves, berries, water splashes, sparkles, dust)
     js/player/character.js      the castaway: jointed body and code animations
     js/player/controller.js     movement physics: walk, run, crouch, jump, slopes, swimming, collisions
     js/player/camera.js         third-person camera that never goes into the ground or water
@@ -90,7 +100,8 @@ Changing it in Settings saves the game and reloads the page.
    - Island, beach, ocean, sky and lighting.
    - The castaway, third-person camera, movement and swimming.
    - Picking things up, the first journal page, menus, settings, saving.
-2. **Survival:** hunger, thirst, energy, health, a real inventory (the found-items counter becomes the inventory).
+2. **Survival: done.** Hunger, thirst, energy and health; gathering leaves, berries, fiber, sticks and coconuts; fresh water at
+   the lake; a 20-slot bag with icons, stacks, drag-and-drop and an IN HAND slot; resting; falls; passing out.
 3. **Crafting:** recipes, tools, campfire, shelter.
 4. **World expansion:** jungle paths, the lake, the mountain, the abandoned camp, the secret ruins. The terrain for the
    lake and mountain already exists; their content does not yet.
@@ -98,9 +109,20 @@ Changing it in Settings saves the game and reloads the page.
 6. **Progression:** story, discoveries, quests.
 7. **Polish:** a final optimisation pass and bug fixes.
 
-## Honest limits of stage 1
+## How survival works (balance)
+| Need | Empties in | Refill |
+|---|---|---|
+| Thirst | about 20 min (faster when running) | fresh water at the lake (+25 per drink), coconuts (+20), berries (+3) |
+| Hunger | about 30 min (faster when running) | coconuts (+14, need a stone to crack), berries (+6) |
+| Energy | 45 s of running | resting (fastest), standing, walking |
+| Health | only when hurt | heals slowly when hunger and thirst are above 40 |
+
+At zero hunger or thirst you lose health slowly. A fall faster than 11.5 m/s hurts. If health reaches zero you pass out
+and wake up on the beach with your bag. Gathered plants and picked-up items grow back after 4–10 minutes of play.
+
+## Honest limits
 - **The character:** a stylised jointed figure made in code, not a professionally modelled and rigged character. It can
   be swapped for a licensed (for example CC0) model later.
-- **Interactions:** only picking things up and reading are implemented. Gathering with tools comes with stages 2–3.
+- **Crafting:** sticks, stones, leaves, fiber and driftwood have no use yet besides objectives and coconuts. Crafting comes in stage 3.
 - **Fixed time of day:** a warm afternoon. Day and night come in stage 5.
 - **Speed:** not yet measured on a real phone or PC. The automatic quality levels are estimates.

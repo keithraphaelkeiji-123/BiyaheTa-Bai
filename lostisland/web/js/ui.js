@@ -1,5 +1,4 @@
 // LOST ISLAND: the HTML interface on top of the 3D view: menus, settings, HUD, messages, journal reader.
-import { ITEMS } from './core/story.js';
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -28,19 +27,11 @@ export function createUI(store, audio) {
       $('objText').textContent = title; $('objSub').textContent = sub;
       if (flash) { $('objective').classList.add('done'); setTimeout(() => $('objective').classList.remove('done'), 600); }
     },
-    found(counts, popType) {
-      const box = $('found'); box.textContent = '';
-      for (const k of ['coconut', 'stone', 'driftwood']) {
-        if (!counts[k]) continue;
-        const d = document.createElement('div'); d.textContent = ITEMS[k].icon + ' ' + counts[k]; d.title = ITEMS[k].name;
-        if (k === popType) d.className = 'pop';
-        box.appendChild(d);
-      }
-    },
-    prompt(item, touch) {
-      if (!item) { $('prompt').hidden = true; return; }
+    /** text: what the action button does now (null hides it) */
+    prompt(text, touch) {
+      if (!text) { $('prompt').hidden = true; return; }
       $('promptKey').hidden = !!touch;
-      $('promptText').textContent = ITEMS[item.type].verb + ' ' + ITEMS[item.type].name.toLowerCase();
+      $('promptText').textContent = text;
       $('prompt').hidden = false;
     },
     fps(v, on) { $('fps').hidden = !on; if (on) $('fps').textContent = v + ' FPS'; },

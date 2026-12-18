@@ -49,7 +49,11 @@ async function open(opts = {}) {
   await page.waitForSelector('#title:not([hidden])', { timeout: 180000 });
   return { ctx, page };
 }
-const state = page => page.evaluate(() => { const L = window.__LI, P = L.player; return { x: P.x, z: P.z, y: P.y, mode: P.mode, G: { mode: L.G.mode, counts: L.G.counts, objective: L.G.objective, picked: [...L.G.picked], notes: [...L.G.notes] } }; });
+const state = page => page.evaluate(() => {
+  const L = window.__LI, P = L.player, inv = L.G.inv, c = id => inv.slots.reduce((a, s) => a + (s && s.id === id ? s.n : 0), 0);
+  return { x: P.x, z: P.z, y: P.y, mode: P.mode, G: { mode: L.G.mode, objective: L.G.objective, picked: Object.keys(L.G.taken), notes: [...L.G.notes], counts: { coconut: c('coconut'), stone: c('stone'), driftwood: c('driftwood') }, surv: L.G.surv.toJSON(), tool: inv.equip.tool } };
+});
+const nearId = (page, id) => page.waitForFunction(id => { const n = window.__LI.G.near; return n && ((n.it && n.it.id === id) || (n.s && n.s.id === id)); }, id, { timeout: 45000 });
 const teleport = (page, x, z) => page.evaluate(([x, z]) => { window.__LI.player.place(x, z); }, [x, z]);
 async function newGame(page) { await page.click('#btnNew'); await page.waitForFunction(() => window.__LI.G.mode === 'play'); }
 
@@ -92,20 +96,19 @@ await test('picking things up: prompt appears, E collects, the counter and objec
   for (const [n, it] of items.entries()) {
     await teleport(page, it.x + 0.9, it.z);
     // wait until the game itself offers this item (the label may still show the previous one for a frame)
-    await page.waitForFunction(id => window.__LI.G.near && window.__LI.G.near.id === id, it.id, { timeout: 45000 });
+    await nearId(page, it.id);
     assert.match(await page.textContent('#promptText'), new RegExp('Pick up ' + it.type));
     await page.keyboard.press('KeyE');
-    await page.waitForFunction(id => window.__LI.G.picked.has(id), it.id, { timeout: 45000 });
-    const s = await state(page);
-    assert.strictEqual(Object.values(s.G.counts).reduce((a, b) => a + b, 0), n + 1);
+    await page.waitForFunction(id => window.__LI.G.taken[id] !== undefined, it.id, { timeout: 45000 });
+    assert.strictEqual(await page.evaluate(() => window.__LI.G.stats.picked), n + 1);
   }
   const s = await state(page);
   assert.strictEqual(s.G.objective, 2, 'now: search the shipwreck');
   assert.match(await page.textContent('#objText'), /shipwreck/);
-  assert.ok((await page.textContent('#found')).length > 0);
+  assert.strictEqual(await page.textContent('#bagCount'), '3');
   // a picked item cannot be picked again
   await teleport(page, items[0].x + 0.9, items[0].z); await page.waitForTimeout(1500);
-  const near = await page.evaluate(() => window.__LI.G.near && window.__LI.G.near.id);
+  const near = await page.evaluate(() => window.__LI.G.near && window.__LI.G.near.it && window.__LI.G.near.it.id);
   assert.notStrictEqual(near, items[0].id);
   assert.deepStrictEqual(page.errors, []);
   await ctx.close();
@@ -117,7 +120,7 @@ await test('the journal page at the wreck opens a reader and is kept in the paus
   const note = await page.evaluate(() => window.__LI.data.items.find(i => i.type === 'note'));
   // stand right next to it (another item may lie within reach too; the closest one is offered)
   await teleport(page, note.x + 0.5, note.z);
-  await page.waitForFunction(() => window.__LI.G.near && window.__LI.G.near.type === 'note', null, { timeout: 30000 });
+  await page.waitForFunction(() => window.__LI.G.near && window.__LI.G.near.it && window.__LI.G.near.it.type === 'note', null, { timeout: 45000 });
   assert.match(await page.textContent('#promptText'), /Read journal page/);
   await page.keyboard.press('KeyE');
   await page.waitForSelector('#reader:not([hidden])', { timeout: 45000 });
@@ -141,9 +144,9 @@ await test('pause, save, main menu and CONTINUE bring back the position and the 
   await newGame(page);
   const it = await page.evaluate(() => { const L = window.__LI, s = L.data.landmarks.spawn; return L.data.items.find(i => i.type === 'coconut' && Math.hypot(i.x - s.x, i.z - s.z) < 9); });
   await teleport(page, it.x + 0.9, it.z);
-  await page.waitForFunction(id => window.__LI.G.near && window.__LI.G.near.id === id, it.id, { timeout: 45000 });
+  await nearId(page, it.id);
   await page.keyboard.press('KeyE');
-  await page.waitForFunction(id => window.__LI.G.picked.has(id), it.id, { timeout: 45000 });
+  await page.waitForFunction(id => window.__LI.G.taken[id] !== undefined, it.id, { timeout: 45000 });
   await teleport(page, it.x + 6, it.z - 3);
   await page.keyboard.press('Escape');
   await page.waitForSelector('#pause:not([hidden])');
@@ -231,12 +234,12 @@ await test('phone sideways: touch controls appear, the joystick walks, the hand 
   await page.tap('#btnNew'); await page.waitForFunction(() => window.__LI.G.mode === 'play');
   assert.ok(await page.isVisible('#touch'));
   assert.ok(await page.isVisible('#hintTouch'));
-  const it = await page.evaluate(() => { const L = window.__LI, s = L.data.landmarks.spawn; return L.data.items.find(i => i.type !== 'note' && Math.hypot(i.x - s.x, i.z - s.z) < 9); });
+  const it = await page.evaluate(() => { const L = window.__LI, s = L.data.landmarks.spawn; return L.data.items.find(i => i.type === 'coconut' && Math.hypot(i.x - s.x, i.z - s.z) < 9); });
   await teleport(page, it.x + 0.9, it.z);
-  await page.waitForFunction(id => window.__LI.G.near && window.__LI.G.near.id === id, it.id, { timeout: 45000 });
+  await nearId(page, it.id);
   await page.waitForSelector('#tAct.show', { timeout: 45000 });
   await page.tap('#tAct');
-  await page.waitForFunction(id => window.__LI.G.picked.has(id), it.id, { timeout: 45000 });
+  await page.waitForFunction(id => window.__LI.G.taken[id] !== undefined, it.id, { timeout: 45000 });
   // joystick: drag on the left half of the screen
   const a = await state(page);
   await page.evaluate(() => {
@@ -250,6 +253,175 @@ await test('phone sideways: touch controls appear, the joystick walks, the hand 
   assert.ok(Math.hypot(b.x - a.x, b.z - a.z) > 0.15, 'joystick moved the player');
   assert.deepStrictEqual(page.errors, []);
   await ctx.close();
+});
+
+
+// ---------- stage 2: survival ----------
+async function pick(page, id) {
+  const it = await page.evaluate(id => window.__LI.data.items.find(i => i.id === id), id);
+  await teleport(page, it.x + 0.8, it.z);
+  await nearId(page, id);
+  await page.keyboard.press('KeyE');
+  await page.waitForFunction(id => window.__LI.G.taken[id] !== undefined, id, { timeout: 45000 });
+}
+const starter = (page, type) => page.evaluate(t => { const L = window.__LI, s = L.data.landmarks.spawn; return L.data.items.filter(i => i.type === t).sort((a, b) => Math.hypot(a.x - s.x, a.z - s.z) - Math.hypot(b.x - s.x, b.z - s.z))[0].id; }, type);
+
+await test('survival HUD: four need bars and the bag button; the needs go down while playing', async () => {
+  const { page } = await open();
+  await newGame(page);
+  for (const id of ['barHealth', 'barHunger', 'barThirst', 'barEnergy']) assert.ok(await page.isVisible('#' + id), id);
+  assert.ok(await page.isVisible('#btnBag') && await page.isVisible('#compass'));
+  const a = (await state(page)).G.surv;
+  await page.waitForTimeout(4000);
+  const b = (await state(page)).G.surv;
+  assert.ok(b.thirst < a.thirst && b.hunger < a.hunger, JSON.stringify([a, b]));
+  assert.deepStrictEqual(page.errors, []);
+});
+
+await test('eating: a coconut needs a stone to crack; then EAT raises food and water and completes the objective', async () => {
+  const { page } = await open();
+  await newGame(page);
+  await page.evaluate(() => { const G = window.__LI.G; G.objective = 3; G.surv.hunger = 40; G.surv.thirst = 40; });
+  await pick(page, await starter(page, 'coconut'));
+  await page.keyboard.press('KeyI'); await page.waitForSelector('#inv:not([hidden])');
+  assert.match(await page.textContent('#infoName'), /Coconut/);
+  await page.click('#btnInvUse');
+  await page.waitForFunction(() => [...document.querySelectorAll('.toast')].some(t => /need a stone/.test(t.textContent)));
+  assert.strictEqual((await state(page)).G.surv.hunger < 41, true, 'not eaten without a stone');
+  await page.click('#btnInvClose'); await page.waitForFunction(() => window.__LI.G.mode === 'play');
+  await pick(page, await starter(page, 'stone'));
+  await page.keyboard.press('KeyI'); await page.waitForSelector('#inv:not([hidden])');
+  await page.click('.slot[data-slot="0"]');
+  await page.click('#btnInvUse');
+  const s = (await state(page)).G;
+  assert.ok(s.surv.hunger > 50 && s.surv.thirst > 55, JSON.stringify(s.surv));
+  assert.strictEqual(s.counts.coconut, 0); assert.strictEqual(s.counts.stone, 1, 'the stone is kept');
+  assert.strictEqual(s.objective, 4, 'next: find fresh water');
+  await page.click('#btnInvClose');
+  assert.match(await page.textContent('#objText'), /fresh water/);
+  assert.ok(await page.isVisible('#compassStrip .goal'), 'the compass marks the lake');
+  assert.deepStrictEqual(page.errors, []);
+});
+
+await test('drinking: fresh water at the lake shore; seawater only makes you thirstier', async () => {
+  const { page } = await open();
+  await newGame(page);
+  await page.evaluate(() => { const G = window.__LI.G; G.objective = 4; G.surv.thirst = 30; });
+  // stand on the lake shore, facing the water
+  const lk = await page.evaluate(() => { const I = window.__LI.island; for (let a = 0; a < 6.28; a += 0.05) for (let d = 20; d < 50; d += 0.5) { const x = -72 + Math.cos(a) * d, z = -18 + Math.sin(a) * d; if (!I.inLake(x, z) && I.heightAt(x, z) > 8.6 && I.inLake(-72 + Math.cos(a) * (d - 1.2), -18 + Math.sin(a) * (d - 1.2))) return { x, z, yaw: Math.atan2(-Math.cos(a), -Math.sin(a)) }; } });
+  await page.evaluate(([x, z, yaw]) => window.__LI.player.place(x, z, yaw), [lk.x, lk.z, lk.yaw]);
+  await page.waitForFunction(() => window.__LI.G.near && window.__LI.G.near.kind === 'water', null, { timeout: 45000 });
+  assert.match(await page.textContent('#promptText'), /Drink fresh water/);
+  await page.keyboard.press('KeyE');
+  await page.waitForFunction(() => window.__LI.G.stats.drank === 1, null, { timeout: 45000 });
+  const s = (await state(page)).G;
+  assert.ok(s.surv.thirst > 50); assert.strictEqual(s.objective, 5, 'next: gather supplies');
+  // the sea
+  await page.evaluate(() => { window.__LI.G.surv.thirst = 40; });
+  const sea = await page.evaluate(() => { const I = window.__LI.island; for (let z = 160; z < 200; z += 0.25) if (I.heightAt(0, z) < -0.3) return { x: 0, z }; });
+  await teleport(page, sea.x, sea.z);
+  await page.waitForFunction(() => window.__LI.G.near && window.__LI.G.near.kind === 'sea', null, { timeout: 45000 });
+  await page.keyboard.press('KeyE');
+  await page.waitForFunction(() => [...document.querySelectorAll('.toast')].some(t => /Salty/.test(t.textContent)), null, { timeout: 45000 });
+  assert.ok((await state(page)).G.surv.thirst < 40);
+  assert.deepStrictEqual(page.errors, []);
+});
+
+await test('gathering: berries and leaves from a bush, fiber from a fern, coconuts from a palm only with a stick in hand (drag and drop)', async () => {
+  const { page } = await open();
+  await newGame(page);
+  const src = kind => page.evaluate(k => { const L = window.__LI, s = L.data.landmarks.spawn; return L.data.sources.filter(x => x.kind === k).sort((a, b) => Math.hypot(a.x - s.x, a.z - s.z) - Math.hypot(b.x - s.x, b.z - s.z))[0]; }, kind);
+  async function gather(s) {
+    await page.evaluate(([x, z]) => { const P = window.__LI.player; P.place(x, z); }, [s.x + Math.min(1.1, s.reach - 0.3), s.z]);
+    await nearId(page, s.id);
+    await page.keyboard.press('KeyE');
+    await page.waitForFunction(id => window.__LI.G.taken[id] !== undefined, s.id, { timeout: 45000 });
+  }
+  const cnt = id => page.evaluate(id => window.__LI.G.inv.slots.reduce((a, s) => a + (s && s.id === id ? s.n : 0), 0), id);
+  await gather(await src('berry'));
+  assert.ok(await cnt('berries') >= 3 && await cnt('leaves') >= 1);
+  await gather(await src('fern'));
+  assert.ok(await cnt('fiber') >= 1);
+  // a palm without a stick: a helpful message, nothing taken
+  const palm = await src('palm');
+  await page.evaluate(([x, z]) => window.__LI.player.place(x, z), [palm.x + 1.6, palm.z]);
+  await nearId(page, palm.id);
+  assert.match(await page.textContent('#promptText'), /needs a stick/);
+  await page.keyboard.press('KeyE');
+  await page.waitForFunction(() => [...document.querySelectorAll('.toast')].some(t => /long stick/.test(t.textContent)), null, { timeout: 45000 });
+  assert.strictEqual(await page.evaluate(id => window.__LI.G.taken[id], palm.id), undefined);
+  // get the stick, then drag it onto IN HAND
+  await pick(page, 'stick-start');
+  await page.keyboard.press('KeyI'); await page.waitForSelector('#inv:not([hidden])');
+  const from = await page.evaluate(() => window.__LI.G.inv.slots.findIndex(s => s && s.id === 'stick'));
+  const a = await page.locator(`.slot[data-slot="${from}"]`).boundingBox(), b = await page.locator('#equipTool').boundingBox();
+  await page.mouse.move(a.x + a.width / 2, a.y + a.height / 2); await page.mouse.down();
+  await page.mouse.move(a.x + 30, a.y + 30, { steps: 4 }); await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2, { steps: 6 }); await page.mouse.up();
+  await page.waitForFunction(() => window.__LI.G.inv.equip.tool === 'stick', null, { timeout: 15000 });
+  await page.click('#btnInvClose');
+  const before = await cnt('coconut');
+  await page.evaluate(([x, z]) => window.__LI.player.place(x, z), [palm.x + 1.6, palm.z]);
+  await nearId(page, palm.id);
+  await page.keyboard.press('KeyE');
+  await page.waitForFunction(id => window.__LI.G.taken[id] !== undefined, palm.id, { timeout: 45000 });
+  assert.strictEqual(await cnt('coconut'), before + 1);
+  // everything grows back after a while
+  await page.evaluate(() => { window.__LI.G.played += 700; });
+  await page.waitForFunction(() => Object.keys(window.__LI.G.taken).length === 0, null, { timeout: 45000 });
+  assert.deepStrictEqual(page.errors, []);
+});
+
+await test('resting restores energy faster; moving stands up; running is blocked when exhausted', async () => {
+  const { page } = await open();
+  await newGame(page);
+  await page.evaluate(() => { window.__LI.G.surv.energy = 5; });
+  await page.keyboard.press('KeyR');
+  await page.waitForFunction(() => window.__LI.G.resting, null, { timeout: 15000 });
+  assert.ok(await page.isVisible('#restInfo'));
+  await page.waitForFunction(() => window.__LI.G.surv.energy > 15, null, { timeout: 45000 });
+  await page.keyboard.down('KeyW'); await page.waitForFunction(() => !window.__LI.G.resting, null, { timeout: 15000 }); await page.keyboard.up('KeyW');
+  assert.deepStrictEqual(page.errors, []);
+});
+
+await test('passing out: empty health shows the screen, you wake on the beach with your bag', async () => {
+  const { page } = await open();
+  await newGame(page);
+  await pick(page, await starter(page, 'stone'));
+  await teleport(page, 20, 120);
+  await page.evaluate(() => { const S = window.__LI.G.surv; S.health = 0.5; S.hunger = 0; S.thirst = 0; });
+  await page.waitForSelector('#collapse:not([hidden])', { timeout: 45000 });
+  await page.waitForFunction(() => window.__LI.G.mode === 'play', null, { timeout: 45000 });
+  const s = await state(page), sp = await page.evaluate(() => window.__LI.data.landmarks.spawn);
+  assert.ok(Math.hypot(s.x - sp.x, s.z - sp.z) < 1, 'back on the beach');
+  assert.ok(s.G.surv.health >= 50 && s.G.surv.hunger > 0);
+  assert.strictEqual(s.G.counts.stone, 1, 'bag kept');
+  assert.deepStrictEqual(page.errors, []);
+});
+
+await test('a saved game from stage 1 continues: found items go into the bag, the objective is kept', async () => {
+  const { page } = await open({ save: { v: 1, x: 10, z: 150, yaw: 0, picked: ['coconut-0', 'note-captain-1'], notes: ['note-captain-1'], counts: { coconut: 2, stone: 1, driftwood: 1 }, objective: 3, played: 100 } });
+  await page.click('#btnContinue');
+  await page.waitForFunction(() => window.__LI.G.mode === 'play');
+  const s = await state(page);
+  assert.deepStrictEqual(s.G.counts, { coconut: 2, stone: 1, driftwood: 1 });
+  assert.strictEqual(s.G.objective, 3);
+  assert.ok(s.G.picked.includes('coconut-0') && s.G.picked.includes('note-captain-1'));
+  assert.match(await page.textContent('#objText'), /something to eat/);
+  assert.deepStrictEqual(page.errors, []);
+});
+
+await test('phone sideways: the bag fits the screen and works by tapping', async () => {
+  const { page } = await open({ viewport: { width: 844, height: 390 }, touch: true });
+  await page.tap('#btnNew'); await page.waitForFunction(() => window.__LI.G.mode === 'play');
+  await page.evaluate(() => { const G = window.__LI.G; G.inv.slots[0] = { id: 'berries', n: 5 }; G.surv.hunger = 50; });
+  await page.tap('#btnBag'); await page.waitForSelector('#inv:not([hidden])');
+  const fits = await page.evaluate(() => { const r = document.querySelector('.inv-panel').getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight && r.right <= innerWidth; });
+  assert.ok(fits, 'bag fits on a sideways phone');
+  await page.tap('.slot[data-slot="0"]'); await page.tap('#btnInvUse');
+  assert.ok((await state(page)).G.surv.hunger > 50);
+  await page.tap('#btnInvClose');
+  assert.ok(await page.isVisible('#tRest'));
+  assert.deepStrictEqual(page.errors, []);
 });
 
 await browser.close(); server.close();

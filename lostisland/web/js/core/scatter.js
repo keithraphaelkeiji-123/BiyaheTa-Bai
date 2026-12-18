@@ -116,6 +116,29 @@ export function scatter(island, opts = {}) {
   out.items.push({ id: 'note-captain-1', type: 'note', x: L.wreck.x - Math.cos(L.wreck.yaw) * 5.5, z: L.wreck.z + Math.sin(L.wreck.yaw) * 5.5 + 3, y: 0, rot: 0.3 });
   const note = out.items[out.items.length - 1];
   note.y = island.heightAt(note.x, note.z);
+
+  // ---- stage 2: a separate random sequence, so everything placed above stays exactly where it was ----
+  const r2 = rng(island.seed * 31337 + 2), R2 = (a, b) => a + (b - a) * r2();
+  // berry bushes: about a third of the bushes away from the beach
+  out.bushes.forEach(b => { b.berry = b.y > 3.2 && r2() < 0.35; });
+  // long sticks fall under jungle trees
+  for (const t of out.trees) if (r2() < 0.14) {
+    for (let k = 0; k < 6; k++) {
+      const a = R2(0, 6.28), d = R2(1.2, 3), x = t.x + Math.cos(a) * d, z = t.z + Math.sin(a) * d;
+      if (island.waterDepthAt(x, z) < -0.2 && island.slopeAt(x, z) < 0.35) { out.items.push({ id: 'stick-' + (id++), type: 'stick', x, z, y: island.heightAt(x, z), rot: R2(0, 6.28) }); break; }
+    }
+  }
+  // one stick and one berry bush near the start, so the first steps teach both
+  const st = { x: L.camp.x, z: L.camp.z };
+  out.items.push({ id: 'stick-start', type: 'stick', x: st.x, z: st.z, y: island.heightAt(st.x, st.z), rot: 0.6 });
+  const nearBush = out.bushes.map(b => ({ b, d: Math.hypot(b.x - L.spawn.x, b.z - L.spawn.z) })).sort((a, b) => a.d - b.d)[0];
+  if (nearBush) nearBush.b.berry = true;
+
+  // ---- things to gather from (they grow back): bushes (leaves), berry bushes, ferns (fiber), palms (coconuts) ----
+  out.sources = [];
+  out.bushes.forEach((b, i) => out.sources.push({ id: (b.berry ? 'berry-' : 'bush-') + i, kind: b.berry ? 'berry' : 'bush', x: b.x, z: b.z, y: b.y, index: i, reach: 1.4 + b.scale * 0.8 }));
+  out.ferns.forEach((f, i) => out.sources.push({ id: 'fern-' + i, kind: 'fern', x: f.x, z: f.z, y: f.y, index: i, reach: 1.5 }));
+  out.palms.forEach((p, i) => out.sources.push({ id: 'palm-' + i, kind: 'palm', x: p.x, z: p.z, y: p.y, index: i, reach: 2.2 }));
   return out;
 }
 

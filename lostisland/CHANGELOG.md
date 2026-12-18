@@ -2,6 +2,83 @@
 
 Newest first. Each entry is the full summary of one round of work.
 
+## Stage 2: survival (December 18, 2026)
+**Game: survival needs**
+- **Four bars at the top of the screen:**
+  - **Health:** goes down only when you get hurt.
+  - **Hunger:** empties in about 30 minutes.
+  - **Thirst:** empties in about 20 minutes. Running makes you hungrier and thirstier faster.
+  - **Energy:** running, fast swimming and jumping use it. Sitting down (**R** / REST) gets it back fastest.
+- **Warnings and damage:** a bar that drops below 20 % blinks, and a message warns you at 30 % and 10 %.
+  - At zero hunger or thirst, health drops slowly.
+  - A long fall hurts, with a red screen flash and an "ouch".
+  - Swimming with no energy hurts too.
+- **Passing out:** if health reaches zero, you wake up on the start beach with your bag and half-full needs. Nothing is lost.
+- **Running when tired:** below 8 energy you can't run, and a message tells you to rest.
+
+**Game: food, water and gathering**
+- **Coconuts:** give food and water, but you need a stone in your bag to crack them (a coconut and a stone lie next to the start).
+- **Berries:** grow on berry bushes (red berries on about a third of the inland bushes, with one bush right at the start).
+- **Fresh water:** at the lake inland, north-west of the beach. Stand at the shore and press E (+25 thirst per drink).
+  - **Seawater:** tasting it makes you thirstier, a lesson rather than a trap.
+  - **Compass:** a new compass at the top shows N/E/S/W and marks the lake while that is your objective. An arrow shows which way to turn when it is behind you.
+- **Gathering** (each with particles, sound and an animation):
+  - leaves from bushes (the bush shrinks)
+  - berries and leaves from berry bushes (the berries disappear)
+  - plant fiber from ferns (kneeling down)
+  - long sticks under jungle trees
+  - coconuts knocked down from palms, with a stick in your hand
+- **Regrowing:** everything gathered grows back after 4–10 minutes of play, so the island never runs out.
+
+**Game: the bag (inventory)**
+- **Slots:** 20, with icons drawn in code, item names and descriptions.
+- **Stacks:** with counts (stones 20, berries 30, leaves and fiber 40…).
+- **IN HAND equipment slot:** for tools (the long stick).
+- **EAT / CRACK & EAT and EQUIP / PUT AWAY buttons**, plus your four needs inside the bag.
+- **Drag and drop** to move or merge stacks, or to put a tool in your hand. It works with a mouse and with touch.
+- **Opening it:** **I** or **Tab** on a computer, the 🎒 button on phones (it shows how many things you carry). The game pauses while it is open.
+- **Full bag:** a "Your bag is full" message, and nothing is lost.
+
+**Game: other**
+- **New castaway poses:** sitting to rest, kneeling to drink or gather, flinching when hurt.
+- **New objectives after the shipwreck:** find something to eat, then find fresh water, then gather supplies (5 leaves, 3 fiber, 2 sticks).
+- **New sounds** (made in code): rustling leaves, cracking a coconut, eating, gulping water, knocking on a palm, getting hurt, warning beeps.
+- **Stage 1 saves keep working:** the found-items counter goes into the bag, and the objective and picked items are kept.
+- **Phones sideways:** the bars, compass, bag button, new REST button and the whole bag screen fit an 844 × 390 screen.
+
+**Bugs found and fixed while building**
+- **Compass marker** disappeared when the lake was behind you (found by a test). It now shows an arrow towards the lake.
+- **That arrow** was first placed in the faded edge of the compass, where it was invisible.
+- **Random sequence:** placing the new berry bushes and sticks would have shifted every coconut and stone, breaking stage 1 saves. They now use their own random sequence, and the old items did not move (checked).
+- **Leftovers I wrote:** an unused helper in the bag code and the old found-items counter were removed.
+
+**Tests**
+- **Logic: 23 passed, 0 failed** (10 new):
+  - item definitions
+  - bag stacking, full bag, moves, merges, equip rules, bad saved items refused
+  - need rates and running
+  - energy and resting
+  - falls, starving, passing out, healing
+  - eating, drinking, single warnings
+  - gathering places near the start
+  - save cleaning and stage 1 saves
+  - the lake really lies north-west
+- **Browser: 18 passed, 0 failed** (8 new):
+  - the HUD and needs going down
+  - eating, including the stone rule
+  - drinking at the lake, and seawater
+  - berries, fiber, and a palm with and without a stick, using real mouse drag-and-drop
+  - regrowing, resting, passing out
+  - a stage 1 save continuing
+  - the bag on a sideways phone
+- **GitHub build:** see the chat summary.
+
+**Not done / honest limits**
+- **Uses for materials:** sticks, stones, leaves, fiber and driftwood are only used for objectives and coconuts until crafting (stage 3).
+- **Equipment:** only one slot (IN HAND), because the only tool so far is the long stick.
+- **No dropping items:** there is no "drop" button yet. A full bag simply refuses new items.
+- **Balance:** the numbers are first guesses, not tested by real players.
+
 ## Always landscape (December 18, 2026)
 **What changed**
 - **Game (phones and tablets):** Lost Island is now always played sideways.

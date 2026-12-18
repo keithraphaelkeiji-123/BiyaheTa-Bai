@@ -29,22 +29,30 @@
     <button id="btnSettingsT" class="ghost">SETTINGS</button>
     <button id="btnCredits" class="ghost">CREDITS</button>
   </nav>
-  <p class="foot">Stage 1 preview · Saves on this device only</p>
+  <p class="foot">Stage 2 preview · Saves on this device only</p>
 </div>
 
 <!-- HUD -->
 <div id="hud" hidden>
   <div id="objective"><small>OBJECTIVE</small><b id="objText"></b><span id="objSub"></span></div>
-  <div id="found" aria-label="Things you found"></div>
+  <div id="stats" aria-label="Survival needs">
+    <div class="stat health" title="Health"><svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.3 3 4.5 6.7 4.5c2.1 0 3.6 1.2 4.3 2.6h2c.7-1.4 2.2-2.6 4.3-2.6 3.7 0 5.8 3.8 4.3 7.3C19.5 16.4 12 21 12 21z"/></svg><span><i id="barHealth"></i></span></div>
+    <div class="stat hunger" title="Hunger"><svg viewBox="0 0 24 24"><path d="M7 2v8a3 3 0 0 0 2 2.8V22h2V12.8A3 3 0 0 0 13 10V2h-1.5v7h-1V2h-1.5v7h-1V2zm10 0c-2 0-3.5 2.5-3.5 6 0 2.3 1 3.9 2.5 4.6V22h2V2z"/></svg><span><i id="barHunger"></i></span></div>
+    <div class="stat thirst" title="Thirst"><svg viewBox="0 0 24 24"><path d="M12 2.5S5 10.2 5 14.5a7 7 0 0 0 14 0C19 10.2 12 2.5 12 2.5z"/></svg><span><i id="barThirst"></i></span></div>
+    <div class="stat energy" title="Energy"><svg viewBox="0 0 24 24"><path d="M13.5 2 4 13.5h6.5L9.5 22 20 9.5h-6.6z"/></svg><span><i id="barEnergy"></i></span></div>
+  </div>
+  <div id="compass" aria-hidden="true"><div id="compassStrip"></div><i class="tick"></i></div>
+  <div id="restInfo" hidden>Resting… move to stand up</div>
+  <button id="btnBag" aria-label="Open bag"><svg viewBox="0 0 24 24"><path d="M9 6V5a3 3 0 0 1 6 0v1h2.5A1.5 1.5 0 0 1 19 7.4l1 12A2.4 2.4 0 0 1 17.6 22H6.4A2.4 2.4 0 0 1 4 19.4l1-12A1.5 1.5 0 0 1 6.5 6zm1.6 0h2.8V5a1.4 1.4 0 0 0-2.8 0z"/></svg><b id="bagCount">0</b></button>
   <div id="fps" hidden></div>
   <div id="prompt" hidden><kbd id="promptKey">E</kbd><span id="promptText"></span></div>
   <div id="toasts"></div>
   <div id="hint" hidden>
     <b>CONTROLS</b>
     <span><kbd>W A S D</kbd> move</span><span><kbd>Shift</kbd> run</span><span><kbd>Space</kbd> jump</span>
-    <span><kbd>C</kbd> crouch</span><span><kbd>E</kbd> pick up / read</span><span><kbd>Mouse</kbd> look · <kbd>Wheel</kbd> zoom</span><span><kbd>Esc</kbd> pause</span>
+    <span><kbd>C</kbd> crouch</span><span><kbd>E</kbd> pick up / use</span><span><kbd>I</kbd> bag</span><span><kbd>R</kbd> rest</span><span><kbd>Mouse</kbd> look · <kbd>Wheel</kbd> zoom</span><span><kbd>Esc</kbd> pause</span>
   </div>
-  <div id="hintTouch" hidden><b>CONTROLS</b><span>Left side: move</span><span>Right side: look</span><span>Buttons: jump, run, crouch, pick up</span></div>
+  <div id="hintTouch" hidden><b>CONTROLS</b><span>Left side: move</span><span>Right side: look</span><span>Buttons: jump, run, crouch, rest, use · 🎒 bag</span></div>
   <button id="btnPauseHud" aria-label="Pause">II</button>
 </div>
 
@@ -55,7 +63,36 @@
   <button id="tJump" class="tb" aria-label="Jump">⤒</button>
   <button id="tRun" class="tb small" aria-label="Run">RUN</button>
   <button id="tCrouch" class="tb small" aria-label="Crouch">⤓</button>
+  <button id="tRest" class="tb small" aria-label="Rest">REST</button>
 </div>
+
+<!-- BAG (inventory) -->
+<div id="inv" class="panel-wrap" hidden>
+  <div class="panel inv-panel">
+    <div class="inv-head"><h2>BAG</h2><span id="invFree"></span><button id="btnInvClose" class="ghost mini" aria-label="Close bag">CLOSE</button></div>
+    <div class="inv-body">
+      <div class="inv-side">
+        <small>IN HAND</small>
+        <div class="slot equip" id="equipTool" data-equip="tool" title="Tool slot: drag a stick here"></div>
+        <small>YOU</small>
+        <div class="mini-stats" id="invStats"></div>
+      </div>
+      <div class="inv-grid" id="invGrid" aria-label="Bag slots"></div>
+      <div class="inv-info" id="invInfo">
+        <img id="infoIcon" alt="">
+        <b id="infoName"></b>
+        <p id="infoDesc"></p>
+        <p id="infoFood" class="food"></p>
+        <div class="inv-actions"><button id="btnInvUse" hidden>EAT</button><button id="btnInvEquip" class="ghost" hidden>EQUIP</button></div>
+      </div>
+    </div>
+    <p class="fine" id="invTip">Tap an item to see what it does. Drag to move it, or drag a stick onto IN HAND.</p>
+  </div>
+</div>
+
+<!-- PASSED OUT -->
+<div id="collapse" hidden><b>You passed out…</b><span>You wake up on the beach. Your bag is still with you.</span></div>
+<div id="hurt"></div>
 
 <!-- PAUSE -->
 <div id="pause" class="panel-wrap" hidden>
