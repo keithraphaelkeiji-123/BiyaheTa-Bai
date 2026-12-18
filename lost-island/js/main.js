@@ -66,7 +66,8 @@ async function boot() {
   const props = createProps(scene, island, data, T, Q);
   const colliders = colliderGrid([...data.colliders, ...props.colliders]);
   const world = { ...island, colliders };
-  const hero = createCharacter();
+  ui.loading(0.86, 'Shaping the castaway…'); await frame();
+  const hero = createCharacter({ cell: Q.charCell });
   scene.add(hero.root);
   const L = data.landmarks;
   const player = createController(world, L.spawn);
@@ -247,7 +248,7 @@ async function boot() {
   requestAnimationFrame(loop);
 
   // for automated tests (read-only use)
-  window.__LI = { G, game, player, island, data, rig, store, scene, renderer, camera, quality: qName, input };
+  window.__LI = { G, game, player, hero, island, data, rig, store, scene, renderer, camera, quality: qName, input };
 }
 
 boot().catch(e => { console.error(e); ui.loading(0, 'Something went wrong while building the island: ' + (e && e.message)); });
