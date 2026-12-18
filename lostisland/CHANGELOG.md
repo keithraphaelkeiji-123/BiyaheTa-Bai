@@ -58,6 +58,7 @@ Newest first. Each entry is the full summary of one round of work.
 - **First GitHub build failed (6 of 9 browser tests), fixed:**
   - *Timing race:* a test read the "pick up" label one frame too early. A stone lies right next to the start point, so the label still said "Pick up stone". The tests now wait until the game itself offers the intended item.
   - *Leftover windows:* after a failed test, its browser window was never closed. It kept drawing 3D in the background and starved every later test on GitHub's small machine. Windows now always close, and time limits are longer.
+  - *Second build:* the swimming test checked after 2 seconds, but GitHub's machine draws only a frame or two per second, so the swimmer was still rising. The test now waits until the swimmer reaches the surface.
 
 **Tests**
 - **Logic: 13 passed, 0 failed:**

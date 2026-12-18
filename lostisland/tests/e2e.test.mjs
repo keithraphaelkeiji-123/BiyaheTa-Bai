@@ -187,7 +187,8 @@ await test('swimming: deep water switches to swimming at the surface', async () 
   await newGame(page);
   await teleport(page, 0, 205);
   await page.waitForFunction(() => window.__LI.player.mode === 'swim', null, { timeout: 45000 });
-  await page.waitForTimeout(2000);
+  // the swimmer rises smoothly to the surface (slow test machines draw only a few frames per second)
+  await page.waitForFunction(() => window.__LI.player.y > -0.6, null, { timeout: 60000 });
   const s = await state(page);
   assert.ok(s.y > -0.6 && s.y < 0, 'floating ' + s.y);
   assert.deepStrictEqual(page.errors, []);
