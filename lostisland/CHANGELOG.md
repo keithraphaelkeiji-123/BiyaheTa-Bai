@@ -2,7 +2,25 @@
 
 Newest first. Each entry is the full summary of one round of work.
 
-## New castaway: a smooth 3D character (December 18, 2026)
+## The game is now also a Claude artifact (December 18, 2026)
+**Web page**
+- LOST ISLAND is now playable as a Claude artifact: https://claude.ai/artifact/7uyxMH7dVvqy87BtFYvydd
+- It is the same single-file game, with the new castaway.
+- From now on, every update also updates this artifact, keeping the same link.
+
+**Build**
+- `tools/single-file.py --artifact` makes the artifact copy. Claude's artifact page is already sandboxed and adds its own helper scripts, so this copy leaves out the game's own security rule (which would block those scripts), and adds a short description used for search.
+- The normal single file and the GitHub Pages version still have the full security rule.
+
+**Bugs found and fixed:** none.
+
+**Tests:** the game code did not change. 33 logic tests and 25 browser tests passed in the previous round, and the GitHub build passed.
+
+**Not checked:** I could not open the artifact page myself, so I have not seen it running there.
+
+**What the user needs to do:** open the link and check that the game starts. The artifact is private: other people can only open it after you share it from its Share menu.
+
+ a smooth 3D character (December 18, 2026)
 **Game: the castaway, rebuilt from scratch**
 - **One smooth body instead of separate blocks.**
   - Before, the castaway was made of separate shapes (spheres and tubes) stuck together.

@@ -11,6 +11,12 @@ After every update, new feature, fix or security change, end with a complete sum
 
 Also add the same summary as a new entry at the top of that game's changelog (`colorpanic/CHANGELOG.md` or `lostisland/CHANGELOG.md`, newest first) and commit it with the work.
 
+## Always upload to the artifact
+Every time a game is updated or uploaded anywhere, ALSO update its Claude artifact (the user asked for this every time):
+- LOST ISLAND artifact: https://claude.ai/artifact/7uyxMH7dVvqy87BtFYvydd
+  Build it with `python3 lostisland/tools/single-file.py <scratchpad>/artifact/lost-island.html --artifact`, then publish that file with the Artifact tool, passing the URL above as `url` (from a new conversation, read it first) so the link stays the same.
+- COLOR PANIC artifact: not made yet; make one at its next update and write its URL here.
+
 ## Other preferences
 - Put text the user may want to copy (store texts, commands, messages to send) in code blocks.
 - Never claim something is published, finished or verified unless it really is.
@@ -33,4 +39,4 @@ Also add the same summary as a new entry at the top of that game's changelog (`c
 - Always landscape (sideways) on phones and tablets: full screen + orientation lock where possible, otherwise a "turn your phone sideways" screen. Keep every new screen working on short, wide phone screens (about 844 x 390).
 - Built in 7 stages from the user's design brief. Stages 1 (foundation), 2 (survival) and 3 (crafting + camp building) are done; next is stage 4 (world expansion: jungle paths, the lake area, the mountain, the abandoned camp, the secret ruins). Rules of play: `lostisland/web/js/game.js`; buildings, fishing, cooking: `lostisland/web/js/camp.js`.
 - Tests: `node lostisland/tests/logic.test.mjs` and `NODE_PATH=$(npm root -g) node lostisland/tests/e2e.test.mjs` (software 3D, about 1 frame per second, takes minutes; run in the background). GitHub workflow: `.github/workflows/lostisland.yml`.
-- Publish: `bash lostisland/tools/publish-pages.sh lostisland` puts it at https://keithraphaelkeiji-123.github.io/BiyaheTa-Bai/lost-island/ and keeps COLOR PANIC at the site root. Also send a zip of `lostisland/web/` for game websites.
+- Publish: also update the LOST ISLAND artifact (see "Always upload to the artifact"). `bash lostisland/tools/publish-pages.sh lostisland` puts it at https://keithraphaelkeiji-123.github.io/BiyaheTa-Bai/lost-island/ and keeps COLOR PANIC at the site root. Also send a zip of `lostisland/web/` for game websites.
