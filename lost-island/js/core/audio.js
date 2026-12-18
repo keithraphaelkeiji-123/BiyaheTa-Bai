@@ -101,6 +101,13 @@ export function createAudio() {
     pickup() { tone(660, 0.18, 0.12, 'sine'); tone(990, 0.26, 0.1, 'sine', 0.08); burst({ freq: 1800, type: 'bandpass', dur: 0.06, gain: 0.08 }); },
     page() { burst({ freq: 3500, type: 'highpass', dur: 0.18, gain: 0.08, sweep: 0.6 }); tone(392, 0.6, 0.06, 'triangle', 0.05); tone(523, 0.8, 0.05, 'triangle', 0.25); },
     click() { tone(880, 0.05, 0.05, 'triangle'); },
+    rustle() { for (let i = 0; i < 4; i++) setTimeout(() => burst({ freq: 3000 + Math.random() * 1500, type: 'bandpass', q: 0.5, dur: 0.12, gain: 0.12, pan: (Math.random() - 0.5) * 0.4 }), i * 70); },
+    crack() { burst({ freq: 1200, type: 'bandpass', q: 2, dur: 0.07, gain: 0.35 }); setTimeout(() => burst({ freq: 500, type: 'lowpass', dur: 0.12, gain: 0.25 }), 90); },
+    eat() { for (let i = 0; i < 3; i++) setTimeout(() => burst({ freq: 1800 + Math.random() * 800, type: 'bandpass', q: 1.2, dur: 0.06, gain: 0.16 }), i * 140); },
+    gulp() { for (let i = 0; i < 3; i++) setTimeout(() => { tone(220 + i * 30, 0.12, 0.08, 'sine', 0, 0.6); burst({ freq: 900, type: 'lowpass', dur: 0.1, gain: 0.1 }); }, i * 260); },
+    knock() { tone(140, 0.18, 0.2, 'triangle', 0, 0.7); burst({ freq: 700, type: 'bandpass', q: 3, dur: 0.08, gain: 0.25 }); setTimeout(() => burst({ freq: 300, type: 'lowpass', dur: 0.2, gain: 0.3 }), 420); },
+    hurt() { burst({ freq: 260, type: 'lowpass', dur: 0.25, gain: 0.4 }); tone(180, 0.25, 0.08, 'sawtooth', 0, 0.6); },
+    warn() { tone(520, 0.12, 0.06, 'triangle'); tone(390, 0.2, 0.06, 'triangle', 0.12); },
     get running() { return !!ctx && ctx.state === 'running'; }
   };
 }

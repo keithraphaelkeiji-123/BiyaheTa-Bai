@@ -127,6 +127,11 @@ const ITEM_GEO = {
     const curve = new THREE.CatmullRomCurve3([new THREE.Vector3(-1, 0.1, 0), new THREE.Vector3(-0.3, 0.14, 0.12), new THREE.Vector3(0.4, 0.12, -0.08), new THREE.Vector3(1, 0.08, 0.05)]);
     return new THREE.TubeGeometry(curve, 12, 0.09, 7);
   },
+  stick: () => {
+    const curve = new THREE.CatmullRomCurve3([new THREE.Vector3(-0.85, 0.05, 0), new THREE.Vector3(-0.2, 0.07, 0.04), new THREE.Vector3(0.4, 0.06, -0.03), new THREE.Vector3(0.9, 0.05, 0.02)]);
+    const g = new THREE.TubeGeometry(curve, 8, 0.035, 5);
+    return g;
+  },
   note: () => { const g = new THREE.PlaneGeometry(0.32, 0.42); g.rotateX(-Math.PI / 2); g.translate(0, 0.03, 0); return g; }
 };
 
@@ -153,6 +158,7 @@ export function createProps(scene, island, data, T, quality) {
     coconut: new THREE.MeshStandardMaterial({ map: T.coconut, roughness: 0.85 }),
     stone: new THREE.MeshStandardMaterial({ map: T.rock, roughness: 0.8, vertexColors: true, color: 0x8f8a84 }),
     driftwood: new THREE.MeshStandardMaterial({ map: T.driftwood, roughness: 0.95, color: 0xc9b496 }),
+    stick: new THREE.MeshStandardMaterial({ map: T.treeBark, roughness: 0.95, color: 0xb08c62 }),
     note: new THREE.MeshStandardMaterial({ map: T.paper, roughness: 1, side: THREE.DoubleSide, emissive: 0x332a18, emissiveIntensity: 0.25 })
   };
   const slots = new Map();
@@ -171,6 +177,7 @@ export function createProps(scene, island, data, T, quality) {
   return {
     group, colliders: wreck.colliders,
     hideItem(id) { const s = slots.get(id); if (!s) return; s.mesh.setMatrixAt(s.i, zero); s.mesh.instanceMatrix.needsUpdate = true; },
+    showItem(id) { const s = slots.get(id); if (!s) return; s.mesh.setMatrixAt(s.i, s.m); s.mesh.instanceMatrix.needsUpdate = true; },
     /** puts every item back (starting a new game after playing) */
     showAllItems() { for (const s of slots.values()) { s.mesh.setMatrixAt(s.i, s.m); s.mesh.instanceMatrix.needsUpdate = true; } }
   };

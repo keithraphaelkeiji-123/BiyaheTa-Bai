@@ -24,15 +24,27 @@ export function cleanSettings(s) {
   };
 }
 
+const ID = /^[a-z]+-[a-z0-9-]{1,24}$/;
 export function cleanSave(s) {
   if (!s || typeof s !== 'object' || s.v !== 1) return null;
-  const ids = a => (Array.isArray(a) ? a.filter(x => typeof x === 'string' && /^[a-z]+-[a-z0-9-]{1,24}$/.test(x)).slice(0, 2000) : []);
+  const ids = a => (Array.isArray(a) ? a.filter(x => typeof x === 'string' && ID.test(x)).slice(0, 2000) : []);
   const counts = {};
   for (const k of ['coconut', 'stone', 'driftwood']) counts[k] = Math.round(num(s.counts && s.counts[k], 0, 9999, 0));
+  // things taken from the world: id -> play time when it grows back (-1 = never, e.g. journal pages)
+  const taken = {};
+  if (s.taken && typeof s.taken === 'object' && !Array.isArray(s.taken)) {
+    let n = 0;
+    for (const k of Object.keys(s.taken)) { if (n++ > 5000) break; const v = s.taken[k]; if (ID.test(k) && typeof v === 'number' && isFinite(v)) taken[k] = v < 0 ? -1 : Math.min(v, 1e8); }
+  }
+  const stats = {};
+  for (const k of ['picked', 'ate', 'drank', 'collapses']) stats[k] = Math.round(num(s.stats && s.stats[k], 0, 1e7, 0));
   return {
     v: 1,
     x: num(s.x, -250, 250, 0), z: num(s.z, -250, 250, 0), yaw: num(s.yaw, -100, 100, 0),
-    picked: [...new Set(ids(s.picked))], notes: [...new Set(ids(s.notes))], counts,
+    picked: [...new Set(ids(s.picked))], notes: [...new Set(ids(s.notes))], counts,   // stage 1 fields (converted on load)
+    taken, stats,
+    inv: s.inv && typeof s.inv === 'object' ? s.inv : null,      // checked item by item in inventory.js
+    surv: s.surv && typeof s.surv === 'object' ? s.surv : null,  // checked in survival.js
     objective: Math.round(num(s.objective, 0, 20, 0)),
     played: num(s.played, 0, 1e8, 0), savedAt: num(s.savedAt, 0, 1e14, 0)
   };

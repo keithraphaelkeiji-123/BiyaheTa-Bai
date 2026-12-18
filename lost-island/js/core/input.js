@@ -5,13 +5,13 @@ export function createInput(canvas, settings) {
   const keys = new Set();
   const st = {
     move: { x: 0, y: 0 }, run: false, crouch: false,
-    jump: false, interact: false, pause: false,   // "pressed" flags: true for one frame
+    jump: false, interact: false, pause: false, bag: false, rest: false,   // "pressed" flags: true for one frame
     look: { x: 0, y: 0 }, zoom: 1, enabled: false, touch: false, locked: false
   };
   let runToggle = false, crouchToggle = false;
 
   // ---------- keyboard ----------
-  const GAME_KEYS = ['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space', 'ShiftLeft', 'ShiftRight', 'KeyC', 'ControlLeft', 'KeyE', 'KeyF'];
+  const GAME_KEYS = ['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space', 'ShiftLeft', 'ShiftRight', 'KeyC', 'ControlLeft', 'KeyE', 'KeyF', 'KeyI', 'Tab', 'KeyR'];
   addEventListener('keydown', e => {
     if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT')) return;
     if (st.enabled && GAME_KEYS.includes(e.code)) e.preventDefault();
@@ -22,6 +22,8 @@ export function createInput(canvas, settings) {
     if (e.code === 'KeyE' || e.code === 'KeyF') st.interact = true;
     if (e.code === 'KeyC') crouchToggle = !crouchToggle;
     if (e.code === 'Escape' || e.code === 'KeyP') st.pause = true;
+    if (e.code === 'KeyI' || e.code === 'Tab') st.bag = true;
+    if (e.code === 'KeyR') st.rest = true;
   });
   addEventListener('keyup', e => keys.delete(e.code));
   addEventListener('blur', () => keys.clear());
@@ -47,7 +49,7 @@ export function createInput(canvas, settings) {
   // ---------- touch ----------
   const ui = {
     root: document.getElementById('touch'), stick: document.getElementById('stick'), knob: document.getElementById('knob'),
-    jump: document.getElementById('tJump'), run: document.getElementById('tRun'), crouch: document.getElementById('tCrouch'), act: document.getElementById('tAct')
+    jump: document.getElementById('tJump'), rest: document.getElementById('tRest'), run: document.getElementById('tRun'), crouch: document.getElementById('tCrouch'), act: document.getElementById('tAct')
   };
   const isTouch = matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window;
   st.touch = isTouch;
@@ -86,6 +88,7 @@ export function createInput(canvas, settings) {
   const btn = (el, fn) => el && el.addEventListener('touchstart', e => { e.preventDefault(); e.stopPropagation(); fn(); el.classList.add('down'); setTimeout(() => el.classList.remove('down'), 140); }, { passive: false });
   btn(ui.jump, () => { st.jump = true; });
   btn(ui.act, () => { st.interact = true; });
+  btn(ui.rest, () => { st.rest = true; });
   btn(ui.run, () => { runToggle = !runToggle; ui.run.classList.toggle('on', runToggle); });
   btn(ui.crouch, () => { crouchToggle = !crouchToggle; ui.crouch.classList.toggle('on', crouchToggle); });
 
@@ -100,9 +103,9 @@ export function createInput(canvas, settings) {
     st.crouch = crouchToggle || keys.has('ControlLeft');
     const sens = settings.get().sensitivity * 0.0024;
     const inv = settings.get().invertY ? -1 : 1;
-    return { move: st.move, run: st.run, crouch: st.crouch, jump: st.jump, interact: st.interact, pause: st.pause, lookX: st.look.x * sens, lookY: st.look.y * sens * inv, zoom: st.zoom };
+    return { move: st.move, run: st.run, crouch: st.crouch, jump: st.jump, interact: st.interact, pause: st.pause, bag: st.bag, rest: st.rest, lookX: st.look.x * sens, lookY: st.look.y * sens * inv, zoom: st.zoom };
   };
-  st.endFrame = function () { st.jump = st.interact = st.pause = false; st.look.x = st.look.y = 0; st.zoom = 1; };
+  st.endFrame = function () { st.jump = st.interact = st.pause = st.bag = st.rest = false; st.look.x = st.look.y = 0; st.zoom = 1; };
   st.setEnabled = function (on) {
     st.enabled = on;
     if (ui.root) ui.root.hidden = !(on && isTouch);

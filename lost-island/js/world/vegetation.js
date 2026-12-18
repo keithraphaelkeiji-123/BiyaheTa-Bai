@@ -248,12 +248,34 @@ export function createVegetation(scene, data, T, quality) {
     group.add(crown);
   }
   const bushMat = addWind(new THREE.MeshStandardMaterial({ map: T.leaves, alphaTest: 0.5, side: THREE.DoubleSide, roughness: 0.85, vertexColors: true }), 1.6, 0.6, 'bush');
+  // every gatherable plant remembers where it is drawn, so harvesting can shrink it and regrowing can restore it
+  const slots = { bush: new Map(), berry: new Map(), fern: new Map() };
+  const remember = (map, key, mesh, i) => { const m = new THREE.Matrix4(); mesh.getMatrixAt(i, m); map.set(key, { mesh, i, m }); };
+  const bushPlace = (it, p, q, s) => { p.set(it.x, it.y - 0.15, it.z); yawQ(q, it.rot); s.setScalar(it.scale); };
   for (let v = 0; v < 2; v++) {
-    const list = data.bushes.filter(b => b.variant === v);
-    group.add(instanced(bushGeometry(v), bushMat, list, (it, p, q, s) => { p.set(it.x, it.y - 0.15, it.z); yawQ(q, it.rot); s.setScalar(it.scale); }, { shadow: shadows && quality.shadows >= 2048 }));
+    const idx = [], list = [];
+    data.bushes.forEach((b, i) => { if (b.variant === v) { idx.push(i); list.push(b); } });
+    const mesh = instanced(bushGeometry(v), bushMat, list, bushPlace, { shadow: shadows && quality.shadows >= 2048 });
+    idx.forEach((bi, k) => remember(slots.bush, bi, mesh, k));
+    group.add(mesh);
   }
+  // berries: red clusters on the berry bushes
+  { const idx = [], list = [];
+    data.bushes.forEach((b, i) => { if (b.berry) { idx.push(i); list.push(b); } });
+    const r = rng(700), parts = [];
+    for (let k = 0; k < 16; k++) {
+      const a = r() * Math.PI * 2, u = 0.2 + r() * 0.6, g = new THREE.SphereGeometry(0.06 + r() * 0.03, 6, 5);
+      g.translate(Math.cos(a) * (0.95 - u * 0.3), 0.45 + u * 0.75, Math.sin(a) * (0.95 - u * 0.3));
+      parts.push({ pos: Array.from(g.attributes.position.array), nrm: Array.from(g.attributes.normal.array), uv: Array.from(g.attributes.uv.array), idx: Array.from(g.index.array) });
+    }
+    const berryMat = new THREE.MeshStandardMaterial({ color: 0xc81e32, roughness: 0.35, emissive: 0x3a0508, emissiveIntensity: 0.4 });
+    const mesh = instanced(merge(parts), berryMat, list, bushPlace, { shadow: false });
+    idx.forEach((bi, k) => remember(slots.berry, bi, mesh, k));
+    group.add(mesh); }
   const fernMat = addWind(new THREE.MeshStandardMaterial({ map: T.frond, alphaTest: 0.45, side: THREE.DoubleSide, roughness: 0.8, vertexColors: true }), 1.2, 0.8, 'fern');
-  group.add(instanced(fernGeometry(), fernMat, data.ferns, (it, p, q, s) => { p.set(it.x, it.y, it.z); yawQ(q, it.rot); s.setScalar(it.scale); }, { shadow: false }));
+  { const mesh = instanced(fernGeometry(), fernMat, data.ferns, (it, p, q, s) => { p.set(it.x, it.y, it.z); yawQ(q, it.rot); s.setScalar(it.scale); }, { shadow: false });
+    data.ferns.forEach((_, i) => remember(slots.fern, i, mesh, i));
+    group.add(mesh); }
 
   // grass: split into chunks so far-away chunks can be hidden
   const grassChunks = [];
@@ -271,13 +293,25 @@ export function createVegetation(scene, data, T, quality) {
     }
   }
   scene.add(group);
-  const grassFar = quality.grassDistance;
+  const grassFar = quality.grassDistance, camXZ = new THREE.Vector2();
   return {
     group,
     update(time, cam) {
       windUniforms.uTime.value = time;
-      for (const m of grassChunks) m.visible = m.userData.centre.distanceTo(new THREE.Vector2(cam.x, cam.z)) < grassFar;
+      camXZ.set(cam.x, cam.z);
+      for (const m of grassChunks) m.visible = m.userData.centre.distanceTo(camXZ) < grassFar;
     },
-    setWind(w) { windUniforms.uWind.value = w; }
+    setWind(w) { windUniforms.uWind.value = w; },
+    /** kind: 'bush' (leaves taken: smaller), 'berry' (berries hidden), 'fern' (cut: small). harvested=false restores it. */
+    setHarvested(kind, index, harvested) {
+      const map = kind === 'berry' ? slots.berry : kind === 'fern' ? slots.fern : slots.bush;
+      const sl = map.get(index); if (!sl) return;
+      const m = sl.m.clone();
+      if (harvested) {
+        if (kind === 'berry') m.makeScale(0, 0, 0);
+        else { const p = new THREE.Vector3(), q = new THREE.Quaternion(), sc = new THREE.Vector3(); m.decompose(p, q, sc); m.compose(p, q, sc.multiplyScalar(kind === 'fern' ? 0.35 : 0.6)); }
+      }
+      sl.mesh.setMatrixAt(sl.i, m); sl.mesh.instanceMatrix.needsUpdate = true;
+    }
   };
 }
