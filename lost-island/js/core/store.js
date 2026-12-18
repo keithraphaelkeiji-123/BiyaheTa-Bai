@@ -1,0 +1,65 @@
+// LOST ISLAND: settings and the saved game, in the browser's local storage (nothing is sent anywhere).
+// Every value read back is checked, so a damaged or edited save can never break the game.
+
+const SETTINGS_KEY = 'lostisland.settings', SAVE_KEY = 'lostisland.save';
+const num = (v, lo, hi, d) => (typeof v === 'number' && isFinite(v) ? Math.min(hi, Math.max(lo, v)) : d);
+const bool = (v, d) => (typeof v === 'boolean' ? v : d);
+
+export const QUALITY = {
+  low: { name: 'Low', pixelRatio: 0.85, shadows: 0, density: 0.55, grassDensity: 0, grassDistance: 0, oceanSegments: 160, ripples: false, texSize: 256, antialias: false },
+  medium: { name: 'Medium', pixelRatio: 1.25, shadows: 1024, density: 0.8, grassDensity: 0.45, grassDistance: 55, oceanSegments: 220, ripples: true, texSize: 512, antialias: false },
+  high: { name: 'High', pixelRatio: 2, shadows: 2048, density: 1, grassDensity: 1, grassDistance: 85, oceanSegments: 300, ripples: true, texSize: 512, antialias: true }
+};
+
+export function cleanSettings(s) {
+  s = s && typeof s === 'object' ? s : {};
+  return {
+    quality: ['auto', 'low', 'medium', 'high'].includes(s.quality) ? s.quality : 'auto',
+    sensitivity: num(s.sensitivity, 0.3, 2.5, 1),
+    invertY: bool(s.invertY, false),
+    cameraDistance: num(s.cameraDistance, 2.5, 10, 5.5),
+    volume: num(s.volume, 0, 1, 0.8),
+    showFps: bool(s.showFps, false),
+    hints: bool(s.hints, true)
+  };
+}
+
+export function cleanSave(s) {
+  if (!s || typeof s !== 'object' || s.v !== 1) return null;
+  const ids = a => (Array.isArray(a) ? a.filter(x => typeof x === 'string' && /^[a-z]+-[a-z0-9-]{1,24}$/.test(x)).slice(0, 2000) : []);
+  const counts = {};
+  for (const k of ['coconut', 'stone', 'driftwood']) counts[k] = Math.round(num(s.counts && s.counts[k], 0, 9999, 0));
+  return {
+    v: 1,
+    x: num(s.x, -250, 250, 0), z: num(s.z, -250, 250, 0), yaw: num(s.yaw, -100, 100, 0),
+    picked: [...new Set(ids(s.picked))], notes: [...new Set(ids(s.notes))], counts,
+    objective: Math.round(num(s.objective, 0, 20, 0)),
+    played: num(s.played, 0, 1e8, 0), savedAt: num(s.savedAt, 0, 1e14, 0)
+  };
+}
+
+export function createStore(storage = (typeof localStorage !== 'undefined' ? localStorage : null)) {
+  let settings = cleanSettings(null);
+  const read = k => { try { const t = storage && storage.getItem(k); return t ? JSON.parse(t) : null; } catch (e) { return null; } };
+  const write = (k, v) => { try { storage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } };
+  settings = cleanSettings(read(SETTINGS_KEY));
+  return {
+    settings: {
+      get: () => settings,
+      set(patch) { settings = cleanSettings({ ...settings, ...patch }); write(SETTINGS_KEY, settings); return settings; }
+    },
+    loadGame: () => cleanSave(read(SAVE_KEY)),
+    saveGame: data => write(SAVE_KEY, { ...data, v: 1, savedAt: Date.now() }),
+    hasSave: () => !!cleanSave(read(SAVE_KEY)),
+    deleteSave() { try { storage.removeItem(SAVE_KEY); } catch (e) { /* ignore */ } }
+  };
+}
+
+/** Picks the graphics level: phones get Medium, computers High, unless the player chose one. */
+export function pickQuality(choice, env = {}) {
+  if (choice !== 'auto' && QUALITY[choice]) return choice;
+  const mobile = env.mobile ?? (typeof matchMedia !== 'undefined' && matchMedia('(pointer: coarse)').matches);
+  const cores = env.cores ?? (typeof navigator !== 'undefined' ? navigator.hardwareConcurrency || 4 : 4);
+  if (mobile) return cores >= 8 ? 'medium' : 'low';
+  return cores >= 4 ? 'high' : 'medium';
+}

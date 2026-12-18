@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<!-- Security: only this game's own files may load; no network requests, no inline scripts. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; connect-src 'self'; media-src 'self' blob:; base-uri 'none'; form-action 'none'">
+<meta name="theme-color" content="#06212b">
+<title>Lost Island</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<canvas id="game" aria-label="Lost Island 3D view"></canvas>
+
+<!-- LOADING -->
+<div id="loading" class="screen">
+  <div class="logo small"><span>LOST</span><b>ISLAND</b></div>
+  <div class="bar"><i id="loadBar"></i></div>
+  <p id="loadText">Building the island…</p>
+</div>
+
+<!-- TITLE -->
+<div id="title" class="screen" hidden>
+  <div class="logo"><span>LOST</span><b>ISLAND</b></div>
+  <p class="tag">A survival adventure</p>
+  <nav class="menu">
+    <button id="btnContinue" hidden>CONTINUE</button>
+    <button id="btnNew">NEW GAME</button>
+    <button id="btnSettingsT" class="ghost">SETTINGS</button>
+    <button id="btnCredits" class="ghost">CREDITS</button>
+  </nav>
+  <p class="foot">Stage 1 preview · Saves on this device only</p>
+</div>
+
+<!-- HUD -->
+<div id="hud" hidden>
+  <div id="objective"><small>OBJECTIVE</small><b id="objText"></b><span id="objSub"></span></div>
+  <div id="found" aria-label="Things you found"></div>
+  <div id="fps" hidden></div>
+  <div id="prompt" hidden><kbd id="promptKey">E</kbd><span id="promptText"></span></div>
+  <div id="toasts"></div>
+  <div id="hint" hidden>
+    <b>CONTROLS</b>
+    <span><kbd>W A S D</kbd> move</span><span><kbd>Shift</kbd> run</span><span><kbd>Space</kbd> jump</span>
+    <span><kbd>C</kbd> crouch</span><span><kbd>E</kbd> pick up / read</span><span><kbd>Mouse</kbd> look · <kbd>Wheel</kbd> zoom</span><span><kbd>Esc</kbd> pause</span>
+  </div>
+  <div id="hintTouch" hidden><b>CONTROLS</b><span>Left side: move</span><span>Right side: look</span><span>Buttons: jump, run, crouch, pick up</span></div>
+  <button id="btnPauseHud" aria-label="Pause">II</button>
+</div>
+
+<!-- TOUCH CONTROLS -->
+<div id="touch" hidden>
+  <div id="stick"><div id="knob"></div></div>
+  <button id="tAct" class="tb act" aria-label="Pick up">✋</button>
+  <button id="tJump" class="tb" aria-label="Jump">⤒</button>
+  <button id="tRun" class="tb small" aria-label="Run">RUN</button>
+  <button id="tCrouch" class="tb small" aria-label="Crouch">⤓</button>
+</div>
+
+<!-- PAUSE -->
+<div id="pause" class="panel-wrap" hidden>
+  <div class="panel">
+    <h2>PAUSED</h2>
+    <nav class="menu">
+      <button id="btnResume">RESUME</button>
+      <button id="btnJournal" class="ghost" hidden>JOURNAL</button>
+      <button id="btnSettingsP" class="ghost">SETTINGS</button>
+      <button id="btnSave" class="ghost">SAVE GAME</button>
+      <button id="btnMenu" class="ghost">MAIN MENU</button>
+    </nav>
+    <p class="fine" id="saveInfo"></p>
+  </div>
+</div>
+
+<!-- SETTINGS -->
+<div id="settings" class="panel-wrap" hidden>
+  <div class="panel wide">
+    <h2>SETTINGS</h2>
+    <div class="rows">
+      <div class="row"><span>Graphics quality<small id="qualityNote">Auto picks the best level for this device</small></span>
+        <div class="seg" id="setQuality"><button data-v="auto">AUTO</button><button data-v="low">LOW</button><button data-v="medium">MEDIUM</button><button data-v="high">HIGH</button></div></div>
+      <label class="row"><span>Camera sensitivity</span><input type="range" id="setSens" min="0.3" max="2.5" step="0.1"></label>
+      <label class="row"><span>Camera distance</span><input type="range" id="setDist" min="2.5" max="10" step="0.5"></label>
+      <label class="row"><span>Invert look up/down</span><input type="checkbox" id="setInvert"></label>
+      <label class="row"><span>Volume</span><input type="range" id="setVol" min="0" max="1" step="0.05"></label>
+      <label class="row"><span>Show FPS</span><input type="checkbox" id="setFps"></label>
+      <label class="row"><span>Show control hints</span><input type="checkbox" id="setHints"></label>
+      <div class="row"><span>Full screen</span><button id="btnFull" class="ghost mini">TOGGLE</button></div>
+    </div>
+    <nav class="menu"><button id="btnSettingsBack">BACK</button></nav>
+  </div>
+</div>
+
+<!-- CREDITS -->
+<div id="credits" class="panel-wrap" hidden>
+  <div class="panel">
+    <h2>CREDITS</h2>
+    <p>Game design, code, 3D models, textures and sounds: made for this project (all original, generated in code).</p>
+    <p>3D engine: <b>three.js</b> (MIT licence, see vendor/THREE-LICENSE.txt).</p>
+    <p class="fine">Lost Island stores your settings and saved game only in this browser. It collects nothing and sends nothing.</p>
+    <nav class="menu"><button id="btnCreditsBack">BACK</button></nav>
+  </div>
+</div>
+
+<!-- CONFIRM -->
+<div id="confirm" class="panel-wrap" hidden>
+  <div class="panel">
+    <h2 id="confirmTitle"></h2>
+    <p id="confirmText"></p>
+    <nav class="menu row2"><button id="btnYes">YES</button><button id="btnNo" class="ghost">NO</button></nav>
+  </div>
+</div>
+
+<!-- JOURNAL PAGE -->
+<div id="reader" class="panel-wrap" hidden>
+  <div class="paper">
+    <h3 id="readerTitle"></h3>
+    <div id="readerBody"></div>
+    <nav class="menu"><button id="btnReaderClose">CLOSE</button></nav>
+  </div>
+</div>
+
+<div id="fade"></div>
+<noscript><p class="noscript">Lost Island needs JavaScript and WebGL to run.</p></noscript>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
