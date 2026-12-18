@@ -2,6 +2,14 @@
 
 Newest first. Each entry is the full summary of one round of work.
 
+## Single-file version (December 18, 2026)
+- **What changed:**
+  - New `lostisland/tools/single-file.py` packs the whole game and the 3D engine into one HTML file (about 670 KB) that opens straight from the phone or PC, with no website needed.
+  - The file was sent in chat.
+- **Checked:** opened from a plain file in a test browser. It reaches the title, starts a new game, shows no errors and makes no internet requests.
+- **Tests:** no game code changed (13 logic and 9 browser tests passed last run).
+- **Not checked:** how the file opens inside the Claude app on your phone. Some file viewers cannot run 3D games, in which case open it in Chrome or use the website link.
+
 ## Stage 1 published (December 18, 2026)
 - **What changed (web page):**
   - Lost Island is online at `https://keithraphaelkeiji-123.github.io/BiyaheTa-Bai/lost-island/` (GitHub Pages, published with `lostisland/tools/publish-pages.sh`).
