@@ -2,6 +2,14 @@
 
 Newest first. Each entry is the full summary of one round of work.
 
+## Stage 1 published (December 18, 2026)
+- **What changed (web page):**
+  - Lost Island is online at `https://keithraphaelkeiji-123.github.io/BiyaheTa-Bai/lost-island/` (GitHub Pages, published with `lostisland/tools/publish-pages.sh`).
+  - COLOR PANIC stays at the site root, unchanged.
+- **Checked:** GitHub's site build `96c3a05` passed, and the branch holds both games.
+- **Not checked:** the address could not be opened from this session (github.io is blocked here).
+- **What you need to do:** open the link on a phone or PC and play.
+
 ## Stage 1: playable foundation (December 18, 2026)
 **Technology**
 - **three.js 0.187** (a free 3D engine for browsers). One link runs on phones, PCs and game websites.
