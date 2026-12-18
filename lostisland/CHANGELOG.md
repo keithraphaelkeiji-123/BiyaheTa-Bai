@@ -16,6 +16,7 @@ Newest first. Each entry is the full summary of one round of work.
 **Tests**
 - Logic tests: 34, up from 33, and all pass. The new test checks that blocked storage never stops the game, and that saving then reports failure.
 - Browser tests: 25, all pass.
+- GitHub build: passed (checked on GitHub). Updated on GitHub Pages and in the Claude artifact.
 
 **Not done**
 - The castaway's looks. The user is still not happy with them. The next step is a professionally made, free-licensed 3D character model. This session's network blocks the free 3D model websites, so the user has to allow them first.
