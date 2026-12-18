@@ -143,7 +143,11 @@ export function createGame(env) {
   function act(t) {
     if (t.kind === 'item') {
       const it = t.it;
-      if (it.type === 'note') { take(it.id, -1); G.notes.add(it.id); audio.page(); G.mode = 'reading'; input.setEnabled(false); ui.read(JOURNAL[it.id]); return; }
+      if (it.type === 'note') {
+        take(it.id, -1); G.notes.add(it.id); audio.page(); G.mode = 'reading'; input.setEnabled(false); ui.read(JOURNAL[it.id]);
+        checkObjective(); hud(); saveNow();   // the shipwreck objective is done, and the JOURNAL button appears at once
+        return;
+      }
       if (!canAdd(G.inv, it.type)) { ui.toast('Your bag is full'); audio.warn(); return; }
       add(G.inv, it.type, 1); take(it.id, ITEM_REGROW); G.stats.picked++;
       audio.pickup(); fx.emit('sparkle', it.x, it.y + 0.2, it.z); ui.toast('+1 ' + ITEMS[it.type].name); bagPop();
@@ -217,8 +221,8 @@ export function createGame(env) {
     if (inp.bag) { openBag(); return; }
     // rest: sit down (R / REST); moving or jumping stands up again
     const moving = Math.hypot(inp.move.x, inp.move.y) > 0.2;
-    if (inp.rest && player.mode === 'ground' && player.grounded) { G.resting = !G.resting; if (G.resting) ui.toast('Resting… energy comes back faster'); }
-    if (G.resting && (moving || inp.jump || player.mode !== 'ground')) G.resting = false;
+    if (inp.rest && player.mode === 'ground' && player.grounded) { G.resting = !G.resting; if (G.resting) ui.toast('Resting… energy comes back faster'); hud(); }
+    if (G.resting && (moving || inp.jump || player.mode !== 'ground')) { G.resting = false; hud(); }
 
     const canRun = G.surv.canRun();
     const before = { x: player.x, z: player.z };

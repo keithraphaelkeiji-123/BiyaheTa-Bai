@@ -51,6 +51,10 @@ Newest first. Each entry is the full summary of one round of work.
 - **That arrow** was first placed in the faded edge of the compass, where it was invisible.
 - **Random sequence:** placing the new berry bushes and sticks would have shifted every coconut and stone, breaking stage 1 saves. They now use their own random sequence, and the old items did not move (checked).
 - **Leftovers I wrote:** an unused helper in the bag code and the old found-items counter were removed.
+- **Found by the first GitHub build (slower machine):**
+  - *Journal page:* reading it did not complete "Search the shipwreck" or show the JOURNAL button straight away; both waited for your next action or screen refresh. Fixed, and a test now checks it.
+  - *"Resting…" label:* it appeared only at the next screen refresh. It now shows at once.
+  - *My test mistake:* one test checked the compass before the next frame was drawn.
 
 **Tests**
 - **Logic: 23 passed, 0 failed** (10 new):

@@ -117,6 +117,7 @@ await test('picking things up: prompt appears, E collects, the counter and objec
 await test('the journal page at the wreck opens a reader and is kept in the pause menu', async () => {
   const { ctx, page } = await open();
   await newGame(page);
+  await page.evaluate(() => { window.__LI.G.objective = 2; });   // "Search the shipwreck"
   const note = await page.evaluate(() => window.__LI.data.items.find(i => i.type === 'note'));
   // stand right next to it (another item may lie within reach too; the closest one is offered)
   await teleport(page, note.x + 0.5, note.z);
@@ -126,6 +127,7 @@ await test('the journal page at the wreck opens a reader and is kept in the paus
   await page.waitForSelector('#reader:not([hidden])', { timeout: 45000 });
   assert.match(await page.textContent('#readerTitle'), /Captain/);
   assert.match(await page.textContent('#readerBody'), /lights on the island/);
+  assert.strictEqual(await page.evaluate(() => window.__LI.G.objective), 3, 'reading the page completes "Search the shipwreck" at once');
   await page.click('#btnReaderClose');
   await page.waitForFunction(() => window.__LI.G.mode === 'play');
   await page.keyboard.press('Escape');
@@ -299,7 +301,7 @@ await test('eating: a coconut needs a stone to crack; then EAT raises food and w
   assert.strictEqual(s.objective, 4, 'next: find fresh water');
   await page.click('#btnInvClose');
   assert.match(await page.textContent('#objText'), /fresh water/);
-  assert.ok(await page.isVisible('#compassStrip .goal'), 'the compass marks the lake');
+  await page.waitForSelector('#compassStrip .goal:not([hidden])', { timeout: 30000 });   // the compass marks the lake
   assert.deepStrictEqual(page.errors, []);
 });
 
