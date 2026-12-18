@@ -2,6 +2,92 @@
 
 Newest first. Each entry is the full summary of one round of work.
 
+## Stage 3: crafting and your camp (December 18, 2026)
+**Game: crafting** (bag → **CRAFT** tab)
+- **8 recipes**, as in the brief:
+  - **Tools:** stone knife, wooden axe, fishing rod, coconut flask (the water container).
+  - **Building kits:** campfire, shelter, storage chest, leaf bed.
+- **Each recipe shows:** its icon, description, ingredients with "have/need" counts (missing ones in red), and a crafting time (2–5 s) with a progress bar.
+- **Unlocks:**
+  - The knife and campfire are open from the start.
+  - The knife unlocks the rod, axe and flask.
+  - The axe unlocks the shelter and chest.
+  - The shelter unlocks the bed.
+  - Locked recipes say what to make first.
+- **Only bag items are used up**, never the tool in your hand.
+
+**Game: tools in hand** (bag → EQUIP), visible in the castaway's hand
+- **Stone knife:** double fiber from ferns, and opens coconuts like a stone.
+- **Wooden axe:** chop jungle trees for **wood**, a new material, with an axe swing, wood chips and knocks. Trees can be chopped again after about 6 minutes.
+- **Fishing rod:** "Fish here" at the shore or the lake.
+  - You cast, and a red float bobs on a fishing line.
+  - When it dips, "A bite! PULL NOW", and you have 1.4 s to press.
+  - Pulling too early loses the fish, and so does pulling too late.
+- **Coconut flask:** empty flasks fill up when you drink at the lake. Drink from the bag anywhere, and you get the empty flask back.
+
+**Game: building your camp**
+- **Placing a kit:** PLACE (from the bag) shows a see-through preview ahead of you.
+  - **Green** means it fits. **Red** gives the reason: too close to the water, too steep, something in the way, or too close to another building.
+  - Rotate with **Q** / ⟳, place with **E** / PLACE, cancel with **Esc** / ✕ (the kit stays in your bag).
+- **Campfire:**
+  - Flickering flames, embers, and a warm light on the ground.
+  - "Cook fish" turns raw fish into **cooked fish** (the best meal: food +32), with steam and sizzling.
+  - "Sit by the fire" lets you recover faster.
+- **Shelter:** a lean-to with a leaf roof that you can walk into. Resting inside heals and restores energy faster, and you wake up there after passing out.
+- **Storage chest:** 12 slots. Tap a stack to move it between the chest and your bag. Its contents are saved.
+- **Leaf bed:** sleep to get full energy and +25 health (you get a bit hungrier and thirstier), and the game is saved. You wake up at your bed after passing out.
+- **Buildings:** they block walking (except the shelter's opening), are saved, and stand on the lowest point of their footprint so they never float.
+- **New food:** raw fish (small, and hurts a little: cook it!) and cooked fish.
+
+**Game: other**
+- **New objectives after "Gather supplies":**
+  1. make your first tool
+  2. build a campfire
+  3. catch and cook a fish
+  4. build a shelter
+  5. "Explore the island" (next update)
+  Stage 2 saves continue here.
+- **New icons**, all drawn in code: wood, knife, axe, rod, both flasks, raw and cooked fish, and the four kits.
+- **New sounds:** crafting, sizzling.
+- **Sideways phones:** the CRAFT tab, the building bar and the chest screen all fit an 844 × 390 screen. The ✋ and REST buttons hide while building.
+
+**Bugs found and fixed while building**
+- **Recipe names were unreadable** (dark text on dark buttons).
+- **The building preview was hidden** behind the castaway. It now appears further ahead.
+- **Too strict on slopes:** buildings were refused on gentle 14° slopes, and only half the land allowed a shelter (now about three quarters).
+- **Fishing rod:** it pointed straight up with no line. It is now angled forward, with a line from the tip to the float.
+- **Axe head** was too small and dark to see.
+- **Crafting with the tool in hand:** a recipe could have counted the stick in your hand and then failed half-way. Recipes now only count the bag.
+- **Collision for new buildings:** a new building was only registered in one grid cell, so you could clip its edge. Buildings are now registered properly and removed when a new game starts.
+- **My test mistakes:** a resting test ran long enough for both sides to reach full energy, and my playtest scripts searched too short a distance for fishing water and pointed the camera the wrong way.
+
+**Tests**
+- **Logic: 32 passed, 0 failed** (9 new):
+  - all 8 recipes and their unlock path
+  - crafting uses exact ingredients, refuses when short, never uses the tool in hand, and copes with a full bag
+  - chest transfers
+  - placement rules (water, cliff, tree trunk, next to your campfire, standing on the lowest point)
+  - collisions, including walking into the shelter, and removal
+  - save cleaning for buildings and recipes
+  - fish and flask food
+  - resting by a fire or in a shelter
+  - chop-able trees
+- **Browser: 25 passed, 0 failed** (7 new):
+  - the CRAFT tab, locks and the progress bar
+  - placing (refused in water, rotate, build, blocks walking, kept after reload)
+  - fishing too early and on the bite, then cooking
+  - chopping with and without an axe
+  - the chest (kept after reload), the bed, and waking at the bed
+  - a stage 2 save continuing
+  - crafting and building on a sideways phone
+- **GitHub build:** see the chat summary.
+
+**Not done / honest limits**
+- **Base building piece by piece** (floors, walls, roofs) and **taking buildings down** are not built yet.
+- **Tools don't wear out** and there is no "drop item" button.
+- **Firewood:** the fire burns forever. Firewood and nights come with day/night (stage 5).
+- **Balance:** the recipe costs and timings are first guesses, not tested by real players.
+
 ## Stage 2: survival (December 18, 2026)
 **Game: survival needs**
 - **Four bars at the top of the screen:**

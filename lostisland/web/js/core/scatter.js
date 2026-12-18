@@ -139,6 +139,7 @@ export function scatter(island, opts = {}) {
   out.bushes.forEach((b, i) => out.sources.push({ id: (b.berry ? 'berry-' : 'bush-') + i, kind: b.berry ? 'berry' : 'bush', x: b.x, z: b.z, y: b.y, index: i, reach: 1.4 + b.scale * 0.8 }));
   out.ferns.forEach((f, i) => out.sources.push({ id: 'fern-' + i, kind: 'fern', x: f.x, z: f.z, y: f.y, index: i, reach: 1.5 }));
   out.palms.forEach((p, i) => out.sources.push({ id: 'palm-' + i, kind: 'palm', x: p.x, z: p.z, y: p.y, index: i, reach: 2.2 }));
+  out.trees.forEach((t, i) => out.sources.push({ id: 'tree-' + i, kind: 'tree', x: t.x, z: t.z, y: t.y, index: i, reach: 1.9 }));
   return out;
 }
 
@@ -146,10 +147,12 @@ export function scatter(island, opts = {}) {
 export function colliderGrid(circles, cell = 8) {
   const map = new Map();
   const key = (i, j) => i * 100003 + j;
-  for (const c of circles) {
+  // a circle is listed in every cell it (plus a 1 m margin) touches, so one cell lookup finds every nearby circle
+  function insert(c) {
     const m = c.r + 1, i0 = Math.floor((c.x - m) / cell), i1 = Math.floor((c.x + m) / cell), j0 = Math.floor((c.z - m) / cell), j1 = Math.floor((c.z + m) / cell);
     for (let i = i0; i <= i1; i++) for (let j = j0; j <= j1; j++) { const k = key(i, j); if (!map.has(k)) map.set(k, []); map.get(k).push(c); }
   }
+  circles.forEach(insert);
   return {
     near(x, z) { return map.get(key(Math.floor(x / cell), Math.floor(z / cell))) || []; },
     /** Pushes a circle of radius `pr` at (x, z) out of every collider. Returns the corrected position. */
@@ -162,7 +165,9 @@ export function colliderGrid(circles, cell = 8) {
       }
       return { x, z };
     },
-    add(c) { const k = key(Math.floor(c.x / cell), Math.floor(c.z / cell)); if (!map.has(k)) map.set(k, []); map.get(k).push(c); }
+    add: insert,
+    /** removes every circle that belongs to a player-built structure (or one structure, by id) */
+    removeStructures(id) { for (const [k, list] of map) map.set(k, list.filter(c => !(c.structure && (id === undefined || c.structure === id)))); }
   };
 }
 

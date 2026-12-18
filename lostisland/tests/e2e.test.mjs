@@ -426,6 +426,226 @@ await test('phone sideways: the bag fits the screen and works by tapping', async
   assert.deepStrictEqual(page.errors, []);
 });
 
+
+// ---------- stage 3: crafting and building ----------
+const giveAll = page => page.evaluate(() => {
+  const I = window.__LI.G.inv; I.slots.fill(null);
+  [['stone', 20], ['fiber', 20], ['driftwood', 6], ['leaves', 30], ['stick', 6], ['wood', 20], ['coconut', 2]].forEach(([id, n], i) => { I.slots[i] = { id, n }; });
+});
+const invCount = (page, id) => page.evaluate(id => window.__LI.G.inv.slots.reduce((a, s) => a + (s && s.id === id ? s.n : 0), 0), id);
+async function craftUI(page, id) {
+  if (await page.isHidden('#inv')) { await page.keyboard.press('KeyI'); await page.waitForSelector('#inv:not([hidden])'); }
+  await page.click('#tabCraft');
+  await page.click(`.recipe[data-recipe="${id}"]`);
+  await page.click('#btnCraft');
+  await page.waitForFunction(id => (window.__LI.G.crafted[id] || 0) > 0, id, { timeout: 60000 });
+}
+async function closeInv(page) { await page.click('#btnInvClose'); await page.waitForFunction(() => window.__LI.G.mode === 'play'); }
+async function useItem(page, id) {
+  if (await page.isHidden('#inv')) { await page.keyboard.press('KeyI'); await page.waitForSelector('#inv:not([hidden])'); }
+  await page.click('#tabBag');
+  const i = await page.evaluate(k => window.__LI.G.inv.slots.findIndex(s => s && s.id === k), id);
+  await page.click(`.slot[data-slot="${i}"]`);
+}
+// a flat, dry, free spot near the start where a building of this type fits in front of the player
+const freeSpot = page => page.evaluate(() => { const s = window.__LI.data.landmarks.spawn; return { x: s.x - 6, z: s.z - 14 }; });
+
+await test('crafting: recipes show what is missing and what unlocks; crafting the knife uses the ingredients', async () => {
+  const { page } = await open();
+  await newGame(page);
+  await page.evaluate(() => { const I = window.__LI.G.inv; I.slots[0] = { id: 'stone', n: 1 }; I.slots[1] = { id: 'fiber', n: 1 }; window.__LI.G.objective = 6; });
+  await page.keyboard.press('KeyI'); await page.waitForSelector('#inv:not([hidden])');
+  await page.click('#tabCraft');
+  assert.match(await page.textContent('.recipe[data-recipe="knife"]'), /Missing 1 stone/);
+  assert.match(await page.textContent('.recipe[data-recipe="axe"]'), /First make: stone knife/);
+  assert.ok(await page.isDisabled('#btnCraft'));
+  await page.evaluate(() => { window.__LI.G.inv.slots[0].n = 2; });
+  await page.click('#tabBag'); await page.click('#tabCraft');   // refresh the list
+  await page.click('.recipe[data-recipe="knife"]');
+  assert.ok(await page.isEnabled('#btnCraft'));
+  await page.click('#btnCraft');
+  assert.ok(await page.isVisible('#craftBarWrap'), 'progress bar while crafting');
+  await page.waitForFunction(() => (window.__LI.G.crafted.knife || 0) === 1, null, { timeout: 60000 });
+  assert.strictEqual(await invCount(page, 'knife'), 1); assert.strictEqual(await invCount(page, 'stone'), 0); assert.strictEqual(await invCount(page, 'fiber'), 0);
+  assert.doesNotMatch(await page.textContent('.recipe[data-recipe="axe"]'), /First make/, 'the axe is unlocked now');
+  await closeInv(page);
+  assert.match(await page.textContent('#objText'), /campfire/);
+  assert.deepStrictEqual(page.errors, []);
+});
+
+await test('building: PLACE shows a preview; water is refused (red); a good spot builds the campfire, it blocks walking and is kept after reload', async () => {
+  const { page } = await open();
+  await newGame(page);
+  await giveAll(page);
+  await craftUI(page, 'campfire');
+  await page.click('#tabBag');
+  await useItem(page, 'campfireKit');
+  assert.strictEqual(await page.textContent('#btnInvUse'), 'PLACE');
+  await page.click('#btnInvUse');
+  await page.waitForFunction(() => window.__LI.G.mode === 'build');
+  assert.ok(await page.isVisible('#buildBar'));
+  // facing the sea from the waterline: refused
+  const sea = await page.evaluate(() => { const I = window.__LI.island, s = window.__LI.data.landmarks.spawn; for (let z = s.z; z < s.z + 60; z += 0.5) if (I.heightAt(s.x, z) < 0.4) return { x: s.x, z: z - 0.5 }; });
+  await page.evaluate(([x, z]) => window.__LI.player.place(x, z, 0), [sea.x, sea.z]);
+  await page.waitForFunction(() => !window.__LI.game.camp.placing.ok, null, { timeout: 30000 });
+  assert.match(await page.textContent('#buildHint'), /water/);
+  await page.click('#btnBuildOk');
+  assert.strictEqual(await page.evaluate(() => window.__LI.G.mode), 'build', 'not built in the water');
+  // a good spot
+  const sp = await freeSpot(page);
+  await page.evaluate(([x, z]) => window.__LI.player.place(x, z, 0), [sp.x, sp.z]);
+  await page.waitForFunction(() => window.__LI.game.camp.placing.ok, null, { timeout: 30000 });
+  await page.keyboard.press('KeyQ');   // rotate
+  await page.keyboard.press('KeyE');
+  await page.waitForFunction(() => window.__LI.G.mode === 'play', null, { timeout: 30000 });
+  const fire = await page.evaluate(() => window.__LI.game.camp.built[0]);
+  assert.strictEqual(fire.type, 'campfire'); assert.strictEqual(await invCount(page, 'campfireKit'), 0);
+  // walking into it: stopped at its edge
+  await page.evaluate(([x, z]) => window.__LI.player.place(x, z + 3, Math.PI), [fire.x, fire.z]);
+  await page.keyboard.down('KeyW'); await page.waitForTimeout(3000); await page.keyboard.up('KeyW');
+  const p = await state(page);
+  assert.ok(Math.hypot(p.x - fire.x, p.z - fire.z) > 0.9, 'did not walk through the fire');
+  // saved and back after a reload
+  await page.keyboard.press('Escape'); await page.waitForSelector('#pause:not([hidden])'); await page.click('#btnSave');
+  await page.reload(); await page.waitForSelector('#title:not([hidden])', { timeout: 180000 });
+  await page.click('#btnContinue'); await page.waitForFunction(() => window.__LI.G.mode === 'play');
+  assert.deepStrictEqual(await page.evaluate(() => window.__LI.game.camp.built.map(b => b.type)), ['campfire']);
+  assert.deepStrictEqual(page.errors, []);
+});
+
+await test('fishing: pulling too early loses the fish; pulling on the bite catches one; the campfire cooks it', async () => {
+  const { page } = await open();
+  await newGame(page);
+  await page.evaluate(() => { const G = window.__LI.G; G.inv.equip.tool = 'rod'; G.inv.slots[0] = { id: 'campfireKit', n: 1 }; G.crafted.campfire = 1; });
+  const spot = await page.evaluate(() => { const I = window.__LI.island, s = window.__LI.data.landmarks.spawn; for (let z = s.z; z < s.z + 80; z += 0.5) if (I.heightAt(s.x, z + 4) < -0.7 && I.heightAt(s.x, z) > -0.3) return { x: s.x, z }; });
+  await page.evaluate(([x, z]) => window.__LI.player.place(x, z, 0), [spot.x, spot.z]);
+  await page.waitForFunction(() => window.__LI.G.near && window.__LI.G.near.kind === 'fish', null, { timeout: 45000 });
+  assert.match(await page.textContent('#promptText'), /Fish here/);
+  await page.keyboard.press('KeyE');
+  await page.waitForFunction(() => window.__LI.game.camp.fishing, null, { timeout: 30000 });
+  await page.keyboard.press('KeyE');   // too early
+  await page.waitForFunction(() => [...document.querySelectorAll('.toast')].some(t => /Too early/.test(t.textContent)), null, { timeout: 30000 });
+  await page.waitForFunction(() => window.__LI.G.near && window.__LI.G.near.kind === 'fish', null, { timeout: 45000 });
+  await page.keyboard.press('KeyE');
+  await page.waitForFunction(() => window.__LI.game.camp.fishing, null, { timeout: 30000 });
+  await page.evaluate(() => { window.__LI.game.camp.fishing.wait = 0.05; });
+  await page.waitForFunction(() => window.__LI.game.camp.fishing && window.__LI.game.camp.fishing.state === 'bite', null, { timeout: 30000 });
+  assert.match(await page.textContent('#actionText'), /PULL NOW/);
+  await page.keyboard.press('KeyE');
+  await page.waitForFunction(() => window.__LI.G.inv.slots.some(s => s && s.id === 'rawfish'), null, { timeout: 30000 });
+  // build a fire and cook
+  const sp = await freeSpot(page);
+  await page.evaluate(([x, z]) => { window.__LI.player.place(x, z, 0); window.__LI.game.camp.startPlace('campfireKit'); window.__LI.G.mode = 'build'; }, [sp.x, sp.z]);
+  await page.waitForFunction(() => window.__LI.game.camp.placing && window.__LI.game.camp.placing.ok, null, { timeout: 30000 });
+  await page.click('#btnBuildOk'); await page.waitForFunction(() => window.__LI.G.mode === 'play');
+  const fire = await page.evaluate(() => window.__LI.game.camp.built[0]);
+  await page.evaluate(([x, z]) => window.__LI.player.place(x + 1.5, z, -1.57), [fire.x, fire.z]);
+  await page.waitForFunction(() => window.__LI.G.near && window.__LI.G.near.kind === 'build', null, { timeout: 30000 });
+  assert.match(await page.textContent('#promptText'), /Cook fish \(1 raw\)/);
+  await page.keyboard.press('KeyE');
+  await page.waitForFunction(() => window.__LI.G.inv.slots.some(s => s && s.id === 'cookedfish'), null, { timeout: 60000 });
+  assert.strictEqual(await invCount(page, 'rawfish'), 0);
+  assert.strictEqual(await page.evaluate(() => window.__LI.G.stats.cooked), 1);
+  assert.deepStrictEqual(page.errors, []);
+});
+
+await test('chopping: trees need an axe in hand; with it, chopping gives wood', async () => {
+  const { page } = await open();
+  await newGame(page);
+  const tree = await page.evaluate(() => { const s = window.__LI.data.landmarks.spawn; return window.__LI.data.sources.filter(x => x.kind === 'tree').sort((a, b) => Math.hypot(a.x - s.x, a.z - s.z) - Math.hypot(b.x - s.x, b.z - s.z))[0]; });
+  await page.evaluate(([x, z]) => window.__LI.player.place(x + 1.2, z, -1.57), [tree.x, tree.z]);
+  await nearId(page, tree.id);
+  assert.match(await page.textContent('#promptText'), /needs an axe/);
+  await page.keyboard.press('KeyE');
+  await page.waitForFunction(() => [...document.querySelectorAll('.toast')].some(t => /need an axe/.test(t.textContent)), null, { timeout: 30000 });
+  await page.evaluate(() => { window.__LI.G.inv.equip.tool = 'axe'; });
+  await page.keyboard.press('KeyE');
+  await page.waitForFunction(id => window.__LI.G.taken[id] !== undefined, tree.id, { timeout: 45000 });
+  assert.ok(await invCount(page, 'wood') >= 2);
+  assert.deepStrictEqual(page.errors, []);
+});
+
+await test('chest, bed and shelter: store items (kept after reload), sleep to restore energy, wake at your bed after passing out', async () => {
+  const { page } = await open();
+  await newGame(page);
+  await page.evaluate(() => { const I = window.__LI.G.inv; I.slots[0] = { id: 'chestKit', n: 1 }; I.slots[1] = { id: 'bedKit', n: 1 }; I.slots[2] = { id: 'shelterKit', n: 1 }; I.slots[3] = { id: 'stone', n: 9 }; });
+  const sp = await freeSpot(page);
+  for (const [kit, dx] of [['shelterKit', 0], ['chestKit', 4], ['bedKit', -4]]) {
+    await page.evaluate(([x, z, k]) => { window.__LI.player.place(x, z, 0); window.__LI.game.camp.startPlace(k); window.__LI.G.mode = 'build'; }, [sp.x + dx, sp.z, kit]);
+    await page.waitForFunction(() => window.__LI.game.camp.placing && window.__LI.game.camp.placing.ok, null, { timeout: 30000 });
+    await page.click('#btnBuildOk'); await page.waitForFunction(() => window.__LI.G.mode === 'play');
+  }
+  assert.deepStrictEqual(await page.evaluate(() => window.__LI.game.camp.built.map(b => b.type)), ['shelter', 'chest', 'bed']);
+  // chest
+  const chest = await page.evaluate(() => window.__LI.game.camp.built.find(b => b.type === 'chest'));
+  await page.evaluate(([x, z]) => window.__LI.player.place(x + 1.3, z, -1.57), [chest.x, chest.z]);
+  await page.waitForFunction(() => window.__LI.G.near && window.__LI.G.near.b && window.__LI.G.near.b.type === 'chest', null, { timeout: 30000 });
+  await page.keyboard.press('KeyE'); await page.waitForSelector('#chest:not([hidden])', { timeout: 30000 });
+  const si = await page.evaluate(() => window.__LI.G.inv.slots.findIndex(s => s && s.id === 'stone'));
+  await page.click(`#chestBag .slot[data-slot="${si}"]`);
+  assert.strictEqual(await invCount(page, 'stone'), 0);
+  await page.click('#btnChestClose'); await page.waitForFunction(() => window.__LI.G.mode === 'play');
+  // sleep
+  await page.evaluate(() => { window.__LI.G.surv.energy = 10; });
+  const bed = await page.evaluate(() => window.__LI.game.camp.built.find(b => b.type === 'bed'));
+  await page.evaluate(([x, z]) => window.__LI.player.place(x + 1.6, z, -1.57), [bed.x, bed.z]);
+  await page.waitForFunction(() => window.__LI.G.near && window.__LI.G.near.b && window.__LI.G.near.b.type === 'bed', null, { timeout: 30000 });
+  assert.match(await page.textContent('#promptText'), /Sleep/);
+  await page.keyboard.press('KeyE');
+  await page.waitForSelector('#sleep:not([hidden])', { timeout: 30000 });
+  await page.waitForFunction(() => window.__LI.G.mode === 'play' && window.__LI.G.surv.energy === 100, null, { timeout: 30000 });
+  // pass out far away: wake at the bed
+  await teleport(page, 20, 120);
+  await page.evaluate(() => { const S = window.__LI.G.surv; S.health = 0.5; S.hunger = 0; S.thirst = 0; });
+  await page.waitForSelector('#collapse:not([hidden])', { timeout: 45000 });
+  assert.match(await page.textContent('#collapseWhere'), /at your camp/);
+  await page.waitForFunction(() => window.__LI.G.mode === 'play', null, { timeout: 45000 });
+  const p = await state(page);
+  assert.ok(Math.hypot(p.x - bed.x, p.z - bed.z) < 3, 'woke at the bed');
+  // the chest keeps its stones after a reload
+  await page.keyboard.press('Escape'); await page.waitForSelector('#pause:not([hidden])'); await page.click('#btnSave');
+  await page.reload(); await page.waitForSelector('#title:not([hidden])', { timeout: 180000 });
+  await page.click('#btnContinue'); await page.waitForFunction(() => window.__LI.G.mode === 'play');
+  const kept = await page.evaluate(() => { const c = window.__LI.game.camp; const b = c.built.find(x => x.type === 'chest'); return c.chests.get(b.id).slots.reduce((a, s) => a + (s && s.id === 'stone' ? s.n : 0), 0); });
+  assert.strictEqual(kept, 9);
+  assert.deepStrictEqual(page.errors, []);
+});
+
+await test('a saved game from stage 2 continues into the crafting objectives', async () => {
+  const { page } = await open({ save: { v: 1, x: 10, z: 150, yaw: 0, objective: 6, played: 500, inv: { slots: [{ id: 'stone', n: 4 }, { id: 'fiber', n: 3 }], equip: { tool: 'stick' } }, surv: { health: 90, hunger: 60, thirst: 50, energy: 70 }, taken: {}, stats: { picked: 5, ate: 1, drank: 1 } } });
+  await page.click('#btnContinue');
+  await page.waitForFunction(() => window.__LI.G.mode === 'play');
+  assert.match(await page.textContent('#objText'), /Make your first tool/);
+  assert.strictEqual(await page.evaluate(() => window.__LI.G.inv.equip.tool), 'stick');
+  assert.deepStrictEqual(await page.evaluate(() => window.__LI.game.camp.built), []);
+  assert.deepStrictEqual(page.errors, []);
+});
+
+await test('phone sideways: the CRAFT tab and the building bar fit and work by tapping', async () => {
+  const { page } = await open({ viewport: { width: 844, height: 390 }, touch: true });
+  await page.tap('#btnNew'); await page.waitForFunction(() => window.__LI.G.mode === 'play');
+  await giveAll(page);
+  await page.tap('#btnBag'); await page.waitForSelector('#inv:not([hidden])');
+  await page.tap('#tabCraft');
+  const fits = await page.evaluate(() => { const r = document.querySelector('.inv-panel').getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight && r.right <= innerWidth; });
+  assert.ok(fits, 'craft tab fits');
+  await page.tap('.recipe[data-recipe="campfire"]'); await page.tap('#btnCraft');
+  await page.waitForFunction(() => (window.__LI.G.crafted.campfire || 0) > 0, null, { timeout: 60000 });
+  await page.tap('#tabBag');
+  const i = await page.evaluate(() => window.__LI.G.inv.slots.findIndex(s => s && s.id === 'campfireKit'));
+  await page.tap(`.slot[data-slot="${i}"]`); await page.tap('#btnInvUse');
+  await page.waitForFunction(() => window.__LI.G.mode === 'build');
+  const sp = await freeSpot(page);
+  await page.evaluate(([x, z]) => window.__LI.player.place(x, z, 0), [sp.x, sp.z]);
+  await page.waitForFunction(() => window.__LI.game.camp.placing.ok, null, { timeout: 30000 });
+  const bar = await page.evaluate(() => { const r = document.getElementById('buildBar').getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth && r.bottom <= innerHeight; });
+  assert.ok(bar, 'building bar fits');
+  assert.ok(await page.isHidden('#tAct'), 'the hand button is hidden while building');
+  await page.tap('#btnBuildRot'); await page.tap('#btnBuildOk');
+  await page.waitForFunction(() => window.__LI.G.mode === 'play' && window.__LI.game.camp.built.length === 1, null, { timeout: 30000 });
+  assert.deepStrictEqual(page.errors, []);
+});
+
 await browser.close(); server.close();
 console.log(`\n${passed} passed, ${failed} failed`);
 if (failed) process.exitCode = 1;

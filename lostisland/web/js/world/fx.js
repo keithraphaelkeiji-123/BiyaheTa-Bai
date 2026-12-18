@@ -10,7 +10,10 @@ const STYLES = {
   berry: { colors: [[0.85, 0.12, 0.18], [0.35, 0.62, 0.2]], n: 12, speed: 1.6, up: 2, life: 0.8, size: 0.12, gravity: 6 },
   sparkle: { colors: [[1, 0.9, 0.55], [1, 1, 0.85]], n: 14, speed: 1.2, up: 2.4, life: 0.9, size: 0.14, gravity: -0.4 },
   splash: { colors: [[0.85, 0.95, 1], [0.6, 0.85, 0.95]], n: 26, speed: 2.2, up: 3.2, life: 0.9, size: 0.14, gravity: 9 },
-  dust: { colors: [[0.86, 0.78, 0.6], [0.75, 0.66, 0.5]], n: 16, speed: 2, up: 0.8, life: 0.8, size: 0.2, gravity: 1.5 }
+  dust: { colors: [[0.86, 0.78, 0.6], [0.75, 0.66, 0.5]], n: 16, speed: 2, up: 0.8, life: 0.8, size: 0.2, gravity: 1.5 },
+  chips: { colors: [[0.85, 0.66, 0.42], [0.62, 0.44, 0.26]], n: 14, speed: 2.6, up: 2.4, life: 0.8, size: 0.12, gravity: 9 },
+  embers: { colors: [[1, 0.55, 0.15], [1, 0.8, 0.35]], n: 2, speed: 0.25, up: 1.3, life: 1.4, size: 0.07, gravity: -0.3 },
+  steam: { colors: [[0.9, 0.9, 0.9]], n: 6, speed: 0.3, up: 0.9, life: 1.2, size: 0.3, gravity: -0.2 }
 };
 
 export function createFX(scene) {

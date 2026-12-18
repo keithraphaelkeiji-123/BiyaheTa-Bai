@@ -37,12 +37,16 @@ export function cleanSave(s) {
     for (const k of Object.keys(s.taken)) { if (n++ > 5000) break; const v = s.taken[k]; if (ID.test(k) && typeof v === 'number' && isFinite(v)) taken[k] = v < 0 ? -1 : Math.min(v, 1e8); }
   }
   const stats = {};
-  for (const k of ['picked', 'ate', 'drank', 'collapses']) stats[k] = Math.round(num(s.stats && s.stats[k], 0, 1e7, 0));
+  for (const k of ['picked', 'ate', 'drank', 'collapses', 'cooked', 'slept', 'fish']) stats[k] = Math.round(num(s.stats && s.stats[k], 0, 1e7, 0));
+  // recipes crafted (unlocks): recipe id -> times
+  const crafted = {};
+  if (s.crafted && typeof s.crafted === 'object') for (const k of Object.keys(s.crafted).slice(0, 50)) if (/^[a-z]{1,16}$/.test(k)) crafted[k] = Math.round(num(s.crafted[k], 0, 1e6, 0));
   return {
     v: 1,
     x: num(s.x, -250, 250, 0), z: num(s.z, -250, 250, 0), yaw: num(s.yaw, -100, 100, 0),
     picked: [...new Set(ids(s.picked))], notes: [...new Set(ids(s.notes))], counts,   // stage 1 fields (converted on load)
-    taken, stats,
+    taken, stats, crafted,
+    built: Array.isArray(s.built) ? s.built.slice(0, 100) : [],   // checked in structures.js
     inv: s.inv && typeof s.inv === 'object' ? s.inv : null,      // checked item by item in inventory.js
     surv: s.surv && typeof s.surv === 'object' ? s.surv : null,  // checked in survival.js
     objective: Math.round(num(s.objective, 0, 20, 0)),

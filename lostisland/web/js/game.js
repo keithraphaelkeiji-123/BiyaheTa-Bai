@@ -1,17 +1,20 @@
 // LOST ISLAND: the rules of play. Owns the game state (bag, needs, what was taken from the world, objectives),
-// saving and loading, what the action button does, eating and drinking, resting, damage and passing out.
+// saving and loading, what the action button does, eating and drinking, resting, damage and passing out,
+// crafting (recipes.js) and tools in hand. Buildings, cooking, the chest, sleeping and fishing are in camp.js.
 // main.js builds the world and calls update() every frame while playing.
 import { ITEMS } from './core/items.js';
-import { createInventory, add, remove, count, canAdd, total, toJSON } from './core/inventory.js';
+import { createInventory, add, remove, count, bagCount, canAdd, total, toJSON } from './core/inventory.js';
+import { craft } from './core/recipes.js';
 import { createSurvival, AFTER_COLLAPSE } from './core/survival.js';
 import { JOURNAL, SOURCE, ITEM_REGROW, advance, objectiveText } from './core/story.js';
 import { LAKE, SEA } from './core/island.js';
 import { createInventoryUI } from './inventory-ui.js';
+import { createCamp } from './camp.js';
 
 const $ = id => document.getElementById(id);
 
 export function createGame(env) {
-  const { island, data, props, veg, fx, hero, player, audio, ui, store, input, icons } = env;
+  const { island, data, props, veg, fx, hero, player, audio, ui, store, input, icons, models } = env;
   const items = new Map(data.items.map(i => [i.id, i]));
   const sources = new Map(data.sources.map(s => [s.id, s]));
   const L = data.landmarks;
@@ -19,15 +22,17 @@ export function createGame(env) {
   const G = {
     mode: 'title', taken: {}, notes: new Set(), objective: 0, walked: 0, played: 0,
     stats: { picked: 0, ate: 0, drank: 0, collapses: 0 },
-    inv: createInventory(), surv: createSurvival(),
+    inv: createInventory(), surv: createSurvival(), crafted: {}, built: {}, cozy: null, held: null,
     saveTimer: 0, regrowTimer: 0, hudTimer: 0, near: null, pending: null, edgeTimer: 0, swimTimer: 0, resting: false, hintTimer: {}
   };
   let invUI = null;
+  const camp = createCamp({ ...env, colliders: env.colliders, onChange: () => { hud(); checkObjective(); if (invUI && G.mode === 'bag') invUI.render(); } });
 
   // ---------- objectives ----------
   const objState = () => ({
     walked: G.walked, picked: G.stats.picked, notes: G.notes.size, ate: G.stats.ate, drank: G.stats.drank,
-    leaves: count(G.inv, 'leaves'), fiber: count(G.inv, 'fiber'), sticks: count(G.inv, 'stick')
+    leaves: count(G.inv, 'leaves'), fiber: count(G.inv, 'fiber'), sticks: count(G.inv, 'stick'),
+    crafted: G.crafted, built: { campfire: camp.count('campfire'), shelter: camp.count('shelter'), chest: camp.count('chest'), bed: camp.count('bed') }, cooked: G.stats.cooked || 0
   });
   function showObjective(flash) { const o = objectiveText(G.objective, objState()); ui.objective(o.title, o.sub, flash); }
   function checkObjective() {
@@ -48,13 +53,14 @@ export function createGame(env) {
     $('bagCount').textContent = total(G.inv);
     $('btnJournal').hidden = G.notes.size === 0;
     $('restInfo').hidden = !G.resting;
+    if (G.held !== G.inv.equip.tool) { G.held = G.inv.equip.tool; hero.hold(G.held ? models.tool(G.held) : null); }
     if (force) showObjective(false);
   }
   function bagPop() { const b = $('btnBag'); b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop'); }
 
   // ---------- saving ----------
   function snapshot() {
-    return { x: player.x, z: player.z, yaw: player.yaw, notes: [...G.notes], taken: G.taken, stats: G.stats, inv: toJSON(G.inv), surv: G.surv.toJSON(), objective: G.objective, played: G.played };
+    return { x: player.x, z: player.z, yaw: player.yaw, notes: [...G.notes], taken: G.taken, stats: G.stats, inv: toJSON(G.inv), surv: G.surv.toJSON(), objective: G.objective, played: G.played, crafted: G.crafted, built: camp.toSave() };
   }
   const saveNow = () => store.saveGame(snapshot());
 
@@ -78,11 +84,13 @@ export function createGame(env) {
   function start(save) {
     // reset the world from any earlier game in this session
     for (const id of Object.keys(G.taken)) applyTaken(id, false);
-    Object.assign(G, { taken: {}, notes: new Set(), objective: 0, walked: 0, played: 0, stats: { picked: 0, ate: 0, drank: 0, collapses: 0 }, resting: false, pending: null, near: null });
+    Object.assign(G, { taken: {}, notes: new Set(), objective: 0, walked: 0, played: 0, stats: { picked: 0, ate: 0, drank: 0, collapses: 0 }, resting: false, pending: null, near: null, crafted: {}, cozy: null, held: undefined });
+    camp.endPlace(); camp.stopFishing(); camp.clear();
     G.inv = createInventory(save && save.inv);
     G.surv = createSurvival(save && save.surv);
     if (save) {
-      G.played = save.played; G.objective = save.objective; G.stats = { ...save.stats };
+      G.played = save.played; G.objective = save.objective; G.stats = { ...save.stats }; G.crafted = { ...save.crafted };
+      camp.load(save.built);
       for (const id of save.notes) if (JOURNAL[id]) G.notes.add(id);
       for (const [id, t] of Object.entries(save.taken)) if (items.has(id) || sources.has(id)) { G.taken[id] = t; applyTaken(id, true); }
       // a stage 1 save: picked items become "taken", the found-items counter goes into the bag
@@ -132,13 +140,16 @@ export function createGame(env) {
       if (d < s.reach && d + 0.3 < bd) { bd = d + 0.3; best = { kind: 'source', s, d }; }
     }
     const w = freshWaterNear() || seaWaterNear();
-    if (w && (!best || w.d < bd)) best = w;
+    if (w && (!best || w.d < bd)) { best = w; bd = w.d; }
+    const c = camp.target(G);
+    if (c && (!best || c.d < bd)) best = c;
     return best;
   }
   const label = t => t.kind === 'item' ? ITEMS[t.it.type].verb + ' ' + ITEMS[t.it.type].name.toLowerCase()
-    : t.kind === 'source' ? SOURCE[t.s.kind].label + (t.s.kind === 'palm' && G.inv.equip.tool !== 'stick' ? ' (needs a stick in hand)' : '')
-    : t.kind === 'water' ? 'Drink fresh water' : 'Taste the seawater';
-  const sameTarget = (a, b) => (!a && !b) || (a && b && a.kind === b.kind && (a.it || a.s || a.kind) === (b.it || b.s || b.kind));
+    : t.kind === 'source' ? SOURCE[t.s.kind].label + (SOURCE[t.s.kind].needs && G.inv.equip.tool !== SOURCE[t.s.kind].needs ? ' (needs ' + (SOURCE[t.s.kind].needs === 'axe' ? 'an axe' : 'a stick') + ' in hand)' : '')
+    : t.kind === 'water' ? (bagCount(G.inv, 'flask') ? 'Drink and fill your flasks' : 'Drink fresh water')
+    : t.kind === 'sea' ? 'Taste the seawater' : camp.label(t, G);
+  const sameTarget = (a, b) => (!a && !b) || (a && b && a.kind === b.kind && (a.it || a.s || a.b || a.kind) === (b.it || b.s || b.b || b.kind));
 
   function act(t) {
     if (t.kind === 'item') {
@@ -154,22 +165,31 @@ export function createGame(env) {
     } else if (t.kind === 'source') {
       const s = t.s, def = SOURCE[s.kind];
       if (def.needs && G.inv.equip.tool !== def.needs) {
-        ui.toast(count(G.inv, 'stick') ? 'Equip the long stick first: open your bag and put it IN HAND' : 'You need a long stick to reach the coconuts. Look under the jungle trees.');
+        const name = ITEMS[def.needs].name.toLowerCase();
+        ui.toast(count(G.inv, def.needs) ? 'Put the ' + name + ' in your hand first (bag → tap it → EQUIP)'
+          : def.needs === 'axe' ? 'You need an axe to chop trees. Craft one: bag → CRAFT' : 'You need a long stick to reach the coconuts. Look under the jungle trees.');
         audio.warn(); return;
       }
-      const n = def.amount[0] + Math.floor(Math.random() * (def.amount[1] - def.amount[0] + 1));
+      let n = def.amount[0] + Math.floor(Math.random() * (def.amount[1] - def.amount[0] + 1));
+      if (s.kind === 'fern' && G.inv.equip.tool === 'knife') n *= 2;   // the stone knife cuts more fiber
       if (!canAdd(G.inv, def.gives, n)) { ui.toast('Your bag is full'); audio.warn(); return; }
       add(G.inv, def.gives, n);
       const extra = def.also ? Object.entries(def.also).map(([k, v]) => add(G.inv, k, v) === 0 ? ' · +' + v + ' ' + ITEMS[k].name : '').join('') : '';
       take(s.id, def.regrow);
-      const fy = s.kind === 'palm' ? s.y + 7 : s.y + 0.8;
+      const fy = s.kind === 'palm' ? s.y + 7 : s.kind === 'tree' ? s.y + 1.2 : s.y + 0.8;
       fx.emit(def.fx, s.x, fy, s.z);
-      if (s.kind === 'palm') { audio.knock(); fx.emit('dust', player.x, player.y, player.z); } else audio.rustle();
+      if (s.kind === 'palm') { audio.knock(); fx.emit('dust', player.x, player.y, player.z); } else if (s.kind === 'tree') audio.knock(); else audio.rustle();
       ui.toast('+' + n + ' ' + ITEMS[def.gives].name + extra); bagPop();
     } else if (t.kind === 'water') {
       G.surv.drink(); G.stats.drank++;
       audio.gulp(); fx.emit('splash', t.x, t.y + 0.1, t.z);
-      ui.toast(G.surv.thirst >= 99 ? 'Fresh water. You are no longer thirsty.' : 'Fresh water! Thirst +25');
+      const empty = bagCount(G.inv, 'flask');
+      if (empty) { remove(G.inv, 'flask', empty); add(G.inv, 'waterflask', empty); }
+      ui.toast((G.surv.thirst >= 99 ? 'Fresh water. You are no longer thirsty.' : 'Fresh water! Thirst +25') + (empty ? ' · ' + empty + ' flask' + (empty > 1 ? 's' : '') + ' filled' : ''));
+    } else if (t.kind === 'fish') {
+      camp.cast(t); return;
+    } else if (t.kind === 'build') {
+      camp.use(t, G, () => { checkObjective(); hud(true); saveNow(); }); hud(); return;
     } else if (t.kind === 'sea') {
       G.surv.thirst = Math.max(0, G.surv.thirst - 4);
       audio.warn(); fx.emit('splash', t.x, t.y + 0.1, t.z);
@@ -182,22 +202,34 @@ export function createGame(env) {
   const invActions = {
     click: () => audio.click(),
     message: m => ui.toast(m),
-    changed: why => { if (why === 'equip') ui.toast('Long stick in hand'); hud(); checkObjective(); },
+    changed: why => { if (why === 'equip') ui.toast(ITEMS[G.inv.equip.tool].name + ' in hand'); hud(); checkObjective(); },
+    crafted: () => G.crafted,
+    craftStart: () => audio.craft(),
+    craftDone(r) {
+      if (!craft(G.inv, r, G.crafted)) { ui.toast('Could not craft: something is missing'); return; }
+      audio.pickup(); ui.toast('Crafted: ' + ITEMS[r.makes].name + (ITEMS[r.makes].builds ? ' (PLACE it from your bag)' : ITEMS[r.makes].equip ? ' (EQUIP it to use it)' : ''));
+      hud(); checkObjective(); saveNow();
+    },
     use(index) {
       const slot = G.inv.slots[index]; if (!slot) return false;
       const def = ITEMS[slot.id];
+      if (def.builds) { closeBag(); camp.startPlace(slot.id); G.mode = 'build'; input.setEnabled(true); return true; }
       if (!def.food) return false;
-      if (def.needs && !count(G.inv, def.needs)) { ui.toast('Too hard to open: you need a stone to crack it'); audio.warn(); return false; }
+      if (def.needs && !def.needs.some(n => count(G.inv, n))) { ui.toast('Too hard to open: you need a stone or a stone knife'); audio.warn(); return false; }
       remove(G.inv, slot.id, 1);
-      G.surv.eat(slot.id); G.stats.ate++;
-      if (def.needs) audio.crack(); audio.eat();
-      ui.toast(def.name + ': food +' + def.food.hunger + ', water +' + def.food.thirst);
+      if (def.after) add(G.inv, def.after, 1);   // a drunk flask comes back empty
+      G.surv.eat(slot.id);
+      if (def.food.hunger > 0) G.stats.ate++; else G.stats.drank++;
+      if (def.needs) audio.crack();
+      if (slot.id === 'waterflask') audio.gulp(); else audio.eat();
+      ui.toast(def.name + ': food +' + def.food.hunger + ', water +' + def.food.thirst + (def.food.harm ? ' · your stomach hurts (cook fish first!)' : ''));
+      if (def.food.harm) flashHurt();
       hud(); checkObjective(); saveNow();
       return true;
     }
   };
   function openBag() { if (G.mode !== 'play') return; G.mode = 'bag'; input.setEnabled(false); invUI.open(); }
-  function closeBag() { if (G.mode !== 'bag') return; invUI.close(); G.mode = 'play'; input.setEnabled(true); hud(true); }
+  function closeBag() { if (G.mode !== 'bag' || invUI.crafting) return; invUI.close(); G.mode = 'play'; input.setEnabled(true); hud(true); }
 
   // ---------- passing out ----------
   function collapse() {
@@ -205,10 +237,13 @@ export function createGame(env) {
     ui.closePanels(); $('collapse').hidden = false; audio.hurt();
     setTimeout(() => {
       G.surv.reset(AFTER_COLLAPSE);
-      player.place(L.spawn.x, L.spawn.z, L.spawn.yaw);
+      camp.stopFishing();
+      const home = camp.respawn() || L.spawn;   // your bed or shelter, else the beach
+      player.place(home.x, home.z, home.yaw);
       env.rig.yaw = player.yaw; env.rig.first = true;
       $('collapse').hidden = true; G.mode = 'play'; input.setEnabled(true); hud(true); saveNow();
     }, 3200);
+    $('collapseWhere').textContent = camp.respawn() ? 'You wake up at your camp. Your bag is still with you.' : 'You wake up on the beach. Your bag is still with you.';
   }
   const WARN = {
     hunger: { 30: 'You are getting hungry', 10: 'You are starving! Eat something (open your bag)' },
@@ -217,8 +252,14 @@ export function createGame(env) {
   };
 
   // ---------- every frame while playing ----------
-  function update(dt, inp, rig) {
-    if (inp.bag) { openBag(); return; }
+  function update(dt, inp, rig, time) {
+    if (G.mode === 'build') {
+      if (inp.pause) { camp.endPlace(); G.mode = 'play'; ui.toast('Building cancelled: the kit is still in your bag'); }
+      else if (inp.rotate) camp.rotate(Math.PI / 4);
+      else if (inp.interact) { if (camp.confirmPlace(G)) { G.mode = 'play'; checkObjective(); hud(true); saveNow(); } }
+      inp = { ...inp, interact: false, rest: false, bag: false };
+    }
+    if (inp.bag && G.mode === 'play') { openBag(); return; }
     // rest: sit down (R / REST); moving or jumping stands up again
     const moving = Math.hypot(inp.move.x, inp.move.y) > 0.2;
     if (inp.rest && player.mode === 'ground' && player.grounded) { G.resting = !G.resting; if (G.resting) ui.toast('Resting… energy comes back faster'); hud(); }
@@ -246,21 +287,26 @@ export function createGame(env) {
     if (inp.run && !canRun && moving && player.mode === 'ground') hint('norun', 'Too tired to run. Rest to get energy back', 12);
 
     // needs
-    G.surv.update(dt, { running: inp.run && canRun && player.mode === 'ground', moving: player.speed > 0.5, swimming: player.mode === 'swim', swimFast: inp.run, resting: G.resting, jumped });
+    G.surv.update(dt, { running: inp.run && canRun && player.mode === 'ground', moving: player.speed > 0.5, swimming: player.mode === 'swim', swimFast: inp.run, resting: G.resting, cozy: G.resting && !!G.cozy, jumped });
+    camp.update(dt, time, G, inp, env.camera.position);
+    if (G.mode !== 'play' && G.mode !== 'build') return;   // sleeping, chest open...
     for (const e of G.surv.events) {
       if (e.type === 'warn') { ui.toast(WARN[e.need][e.level]); audio.warn(); }
       else if (e.type === 'hurt' && e.cause === 'needs') flashHurt();
       else if (e.type === 'collapse') { collapse(); return; }
     }
 
+    // fishing takes over the action button while the line is out
+    if (camp.updateFishing(dt, inp, G, time)) { if (G.near) { G.near = null; ui.prompt(null); } inp = { ...inp, interact: false }; }
     // the action button
     let target = null;
-    if (!G.pending && player.mode !== 'swim' && !G.resting) target = findTarget();
+    if (!G.pending && player.mode !== 'swim' && !G.resting && G.mode === 'play' && !camp.fishing && !camp.cooking) target = findTarget();
     if (!sameTarget(target, G.near)) { G.near = target; ui.prompt(target && label(target), input.touch); input.showAct(!!target); }
     if (inp.interact && target) {
       const low = target.kind === 'water' || target.kind === 'sea' || (target.kind === 'source' && SOURCE[target.s.kind].kneel);
-      if (low) hero.kneel(target.kind === 'water' ? 1.4 : 0.9); else hero.reach();
-      G.pending = { t: target, wait: low ? 0.55 : 0.32 };
+      const chop = target.kind === 'source' && SOURCE[target.s.kind].chop && G.inv.equip.tool === 'axe';
+      if (chop) { hero.chop(1.3); audio.knock(); } else if (low) hero.kneel(target.kind === 'water' ? 1.4 : 0.9); else if (target.kind !== 'build' && target.kind !== 'fish') hero.reach();
+      G.pending = { t: target, wait: chop ? 1.25 : low ? 0.55 : target.kind === 'build' || target.kind === 'fish' ? 0.05 : 0.32 };
       ui.prompt(null); input.showAct(false); G.near = null;
     }
     if (G.pending) { G.pending.wait -= dt; if (G.pending.wait <= 0) { const t = G.pending.t; G.pending = null; act(t); } }
@@ -276,7 +322,17 @@ export function createGame(env) {
   // bag button and closing keys
   $('btnBag').addEventListener('click', () => openBag());
   $('btnInvClose').addEventListener('click', () => closeBag());
-  addEventListener('keydown', e => { if (G.mode === 'bag' && ['KeyI', 'Tab', 'Escape'].includes(e.code)) { e.preventDefault(); closeBag(); } });
+  addEventListener('keydown', e => {
+    if (G.mode === 'bag' && ['KeyI', 'Tab', 'Escape'].includes(e.code)) { e.preventDefault(); closeBag(); }
+    else if (G.mode === 'chest' && ['Escape', 'KeyE', 'KeyI'].includes(e.code)) { e.preventDefault(); camp.closeChest(G); hud(true); }
+  });
+  // building bar buttons (touch and mouse)
+  $('btnBuildRot').addEventListener('click', () => camp.rotate(Math.PI / 4));
+  $('btnBuildOk').addEventListener('click', () => { if (G.mode === 'build' && camp.confirmPlace(G)) { G.mode = 'play'; checkObjective(); hud(true); saveNow(); } });
+  $('btnBuildCancel').addEventListener('click', () => { if (G.mode === 'build') { camp.endPlace(); G.mode = 'play'; ui.toast('Building cancelled: the kit is still in your bag'); } });
+  // chest
+  $('chest').addEventListener('click', e => { if (e.target.closest('.slot')) camp.chestClick(e, G); });
+  $('btnChestClose').addEventListener('click', () => { camp.closeChest(G); hud(true); saveNow(); });
 
-  return { G, start, update, saveNow, hud, openBag, closeBag, objState, act, findTarget };
+  return { G, start, update, saveNow, hud, openBag, closeBag, objState, act, findTarget, camp };
 }

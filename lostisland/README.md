@@ -1,9 +1,9 @@
 # LOST ISLAND
 
 A 3D survival and exploration game for the browser (phones, tablets and computers). You wake up on the beach of
-a mysterious tropical island after a shipwreck. **Stages 1 and 2 of 7 are built**: the island, the castaway, movement,
+a mysterious tropical island after a shipwreck. **Stages 1–3 of 7 are built**: the island, the castaway, movement,
 swimming, the first story clue, menus, settings and saving (stage 1); hunger, thirst, energy, health, gathering and the
-bag/inventory (stage 2).
+bag/inventory (stage 2); crafting 8 recipes, tools in hand, fishing, cooking, and building a camp (stage 3).
 
 ## Technology (and why)
 - **three.js** (version 0.187, MIT licence), a widely used WebGL 3D engine. It runs in any modern browser, so one
@@ -40,6 +40,8 @@ the phone upright shows a "turn your phone sideways" screen and pauses the game.
 | Pick up / gather / drink / read | E | ✋ button (appears when something is in reach) |
 | Bag (inventory) | I or Tab | 🎒 button (top right) |
 | Rest (sit down) | R | REST button |
+| Craft | I, then the CRAFT tab | 🎒, then CRAFT |
+| Building: rotate / place / cancel | Q / E / Esc | ⟳ / PLACE / ✕ on the building bar |
 | Pause | Esc or P | II button |
 
 ## Where every file belongs
@@ -52,7 +54,8 @@ lostisland/
     js/main.js                  start-up (builds the world behind the loading bar) and the game loop
     js/game.js                  the rules of play: bag, needs, gathering, eating, drinking, resting, passing out, saving
     js/ui.js                    menus, settings panel, HUD, messages, journal reader
-    js/inventory-ui.js          the bag screen: slots, details, EAT / EQUIP, drag and drop
+    js/inventory-ui.js          the bag screen: slots, details, EAT / EQUIP / PLACE, drag and drop, the CRAFT tab
+    js/camp.js                  your camp: placing buildings, campfire fire and light, cooking, chest, sleeping, fishing
     js/core/noise.js            seeded random numbers and simplex noise
     js/core/island.js           the island's shape: heights, slopes, surfaces (sand/grass/rock/dirt), water
     js/core/scatter.js          where palms, trees, bushes, grass, rocks and items go; collision circles
@@ -63,6 +66,8 @@ lostisland/
     js/core/items.js            every item: name, description, stack size, food values
     js/core/inventory.js        the bag: 20 slots, stacking, drag-and-drop moves, the IN HAND slot
     js/core/survival.js         health, hunger, thirst, energy: rates, eating, drinking, falls, passing out
+    js/core/recipes.js          the 8 recipes: costs, crafting times, what unlocks what
+    js/core/structures.js       buildings: size, where they may stand (dry, flat, nothing in the way), collisions
     js/world/textures.js        procedural textures painted on canvases (tileable)
     js/world/sky.js             sky dome with sun and clouds, sunlight + shadows, fog
     js/world/terrain.js         the ground mesh with blended sand/grass/rock/dirt and wet sand
@@ -70,7 +75,8 @@ lostisland/
     js/world/vegetation.js      palms, jungle trees, bushes, ferns, grass (instanced, swaying in the wind)
     js/world/props.js           rocks, pebbles and shells, the shipwreck, pick-up items
     js/world/icons.js           bag icons, drawn in code
-    js/world/fx.js              particle bursts (leaves, berries, water splashes, sparkles, dust)
+    js/world/fx.js              particle bursts (leaves, berries, splashes, sparkles, dust, wood chips, embers, steam)
+    js/world/build-models.js    campfire, shelter, chest, leaf bed, the placement preview, tools in the hand, fishing float
     js/player/character.js      the castaway: jointed body and code animations
     js/player/controller.js     movement physics: walk, run, crouch, jump, slopes, swimming, collisions
     js/player/camera.js         third-person camera that never goes into the ground or water
@@ -102,7 +108,8 @@ Changing it in Settings saves the game and reloads the page.
    - Picking things up, the first journal page, menus, settings, saving.
 2. **Survival: done.** Hunger, thirst, energy and health; gathering leaves, berries, fiber, sticks and coconuts; fresh water at
    the lake; a 20-slot bag with icons, stacks, drag-and-drop and an IN HAND slot; resting; falls; passing out.
-3. **Crafting:** recipes, tools, campfire, shelter.
+3. **Crafting: done.** 8 recipes with costs, times and unlocks; stone knife, axe, fishing rod, coconut flask; campfire,
+   shelter, chest and leaf bed placed with a preview; chopping, fishing, cooking, storing, sleeping, waking at your camp.
 4. **World expansion:** jungle paths, the lake, the mountain, the abandoned camp, the secret ruins. The terrain for the
    lake and mountain already exists; their content does not yet.
 5. **Immersion:** day/night cycle (the sky code is ready for it), weather, wildlife, music.
@@ -120,9 +127,25 @@ Changing it in Settings saves the game and reloads the page.
 At zero hunger or thirst you lose health slowly. A fall faster than 11.5 m/s hurts. If health reaches zero you pass out
 and wake up on the beach with your bag. Gathered plants and picked-up items grow back after 4–10 minutes of play.
 
+## How crafting works
+| Recipe | Costs | Unlocks after | What it does |
+|---|---|---|---|
+| Stone knife | 2 stone, 1 fiber | – | In hand: double fiber from ferns; opens coconuts |
+| Campfire kit | 5 stone, 2 driftwood, 2 leaves | – | Cook raw fish (2.5 s each); sit by it to recover faster |
+| Fishing rod | 2 sticks, 3 fiber | knife | In hand at the shore or lake: cast, wait for the bite, pull in time |
+| Wooden axe | 1 stick, 2 stone, 2 fiber | knife | In hand: chop jungle trees for wood (they grow back) |
+| Coconut flask | 1 coconut, 1 fiber | knife | Filled when you drink at the lake; drink from the bag anywhere |
+| Shelter kit | 8 wood, 10 leaves, 4 fiber | axe | Rest inside to recover faster; you wake up here after passing out |
+| Chest kit | 6 wood, 2 fiber | axe | 12 slots of storage, kept in the save |
+| Leaf bed kit | 8 leaves, 4 fiber, 3 wood | shelter | Sleep: full energy, +25 health, the game is saved, you wake up here |
+
+Only items in the bag are used: the tool in your hand never is. Kits are PLACEd from the bag: a green preview means the
+spot is good, red tells you why not (water, too steep, something in the way).
+
 ## Honest limits
 - **The character:** a stylised jointed figure made in code, not a professionally modelled and rigged character. It can
   be swapped for a licensed (for example CC0) model later.
-- **Crafting:** sticks, stones, leaves, fiber and driftwood have no use yet besides objectives and coconuts. Crafting comes in stage 3.
+- **Building:** whole kits only (campfire, shelter, chest, bed). Floors, walls and roofs piece by piece, and taking buildings down again, are not built yet.
+- **Tools never wear out**, and there is no drop button.
 - **Fixed time of day:** a warm afternoon. Day and night come in stage 5.
 - **Speed:** not yet measured on a real phone or PC. The automatic quality levels are estimates.

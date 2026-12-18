@@ -29,7 +29,7 @@
     <button id="btnSettingsT" class="ghost">SETTINGS</button>
     <button id="btnCredits" class="ghost">CREDITS</button>
   </nav>
-  <p class="foot">Stage 2 preview · Saves on this device only</p>
+  <p class="foot">Stage 3 preview · Saves on this device only</p>
 </div>
 
 <!-- HUD -->
@@ -43,6 +43,14 @@
   </div>
   <div id="compass" aria-hidden="true"><div id="compassStrip"></div><i class="tick"></i></div>
   <div id="restInfo" hidden>Resting… move to stand up</div>
+  <div id="actionBar" hidden><span id="actionText"></span></div>
+  <div id="buildBar" hidden>
+    <span><b id="buildName"></b><small id="buildHint"></small></span>
+    <span class="keys"><kbd>Q</kbd> rotate <kbd>E</kbd> place <kbd>Esc</kbd> cancel</span>
+    <button id="btnBuildRot" class="ghost mini" aria-label="Rotate">⟳</button>
+    <button id="btnBuildOk" class="mini" aria-label="Place here">PLACE</button>
+    <button id="btnBuildCancel" class="ghost mini" aria-label="Cancel">✕</button>
+  </div>
   <button id="btnBag" aria-label="Open bag"><svg viewBox="0 0 24 24"><path d="M9 6V5a3 3 0 0 1 6 0v1h2.5A1.5 1.5 0 0 1 19 7.4l1 12A2.4 2.4 0 0 1 17.6 22H6.4A2.4 2.4 0 0 1 4 19.4l1-12A1.5 1.5 0 0 1 6.5 6zm1.6 0h2.8V5a1.4 1.4 0 0 0-2.8 0z"/></svg><b id="bagCount">0</b></button>
   <div id="fps" hidden></div>
   <div id="prompt" hidden><kbd id="promptKey">E</kbd><span id="promptText"></span></div>
@@ -50,7 +58,7 @@
   <div id="hint" hidden>
     <b>CONTROLS</b>
     <span><kbd>W A S D</kbd> move</span><span><kbd>Shift</kbd> run</span><span><kbd>Space</kbd> jump</span>
-    <span><kbd>C</kbd> crouch</span><span><kbd>E</kbd> pick up / use</span><span><kbd>I</kbd> bag</span><span><kbd>R</kbd> rest</span><span><kbd>Mouse</kbd> look · <kbd>Wheel</kbd> zoom</span><span><kbd>Esc</kbd> pause</span>
+    <span><kbd>C</kbd> crouch</span><span><kbd>E</kbd> pick up / use</span><span><kbd>I</kbd> bag &amp; craft</span><span><kbd>R</kbd> rest</span><span><kbd>Mouse</kbd> look · <kbd>Wheel</kbd> zoom</span><span><kbd>Esc</kbd> pause</span>
   </div>
   <div id="hintTouch" hidden><b>CONTROLS</b><span>Left side: move</span><span>Right side: look</span><span>Buttons: jump, run, crouch, rest, use · 🎒 bag</span></div>
   <button id="btnPauseHud" aria-label="Pause">II</button>
@@ -69,8 +77,22 @@
 <!-- BAG (inventory) -->
 <div id="inv" class="panel-wrap" hidden>
   <div class="panel inv-panel">
-    <div class="inv-head"><h2>BAG</h2><span id="invFree"></span><button id="btnInvClose" class="ghost mini" aria-label="Close bag">CLOSE</button></div>
-    <div class="inv-body">
+    <div class="inv-head">
+      <div class="tabs" role="tablist"><button id="tabBag" class="tab on" role="tab">BAG</button><button id="tabCraft" class="tab" role="tab">CRAFT</button></div>
+      <span id="invFree"></span><button id="btnInvClose" class="ghost mini" aria-label="Close bag">CLOSE</button>
+    </div>
+    <div class="craft-pane" id="craftPane" hidden>
+      <div class="craft-list" id="craftList"></div>
+      <div class="craft-info" id="craftInfo">
+        <img id="craftIcon" alt="">
+        <b id="craftName"></b>
+        <p id="craftDesc"></p>
+        <div class="craft-needs" id="craftNeeds"></div>
+        <div class="bar craft-bar" id="craftBarWrap" hidden><i id="craftBar"></i></div>
+        <button id="btnCraft">CRAFT</button>
+      </div>
+    </div>
+    <div class="inv-body" id="bagPane">
       <div class="inv-side">
         <small>IN HAND</small>
         <div class="slot equip" id="equipTool" data-equip="tool" title="Tool slot: drag a stick here"></div>
@@ -90,8 +112,22 @@
   </div>
 </div>
 
+<!-- CHEST -->
+<div id="chest" class="panel-wrap" hidden>
+  <div class="panel chest-panel">
+    <div class="inv-head"><h2>CHEST</h2><span>Tap a stack to move it across</span><button id="btnChestClose" class="ghost mini">CLOSE</button></div>
+    <div class="chest-body">
+      <div><small>IN THE CHEST</small><div class="chest-grid" id="chestGrid"></div></div>
+      <div><small>YOUR BAG</small><div class="chest-grid bag" id="chestBag"></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- SLEEPING -->
+<div id="sleep" hidden><b>Zzz…</b><span>You sleep on your leaf bed.</span></div>
+
 <!-- PASSED OUT -->
-<div id="collapse" hidden><b>You passed out…</b><span>You wake up on the beach. Your bag is still with you.</span></div>
+<div id="collapse" hidden><b>You passed out…</b><span id="collapseWhere">You wake up on the beach. Your bag is still with you.</span></div>
 <div id="hurt"></div>
 
 <!-- PAUSE -->

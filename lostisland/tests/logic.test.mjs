@@ -9,6 +9,9 @@ import { OBJECTIVES, advance, objectiveText, JOURNAL, ITEMS, SOURCE } from '../w
 import { ITEMS as ITEM_DEFS, CARRY } from '../web/js/core/items.js';
 import { createInventory, add, remove, count, move, equip, unequip, canAdd, toJSON, SLOTS } from '../web/js/core/inventory.js';
 import { createSurvival, RATES, START } from '../web/js/core/survival.js';
+import { RECIPES, recipe, unlocked, missing, canCraft, craft } from '../web/js/core/recipes.js';
+import { STRUCTURES, canPlace, structureColliders, cleanStructures, baseHeight } from '../web/js/core/structures.js';
+import { transfer, bagCount } from '../web/js/core/inventory.js';
 import * as THREE from '../web/vendor/three.module.js';
 import { createProps } from '../web/js/world/props.js';
 
@@ -189,7 +192,7 @@ test('graphics quality: phones get lighter settings than computers; every level 
 });
 
 test('objectives: look around -> gather -> shipwreck -> eat -> fresh water -> supplies', () => {
-  const st = (o = {}) => ({ walked: 0, picked: 0, notes: 0, ate: 0, drank: 0, leaves: 0, fiber: 0, sticks: 0, ...o });
+  const st = (o = {}) => ({ walked: 0, picked: 0, notes: 0, ate: 0, drank: 0, leaves: 0, fiber: 0, sticks: 0, crafted: {}, built: {}, cooked: 0, ...o });
   assert.strictEqual(advance(0, st({ walked: 2 })).index, 0);
   assert.strictEqual(advance(0, st({ walked: 20 })).index, 1);
   assert.match(objectiveText(1, st({ picked: 2 })).sub, /2\/3/);
@@ -199,7 +202,12 @@ test('objectives: look around -> gather -> shipwreck -> eat -> fresh water -> su
   assert.match(objectiveText(4, st()).sub, /north-west/);
   assert.strictEqual(advance(4, st({ drank: 1 })).index, 5);
   assert.match(objectiveText(5, st({ leaves: 2, fiber: 3, sticks: 9 })).sub, /Leaves 2\/5 · Fiber 3\/3 · Sticks 2\/2/);
-  const end = advance(5, st({ leaves: 5, fiber: 3, sticks: 2 }));
+  assert.strictEqual(advance(5, st({ leaves: 5, fiber: 3, sticks: 2 })).index, 6, 'next: make your first tool');
+  assert.match(objectiveText(6, st()).title, /first tool/);
+  assert.strictEqual(advance(6, st({ crafted: { knife: 1 } })).index, 7, 'next: build a campfire');
+  assert.strictEqual(advance(7, st({ built: { campfire: 1 } })).index, 8, 'next: cook a fish');
+  assert.strictEqual(advance(8, st({ cooked: 1 })).index, 9, 'next: build a shelter');
+  const end = advance(9, st({ built: { shelter: 1 } }));
   assert.ok(end.changed && end.index === OBJECTIVES.length - 1, 'last objective stays');
   data.items.filter(i => i.type === 'note').forEach(n => assert.ok(JOURNAL[n.id] && JOURNAL[n.id].body.length));
   data.items.forEach(i => assert.ok(ITEMS[i.type], i.type));
@@ -216,7 +224,7 @@ test('items: every carried item has a name, a description and a stack size; food
   for (const id of CARRY) {
     const d = ITEM_DEFS[id];
     assert.ok(d.name && d.desc && d.stack >= 1, id);
-    if (d.kind === 'food') assert.ok(d.food.hunger > 0 && d.food.thirst >= 0, id);
+    if (d.kind === 'food') assert.ok(d.food.hunger >= 0 && d.food.thirst >= 0 && d.food.hunger + d.food.thirst > 0, id);
   }
   assert.ok(!CARRY.includes('note'), 'journal pages are not bag items');
 });
@@ -322,10 +330,133 @@ test('gathering places: berry bushes, ferns and palms exist; sticks lie under tr
 test('saves: stage 2 fields are cleaned; a stage 1 save keeps working', () => {
   const c = cleanSave({ v: 1, taken: { 'bush-3': 120, 'note-captain-1': -50, '__proto__': 1, 'x': 2 }, stats: { ate: 2, drank: 'a' }, inv: { slots: [] }, surv: 5 });
   assert.deepStrictEqual(c.taken, { 'bush-3': 120, 'note-captain-1': -1 });
-  assert.deepStrictEqual(c.stats, { picked: 0, ate: 2, drank: 0, collapses: 0 });
+  assert.deepStrictEqual(c.stats, { picked: 0, ate: 2, drank: 0, collapses: 0, cooked: 0, slept: 0, fish: 0 });
   assert.strictEqual(c.surv, null);
   const old = cleanSave({ v: 1, x: 3, z: 4, picked: ['coconut-3', 'note-captain-1'], notes: ['note-captain-1'], counts: { coconut: 2 }, objective: 3 });
   assert.deepStrictEqual(old.picked, ['coconut-3', 'note-captain-1']); assert.strictEqual(old.counts.coconut, 2); assert.strictEqual(old.inv, null);
+});
+
+
+// ---------- stage 3: crafting and building ----------
+const fullInv = () => { const inv = createInventory(); for (const [id, n] of [['stone', 20], ['fiber', 30], ['driftwood', 8], ['leaves', 30], ['stick', 8], ['wood', 30], ['coconut', 3]]) add(inv, id, n); return inv; };
+
+test('recipes: all 8 from the brief exist, each makes a real item with a cost and a time; unlocks form a path', () => {
+  assert.strictEqual(RECIPES.length, 8);
+  const makes = RECIPES.map(r => r.makes).sort();
+  assert.deepStrictEqual(makes, ['axe', 'bedKit', 'campfireKit', 'chestKit', 'flask', 'knife', 'rod', 'shelterKit'].sort());
+  for (const r of RECIPES) {
+    assert.ok(ITEM_DEFS[r.makes] && r.time > 0 && Object.keys(r.needs).length, r.id);
+    Object.keys(r.needs).forEach(id => assert.ok(ITEM_DEFS[id], r.id + ' needs ' + id));
+    r.after.forEach(a => assert.ok(recipe(a), r.id + ' unlock'));
+  }
+  const crafted = {};
+  assert.deepStrictEqual(RECIPES.filter(r => unlocked(r, crafted)).map(r => r.id), ['knife', 'campfire'], 'start: knife and campfire');
+  crafted.knife = 1; assert.ok(unlocked(recipe('axe'), crafted) && unlocked(recipe('rod'), crafted) && !unlocked(recipe('shelter'), crafted));
+  crafted.axe = 1; assert.ok(unlocked(recipe('shelter'), crafted) && !unlocked(recipe('bed'), crafted));
+  crafted.shelter = 1; assert.ok(unlocked(recipe('bed'), crafted));
+});
+
+test('crafting: uses exactly the ingredients, refuses when short or locked, never uses the tool in hand', () => {
+  const inv = createInventory(); add(inv, 'stone', 1); add(inv, 'fiber', 1);
+  const crafted = {};
+  assert.deepStrictEqual(missing(inv, recipe('knife')).map(m => [m.id, m.have, m.need]), [['stone', 1, 2]]);
+  assert.ok(!craft(inv, recipe('knife'), crafted)); assert.strictEqual(bagCount(inv, 'stone'), 1, 'nothing used on failure');
+  add(inv, 'stone', 1);
+  assert.ok(craft(inv, recipe('knife'), crafted));
+  assert.deepStrictEqual([bagCount(inv, 'stone'), bagCount(inv, 'fiber'), bagCount(inv, 'knife'), crafted.knife], [0, 0, 1, 1]);
+  assert.ok(!craft(inv, recipe('shelter'), {}), 'locked');
+  // the only stick is in the hand: the rod cannot use it
+  const b = createInventory(); add(b, 'stick', 2); add(b, 'fiber', 3); equip(b, 0);
+  assert.strictEqual(b.equip.tool, 'stick');
+  assert.ok(!canCraft(b, recipe('rod'), { knife: 1 }), 'stick in hand does not count');
+  assert.ok(missing(b, recipe('rod')).some(m => m.id === 'stick'));
+  // a full bag: crafting still works when the ingredients free a slot, otherwise not
+  const f = createInventory();
+  for (let i = 0; i < SLOTS - 2; i++) f.slots[i] = { id: 'driftwood', n: 10 };
+  f.slots[SLOTS - 2] = { id: 'stone', n: 2 }; f.slots[SLOTS - 1] = { id: 'fiber', n: 1 };
+  assert.ok(craft(f, recipe('knife'), {}), 'used-up stacks make room');
+  f.slots[SLOTS - 2] = { id: 'stone', n: 5 }; f.slots[SLOTS - 1] = { id: 'fiber', n: 5 };
+  f.slots.forEach((s, i) => { if (s && s.id === 'knife') f.slots[i] = { id: 'driftwood', n: 10 }; });
+  assert.ok(!canCraft(f, recipe('knife'), {}), 'no room for the knife');
+});
+
+test('chest storage: 12 slots, whole stacks move across, nothing is lost when the other side is full', () => {
+  const chest = createInventory(null, 12), bag = createInventory();
+  assert.strictEqual(chest.slots.length, 12);
+  add(bag, 'stone', 15); add(bag, 'wood', 30);
+  assert.strictEqual(transfer(bag, 0, chest), 15); assert.strictEqual(bagCount(chest, 'stone'), 15); assert.strictEqual(bag.slots[0], null);
+  for (let i = 0; i < 12; i++) chest.slots[i] = { id: 'leaves', n: 40 };
+  assert.strictEqual(transfer(bag, 1, chest), 0); assert.strictEqual(bagCount(bag, 'wood'), 30, 'kept in the bag');
+  const saved = createInventory({ slots: [{ id: 'stone', n: 3 }, { id: 'hack', n: 1 }] }, 12);
+  assert.strictEqual(saved.slots.length, 12); assert.strictEqual(saved.slots.filter(Boolean).length, 1);
+});
+
+test('placing buildings: dry flat ground only, not inside trees, rocks, the wreck or other buildings', () => {
+  const s = data.landmarks.spawn;
+  // find a free, flat, dry spot near the start for each building
+  const spot = type => { for (let r = 4; r < 40; r += 1) for (let a = 0; a < 6.28; a += 0.3) { const x = s.x + Math.cos(a) * r, z = s.z - Math.abs(Math.sin(a) * r); if (canPlace(type, x, z, world, []).ok) return { x, z }; } };
+  for (const t of Object.keys(STRUCTURES)) assert.ok(spot(t), 'room for a ' + t + ' near the start');
+  // in the sea
+  assert.match(canPlace('campfire', 0, 220, world, []).reason, /water/);
+  // on the steepest cliff
+  let steep = null, m = 0;
+  for (let x = 20; x < 130; x += 1) for (let z = -150; z < -30; z += 1) { const v = island.slopeAt(x, z); if (v > m && island.heightAt(x, z) > 3) { m = v; steep = { x, z }; } }
+  assert.match(canPlace('shelter', steep.x, steep.z, world, []).reason, /steep/);
+  // against a tree trunk
+  const tree = data.trees.find(t => island.slopeAt(t.x, t.z) < 0.1);
+  assert.match(canPlace('chest', tree.x + 0.3, tree.z, world, []).reason, /in the way/);
+  // too close to your own campfire
+  const c = spot('campfire'), built = [{ id: 'b1', type: 'campfire', x: c.x, z: c.z, rot: 0 }];
+  assert.match(canPlace('chest', c.x + 0.5, c.z, world, built).reason, /campfire/);
+  assert.ok(baseHeight('shelter', c.x, c.z, island) <= island.heightAt(c.x, c.z) + 1e-9, 'stands on the lowest point');
+});
+
+test('built things block walking (a shelter can be walked into); colliders can be removed for a new game', () => {
+  const s = data.landmarks.spawn, grid = colliderGrid([]);
+  const fire = { id: 'b1', type: 'campfire', x: s.x, z: s.z - 10, rot: 0 };
+  structureColliders(fire).forEach(c => grid.add(c));
+  const p = grid.resolve(fire.x + 0.2, fire.z, 0.32);
+  assert.ok(Math.hypot(p.x - fire.x, p.z - fire.z) >= STRUCTURES.campfire.radius * 0.75 + 0.32 - 1e-9, 'pushed out of the campfire');
+  const sh = { id: 'b2', type: 'shelter', x: s.x + 10, z: s.z - 10, rot: 0 };
+  structureColliders(sh).forEach(c => grid.add(c));
+  const inside = grid.resolve(sh.x, sh.z, 0.32);
+  assert.ok(Math.hypot(inside.x - sh.x, inside.z - sh.z) < 1e-9, 'standing inside the shelter is allowed');
+  grid.removeStructures();
+  const free = grid.resolve(fire.x + 0.2, fire.z, 0.32);
+  assert.ok(Math.abs(free.x - fire.x - 0.2) < 1e-9, 'removed');
+});
+
+test('saved buildings are cleaned: unknown types, bad numbers and too many are dropped', () => {
+  const list = cleanStructures([{ type: 'campfire', x: 3, z: 4, rot: 1 }, { type: 'castle', x: 0, z: 0 }, { type: 'chest', x: 'a', z: 1 }, { type: 'bed', x: 1e9, z: -1e9, rot: NaN }, null]);
+  assert.strictEqual(list.length, 2);
+  assert.deepStrictEqual([list[1].x, list[1].z, list[1].rot], [250, -250, 0]);
+  assert.strictEqual(cleanStructures(new Array(200).fill({ type: 'bed', x: 0, z: 0 })).length, 60);
+  assert.deepStrictEqual(cleanStructures('nope'), []);
+  const c = cleanSave({ v: 1, crafted: { knife: 2, '<x>': 1, axe: 'a' }, built: [{ type: 'bed', x: 1, z: 2 }] });
+  assert.deepStrictEqual(c.crafted, { knife: 2, axe: 0 }); assert.strictEqual(c.built.length, 1);
+});
+
+test('food from crafting: cooked fish is the best meal; raw fish hurts a little; a water flask refills thirst', () => {
+  const s = createSurvival({ hunger: 30, thirst: 30, health: 80 });
+  s.eat('cookedfish'); assert.strictEqual(s.hunger, 30 + ITEM_DEFS.cookedfish.food.hunger);
+  const before = s.health; s.eat('rawfish'); assert.strictEqual(s.health, before - ITEM_DEFS.rawfish.food.harm);
+  s.eat('waterflask'); assert.ok(s.thirst >= 30 + 30);
+  assert.strictEqual(ITEM_DEFS.waterflask.after, 'flask');
+  const best = Object.entries(ITEM_DEFS).filter(([, d]) => d.food).sort((a, b) => b[1].food.hunger - a[1].food.hunger)[0][0];
+  assert.strictEqual(best, 'cookedfish');
+});
+
+test('resting by a fire or in a shelter heals and restores energy faster than resting in the open', () => {
+  const a = createSurvival({ health: 50, energy: 20 }), b = createSurvival({ health: 50, energy: 20 });
+  for (let i = 0; i < 3; i++) { a.update(1, { resting: true }); b.update(1, { resting: true, cozy: true }); }
+  assert.ok(b.energy > a.energy && b.health > a.health, JSON.stringify([a.toJSON(), b.toJSON()]));
+});
+
+test('jungle trees can be chopped (with an axe) and every source names an existing item', () => {
+  const trees = data.sources.filter(x => x.kind === 'tree');
+  assert.strictEqual(trees.length, data.trees.length);
+  assert.strictEqual(SOURCE.tree.needs, 'axe'); assert.strictEqual(SOURCE.tree.gives, 'wood');
+  assert.ok(ITEM_DEFS.coconut.needs.includes('knife'), 'a stone knife also opens coconuts');
 });
 
 console.log(`\n${passed} passed, ${failed} failed`);
