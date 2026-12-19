@@ -1,0 +1,170 @@
+// LOST ISLAND: the castaway as a realistic 3D model (assets/castaway.glb).
+// The model and its animations were made with Ara 3D Gen from MakeHuman data (CC0) and CMU motion capture
+// (free to use, see assets/CASTAWAY-LICENSE.txt). It has a full skeleton (69 bones, with fingers), skin, eyes,
+// teeth, hair and clothes. This file gives it the same controls as the code-built body in character.js, so the
+// game does not need to know which one it is talking to.
+import * as THREE from '../../vendor/three.module.js';
+import { GLTFLoader } from '../../vendor/addons/GLTFLoader.js';
+
+/** Reads the model file. Returns null if it cannot be loaded (the game then uses the code-built body). */
+export async function loadCastawayModel(source) {
+  try {
+    let buf;
+    if (source instanceof ArrayBuffer) buf = source;
+    else {
+      const res = await fetch(source);
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      buf = await res.arrayBuffer();
+    }
+    return await new GLTFLoader().parseAsync(buf, '');
+  } catch (e) {
+    console.warn('castaway model not loaded, using the built-in body:', e && e.message);
+    return null;
+  }
+}
+
+// clip names in the model file
+const CLIP = {
+  idle: 'Idle', walk: 'Walk', run: 'Run', crouch: 'Crouch idle', jumpUp: 'Jump start', air: 'Jump (in air)', land: 'Jump land',
+  swim: 'Swim forward (front crawl)', tread: 'Tread water', pick: 'Pick up (ground)', chop: 'Sword slash', hit: 'Hit reaction',
+  down: 'Knockdown', getUp: 'Get up (from back)', sleep: 'Sleep'
+};
+const WALK_SPEED = 1.45, RUN_SPEED = 5.6;   // metres per second at which the clips' feet do not slide
+
+export function createModelCharacter(gltf, opts = {}) {
+  const root = new THREE.Group(); root.name = 'castaway';
+  const model = gltf.scene;
+  root.add(model);
+  model.traverse(o => {
+    if (o.isMesh) {
+      o.castShadow = !!opts.shadows; o.receiveShadow = false;
+      o.frustumCulled = false;   // skinned meshes move away from their bind box
+      // the 34 face-expression shapes are never used here: dropping them saves phones a lot of work every frame
+      if (o.geometry && o.geometry.morphAttributes && Object.keys(o.geometry.morphAttributes).length) {
+        o.geometry.morphAttributes = {}; o.morphTargetInfluences = undefined; o.morphTargetDictionary = undefined;
+      }
+      const m = o.material;
+      if (m && m.isMeshStandardMaterial) {
+        if (/hair|eyebrow|eyelash/i.test(m.name)) { m.alphaTest = Math.max(m.alphaTest || 0, 0.35); m.transparent = false; m.depthWrite = true; }
+        m.envMapIntensity = 0.8;
+        // the cloth weave in the clothes' bump maps is very strong close up: soften it
+        if (m.normalMap && /shirt|shorts|pants|trousers/i.test(m.name)) m.normalScale.set(0.25, 0.25);
+      }
+    }
+  });
+  const bone = n => model.getObjectByName(n);
+  const head = bone('Head'), hand = bone('RightHand');
+
+  // ---------- animation ----------
+  const mixer = new THREE.AnimationMixer(model);
+  const clips = {};
+  for (const [k, name] of Object.entries(CLIP)) {
+    const c = gltf.animations.find(a => a.name === name);
+    if (!c) continue;
+    c.tracks = c.tracks.filter(t => !t.name.endsWith('.morphTargetInfluences'));   // the face shapes were dropped above
+    clips[k] = c;
+  }
+  const act = {};
+  for (const k of ['idle', 'walk', 'run', 'crouch', 'air', 'swim', 'tread', 'sleep']) {
+    if (!clips[k]) continue;
+    act[k] = mixer.clipAction(clips[k]); act[k].play(); act[k].setEffectiveWeight(0);
+  }
+  // one-shot moves, played over the loops
+  const once = {};
+  for (const k of ['jumpUp', 'land', 'pick', 'chop', 'hit', 'down']) {
+    if (!clips[k]) continue;
+    const a = mixer.clipAction(clips[k]); a.setLoop(k === 'chop' ? THREE.LoopRepeat : THREE.LoopOnce, Infinity); a.clampWhenFinished = true;
+    once[k] = a;
+  }
+  const w = { idle: 1, walk: 0, run: 0, crouch: 0, air: 0, swim: 0, tread: 0, sleep: 0 };
+  const st = { pickT: 0, chopT: 0, hurtT: 0, landT: 0, grounded: true, down: false };
+  const ease = (cur, target, rate, dt) => cur + (target - cur) * (1 - Math.exp(-rate * dt));
+
+  function playOnce(k, fade = 0.15, speed = 1) {
+    const a = once[k]; if (!a) return;
+    a.reset(); a.timeScale = speed; a.setEffectiveWeight(1); a.fadeIn(fade).play();
+  }
+  function stopOnce(k, fade = 0.25) { const a = once[k]; if (a && a.isRunning()) a.fadeOut(fade); }
+
+  /**
+   * speed: horizontal m/s, mode: 'ground'|'swim', grounded, crouching, vy: vertical speed, resting, fishing,
+   * sleeping (in bed), collapsed (passed out).
+   */
+  function animate(dt, s) {
+    const moving = s.speed > 0.3, ground = s.mode === 'ground', swim = s.mode === 'swim';
+    const lying = !!(s.sleeping || s.collapsed);
+    const resting = !!s.resting && ground && !moving && !lying;
+    // target weights of the looping clips
+    const T = { idle: 0, walk: 0, run: 0, crouch: 0, air: 0, swim: 0, tread: 0, sleep: 0 };
+    if (lying) T.sleep = 1;
+    else if (swim) { if (s.speed > 0.5) T.swim = 1; else T.tread = 1; }
+    else if (!s.grounded) T.air = 1;
+    else if (s.crouching || resting) T.crouch = 1;
+    else if (moving) {
+      const r = THREE.MathUtils.smoothstep(s.speed, 3.2, 5.0);
+      T.run = r; T.walk = 1 - r;
+    } else T.idle = 1;
+    let sum = 0;
+    for (const k in w) { w[k] = ease(w[k], T[k], k === 'air' || k === 'sleep' ? 9 : 7, dt); sum += w[k]; }
+    for (const k in w) if (act[k]) act[k].setEffectiveWeight(w[k] / Math.max(1e-3, sum));
+    // feet match the ground speed
+    if (act.walk) act.walk.timeScale = THREE.MathUtils.clamp(s.speed / WALK_SPEED, 0.6, 2.6);
+    if (act.run) act.run.timeScale = THREE.MathUtils.clamp(s.speed / RUN_SPEED, 0.75, 1.5);
+    if (act.swim) act.swim.timeScale = THREE.MathUtils.clamp(s.speed / 1.6, 0.7, 1.6);
+    if (act.crouch) act.crouch.timeScale = moving ? 1.4 : 1;
+
+
+    // jumps and landings
+    if (st.grounded && !s.grounded && ground && s.vy > 1) playOnce('jumpUp', 0.08, 1.4);
+    if (!s.grounded) stopOnce('jumpUp', 0.3);
+    st.grounded = s.grounded;
+    if (st.landT > 0) { st.landT -= dt; if (st.landT <= 0) stopOnce('land', 0.25); }
+    // moves started by the game
+    if (st.pickT > 0) { st.pickT -= dt; if (st.pickT <= 0) stopOnce('pick', 0.3); }
+    if (st.chopT > 0) { st.chopT -= dt; if (st.chopT <= 0) stopOnce('chop', 0.25); }
+    if (st.hurtT > 0) { st.hurtT -= dt; if (st.hurtT <= 0) stopOnce('hit', 0.2); }
+    if (moving || swim || lying) { stopOnce('pick', 0.2); }
+    // passing out: fall down once, then lie still
+    if (s.collapsed && !st.down) { st.down = true; playOnce('down', 0.2); }
+    if (!s.collapsed && st.down) { st.down = false; stopOnce('down', 0.4); }
+
+    mixer.update(dt);
+    // swimming: the motion-capture clips float at their own depth, so the body is moved until the head rides
+    // just above the water (the player's position is 0.34 m under the surface while swimming)
+    let lift = 0;
+    if (swim && head) {
+      root.updateMatrixWorld(true);
+      const headUp = head.getWorldPosition(tmp).y - root.position.y - model.position.y;
+      lift = (s.speed > 0.5 ? 0.36 : 0.5) - headUp;
+    }
+    model.position.y = ease(model.position.y, lift, 5, dt);
+  }
+  const tmp = new THREE.Vector3();
+
+  // tool in the right hand: the hand bone's +Y runs along the fingers, the tool models point down the arm (-Y)
+  const grip = new THREE.Group(); grip.name = 'grip';
+  if (hand) {
+    hand.add(grip);
+    grip.position.set(0, 0.085, 0.03);   // in the palm, metres in the bone's frame
+    grip.rotation.set(Math.PI, 0, 0);
+    const s = 1 / Math.max(1e-6, hand.getWorldScale(new THREE.Vector3()).x);
+    grip.scale.setScalar(s);   // undo any scale on the skeleton so tools keep their size
+  }
+
+  return {
+    root,
+    head,
+    realistic: true,
+    animate,
+    reach() { st.pickT = 0.9; playOnce('pick', 0.15, 1.7); },
+    kneel(t = 1) { st.pickT = Math.max(0.6, t); playOnce('pick', 0.2, 1.3); },
+    hurt() { st.hurtT = 0.5; playOnce('hit', 0.08, 1.3); },
+    chop(t = 1.3) { st.chopT = t; playOnce('chop', 0.12, 1.25); },
+    toolTip(out) { const t = grip.getObjectByName('tip'); if (!t) return false; t.getWorldPosition(out); return true; },
+    hold(mesh) {
+      while (grip.children.length) grip.remove(grip.children[0]);
+      if (mesh) grip.add(mesh);
+    },
+    landed(strength) { if (strength > 0.25) { st.landT = 0.45; playOnce('land', 0.06, 1.5); } }
+  };
+}
