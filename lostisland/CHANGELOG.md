@@ -33,7 +33,7 @@ Newest first. Each entry is the full summary of one round of work.
 **Tests**
 - Logic tests: 35, up from 34, and all pass. The new test checks that the model file has its skeleton, every animation the game plays and its licence file.
 - Browser tests: 25, all pass with the new castaway.
-- GitHub build: RESULT_CI
+- GitHub build: passed (checked on GitHub). Updated on GitHub Pages and in the Claude artifact.
 - Also checked: the single file opened from disk and the artifact copy in a locked-down frame both show the new castaway, with no errors.
 
 **Not done / not checked**
