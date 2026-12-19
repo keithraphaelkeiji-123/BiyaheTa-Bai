@@ -15,6 +15,7 @@ import { transfer, bagCount } from '../web/js/core/inventory.js';
 import * as THREE from '../web/vendor/three.module.js';
 import { createProps } from '../web/js/world/props.js';
 import { buildBody } from '../web/js/player/body-mesh.js';
+import { readFileSync, existsSync } from 'node:fs';
 
 let passed = 0, failed = 0;
 function test(name, fn) {
@@ -490,6 +491,19 @@ test('blocked storage (private window, sandboxed artifact page) never stops the 
   } finally { delete globalThis.localStorage; }
   const mem = new Map(), ok = createStore({ getItem: k => mem.get(k) ?? null, setItem: (k, v) => mem.set(k, v), removeItem: k => mem.delete(k) });
   assert.strictEqual(ok.canSave(), true);
+});
+
+test('the realistic castaway model has its skeleton, every animation the game plays, and its licence', () => {
+  const url = new URL('../web/assets/castaway.glb', import.meta.url), b = readFileSync(url);
+  assert.strictEqual(b.toString('ascii', 0, 4), 'glTF');
+  assert.ok(b.length < 12e6, 'small enough for phones: ' + b.length);
+  const j = JSON.parse(b.toString('utf8', 20, 20 + b.readUInt32LE(12)));
+  const names = j.animations.map(a => a.name);
+  for (const n of ['Idle', 'Walk', 'Run', 'Crouch idle', 'Jump start', 'Jump (in air)', 'Jump land', 'Swim forward (front crawl)', 'Tread water',
+    'Pick up (ground)', 'Sword slash', 'Hit reaction', 'Knockdown', 'Sleep']) assert.ok(names.includes(n), 'missing clip ' + n);
+  const nodes = j.nodes.map(n => n.name);
+  for (const n of ['Hips', 'Head', 'RightHand', 'LeftFoot']) assert.ok(nodes.includes(n), 'missing bone ' + n);
+  assert.ok(existsSync(new URL('../web/assets/CASTAWAY-LICENSE.txt', import.meta.url)), 'licence file');
 });
 
 console.log(`\n${passed} passed, ${failed} failed`);

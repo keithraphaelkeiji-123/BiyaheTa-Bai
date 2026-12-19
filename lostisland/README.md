@@ -10,8 +10,9 @@ bag/inventory (stage 2); crafting 8 recipes, tools in hand, fishing, cooking, an
   build works on phones, PCs and game websites such as CrazyGames, with no app store needed.
 - **Plain JavaScript modules**, with no build step: open `web/index.html` through any web server.
 - **Everything is made in code:** the island shape, textures (sand, grass, rock, bark, leaves, planks, sail,
-  paper), 3D models (palms, jungle trees, bushes, ferns, grass, rocks, the shipwreck, the castaway), animations and
-  sounds. There are no downloaded assets, so there are no licence questions.
+  paper), 3D models (palms, jungle trees, bushes, ferns, grass, rocks, the shipwreck), animations and sounds.
+  The one exception is the castaway: a realistic 3D model made with Ara 3D Gen from MakeHuman data (CC0) and CMU
+  motion capture (free to use, including in sold games), see `web/assets/CASTAWAY-LICENSE.txt`.
 - **The engine is bundled in `web/vendor/`**, so the game works offline and never contacts other servers (enforced by
   a Content-Security-Policy).
 
@@ -51,6 +52,9 @@ lostisland/
     index.html                  page layout: canvas, loading screen, title menu, HUD, panels; security policy
     css/style.css               the interface design (sand and deep-sea colours)
     vendor/three.*.js           the 3D engine (minified, unchanged) + THREE-LICENSE.txt
+    vendor/addons/              three.js glTF model loader (unchanged, MIT), used for the castaway
+    assets/castaway.glb         the realistic castaway: Ara 3D Gen + MakeHuman (CC0), CMU motion capture
+    assets/CASTAWAY-LICENSE.txt its licences and the exact command that made it (castaway-recipe.json)
     js/main.js                  start-up (builds the world behind the loading bar) and the game loop
     js/game.js                  the rules of play: bag, needs, gathering, eating, drinking, resting, passing out, saving
     js/ui.js                    menus, settings panel, HUD, messages, journal reader
@@ -77,8 +81,9 @@ lostisland/
     js/world/icons.js           bag icons, drawn in code
     js/world/fx.js              particle bursts (leaves, berries, splashes, sparkles, dust, wood chips, embers, steam)
     js/world/build-models.js    campfire, shelter, chest, leaf bed, the placement preview, tools in the hand, fishing float
-    js/player/body-mesh.js      the castaway's body: one smooth skinned mesh (face, hair, clothes) built in code on a real skeleton
-    js/player/character.js      the castaway: animations (walk, run, swim, chop, sit, kneel...) on that skeleton
+    js/player/model-character.js the castaway: the realistic 3D model (assets/castaway.glb) and its motion-capture animations
+    js/player/body-mesh.js      backup castaway body built in code, used only if the model file cannot load
+    js/player/character.js      code animations for the backup body
     js/player/controller.js     movement physics: walk, run, crouch, jump, slopes, swimming, collisions
     js/player/camera.js         third-person camera that never goes into the ground or water
   tests/logic.test.mjs          world, movement, saving and story tests (Node only)

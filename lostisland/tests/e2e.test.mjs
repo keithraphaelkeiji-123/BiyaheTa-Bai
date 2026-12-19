@@ -67,7 +67,8 @@ await test('loads to the title screen, draws the 3D island, no errors, nothing f
   assert.strictEqual(info.q, 'low');
   assert.ok(await page.isVisible('#btnNew'));
   assert.ok(await page.isHidden('#btnContinue'), 'no saved game yet');
-  const outside = page.requests.filter(u => !u.startsWith(URL));
+  // blob: addresses are pictures unpacked in memory from the castaway model file, not downloads
+  const outside = page.requests.filter(u => !u.startsWith(URL) && !u.startsWith('blob:'));
   assert.deepStrictEqual(outside, [], 'only the game\'s own files are loaded');
   assert.deepStrictEqual(page.errors, []);
   await ctx.close();

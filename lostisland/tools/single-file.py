@@ -19,7 +19,10 @@ css = open(os.path.join(W, 'css', 'style.css')).read()
 # one file has to carry its script and styles inline, so the security policy allows inline code (still no network)
 html = html.replace("script-src 'self'; style-src 'self';", "script-src 'unsafe-inline'; style-src 'unsafe-inline';")
 html = html.replace('<link rel="stylesheet" href="css/style.css">', '<style>\n' + css + '\n</style>')
-html = html.replace('<script type="module" src="js/main.js"></script>', '<script>\n' + js + '\n</script>')
+# the realistic castaway model rides inside the page as text (base64), since one file cannot fetch another
+import base64
+glb = base64.b64encode(open(os.path.join(W, 'assets', 'castaway.glb'), 'rb').read()).decode()
+html = html.replace('<script type="module" src="js/main.js"></script>', '<script>window.__LI_CASTAWAY = "' + glb + '";</script>\n<script>\n' + js + '\n</script>')
 if artifact:
     import re
     html, n = re.subn(r'<!-- Security:[^>]*-->\n<meta http-equiv="Content-Security-Policy"[^>]*>\n', '', html)

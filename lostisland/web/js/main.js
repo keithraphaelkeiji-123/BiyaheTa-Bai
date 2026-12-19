@@ -15,6 +15,7 @@ import { createWater } from './world/water.js';
 import { createVegetation } from './world/vegetation.js';
 import { createProps } from './world/props.js';
 import { createCharacter } from './player/character.js';
+import { loadCastawayModel, createModelCharacter } from './player/model-character.js';
 import { createController } from './player/controller.js';
 import { createCameraRig } from './player/camera.js';
 import { createUI } from './ui.js';
@@ -66,8 +67,12 @@ async function boot() {
   const props = createProps(scene, island, data, T, Q);
   const colliders = colliderGrid([...data.colliders, ...props.colliders]);
   const world = { ...island, colliders };
-  ui.loading(0.86, 'Shaping the castaway…'); await frame();
-  const hero = createCharacter({ cell: Q.charCell });
+  ui.loading(0.86, 'Bringing the castaway ashore…'); await frame();
+  // the realistic 3D castaway (assets/castaway.glb); the one-file version carries it inside the page.
+  // If it cannot be loaded, the castaway is built in code instead.
+  const packed = window.__LI_CASTAWAY;
+  const gltf = await loadCastawayModel(packed ? Uint8Array.from(atob(packed), c => c.charCodeAt(0)).buffer : 'assets/castaway.glb');
+  const hero = gltf ? createModelCharacter(gltf, { shadows: Q.shadows > 0 }) : createCharacter({ cell: Q.charCell });
   scene.add(hero.root);
   const L = data.landmarks;
   const player = createController(world, L.spawn);
@@ -228,10 +233,10 @@ async function boot() {
       hero.animate(dt, { speed: 0, mode: 'ground', grounded: true, crouching: false, vy: 0 });
     } else if (G.mode === 'chest' || G.mode === 'sleeping' || G.mode === 'reading') {
       // the world keeps living behind the panel (fire, water, wind), the castaway stands or rests
-      hero.animate(dt, { speed: 0, mode: player.mode, grounded: true, crouching: false, vy: 0, resting: G.mode === 'sleeping' });
+      hero.animate(dt, { speed: 0, mode: player.mode, grounded: true, crouching: false, vy: 0, resting: G.mode === 'sleeping', sleeping: G.mode === 'sleeping' });
       game.camp.update(dt, time, G, {}, camera.position);
     } else if (G.mode === 'collapsed') {
-      hero.animate(dt, { speed: 0, mode: 'ground', grounded: true, crouching: false, vy: 0, resting: true });
+      hero.animate(dt, { speed: 0, mode: 'ground', grounded: true, crouching: false, vy: 0, resting: true, collapsed: true });
     } else {
       hero.animate(dt * 0.0, { speed: 0, mode: player.mode, grounded: player.grounded, crouching: player.crouching, vy: 0 });
     }

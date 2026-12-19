@@ -2,6 +2,45 @@
 
 Newest first. Each entry is the full summary of one round of work.
 
+## A realistic 3D castaway (December 19, 2026)
+**Game: the castaway is now a real 3D human model**
+- **What it is:** a realistic man about 1.74 m tall, made with **Ara 3D Gen**, a free character maker.
+  - Body, face, eyes, teeth, hair and clothes come from **MakeHuman** (CC0: free for any use, including selling the game).
+  - A full professional skeleton of 69 bones, with every finger.
+  - Skin with real textures, a stubbly face, short dark hair, a torn white shirt, khaki shorts and bare feet.
+- **Real motion-capture animations**, recorded from real people (CMU Graphics Lab Motion Capture Database), instead of movements worked out in code:
+  - standing, walking, running, crouching, jumping and landing
+  - swimming (front crawl) and treading water, with the head kept above the water
+  - picking things up and drinking, swinging the axe, getting hit, collapsing when passing out, and sleeping in the bed
+  - walking and running speeds match the feet to the ground, so the feet don't slide
+- **Tools still sit in his right hand** (knife, axe, rod), and the fishing line still comes from the rod tip.
+- **Backup:** if the model file can't load, the game uses the castaway built in code, so the game always starts.
+- **Credits screen:** names Ara 3D Gen, MakeHuman and the CMU motion capture, as their terms ask.
+
+**Web page / build**
+- The model file (`web/assets/castaway.glb`, 7.1 MB) loads with the game. The single-file version and the Claude artifact carry it inside the page, so they are about 10 MB.
+- The game's security rule now lets the browser unpack the model's pictures in memory (`blob:`). Nothing comes from the internet.
+- `web/assets/CASTAWAY-LICENSE.txt` holds the licences and the exact command and settings used to make the model, so it can be made again.
+
+**Bugs found and fixed while doing this**
+- The first version came out as a woman, because the starting preset was female. Fixed: male body, athletic build.
+- A big beard made the file 31.6 MB. Switched to stubble, and the file is 7.1 MB.
+- He disappeared under the water while swimming, because the swim clip already floats low. The body is now moved so his head stays just above the water.
+- The shirt's cloth texture looked bumpy up close. Softened.
+- The browser test that blocks internet downloads counted the in-memory pictures as downloads. It now allows `blob:` addresses but still fails on any real outside request.
+- For phone speed, the 34 unused face-expression shapes are dropped when the model loads.
+
+**Tests**
+- Logic tests: 35, up from 34, and all pass. The new test checks that the model file has its skeleton, every animation the game plays and its licence file.
+- Browser tests: 25, all pass with the new castaway.
+- GitHub build: RESULT_CI
+- Also checked: the single file opened from disk and the artifact copy in a locked-down frame both show the new castaway, with no errors.
+
+**Not done / not checked**
+- **Speed on a real phone has not been measured.** The model has about 47,000 triangles. If it feels slow, choose Graphics: Low.
+- **Sitting by the fire** is a crouch (squat), because the motion-capture library has no sitting-on-the-ground clip.
+- It's a realistic game character, but not GTA 6: that game uses scanned actors and hand-made film-quality detail.
+
 ## Bug hunt (December 18, 2026)
 **Game: bugs found and fixed**
 - **The game could fail to start in a locked-down page.** Private windows and sandboxed pages, such as the Claude artifact, can refuse access to saved games. The old check for saved games could then throw an error before the title screen. Now the game starts, and simply can't save.
