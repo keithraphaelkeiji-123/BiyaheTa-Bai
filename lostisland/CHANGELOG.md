@@ -55,7 +55,7 @@ Newest first. Each entry is the full summary of one round of work.
   - the jetty is walkable out over deep water (the movement code really walks along it)
   - discovering, the three-stone rule and saving all work
 - Browser tests: 28, up from 25, and all pass. The new ones play through the old camp, the ruins (locked door, three stones, open door, idol, saved after closing and reopening the game) and, on a phone, the jetty and the map.
-- GitHub build: RESULT_CI
+- GitHub build: passed (checked on GitHub). Updated on GitHub Pages and in the Claude artifact.
 
 **Not done / not checked**
 - **Floors:** the temple and the cave follow the ground. There are no upper floors, stairs or underground tunnels (the island is one height map).
