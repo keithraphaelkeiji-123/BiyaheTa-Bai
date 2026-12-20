@@ -2,6 +2,76 @@
 
 Newest first. Each entry is the full summary of one round of work.
 
+## Stage 5: immersion (December 20, 2026)
+**Game: day and night**
+- **The clock:** a whole day lasts **24 real minutes** (one game hour per minute).
+  - A new game starts at 8 in the morning.
+  - A small clock under the compass shows the time, the day number and the weather.
+  - The time is saved.
+- **Day:** bright tropical sunlight. **Evening:** an orange-pink sunset with long shadows. **Dawn:** soft pink light.
+- **Night (not just a dark filter):**
+  - a deep blue sky with twinkling **stars** and a faint Milky Way
+  - the **moon** with its own light and shadows, and the water darkening under it
+  - **fireflies** in the jungle
+  - the campfire glowing much brighter
+- **The blue lights from the story now appear, only at night:**
+  - a glowing blue ring on the lake (as the cook's note on the jetty says)
+  - blue sparks rising over the secret ruins
+- **Sleeping in the bed** at night now wakes you at dawn. A daytime nap passes three hours.
+
+**Game: weather**
+- **Sunny, cloudy, rain and storms** follow each other in spells of a few hours, blending smoothly over about a minute.
+  - Every first morning is sunny.
+  - A storm always clears through rain or clouds.
+- **Rain:** falling rain all around you, grey skies, mist, and the sound of rain.
+- **Storms:** darker skies, lightning flashes that light up the clouds and the island, thunder a few seconds later, strong wind in the trees, and louder surf.
+- **Rain fills empty coconut flasks** in your bag, one every 40 seconds of rain.
+
+**Game: wildlife**
+- **Crabs** on the beaches.
+  - They scuttle sideways and dash away when you come close, then freeze for a moment. That's your chance to grab one.
+  - Raw crab upsets your stomach. **Roast it on a campfire** ("Cook crab") for a filling meal.
+  - Caught crabs come back after a while.
+- **Seagulls** circle over the coast and the shipwreck by day, flapping and gliding, but not in storms.
+- **Fish** swim in schools in the lake and in the shallows by the start beach.
+- **Butterflies** flutter over the bushes on fine days.
+- **Fireflies** glow in the jungle at night.
+
+**Game: sound and music** (all made in code, no audio files)
+- **Calm background music,** made up as it plays: soft chords and slow notes in a warm key by day and a darker key at night. It plays quietly under storms.
+- **New sounds:**
+  - birds in the trees and gulls by the sea by day
+  - crickets and frogs at night
+  - rain and thunder
+  - a crackling campfire when you're near one
+  - wind that rises in storms
+- **Settings:** a new **Music** slider (it is saved).
+- The sound and music now start with your first tap, so the title screen has music too.
+
+**Game: animation**
+- **Resting** (R, or by the fire) is now **sitting on the ground** with your knees up. It used to be a squat.
+  - It uses a seated motion-capture clip, then lifts the knees and lowers the body onto the ground in code.
+
+**Bugs found and fixed while building it**
+- Rain and storms were too bright and white at first. They're now properly grey and dark.
+- The jungle at night was too dark to play. The moon and the sky light are now stronger, and fireflies are bigger.
+- Crabs could never be caught, because they ran every time you got close. They now freeze after a dash.
+- The glowing ring in the lake was hidden under the water surface. It now lies on the surface.
+- The title screen still said "Stage 3 preview". It now says "Stage 5 preview".
+
+**Tests**
+- Logic tests: 42, up from 39, and all pass. The new tests check that:
+  - a day is 24 minutes, the sun is up by day and the moon at night, and the sun rises in the east
+  - the weather is the same for everyone, never jumps suddenly, starts sunny, and includes rain and storms
+  - crabs live on sand, run away, then freeze, and never walk into deep water
+- Browser tests: 31, up from 29, and all pass. The new ones check the clock on screen and in the save, night time, rain filling a flask, catching a crab, and the Music setting.
+- GitHub build: RESULT_CI
+
+**Not done / not checked**
+- **Hearing the music and sounds:** the test computer has no speakers. I checked that they run without errors, not how they sound.
+- **Phone speed:** not measured on a real phone. Rain and animals add a little work. Graphics: Low draws less rain.
+- **Animals:** there are no animals in the jungle besides the birds you hear (no pigs or monkeys). The brief asked for small harmless animals, and crabs, fish, birds and butterflies cover that.
+
 ## Full screen on the first tap (December 20, 2026)
 **Game**
 - When you open the game (the website, the single file or a game site), your **first tap, click or key press** switches it to **full screen**, with no browser bars. This works from the loading screen on.

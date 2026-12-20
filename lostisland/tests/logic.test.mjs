@@ -15,6 +15,9 @@ import { transfer, bagCount } from '../web/js/core/inventory.js';
 import * as THREE from '../web/vendor/three.module.js';
 import { createProps } from '../web/js/world/props.js';
 import { buildBody } from '../web/js/player/body-mesh.js';
+import { advanceClock, skyAt, phaseName, clockText, isNight, START_HOUR, MINUTES_PER_DAY } from '../web/js/core/time.js';
+import { forecast, weatherAt, KINDS } from '../web/js/core/weather.js';
+import { crabSpots, updateCrab, CRAB } from '../web/js/core/wildlife.js';
 import { PLACES, PATHS, MARKS, LOOT, PAGES, JETTY, deckAt, pathDistance, along, canOpenRuins, newlyFound, interiorAt, PATH_WIDTH } from '../web/js/core/places.js';
 import { readFileSync, existsSync } from 'node:fs';
 
@@ -339,7 +342,7 @@ test('gathering places: berry bushes, ferns and palms exist; sticks lie under tr
 test('saves: stage 2 fields are cleaned; a stage 1 save keeps working', () => {
   const c = cleanSave({ v: 1, taken: { 'bush-3': 120, 'note-captain-1': -50, '__proto__': 1, 'x': 2 }, stats: { ate: 2, drank: 'a' }, inv: { slots: [] }, surv: 5 });
   assert.deepStrictEqual(c.taken, { 'bush-3': 120, 'note-captain-1': -1 });
-  assert.deepStrictEqual(c.stats, { picked: 0, ate: 2, drank: 0, collapses: 0, cooked: 0, slept: 0, fish: 0 });
+  assert.deepStrictEqual(c.stats, { picked: 0, ate: 2, drank: 0, collapses: 0, cooked: 0, slept: 0, fish: 0, crabs: 0 });
   assert.strictEqual(c.surv, null);
   const old = cleanSave({ v: 1, x: 3, z: 4, picked: ['coconut-3', 'note-captain-1'], notes: ['note-captain-1'], counts: { coconut: 2 }, objective: 3 });
   assert.deepStrictEqual(old.picked, ['coconut-3', 'note-captain-1']); assert.strictEqual(old.counts.coconut, 2); assert.strictEqual(old.inv, null);
@@ -563,6 +566,50 @@ test('stage 4: discovering places, the three stones open the ruins, and it is al
   assert.strictEqual(cleanSave({ v: 1, ruinsOpen: 'yes' }).ruinsOpen, false);
   // treasure items exist and can be carried
   for (const L of Object.values(LOOT)) for (const k of Object.keys(L.gives)) assert.ok(ITEM_DEFS[k], k);
+});
+
+// ---------------- stage 5: time, weather, wildlife ----------------
+test('stage 5: a day lasts 24 real minutes; the sun is up by day and down at night; the moon takes over', () => {
+  let c = { hour: START_HOUR, day: 1 };
+  for (let i = 0; i < MINUTES_PER_DAY * 60; i++) c = advanceClock(c.hour, c.day, 1);
+  assert.ok(Math.abs(c.hour - START_HOUR) < 1e-6 && c.day === 2, 'one whole day: ' + JSON.stringify(c));
+  const noon = skyAt(12), midnight = skyAt(0), sunset = skyAt(18);
+  assert.ok(noon.sunElev > 1 && noon.day === 1 && noon.night === 0);
+  assert.ok(midnight.sunElev < -1 && midnight.moonElev > 0.8 && midnight.night === 1);
+  assert.ok(sunset.golden > 0.5, 'golden light at sunset');
+  assert.ok(skyAt(6.5).sunElev > 0 && Math.sin(skyAt(7).sunAz) > 0, 'the sun rises in the east');
+  assert.strictEqual(phaseName(18), 'Evening'); assert.strictEqual(clockText(9.5), '09:30');
+  assert.ok(isNight(23) && isNight(3) && !isNight(12));
+});
+
+test('stage 5: the weather is the same for everyone, changes smoothly, starts sunny, and has rain and storms', () => {
+  const a = forecast(7, 600), b = forecast(7, 600);
+  assert.deepStrictEqual(a, b, 'same seed, same weather');
+  assert.strictEqual(weatherAt(a, 1).kind, 'sunny', 'the first morning is fine');
+  const kinds = new Set(a.map(x => x.kind));
+  for (const k of Object.keys(KINDS)) assert.ok(kinds.has(k), k + ' happens');
+  // no sudden jumps: sampled every game minute, rain never jumps by more than a few percent
+  let last = weatherAt(a, 0);
+  for (let h = 0; h < 400; h += 1 / 60) { const w = weatherAt(a, h); assert.ok(Math.abs(w.rain - last.rain) < 0.05 && Math.abs(w.cloud - last.cloud) < 0.05, 'smooth at ' + h); last = w; }
+  for (let i = 1; i < a.length; i++) assert.ok(!(a[i - 1].kind === 'storm' && a[i].kind === 'sunny'), 'a storm clears through rain or clouds');
+});
+
+test('stage 5: crabs live on the beach, run from you, freeze for a moment (your chance), and stay out of deep water', () => {
+  const crabs = crabSpots(island);
+  assert.ok(crabs.length >= 10, 'crabs: ' + crabs.length);
+  for (const c of crabs) assert.ok(island.surfaceName(c.x, c.z) === 'sand' && island.heightAt(c.x, c.z) > 0.2);
+  const c = crabs[0], startD = 2;
+  const player = { x: c.x + startD, z: c.z };
+  const rnd = (() => { let s = 1; return () => (s = (s * 16807) % 2147483647) / 2147483647; })();
+  updateCrab(c, player, 0.05, island, rnd);
+  assert.strictEqual(c.state, 'flee');
+  for (let i = 0; i < 20; i++) updateCrab(c, player, 0.05, island, rnd);
+  assert.ok(Math.hypot(c.x - player.x, c.z - player.z) > startD + 1, 'it ran away');
+  for (let i = 0; i < 10; i++) updateCrab(c, player, 0.05, island, rnd);
+  assert.strictEqual(c.state, 'freeze', 'then it freezes');
+  for (let i = 0; i < 2000; i++) { updateCrab(c, { x: c.x + 50, z: c.z }, 0.1, island, rnd); assert.ok(island.heightAt(c.x, c.z) > -0.4, 'never into deep water'); }
+  assert.ok(ITEM_DEFS.crab.food.harm > 0 && ITEM_DEFS.cookedcrab.food.hunger > ITEM_DEFS.crab.food.hunger, 'roast crab is better than raw');
+  assert.ok(CRAB.run < 5.5, 'a running castaway is faster than a crab');
 });
 
 console.log(`\n${passed} passed, ${failed} failed`);

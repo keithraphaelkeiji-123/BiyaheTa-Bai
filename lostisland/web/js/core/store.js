@@ -19,6 +19,7 @@ export function cleanSettings(s) {
     invertY: bool(s.invertY, false),
     cameraDistance: num(s.cameraDistance, 2.5, 10, 5.5),
     volume: num(s.volume, 0, 1, 0.8),
+    music: num(s.music, 0, 1, 0.5),
     showFps: bool(s.showFps, false),
     hints: bool(s.hints, true)
   };
@@ -37,7 +38,7 @@ export function cleanSave(s) {
     for (const k of Object.keys(s.taken)) { if (n++ > 5000) break; const v = s.taken[k]; if (ID.test(k) && typeof v === 'number' && isFinite(v)) taken[k] = v < 0 ? -1 : Math.min(v, 1e8); }
   }
   const stats = {};
-  for (const k of ['picked', 'ate', 'drank', 'collapses', 'cooked', 'slept', 'fish']) stats[k] = Math.round(num(s.stats && s.stats[k], 0, 1e7, 0));
+  for (const k of ['picked', 'ate', 'drank', 'collapses', 'cooked', 'slept', 'fish', 'crabs']) stats[k] = Math.round(num(s.stats && s.stats[k], 0, 1e7, 0));
   // recipes crafted (unlocks): recipe id -> times
   const crafted = {};
   if (s.crafted && typeof s.crafted === 'object') for (const k of Object.keys(s.crafted).slice(0, 50)) if (/^[a-z]{1,16}$/.test(k)) crafted[k] = Math.round(num(s.crafted[k], 0, 1e6, 0));
@@ -51,6 +52,8 @@ export function cleanSave(s) {
     found: Array.isArray(s.found) ? [...new Set(s.found.filter(x => typeof x === 'string' && /^[a-z]{1,12}$/.test(x)))].slice(0, 20) : [],
     marks: Array.isArray(s.marks) ? [...new Set(s.marks.filter(x => typeof x === 'string' && /^[a-z]{1,12}$/.test(x)))].slice(0, 10) : [],
     ruinsOpen: s.ruinsOpen === true,
+    // stage 5: the clock (hour of the day, day number)
+    hour: num(s.hour, 0, 23.999, 8), day: Math.round(num(s.day, 1, 1e6, 1)),
     inv: s.inv && typeof s.inv === 'object' ? s.inv : null,      // checked item by item in inventory.js
     surv: s.surv && typeof s.surv === 'object' ? s.surv : null,  // checked in survival.js
     objective: Math.round(num(s.objective, 0, 20, 0)),

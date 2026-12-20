@@ -29,7 +29,7 @@
     <button id="btnSettingsT" class="ghost">SETTINGS</button>
     <button id="btnCredits" class="ghost">CREDITS</button>
   </nav>
-  <p class="foot">Stage 3 preview · Saves on this device only</p>
+  <p class="foot">Stage 5 preview · Saves on this device only</p>
 </div>
 
 <!-- HUD -->
@@ -42,6 +42,7 @@
     <div class="stat energy" title="Energy"><svg viewBox="0 0 24 24"><path d="M13.5 2 4 13.5h6.5L9.5 22 20 9.5h-6.6z"/></svg><span><i id="barEnergy"></i></span></div>
   </div>
   <div id="compass" aria-hidden="true"><div id="compassStrip"></div><i class="tick"></i></div>
+  <div id="clock"><b id="clockTime">08:00</b><span id="clockInfo">Day 1 · Sunny</span></div>
   <div id="restInfo" hidden>Resting… move to stand up</div>
   <div id="actionBar" hidden><span id="actionText"></span></div>
   <div id="buildBar" hidden>
@@ -158,6 +159,7 @@
       <label class="row"><span>Camera distance</span><input type="range" id="setDist" min="2.5" max="10" step="0.5"></label>
       <label class="row"><span>Invert look up/down</span><input type="checkbox" id="setInvert"></label>
       <label class="row"><span>Volume</span><input type="range" id="setVol" min="0" max="1" step="0.05"></label>
+      <label class="row"><span>Music</span><input type="range" id="setMusic" min="0" max="1" step="0.05"></label>
       <label class="row"><span>Show FPS</span><input type="checkbox" id="setFps"></label>
       <label class="row"><span>Show control hints</span><input type="checkbox" id="setHints"></label>
       <div class="row"><span>Full screen</span><button id="btnFull" class="ghost mini">TOGGLE</button></div>

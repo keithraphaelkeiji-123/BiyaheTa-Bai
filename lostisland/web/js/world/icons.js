@@ -127,6 +127,8 @@ Object.assign(DRAW, {
   campfireKit(g) { kit(g, k => { for (let i = 0; i < 6; i++) { const a = i / 6 * Math.PI * 2; k.beginPath(); k.arc(Math.cos(a) * 26, Math.sin(a) * 14 + 10, 9, 0, Math.PI * 2); k.fillStyle = '#8f8a84'; k.fill(); outline(k, 2); } k.beginPath(); k.moveTo(-14, 10); k.quadraticCurveTo(0, -40, 14, 10); k.fillStyle = '#ff9a3c'; k.fill(); k.beginPath(); k.moveTo(-6, 10); k.quadraticCurveTo(0, -16, 6, 10); k.fillStyle = '#ffe9a0'; k.fill(); }); },
   shelterKit(g) { kit(g, k => { k.beginPath(); k.moveTo(-40, 30); k.lineTo(30, -30); k.lineTo(44, -30); k.lineTo(44, 30); k.closePath(); k.fillStyle = '#5c9a32'; k.fill(); outline(k, 3); k.fillStyle = '#6b4424'; k.fillRect(38, -32, 7, 62); }); },
   chestKit(g) { kit(g, k => { k.beginPath(); k.rect(-36, -10, 72, 40); k.fillStyle = '#8a6440'; k.fill(); outline(k, 3); k.beginPath(); k.moveTo(-36, -10); k.quadraticCurveTo(0, -42, 36, -10); k.closePath(); k.fillStyle = '#a07650'; k.fill(); outline(k, 3); k.fillStyle = '#9da25a'; k.fillRect(-24, -26, 8, 56); k.fillRect(16, -26, 8, 56); }); },
+  crab(g) { crabIcon(g, '#d9542c', '#7a1d0c'); },
+  cookedcrab(g) { crabIcon(g, '#ff8a4a', '#a8401a'); g.strokeStyle = 'rgba(255,255,255,0.5)'; g.lineWidth = 2; for (const x of [-8, 6]) { g.beginPath(); g.moveTo(x, -18); g.quadraticCurveTo(x + 6, -26, x, -34); g.stroke(); } },
   coins(g) {
     for (const [x, y] of [[-14, 14], [10, 16], [-2, 2], [14, -4], [-16, -6], [2, -16]]) {
       g.beginPath(); g.ellipse(x, y, 15, 12, 0, 0, Math.PI * 2); g.fillStyle = shade(g, x, y, 16, '#ffe58a', '#a8740e'); g.fill(); outline(g, 2);
@@ -143,6 +145,14 @@ Object.assign(DRAW, {
   },
   bedKit(g) { kit(g, k => { k.beginPath(); k.rect(-42, -6, 84, 22); k.fillStyle = '#9bb85a'; k.fill(); outline(k, 3); k.fillStyle = '#6b4424'; k.fillRect(-46, 14, 92, 8); k.beginPath(); k.ellipse(-26, -10, 14, 7, 0, 0, Math.PI * 2); k.fillStyle = '#c7d08a'; k.fill(); outline(k, 2); }); }
 });
+
+function crabIcon(g, c1, c2) {
+  g.strokeStyle = c2; g.lineWidth = 3.5;
+  for (const s of [-1, 1]) for (let i = 0; i < 3; i++) { g.beginPath(); g.moveTo(s * 14, 4 + i * 6); g.lineTo(s * 30, 10 + i * 8); g.lineTo(s * 34, 22 + i * 4); g.stroke(); }
+  for (const s of [-1, 1]) { g.beginPath(); g.moveTo(s * 14, -4); g.quadraticCurveTo(s * 28, -10, s * 26, -24); g.stroke(); g.beginPath(); g.ellipse(s * 25, -28, 9, 7, s * 0.5, 0, Math.PI * 2); g.fillStyle = shade(g, s * 25, -28, 10, c1, c2); g.fill(); outline(g, 2); }
+  g.beginPath(); g.ellipse(0, 4, 22, 15, 0, 0, Math.PI * 2); g.fillStyle = shade(g, 0, 4, 24, c1, c2); g.fill(); outline(g);
+  g.fillStyle = '#1a0a04'; for (const s of [-1, 1]) { g.beginPath(); g.arc(s * 6, -10, 3, 0, Math.PI * 2); g.fill(); }
+}
 
 export function makeIcons() {
   const out = {};

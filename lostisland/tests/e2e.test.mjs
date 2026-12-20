@@ -756,6 +756,43 @@ await test('full screen: the first click goes full screen; after leaving it, lat
   assert.deepStrictEqual(page.errors, []);
 });
 
+// ---------------- stage 5: immersion ----------------
+await test('stage 5: the clock shows on screen and is saved; it is night at 21:30; rain fills an empty flask; a crab can be caught', async () => {
+  const { ctx, page } = await open({ save: { ...stage3Save, hour: 21.5, day: 3, inv: { slots: [{ id: 'flask', n: 1 }], equip: { tool: null } } } });
+  await page.click('#btnContinue'); await page.waitForFunction(() => window.__LI.G.mode === 'play');
+  await page.waitForFunction(() => /Day 3/.test(document.getElementById('clockInfo').textContent));
+  assert.match(await page.textContent('#clockTime'), /^2[12]:\d\d$/);
+  assert.ok(await page.evaluate(() => document.getElementById('clock').classList.contains('night')), 'night style');
+  const night = await page.evaluate(() => { const A = window.__LI.atmos.state; return { night: A.sky.night, stars: window.__LI.scene.children.length > 0 }; });
+  assert.ok(night.night > 0.9, 'it is night: ' + night.night);
+  // rain fills the empty flask
+  await page.evaluate(() => { window.__LI.atmos.force = 'rain'; window.__LI.G.rainT = 39.5; });
+  await page.waitForFunction(() => window.__LI.G.inv.slots.some(s => s && s.id === 'waterflask'), null, { timeout: 60000 });
+  await page.evaluate(() => { window.__LI.atmos.force = 'sunny'; window.__LI.G.hour = 12; });
+  // a crab: wait until one has run and frozen, then grab it
+  await page.evaluate(() => { const c = window.__LI.wildlife.crabs[2]; window.__LI.player.place(c.x + 2.5, c.z, 0); });
+  await page.waitForFunction(() => window.__LI.wildlife.crabs[2].state === 'freeze', null, { timeout: 60000 });
+  await page.evaluate(() => { const c = window.__LI.wildlife.crabs[2]; window.__LI.player.place(c.x + 0.8, c.z, 0); });
+  await page.waitForFunction(() => { const n = window.__LI.G.near; return n && n.kind === 'crab'; }, null, { timeout: 30000 });
+  assert.match(await page.textContent('#promptText'), /Catch the crab/);
+  await page.keyboard.press('KeyE');
+  await page.waitForFunction(() => window.__LI.G.inv.slots.some(s => s && s.id === 'crab'), null, { timeout: 30000 });
+  // the time is saved
+  await page.evaluate(() => { window.__LI.G.hour = 15.25; window.__LI.game.saveNow(); });
+  const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('lostisland.save')));
+  assert.ok(Math.abs(saved.hour - 15.25) < 0.01 && saved.day === 3, JSON.stringify({ h: saved.hour, d: saved.day }));
+  assert.deepStrictEqual(page.errors, []);
+  void ctx;
+});
+
+await test('stage 5: settings have a music slider that is kept; the title screen still loads without errors', async () => {
+  const { page } = await open();
+  await page.click('#btnSettingsT'); await page.waitForSelector('#settings:not([hidden])');
+  await page.fill('#setMusic', '0.2'); await page.dispatchEvent('#setMusic', 'input');
+  assert.strictEqual(await page.evaluate(() => JSON.parse(localStorage.getItem('lostisland.settings')).music), 0.2);
+  assert.deepStrictEqual(page.errors, []);
+});
+
 await browser.close(); server.close();
 console.log(`\n${passed} passed, ${failed} failed`);
 if (failed) process.exitCode = 1;

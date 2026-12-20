@@ -89,7 +89,7 @@ export function createCamp(env) {
   function label(t, G) {
     if (t.kind === 'fish') return 'Fish here';
     const s = t.b;
-    if (s.type === 'campfire') return bagCount(G.inv, 'rawfish') ? 'Cook fish (' + bagCount(G.inv, 'rawfish') + ' raw)' : 'Sit by the fire';
+    if (s.type === 'campfire') { const k = rawToCook(G); return k ? 'Cook ' + COOK[k].what + ' (' + bagCount(G.inv, k) + ' raw)' : 'Sit by the fire'; }
     if (s.type === 'shelter') return 'Rest in the shelter';
     if (s.type === 'chest') return 'Open the chest';
     return 'Sleep';
@@ -97,12 +97,16 @@ export function createCamp(env) {
 
   // ---------- using buildings ----------
   let cooking = null, sleeping = false;
+  // what the campfire can cook: raw fish, and (stage 5) crabs
+  const COOK = { rawfish: { makes: 'cookedfish', what: 'fish', done: 'Cooked fish ready! Eat it from your bag.' }, crab: { makes: 'cookedcrab', what: 'crab', done: 'Roast crab ready! Eat it from your bag.' } };
+  const rawToCook = G => Object.keys(COOK).find(k => bagCount(G.inv, k) > 0) || null;
   function use(t, G, done) {
     const s = t.b;
     if (s.type === 'campfire') {
-      if (bagCount(G.inv, 'rawfish')) {
-        if (!canAdd(G.inv, 'cookedfish', 1) && bagCount(G.inv, 'rawfish') > 1) { ui.toast('Your bag is full'); return; }
-        cooking = { s, t: 2.5 }; hero.kneel(2.5); audio.sizzle();
+      const raw = rawToCook(G);
+      if (raw) {
+        if (!canAdd(G.inv, COOK[raw].makes, 1) && bagCount(G.inv, raw) > 1) { ui.toast('Your bag is full'); return; }
+        cooking = { s, t: 2.5, raw }; hero.kneel(2.5); audio.sizzle();
         $('actionBar').hidden = false; $('actionText').textContent = 'Cooking…';
         return;
       }
@@ -124,9 +128,12 @@ export function createCamp(env) {
       S.energy = 100; S.health = Math.min(100, S.health + 25);
       S.hunger = Math.max(5, S.hunger - 8); S.thirst = Math.max(5, S.thirst - 12);
       G.stats.slept = (G.stats.slept || 0) + 1;
+      // time passes: a night's sleep ends at dawn, a daytime nap takes three hours
+      const night = G.hour >= 18 || G.hour < 5;
+      if (night) { if (G.hour >= 18) G.day++; G.hour = 6.25; } else { G.hour += 3; if (G.hour >= 24) { G.hour -= 24; G.day++; } }
       $('sleep').hidden = true; sleeping = false; G.mode = 'play'; input.setEnabled(true);
       const saved = done();
-      ui.toast(saved ? 'You wake up rested. Game saved.' : 'You wake up rested.');
+      ui.toast((night ? 'Morning. You wake up rested.' : 'You wake up rested.') + (saved ? ' Game saved.' : ''));
     }, 2600);
   }
 
@@ -231,10 +238,10 @@ export function createCamp(env) {
       cooking.t -= dt;
       if (Math.random() < dt * 6) fx.emit('steam', cooking.s.x, island.heightAt(cooking.s.x, cooking.s.z) + 0.8, cooking.s.z);
       if (cooking.t <= 0) {
-        cooking = null; $('actionBar').hidden = true;
-        if (remove(G.inv, 'rawfish', 1)) {
-          add(G.inv, 'cookedfish', 1); G.stats.cooked = (G.stats.cooked || 0) + 1;
-          audio.pickup(); ui.toast('Cooked fish ready! Eat it from your bag.'); env.onChange();
+        const raw = cooking.raw; cooking = null; $('actionBar').hidden = true;
+        if (remove(G.inv, raw, 1)) {
+          add(G.inv, COOK[raw].makes, 1); G.stats.cooked = (G.stats.cooked || 0) + 1;
+          audio.pickup(); ui.toast(COOK[raw].done); env.onChange();
         }
       }
     }

@@ -1,11 +1,11 @@
 # LOST ISLAND
 
 A 3D survival and exploration game for the browser (phones, tablets and computers). You wake up on the beach of
-a mysterious tropical island after a shipwreck. **Stages 1–4 of 7 are built**: the island, the castaway, movement,
+a mysterious tropical island after a shipwreck. **Stages 1–5 of 7 are built**: the island, the castaway, movement,
 swimming, the first story clue, menus, settings and saving (stage 1); hunger, thirst, energy, health, gathering and the
 bag/inventory (stage 2); crafting 8 recipes, tools in hand, fishing, cooking, and building a camp (stage 3); jungle
 trails, the abandoned camp, the lake jetty, the mountain lookout, a hidden cave, the secret ruins, a map and five more
-journal pages (stage 4).
+journal pages (stage 4); day and night, weather, wildlife, night sounds and music (stage 5).
 
 ## Technology (and why)
 - **three.js** (version 0.187, MIT licence), a widely used WebGL 3D engine. It runs in any modern browser, so one
@@ -63,6 +63,11 @@ lostisland/
     js/inventory-ui.js          the bag screen: slots, details, EAT / EQUIP / PLACE, drag and drop, the CRAFT tab
     js/camp.js                  your camp: placing buildings, campfire fire and light, cooking, chest, sleeping, fishing
     js/explore.js               exploring: discovering places, the carved stones, the ruins door, crates and chests left behind
+    js/core/time.js             the clock: 24 real minutes per day, where the sun and moon are, day/night amounts
+    js/core/weather.js          the weather: sunny/cloudy/rain/storm spells from the seed, blended smoothly
+    js/core/wildlife.js         how crabs behave (scuttle, flee, freeze) and where they live
+    js/world/atmosphere.js      sky colours, sun/moon light, fog, rain, lightning, the blue lights at night
+    js/world/wildlife.js        crabs, seagulls, fish, butterflies and fireflies (instanced, cheap to draw)
     js/map-ui.js                the map (M key / map button): the island painted from its heights, trails, found places
     js/core/noise.js            seeded random numbers and simplex noise
     js/core/island.js           the island's shape: heights, slopes, surfaces (sand/grass/rock/dirt), water
@@ -126,7 +131,10 @@ Changing it in Settings saves the game and reloads the page.
    the abandoned 1974 expedition camp; a walkable jetty on the lake; the mountain lookout; a hidden cave with Captain
    Salcedo's sea chest; the secret ruins with a stone temple whose door opens after touching three carved stones;
    discovering places; a map; five new journal pages; 7 new objectives.
-5. **Immersion:** day/night cycle (the sky code is ready for it), weather, wildlife, music.
+5. **Immersion: done.** A 24-minute day with sunrise, sunset, moon, stars and the blue lights at night; sunny, cloudy,
+   rain and storm weather with lightning; crabs (catch and roast them), seagulls, fish, butterflies and fireflies; birds,
+   gulls, crickets, frogs, rain, thunder and a crackling campfire; calm music made in code (Music slider); sitting on
+   the ground when resting.
 6. **Progression:** story, discoveries, quests.
 7. **Polish:** a final optimisation pass and bug fixes.
 
@@ -173,5 +181,4 @@ spot is good, red tells you why not (water, too steep, something in the way).
   no upper floors, stairs or tunnels underground.
 - **Building:** whole kits only (campfire, shelter, chest, bed). Floors, walls and roofs piece by piece, and taking buildings down again, are not built yet.
 - **Tools never wear out**, and there is no drop button.
-- **Fixed time of day:** a warm afternoon. Day and night come in stage 5.
 - **Speed:** not yet measured on a real phone or PC. The automatic quality levels are estimates.

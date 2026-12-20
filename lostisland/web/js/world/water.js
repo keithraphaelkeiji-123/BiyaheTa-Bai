@@ -35,7 +35,7 @@ void main() {
 }`;
 
 const FRAG = /* glsl */`
-uniform float uTime, uRipple, uFoam, uLevel, uWorld;
+uniform float uTime, uRipple, uFoam, uLevel, uWorld, uLight;
 uniform sampler2D uHeight;
 uniform vec3 uSunDir, uSunColor, uDeep, uShallow, uZenith, uHorizon;
 uniform vec3 fogColor; uniform float fogNear, fogFar;
@@ -62,7 +62,7 @@ void main() {
   vec3 R = reflect(-V, N);
   vec3 sky = mix(uHorizon, uZenith, pow(clamp(R.y, 0.0, 1.0), 0.5));
   float depth = max(uLevel - terrainF(vWorld.xz), 0.0);
-  vec3 body = mix(uShallow, uDeep, smoothstep(0.2, 9.0, depth));
+  vec3 body = mix(uShallow, uDeep, smoothstep(0.2, 9.0, depth)) * uLight;   // darker at night and under storm clouds
   // light passing through the waves
   body += uShallow * 0.18 * pow(max(dot(V, -uSunDir) * 0.5 + 0.5, 0.0), 4.0);
   vec3 col = mix(body, sky, clamp(fres * 1.15, 0.0, 1.0));
@@ -75,7 +75,7 @@ void main() {
   float bands = smoothstep(0.55, 0.95, sin(depth * 5.0 - uTime * 1.6 + noise(vWorld.xz * 0.4) * 3.0) * 0.5 + 0.5);
   float foamN = noise(vWorld.xz * 2.2 + uTime * 0.3) * 0.6 + noise(vWorld.xz * 6.0 - uTime * 0.2) * 0.4;
   float foam = clamp(shore * (0.35 + bands * 0.8) * smoothstep(0.25, 0.65, foamN) + (1.0 - smoothstep(0.0, 0.18, depth)) * 0.9, 0.0, 1.0) * uFoam;
-  col = mix(col, vec3(0.95, 0.97, 0.96), foam);
+  col = mix(col, vec3(0.95, 0.97, 0.96) * (0.12 + uLight * 0.88), foam);
   // clear in the shallows (the sand shows through), solid further out
   float alpha = mix(smoothstep(-0.02, 2.2, depth) * 0.82 + 0.12, 1.0, max(foam, smoothstep(2.0, 6.0, depth)));
   alpha = max(alpha, fres);
@@ -116,7 +116,7 @@ export function createWater(scene, island, sky, quality) {
   const make = (geo, opts) => {
     const uniforms = {
       uTime: { value: 0 }, uLevel: { value: opts.level }, uAmp: { value: opts.amp }, uWorld: { value: WORLD }, uHeight: { value: hTex },
-      uRipple: { value: quality.ripples ? 1 : 0.35 }, uFoam: { value: opts.foam },
+      uRipple: { value: quality.ripples ? 1 : 0.35 }, uFoam: { value: opts.foam }, uLight: { value: 1 },
       uSunDir: sky.uniforms.uSunDir, uSunColor: sky.uniforms.uSunColor, uZenith: sky.uniforms.uZenith, uHorizon: sky.uniforms.uHorizon,
       uDeep: { value: new THREE.Color(opts.deep) }, uShallow: { value: new THREE.Color(opts.shallow) },
       fogColor: { value: scene.fog.color }, fogNear: { value: scene.fog.near }, fogFar: { value: scene.fog.far }
@@ -135,10 +135,13 @@ export function createWater(scene, island, sky, quality) {
   return {
     ocean, lake,
     update(time, cam) {
+      for (const m of [ocean, lake]) { const u = m.material.uniforms; u.fogNear.value = scene.fog.near; u.fogFar.value = scene.fog.far; }
       ocean.material.uniforms.uTime.value = time;
       if (lake) lake.material.uniforms.uTime.value = time;
       ocean.position.set(Math.round(cam.x / snap) * snap, 0, Math.round(cam.z / snap) * snap);
     },
+    /** 0..1: how much light falls on the water (night, storm clouds) */
+    setLight(v) { for (const m of [ocean, lake]) m.material.uniforms.uLight.value = v; },
     setRipples(on) { for (const m of [ocean, lake]) if (m) m.material.uniforms.uRipple.value = on ? 1 : 0.35; }
   };
 }

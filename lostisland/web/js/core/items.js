@@ -33,6 +33,9 @@ export const ITEMS = {
   shelterKit: { name: 'Shelter kit', stack: 2, kind: 'build', builds: 'shelter', desc: 'A wooden frame and a leaf roof. PLACE it: rest inside, and wake up here after passing out.' },
   chestKit: { name: 'Chest kit', stack: 3, kind: 'build', builds: 'chest', desc: 'A wooden box with a lid. PLACE it to store 12 more stacks of items.' },
   bedKit: { name: 'Leaf bed kit', stack: 2, kind: 'build', builds: 'bed', desc: 'A soft bed of leaves on a log frame. PLACE it, then sleep: full energy, more health, game saved.' },
+  // ---- stage 5: crabs (catch them on the beach) ----
+  crab: { name: 'Crab', stack: 10, kind: 'food', desc: 'A beach crab, still snapping. Roast it on a campfire: raw crab is not good for you.', food: { hunger: 5, thirst: 1, harm: 5 } },
+  cookedcrab: { name: 'Roast crab', stack: 10, kind: 'food', desc: 'Sweet white crab meat, roasted in its shell.', food: { hunger: 20, thirst: 4 } },
   // ---- stage 4: treasure ----
   coins: { name: 'Old gold coins', stack: 99, kind: 'treasure', desc: 'Spanish-looking gold coins from Captain Salcedo\'s sea chest. Worth a fortune anywhere but here.' },
   idol: { name: 'Blue stone idol', stack: 1, kind: 'treasure', desc: 'A small idol carved from dark stone. Blue light moves slowly inside it, like water.' },
