@@ -17,7 +17,7 @@ Newest first. Each entry is the full summary of one round of work.
 **Tests**
 - Logic tests: 35, all pass.
 - Browser tests: 25, all pass.
-- GitHub build: RESULT_CI
+- GitHub build: passed (checked on GitHub). Updated on GitHub Pages and in the Claude artifact.
 
 **Not done / not checked**
 - Speed on a real phone has still not been measured.
