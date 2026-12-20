@@ -2,6 +2,27 @@
 
 Newest first. Each entry is the full summary of one round of work.
 
+## Better-looking castaway (December 20, 2026)
+**Game: the castaway's looks fixed**
+- I compared five versions side by side in daylight, then rebuilt him with the best parts:
+  - **Shirt:** a clean, short-sleeved tropical shirt with a collar and buttons. It replaces the torn shirt, whose heavy waffle texture looked like a knitted sweater.
+  - **Shorts:** plain faded-blue shorts. They replace the cargo shorts, whose side flaps stuck out and whose white lining showed at the hems.
+  - **Face:** clean-shaven. The stubble looked like a patch of dirt on the chin and jaw.
+  - **Hair:** a natural short cut ("short01") with a soft hairline. It replaces the helmet-like hair with a jagged edge.
+- Same body, skeleton and motion-capture animations as before. The file is 7.8 MB.
+
+**Bugs found and fixed**
+- All of the above were mistakes in the previous version (December 19): side flaps, white bands at the hems, dirty-looking stubble, helmet hair and the waffle-textured shirt.
+
+**Tests**
+- Logic tests: 35, all pass.
+- Browser tests: 25, all pass.
+- GitHub build: RESULT_CI
+
+**Not done / not checked**
+- Speed on a real phone has still not been measured.
+- Sitting by the fire is still a squat (there is no sit-on-the-ground motion-capture clip).
+
 ## A realistic 3D castaway (December 19, 2026)
 **Game: the castaway is now a real 3D human model**
 - **What it is:** a realistic man about 1.74 m tall, made with **Ara 3D Gen**, a free character maker.

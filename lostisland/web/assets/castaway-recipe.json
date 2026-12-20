@@ -5,25 +5,25 @@
   "params": {
     "name": "Castaway",
     "ageYears": 30,
-    "hair": "short02",
-    "hairTint": "#1f1812",
-    "facialHair": "stubble",
+    "hair": "short01",
+    "hairTint": "#221a14",
+    "facialHair": "none",
     "expression": "neutral",
-    "top": "tattered_shirt",
-    "bottom": "cargo_shorts",
+    "top": "tropical_short_shirt",
+    "bottom": "resort_shorts",
     "shoes": "none",
     "outfit": "none",
     "carry": "none",
     "weapon": "none",
     "accessories": [],
     "garmentStyles": {
-      "tattered_shirt": {
+      "tropical_short_shirt": {
         "pattern": "solid",
-        "color": "#e6dfcf"
+        "color": "#ebe4d4"
       },
-      "cargo_shorts": {
-        "pattern": "khaki",
-        "color": "#86704b"
+      "resort_shorts": {
+        "pattern": "solid",
+        "color": "#4f6b80"
       }
     },
     "gender": 1,
