@@ -38,6 +38,7 @@ import { PragueShort, PRAGUE_FRAMES } from "./videos/prague/Prague";
 import { SynodShort, SYNOD_FRAMES } from "./videos/synod/Synod";
 import { AtomShort, ATOM_FRAMES } from "./videos/atom/Atom";
 import { ShipShort, SHIP_FRAMES } from "./videos/ship/Ship";
+import { LighthouseShort, LIGHTHOUSE_FRAMES } from "./videos/lighthouse/Lighthouse";
 
 const Root: React.FC = () => (
   <>
@@ -79,6 +80,7 @@ const Root: React.FC = () => (
     <Composition id="SynodShort" component={SynodShort} durationInFrames={SYNOD_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="ShipShort" component={ShipShort} durationInFrames={SHIP_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="AtomShort" component={AtomShort} durationInFrames={ATOM_FRAMES} fps={30} width={1080} height={1920} />
+    <Composition id="LighthouseShort" component={LighthouseShort} durationInFrames={LIGHTHOUSE_FRAMES} fps={30} width={1080} height={1920} />
   </>
 );
 registerRoot(Root);
