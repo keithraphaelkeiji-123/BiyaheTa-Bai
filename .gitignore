@@ -13,3 +13,6 @@ shorts/lapland/voice/lap.dict
 shorts/monalisa/audio/stems/
 shorts/monalisa/audio/__pycache__/
 shorts/eiffel/audio/stems/
+shorts/lighthouse/audio/stems/
+shorts/lighthouse/audio/__pycache__/
+shorts/lighthouse/chunks/
