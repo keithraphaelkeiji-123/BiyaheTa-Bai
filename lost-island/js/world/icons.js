@@ -127,6 +127,20 @@ Object.assign(DRAW, {
   campfireKit(g) { kit(g, k => { for (let i = 0; i < 6; i++) { const a = i / 6 * Math.PI * 2; k.beginPath(); k.arc(Math.cos(a) * 26, Math.sin(a) * 14 + 10, 9, 0, Math.PI * 2); k.fillStyle = '#8f8a84'; k.fill(); outline(k, 2); } k.beginPath(); k.moveTo(-14, 10); k.quadraticCurveTo(0, -40, 14, 10); k.fillStyle = '#ff9a3c'; k.fill(); k.beginPath(); k.moveTo(-6, 10); k.quadraticCurveTo(0, -16, 6, 10); k.fillStyle = '#ffe9a0'; k.fill(); }); },
   shelterKit(g) { kit(g, k => { k.beginPath(); k.moveTo(-40, 30); k.lineTo(30, -30); k.lineTo(44, -30); k.lineTo(44, 30); k.closePath(); k.fillStyle = '#5c9a32'; k.fill(); outline(k, 3); k.fillStyle = '#6b4424'; k.fillRect(38, -32, 7, 62); }); },
   chestKit(g) { kit(g, k => { k.beginPath(); k.rect(-36, -10, 72, 40); k.fillStyle = '#8a6440'; k.fill(); outline(k, 3); k.beginPath(); k.moveTo(-36, -10); k.quadraticCurveTo(0, -42, 36, -10); k.closePath(); k.fillStyle = '#a07650'; k.fill(); outline(k, 3); k.fillStyle = '#9da25a'; k.fillRect(-24, -26, 8, 56); k.fillRect(16, -26, 8, 56); }); },
+  coins(g) {
+    for (const [x, y] of [[-14, 14], [10, 16], [-2, 2], [14, -4], [-16, -6], [2, -16]]) {
+      g.beginPath(); g.ellipse(x, y, 15, 12, 0, 0, Math.PI * 2); g.fillStyle = shade(g, x, y, 16, '#ffe58a', '#a8740e'); g.fill(); outline(g, 2);
+      g.strokeStyle = 'rgba(120,80,10,0.7)'; g.lineWidth = 1.5; g.beginPath(); g.ellipse(x, y, 9, 7, 0, 0, Math.PI * 2); g.stroke();
+      g.beginPath(); g.moveTo(x - 4, y); g.lineTo(x + 4, y); g.moveTo(x, y - 4); g.lineTo(x, y + 4); g.stroke();
+    }
+  },
+  idol(g) {
+    g.beginPath(); g.moveTo(-14, 30); g.lineTo(-16, 4); g.quadraticCurveTo(-20, -30, 0, -34); g.quadraticCurveTo(20, -30, 16, 4); g.lineTo(14, 30); g.closePath();
+    g.fillStyle = shade(g, 0, -4, 36, '#5a6470', '#1c2128'); g.fill(); outline(g);
+    g.fillStyle = '#6fe0ff'; g.shadowColor = '#2fc8ff'; g.shadowBlur = 12;
+    for (const [x, y] of [[-6, -14], [6, -14]]) { g.beginPath(); g.ellipse(x, y, 4, 2.5, 0, 0, Math.PI * 2); g.fill(); }
+    g.beginPath(); g.arc(0, 8, 7, 0, Math.PI * 2); g.lineWidth = 2.5; g.strokeStyle = '#6fe0ff'; g.stroke(); g.shadowBlur = 0;
+  },
   bedKit(g) { kit(g, k => { k.beginPath(); k.rect(-42, -6, 84, 22); k.fillStyle = '#9bb85a'; k.fill(); outline(k, 3); k.fillStyle = '#6b4424'; k.fillRect(-46, 14, 92, 8); k.beginPath(); k.ellipse(-26, -10, 14, 7, 0, 0, Math.PI * 2); k.fillStyle = '#c7d08a'; k.fill(); outline(k, 2); }); }
 });
 

@@ -47,6 +47,10 @@ export function cleanSave(s) {
     picked: [...new Set(ids(s.picked))], notes: [...new Set(ids(s.notes))], counts,   // stage 1 fields (converted on load)
     taken, stats, crafted,
     built: Array.isArray(s.built) ? s.built.slice(0, 100) : [],   // checked in structures.js
+    // stage 4: places discovered, carved stones touched, the ruins door
+    found: Array.isArray(s.found) ? [...new Set(s.found.filter(x => typeof x === 'string' && /^[a-z]{1,12}$/.test(x)))].slice(0, 20) : [],
+    marks: Array.isArray(s.marks) ? [...new Set(s.marks.filter(x => typeof x === 'string' && /^[a-z]{1,12}$/.test(x)))].slice(0, 10) : [],
+    ruinsOpen: s.ruinsOpen === true,
     inv: s.inv && typeof s.inv === 'object' ? s.inv : null,      // checked item by item in inventory.js
     surv: s.surv && typeof s.surv === 'object' ? s.surv : null,  // checked in survival.js
     objective: Math.round(num(s.objective, 0, 20, 0)),

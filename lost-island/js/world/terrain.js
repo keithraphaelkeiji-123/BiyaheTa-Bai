@@ -3,6 +3,7 @@
 // with a large-scale colour variation.
 import * as THREE from '../../vendor/three.module.js';
 import { HALF, RES, CELL, SEA } from '../core/island.js';
+import { pathWeight, CLEARINGS } from '../core/places.js';
 
 export function createTerrain(island, T, quality) {
   const N = RES + 1, count = N * N;
@@ -11,6 +12,11 @@ export function createTerrain(island, T, quality) {
     const k = j * N + i, x = -HALF + i * CELL, z = -HALF + j * CELL;
     pos[k * 3] = x; pos[k * 3 + 1] = island.heights[k]; pos[k * 3 + 2] = z;
     const s = island.surfaceAt(x, z);
+    // stage 4: the trails and the camp clearings are worn down to dirt (sand stays sand, cliffs stay rock)
+    let worn = pathWeight(x, z) * 0.95;
+    for (const c of CLEARINGS) worn = Math.max(worn, (1 - Math.min(1, Math.hypot(x - c.x, z - c.z) / c.r)) * 0.8);
+    worn *= 1 - s[0] * 0.8 - s[2] * 0.6;
+    if (worn > 0) { s[0] *= 1 - worn; s[1] *= 1 - worn; s[2] *= 1 - worn; s[3] = s[3] * (1 - worn) + worn; }
     splat.set(s, k * 4);
   }
   // triangles (a, c, b) and (b, c, d) per cell: the same split as island.heightAt, so the player stands exactly on it

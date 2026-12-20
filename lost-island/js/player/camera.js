@@ -20,7 +20,7 @@ export function createCameraRig(camera, world) {
     rig.current.lerp(rig.target, 1 - Math.exp(-14 * dt));
     // the camera sits behind the look direction (yaw 0 = looking towards +z)
     const cp = Math.cos(rig.pitch);
-    let d = rig.distance;
+    let d = Math.min(rig.distance, world.interiorAt ? world.interiorAt(player.x, player.z) : Infinity);   // close up indoors
     ideal.set(rig.current.x - Math.sin(rig.yaw) * cp * d, rig.current.y + Math.sin(rig.pitch) * d, rig.current.z - Math.cos(rig.yaw) * cp * d);
     // pull in if the ground or water is in the way (sample along the line)
     for (let i = 1; i <= 10; i++) {
