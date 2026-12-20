@@ -32,6 +32,25 @@ const audio = createAudio();
 const ui = createUI(store, audio);
 const canvas = document.getElementById('game');
 
+// Full screen on the very first tap, click or key press (browsers only allow it after one), from the loading screen
+// on. Phones are also turned sideways where the browser allows it. Only once: if you leave full screen (Esc or the
+// browser's button), the game does not force it back; the Settings button can turn it on again.
+(function fullScreenOnFirstTouch() {
+  const events = ['pointerdown', 'touchend', 'keydown'];
+  const go = e => {
+    if (e.type === 'keydown' && (e.key === 'Escape' || e.key === 'F11')) return;   // never fight the keys that leave it
+    events.forEach(t => removeEventListener(t, go, true));
+    const el = document.documentElement, req = el.requestFullscreen || el.webkitRequestFullscreen;
+    if (document.fullscreenElement || document.webkitFullscreenElement || !req) return;
+    try {
+      const p = req.call(el, { navigationUI: 'hide' });
+      const sideways = () => { try { if (matchMedia('(pointer: coarse)').matches && screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(() => {}); } catch (err) { /* not supported */ } };
+      if (p && p.then) p.then(sideways, () => { /* not allowed here (for example inside a frame) */ }); else sideways();
+    } catch (err) { /* not allowed here */ }
+  };
+  events.forEach(t => addEventListener(t, go, true));
+})();
+
 function webglOK() {
   try { return !!document.createElement('canvas').getContext('webgl2'); } catch (e) { return false; }
 }
