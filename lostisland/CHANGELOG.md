@@ -2,6 +2,24 @@
 
 Newest first. Each entry is the full summary of one round of work.
 
+## Full screen on the first tap (December 20, 2026)
+**Game**
+- When you open the game (the website, the single file or a game site), your **first tap, click or key press** switches it to **full screen**, with no browser bars. This works from the loading screen on.
+- On phones it also turns the screen sideways (landscape) where the browser allows it.
+- It happens only once. If you leave full screen (Esc, or the browser's own button), the game doesn't force it back on a computer. Settings → FULL SCREEN turns it on again. (On phones, starting or continuing a game asks for full screen again, as before.)
+- Why a tap is needed: browsers don't let any page go full screen by itself. It always has to follow a tap or click.
+
+**Bugs found and fixed:** none.
+
+**Tests**
+- Logic tests: 39, all pass.
+- Browser tests: 29, up from 28, and all pass. The new one checks that the first click goes full screen, and that it is not forced back after you leave it.
+- GitHub build: RESULT_CI
+
+**Not done / not checked**
+- **iPhone:** Safari has no full screen for web pages (only for videos), so nothing changes there. The game still asks you to turn the phone sideways.
+- **The Claude artifact:** Claude's page may not allow full screen from inside its frame. If so, the tap does nothing there, and nothing breaks. The GitHub Pages link and the single file go full screen.
+
 ## Stage 4: world expansion (December 20, 2026)
 **Game: new places to explore** (all made in code, on the real terrain)
 - **Jungle trails:** worn dirt paths from your beach camp to every place.

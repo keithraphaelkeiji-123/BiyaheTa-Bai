@@ -744,6 +744,18 @@ await test('stage 4 on a phone: the jetty can be walked on; the map button opens
   assert.deepStrictEqual(page.errors, []);
 });
 
+await test('full screen: the first click goes full screen; after leaving it, later clicks do not force it back', async () => {
+  const { page } = await open();
+  assert.strictEqual(await page.evaluate(() => !!document.fullscreenElement), false);
+  await page.mouse.click(400, 500);
+  await page.waitForFunction(() => !!document.fullscreenElement, null, { timeout: 10000 });
+  await page.evaluate(() => document.exitFullscreen());
+  await page.waitForFunction(() => !document.fullscreenElement);
+  await page.mouse.click(400, 500); await page.waitForTimeout(1000);
+  assert.strictEqual(await page.evaluate(() => !!document.fullscreenElement), false);
+  assert.deepStrictEqual(page.errors, []);
+});
+
 await browser.close(); server.close();
 console.log(`\n${passed} passed, ${failed} failed`);
 if (failed) process.exitCode = 1;
