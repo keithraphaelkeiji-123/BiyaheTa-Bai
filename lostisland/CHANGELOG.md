@@ -65,7 +65,7 @@ Newest first. Each entry is the full summary of one round of work.
   - the weather is the same for everyone, never jumps suddenly, starts sunny, and includes rain and storms
   - crabs live on sand, run away, then freeze, and never walk into deep water
 - Browser tests: 31, up from 29, and all pass. The new ones check the clock on screen and in the save, night time, rain filling a flask, catching a crab, and the Music setting.
-- GitHub build: RESULT_CI
+- GitHub build: passed (checked on GitHub). Updated on GitHub Pages and in the Claude artifact.
 
 **Not done / not checked**
 - **Hearing the music and sounds:** the test computer has no speakers. I checked that they run without errors, not how they sound.
