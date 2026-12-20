@@ -2,6 +2,66 @@
 
 Newest first. Each entry is the full summary of one round of work.
 
+## Stage 4: world expansion (December 20, 2026)
+**Game: new places to explore** (all made in code, on the real terrain)
+- **Jungle trails:** worn dirt paths from your beach camp to every place.
+  - Trees, bushes and big rocks are cleared off them.
+  - Red cloth markers line the jungle trails, and stone cairns mark the way up the mountain.
+  - The trails were planned over the real slopes, so they are never too steep to walk.
+- **The Abandoned Camp:** a 1974 survey expedition's camp in a jungle clearing.
+  - A torn tent and a collapsed tent, a cold fire ring with a cooking pot, and crates.
+  - A folding table with a broken radio and a lantern, a knocked-over chair and a washing line.
+  - A **supply crate** you can search once: fiber, sticks, wood and a flask.
+- **The Old Jetty:** wooden planks you can **really walk on**, out over the lake.
+  - A half-sunk rowboat is tied to the end.
+  - You can fish and drink from the end of the jetty, and fall off the side into the water.
+- **The Summit:** a flat lookout 66 m up the mountain, with a stone cairn and a red flag.
+  - The trail climbs round the east side. The very top is a rock spike you can't stand on.
+- **The Hidden Cave:** a rock shelter on the mountain's western slope, off the trail, with a bedroll and bottles.
+  - **Captain Salcedo's sea chest:** 24 old gold coins, cooked fish and a flask of water.
+- **The Secret Ruins:** far to the north, past the lake.
+  - A ring of standing stones and a stone temple with pillars and steps.
+  - Inside: a mural of three signs, and an altar with a glowing **blue idol**.
+  - The temple door is **sealed**. It shows three dark signs: a wave, an eye and a star.
+- **Three carved stones:**
+  - The wave stands at the camp, the eye at the jetty, the star at the summit.
+  - Touching one makes its sign glow blue, and the matching sign on the ruins door lights up.
+  - When all three glow, the door **sinks into the ground** with a rumble, and you can walk in.
+- **Discovering places:** walking into a place shows a big "DISCOVERED" title, plays a chime, and saves the game.
+- **The map** (M key or the new map button):
+  - A chart of the island painted from its real heights: sea, beach, jungle, rock, contour lines and the lake.
+  - The trails, the shipwreck, places you've found, the carved stones you've touched, your camp, and a red arrow for you.
+  - Places not found yet get a hint.
+- **Story:** five new journal pages.
+  - The expedition leader's diary, the cook's note on the jetty, a note at the summit, Captain Salcedo's last page, and the expedition's final entry at the altar.
+  - The **JOURNAL** in the pause menu now turns pages (‹ ›) through every page you've found.
+- **7 new objectives:** follow the trail, read the diary, find the jetty, climb the mountain, touch the three stones, open the ruins, and "find out what the lights are" (next update).
+  - Saves that reached "Explore the island" continue at the first of these.
+- **New treasure items:** old gold coins and the blue stone idol, with their own bag icons.
+- **Camera:** inside the temple and the cave, the camera moves in close, so it never ends up inside a wall.
+
+**Bugs found and fixed while building it**
+- **The summit trail was too steep at the end.** The highest point is a needle of rock. A new test caught it. The summit is now the flat lookout, and the trail goes round the east side.
+- **The berry bush that teaches gathering at the start was cleared by a trail.** The nearest standing bush now takes over.
+- **The action hint didn't change between two stones, crates or the door.** At the eye stone it still said "the wave". It now updates. The browser test caught this.
+- **Searched crates and chests weren't remembered after loading a game,** so they could be looted again. They are now saved properly. The browser test caught this.
+- **Tents showed as flat panels** (my rotation maths was wrong). They're now built directly from their corner points.
+- **No old saved game is broken:** every plant keeps its ID, and cleared plants are hidden, not removed.
+
+**Tests**
+- Logic tests: 39, up from 35, and all pass. The new tests check that:
+  - every trail is walkable and every place is on dry land
+  - nothing blocks a trail, and plant IDs stay the same
+  - the jetty is walkable out over deep water (the movement code really walks along it)
+  - discovering, the three-stone rule and saving all work
+- Browser tests: 28, up from 25, and all pass. The new ones play through the old camp, the ruins (locked door, three stones, open door, idol, saved after closing and reopening the game) and, on a phone, the jetty and the map.
+- GitHub build: RESULT_CI
+
+**Not done / not checked**
+- **Floors:** the temple and the cave follow the ground. There are no upper floors, stairs or underground tunnels (the island is one height map).
+- **The blue lights** in the story are not shown yet. Night time comes in stage 5.
+- **Phone speed** with the new places has not been measured on a real phone.
+
 ## Better-looking castaway (December 20, 2026)
 **Game: the castaway's looks fixed**
 - I compared five versions side by side in daylight, then rebuilt him with the best parts:

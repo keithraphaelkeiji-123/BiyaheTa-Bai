@@ -14,6 +14,8 @@ import { createTerrain } from './world/terrain.js';
 import { createWater } from './world/water.js';
 import { createVegetation } from './world/vegetation.js';
 import { createProps } from './world/props.js';
+import { createPlaces } from './world/places-models.js';
+import { deckAt, interiorAt } from './core/places.js';
 import { createCharacter } from './player/character.js';
 import { loadCastawayModel, createModelCharacter } from './player/model-character.js';
 import { createController } from './player/controller.js';
@@ -65,8 +67,11 @@ async function boot() {
   const veg = createVegetation(scene, data, T, Q);
   ui.loading(0.8, 'Washing the wreck ashore…'); await frame();
   const props = createProps(scene, island, data, T, Q);
-  const colliders = colliderGrid([...data.colliders, ...props.colliders]);
-  const world = { ...island, colliders };
+  ui.loading(0.83, 'Raising the old ruins…'); await frame();
+  const places = createPlaces(scene, island, T, Q);
+  const colliders = colliderGrid([...data.colliders, ...props.colliders, ...places.colliders]);
+  // the player walks on the ground, and on the jetty's planks out over the lake
+  const world = { ...island, colliders, interiorAt, heightAt: (x, z) => Math.max(island.heightAt(x, z), deckAt(x, z)) };
   ui.loading(0.86, 'Bringing the castaway ashore…'); await frame();
   // the realistic 3D castaway (assets/castaway.glb); the one-file version carries it inside the page.
   // If it cannot be loaded, the castaway is built in code instead.
@@ -89,7 +94,7 @@ async function boot() {
   ui.loading(1, 'Ready'); await frame();
 
   // ---------- the game rules (game.js) ----------
-  const game = createGame({ island, data, props, veg, fx, hero, player, audio, ui, store, input, icons, rig, models, colliders, scene, camera, light: fireLight });
+  const game = createGame({ island, data, props, veg, fx, hero, player, audio, ui, store, input, icons, rig, models, colliders, scene, camera, light: fireLight, places, world });
   const G = game.G;
   const saveNow = () => game.saveNow();
   function applySettings(s) {
@@ -158,7 +163,14 @@ async function boot() {
   $('btnSettingsP').addEventListener('click', () => { ui.hide('pause'); ui.openSettings(() => ui.show('pause')); });
   $('btnSave').addEventListener('click', () => { const ok = saveNow(); ui.toast(ok ? 'Game saved' : 'Could not save on this device'); document.getElementById('saveInfo').textContent = ok ? 'Saved on this device · ' + new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : 'Saving is not available here'; });
   $('btnMenu').addEventListener('click', toTitle);
-  $('btnJournal').addEventListener('click', () => { const id = [...G.notes][0]; if (id) { ui.hide('pause'); G.mode = 'reading-pause'; ui.read(JOURNAL[id]); } });
+  // the journal: every page found so far, newest last, with page turning
+  function showPage(i) {
+    const ids = [...G.notes].filter(id => JOURNAL[id]);
+    if (!ids.length) return;
+    i = Math.max(0, Math.min(ids.length - 1, i));
+    ui.read(JOURNAL[ids[i]], { index: i, count: ids.length, go: step => showPage(i + step) });
+  }
+  $('btnJournal').addEventListener('click', () => { if (!G.notes.size) return; ui.hide('pause'); G.mode = 'reading-pause'; showPage(G.notes.size - 1); });
   $('btnReaderClose').addEventListener('click', () => {
     ui.hide('reader');
     if (G.mode === 'reading-pause') { G.mode = 'paused'; ui.show('pause'); return; }
@@ -231,7 +243,7 @@ async function boot() {
       camera.lookAt(titleCentre.x, 2, titleCentre.z - 4);
       hero.root.position.set(player.x, player.y, player.z); hero.root.rotation.y = player.yaw;
       hero.animate(dt, { speed: 0, mode: 'ground', grounded: true, crouching: false, vy: 0 });
-    } else if (G.mode === 'chest' || G.mode === 'sleeping' || G.mode === 'reading') {
+    } else if (G.mode === 'chest' || G.mode === 'sleeping' || G.mode === 'reading' || G.mode === 'map') {
       // the world keeps living behind the panel (fire, water, wind), the castaway stands or rests
       hero.animate(dt, { speed: 0, mode: player.mode, grounded: true, crouching: false, vy: 0, resting: G.mode === 'sleeping', sleeping: G.mode === 'sleeping' });
       game.camp.update(dt, time, G, {}, camera.position);
@@ -241,6 +253,7 @@ async function boot() {
       hero.animate(dt * 0.0, { speed: 0, mode: player.mode, grounded: player.grounded, crouching: player.crouching, vy: 0 });
     }
     camXZ.copy(camera.position);
+    places.update(dt, time);
     sky.follow(G.mode === 'title' ? titleCentre : new THREE.Vector3(player.x, player.y, player.z), dt, time);
     sky.dome.position.copy(camera.position);
     water.update(time, camXZ);
@@ -255,7 +268,7 @@ async function boot() {
   requestAnimationFrame(loop);
 
   // for automated tests (read-only use)
-  window.__LI = { G, game, player, hero, island, data, rig, store, scene, renderer, camera, quality: qName, input };
+  window.__LI = { G, game, player, hero, island, data, rig, store, scene, renderer, camera, quality: qName, input, places, world };
 }
 
 boot().catch(e => { console.error(e); ui.loading(0, 'Something went wrong while building the island: ' + (e && e.message)); });

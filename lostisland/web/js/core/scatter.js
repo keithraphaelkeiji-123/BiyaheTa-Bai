@@ -2,6 +2,7 @@
 // Returns plain lists of positions (no graphics), plus the collision circles the player bumps into.
 import { rng, simplex, fbm, smoothstep } from './noise.js';
 import { HALF, SEA, LAKE, findBeach } from './island.js';
+import { isCleared, pathDistance, PATH_WIDTH, PAGES } from './places.js';
 
 /** The start point (dry sand on the south beach) and the shipwreck (a little east, half in the water). */
 export function landmarks(island) {
@@ -134,12 +135,30 @@ export function scatter(island, opts = {}) {
   const nearBush = out.bushes.map(b => ({ b, d: Math.hypot(b.x - L.spawn.x, b.z - L.spawn.z) })).sort((a, b) => a.d - b.d)[0];
   if (nearBush) nearBush.b.berry = true;
 
+  // ---- stage 4: clear the jungle paths and the new places ----
+  // Nothing is removed from the lists (every plant keeps its id, so saved games stay correct): cleared plants and
+  // rocks get size 0, are not drawn and cannot be gathered, and their collision circles go.
+  const gone = [];
+  for (const list of [out.palms, out.trees, out.bushes, out.rocks]) for (const o of list) if (o.scale > 0 && isCleared(o.x, o.z, 0.6)) { o.scale = 0; gone.push(o); }
+  for (const f of out.ferns) if (f.scale > 0 && isCleared(f.x, f.z)) f.scale = 0;
+  if (gone.length) out.colliders = out.colliders.filter(c => !gone.some(o => o.x === c.x && o.z === c.z));
+  out.grass = out.grass.filter(g => pathDistance(g.x, g.z) > PATH_WIDTH - 0.4);
+  out.pebbles = out.pebbles.filter(p => !isCleared(p.x, p.z));
+  out.items = out.items.filter(i => i.type === 'note' || !isCleared(i.x, i.z, -0.2) || pathDistance(i.x, i.z) < 9);   // items on a trail stay
+  // the first berry bush (it teaches gathering) must still stand: if a trail cleared it, the nearest standing bush takes over
+  if (!out.bushes.some(b => b.berry && b.scale > 0 && Math.hypot(b.x - L.spawn.x, b.z - L.spawn.z) < 12)) {
+    const near2 = out.bushes.filter(b => b.scale > 0).map(b => ({ b, d: Math.hypot(b.x - L.spawn.x, b.z - L.spawn.z) })).sort((a, b) => a.d - b.d)[0];
+    if (near2) near2.b.berry = true;
+  }
+  // journal pages left at the places
+  for (const [pid, p] of Object.entries(PAGES)) out.items.push({ id: pid, type: 'note', x: p.x, z: p.z, y: island.heightAt(p.x, p.z), rot: 0.4 });
+
   // ---- things to gather from (they grow back): bushes (leaves), berry bushes, ferns (fiber), palms (coconuts) ----
   out.sources = [];
-  out.bushes.forEach((b, i) => out.sources.push({ id: (b.berry ? 'berry-' : 'bush-') + i, kind: b.berry ? 'berry' : 'bush', x: b.x, z: b.z, y: b.y, index: i, reach: 1.4 + b.scale * 0.8 }));
-  out.ferns.forEach((f, i) => out.sources.push({ id: 'fern-' + i, kind: 'fern', x: f.x, z: f.z, y: f.y, index: i, reach: 1.5 }));
-  out.palms.forEach((p, i) => out.sources.push({ id: 'palm-' + i, kind: 'palm', x: p.x, z: p.z, y: p.y, index: i, reach: 2.2 }));
-  out.trees.forEach((t, i) => out.sources.push({ id: 'tree-' + i, kind: 'tree', x: t.x, z: t.z, y: t.y, index: i, reach: 1.9 }));
+  out.bushes.forEach((b, i) => b.scale > 0 && out.sources.push({ id: (b.berry ? 'berry-' : 'bush-') + i, kind: b.berry ? 'berry' : 'bush', x: b.x, z: b.z, y: b.y, index: i, reach: 1.4 + b.scale * 0.8 }));
+  out.ferns.forEach((f, i) => f.scale > 0 && out.sources.push({ id: 'fern-' + i, kind: 'fern', x: f.x, z: f.z, y: f.y, index: i, reach: 1.5 }));
+  out.palms.forEach((p, i) => p.scale > 0 && out.sources.push({ id: 'palm-' + i, kind: 'palm', x: p.x, z: p.z, y: p.y, index: i, reach: 2.2 }));
+  out.trees.forEach((t, i) => t.scale > 0 && out.sources.push({ id: 'tree-' + i, kind: 'tree', x: t.x, z: t.z, y: t.y, index: i, reach: 1.9 }));
   return out;
 }
 

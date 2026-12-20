@@ -4,8 +4,8 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 export function createUI(store, audio) {
-  const panels = ['pause', 'settings', 'credits', 'confirm', 'reader'];
-  let onConfirm = null, settingsBack = null;
+  const panels = ['pause', 'settings', 'credits', 'confirm', 'reader', 'map'];
+  let onConfirm = null, settingsBack = null, readerNav = null, discoverT = 0;
 
   const ui = {
     $, esc,
@@ -42,10 +42,21 @@ export function createUI(store, audio) {
     },
 
     confirm(title, text, fn) { $('confirmTitle').textContent = title; $('confirmText').textContent = text; onConfirm = fn; ui.show('confirm'); },
-    read(page) {
+    /** shows a journal page; nav = { index, count, go(step) } adds page turning (the JOURNAL button) */
+    read(page, nav) {
       $('readerTitle').textContent = page.title;
       $('readerBody').innerHTML = page.body.map(p => '<p>' + esc(p) + '</p>').join('') + '<p class="sig">' + esc(page.sign) + '</p>';
+      readerNav = nav || null;
+      $('readerNav').hidden = !nav || nav.count < 2;
+      if (nav) { $('readerPage').textContent = 'Page ' + (nav.index + 1) + ' of ' + nav.count; $('btnPrevPage').disabled = nav.index === 0; $('btnNextPage').disabled = nav.index === nav.count - 1; }
+      $('readerBody').scrollTop = 0;
       ui.show('reader');
+    },
+    /** a place was found: a big title across the screen */
+    discover(name) {
+      const d = $('discover'); d.querySelector('b').textContent = name;
+      d.hidden = false; d.classList.remove('show'); void d.offsetWidth; d.classList.add('show');
+      clearTimeout(discoverT); discoverT = setTimeout(() => { d.hidden = true; }, 4200);
     },
 
     // ---------- settings ----------
@@ -64,6 +75,8 @@ export function createUI(store, audio) {
   $('btnYes').addEventListener('click', () => { const f = onConfirm; onConfirm = null; ui.hide('confirm'); if (f) f(); });
   $('btnNo').addEventListener('click', () => { onConfirm = null; ui.hide('confirm'); });
   $('btnCreditsBack').addEventListener('click', () => ui.hide('credits'));
+  $('btnPrevPage').addEventListener('click', () => { if (readerNav) readerNav.go(-1); });
+  $('btnNextPage').addEventListener('click', () => { if (readerNav) readerNav.go(1); });
   $('btnSettingsBack').addEventListener('click', () => { ui.hide('settings'); if (settingsBack) settingsBack(); });
 
   // settings changes apply at once (graphics quality needs a reload: see main.js)

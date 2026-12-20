@@ -33,7 +33,10 @@ export const ITEMS = {
   shelterKit: { name: 'Shelter kit', stack: 2, kind: 'build', builds: 'shelter', desc: 'A wooden frame and a leaf roof. PLACE it: rest inside, and wake up here after passing out.' },
   chestKit: { name: 'Chest kit', stack: 3, kind: 'build', builds: 'chest', desc: 'A wooden box with a lid. PLACE it to store 12 more stacks of items.' },
   bedKit: { name: 'Leaf bed kit', stack: 2, kind: 'build', builds: 'bed', desc: 'A soft bed of leaves on a log frame. PLACE it, then sleep: full energy, more health, game saved.' },
-  note: { name: 'Journal page', stack: 1, kind: 'story', verb: 'Read', desc: '' }
+  // ---- stage 4: treasure ----
+  coins: { name: 'Old gold coins', stack: 99, kind: 'treasure', desc: 'Spanish-looking gold coins from Captain Salcedo\'s sea chest. Worth a fortune anywhere but here.' },
+  idol: { name: 'Blue stone idol', stack: 1, kind: 'treasure', desc: 'A small idol carved from dark stone. Blue light moves slowly inside it, like water.' },
+    note: { name: 'Journal page', stack: 1, kind: 'story', verb: 'Read', desc: '' }
 };
 
 export const isItem = id => Object.prototype.hasOwnProperty.call(ITEMS, id) && id !== 'note';

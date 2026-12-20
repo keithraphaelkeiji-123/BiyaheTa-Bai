@@ -15,6 +15,7 @@ import { transfer, bagCount } from '../web/js/core/inventory.js';
 import * as THREE from '../web/vendor/three.module.js';
 import { createProps } from '../web/js/world/props.js';
 import { buildBody } from '../web/js/player/body-mesh.js';
+import { PLACES, PATHS, MARKS, LOOT, PAGES, JETTY, deckAt, pathDistance, along, canOpenRuins, newlyFound, interiorAt, PATH_WIDTH } from '../web/js/core/places.js';
 import { readFileSync, existsSync } from 'node:fs';
 
 let passed = 0, failed = 0;
@@ -194,7 +195,7 @@ test('graphics quality: phones get lighter settings than computers; every level 
 });
 
 test('objectives: look around -> gather -> shipwreck -> eat -> fresh water -> supplies', () => {
-  const st = (o = {}) => ({ walked: 0, picked: 0, notes: 0, ate: 0, drank: 0, leaves: 0, fiber: 0, sticks: 0, crafted: {}, built: {}, cooked: 0, ...o });
+  const st = (o = {}) => ({ walked: 0, picked: 0, notes: 0, ate: 0, drank: 0, leaves: 0, fiber: 0, sticks: 0, crafted: {}, built: {}, cooked: 0, found: [], noteIds: [], marks: 0, ruinsOpen: false, ...o });
   assert.strictEqual(advance(0, st({ walked: 2 })).index, 0);
   assert.strictEqual(advance(0, st({ walked: 20 })).index, 1);
   assert.match(objectiveText(1, st({ picked: 2 })).sub, /2\/3/);
@@ -209,7 +210,13 @@ test('objectives: look around -> gather -> shipwreck -> eat -> fresh water -> su
   assert.strictEqual(advance(6, st({ crafted: { knife: 1 } })).index, 7, 'next: build a campfire');
   assert.strictEqual(advance(7, st({ built: { campfire: 1 } })).index, 8, 'next: cook a fish');
   assert.strictEqual(advance(8, st({ cooked: 1 })).index, 9, 'next: build a shelter');
-  const end = advance(9, st({ built: { shelter: 1 } }));
+  assert.strictEqual(advance(9, st({ built: { shelter: 1 } })).index, 10, 'next (stage 4): follow the jungle path');
+  // stage 4: the exploring chain
+  assert.strictEqual(advance(10, st({ found: ['camp'] })).index, 11, 'read the diary');
+  assert.strictEqual(advance(11, st({ found: ['camp'], noteIds: ['note-camp-2'] })).index, 12, 'find the jetty');
+  assert.strictEqual(advance(12, st({ found: ['camp', 'lake'], noteIds: ['note-camp-2'] })).index, 13, 'climb the mountain');
+  assert.match(objectiveText(14, st({ marks: 2 })).sub, /2\/3/);
+  const end = advance(10, st({ found: ['camp', 'lake', 'summit'], noteIds: ['note-camp-2'], marks: 3, ruinsOpen: true }));
   assert.ok(end.changed && end.index === OBJECTIVES.length - 1, 'last objective stays');
   data.items.filter(i => i.type === 'note').forEach(n => assert.ok(JOURNAL[n.id] && JOURNAL[n.id].body.length));
   data.items.forEach(i => assert.ok(ITEMS[i.type], i.type));
@@ -456,7 +463,7 @@ test('resting by a fire or in a shelter heals and restores energy faster than re
 
 test('jungle trees can be chopped (with an axe) and every source names an existing item', () => {
   const trees = data.sources.filter(x => x.kind === 'tree');
-  assert.strictEqual(trees.length, data.trees.length);
+  assert.strictEqual(trees.length, data.trees.filter(t => t.scale > 0).length, 'every standing tree can be chopped');
   assert.strictEqual(SOURCE.tree.needs, 'axe'); assert.strictEqual(SOURCE.tree.gives, 'wood');
   assert.ok(ITEM_DEFS.coconut.needs.includes('knife'), 'a stone knife also opens coconuts');
 });
@@ -504,6 +511,58 @@ test('the realistic castaway model has its skeleton, every animation the game pl
   const nodes = j.nodes.map(n => n.name);
   for (const n of ['Hips', 'Head', 'RightHand', 'LeftFoot']) assert.ok(nodes.includes(n), 'missing bone ' + n);
   assert.ok(existsSync(new URL('../web/assets/CASTAWAY-LICENSE.txt', import.meta.url)), 'licence file');
+});
+
+// ---------------- stage 4: the places ----------------
+test('stage 4: every trail can be walked (no water, never too steep) and every place stands on dry land', () => {
+  for (const [k, pts] of Object.entries(PATHS)) for (const p of along(pts, 1.5)) {
+    assert.ok(island.waterDepthAt(p.x, p.z) < -0.2, k + ' trail in water at ' + [p.x, p.z]);
+    assert.ok(island.slopeAt(p.x, p.z) < MOVE.maxSlope, k + ' trail too steep at ' + [p.x, p.z]);
+  }
+  for (const o of [...Object.values(PLACES), ...Object.values(MARKS), ...Object.values(LOOT), ...Object.values(PAGES)]) assert.ok(island.waterDepthAt(o.x, o.z) < -0.3, JSON.stringify(o));
+  // the trails start at the beach camp and reach every place
+  assert.ok(Math.hypot(PATHS.beach[0][0] - data.landmarks.camp.x, PATHS.beach[0][1] - data.landmarks.camp.z) < 3);
+  for (const id of ['camp', 'lake', 'summit', 'ruins']) assert.ok(pathDistance(PLACES[id].x, PLACES[id].z) < 4, id + ' is on a trail');
+  assert.ok(pathDistance(PLACES.cave.x, PLACES.cave.z) > 10, 'the cave is hidden off the trail');
+});
+
+test('stage 4: trails and places are cleared, and every plant keeps its id (saved games stay right)', () => {
+  const fresh = scatter(island, { density: 1, grassDensity: 0 });
+  for (const t of fresh.trees) if (pathDistance(t.x, t.z) < PATH_WIDTH) assert.strictEqual(t.scale, 0, 'tree on a trail');
+  for (const c of fresh.colliders) assert.ok(pathDistance(c.x, c.z) > PATH_WIDTH + 0.5 || c.r < 0.3, 'something blocks a trail at ' + [c.x, c.z]);
+  // ids are the plant's place in its list, cleared or not
+  for (const s of fresh.sources) { const list = { bush: fresh.bushes, berry: fresh.bushes, fern: fresh.ferns, palm: fresh.palms, tree: fresh.trees }[s.kind]; assert.ok(list[s.index].scale > 0 && s.id.endsWith('-' + s.index)); }
+  for (const id of Object.keys(PAGES)) assert.ok(fresh.items.some(i => i.id === id) && JOURNAL[id], id);
+});
+
+test('stage 4: the jetty can be walked on out over the lake, and the camera stays close indoors', () => {
+  const at = d => [JETTY.x0 + JETTY.dx * d, JETTY.z0 + JETTY.dz * d];
+  const [x, z] = at(10);
+  assert.ok(island.waterDepthAt(x, z) > 1.5, 'deep water under the end of the jetty');
+  assert.strictEqual(deckAt(x, z), JETTY.top);
+  assert.ok(JETTY.top > LAKE.level + 0.4);
+  assert.strictEqual(deckAt(x + JETTY.dz * 2, z - JETTY.dx * 2), -Infinity, 'beside the jetty is water');
+  // walking along it with the controller: never switches to swimming
+  const w = { ...world, heightAt: (a, b) => Math.max(island.heightAt(a, b), deckAt(a, b)) };
+  const c = createController(w, { x: at(1)[0], z: at(1)[1] });
+  const yaw = Math.atan2(JETTY.dx, JETTY.dz);
+  for (let i = 0; i < 90; i++) c.update(1 / 30, { x: 0, y: 1 }, yaw);
+  assert.strictEqual(c.mode, 'ground'); assert.ok(Math.abs(c.y - JETTY.top) < 0.01, 'on the planks: ' + c.y);
+  assert.ok(interiorAt(PLACES.cave.x, PLACES.cave.z) < 3 && interiorAt(0, 0) === Infinity);
+});
+
+test('stage 4: discovering places, the three stones open the ruins, and it is all saved', () => {
+  assert.deepStrictEqual(newlyFound(PLACES.camp.x + 2, PLACES.camp.z, []), ['camp']);
+  assert.deepStrictEqual(newlyFound(PLACES.camp.x, PLACES.camp.z, ['camp']), []);
+  assert.deepStrictEqual(newlyFound(0, 0, []), []);
+  assert.ok(!canOpenRuins(['camp', 'lake']) && canOpenRuins(['summit', 'lake', 'camp']));
+  const mem = new Map(), st = createStore({ getItem: k => mem.get(k) ?? null, setItem: (k, v) => mem.set(k, v), removeItem: k => mem.delete(k) });
+  st.saveGame({ x: 1, z: 2, found: ['camp', 'lake', 'camp', 'BAD<'], marks: ['camp', 5], ruinsOpen: true, objective: 15 });
+  const back = st.loadGame();
+  assert.deepStrictEqual(back.found, ['camp', 'lake']); assert.deepStrictEqual(back.marks, ['camp']); assert.strictEqual(back.ruinsOpen, true);
+  assert.strictEqual(cleanSave({ v: 1, ruinsOpen: 'yes' }).ruinsOpen, false);
+  // treasure items exist and can be carried
+  for (const L of Object.values(LOOT)) for (const k of Object.keys(L.gives)) assert.ok(ITEM_DEFS[k], k);
 });
 
 console.log(`\n${passed} passed, ${failed} failed`);

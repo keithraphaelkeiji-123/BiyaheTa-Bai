@@ -25,7 +25,7 @@ let passed = 0, failed = 0;
 const openContexts = new Set();
 async function test(name, fn) {
   if (process.env.ONLY && !name.includes(process.env.ONLY)) return;
-  try { await fn(); passed++; console.log('  ok   ' + name); } catch (e) { failed++; console.log('  FAIL ' + name + '\n       ' + (e.stack || e.message).split('\n').slice(0, 4).join('\n       ')); }
+  try { await fn(); passed++; console.log('  ok   ' + name); } catch (e) { failed++; console.log('  FAIL ' + name + '\n       ' + (e.stack || e.message).split('\n').slice(0, 14).join('\n       ')); }
   // always close the test's browser window, also after a failure: a forgotten window keeps drawing 3D and slows every later test
   for (const c of openContexts) await c.close().catch(() => {});
   openContexts.clear();
@@ -644,6 +644,103 @@ await test('phone sideways: the CRAFT tab and the building bar fit and work by t
   assert.ok(await page.isHidden('#tAct'), 'the hand button is hidden while building');
   await page.tap('#btnBuildRot'); await page.tap('#btnBuildOk');
   await page.waitForFunction(() => window.__LI.G.mode === 'play' && window.__LI.game.camp.built.length === 1, null, { timeout: 30000 });
+  assert.deepStrictEqual(page.errors, []);
+});
+
+// ---------------- stage 4: exploring ----------------
+const stage3Save = { v: 1, x: -14, z: 150, yaw: 0, objective: 10, played: 900, inv: { slots: [{ id: 'stone', n: 4 }], equip: { tool: null } }, surv: { health: 100, hunger: 90, thirst: 90, energy: 90 }, taken: {}, stats: { picked: 5, ate: 1, drank: 1 } };
+const nearPlace = (page, what) => page.waitForFunction(w => { const n = window.__LI.G.near; return n && n.kind === 'place' && n.what === w; }, what, { timeout: 45000 });
+const go = (page, x, z, yaw = 0) => page.evaluate(([x, z, yaw]) => window.__LI.player.place(x, z, yaw), [x, z, yaw]);
+
+await test('stage 4: a stage 3 save continues; walking into the old camp discovers it; the carved stone, the crate and the diary work', async () => {
+  const { page } = await open({ save: stage3Save });
+  await page.click('#btnContinue'); await page.waitForFunction(() => window.__LI.G.mode === 'play');
+  assert.match(await page.textContent('#objText'), /Follow the jungle path/);
+  await go(page, -61, 40);
+  await page.waitForFunction(() => window.__LI.G.found.includes('camp'));
+  await page.waitForSelector('#discover:not([hidden])');
+  assert.match(await page.textContent('#discover'), /Abandoned Camp/);
+  await page.waitForFunction(() => /expedition diary/.test(document.getElementById('objText').textContent));
+  // the carved stone (the wave)
+  await go(page, -55.5, 47, Math.PI); await nearPlace(page, 'mark');
+  await page.keyboard.press('KeyE');
+  await page.waitForFunction(() => window.__LI.G.marks.includes('camp'));
+  // the supply crate: its things go into the bag, once
+  await go(page, -66.5, 47.5, Math.PI); await nearPlace(page, 'loot');
+  await page.keyboard.press('KeyE');
+  await page.waitForFunction(() => window.__LI.G.taken['crate-camp'] === -1);
+  assert.ok(await page.evaluate(() => window.__LI.G.inv.slots.some(s => s && s.id === 'flask')), 'the flask from the crate');
+  await page.waitForTimeout(1500);
+  assert.ok(await page.evaluate(() => { const n = window.__LI.G.near; return !(n && n.kind === 'place' && n.what === 'loot'); }), 'an empty crate offers nothing');
+  // the diary page
+  await go(page, -60, 39.2, Math.PI); await nearId(page, 'note-camp-2');
+  await page.keyboard.press('KeyE');
+  await page.waitForSelector('#reader:not([hidden])');
+  assert.match(await page.textContent('#readerTitle'), /Expedition diary/);
+  await page.click('#btnReaderClose');
+  await page.waitForFunction(() => /Find the old jetty/.test(document.getElementById('objText').textContent));
+  // the journal now has two pages with page turning
+  await page.keyboard.press('Escape'); await page.waitForSelector('#pause:not([hidden])');
+  await page.click('#btnJournal'); await page.waitForSelector('#reader:not([hidden])');
+  assert.match(await page.textContent('#readerPage'), /Page 1 of 1|Page 1 of 2|Page 2 of 2/);
+  assert.deepStrictEqual(page.errors, []);
+});
+
+await test('stage 4: the ruins door stays shut until the three stones glow, then sinks open; the idol is taken; all kept after reload', async () => {
+  const { ctx, page } = await open({ save: { ...stage3Save, objective: 14, x: -27, z: -126 } });
+  await page.click('#btnContinue'); await page.waitForFunction(() => window.__LI.G.mode === 'play');
+  await go(page, -27, -131.2, Math.PI); await nearPlace(page, 'door');
+  assert.match(await page.textContent('#promptText'), /Look at the stone door/);
+  await page.keyboard.press('KeyE'); await page.waitForTimeout(2500);
+  assert.strictEqual(await page.evaluate(() => window.__LI.G.ruinsOpen), false);
+  // the door blocks the way in
+  await page.evaluate(() => { window.__LI.player.place(-27, -131.5, Math.PI); window.__LI.rig.yaw = Math.PI; });   // W walks the way the camera looks: north, at the door
+  await page.keyboard.down('KeyW'); await page.waitForTimeout(4000); await page.keyboard.up('KeyW');
+  assert.ok(await page.evaluate(() => window.__LI.player.z > -133.5), 'cannot walk through the closed door');
+  // touch the three stones
+  for (const [x, z] of [[-55.5, 47], [-63.5, 12], [82.5, -84.3]]) {
+    await go(page, x, z, Math.PI); await nearPlace(page, 'mark');
+    const before = await page.evaluate(() => window.__LI.G.marks.length);
+    await page.keyboard.press('KeyE');
+    await page.waitForFunction(n => window.__LI.G.marks.length === n + 1, before);
+  }
+  await page.waitForFunction(() => /Open the secret ruins/.test(document.getElementById('objText').textContent));
+  await go(page, -27, -131.2, Math.PI); await nearPlace(page, 'door');
+  assert.match(await page.textContent('#promptText'), /Push the stone door/);
+  await page.keyboard.press('KeyE');
+  await page.waitForFunction(() => window.__LI.G.ruinsOpen === true);
+  // now you can walk in to the altar and take the idol
+  await page.evaluate(() => { window.__LI.rig.yaw = Math.PI; });
+  await page.keyboard.down('KeyW'); await page.waitForFunction(() => window.__LI.player.z < -136, null, { timeout: 60000 }); await page.keyboard.up('KeyW');
+  await go(page, -27, -139.2, Math.PI); await nearPlace(page, 'loot');
+  await page.keyboard.press('KeyE');
+  await page.waitForFunction(() => window.__LI.G.inv.slots.some(s => s && s.id === 'idol'));
+  // saved: close the game, open it again in a new tab (same browser storage) and continue
+  await page.evaluate(() => window.__LI.game.saveNow());
+  await page.close();
+  const page2 = await ctx.newPage(); page2.errors = []; page2.on('pageerror', e => page2.errors.push(e.message));
+  await page2.goto(URL); await page2.waitForSelector('#title:not([hidden])', { timeout: 180000 });
+  await page2.click('#btnContinue'); await page2.waitForFunction(() => window.__LI.G.mode === 'play');
+  const g = await page2.evaluate(() => ({ open: window.__LI.G.ruinsOpen, marks: window.__LI.G.marks.length, idol: window.__LI.G.taken['altar-ruins'], door: window.__LI.world.colliders.near(-27, -133).some(c => c.structure === 'ruins-door') }));
+  assert.deepStrictEqual(g, { open: true, marks: 3, idol: -1, door: false });
+  assert.deepStrictEqual(page.errors, []); assert.deepStrictEqual(page2.errors, []);
+});
+
+await test('stage 4 on a phone: the jetty can be walked on; the map button opens a map that fits and lists what was found', async () => {
+  const { page } = await open({ viewport: { width: 844, height: 390 }, touch: true, save: stage3Save });
+  await page.tap('#btnContinue'); await page.waitForFunction(() => window.__LI.G.mode === 'play');
+  await go(page, -68.5, 3, Math.PI);   // on the jetty's planks, over the water
+  await page.waitForTimeout(2000);
+  const p = await page.evaluate(() => ({ mode: window.__LI.player.mode, y: window.__LI.player.y, found: window.__LI.G.found }));
+  assert.strictEqual(p.mode, 'ground'); assert.ok(Math.abs(p.y - 9.15) < 0.05, 'standing on the planks: ' + p.y);
+  await page.waitForFunction(() => window.__LI.G.found.includes('lake'));
+  await page.tap('#btnMap'); await page.waitForSelector('#map:not([hidden])');
+  assert.strictEqual(await page.evaluate(() => window.__LI.G.mode), 'map');
+  const fit = await page.evaluate(() => { const r = document.querySelector('.map-panel').getBoundingClientRect(), c = document.getElementById('mapCanvas').getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight + 1 && r.right <= innerWidth + 1 && c.width > 200; });
+  assert.ok(fit, 'the map fits the phone screen');
+  assert.match(await page.textContent('#mapList'), /The Old Jetty/);
+  assert.match(await page.textContent('#mapList'), /Not found yet/);
+  await page.tap('#btnMapClose'); await page.waitForFunction(() => window.__LI.G.mode === 'play');
   assert.deepStrictEqual(page.errors, []);
 });
 

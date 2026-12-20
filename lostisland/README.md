@@ -1,9 +1,11 @@
 # LOST ISLAND
 
 A 3D survival and exploration game for the browser (phones, tablets and computers). You wake up on the beach of
-a mysterious tropical island after a shipwreck. **Stages 1–3 of 7 are built**: the island, the castaway, movement,
+a mysterious tropical island after a shipwreck. **Stages 1–4 of 7 are built**: the island, the castaway, movement,
 swimming, the first story clue, menus, settings and saving (stage 1); hunger, thirst, energy, health, gathering and the
-bag/inventory (stage 2); crafting 8 recipes, tools in hand, fishing, cooking, and building a camp (stage 3).
+bag/inventory (stage 2); crafting 8 recipes, tools in hand, fishing, cooking, and building a camp (stage 3); jungle
+trails, the abandoned camp, the lake jetty, the mountain lookout, a hidden cave, the secret ruins, a map and five more
+journal pages (stage 4).
 
 ## Technology (and why)
 - **three.js** (version 0.187, MIT licence), a widely used WebGL 3D engine. It runs in any modern browser, so one
@@ -60,6 +62,8 @@ lostisland/
     js/ui.js                    menus, settings panel, HUD, messages, journal reader
     js/inventory-ui.js          the bag screen: slots, details, EAT / EQUIP / PLACE, drag and drop, the CRAFT tab
     js/camp.js                  your camp: placing buildings, campfire fire and light, cooking, chest, sleeping, fishing
+    js/explore.js               exploring: discovering places, the carved stones, the ruins door, crates and chests left behind
+    js/map-ui.js                the map (M key / map button): the island painted from its heights, trails, found places
     js/core/noise.js            seeded random numbers and simplex noise
     js/core/island.js           the island's shape: heights, slopes, surfaces (sand/grass/rock/dirt), water
     js/core/scatter.js          where palms, trees, bushes, grass, rocks and items go; collision circles
@@ -72,6 +76,7 @@ lostisland/
     js/core/survival.js         health, hunger, thirst, energy: rates, eating, drinking, falls, passing out
     js/core/recipes.js          the 8 recipes: costs, crafting times, what unlocks what
     js/core/structures.js       buildings: size, where they may stand (dry, flat, nothing in the way), collisions
+    js/core/places.js           stage 4 places, trails, carved stones, loot, journal pages, the walkable jetty (no graphics)
     js/world/textures.js        procedural textures painted on canvases (tileable)
     js/world/sky.js             sky dome with sun and clouds, sunlight + shadows, fog
     js/world/terrain.js         the ground mesh with blended sand/grass/rock/dirt and wet sand
@@ -81,6 +86,7 @@ lostisland/
     js/world/icons.js           bag icons, drawn in code
     js/world/fx.js              particle bursts (leaves, berries, splashes, sparkles, dust, wood chips, embers, steam)
     js/world/build-models.js    campfire, shelter, chest, leaf bed, the placement preview, tools in the hand, fishing float
+    js/world/places-models.js   the places in 3D: tents, jetty, trail markers, summit cairn, cave, temple and its door
     js/player/model-character.js the castaway: the realistic 3D model (assets/castaway.glb) and its motion-capture animations
     js/player/body-mesh.js      backup castaway body built in code, used only if the model file cannot load
     js/player/character.js      code animations for the backup body
@@ -116,8 +122,10 @@ Changing it in Settings saves the game and reloads the page.
    the lake; a 20-slot bag with icons, stacks, drag-and-drop and an IN HAND slot; resting; falls; passing out.
 3. **Crafting: done.** 8 recipes with costs, times and unlocks; stone knife, axe, fishing rod, coconut flask; campfire,
    shelter, chest and leaf bed placed with a preview; chopping, fishing, cooking, storing, sleeping, waking at your camp.
-4. **World expansion:** jungle paths, the lake, the mountain, the abandoned camp, the secret ruins. The terrain for the
-   lake and mountain already exists; their content does not yet.
+4. **World expansion: done.** Dirt trails through the jungle (marked with red cloth, and stone cairns up the mountain);
+   the abandoned 1974 expedition camp; a walkable jetty on the lake; the mountain lookout; a hidden cave with Captain
+   Salcedo's sea chest; the secret ruins with a stone temple whose door opens after touching three carved stones;
+   discovering places; a map; five new journal pages; 7 new objectives.
 5. **Immersion:** day/night cycle (the sky code is ready for it), weather, wildlife, music.
 6. **Progression:** story, discoveries, quests.
 7. **Polish:** a final optimisation pass and bug fixes.
@@ -148,9 +156,21 @@ and wake up on the beach with your bag. Gathered plants and picked-up items grow
 Only items in the bag are used: the tool in your hand never is. Kits are PLACEd from the bag: a green preview means the
 spot is good, red tells you why not (water, too steep, something in the way).
 
-## Honest limits
-- **The character:** a stylised jointed figure made in code, not a professionally modelled and rigged character. It can
-  be swapped for a licensed (for example CC0) model later.
+## The places (stage 4)
+| Place | Where | What is there |
+|---|---|---|
+| Jungle trails | from your beach camp | worn dirt paths; red cloth markers; no trees or rocks on them |
+| The Abandoned Camp | inland, west of the beach | two old tents, a cold fire, crates (one with supplies), a table with a broken radio, the diary, the wave stone |
+| The Old Jetty | south shore of the lake | planks you can walk on, a sunken rowboat, a page, the eye stone |
+| The Summit | north-east, 66 m up | a cairn and a flag, a page, the star stone; the trail climbs round the east side |
+| The Hidden Cave | the mountain's western slope, off the trail | Captain Salcedo's sea chest (gold coins, food, water) and his last page |
+| The Secret Ruins | far north, past the lake | standing stones, a stone temple; the door opens once all three stones glow; the idol and the last page |
+
+
+- **The character:** a realistic MakeHuman model with motion capture, but not film quality (not GTA 6). Sitting by the
+  fire is a squat, because the motion-capture library has no sit-on-the-ground clip.
+- **Insides:** the temple and the cave stand on the island's height map, so their floors follow the ground and there are
+  no upper floors, stairs or tunnels underground.
 - **Building:** whole kits only (campfire, shelter, chest, bed). Floors, walls and roofs piece by piece, and taking buildings down again, are not built yet.
 - **Tools never wear out**, and there is no drop button.
 - **Fixed time of day:** a warm afternoon. Day and night come in stage 5.
