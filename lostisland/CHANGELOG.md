@@ -14,7 +14,7 @@ Newest first. Each entry is the full summary of one round of work.
 **Tests**
 - Logic tests: 39, all pass.
 - Browser tests: 29, up from 28, and all pass. The new one checks that the first click goes full screen, and that it is not forced back after you leave it.
-- GitHub build: RESULT_CI
+- GitHub build: passed (checked on GitHub). Updated on GitHub Pages and in the Claude artifact.
 
 **Not done / not checked**
 - **iPhone:** Safari has no full screen for web pages (only for videos), so nothing changes there. The game still asks you to turn the phone sideways.
