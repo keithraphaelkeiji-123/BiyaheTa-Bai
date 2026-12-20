@@ -65,7 +65,7 @@ export function createUI(store, audio) {
       const s = store.settings.get();
       document.querySelectorAll('#setQuality button').forEach(b => b.classList.toggle('on', b.dataset.v === s.quality));
       $('setSens').value = s.sensitivity; $('setDist').value = s.cameraDistance; $('setInvert').checked = s.invertY;
-      $('setVol').value = s.volume; $('setFps').checked = s.showFps; $('setHints').checked = s.hints;
+      $('setVol').value = s.volume; $('setMusic').value = s.music; $('setFps').checked = s.showFps; $('setHints').checked = s.hints;
       ui.show('settings');
     }
   };
@@ -85,6 +85,7 @@ export function createUI(store, audio) {
   $('setDist').addEventListener('input', e => set({ cameraDistance: +e.target.value }));
   $('setInvert').addEventListener('change', e => set({ invertY: e.target.checked }));
   $('setVol').addEventListener('input', e => set({ volume: +e.target.value }));
+  $('setMusic').addEventListener('input', e => set({ music: +e.target.value }));
   $('setFps').addEventListener('change', e => set({ showFps: e.target.checked }));
   $('setHints').addEventListener('change', e => set({ hints: e.target.checked }));
   $('setQuality').addEventListener('click', e => {

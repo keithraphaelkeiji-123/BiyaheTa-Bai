@@ -12,6 +12,7 @@ import { createInventoryUI } from './inventory-ui.js';
 import { createCamp } from './camp.js';
 import { createExplore } from './explore.js';
 import { LOOT } from './core/places.js';
+import { advanceClock, START_HOUR, isNight } from './core/time.js';
 import { createMap } from './map-ui.js';
 
 const $ = id => document.getElementById(id);
@@ -27,7 +28,7 @@ export function createGame(env) {
     stats: { picked: 0, ate: 0, drank: 0, collapses: 0 },
     inv: createInventory(), surv: createSurvival(), crafted: {}, built: {}, cozy: null, held: null,
     saveTimer: 0, regrowTimer: 0, hudTimer: 0, near: null, pending: null, edgeTimer: 0, swimTimer: 0, resting: false, hintTimer: {},
-    found: [], marks: [], ruinsOpen: false
+    found: [], marks: [], ruinsOpen: false, hour: START_HOUR, day: 1, rainT: 0
   };
   let invUI = null;
   const camp = createCamp({ ...env, colliders: env.colliders, onChange: () => { hud(); checkObjective(); if (invUI && G.mode === 'bag') invUI.render(); } });
@@ -68,7 +69,7 @@ export function createGame(env) {
   // ---------- saving ----------
   function snapshot() {
     return { x: player.x, z: player.z, yaw: player.yaw, notes: [...G.notes], taken: G.taken, stats: G.stats, inv: toJSON(G.inv), surv: G.surv.toJSON(), objective: G.objective, played: G.played, crafted: G.crafted, built: camp.toSave(),
-      found: G.found, marks: G.marks, ruinsOpen: G.ruinsOpen };
+      found: G.found, marks: G.marks, ruinsOpen: G.ruinsOpen, hour: G.hour, day: G.day };
   }
   const saveNow = () => store.saveGame(snapshot());
 
@@ -92,13 +93,14 @@ export function createGame(env) {
   function start(save) {
     // reset the world from any earlier game in this session
     for (const id of Object.keys(G.taken)) applyTaken(id, false);
-    Object.assign(G, { taken: {}, notes: new Set(), objective: 0, walked: 0, played: 0, stats: { picked: 0, ate: 0, drank: 0, collapses: 0 }, resting: false, pending: null, near: null, crafted: {}, cozy: null, held: undefined, found: [], marks: [], ruinsOpen: false });
+    Object.assign(G, { taken: {}, notes: new Set(), objective: 0, walked: 0, played: 0, stats: { picked: 0, ate: 0, drank: 0, collapses: 0 }, resting: false, pending: null, near: null, crafted: {}, cozy: null, held: undefined, found: [], marks: [], ruinsOpen: false, hour: START_HOUR, day: 1, rainT: 0 });
     camp.endPlace(); camp.stopFishing(); camp.clear();
     G.inv = createInventory(save && save.inv);
     G.surv = createSurvival(save && save.surv);
     if (save) {
       G.played = save.played; G.objective = save.objective; G.stats = { ...save.stats }; G.crafted = { ...save.crafted };
       G.found = [...(save.found || [])]; G.marks = [...(save.marks || [])]; G.ruinsOpen = !!save.ruinsOpen;
+      G.hour = save.hour ?? START_HOUR; G.day = save.day ?? 1;
       camp.load(save.built);
       for (const id of save.notes) if (JOURNAL[id]) G.notes.add(id);
       for (const [id, t] of Object.entries(save.taken)) {
@@ -157,15 +159,18 @@ export function createGame(env) {
     const c = camp.target(G);
     if (c && (!best || c.d < bd)) { best = c; bd = c.d; }
     const e = explore.target(G);
-    if (e && (!best || e.d < bd)) best = e;
+    if (e && (!best || e.d < bd)) { best = e; bd = e.d; }
+    // a crab within reach (stage 5)
+    const cr = env.wildlife && env.wildlife.nearestCrab(player.x, player.z);
+    if (cr && (!best || cr.d < bd)) best = { kind: 'crab', c: cr.c, d: cr.d };
     return best;
   }
   const label = t => t.kind === 'item' ? ITEMS[t.it.type].verb + ' ' + ITEMS[t.it.type].name.toLowerCase()
     : t.kind === 'source' ? SOURCE[t.s.kind].label + (SOURCE[t.s.kind].needs && G.inv.equip.tool !== SOURCE[t.s.kind].needs ? ' (needs ' + (SOURCE[t.s.kind].needs === 'axe' ? 'an axe' : 'a stick') + ' in hand)' : '')
     : t.kind === 'water' ? (bagCount(G.inv, 'flask') ? 'Drink and fill your flasks' : 'Drink fresh water')
-    : t.kind === 'sea' ? 'Taste the seawater' : t.kind === 'place' ? explore.label(t, G) : camp.label(t, G);
+    : t.kind === 'sea' ? 'Taste the seawater' : t.kind === 'place' ? explore.label(t, G) : t.kind === 'crab' ? 'Catch the crab' : camp.label(t, G);
   // same thing as last frame? (places: the same stone / door / crate, so the hint updates when you walk from one to the next)
-  const key = t => t.it || t.s || t.b || (t.kind === 'place' ? t.what + ':' + (t.id || '') : t.kind);
+  const key = t => t.it || t.s || t.b || t.c || (t.kind === 'place' ? t.what + ':' + (t.id || '') : t.kind);
   const sameTarget = (a, b) => (!a && !b) || (a && b && a.kind === b.kind && key(a) === key(b));
 
   function act(t) {
@@ -207,6 +212,12 @@ export function createGame(env) {
       camp.cast(t); return;
     } else if (t.kind === 'build') {
       camp.use(t, G, () => { checkObjective(); hud(true); return saveNow(); }); hud(); return;
+    } else if (t.kind === 'crab') {
+      // the crab may have run off while you bent down
+      if (t.c.caught || Math.hypot(t.c.x - player.x, t.c.z - player.z) > 2.3) { ui.toast('Too slow! The crab got away'); audio.splash(); return; }
+      if (!canAdd(G.inv, 'crab')) { ui.toast('Your bag is full'); audio.warn(); return; }
+      env.wildlife.catchCrab(t.c, G.played); add(G.inv, 'crab', 1); G.stats.crabs = (G.stats.crabs || 0) + 1;
+      audio.pickup(); ui.toast('+1 Crab: roast it on a campfire'); bagPop();
     } else if (t.kind === 'place') {
       if (!explore.use(t, G)) return;
     } else if (t.kind === 'sea') {
@@ -300,6 +311,7 @@ export function createGame(env) {
     player.update(dt, { x: G.resting ? 0 : inp.move.x, y: G.resting ? 0 : inp.move.y, run: inp.run && canRun, crouch: inp.crouch, jump: inp.jump && !G.resting }, rig.yaw);
     G.walked += Math.hypot(player.x - before.x, player.z - before.z);
     G.played += dt;
+    ({ hour: G.hour, day: G.day } = advanceClock(G.hour, G.day, dt));
     let jumped = false;
     for (const ev of player.events) {
       if (ev === 'step') audio.step(island.surfaceName(player.x, player.z));
@@ -336,12 +348,18 @@ export function createGame(env) {
       const low = target.kind === 'water' || target.kind === 'sea' || (target.kind === 'source' && SOURCE[target.s.kind].kneel);
       const chop = target.kind === 'source' && SOURCE[target.s.kind].chop && G.inv.equip.tool === 'axe';
       if (chop) { hero.chop(1.3); audio.knock(); } else if (low) hero.kneel(target.kind === 'water' ? 1.4 : 0.9); else if (target.kind !== 'build' && target.kind !== 'fish') hero.reach();
-      G.pending = { t: target, wait: chop ? 1.25 : low ? 0.55 : target.kind === 'build' || target.kind === 'fish' ? 0.05 : 0.32 };
+      G.pending = { t: target, wait: chop ? 1.25 : low ? 0.55 : target.kind === 'build' || target.kind === 'fish' ? 0.05 : target.kind === 'crab' ? 0.12 : 0.32 };
       ui.prompt(null); input.showAct(false); G.near = null;
     }
     if (G.pending) { G.pending.wait -= dt; if (G.pending.wait <= 0) { const t = G.pending.t; G.pending = null; act(t); } }
 
     if (explore.update(dt, G).length) { checkObjective(); saveNow(); }
+    // rain fills empty coconut flasks: one every 40 seconds of real rain
+    const w = env.atmos && env.atmos.state.weather;
+    if (w && w.rain > 0.4 && bagCount(G.inv, 'flask') > 0) {
+      G.rainT += dt;
+      if (G.rainT > 40) { G.rainT = 0; remove(G.inv, 'flask', 1); add(G.inv, 'waterflask', 1); ui.toast('The rain filled a coconut flask'); bagPop(); hud(); }
+    }
     if (G.objective === 0) checkObjective();
     G.regrowTimer += dt; if (G.regrowTimer > 1) { G.regrowTimer = 0; regrow(); }
     G.hudTimer += dt; if (G.hudTimer > 0.2) { G.hudTimer = 0; hud(); }
@@ -369,5 +387,7 @@ export function createGame(env) {
   $('chest').addEventListener('click', e => { if (e.target.closest('.slot')) camp.chestClick(e, G); });
   $('btnChestClose').addEventListener('click', () => { camp.closeChest(G); hud(true); saveNow(); });
 
-  return { G, start, update, saveNow, hud, openBag, closeBag, openMap, closeMap, objState, act, findTarget, camp, explore };
+  /** hours since this game began (the weather follows it) */
+  const gameHours = () => (G.day - 1) * 24 + G.hour - START_HOUR;
+  return { G, gameHours, isNight: () => isNight(G.hour), start, update, saveNow, hud, openBag, closeBag, openMap, closeMap, objState, act, findTarget, camp, explore };
 }

@@ -27,7 +27,7 @@ export async function loadCastawayModel(source) {
 const CLIP = {
   idle: 'Idle', walk: 'Walk', run: 'Run', crouch: 'Crouch idle', jumpUp: 'Jump start', air: 'Jump (in air)', land: 'Jump land',
   swim: 'Swim forward (front crawl)', tread: 'Tread water', pick: 'Pick up (ground)', chop: 'Sword slash', hit: 'Hit reaction',
-  down: 'Knockdown', getUp: 'Get up (from back)', sleep: 'Sleep'
+  down: 'Knockdown', getUp: 'Get up (from back)', sleep: 'Sleep', sit: 'Sit (passenger)'
 };
 const WALK_SPEED = 1.45, RUN_SPEED = 5.6;   // metres per second at which the clips' feet do not slide
 
@@ -53,7 +53,8 @@ export function createModelCharacter(gltf, opts = {}) {
     }
   });
   const bone = n => model.getObjectByName(n);
-  const head = bone('Head'), hand = bone('RightHand');
+  const head = bone('Head'), hand = bone('RightHand'), hips = bone('Hips');
+  const SIT = { thigh: 0.75, knee: 0.9, hips: 0.13 };   // knees up, hips just above the ground
 
   // ---------- animation ----------
   const mixer = new THREE.AnimationMixer(model);
@@ -65,7 +66,7 @@ export function createModelCharacter(gltf, opts = {}) {
     clips[k] = c;
   }
   const act = {};
-  for (const k of ['idle', 'walk', 'run', 'crouch', 'air', 'swim', 'tread', 'sleep']) {
+  for (const k of ['idle', 'walk', 'run', 'crouch', 'air', 'swim', 'tread', 'sleep', 'sit']) {
     if (!clips[k]) continue;
     act[k] = mixer.clipAction(clips[k]); act[k].play(); act[k].setEffectiveWeight(0);
   }
@@ -76,7 +77,7 @@ export function createModelCharacter(gltf, opts = {}) {
     const a = mixer.clipAction(clips[k]); a.setLoop(k === 'chop' ? THREE.LoopRepeat : THREE.LoopOnce, Infinity); a.clampWhenFinished = true;
     once[k] = a;
   }
-  const w = { idle: 1, walk: 0, run: 0, crouch: 0, air: 0, swim: 0, tread: 0, sleep: 0 };
+  const w = { idle: 1, walk: 0, run: 0, crouch: 0, air: 0, swim: 0, tread: 0, sleep: 0, sit: 0 };
   const st = { pickT: 0, chopT: 0, hurtT: 0, landT: 0, grounded: true, down: false };
   const ease = (cur, target, rate, dt) => cur + (target - cur) * (1 - Math.exp(-rate * dt));
 
@@ -95,10 +96,11 @@ export function createModelCharacter(gltf, opts = {}) {
     const lying = !!(s.sleeping || s.collapsed);
     const resting = !!s.resting && ground && !moving && !lying;
     // target weights of the looping clips
-    const T = { idle: 0, walk: 0, run: 0, crouch: 0, air: 0, swim: 0, tread: 0, sleep: 0 };
+    const T = { idle: 0, walk: 0, run: 0, crouch: 0, air: 0, swim: 0, tread: 0, sleep: 0, sit: 0 };
     if (lying) T.sleep = 1;
     else if (swim) { if (s.speed > 0.5) T.swim = 1; else T.tread = 1; }
     else if (!s.grounded) T.air = 1;
+    else if (resting && act.sit) T.sit = 1;
     else if (s.crouching || resting) T.crouch = 1;
     else if (moving) {
       const r = THREE.MathUtils.smoothstep(s.speed, 3.2, 5.0);
@@ -132,6 +134,17 @@ export function createModelCharacter(gltf, opts = {}) {
     // swimming: the motion-capture clips float at their own depth, so the body is moved until the head rides
     // just above the water (the player's position is 0.34 m under the surface while swimming)
     let lift = 0;
+    // sitting on the ground: the clip sits on a seat, so the knees are lifted and the body lowered onto the ground
+    if (w.sit > 0.01 && hips) {
+      for (const sd of ['Left', 'Right']) {
+        const up = bone(sd + 'UpLeg'), low = bone(sd + 'Leg');
+        if (up) up.rotateX(-SIT.thigh * w.sit);
+        if (low) low.rotateX(SIT.knee * w.sit);
+      }
+      root.updateMatrixWorld(true);
+      const hipsUp = hips.getWorldPosition(tmp).y - root.position.y - model.position.y;
+      lift = (SIT.hips - hipsUp) * Math.min(1, w.sit * 1.2);
+    }
     if (swim && head) {
       root.updateMatrixWorld(true);
       const headUp = head.getWorldPosition(tmp).y - root.position.y - model.position.y;

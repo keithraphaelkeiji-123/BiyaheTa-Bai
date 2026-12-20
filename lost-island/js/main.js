@@ -15,6 +15,9 @@ import { createWater } from './world/water.js';
 import { createVegetation } from './world/vegetation.js';
 import { createProps } from './world/props.js';
 import { createPlaces } from './world/places-models.js';
+import { createAtmosphere } from './world/atmosphere.js';
+import { createWildlife } from './world/wildlife.js';
+import { clockText } from './core/time.js';
 import { deckAt, interiorAt } from './core/places.js';
 import { createCharacter } from './player/character.js';
 import { loadCastawayModel, createModelCharacter } from './player/model-character.js';
@@ -40,6 +43,7 @@ const canvas = document.getElementById('game');
   const go = e => {
     if (e.type === 'keydown' && (e.key === 'Escape' || e.key === 'F11')) return;   // never fight the keys that leave it
     events.forEach(t => removeEventListener(t, go, true));
+    try { audio.start(); } catch (err) { /* no sound here */ }   // the same first tap starts the sound and the title music
     const el = document.documentElement, req = el.requestFullscreen || el.webkitRequestFullscreen;
     if (document.fullscreenElement || document.webkitFullscreenElement || !req) return;
     try {
@@ -84,10 +88,12 @@ async function boot() {
   const water = createWater(scene, island, sky, Q);
   ui.loading(0.65, 'Growing palm trees and jungle…'); await frame();
   const veg = createVegetation(scene, data, T, Q);
+  const atmos = createAtmosphere({ scene, sky, water, veg, renderer, island, quality: Q });
   ui.loading(0.8, 'Washing the wreck ashore…'); await frame();
   const props = createProps(scene, island, data, T, Q);
   ui.loading(0.83, 'Raising the old ruins…'); await frame();
   const places = createPlaces(scene, island, T, Q);
+  const wildlife = createWildlife(scene, island, data, Q);
   const colliders = colliderGrid([...data.colliders, ...props.colliders, ...places.colliders]);
   // the player walks on the ground, and on the jetty's planks out over the lake
   const world = { ...island, colliders, interiorAt, heightAt: (x, z) => Math.max(island.heightAt(x, z), deckAt(x, z)) };
@@ -113,11 +119,11 @@ async function boot() {
   ui.loading(1, 'Ready'); await frame();
 
   // ---------- the game rules (game.js) ----------
-  const game = createGame({ island, data, props, veg, fx, hero, player, audio, ui, store, input, icons, rig, models, colliders, scene, camera, light: fireLight, places, world });
+  const game = createGame({ island, data, props, veg, fx, hero, player, audio, ui, store, input, icons, rig, models, colliders, scene, camera, light: fireLight, places, world, atmos, wildlife });
   const G = game.G;
   const saveNow = () => game.saveNow();
   function applySettings(s) {
-    rig.distance = s.cameraDistance; audio.setVolume(s.volume);
+    rig.distance = s.cameraDistance; audio.setVolume(s.volume); audio.setMusic(s.music);
   }
   applySettings(store.settings.get());
   ui.onSettings = (s, patch) => {
@@ -233,6 +239,7 @@ async function boot() {
   // ---------- the loop ----------
   const timer = new THREE.Timer();
   let time = 0, fpsT = 0, fpsN = 0;
+  let clockT = 0;
   const camXZ = new THREE.Vector3();
   function loop() {
     timer.update(); const dt = Math.min(timer.getDelta(), 0.1);
@@ -253,8 +260,12 @@ async function boot() {
       compass();
       const coastR = Math.hypot(player.x, player.z);
       const coast = Math.max(1 - THREE.MathUtils.smoothstep(player.y, 2, 16), THREE.MathUtils.smoothstep(coastR, 150, 195));
-      audio.ambience(dt, { coast, height: player.y, inland: 1 - coast });
+      let fireNear = 0;
+      for (const b of game.camp.built) if (b.type === 'campfire') fireNear = Math.max(fireNear, 1 - Math.hypot(b.x - player.x, b.z - player.z) / 12);
+      const W = atmos.state.weather, K = atmos.state.sky;
+      audio.ambience(dt, { coast, height: player.y, inland: 1 - coast, day: K.day, night: K.night, rain: W.rain, wind: W.wind, storm: W.storm, fire: fireNear });
     } else if (G.mode === 'title') {
+      audio.ambience(dt, { coast: 0.8, height: 2, inland: 0.2, day: 0.8, night: 0, rain: 0, wind: 0.3, storm: 0, fire: 0 });
       // slow flight around the beach and the wreck
       const a = time * 0.04 + 2.2;
       camera.position.set(titleCentre.x + Math.cos(a) * 30, 7 + Math.sin(time * 0.1) * 1.5, titleCentre.z + Math.sin(a) * 30 + 6);
@@ -273,6 +284,11 @@ async function boot() {
     }
     camXZ.copy(camera.position);
     places.update(dt, time);
+    // the clock and the weather: the title screen shows a golden evening, the game its own time
+    const A = G.mode === 'title' ? atmos.update(dt, time, 16.4, 0, camera.position) : atmos.update(dt, time, G.hour, game.gameHours(), camera.position);
+    for (const d of A.thunder) audio.thunder(d);
+    wildlife.update(dt, time, { player, day: A.sky.day, night: A.sky.night, rain: A.weather.rain, played: G.played });
+    if (G.mode !== 'title') { clockT -= dt; if (clockT <= 0) { clockT = 0.5; $('clockTime').textContent = clockText(G.hour); $('clockInfo').textContent = 'Day ' + G.day + ' · ' + A.weather.name; $('clock').classList.toggle('night', game.isNight()); } }
     sky.follow(G.mode === 'title' ? titleCentre : new THREE.Vector3(player.x, player.y, player.z), dt, time);
     sky.dome.position.copy(camera.position);
     water.update(time, camXZ);
@@ -287,7 +303,7 @@ async function boot() {
   requestAnimationFrame(loop);
 
   // for automated tests (read-only use)
-  window.__LI = { G, game, player, hero, island, data, rig, store, scene, renderer, camera, quality: qName, input, places, world };
+  window.__LI = { G, game, player, hero, island, data, rig, store, scene, renderer, camera, quality: qName, input, places, world, atmos, wildlife };
 }
 
 boot().catch(e => { console.error(e); ui.loading(0, 'Something went wrong while building the island: ' + (e && e.message)); });
