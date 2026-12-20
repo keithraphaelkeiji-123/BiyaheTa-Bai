@@ -40,3 +40,21 @@ Photorealistic, cinematic 35mm film look, 1950s Scotland, shallow depth of field
 - Best consistency: first make one portrait image of Ada and one of the captain (any image AI), then use image-to-video with those as references.
 - Using my voiceover? Remove the "She says/He says" lines and pick silent output. Using Veo 3's own voices? Keep them.
 - Generate 2-3 takes per clip and keep the best. Send me the clips and I'll cut them to the voiceover with music, sound and subtitles.
+
+## Portrait prompts (make these first, then use them as image-to-video references)
+Use any image AI (Midjourney, Google ImageFX / Imagen, ChatGPT images, Ideogram, Leonardo). Make 4 takes, keep the best,
+and reuse that exact image as the reference for every clip of that character.
+
+1. ADA, indoors (main reference)
+Photorealistic portrait of a 72-year-old Scottish lighthouse keeper woman, small and wiry, weathered pale skin with deep laugh lines and wind-reddened cheeks, bright pale-blue eyes, silver-white hair pinned in a low bun with a few loose strands, wearing a thick navy cable-knit fisherman's sweater. Head and shoulders, looking just off camera with a quiet, determined half-smile. Warm oil-lamp light from the side, soft shadows, dark stone cottage wall behind. 1950s, shot on 85mm film, shallow depth of field, natural film grain, realistic skin texture, vertical 9:16.
+
+2. ADA, storm (same woman)
+Photorealistic portrait of the same 72-year-old Scottish lighthouse keeper woman, pale-blue eyes, deep laugh lines, silver-white hair, now wearing a long yellow oilskin raincoat and a matching yellow sou'wester rain hat, soaking wet, rain running down her face, fierce determined expression. Night storm, cold blue light with a warm lantern glow from below, dark sea and rain behind her. 1950s, 85mm film look, shallow depth of field, film grain, realistic skin texture, vertical 9:16.
+
+3. THE CAPTAIN (Tommy)
+Photorealistic portrait of a 50-year-old ship's captain, broad-shouldered, short neat grey beard, kind tired brown eyes with crow's feet, weathered tanned skin, wearing a navy wool pea coat with brass buttons and a navy peaked captain's cap. Head and shoulders, emotional, eyes slightly glistening, a gentle hopeful smile. Golden sunrise light from the side, calm sea and a lighthouse softly out of focus behind him. 1950s, 85mm film look, shallow depth of field, natural film grain, realistic skin texture, vertical 9:16.
+
+4. Character sheet (optional, helps tools that take one reference)
+Photorealistic character reference sheet, plain light-grey studio background, two people standing side by side, full body, front view: on the left a 72-year-old Scottish woman with silver-white hair in a low bun, pale-blue eyes, navy cable-knit sweater and long grey wool skirt; on the right a 50-year-old ship's captain with a short grey beard, navy pea coat with brass buttons and a navy peaked cap. Even soft lighting, sharp focus, realistic, 1950s clothing.
+
+Avoid (negative prompt, where the tool has one): cartoon, anime, 3D render, plastic skin, airbrushed, extra fingers, deformed hands, text, watermark, logo, modern clothing.
