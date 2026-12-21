@@ -18,6 +18,7 @@ import { createPlaces } from './world/places-models.js';
 import { createAtmosphere } from './world/atmosphere.js';
 import { createWildlife } from './world/wildlife.js';
 import { createDanger } from './world/danger.js';
+import { createPost } from './world/post.js';
 import { clockText } from './core/time.js';
 import { deckAt, interiorAt, UNDER, CHAMBER, HEART } from './core/places.js';
 import { createBeneath } from './world/beneath-models.js';
@@ -68,7 +69,7 @@ async function boot() {
   document.getElementById('qualityNote').textContent = 'Auto picks the best level for this device (now: ' + Q.name + ')';
 
   // ---------- renderer and scene ----------
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: Q.antialias, powerPreference: 'high-performance' });
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: Q.antialias && !Q.post, powerPreference: 'high-performance' });
   renderer.setPixelRatio(Math.min(devicePixelRatio || 1, Q.pixelRatio));
   renderer.setSize(innerWidth, innerHeight, false);
   renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 0.98;
@@ -76,6 +77,8 @@ async function boot() {
   renderer.shadowMap.enabled = Q.shadows > 0; renderer.shadowMap.type = THREE.PCFShadowMap;
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(60, innerWidth / innerHeight, 0.1, 5000);
+  // the camera stage (glow, sun rays, film colours): medium and high graphics
+  const post = Q.post ? createPost(renderer, scene, camera, Q.post) : null;
 
   // ---------- build the island, one step per frame so the loading bar moves ----------
   ui.loading(0.05, 'Painting sand, leaves and stone…'); await frame();
@@ -367,7 +370,8 @@ async function boot() {
     water.update(time, camXZ);
     fx.update(dt, renderer);
     veg.update(time, camXZ);
-    renderer.render(scene, camera);
+    if (post) { post.enabled = store.settings.get().effects; post.render(time, { sunDir: sky.sunDir, day: A.sky.day, night: A.sky.night, golden: A.sky.golden || 0, exposure: renderer.toneMappingExposure }); }
+    else renderer.render(scene, camera);
     // FPS counter
     fpsT += dt; fpsN++;
     if (fpsT > 0.5) { ui.fps(Math.round(fpsN / fpsT), store.settings.get().showFps && G.mode !== 'title'); fpsT = 0; fpsN = 0; }
@@ -376,7 +380,7 @@ async function boot() {
   requestAnimationFrame(loop);
 
   // for automated tests (read-only use)
-  window.__LI = { G, game, player, hero, island, data, rig, store, scene, renderer, camera, quality: qName, input, places, world, atmos, wildlife, danger };
+  window.__LI = { post, sky, G, game, player, hero, island, data, rig, store, scene, renderer, camera, quality: qName, input, places, world, atmos, wildlife, danger };
 }
 
 boot().catch(e => { console.error(e); ui.loading(0, 'Something went wrong while building the island: ' + (e && e.message)); });
