@@ -189,5 +189,7 @@ export function createExplore(env) {
     return found;
   }
 
-  return { load, target, label, use, update, setUnder };
+  /** tests only: jump the ship's voyage forward to `seconds` */
+  const fastForwardShip = seconds => { shipT = Math.max(shipT, seconds); };
+  return { load, target, label, use, update, setUnder, fastForwardShip };
 }
