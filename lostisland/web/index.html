@@ -29,7 +29,7 @@
     <button id="btnSettingsT" class="ghost">SETTINGS</button>
     <button id="btnCredits" class="ghost">CREDITS</button>
   </nav>
-  <p class="foot">Stage 5 preview · Saves on this device only</p>
+  <p class="foot">Stage 6 preview · Saves on this device only</p>
 </div>
 
 <!-- HUD -->
@@ -81,9 +81,10 @@
 <div id="inv" class="panel-wrap" hidden>
   <div class="panel inv-panel">
     <div class="inv-head">
-      <div class="tabs" role="tablist"><button id="tabBag" class="tab on" role="tab">BAG</button><button id="tabCraft" class="tab" role="tab">CRAFT</button></div>
+      <div class="tabs" role="tablist"><button id="tabBag" class="tab on" role="tab">BAG</button><button id="tabCraft" class="tab" role="tab">CRAFT</button><button id="tabTasks" class="tab" role="tab">TASKS</button></div>
       <span id="invFree"></span><button id="btnInvClose" class="ghost mini" aria-label="Close bag">CLOSE</button>
     </div>
+    <div class="tasks-pane" id="tasksPane" hidden><ul id="taskList"></ul></div>
     <div class="craft-pane" id="craftPane" hidden>
       <div class="craft-list" id="craftList"></div>
       <div class="craft-info" id="craftInfo">
@@ -165,6 +166,17 @@
       <div class="row"><span>Full screen</span><button id="btnFull" class="ghost mini">TOGGLE</button></div>
     </div>
     <nav class="menu"><button id="btnSettingsBack">BACK</button></nav>
+  </div>
+</div>
+
+<!-- THE END (stage 6) -->
+<div id="ending" class="panel-wrap ending-wrap" hidden>
+  <div class="panel ending-panel">
+    <i>THE SHIP HAS COME</i>
+    <h2>RESCUED</h2>
+    <p>The <b>Bayanihan</b> drops anchor off the south beach, and a boat comes in through the surf. Behind you, the island is quiet: no blue light, no humming. Just the trees, the birds and the waves.</p>
+    <ul id="endStats"></ul>
+    <nav class="menu row2"><button id="btnEndPlay">KEEP PLAYING</button><button id="btnEndMenu" class="ghost">MAIN MENU</button></nav>
   </div>
 </div>
 

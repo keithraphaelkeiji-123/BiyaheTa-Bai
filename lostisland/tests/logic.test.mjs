@@ -18,6 +18,9 @@ import { buildBody } from '../web/js/player/body-mesh.js';
 import { advanceClock, skyAt, phaseName, clockText, isNight, START_HOUR, MINUTES_PER_DAY } from '../web/js/core/time.js';
 import { forecast, weatherAt, KINDS } from '../web/js/core/weather.js';
 import { crabSpots, updateCrab, CRAB } from '../web/js/core/wildlife.js';
+import { QUESTS, progress, newlyDone } from '../web/js/core/quests.js';
+import { CHAMBER, STAIRS, HEART, RING_SPOT, RADIO, POUCH_IDS, inChamber, UNDER } from '../web/js/core/places.js';
+import { storeSize } from '../web/js/core/structures.js';
 import { PLACES, PATHS, MARKS, LOOT, PAGES, JETTY, deckAt, pathDistance, along, canOpenRuins, newlyFound, interiorAt, PATH_WIDTH } from '../web/js/core/places.js';
 import { readFileSync, existsSync } from 'node:fs';
 
@@ -87,6 +90,7 @@ test('start point and every pick-up item are on dry land and reachable (not insi
   assert.ok(!blocked(L.spawn.x, L.spawn.z, MOVE.radius + 0.5), 'start point is free');
   assert.ok(island.waterDepthAt(L.spawn.x, L.spawn.z) < -0.5);
   for (const it of data.items) {
+    if (PAGES[it.id] && PAGES[it.id].y !== undefined) continue;   // a page in the chamber under the sea floor (stage 6)
     assert.ok(island.waterDepthAt(it.x, it.z) < 0.05, it.id + ' is not under water');
     // the player must be able to stand within reach of it
     let ok = false;
@@ -220,7 +224,7 @@ test('objectives: look around -> gather -> shipwreck -> eat -> fresh water -> su
   assert.strictEqual(advance(12, st({ found: ['camp', 'lake'], noteIds: ['note-camp-2'] })).index, 13, 'climb the mountain');
   assert.match(objectiveText(14, st({ marks: 2 })).sub, /2\/3/);
   const end = advance(10, st({ found: ['camp', 'lake', 'summit'], noteIds: ['note-camp-2'], marks: 3, ruinsOpen: true }));
-  assert.ok(end.changed && end.index === OBJECTIVES.length - 1, 'last objective stays');
+  assert.ok(end.changed && end.index === 16, 'on to stage 6: find out what the lights are');
   data.items.filter(i => i.type === 'note').forEach(n => assert.ok(JOURNAL[n.id] && JOURNAL[n.id].body.length));
   data.items.forEach(i => assert.ok(ITEMS[i.type], i.type));
   data.sources.forEach(s => assert.ok(SOURCE[s.kind] && ITEMS[SOURCE[s.kind].gives], s.kind));
@@ -342,7 +346,7 @@ test('gathering places: berry bushes, ferns and palms exist; sticks lie under tr
 test('saves: stage 2 fields are cleaned; a stage 1 save keeps working', () => {
   const c = cleanSave({ v: 1, taken: { 'bush-3': 120, 'note-captain-1': -50, '__proto__': 1, 'x': 2 }, stats: { ate: 2, drank: 'a' }, inv: { slots: [] }, surv: 5 });
   assert.deepStrictEqual(c.taken, { 'bush-3': 120, 'note-captain-1': -1 });
-  assert.deepStrictEqual(c.stats, { picked: 0, ate: 2, drank: 0, collapses: 0, cooked: 0, slept: 0, fish: 0, crabs: 0 });
+  assert.deepStrictEqual(c.stats, { picked: 0, ate: 2, drank: 0, collapses: 0, cooked: 0, slept: 0, fish: 0, crabs: 0, pouches: 0 });
   assert.strictEqual(c.surv, null);
   const old = cleanSave({ v: 1, x: 3, z: 4, picked: ['coconut-3', 'note-captain-1'], notes: ['note-captain-1'], counts: { coconut: 2 }, objective: 3 });
   assert.deepStrictEqual(old.picked, ['coconut-3', 'note-captain-1']); assert.strictEqual(old.counts.coconut, 2); assert.strictEqual(old.inv, null);
@@ -352,10 +356,10 @@ test('saves: stage 2 fields are cleaned; a stage 1 save keeps working', () => {
 // ---------- stage 3: crafting and building ----------
 const fullInv = () => { const inv = createInventory(); for (const [id, n] of [['stone', 20], ['fiber', 30], ['driftwood', 8], ['leaves', 30], ['stick', 8], ['wood', 30], ['coconut', 3]]) add(inv, id, n); return inv; };
 
-test('recipes: all 8 from the brief exist, each makes a real item with a cost and a time; unlocks form a path', () => {
-  assert.strictEqual(RECIPES.length, 8);
+test('recipes: the 8 from the brief plus 6 advanced ones exist, each makes a real item with a cost and a time; unlocks form a path', () => {
+  assert.strictEqual(RECIPES.length, 14);
   const makes = RECIPES.map(r => r.makes).sort();
-  assert.deepStrictEqual(makes, ['axe', 'bedKit', 'campfireKit', 'chestKit', 'flask', 'knife', 'rod', 'shelterKit'].sort());
+  assert.deepStrictEqual(makes, ['axe', 'bedKit', 'campfireKit', 'chestKit', 'flask', 'knife', 'rod', 'shelterKit', 'rope', 'torch', 'spear', 'hutKit', 'bigChestKit', 'signalKit'].sort());
   for (const r of RECIPES) {
     assert.ok(ITEM_DEFS[r.makes] && r.time > 0 && Object.keys(r.needs).length, r.id);
     Object.keys(r.needs).forEach(id => assert.ok(ITEM_DEFS[id], r.id + ' needs ' + id));
@@ -522,7 +526,7 @@ test('stage 4: every trail can be walked (no water, never too steep) and every p
     assert.ok(island.waterDepthAt(p.x, p.z) < -0.2, k + ' trail in water at ' + [p.x, p.z]);
     assert.ok(island.slopeAt(p.x, p.z) < MOVE.maxSlope, k + ' trail too steep at ' + [p.x, p.z]);
   }
-  for (const o of [...Object.values(PLACES), ...Object.values(MARKS), ...Object.values(LOOT), ...Object.values(PAGES)]) assert.ok(island.waterDepthAt(o.x, o.z) < -0.3, JSON.stringify(o));
+  for (const o of [...Object.values(PLACES), ...Object.values(MARKS), ...Object.values(LOOT), ...Object.values(PAGES)].filter(o => !o.under && o.y === undefined)) assert.ok(island.waterDepthAt(o.x, o.z) < -0.3, JSON.stringify(o));
   // the trails start at the beach camp and reach every place
   assert.ok(Math.hypot(PATHS.beach[0][0] - data.landmarks.camp.x, PATHS.beach[0][1] - data.landmarks.camp.z) < 3);
   for (const id of ['camp', 'lake', 'summit', 'ruins']) assert.ok(pathDistance(PLACES[id].x, PLACES[id].z) < 4, id + ' is on a trail');
@@ -610,6 +614,57 @@ test('stage 5: crabs live on the beach, run from you, freeze for a moment (your 
   for (let i = 0; i < 2000; i++) { updateCrab(c, { x: c.x + 50, z: c.z }, 0.1, island, rnd); assert.ok(island.heightAt(c.x, c.z) > -0.4, 'never into deep water'); }
   assert.ok(ITEM_DEFS.crab.food.harm > 0 && ITEM_DEFS.cookedcrab.food.hunger > ITEM_DEFS.crab.food.hunger, 'roast crab is better than raw');
   assert.ok(CRAB.run < 5.5, 'a running castaway is faster than a crab');
+});
+
+// ---------------- stage 6: progression ----------------
+test('stage 6: the story chain runs from the blue ring to the rescue, in order', () => {
+  const st = (o = {}) => ({ walked: 0, picked: 0, notes: 0, ate: 0, drank: 0, leaves: 0, fiber: 0, sticks: 0, crafted: {}, built: {}, cooked: 0, found: [], noteIds: [], marks: 3, ruinsOpen: true,
+    ringSeen: false, beaconOff: false, radioFixed: false, called: false, signalLit: false, rescued: false, rope: 0, parts: { antenna: false, battery: false, valve: false }, ...o });
+  assert.match(objectiveText(16, st()).title, /lights/);
+  assert.strictEqual(advance(16, st({ ringSeen: true })).index, 17);
+  assert.strictEqual(advance(17, st({ ringSeen: true, found: ['heart'] })).index, 18);
+  assert.strictEqual(advance(18, st({ ringSeen: true, found: ['heart'], beaconOff: true })).index, 19);
+  assert.match(objectiveText(19, st({ parts: { antenna: true, battery: false, valve: true }, rope: 1 })).sub, /Antenna \(summit\) ✓ · Battery \(cave\) ✗ · Valve \(beneath the ruins\) ✓ · Rope 1\/2/);
+  const all = st({ ringSeen: true, found: ['heart'], beaconOff: true, radioFixed: true, called: true, signalLit: true, rescued: true });
+  const end = advance(16, all);
+  assert.strictEqual(end.index, OBJECTIVES.length - 1); assert.match(OBJECTIVES[end.index].title, /Free play/);
+  assert.ok(JOURNAL['note-heart-7'].body.length >= 3);
+});
+
+test('stage 6: the chamber is far below the sea floor, the stairs and the heart are inside it, the ring and radio are on dry land', () => {
+  for (const [x, z] of [[CHAMBER.x - 7, CHAMBER.z - 9], [CHAMBER.x + 7, CHAMBER.z + 9], [CHAMBER.x, CHAMBER.z]]) assert.ok(island.heightAt(x, z) > CHAMBER.floor + CHAMBER.height + 3, 'rock above the chamber');
+  assert.ok(inChamber(STAIRS.bottom.x, STAIRS.bottom.z) && inChamber(HEART.x, HEART.z) && inChamber(HEART.socket.x, HEART.socket.z));
+  assert.ok(!inChamber(STAIRS.top.x, STAIRS.top.z));
+  assert.strictEqual(deckAt(RING_SPOT.x, RING_SPOT.z), JETTY.top, 'the ring spot is on the jetty');
+  assert.ok(island.waterDepthAt(RADIO.x, RADIO.z) < -0.5);
+  assert.strictEqual(POUCH_IDS.length, 5);
+  for (const id of POUCH_IDS) { const L = LOOT[id]; assert.ok(island.waterDepthAt(L.x, L.z) < -0.3 && pathDistance(L.x, L.z) > 12, id + ' is dry and off the trails'); }
+  assert.strictEqual(UNDER.on, false);
+});
+
+test('stage 6: island tasks show progress, finish once, and give real items', () => {
+  const s = { fish: 2, crabs: 5, cooked: 0, pouches: 0, found: ['camp'], places: 6, built: { campfire: 1, hut: 1, bigchest: 1 }, day: 2, crafted: { torch: 1 } };
+  assert.deepStrictEqual(progress(QUESTS.find(q => q.id === 'fisher'), s), [2, 5]);
+  assert.deepStrictEqual(progress(QUESTS.find(q => q.id === 'home'), s), [3, 4], 'a hut counts as a home, a large chest as a store');
+  assert.deepStrictEqual(newlyDone(s, []).map(q => q.id), ['crabber']);
+  assert.deepStrictEqual(newlyDone(s, ['crabber']), []);
+  for (const q of QUESTS) for (const k of Object.keys(q.reward)) assert.ok(ITEM_DEFS[k], q.id + ' reward ' + k);
+  assert.ok(QUESTS.length >= 6);
+});
+
+test('stage 6: the hut has walls with a doorway, the large chest holds 24, the signal fire must stand on a beach', () => {
+  const hut = structureColliders({ id: 'h', type: 'hut', x: 0, z: 0, rot: 0 });
+  assert.ok(hut.length > 20);
+  // the doorway: the middle of the front wall (+z side) is free, the back wall is closed
+  assert.ok(!hut.some(c => Math.hypot(c.x - 0, c.z - 1.8) < c.r + 0.3), 'a doorway in front');
+  assert.ok(hut.some(c => Math.hypot(c.x - 0, c.z + 1.8) < c.r), 'the back wall is closed');
+  assert.strictEqual(storeSize('bigchest'), 24); assert.strictEqual(storeSize('chest'), 12); assert.strictEqual(storeSize('hut'), 0);
+  const w = { ...world, colliders: colliderGrid([]) };
+  const sand = { x: data.landmarks.spawn.x + 4, z: data.landmarks.spawn.z + 2 };
+  assert.ok(canPlace('signal', sand.x, sand.z, w, []).ok, 'on the beach: ' + canPlace('signal', sand.x, sand.z, w, []).reason);
+  assert.match(canPlace('signal', PLACES.camp.x, PLACES.camp.z, w, []).reason, /beach/);
+  const saved = cleanStructures([{ type: 'signal', x: 1, z: 2, lit: true }, { type: 'bigchest', x: 5, z: 5, store: { slots: [] } }]);
+  assert.strictEqual(saved[0].lit, true); assert.ok(saved[1].store);
 });
 
 console.log(`\n${passed} passed, ${failed} failed`);

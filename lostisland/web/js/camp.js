@@ -3,7 +3,7 @@
 import * as THREE from '../vendor/three.module.js';
 import { ITEMS } from './core/items.js';
 import { add, remove, bagCount, canAdd, createInventory, toJSON, transfer } from './core/inventory.js';
-import { STRUCTURES, CHEST_SLOTS, canPlace, structureColliders, cleanStructures, baseHeight } from './core/structures.js';
+import { STRUCTURES, canPlace, structureColliders, cleanStructures, baseHeight, storeSize } from './core/structures.js';
 
 const $ = id => document.getElementById(id);
 
@@ -21,7 +21,8 @@ export function createCamp(env) {
     obj.position.set(s.x, baseHeight(s.type, s.x, s.z, island), s.z); obj.rotation.y = s.rot;
     scene.add(obj); views.set(s.id, obj);
     structureColliders(s).forEach(c => colliders.add(c));
-    if (s.type === 'chest') chests.set(s.id, createInventory(s.store, CHEST_SLOTS));
+    if (storeSize(s.type)) chests.set(s.id, createInventory(s.store, storeSize(s.type)));
+    if (s.type === 'signal') lightSignal(s, !!s.lit);
   }
   function clear() {
     for (const obj of views.values()) scene.remove(obj);
@@ -31,7 +32,12 @@ export function createCamp(env) {
     clear();
     for (const s of cleanStructures(list)) addStructure({ ...s, id: 'b' + nextId++ });
   }
-  const toSave = () => built.map(s => ({ type: s.type, x: s.x, z: s.z, rot: s.rot, store: s.type === 'chest' ? toJSON(chests.get(s.id)) : undefined }));
+  const toSave = () => built.map(s => ({ type: s.type, x: s.x, z: s.z, rot: s.rot, store: storeSize(s.type) ? toJSON(chests.get(s.id)) : undefined, lit: s.type === 'signal' ? !!s.lit : undefined }));
+  /** the signal fire: flames and a tall column of smoke */
+  function lightSignal(s, on) {
+    s.lit = on; const obj = views.get(s.id); if (!obj) return;
+    obj.getObjectByName('flames').visible = on; obj.getObjectByName('smoke').visible = on;
+  }
   const count3 = type => built.filter(s => s.type === type).length;
 
   // ---------- placing ----------
@@ -71,7 +77,8 @@ export function createCamp(env) {
     ui.toast(STRUCTURES[s.type].name + ' built!');
     endPlace();
     G.built[s.type] = (G.built[s.type] || 0) + 1;
-    if (s.type === 'shelter' || s.type === 'bed') ui.toast('You will wake up here if you pass out');
+    if (s.type === 'shelter' || s.type === 'hut' || s.type === 'bed') ui.toast('You will wake up here if you pass out');
+    if (s.type === 'signal') ui.toast('Now light it, so ships can see the smoke');
     return s.type;
   }
 
@@ -91,7 +98,10 @@ export function createCamp(env) {
     const s = t.b;
     if (s.type === 'campfire') { const k = rawToCook(G); return k ? 'Cook ' + COOK[k].what + ' (' + bagCount(G.inv, k) + ' raw)' : 'Sit by the fire'; }
     if (s.type === 'shelter') return 'Rest in the shelter';
+    if (s.type === 'hut') return 'Rest in your hut';
     if (s.type === 'chest') return 'Open the chest';
+    if (s.type === 'bigchest') return 'Open the large chest';
+    if (s.type === 'signal') return s.lit ? 'The signal fire is burning' : 'Light the signal fire';
     return 'Sleep';
   }
 
@@ -113,8 +123,16 @@ export function createCamp(env) {
       G.cozy = s; G.resting = true; ui.toast('The warm fire helps you recover');
     } else if (s.type === 'shelter') {
       G.cozy = s; G.resting = true; ui.toast('Resting in the shelter: you recover faster');
-    } else if (s.type === 'chest') {
+    } else if (s.type === 'hut') {
+      G.cozy = s; G.resting = true; ui.toast('Resting in your hut: dry, warm, and you recover fast');
+    } else if (s.type === 'chest' || s.type === 'bigchest') {
       openChest(s, G);
+    } else if (s.type === 'signal') {
+      if (s.lit) { ui.toast(G.story && G.story.called ? 'The smoke rises high. The ship will see it.' : 'The smoke rises high, but nobody knows to look for it yet.'); return; }
+      lightSignal(s, true); audio.sizzle(); fx.emit('embers', s.x, island.heightAt(s.x, s.z) + 1, s.z);
+      if (G.story) G.story.signalLit = true;
+      ui.toast(G.story && G.story.called ? 'The signal fire roars up. Thick smoke rises over the beach: now watch the sea!' : 'The signal fire roars up. But who will see it? Maybe the radio at the old camp still works…', true);
+      done();
     } else if (s.type === 'bed') {
       sleep(G, done);
     }
@@ -247,7 +265,7 @@ export function createCamp(env) {
     }
     // fire: flicker every campfire, light the nearest one, embers near the camera
     let near = null, nd = 45;
-    for (const s of built) if (s.type === 'campfire') {
+    for (const s of built) if (s.type === 'campfire' || (s.type === 'signal' && s.lit)) {
       const obj = views.get(s.id); models.animateFire(obj, time);
       const d = Math.hypot(s.x - cam.x, s.z - cam.z);
       if (d < nd) { nd = d; near = s; }
@@ -263,7 +281,7 @@ export function createCamp(env) {
 
   /** where you wake up after passing out: your bed, else your shelter, else null (the beach) */
   function respawn() {
-    const b = built.find(s => s.type === 'bed') || built.find(s => s.type === 'shelter');
+    const b = built.find(s => s.type === 'bed') || built.find(s => s.type === 'hut') || built.find(s => s.type === 'shelter');
     if (!b) return null;
     // stand just in front of it
     const d = STRUCTURES[b.type].radius + 0.9;

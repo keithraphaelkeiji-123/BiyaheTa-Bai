@@ -39,7 +39,17 @@ export const ITEMS = {
   // ---- stage 4: treasure ----
   coins: { name: 'Old gold coins', stack: 99, kind: 'treasure', desc: 'Spanish-looking gold coins from Captain Salcedo\'s sea chest. Worth a fortune anywhere but here.' },
   idol: { name: 'Blue stone idol', stack: 1, kind: 'treasure', desc: 'A small idol carved from dark stone. Blue light moves slowly inside it, like water.' },
-    note: { name: 'Journal page', stack: 1, kind: 'story', verb: 'Read', desc: '' }
+    // ---- stage 6: advanced crafting, radio parts ----
+  rope: { name: 'Rope', stack: 20, kind: 'material', desc: 'Plant fiber twisted into strong rope. Needed for advanced tools, the hut and the signal fire.' },
+  torch: { name: 'Torch', stack: 1, kind: 'tool', equip: 'tool', desc: 'A burning bundle of leaves on a stick. In hand: lights up the night around you.' },
+  spear: { name: 'Fishing spear', stack: 1, kind: 'tool', equip: 'tool', desc: 'A sharp stone point on a long stick. In hand: spear fish in shallow water and catch crabs from further away.' },
+  signalKit: { name: 'Signal fire kit', stack: 1, kind: 'build', builds: 'signal', desc: 'A tall stack of wood and green leaves for thick smoke. PLACE it on a beach so ships can see it.' },
+  hutKit: { name: 'Hut kit', stack: 1, kind: 'build', builds: 'hut', desc: 'Walls, a door and a thatched roof. PLACE it: a real home. Rest and recover faster than in a shelter, and keep dry.' },
+  bigChestKit: { name: 'Large chest kit', stack: 2, kind: 'build', builds: 'bigchest', desc: 'A big iron-bound chest with 24 slots of storage.' },
+  antenna: { name: 'Radio antenna', stack: 1, kind: 'part', desc: 'A telescopic radio antenna, a little bent. Part of the expedition\'s radio.' },
+  battery: { name: 'Radio battery', stack: 1, kind: 'part', desc: 'A heavy battery wrapped in oilcloth. It still has some charge.' },
+  valve: { name: 'Radio valve', stack: 1, kind: 'part', desc: 'A glass radio valve (vacuum tube), unbroken. The radio cannot work without it.' },
+  note: { name: 'Journal page', stack: 1, kind: 'story', verb: 'Read', desc: '' }
 };
 
 export const isItem = id => Object.prototype.hasOwnProperty.call(ITEMS, id) && id !== 'note';

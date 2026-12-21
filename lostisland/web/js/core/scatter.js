@@ -151,7 +151,7 @@ export function scatter(island, opts = {}) {
     if (near2) near2.b.berry = true;
   }
   // journal pages left at the places
-  for (const [pid, p] of Object.entries(PAGES)) out.items.push({ id: pid, type: 'note', x: p.x, z: p.z, y: island.heightAt(p.x, p.z), rot: 0.4 });
+  for (const [pid, p] of Object.entries(PAGES)) out.items.push({ id: pid, type: 'note', x: p.x, z: p.z, y: p.y ?? island.heightAt(p.x, p.z), rot: 0.4 });
 
   // ---- things to gather from (they grow back): bushes (leaves), berry bushes, ferns (fiber), palms (coconuts) ----
   out.sources = [];

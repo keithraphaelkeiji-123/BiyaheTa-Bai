@@ -1,11 +1,12 @@
 # LOST ISLAND
 
 A 3D survival and exploration game for the browser (phones, tablets and computers). You wake up on the beach of
-a mysterious tropical island after a shipwreck. **Stages 1–5 of 7 are built**: the island, the castaway, movement,
+a mysterious tropical island after a shipwreck. **Stages 1–6 of 7 are built**: the island, the castaway, movement,
 swimming, the first story clue, menus, settings and saving (stage 1); hunger, thirst, energy, health, gathering and the
 bag/inventory (stage 2); crafting 8 recipes, tools in hand, fishing, cooking, and building a camp (stage 3); jungle
 trails, the abandoned camp, the lake jetty, the mountain lookout, a hidden cave, the secret ruins, a map and five more
-journal pages (stage 4); day and night, weather, wildlife, night sounds and music (stage 5).
+journal pages (stage 4); day and night, weather, wildlife, night sounds and music (stage 5); the chamber beneath the ruins, the radio, the rescue
+ending, island tasks, advanced crafting and base upgrades (stage 6).
 
 ## Technology (and why)
 - **three.js** (version 0.187, MIT licence), a widely used WebGL 3D engine. It runs in any modern browser, so one
@@ -68,6 +69,8 @@ lostisland/
     js/core/wildlife.js         how crabs behave (scuttle, flee, freeze) and where they live
     js/world/atmosphere.js      sky colours, sun/moon light, fog, rain, lightning, the blue lights at night
     js/world/wildlife.js        crabs, seagulls, fish, butterflies and fireflies (instanced, cheap to draw)
+    js/core/quests.js           island tasks: goals, progress and rewards
+    js/world/beneath-models.js  stage 6 in 3D: the stairway, the chamber and the heart, radio parts, coin pouches, the ship
     js/map-ui.js                the map (M key / map button): the island painted from its heights, trails, found places
     js/core/noise.js            seeded random numbers and simplex noise
     js/core/island.js           the island's shape: heights, slopes, surfaces (sand/grass/rock/dirt), water
@@ -135,7 +138,11 @@ Changing it in Settings saves the game and reloads the page.
    rain and storm weather with lightning; crabs (catch and roast them), seagulls, fish, butterflies and fireflies; birds,
    gulls, crickets, frogs, rain, thunder and a crackling campfire; calm music made in code (Music slider); sitting on
    the ground when resting.
-6. **Progression:** story, discoveries, quests.
+6. **Progression: done.** The story ends: the idol over the lake's blue ring opens a stairway under the ruins to the
+   heart of the island; setting the idol in it stops the lights that hid the island; the expedition's radio is
+   repaired with three parts found around the island; a signal fire on the beach brings the rescue ship and the
+   RESCUED screen, then free play. 8 island tasks with rewards (TASKS tab), 5 hidden coin pouches, rope, torch,
+   fishing spear, signal fire, the hut and the large chest.
 7. **Polish:** a final optimisation pass and bug fixes.
 
 ## How survival works (balance)

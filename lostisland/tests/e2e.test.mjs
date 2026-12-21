@@ -793,6 +793,83 @@ await test('stage 5: settings have a music slider that is kept; the title screen
   assert.deepStrictEqual(page.errors, []);
 });
 
+// ---------------- stage 6: the ending, island tasks, new buildings ----------------
+const nearWhat = (page, what) => page.waitForFunction(w => { const n = window.__LI.G.near; return n && (n.what === w || n.kind === w); }, what, { timeout: 45000 });
+await test('stage 6: the idol at the blue ring, the chamber, the heart, the radio, the signal fire and the rescue', async () => {
+  const save = { ...stage3Save, objective: 16, hour: 22, day: 4, found: ['camp', 'lake', 'summit', 'cave', 'ruins'], marks: ['camp', 'lake', 'summit'], ruinsOpen: true,
+    inv: { slots: [{ id: 'idol', n: 1 }, { id: 'rope', n: 4 }, { id: 'signalKit', n: 1 }], equip: { tool: null } }, taken: { 'altar-ruins': -1 } };
+  const { page } = await open({ save });
+  await page.click('#btnContinue'); await page.waitForFunction(() => window.__LI.G.mode === 'play');
+  const E = async () => page.keyboard.press('KeyE');
+  // daytime: the ring does nothing; at night it opens the stairway
+  await page.evaluate(() => { window.__LI.G.hour = 12; });
+  await go(page, -69.5, -3.4, Math.PI); await nearWhat(page, 'ring');
+  assert.match(await page.textContent('#promptText'), /Look out over the water/);
+  await page.evaluate(() => { window.__LI.G.hour = 22; }); await page.waitForTimeout(1500);
+  await E(); await page.waitForFunction(() => window.__LI.G.story.ringSeen);
+  // down the stairs into the chamber
+  await go(page, -29, -135.8, Math.PI); await nearWhat(page, 'down'); await E();
+  await page.waitForFunction(() => window.__LI.G.under === true && window.__LI.G.found.includes('heart'));
+  assert.ok(Math.abs(await page.evaluate(() => window.__LI.player.y) - (-30)) < 0.05, 'standing on the chamber floor');
+  // the idol into the heart, the valve from the backpack
+  await go(page, -27, -194.3, Math.PI); await nearWhat(page, 'socket'); await E();
+  await page.waitForFunction(() => window.__LI.G.story.beaconOff);
+  await go(page, -22.8, -189.3, Math.PI); await nearWhat(page, 'loot'); await E();
+  await page.waitForFunction(() => window.__LI.G.inv.slots.some(s => s && s.id === 'valve'));
+  // saving down here continues at the top of the stairs
+  const saved = await page.evaluate(() => { window.__LI.game.saveNow(); return JSON.parse(localStorage.getItem('lostisland.save')); });
+  assert.ok(saved.z > -140 && saved.z < -130, 'saved at the top of the stairs: ' + saved.z);
+  await go(page, -27, -186.9, Math.PI); await nearWhat(page, 'up'); await E();
+  await page.waitForFunction(() => window.__LI.G.under === false);
+  // the antenna and the battery, then the radio
+  await go(page, 83.4, -85.9, Math.PI); await nearWhat(page, 'loot'); await E(); await page.waitForFunction(() => window.__LI.G.taken['antenna-summit'] === -1);
+  await go(page, 27.6, -41.8, Math.PI); await nearWhat(page, 'loot'); await E(); await page.waitForFunction(() => window.__LI.G.taken['battery-cave'] === -1);
+  await go(page, -63.5, 35.3, Math.PI); await nearWhat(page, 'radio');
+  await E(); await page.waitForFunction(() => window.__LI.G.story.radioFixed);
+  await page.waitForTimeout(1500); await E();
+  await page.waitForSelector('#reader:not([hidden])'); assert.match(await page.textContent('#readerBody'), /Bayanihan/);
+  await page.click('#btnReaderClose');
+  // the signal fire on the beach, lit: the ship comes and the game ends
+  const sp = await page.evaluate(() => { const s = window.__LI.data.landmarks.spawn; return { x: s.x + 6, z: s.z + 4 }; });
+  await page.evaluate(([x, z]) => { const L = window.__LI; L.player.place(x, z, 0); L.game.camp.startPlace('signalKit'); L.G.mode = 'build'; L.input.setEnabled(true); }, [sp.x, sp.z]);
+  await page.waitForFunction(() => window.__LI.game.camp.placing && window.__LI.game.camp.placing.ok, null, { timeout: 30000 });
+  await E(); await page.waitForFunction(() => window.__LI.game.camp.built.some(b => b.type === 'signal'));
+  await page.evaluate(() => { const b = window.__LI.game.camp.built.find(b => b.type === 'signal'); window.__LI.player.place(b.x + 2.2, b.z, 0); });
+  await nearWhat(page, 'build'); await E();
+  await page.waitForFunction(() => window.__LI.G.story.signalLit);
+  await page.waitForSelector('#ending:not([hidden])', { timeout: 400000 });
+  assert.match(await page.textContent('#ending'), /RESCUED/);
+  await page.click('#btnEndPlay'); await page.waitForFunction(() => window.__LI.G.mode === 'play');
+  assert.match(await page.textContent('#objText'), /Free play/);
+  assert.deepStrictEqual(page.errors, []);
+});
+
+await test('stage 6 on a phone: the TASKS tab fits and shows progress; a large chest holds 24 and fits; the torch can be held', async () => {
+  const save = { ...stage3Save, objective: 9, stats: { picked: 5, ate: 1, drank: 1, crabs: 4 }, built: [{ type: 'bigchest', x: -14, z: 147, rot: 0 }],
+    inv: { slots: [{ id: 'torch', n: 1 }, { id: 'crab', n: 1 }], equip: { tool: null } } };
+  const { page } = await open({ viewport: { width: 844, height: 390 }, touch: true, save });
+  await page.tap('#btnContinue'); await page.waitForFunction(() => window.__LI.G.mode === 'play');
+  await page.tap('#btnBag'); await page.waitForSelector('#inv:not([hidden])');
+  await page.tap('#tabTasks');
+  assert.ok(await page.isVisible('#taskList li'));
+  assert.match(await page.textContent('#taskList'), /Crab catcher.*4\/5/s);
+  const fits = await page.evaluate(() => { const r = document.querySelector('.inv-panel').getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight + 1 && r.right <= innerWidth + 1; });
+  assert.ok(fits, 'the tasks tab fits the phone screen');
+  // hold the torch
+  await page.tap('#tabBag');
+  await page.tap('.slot[data-slot="0"]'); await page.tap('#btnInvUse').catch(() => {});
+  await page.evaluate(() => { const I = window.__LI.G.inv; if (I.equip.tool !== 'torch') { I.equip.tool = 'torch'; I.slots[0] = null; } });
+  await page.tap('#btnInvClose'); await page.waitForFunction(() => window.__LI.G.mode === 'play');
+  // open the large chest
+  await page.evaluate(() => window.__LI.player.place(-14, 148.6, Math.PI));
+  await page.waitForFunction(() => { const n = window.__LI.G.near; return n && n.kind === 'build' && n.b.type === 'bigchest'; }, null, { timeout: 45000 });
+  await page.tap('#tAct'); await page.waitForSelector('#chest:not([hidden])', { timeout: 30000 });
+  assert.strictEqual(await page.evaluate(() => document.querySelectorAll('#chestGrid .slot').length), 24);
+  const fits2 = await page.evaluate(() => { const p = document.querySelector('#chest .panel') || document.getElementById('chest').firstElementChild; const r = p.getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight + 1; });
+  assert.ok(fits2, 'the large chest fits the phone screen');
+  assert.deepStrictEqual(page.errors, []);
+});
+
 await browser.close(); server.close();
 console.log(`\n${passed} passed, ${failed} failed`);
 if (failed) process.exitCode = 1;

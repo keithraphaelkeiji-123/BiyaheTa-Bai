@@ -15,7 +15,14 @@ export const RECIPES = [
   { id: 'flask', makes: 'flask', needs: { coconut: 1, fiber: 1 }, time: 2, after: ['knife'] },
   { id: 'shelter', makes: 'shelterKit', needs: { wood: 8, leaves: 10, fiber: 4 }, time: 5, after: ['axe'] },
   { id: 'chest', makes: 'chestKit', needs: { wood: 6, fiber: 2 }, time: 4, after: ['axe'] },
-  { id: 'bed', makes: 'bedKit', needs: { leaves: 8, fiber: 4, wood: 3 }, time: 3, after: ['shelter'] }
+  { id: 'bed', makes: 'bedKit', needs: { leaves: 8, fiber: 4, wood: 3 }, time: 3, after: ['shelter'] },
+  // ---- stage 6: advanced crafting and base upgrades ----
+  { id: 'rope', makes: 'rope', needs: { fiber: 3 }, time: 2, after: ['knife'], tip: 'Unlocks advanced crafting' },
+  { id: 'torch', makes: 'torch', needs: { stick: 1, fiber: 1, leaves: 2 }, time: 2, after: ['rope'] },
+  { id: 'spear', makes: 'spear', needs: { stick: 1, stone: 1, rope: 1 }, time: 3, after: ['rope'] },
+  { id: 'hut', makes: 'hutKit', needs: { wood: 14, leaves: 12, rope: 3 }, time: 6, after: ['shelter', 'rope'], tip: 'Base upgrade' },
+  { id: 'bigchest', makes: 'bigChestKit', needs: { wood: 8, rope: 1, stone: 2 }, time: 4, after: ['chest', 'rope'], tip: 'Base upgrade' },
+  { id: 'signal', makes: 'signalKit', needs: { wood: 8, leaves: 6, rope: 2 }, time: 4, after: ['rope'] }
 ];
 export const recipe = id => RECIPES.find(r => r.id === id);
 

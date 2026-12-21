@@ -28,6 +28,7 @@ export function createInventoryUI(opts) {
 
   function render() {
     if (tab === 'craft') renderCraft();
+    if (tab === 'tasks') renderTasks();
     inv.slots.forEach((s, i) => { paintSlot(cells[i], s); cells[i].classList.toggle('sel', selected === i); });
     paintSlot(equipEl, inv.equip.tool ? { id: inv.equip.tool, n: 1 } : null);
     equipEl.classList.toggle('has', !!inv.equip.tool); equipEl.classList.toggle('sel', selected === 'tool');
@@ -124,8 +125,8 @@ export function createInventoryUI(opts) {
   let tab = 'bag', pick = 'knife', crafting = null;
   function setTab(t) {
     tab = t;
-    $('tabBag').classList.toggle('on', t === 'bag'); $('tabCraft').classList.toggle('on', t === 'craft');
-    $('bagPane').hidden = t !== 'bag'; $('craftPane').hidden = t !== 'craft'; $('invTip').hidden = t !== 'bag';
+    $('tabBag').classList.toggle('on', t === 'bag'); $('tabCraft').classList.toggle('on', t === 'craft'); $('tabTasks').classList.toggle('on', t === 'tasks');
+    $('bagPane').hidden = t !== 'bag'; $('craftPane').hidden = t !== 'craft'; $('tasksPane').hidden = t !== 'tasks'; $('invTip').hidden = t !== 'bag';
     render();
   }
   function renderCraft() {
@@ -160,6 +161,19 @@ export function createInventoryUI(opts) {
   }
   $('tabBag').addEventListener('click', () => { actions.click(); setTab('bag'); });
   $('tabCraft').addEventListener('click', () => { actions.click(); setTab('craft'); });
+  $('tabTasks').addEventListener('click', () => { actions.click(); setTab('tasks'); });
+  // ---------- TASKS tab (stage 6): island tasks with progress and rewards ----------
+  function renderTasks() {
+    const list = $('taskList'); list.textContent = '';
+    for (const t of actions.tasks()) {
+      const li = document.createElement('li'); if (t.done) li.className = 'done';
+      const b = document.createElement('b'); b.textContent = t.name; li.appendChild(b);
+      li.appendChild(document.createTextNode(t.desc));
+      const bar = document.createElement('div'); bar.className = 'tbar'; const fill = document.createElement('i'); fill.style.width = Math.round(t.have / t.need * 100) + '%'; bar.appendChild(fill); li.appendChild(bar);
+      const rw = document.createElement('span'); rw.className = 'rw'; rw.textContent = (t.done ? 'Done · ' : t.have + '/' + t.need + ' · ') + 'Reward: ' + t.reward; li.appendChild(rw);
+      list.appendChild(li);
+    }
+  }
   $('craftList').addEventListener('click', e => { const b = e.target.closest('.recipe'); if (!b) return; pick = b.dataset.recipe; actions.click(); renderCraft(); });
   $('btnCraft').addEventListener('click', () => {
     const r = recipe(pick);

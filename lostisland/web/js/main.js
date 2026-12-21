@@ -18,7 +18,8 @@ import { createPlaces } from './world/places-models.js';
 import { createAtmosphere } from './world/atmosphere.js';
 import { createWildlife } from './world/wildlife.js';
 import { clockText } from './core/time.js';
-import { deckAt, interiorAt } from './core/places.js';
+import { deckAt, interiorAt, UNDER, CHAMBER, HEART } from './core/places.js';
+import { createBeneath } from './world/beneath-models.js';
 import { createCharacter } from './player/character.js';
 import { loadCastawayModel, createModelCharacter } from './player/model-character.js';
 import { createController } from './player/controller.js';
@@ -92,11 +93,21 @@ async function boot() {
   ui.loading(0.8, 'Washing the wreck ashore…'); await frame();
   const props = createProps(scene, island, data, T, Q);
   ui.loading(0.83, 'Raising the old ruins…'); await frame();
-  const places = createPlaces(scene, island, T, Q);
+  const placesBase = createPlaces(scene, island, T, Q);
+  const beneath = createBeneath(scene, island, T, Q, data.landmarks);
+  // one interface for the places of stage 4 and the new things of stage 6
+  const places = { ...placesBase, ...beneath,
+    setLooted(id, done, instant) { placesBase.setLooted(id, done, instant); beneath.setLooted(id, done, instant); },
+    update(dt, time) { placesBase.update(dt, time); beneath.update(dt, time); } };
   const wildlife = createWildlife(scene, island, data, Q);
   const colliders = colliderGrid([...data.colliders, ...props.colliders, ...places.colliders]);
   // the player walks on the ground, and on the jetty's planks out over the lake
-  const world = { ...island, colliders, interiorAt, heightAt: (x, z) => Math.max(island.heightAt(x, z), deckAt(x, z)) };
+  // the player walks on the ground, on the jetty's planks out over the lake, and (stage 6) on the chamber's floor deep
+  // under the ruins, where there is no water above
+  const world = { ...island, colliders, interiorAt,
+    heightAt: (x, z) => UNDER.on ? CHAMBER.floor : Math.max(island.heightAt(x, z), deckAt(x, z)),   // walls keep you inside; the camera may look in through them
+    waterLevelAt: (x, z) => UNDER.on ? -1000 : island.waterLevelAt(x, z),
+    keepCamera: p => { if (!UNDER.on) return; const m = 0.5; p.x = Math.max(CHAMBER.x - CHAMBER.w / 2 + m, Math.min(CHAMBER.x + CHAMBER.w / 2 - m, p.x)); p.z = Math.max(CHAMBER.z - CHAMBER.d / 2 + m, Math.min(CHAMBER.z + CHAMBER.d / 2 - m, p.z)); p.y = Math.min(CHAMBER.floor + CHAMBER.height - 0.6, p.y); } };
   ui.loading(0.86, 'Bringing the castaway ashore…'); await frame();
   // the realistic 3D castaway (assets/castaway.glb); the one-file version carries it inside the page.
   // If it cannot be loaded, the castaway is built in code instead.
@@ -114,12 +125,16 @@ async function boot() {
   // one light for the nearest campfire (created now: adding lights later would make every material recompile)
   const fireLight = new THREE.PointLight(0xff9a40, 0, 14, 1.6);
   scene.add(fireLight);
+  // the torch in your hand (stage 6): created now, off, so adding it later does not rebuild every material
+  const torchLight = new THREE.PointLight(0xffa850, 0, 16, 1.4);
+  scene.add(torchLight);
+  const torchTip = new THREE.Vector3();
   ui.loading(0.92, 'Compiling shaders…'); await frame();
   renderer.compile(scene, camera);
   ui.loading(1, 'Ready'); await frame();
 
   // ---------- the game rules (game.js) ----------
-  const game = createGame({ island, data, props, veg, fx, hero, player, audio, ui, store, input, icons, rig, models, colliders, scene, camera, light: fireLight, places, world, atmos, wildlife });
+  const game = createGame({ island, data, props, veg, fx, hero, player, audio, ui, store, input, icons, rig, models, colliders, scene, camera, light: fireLight, places, world, atmos, wildlife, onRescued: () => showEnding() });
   const G = game.G;
   const saveNow = () => game.saveNow();
   function applySettings(s) {
@@ -202,6 +217,18 @@ async function boot() {
     G.mode = 'play'; input.setEnabled(true);
   });
   $('btnPauseHud').addEventListener('click', pause);
+  // ---------- the ending (stage 6): rescued! ----------
+  function showEnding() {
+    G.mode = 'ending'; input.setEnabled(false); ui.prompt(null);
+    const s = G.stats, rows = [['Days on the island', G.day], ['Places found', G.found.length + ' of 6'], ['Journal pages', G.notes.size], ['Island tasks done', G.quests.length + ' of ' + game.questCount],
+      ['Fish caught', s.fish || 0], ['Crabs caught', s.crabs || 0], ['Meals cooked', s.cooked || 0], ['Times you passed out', s.collapses || 0]];
+    $('endStats').innerHTML = rows.map(([k, v]) => '<li><span>' + ui.esc(k) + '</span><b>' + ui.esc(String(v)) + '</b></li>').join('');
+    G.story.endSeen = true; saveNow();
+    audio.chime();
+    ui.show('ending');
+  }
+  $('btnEndPlay').addEventListener('click', () => { ui.hide('ending'); G.mode = 'play'; input.setEnabled(true); game.hud(true); });
+  $('btnEndMenu').addEventListener('click', () => { ui.hide('ending'); toTitle(); });
   input.onLockChange = locked => { if (!locked && G.mode === 'play' && !input.touch) pause(); };
   document.addEventListener('visibilitychange', () => { if (document.hidden) { pause(); if (G.mode === 'title') audio.suspend(); } });
   addEventListener('pagehide', () => { if (G.mode !== 'title') saveNow(); });
@@ -251,6 +278,9 @@ async function boot() {
         rig.rotate(inp.lookX, inp.lookY);
         if (inp.zoom !== 1) rig.zoom(inp.zoom);
         game.update(dt, inp, rig, time);
+        // deep in the chamber, the campfire light becomes the heart's glow (no extra light for phones to draw)
+        if (UNDER.on) { fireLight.color.setRGB(0.25, 0.75, 1).lerp(new THREE.Color(0.5, 0.5, 0.55), G.story.beaconOff ? 0.85 : 0); fireLight.position.set(HEART.x, CHAMBER.floor + 3, HEART.z + 2); fireLight.distance = 22; fireLight.intensity = G.story.beaconOff ? 6 : 28 + Math.sin(time * 2.4) * 6; }
+        else { fireLight.color.setHex(0xff9a40); fireLight.distance = 14; }
         input.endFrame();
       }
       hero.root.position.set(player.x, player.y, player.z);
@@ -284,7 +314,14 @@ async function boot() {
     }
     camXZ.copy(camera.position);
     places.update(dt, time);
+    // the torch lights up the night around you
+    if (G.mode !== 'title' && G.inv && G.inv.equip.tool === 'torch' && hero.toolTip(torchTip)) {
+      torchLight.position.copy(torchTip); torchLight.position.y += 0.2;
+      torchLight.intensity = (2 + atmos.state.sky.night * 7) * (0.9 + Math.sin(time * 17) * 0.06 + Math.sin(time * 41) * 0.04);
+      models.animateFire(hero.root, time);
+    } else torchLight.intensity = 0;
     // the clock and the weather: the title screen shows a golden evening, the game its own time
+    atmos.under = UNDER.on; atmos.beaconOff = !!(G.story && G.story.beaconOff);
     const A = G.mode === 'title' ? atmos.update(dt, time, 16.4, 0, camera.position) : atmos.update(dt, time, G.hour, game.gameHours(), camera.position);
     for (const d of A.thunder) audio.thunder(d);
     wildlife.update(dt, time, { player, day: A.sky.day, night: A.sky.night, rain: A.weather.rain, played: G.played });

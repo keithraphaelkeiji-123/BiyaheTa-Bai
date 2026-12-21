@@ -2,6 +2,72 @@
 
 Newest first. Each entry is the full summary of one round of work.
 
+## Stage 6: progression, the story's ending (December 20, 2026)
+**Game: the story has an ending**
+- **The blue ring.**
+  - At night, carry the blue idol to the end of the lake jetty and hold it up over the glowing ring.
+  - The idol blazes, and far away a stone slab grinds aside: a **hidden stairway** opens in the temple floor.
+  - By day the water just stays calm.
+- **The heart of the island.** The stairway leads deep underground to a stone chamber.
+  - Inside are pillars, glowing blue veins in the walls, and a huge crystal floating in a stone ring, pulsing with blue light.
+  - Dr. Cruz's last journal page explains everything: the heart sends out the lights, and while it sings, compasses spin, radios die and ships sail past without seeing the island.
+  - **Set the idol into the socket:** the humming fades, the heart sleeps, and the blue lights are gone for good.
+- **Repairing the radio.** The expedition's broken radio at the old camp needs three parts and 2 rope:
+  - an **antenna** stuck in the summit cairn
+  - a **battery** in the hidden cave
+  - a **valve** in Tomás's backpack, down in the chamber
+- **Calling for help.** With the heart asleep, the radio reaches the ship *Bayanihan*. While the heart still sings, you only hear static.
+- **The signal fire.** Craft a signal fire kit, PLACE it on a beach (it must stand on sand) and light it. Flames and a tall column of smoke rise.
+- **The rescue.** The ship sails in from the south and anchors off the beach. Then comes the **RESCUED** screen with your story in numbers:
+  - days on the island, places found, journal pages and tasks done
+  - fish and crabs caught, meals cooked, and times you passed out
+  - **KEEP PLAYING** continues in free play; MAIN MENU goes back to the title.
+- **7 new objectives** lead the way. Saves that reached "Find out what the lights are" continue there.
+- If you save down in the chamber, you continue at the top of the stairs.
+
+**Game: island tasks (quests)** (bag → **TASKS** tab)
+- 8 side tasks, each with a progress bar and a reward that goes straight into your bag:
+  - **Fisher** (5 fish): 3 cooked fish
+  - **Crab catcher** (5 crabs): 3 rope
+  - **Island cook** (8 meals): 2 water flasks
+  - **Home builder** (campfire, shelter or hut, chest, bed): 10 wood, 2 rope
+  - **Explorer** (all 6 places): 20 gold coins
+  - **Treasure hunter** (5 hidden coin pouches): 50 gold coins
+  - **Survivor** (reach day 5): food and water
+  - **Master crafter** (torch, spear and hut kit): coins and rope
+- **5 coin pouches** are hidden in remote corners of the coast, away from the trails.
+
+**Game: more crafting and base upgrades** (14 recipes now, up from 8)
+- **Rope** (3 fiber) unlocks advanced crafting.
+- **Torch:** held in your hand, it lights up the night around you with a flickering warm glow.
+- **Fishing spear:** spear fish in shallow water, and catch crabs from further away.
+- **Signal fire kit:** for the rescue (see above).
+- **Hut** (base upgrade): a log cabin with a doorway, a thatched roof, a plank floor and a little table. You can walk in. Resting there is the best way to recover, and you wake up there after passing out.
+- **Large chest** (base upgrade): iron-bound, 24 slots.
+
+**Bugs found and fixed while building it**
+- **Loading a game crashed:** a leftover call to a function that didn't exist (the play-through test caught it).
+- **Closing screens crashed:** the TASKS tab was listed as a separate screen. The play-through test caught this too.
+- **Camera underground:** when you arrived, it jumped outside the chamber. It now stays inside the walls.
+- **The chamber was too dark.** The campfire light now becomes the heart's blue glow underground, so phones don't draw an extra light.
+- **The sleeping heart turned pink.** It now fades to a dim grey-blue.
+- The title screen now says "Stage 6 preview".
+
+**Tests**
+- Logic tests: 46, up from 42, and all pass. The new tests check that:
+  - the story chain runs in order
+  - the chamber is deep under solid rock, and the ring spot, the radio and the coin pouches are where they should be
+  - tasks show progress, finish once, and give real items
+  - the hut has a doorway and a closed back wall, the large chest holds 24, and the signal fire must stand on a beach
+- Browser tests: 33, up from 31, and all pass. The new ones play the whole ending (ring by day and night, chamber, heart, valve, saving underground, antenna, battery, radio, signal fire, ship, RESCUED, keep playing) and, on a phone, the TASKS tab, the 24-slot chest and the torch.
+- GitHub build: RESULT_CI
+
+**Not done / not checked**
+- **The ship and the rowing boat:** you don't actually board the ship. The ending is the RESCUED screen with the ship at anchor, then free play.
+- **The hut:** it is a new building to place, not an upgrade of a shelter you already built. Your old shelter stays.
+- **Phone speed:** not measured on a real phone.
+- **Stage 7 (polish)** is next: a final speed pass and bug hunt.
+
 ## Stage 5: immersion (December 20, 2026)
 **Game: day and night**
 - **The clock:** a whole day lasts **24 real minutes** (one game hour per minute).

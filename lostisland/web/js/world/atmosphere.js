@@ -67,7 +67,7 @@ export function createAtmosphere({ scene, sky, water, veg, renderer, island, qua
     veg.setWind(0.7 + w.wind * 1.6);
 
     // rain around the camera
-    rain.visible = w.rain > 0.02;
+    rain.visible = w.rain > 0.02 && !api.under;   // no rain deep under the ruins
     if (rain.visible) {
       rainMat.opacity = 0.18 + w.rain * 0.42;
       rainMat.color.setRGB(0.75, 0.82, 0.9).multiplyScalar(0.35 + S.sky.day * 0.65 + flicker);
@@ -85,7 +85,7 @@ export function createAtmosphere({ scene, sky, water, veg, renderer, island, qua
     }
 
     // the blue lights: only in the dark, brightest after midnight
-    const n = Math.max(0, Math.min(1, (S.sky.night - 0.6) * 2.5));
+    const n = api.beaconOff ? 0 : Math.max(0, Math.min(1, (S.sky.night - 0.6) * 2.5));   // the heart asleep: no more lights
     const pulse = 0.75 + Math.sin(time * 0.9) * 0.25;
     ringMat.opacity = n * pulse * 0.9;
     ring.rotation.z = time * 0.05;
@@ -101,6 +101,6 @@ export function createAtmosphere({ scene, sky, water, veg, renderer, island, qua
     }
     return S;
   }
-  const api = { update, state: S, force: null };   // force: a weather kind to show (tests and screenshots)
+  const api = { update, state: S, force: null, under: false, beaconOff: false };   // force: a weather kind to show (tests and screenshots)
   return api;
 }
