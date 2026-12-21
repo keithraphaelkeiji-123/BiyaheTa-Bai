@@ -9,7 +9,8 @@ export const PLACES = {
   lake: { name: 'The Old Jetty', x: -68, z: 5.7, r: 10, hint: 'A wooden jetty on the south shore of the lake' },
   summit: { name: 'The Summit', x: 85, z: -87.5, r: 9, hint: 'The lookout at the top of the mountain, north-east' },
   cave: { name: 'The Hidden Cave', x: 27, z: -44, r: 7, hint: 'A cave in the mountain\'s western slope' },
-  ruins: { name: 'The Secret Ruins', x: -27, z: -130, r: 18, hint: 'Ancient stones far to the north, past the lake' }
+  ruins: { name: 'The Secret Ruins', x: -27, z: -130, r: 18, hint: 'Ancient stones far to the north, past the lake' },
+  heart: { name: 'The Heart of the Island', x: -27, z: -195, r: 9, hint: 'Somewhere beneath the ruins…', under: true }
 };
 export const PLACE_IDS = Object.keys(PLACES);
 
@@ -86,7 +87,8 @@ export const PAGES = {
   'note-lake-3': { x: -66.2, z: 12.5, place: 'lake' },
   'note-summit-4': { x: 86.8, z: -86.2, place: 'summit' },
   'note-cave-5': { x: 28.9, z: -44.4, place: 'cave' },
-  'note-ruins-6': { x: -25.3, z: -140.2, place: 'ruins', inside: true }
+  'note-ruins-6': { x: -25.3, z: -140.2, place: 'ruins', inside: true },
+  'note-heart-7': { x: -24, z: -190.5, place: 'heart', y: -30 }   // stage 6: in the chamber under the ruins
 };
 
 // ---- the jetty on the lake: planks you can walk on, out over the water ----
@@ -107,6 +109,7 @@ export const CAVE = { x: PLACES.cave.x, z: PLACES.cave.z, yaw: -Math.PI / 4, r: 
 /** Inside the temple or the cave the camera must stay close (it would end up inside the walls): the largest
  * camera distance allowed here, or Infinity outside. */
 export function interiorAt(x, z) {
+  if (UNDER.on) return 3.2;
   if (Math.abs(x - TEMPLE.x) < TEMPLE.w / 2 + 0.3 && Math.abs(z - TEMPLE.z) < TEMPLE.d / 2 + 0.3) return 2.3;
   if (Math.hypot(x - CAVE.x, z - CAVE.z) < CAVE.r + 0.4) return 2.4;
   return Infinity;
@@ -115,6 +118,37 @@ export function interiorAt(x, z) {
 /** Places you are close enough to discover that are not found yet. */
 export function newlyFound(x, z, found) {
   const out = [];
-  for (const id of PLACE_IDS) { const p = PLACES[id]; if (!found.includes(id) && Math.hypot(x - p.x, z - p.z) < p.r) out.push(id); }
+  for (const id of PLACE_IDS) { const p = PLACES[id]; if (!found.includes(id) && !!p.under === UNDER.on && Math.hypot(x - p.x, z - p.z) < p.r) out.push(id); }
   return out;
 }
+
+// ================= stage 6: what lies beneath =================
+// The chamber under the ruins ("the heart"). It is far below the sea floor north of the ruins, so nothing on the
+// surface is in its way; you reach it by the stairway that opens in the temple floor. While you are down there
+// (UNDER.on), the ground is the chamber's floor and there is no water above you.
+export const CHAMBER = { x: -27, z: -195, w: 14, d: 18, floor: -30, height: 6.5 };
+export const UNDER = { on: false };
+export const STAIRS = {
+  top: { x: TEMPLE.x - 2.3, z: TEMPLE.z + 0.5 },                         // the hole in the temple floor
+  bottom: { x: CHAMBER.x, z: CHAMBER.z + CHAMBER.d / 2 - 1.6 }           // where you arrive below
+};
+export const HEART = { x: CHAMBER.x, z: CHAMBER.z - 3, socket: { x: CHAMBER.x, z: CHAMBER.z - 0.6 } };
+export const inChamber = (x, z) => Math.abs(x - CHAMBER.x) < CHAMBER.w / 2 && Math.abs(z - CHAMBER.z) < CHAMBER.d / 2;
+/** the end of the jetty, over the blue ring: where the idol shows the way at night */
+export const RING_SPOT = { x: JETTY.x0 + JETTY.dx * (JETTY.len - 0.7), z: JETTY.z0 + JETTY.dz * (JETTY.len - 0.7) };
+/** the expedition's radio, on the table at the abandoned camp */
+export const RADIO = { x: -63.5, z: 34 };
+
+// more things to find (opened once, like the crates): the radio parts and five hidden coin pouches
+Object.assign(LOOT, {
+  'antenna-summit': { x: 83.4, z: -87.1, label: 'Pull the old antenna out of the cairn', gives: { antenna: 1 }, text: 'A radio antenna, stuck in the stones' },
+  'battery-cave': { x: 27.6, z: -43.0, label: 'Take the battery', gives: { battery: 1 }, text: 'A radio battery, wrapped in oilcloth' },
+  'valve-heart': { x: CHAMBER.x + 4.2, z: CHAMBER.z + 4.5, label: 'Search the backpack', gives: { valve: 1, rope: 2 }, text: 'Tomás\'s backpack: a radio valve, unbroken', under: true },
+  'pouch-east': { x: 149.2, z: 37.5, label: 'Pick up the coin pouch', gives: { coins: 10 }, text: 'A leather pouch of old coins', pouch: true },
+  'pouch-west': { x: -157, z: 20, label: 'Pick up the coin pouch', gives: { coins: 10 }, text: 'A leather pouch of old coins', pouch: true },
+  'pouch-ne': { x: 91.6, z: -156.1, label: 'Pick up the coin pouch', gives: { coins: 10 }, text: 'A leather pouch of old coins', pouch: true },
+  'pouch-nw': { x: -107.6, z: -111.5, label: 'Pick up the coin pouch', gives: { coins: 10 }, text: 'A leather pouch of old coins', pouch: true },
+  'pouch-se': { x: 118.2, z: 125.9, label: 'Pick up the coin pouch', gives: { coins: 10 }, text: 'A leather pouch of old coins', pouch: true }
+});
+export const POUCH_IDS = Object.keys(LOOT).filter(k => LOOT[k].pouch);
+export const RADIO_PARTS = ['antenna', 'battery', 'valve'];

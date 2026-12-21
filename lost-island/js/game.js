@@ -11,11 +11,14 @@ import { LAKE, SEA } from './core/island.js';
 import { createInventoryUI } from './inventory-ui.js';
 import { createCamp } from './camp.js';
 import { createExplore } from './explore.js';
-import { LOOT } from './core/places.js';
+import { LOOT, UNDER, STAIRS, PLACE_IDS } from './core/places.js';
+import { QUESTS, newlyDone, progress } from './core/quests.js';
 import { advanceClock, START_HOUR, isNight } from './core/time.js';
 import { createMap } from './map-ui.js';
 
 const $ = id => document.getElementById(id);
+
+const freshStory = () => ({ ringSeen: false, beaconOff: false, radioFixed: false, called: false, signalLit: false, rescued: false, endSeen: false });
 
 export function createGame(env) {
   const { island, data, props, veg, fx, hero, player, audio, ui, store, input, icons, models } = env;
@@ -28,20 +31,34 @@ export function createGame(env) {
     stats: { picked: 0, ate: 0, drank: 0, collapses: 0 },
     inv: createInventory(), surv: createSurvival(), crafted: {}, built: {}, cozy: null, held: null,
     saveTimer: 0, regrowTimer: 0, hudTimer: 0, near: null, pending: null, edgeTimer: 0, swimTimer: 0, resting: false, hintTimer: {},
-    found: [], marks: [], ruinsOpen: false, hour: START_HOUR, day: 1, rainT: 0
+    found: [], marks: [], ruinsOpen: false, hour: START_HOUR, day: 1, rainT: 0,
+    story: freshStory(), quests: [], under: false, questT: 0
   };
   let invUI = null;
   const camp = createCamp({ ...env, colliders: env.colliders, onChange: () => { hud(); checkObjective(); if (invUI && G.mode === 'bag') invUI.render(); } });
-  const explore = createExplore(env);
+  const explore = createExplore({ ...env, onRescued: () => { checkObjective(); saveNow(); if (env.onRescued) env.onRescued(G); } });
   const map = createMap(island);
 
   // ---------- objectives ----------
   const objState = () => ({
     walked: G.walked, picked: G.stats.picked, notes: G.notes.size, ate: G.stats.ate, drank: G.stats.drank,
     leaves: count(G.inv, 'leaves'), fiber: count(G.inv, 'fiber'), sticks: count(G.inv, 'stick'),
-    crafted: G.crafted, built: { campfire: camp.count('campfire'), shelter: camp.count('shelter'), chest: camp.count('chest'), bed: camp.count('bed') }, cooked: G.stats.cooked || 0,
-    found: G.found, noteIds: [...G.notes], marks: G.marks.length, ruinsOpen: G.ruinsOpen
+    crafted: G.crafted, built: builtCounts(), cooked: G.stats.cooked || 0,
+    found: G.found, noteIds: [...G.notes], marks: G.marks.length, ruinsOpen: G.ruinsOpen,
+    ...G.story, rope: bagCount(G.inv, 'rope'),
+    parts: { antenna: G.story.radioFixed || bagCount(G.inv, 'antenna') > 0, battery: G.story.radioFixed || bagCount(G.inv, 'battery') > 0, valve: G.story.radioFixed || bagCount(G.inv, 'valve') > 0 }
   });
+  const builtCounts = () => { const o = {}; for (const t of ['campfire', 'shelter', 'chest', 'bed', 'hut', 'bigchest', 'signal']) o[t] = camp.count(t); return o; };
+  // island tasks (stage 6): checked every second, rewards go straight into the bag
+  const questState = () => ({ fish: G.stats.fish || 0, crabs: G.stats.crabs || 0, cooked: G.stats.cooked || 0, pouches: G.stats.pouches || 0, found: G.found, places: PLACE_IDS.length, built: builtCounts(), day: G.day, crafted: G.crafted });
+  function checkQuests() {
+    for (const q of newlyDone(questState(), G.quests)) {
+      G.quests.push(q.id);
+      for (const [k, n] of Object.entries(q.reward)) add(G.inv, k, n);   // anything that does not fit is lost: rewards are small
+      audio.chime(); bagPop();
+      ui.toast('Task done: ' + q.name + '! Reward: ' + Object.entries(q.reward).map(([k, n]) => n + ' ' + ITEMS[k].name).join(', '), true);
+    }
+  }
   function showObjective(flash) { const o = objectiveText(G.objective, objState()); ui.objective(o.title, o.sub, flash); }
   function checkObjective() {
     const r = advance(G.objective, objState());
@@ -69,7 +86,9 @@ export function createGame(env) {
   // ---------- saving ----------
   function snapshot() {
     return { x: player.x, z: player.z, yaw: player.yaw, notes: [...G.notes], taken: G.taken, stats: G.stats, inv: toJSON(G.inv), surv: G.surv.toJSON(), objective: G.objective, played: G.played, crafted: G.crafted, built: camp.toSave(),
-      found: G.found, marks: G.marks, ruinsOpen: G.ruinsOpen, hour: G.hour, day: G.day };
+      found: G.found, marks: G.marks, ruinsOpen: G.ruinsOpen, hour: G.hour, day: G.day, story: G.story, quests: G.quests,
+      // saved deep in the chamber: you continue at the top of the stairs
+      ...(UNDER.on ? { x: STAIRS.top.x + 1.4, z: STAIRS.top.z } : {}) };
   }
   const saveNow = () => store.saveGame(snapshot());
 
@@ -93,7 +112,7 @@ export function createGame(env) {
   function start(save) {
     // reset the world from any earlier game in this session
     for (const id of Object.keys(G.taken)) applyTaken(id, false);
-    Object.assign(G, { taken: {}, notes: new Set(), objective: 0, walked: 0, played: 0, stats: { picked: 0, ate: 0, drank: 0, collapses: 0 }, resting: false, pending: null, near: null, crafted: {}, cozy: null, held: undefined, found: [], marks: [], ruinsOpen: false, hour: START_HOUR, day: 1, rainT: 0 });
+    Object.assign(G, { taken: {}, notes: new Set(), objective: 0, walked: 0, played: 0, stats: { picked: 0, ate: 0, drank: 0, collapses: 0 }, resting: false, pending: null, near: null, crafted: {}, cozy: null, held: undefined, found: [], marks: [], ruinsOpen: false, hour: START_HOUR, day: 1, rainT: 0, story: freshStory(), quests: [], under: false, questT: 0 });
     camp.endPlace(); camp.stopFishing(); camp.clear();
     G.inv = createInventory(save && save.inv);
     G.surv = createSurvival(save && save.surv);
@@ -101,6 +120,7 @@ export function createGame(env) {
       G.played = save.played; G.objective = save.objective; G.stats = { ...save.stats }; G.crafted = { ...save.crafted };
       G.found = [...(save.found || [])]; G.marks = [...(save.marks || [])]; G.ruinsOpen = !!save.ruinsOpen;
       G.hour = save.hour ?? START_HOUR; G.day = save.day ?? 1;
+      G.story = { ...freshStory(), ...(save.story || {}) }; G.quests = [...(save.quests || [])];
       camp.load(save.built);
       for (const id of save.notes) if (JOURNAL[id]) G.notes.add(id);
       for (const [id, t] of Object.entries(save.taken)) {
@@ -161,16 +181,22 @@ export function createGame(env) {
     const e = explore.target(G);
     if (e && (!best || e.d < bd)) { best = e; bd = e.d; }
     // a crab within reach (stage 5)
-    const cr = env.wildlife && env.wildlife.nearestCrab(player.x, player.z);
-    if (cr && (!best || cr.d < bd)) best = { kind: 'crab', c: cr.c, d: cr.d };
+    const spear = G.inv.equip.tool === 'spear';
+    const cr = env.wildlife && env.wildlife.nearestCrab(player.x, player.z, spear ? 3 : undefined);
+    if (cr && (!best || cr.d < bd)) { best = { kind: 'crab', c: cr.c, d: cr.d }; bd = cr.d; }
+    // with the spear in hand: fish in the shallows just ahead (stage 6)
+    if (spear && !best) {
+      const fx = Math.sin(player.yaw), fz = Math.cos(player.yaw);
+      for (const d of [1, 1.6, 2.2]) { const x = player.x + fx * d, z = player.z + fz * d, dep = island.waterDepthAt(x, z); if (dep > 0.25 && dep < 1.6) { best = { kind: 'spearfish', x, z, y: island.waterLevelAt(x, z), d }; break; } }
+    }
     return best;
   }
   const label = t => t.kind === 'item' ? ITEMS[t.it.type].verb + ' ' + ITEMS[t.it.type].name.toLowerCase()
     : t.kind === 'source' ? SOURCE[t.s.kind].label + (SOURCE[t.s.kind].needs && G.inv.equip.tool !== SOURCE[t.s.kind].needs ? ' (needs ' + (SOURCE[t.s.kind].needs === 'axe' ? 'an axe' : 'a stick') + ' in hand)' : '')
     : t.kind === 'water' ? (bagCount(G.inv, 'flask') ? 'Drink and fill your flasks' : 'Drink fresh water')
-    : t.kind === 'sea' ? 'Taste the seawater' : t.kind === 'place' ? explore.label(t, G) : t.kind === 'crab' ? 'Catch the crab' : camp.label(t, G);
+    : t.kind === 'sea' ? 'Taste the seawater' : t.kind === 'place' ? explore.label(t, G) : t.kind === 'crab' ? (G.inv.equip.tool === 'spear' ? 'Spear the crab' : 'Catch the crab') : t.kind === 'spearfish' ? 'Spear a fish' : camp.label(t, G);
   // same thing as last frame? (places: the same stone / door / crate, so the hint updates when you walk from one to the next)
-  const key = t => t.it || t.s || t.b || t.c || (t.kind === 'place' ? t.what + ':' + (t.id || '') : t.kind);
+  const key = t => t.it || t.s || t.b || t.c || (t.kind === 'place' ? t.what + ':' + (t.id || '') : t.kind);   // spearfish: one target kind
   const sameTarget = (a, b) => (!a && !b) || (a && b && a.kind === b.kind && key(a) === key(b));
 
   function act(t) {
@@ -214,10 +240,16 @@ export function createGame(env) {
       camp.use(t, G, () => { checkObjective(); hud(true); return saveNow(); }); hud(); return;
     } else if (t.kind === 'crab') {
       // the crab may have run off while you bent down
-      if (t.c.caught || Math.hypot(t.c.x - player.x, t.c.z - player.z) > 2.3) { ui.toast('Too slow! The crab got away'); audio.splash(); return; }
+      if (t.c.caught || Math.hypot(t.c.x - player.x, t.c.z - player.z) > (G.inv.equip.tool === 'spear' ? 3.6 : 2.3)) { ui.toast('Too slow! The crab got away'); audio.splash(); return; }
       if (!canAdd(G.inv, 'crab')) { ui.toast('Your bag is full'); audio.warn(); return; }
       env.wildlife.catchCrab(t.c, G.played); add(G.inv, 'crab', 1); G.stats.crabs = (G.stats.crabs || 0) + 1;
       audio.pickup(); ui.toast('+1 Crab: roast it on a campfire'); bagPop();
+    } else if (t.kind === 'spearfish') {
+      fx.emit('splash', t.x, t.y + 0.05, t.z); audio.splash();
+      if (Math.random() < 0.4) {
+        if (!canAdd(G.inv, 'rawfish')) { ui.toast('Your bag is full'); return; }
+        add(G.inv, 'rawfish', 1); G.stats.fish = (G.stats.fish || 0) + 1; audio.pickup(); ui.toast('+1 Raw fish, speared!'); bagPop();
+      } else ui.toast('Missed! The fish dart away. Try again.');
     } else if (t.kind === 'place') {
       if (!explore.use(t, G)) return;
     } else if (t.kind === 'sea') {
@@ -234,6 +266,7 @@ export function createGame(env) {
     message: m => ui.toast(m),
     changed: why => { if (why === 'equip') ui.toast(ITEMS[G.inv.equip.tool].name + ' in hand'); hud(); checkObjective(); },
     crafted: () => G.crafted,
+    tasks: () => QUESTS.map(q => { const [have, need] = progress(q, questState()); return { name: q.name, desc: q.desc, have, need, done: G.quests.includes(q.id), reward: Object.entries(q.reward).map(([k, n]) => n + ' ' + ITEMS[k].name.toLowerCase()).join(', ') }; }),
     craftStart: () => audio.craft(),
     craftDone(r) {
       if (!craft(G.inv, r, G.crafted)) { ui.toast('Could not craft: something is missing'); return; }
@@ -348,7 +381,7 @@ export function createGame(env) {
       const low = target.kind === 'water' || target.kind === 'sea' || (target.kind === 'source' && SOURCE[target.s.kind].kneel);
       const chop = target.kind === 'source' && SOURCE[target.s.kind].chop && G.inv.equip.tool === 'axe';
       if (chop) { hero.chop(1.3); audio.knock(); } else if (low) hero.kneel(target.kind === 'water' ? 1.4 : 0.9); else if (target.kind !== 'build' && target.kind !== 'fish') hero.reach();
-      G.pending = { t: target, wait: chop ? 1.25 : low ? 0.55 : target.kind === 'build' || target.kind === 'fish' ? 0.05 : target.kind === 'crab' ? 0.12 : 0.32 };
+      G.pending = { t: target, wait: chop ? 1.25 : low ? 0.55 : target.kind === 'build' || target.kind === 'fish' ? 0.05 : target.kind === 'crab' ? 0.12 : target.kind === 'spearfish' ? 0.45 : 0.32 };
       ui.prompt(null); input.showAct(false); G.near = null;
     }
     if (G.pending) { G.pending.wait -= dt; if (G.pending.wait <= 0) { const t = G.pending.t; G.pending = null; act(t); } }
@@ -360,6 +393,7 @@ export function createGame(env) {
       G.rainT += dt;
       if (G.rainT > 40) { G.rainT = 0; remove(G.inv, 'flask', 1); add(G.inv, 'waterflask', 1); ui.toast('The rain filled a coconut flask'); bagPop(); hud(); }
     }
+    G.questT += dt; if (G.questT > 1) { G.questT = 0; checkQuests(); }
     if (G.objective === 0) checkObjective();
     G.regrowTimer += dt; if (G.regrowTimer > 1) { G.regrowTimer = 0; regrow(); }
     G.hudTimer += dt; if (G.hudTimer > 0.2) { G.hudTimer = 0; hud(); }
@@ -389,5 +423,5 @@ export function createGame(env) {
 
   /** hours since this game began (the weather follows it) */
   const gameHours = () => (G.day - 1) * 24 + G.hour - START_HOUR;
-  return { G, gameHours, isNight: () => isNight(G.hour), start, update, saveNow, hud, openBag, closeBag, openMap, closeMap, objState, act, findTarget, camp, explore };
+  return { G, gameHours, questState, checkQuests, questCount: QUESTS.length, isNight: () => isNight(G.hour), start, update, saveNow, hud, openBag, closeBag, openMap, closeMap, objState, act, findTarget, camp, explore };
 }

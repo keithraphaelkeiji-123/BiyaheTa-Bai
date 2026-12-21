@@ -6,8 +6,15 @@ export const STRUCTURES = {
   campfire: { name: 'Campfire', radius: 0.9, kit: 'campfireKit', use: 'Cook fish / sit by the fire' },
   shelter: { name: 'Shelter', radius: 1.9, kit: 'shelterKit', use: 'Rest in the shelter', walkIn: true },
   chest: { name: 'Storage chest', radius: 0.7, kit: 'chestKit', use: 'Open the chest' },
-  bed: { name: 'Leaf bed', radius: 1.1, kit: 'bedKit', use: 'Sleep' }
+  bed: { name: 'Leaf bed', radius: 1.1, kit: 'bedKit', use: 'Sleep' },
+  // stage 6: base upgrades and the signal fire
+  hut: { name: 'Hut', radius: 2.3, kit: 'hutKit', use: 'Rest in the hut', walkIn: true },
+  bigchest: { name: 'Large chest', radius: 0.9, kit: 'bigChestKit', use: 'Open the chest', store: 24 },
+  signal: { name: 'Signal fire', radius: 1.2, kit: 'signalKit', use: 'Light the signal fire', sand: true }
 };
+STRUCTURES.chest.store = 12;
+/** how many slots a storage building has (0 = not a store) */
+export const storeSize = type => (STRUCTURES[type] && STRUCTURES[type].store) || 0;
 export const CHEST_SLOTS = 12;
 export const MAX_STRUCTURES = 60;
 
@@ -29,6 +36,7 @@ export function canPlace(type, x, z, world, built) {
     lo = Math.min(lo, h); hi = Math.max(hi, h);
   }
   if (hi - lo > Math.max(0.5, r * 0.72) || world.slopeAt(x, z) > 0.3) return { ok: false, reason: 'The ground is too steep' };
+  if (def.sand && (!world.surfaceName || world.surfaceName(x, z) !== 'sand' || world.heightAt(x, z) > 4)) return { ok: false, reason: 'It must stand on a beach, where ships can see it' };
   // nothing in the way: trees, rocks, the wreck, other buildings (walk-in shelters may be next to things)
   for (const c of world.colliders.near(x, z)) if (Math.hypot(c.x - x, c.z - z) < c.r + r * 0.8) return { ok: false, reason: 'Something is in the way' };
   for (const b of built) {
@@ -51,6 +59,15 @@ export function structureColliders(s) {
   const bx = -Math.sin(s.rot), bz = -Math.cos(s.rot), sx = Math.cos(s.rot), sz = -Math.sin(s.rot);
   // back corners (where the roof meets the ground) and the two front posts; the opening between them is free
   const at = (back, side, r) => ({ x: s.x + bx * back + sx * side, z: s.z + bz * back + sz * side, r, structure: s.id });
+  if (s.type === 'hut') {
+    // four walls of a 3.6 m square room; the front wall has a doorway in the middle
+    const out = [], H = 1.8;
+    for (let t = -H; t <= H + 1e-6; t += 0.6) {
+      out.push(at(H, t, 0.32), at(t, -H, 0.32), at(t, H, 0.32));
+      if (Math.abs(t) > 0.65) out.push(at(-H, t, 0.32));
+    }
+    return out;
+  }
   return [at(1.3, -1.4, 0.3), at(1.3, 1.4, 0.3), at(-1.1, -1.6, 0.15), at(-1.1, 1.6, 0.15)];
 }
 
@@ -60,7 +77,7 @@ export function cleanStructures(list) {
   const out = [];
   for (const s of list.slice(0, MAX_STRUCTURES)) {
     if (!s || !STRUCTURES[s.type] || typeof s.x !== 'number' || typeof s.z !== 'number' || !isFinite(s.x) || !isFinite(s.z)) continue;
-    out.push({ id: 'b' + out.length, type: s.type, x: Math.max(-250, Math.min(250, s.x)), z: Math.max(-250, Math.min(250, s.z)), rot: typeof s.rot === 'number' && isFinite(s.rot) ? s.rot % (Math.PI * 2) : 0, store: s.type === 'chest' && s.store && typeof s.store === 'object' ? s.store : null });
+    out.push({ id: 'b' + out.length, type: s.type, x: Math.max(-250, Math.min(250, s.x)), z: Math.max(-250, Math.min(250, s.z)), rot: typeof s.rot === 'number' && isFinite(s.rot) ? s.rot % (Math.PI * 2) : 0, store: storeSize(s.type) && s.store && typeof s.store === 'object' ? s.store : null, lit: s.type === 'signal' && s.lit === true });
   }
   return out;
 }

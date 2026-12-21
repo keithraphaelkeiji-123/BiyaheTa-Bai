@@ -106,7 +106,7 @@ export function createWildlife(scene, island, data, quality) {
   return {
     crabs, group,
     /** the nearest crab you can reach to catch, or null */
-    nearestCrab(x, z) { let best = null, bd = CRAB.catch + 0.25; for (const c of crabs) { if (c.caught) continue; const d = Math.hypot(c.x - x, c.z - z); if (d < bd) { bd = d; best = c; } } return best ? { c: best, d: bd } : null; },
+    nearestCrab(x, z, reach = CRAB.catch + 0.25) { let best = null, bd = reach; for (const c of crabs) { if (c.caught) continue; const d = Math.hypot(c.x - x, c.z - z); if (d < bd) { bd = d; best = c; } } return best ? { c: best, d: bd } : null; },
     catchCrab(c, played) { c.caught = true; c.back = played + CRAB.regrow; },
     /** env: { player, day (0..1), night (0..1), rain (0..1), played (seconds) } */
     update(dt, time, env) {

@@ -33,6 +33,7 @@ export function createCameraRig(camera, world) {
     ideal.set(rig.current.x - Math.sin(rig.yaw) * cp * d, rig.current.y + Math.sin(rig.pitch) * d, rig.current.z - Math.cos(rig.yaw) * cp * d);
     const floor = Math.max(world.heightAt(ideal.x, ideal.z), world.waterLevelAt(ideal.x, ideal.z) + 0.25) + 0.35;
     if (ideal.y < floor) ideal.y = floor;
+    if (world.keepCamera) world.keepCamera(ideal);   // indoors (the chamber): stay inside the walls
     camera.position.copy(ideal);
     look.copy(rig.current);
     camera.lookAt(look);

@@ -2,6 +2,7 @@
 // placement preview, the tools held in the hand, and the fishing float. All made in code.
 import * as THREE from '../../vendor/three.module.js';
 import { rng } from '../core/noise.js';
+import { mergeGeometries } from '../../vendor/addons/BufferGeometryUtils.js';
 
 function shadowed(o) { o.traverse(m => { if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; } }); return o; }
 function log(len, r, mat) { const m = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.9, r, len, 8), mat); return m; }
@@ -60,6 +61,62 @@ export function createBuildModels(T) {
       const mat = new THREE.Mesh(new THREE.PlaneGeometry(W - 0.4, D - 0.6), leaf); mat.rotation.x = -Math.PI / 2; mat.position.set(0, 0.04, 0.1); g.add(mat);
       return shadowed(g);
     },
+    // ---- stage 6: the hut, the large chest, the signal fire ----
+    hut() {
+      // walls of upright logs (merged into one mesh), a doorway in the front (+z), a steep thatched roof
+      const g = new THREE.Group(), H = 1.8, WALL = 2.1, r = rng(61), logs = [];
+      const put = (x, z) => { const c = new THREE.CylinderGeometry(0.085, 0.1, WALL + r() * 0.15, 7); c.translate(x, (WALL) / 2, z); logs.push(c); };
+      for (let t = -H; t <= H + 1e-6; t += 0.19) { put(t, -H); put(-H, t); put(H, t); if (Math.abs(t) > 0.55) put(t, H); }
+      // over the door: a lintel
+      const lintel = new THREE.CylinderGeometry(0.09, 0.09, 1.3, 7); lintel.rotateZ(Math.PI / 2); lintel.translate(0, 1.85, H); logs.push(lintel);
+      g.add(new THREE.Mesh(mergeGeometries(logs), wood));
+      // the roof: four leaf slopes up to a point, overhanging the walls
+      const O = H + 0.45, top = WALL + 1.6;
+      const corners = [[-O, -O], [O, -O], [O, O], [-O, O]];
+      for (let i = 0; i < 4; i++) for (let layer = 0; layer < 2; layer++) {
+        const [ax, az] = corners[i], [bx, bz] = corners[(i + 1) % 4], y0 = WALL - 0.15 + layer * 0.07;
+        const geo = new THREE.BufferGeometry();
+        geo.setAttribute('position', new THREE.Float32BufferAttribute([ax, y0, az, bx, y0, bz, 0, top + layer * 0.05, 0], 3));
+        geo.setAttribute('uv', new THREE.Float32BufferAttribute([0, 0, 1, 0, 0.5, 1], 2)); geo.computeVertexNormals();
+        g.add(new THREE.Mesh(geo, leaf));
+      }
+      // a floor of planks, a little table and a lamp hook
+      const floor = new THREE.Mesh(new THREE.BoxGeometry(2 * H - 0.2, 0.06, 2 * H - 0.2), planks); floor.position.y = 0.03; g.add(floor);
+      const table = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.06, 0.5), planks); table.position.set(-1.1, 0.7, -1.2); g.add(table);
+      for (const [x, z] of [[-1.45, -1.4], [-0.75, -1.4], [-1.45, -1.0], [-0.75, -1.0]]) { const l = log(0.7, 0.03, wood); l.position.set(x, 0.35, z); g.add(l); }
+      return shadowed(g);
+    },
+    bigchest() {
+      const g = new THREE.Group();
+      const box = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.7, 0.8), planks); box.position.y = 0.36; g.add(box);
+      const lid = new THREE.Mesh(new THREE.CylinderGeometry(0.4, 0.4, 1.42, 14, 1, false, 0, Math.PI), planks);
+      lid.rotation.z = Math.PI / 2; lid.position.y = 0.71; lid.scale.set(1, 1, 1); lid.name = 'lid'; g.add(lid);
+      const iron = new THREE.MeshStandardMaterial({ color: 0x3c3a38, roughness: 0.5, metalness: 0.7 });
+      for (const x of [-0.55, 0, 0.55]) { const band = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.74, 0.84), iron); band.position.set(x, 0.36, 0); g.add(band); }
+      const lock = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.16, 0.06), iron); lock.position.set(0, 0.6, 0.42); g.add(lock);
+      return shadowed(g);
+    },
+    signal() {
+      // a tall cone of logs packed with green leaves; when lit, big flames and a column of smoke (named parts)
+      const g = new THREE.Group(), r = rng(73);
+      for (let i = 0; i < 12; i++) {
+        const a = i / 12 * Math.PI * 2, l = log(2.6, 0.07, wood);
+        l.position.set(Math.cos(a) * 0.45, 1.15, Math.sin(a) * 0.45); l.rotation.set(Math.sin(a) * 0.38, 0, -Math.cos(a) * 0.38); g.add(l);
+      }
+      for (let i = 0; i < 10; i++) { const b = new THREE.Mesh(new THREE.IcosahedronGeometry(0.35 + r() * 0.15, 0), leaf); b.position.set((r() - 0.5) * 0.9, 0.3 + r() * 1.3, (r() - 0.5) * 0.9); g.add(b); }
+      for (let i = 0; i < 10; i++) { const a = i / 10 * Math.PI * 2, s = new THREE.Mesh(new THREE.IcosahedronGeometry(0.2, 0), stone); s.position.set(Math.cos(a) * 1.0, 0.1, Math.sin(a) * 1.0); g.add(s); }
+      const flames = new THREE.Group(); flames.name = 'flames'; flames.visible = false;
+      for (let i = 0; i < 7; i++) {
+        const big = i < 4, f = new THREE.Mesh(new THREE.ConeGeometry(big ? 0.5 : 0.3, big ? 2.2 : 1.4, 7, 1, true), big ? flameMat : flameCore);
+        f.position.set((r() - 0.5) * 0.5, big ? 1.2 : 0.9, (r() - 0.5) * 0.5); f.userData.phase = r() * 6; flames.add(f);
+      }
+      g.add(flames);
+      const smoke = new THREE.Group(); smoke.name = 'smoke'; smoke.visible = false;
+      const smokeMat = new THREE.MeshStandardMaterial({ color: 0x8a8a86, transparent: true, opacity: 0.45, depthWrite: false, roughness: 1 });
+      for (let i = 0; i < 9; i++) { const p = new THREE.Mesh(new THREE.IcosahedronGeometry(0.7 + i * 0.22, 1), smokeMat); p.position.set(Math.sin(i * 1.7) * 0.4 * i * 0.3, 3 + i * 1.6, Math.cos(i * 1.3) * 0.3 * i * 0.3); p.userData.phase = i; smoke.add(p); }
+      g.add(smoke);
+      return shadowed(g);
+    },
     chest() {
       const g = new THREE.Group();
       const box = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.55, 0.6), planks); box.position.y = 0.3; g.add(box);
@@ -109,6 +166,25 @@ export function createBuildModels(T) {
       const wrap = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.1, 8), fiber); wrap.position.y = -0.5; g.add(wrap);
       return g;
     },
+    torch() {
+      const g = new THREE.Group();
+      const handle = log(0.6, 0.025, wood); handle.position.y = -0.15; g.add(handle);
+      const head = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.045, 0.16, 8), fiber); head.position.y = -0.5; g.add(head);
+      // held upright: the flame burns above the hand (the tool points down the arm, so it is flipped)
+      g.rotation.x = Math.PI;
+      const flame = new THREE.Group(); flame.name = 'flames'; flame.position.y = -0.62;
+      for (let i = 0; i < 3; i++) { const f = new THREE.Mesh(new THREE.ConeGeometry(i ? 0.05 : 0.08, i ? 0.22 : 0.32, 7, 1, true), i ? flameCore : flameMat); f.rotation.x = Math.PI; f.position.y = -0.1; f.userData.phase = i * 2; flame.add(f); }
+      g.add(flame);
+      const tip = new THREE.Object3D(); tip.name = 'tip'; tip.position.y = -0.75; g.add(tip);
+      return g;
+    },
+    spear() {
+      const g = new THREE.Group();
+      const shaft = log(1.9, 0.025, wood); shaft.position.y = -0.55; g.add(shaft);
+      const point = new THREE.Mesh(new THREE.ConeGeometry(0.045, 0.22, 4), stone); point.position.y = -1.6; point.rotation.x = Math.PI; point.scale.z = 0.4; g.add(point);
+      const wrap = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.12, 8), fiber); wrap.position.y = -1.45; g.add(wrap);
+      return g;
+    },
     rod() {
       // held forward and up at about 35 degrees, with a named tip for the fishing line
       const g = new THREE.Group(), inner = new THREE.Group(); inner.rotation.x = -1.22; g.add(inner);
@@ -128,8 +204,10 @@ export function createBuildModels(T) {
     return g;
   }
 
-  /** Flicker animation for every campfire's flames. */
+  /** Flicker animation for every campfire's flames (and the signal fire's smoke). */
   function animateFire(group, time) {
+    const sm = group.getObjectByName('smoke');
+    if (sm && sm.visible) sm.children.forEach(p => { const k = p.userData.phase; p.position.y = 3 + ((k * 1.6 + time * 0.8) % 14); p.scale.setScalar(0.8 + p.position.y * 0.05); p.material.opacity = 0.45 * (1 - p.position.y / 18); });
     const f = group.getObjectByName('flames'); if (!f) return;
     f.children.forEach((c, i) => {
       const p = c.userData.phase, k = 0.8 + Math.sin(time * 9 + p) * 0.15 + Math.sin(time * 23 + p * 2) * 0.08;

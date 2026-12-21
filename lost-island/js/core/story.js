@@ -50,6 +50,16 @@ export const JOURNAL = {
     ],
     sign: '— Capt. E. Salcedo'
   },
+  'note-heart-7': {
+    title: 'Dr. Cruz, the last page',
+    body: [
+      'We found it. The lights come from this chamber: a stone heart, humming, older than anything I know.',
+      'It sends out a signal, and it calls the blue light. While it sings, no compass works, no radio reaches the world, and ships sail past without seeing the island at all. It is hiding.',
+      'The idol fits the socket in front of it. Tomás thinks it is a key that puts the heart to sleep. If it sleeps, the island can be found again.',
+      'We are going to try. If you are reading this, and the heart still sings: finish what we started. Then call home. Tomás\'s radio valve is in his pack, by the wall.'
+    ],
+    sign: '— A. Cruz'
+  },
   'note-ruins-6': {
     title: 'Carved on the altar, with a translation pinned beside it',
     body: [
@@ -85,7 +95,15 @@ export const OBJECTIVES = [
   { title: 'Climb the mountain', sub: 'Stone markers show the way up, round the east side. A cave hides on the mountain\'s western slope', done: s => s.found.includes('summit') },
   { title: 'Touch the three carved stones', sub: s => `The wave (camp), the eye (jetty), the star (summit): ${s.marks}/3`, done: s => s.marks >= 3 },
   { title: 'Open the secret ruins', sub: 'Follow the faint trail north of the lake to the stone door', done: s => s.ruinsOpen },
-  { title: 'Find out what the lights are', sub: 'Next update: day and night, weather, wildlife and the rest of the story', done: () => false }
+  // stage 6: what lies beneath, and the way home (a stage 5 save at "Find out what the lights are" (16) continues here)
+  { title: 'Find out what the lights are', sub: 'At night, carry the blue idol to the end of the jetty, over the glowing ring', done: s => s.ringSeen },
+  { title: 'Go down beneath the ruins', sub: 'A stairway has opened in the temple floor', done: s => s.found.includes('heart') },
+  { title: 'Silence the heart of the island', sub: 'Set the idol into the glowing heart', done: s => s.beaconOff },
+  { title: 'Repair the expedition radio', sub: s => `At the old camp. Antenna (summit) ${s.parts.antenna ? '✓' : '✗'} · Battery (cave) ${s.parts.battery ? '✓' : '✗'} · Valve (beneath the ruins) ${s.parts.valve ? '✓' : '✗'} · Rope ${Math.min(2, s.rope)}/2`, done: s => s.radioFixed },
+  { title: 'Call for help', sub: 'Use the radio at the old camp', done: s => s.called },
+  { title: 'Light a signal fire on the beach', sub: 'Craft a signal fire kit (bag → CRAFT), PLACE it on a beach and light it', done: s => s.signalLit },
+  { title: 'Wait for the ship', sub: 'Watch the sea to the south…', done: s => s.rescued },
+  { title: 'Free play', sub: 'You were rescued! Stay as long as you like: finish the island tasks (bag → TASKS)', done: () => false }
 ];
 
 /** Advances through finished objectives. Returns { index, changed }. */

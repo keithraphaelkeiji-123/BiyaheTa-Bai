@@ -38,7 +38,7 @@ export function cleanSave(s) {
     for (const k of Object.keys(s.taken)) { if (n++ > 5000) break; const v = s.taken[k]; if (ID.test(k) && typeof v === 'number' && isFinite(v)) taken[k] = v < 0 ? -1 : Math.min(v, 1e8); }
   }
   const stats = {};
-  for (const k of ['picked', 'ate', 'drank', 'collapses', 'cooked', 'slept', 'fish', 'crabs']) stats[k] = Math.round(num(s.stats && s.stats[k], 0, 1e7, 0));
+  for (const k of ['picked', 'ate', 'drank', 'collapses', 'cooked', 'slept', 'fish', 'crabs', 'pouches']) stats[k] = Math.round(num(s.stats && s.stats[k], 0, 1e7, 0));
   // recipes crafted (unlocks): recipe id -> times
   const crafted = {};
   if (s.crafted && typeof s.crafted === 'object') for (const k of Object.keys(s.crafted).slice(0, 50)) if (/^[a-z]{1,16}$/.test(k)) crafted[k] = Math.round(num(s.crafted[k], 0, 1e6, 0));
@@ -54,6 +54,9 @@ export function cleanSave(s) {
     ruinsOpen: s.ruinsOpen === true,
     // stage 5: the clock (hour of the day, day number)
     hour: num(s.hour, 0, 23.999, 8), day: Math.round(num(s.day, 1, 1e6, 1)),
+    // stage 6: the story beneath the ruins, the radio, the rescue, and finished island tasks
+    story: (() => { const o = {}; for (const k of ['ringSeen', 'beaconOff', 'radioFixed', 'called', 'signalLit', 'rescued', 'endSeen']) o[k] = !!(s.story && s.story[k] === true); return o; })(),
+    quests: Array.isArray(s.quests) ? [...new Set(s.quests.filter(x => typeof x === 'string' && /^[a-z]{1,16}$/.test(x)))].slice(0, 30) : [],
     inv: s.inv && typeof s.inv === 'object' ? s.inv : null,      // checked item by item in inventory.js
     surv: s.surv && typeof s.surv === 'object' ? s.surv : null,  // checked in survival.js
     objective: Math.round(num(s.objective, 0, 20, 0)),
