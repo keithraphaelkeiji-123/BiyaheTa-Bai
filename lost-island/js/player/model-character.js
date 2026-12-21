@@ -35,23 +35,61 @@ export function createModelCharacter(gltf, opts = {}) {
   const root = new THREE.Group(); root.name = 'castaway';
   const model = gltf.scene;
   root.add(model);
+  // ---------- looks: game-quality materials (version 1.3) ----------
+  // skin with a soft reddish glow where light passes the edges (like light through skin), wet-looking eyes, cloth
+  // with a soft fabric sheen, a thin rim of sky light around him so he stands out from the background, shadows from
+  // trees falling on him, reflections of the sky (medium and high), and wet skin and clothes after swimming or rain.
+  const rim = { value: new THREE.Color(0, 0, 0) };
+  const looks = [];   // { m, kind, base: { color, roughness } }
+  const upgrade = (m, kind) => {
+    const p = new THREE.MeshPhysicalMaterial();
+    THREE.MeshStandardMaterial.prototype.copy.call(p, m);
+    p.defines = { STANDARD: '', PHYSICAL: '' };
+    // the sky picture also lights him a little (the sky light already does most of it): keep it gentle
+    p.envMapIntensity = { skin: 0.08, eyes: 0.35, cloth: 0.06, hair: 0.12 }[kind];   // a blue sky picture would turn skin grey
+    // skin keeps its own finish (a shinier or sheen-lit skin looked pale and grey in tests); eyes get a small wet glint
+    if (kind === 'eyes') { p.clearcoat = 0.6; p.clearcoatRoughness = 0.08; }
+    else if (kind === 'cloth') { p.sheen = 0.15; p.sheenColor.copy(p.color).lerp(new THREE.Color(1, 1, 1), 0.4).multiplyScalar(0.25); p.sheenRoughness = 0.8; }
+    else if (kind === 'hair') { p.sheen = 0.45; p.sheenColor.setRGB(0.32, 0.22, 0.15); p.sheenRoughness = 0.35; if (opts.msaa) p.alphaToCoverage = true; }
+    if (kind !== 'eyes') p.onBeforeCompile = sh => {
+      sh.uniforms.uRim = rim;
+      sh.fragmentShader = 'uniform vec3 uRim;\n' + sh.fragmentShader.replace('#include <opaque_fragment>',
+        'float rimF = 1.0 - clamp(dot(normal, normalize(vViewPosition)), 0.0, 1.0);\n  outgoingLight += uRim * rimF * rimF * rimF;\n  #include <opaque_fragment>');
+    };
+    looks.push({ m: p, kind, base: { color: p.color.clone(), roughness: p.roughness } });
+    return p;
+  };
   model.traverse(o => {
     if (o.isMesh) {
-      o.castShadow = !!opts.shadows; o.receiveShadow = false;
+      o.castShadow = !!opts.shadows; o.receiveShadow = !!opts.shadows;   // tree shadows fall on him too
       o.frustumCulled = false;   // skinned meshes move away from their bind box
       // the 34 face-expression shapes are never used here: dropping them saves phones a lot of work every frame
       if (o.geometry && o.geometry.morphAttributes && Object.keys(o.geometry.morphAttributes).length) {
         o.geometry.morphAttributes = {}; o.morphTargetInfluences = undefined; o.morphTargetDictionary = undefined;
       }
-      const m = o.material;
-      if (m && m.isMeshStandardMaterial) {
+      const fix = m => {
+        if (!m || !m.isMeshStandardMaterial) return m;
         if (/hair|eyebrow|eyelash/i.test(m.name)) { m.alphaTest = Math.max(m.alphaTest || 0, 0.35); m.transparent = false; m.depthWrite = true; }
         m.envMapIntensity = 0.8;
         // the cloth weave in the clothes' bump maps is very strong close up: soften it
         if (m.normalMap && /shirt|shorts|pants|trousers/i.test(m.name)) m.normalScale.set(0.25, 0.25);
-      }
+        const kind = /^skin$/i.test(m.name) ? 'skin' : /^eyes$/i.test(m.name) ? 'eyes' : /^hair$/i.test(m.name) ? 'hair' : /shirt|shorts|pants|trousers|fabric|tattered/i.test(m.name) ? 'cloth' : null;
+        return kind && opts.physical !== false ? upgrade(m, kind) : m;
+      };
+      o.material = Array.isArray(o.material) ? o.material.map(fix) : fix(o.material);
     }
   });
+  /** look = { rim: THREE.Color (sky light around him), wet: 0..1, env: a reflection map or null } */
+  function setLook(look) {
+    if (look.rim) rim.value.copy(look.rim);
+    const w = look.wet || 0;
+    for (const L of looks) {
+      if (look.env !== undefined && L.m.envMap !== look.env) { L.m.envMap = look.env; L.m.needsUpdate = true; }
+      if (L.kind === 'skin') L.m.roughness = L.base.roughness * (1 - 0.5 * w);
+      else if (L.kind === 'cloth') { L.m.color.copy(L.base.color).multiplyScalar(1 - 0.32 * w); L.m.roughness = L.base.roughness * (1 - 0.45 * w); }
+      else if (L.kind === 'hair') L.m.roughness = L.base.roughness * (1 - 0.4 * w);
+    }
+  }
   const bone = n => model.getObjectByName(n);
   const head = bone('Head'), hand = bone('RightHand'), hips = bone('Hips');
   const SIT = { thigh: 0.75, knee: 0.9, hips: 0.13 };   // knees up, hips just above the ground
@@ -165,6 +203,7 @@ export function createModelCharacter(gltf, opts = {}) {
   }
 
   return {
+    setLook,
     root,
     head,
     realistic: true,

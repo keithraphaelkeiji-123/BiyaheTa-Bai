@@ -118,7 +118,21 @@ async function boot() {
   // If it cannot be loaded, the castaway is built in code instead.
   const packed = window.__LI_CASTAWAY;
   const gltf = await loadCastawayModel(packed ? Uint8Array.from(atob(packed), c => c.charCodeAt(0)).buffer : 'assets/castaway.glb');
-  const hero = gltf ? createModelCharacter(gltf, { shadows: Q.shadows > 0 }) : createCharacter({ cell: Q.charCell });
+  const hero = gltf ? createModelCharacter(gltf, { shadows: Q.shadows > 0, msaa: Q.post >= 2, physical: qName !== 'low' }) : createCharacter({ cell: Q.charCell });
+  // the castaway's looks (version 1.3): sky reflections (medium and high: a small picture of the sky, refreshed
+  // every few seconds), a rim of sky light, and wet skin and clothes after swimming or in the rain
+  const pmrem = Q.post ? new THREE.PMREMGenerator(renderer) : null;
+  const envScene = new THREE.Scene(); if (pmrem) { const d = new THREE.Mesh(sky.dome.geometry, sky.dome.material); d.frustumCulled = false; envScene.add(d); }
+  let envRT = null, envT = 0, wet = 0;
+  const rimCol = new THREE.Color();
+  function heroLooks(dt, rain) {
+    if (!hero.setLook) return;
+    if (pmrem && (envT -= dt) <= 0) { envT = 12; const old = envRT; envRT = pmrem.fromScene(envScene, 0, 0.1, 10); if (old) old.dispose(); }
+    if (player.mode === 'swim') wet = 1;
+    else wet = Math.max(0, Math.min(1, wet + (rain > 0.3 ? rain * dt / 20 : -dt / 50)));   // wet in the rain, dry in about a minute
+    rimCol.copy(sky.hemi.color).lerp(sky.sun.color, 0.6).multiplyScalar(0.06 * sky.hemi.intensity);   // warm, mostly sunlight
+    hero.setLook({ rim: rimCol, wet, env: envRT ? envRT.texture : null });
+  }
   scene.add(hero.root);
   const L = data.landmarks;
   const player = createController(world, L.spawn);
@@ -367,6 +381,7 @@ async function boot() {
     if (G.mode !== 'title') { clockT -= dt; if (clockT <= 0) { clockT = 0.5; $('clockTime').textContent = clockText(G.hour); $('clockInfo').textContent = 'Day ' + G.day + ' · ' + A.weather.name; $('clock').classList.toggle('night', game.isNight()); } }
     sky.follow(G.mode === 'title' ? titleCentre : new THREE.Vector3(player.x, player.y, player.z), dt, time);
     sky.dome.position.copy(camera.position);
+    heroLooks(dt, A.weather.rain);
     water.update(time, camXZ);
     fx.update(dt, renderer);
     veg.update(time, camXZ);
@@ -380,7 +395,7 @@ async function boot() {
   requestAnimationFrame(loop);
 
   // for automated tests (read-only use)
-  window.__LI = { post, sky, G, game, player, hero, island, data, rig, store, scene, renderer, camera, quality: qName, input, places, world, atmos, wildlife, danger };
+  window.__LI = { looks: () => ({ wet, env: !!envRT }), post, sky, G, game, player, hero, island, data, rig, store, scene, renderer, camera, quality: qName, input, places, world, atmos, wildlife, danger };
 }
 
 boot().catch(e => { console.error(e); ui.loading(0, 'Something went wrong while building the island: ' + (e && e.message)); });

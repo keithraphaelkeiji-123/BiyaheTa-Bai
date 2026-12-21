@@ -7,7 +7,7 @@
     "ageYears": 30,
     "hair": "short01",
     "hairTint": "#221a14",
-    "facialHair": "none",
+    "facialHair": "stubble",
     "expression": "neutral",
     "top": "tropical_short_shirt",
     "bottom": "resort_shorts",
@@ -18,12 +18,13 @@
     "accessories": [],
     "garmentStyles": {
       "tropical_short_shirt": {
-        "pattern": "solid",
-        "color": "#ebe4d4"
+        "pattern": "tropical",
+        "color": "#1f6f7a",
+        "color2": "#f2c14e"
       },
       "resort_shorts": {
-        "pattern": "solid",
-        "color": "#4f6b80"
+        "pattern": "linen",
+        "color": "#3f5a6e"
       }
     },
     "gender": 1,
@@ -32,6 +33,10 @@
     "height": 0.52,
     "asian": 0.45,
     "african": 0.3,
-    "caucasian": 0.25
+    "caucasian": 0.25,
+    "attractiveness": 0.72,
+    "eyes": "darkbrown",
+    "beardColor": "#1c1510",
+    "skinTint": "#f2dcc6"
   }
 }
