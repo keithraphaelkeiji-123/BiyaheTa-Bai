@@ -28,7 +28,7 @@ Newest first. Each entry is the full summary of one round of work.
 - Browser tests: 39, up from 38. The new one checks:
   - On Medium his materials are upgraded and he gets the sky picture.
   - Swimming makes him fully wet, and on land he starts to dry.
-- Results: 53 logic tests and 39 browser tests, all pass on this computer. GitHub build: CHECKING
+- Results: 53 logic tests and 39 browser tests, all pass on this computer. The GitHub build for this work passed (checked).
 
 **Not done or not checked**
 - **Speed on real phones:** I couldn't measure it here. The new model is about the same size as before (8.4 MB, was 8.0 MB). Sky reflections and shadows on him cost a little extra on Medium and High.
