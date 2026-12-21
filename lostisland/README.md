@@ -1,12 +1,13 @@
 # LOST ISLAND
 
 A 3D survival and exploration game for the browser (phones, tablets and computers). You wake up on the beach of
-a mysterious tropical island after a shipwreck. **Stages 1–6 of 7 are built**: the island, the castaway, movement,
+a mysterious tropical island after a shipwreck. **All 7 stages are built**: the island, the castaway, movement,
 swimming, the first story clue, menus, settings and saving (stage 1); hunger, thirst, energy, health, gathering and the
 bag/inventory (stage 2); crafting 8 recipes, tools in hand, fishing, cooking, and building a camp (stage 3); jungle
 trails, the abandoned camp, the lake jetty, the mountain lookout, a hidden cave, the secret ruins, a map and five more
 journal pages (stage 4); day and night, weather, wildlife, night sounds and music (stage 5); the chamber beneath the ruins, the radio, the rescue
-ending, island tasks, advanced crafting and base upgrades (stage 6).
+ending, island tasks, advanced crafting and base upgrades (stage 6); a finished main menu with 3 save slots, a how-to-play
+guide, more settings, faster plant drawing and bug fixes (stage 7).
 
 ## Technology (and why)
 - **three.js** (version 0.187, MIT licence), a widely used WebGL 3D engine. It runs in any modern browser, so one
@@ -77,7 +78,7 @@ lostisland/
     js/core/scatter.js          where palms, trees, bushes, grass, rocks and items go; collision circles
     js/core/input.js            keyboard, mouse (pointer lock) and touch joystick/buttons
     js/core/audio.js            all sounds, synthesised with the Web Audio API
-    js/core/store.js            settings, saved game (cleaned on load), graphics quality levels
+    js/core/store.js            settings, 3 save slots (cleaned on load), graphics quality levels
     js/core/story.js            objectives, journal pages, what each plant gives and how fast it grows back
     js/core/items.js            every item: name, description, stack size, food values
     js/core/inventory.js        the bag: 20 slots, stacking, drag-and-drop moves, the IN HAND slot
@@ -89,7 +90,7 @@ lostisland/
     js/world/sky.js             sky dome with sun and clouds, sunlight + shadows, fog
     js/world/terrain.js         the ground mesh with blended sand/grass/rock/dirt and wet sand
     js/world/water.js           ocean and lake: waves, reflections, glitter, shore foam, clear shallows
-    js/world/vegetation.js      palms, jungle trees, bushes, ferns, grass (instanced, swaying in the wind)
+    js/world/vegetation.js      palms, jungle trees, bushes, ferns, grass (instanced in 80 m patches, far ones skipped, swaying)
     js/world/props.js           rocks, pebbles and shells, the shipwreck, pick-up items
     js/world/icons.js           bag icons, drawn in code
     js/world/fx.js              particle bursts (leaves, berries, splashes, sparkles, dust, wood chips, embers, steam)
@@ -114,11 +115,11 @@ The browser tests use software 3D (no graphics card), which runs at about 1–2 
 few minutes. That is fine for checking that things work, but it says nothing about speed on real devices.
 
 ## Graphics quality
-| Level | Who gets it (Auto) | Shadows | Grass | Notes |
-|---|---|---|---|---|
-| Low | phones with < 8 cores | off | off | fewer plants, simpler water |
-| Medium | phones with 8+ cores | 1024 | about half | |
-| High | computers | 2048 | full | anti-aliasing, sharper on high-DPI screens |
+| Level | Who gets it (Auto) | Shadows | Grass | Plants drawn up to | Notes |
+|---|---|---|---|---|---|
+| Low | phones with < 8 cores | off | off | 150 m | fewer plants, simpler water |
+| Medium | phones with 8+ cores | 1024 | about half | 220 m | |
+| High | computers | 2048 | full | 320 m | anti-aliasing, sharper on high-DPI screens |
 Changing it in Settings saves the game and reloads the page.
 
 ## The 7 stages (from the design brief)
@@ -143,7 +144,10 @@ Changing it in Settings saves the game and reloads the page.
    repaired with three parts found around the island; a signal fire on the beach brings the rescue ship and the
    RESCUED screen, then free play. 8 island tasks with rewards (TASKS tab), 5 hidden coin pouches, rope, torch,
    fishing spear, signal fire, the hut and the large chest.
-7. **Polish:** a final optimisation pass and bug fixes.
+7. **Polish: done.** Main menu with CONTINUE (your latest save), NEW GAME and LOAD GAME over 3 save slots, a
+   HOW TO PLAY guide (also in the pause menu), touch look speed and a reset button in Settings; plants are drawn in
+   80 m patches and far patches are skipped (about half the triangles); damaged saves start on the beach; a warning
+   when the device cannot save; a stairway move can no longer leak into the next game.
 
 ## How survival works (balance)
 | Need | Empties in | Refill |

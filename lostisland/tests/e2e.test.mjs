@@ -165,10 +165,11 @@ await test('pause, save, main menu and CONTINUE bring back the position and the 
   const s = await state(page);
   assert.ok(Math.abs(s.x - (it.x + 6)) < 0.5 && Math.abs(s.z - (it.z - 3)) < 0.5, 'position restored');
   assert.ok(s.G.picked.includes(it.id) && s.G.counts.coconut === 1);
-  // NEW GAME asks before replacing the save, then starts fresh with every item back
+  // NEW GAME offers the save slots; replacing slot 1 asks first, then starts fresh with every item back
   await page.keyboard.press('Escape'); await page.waitForSelector('#pause:not([hidden])');
   await page.click('#btnMenu'); await page.waitForSelector('#title:not([hidden])');
-  await page.click('#btnNew'); await page.waitForSelector('#confirm:not([hidden])');
+  await page.click('#btnNew'); await page.waitForSelector('#slots:not([hidden])');
+  await page.click('#slot1'); await page.waitForSelector('#confirm:not([hidden])');
   await page.click('#btnYes'); await page.waitForFunction(() => window.__LI.G.mode === 'play');
   const f = await state(page);
   assert.strictEqual(f.G.picked.length, 0); assert.strictEqual(f.G.counts.coconut, 0);
@@ -868,6 +869,51 @@ await test('stage 6 on a phone: the TASKS tab fits and shows progress; a large c
   assert.strictEqual(await page.evaluate(() => document.querySelectorAll('#chestGrid .slot').length), 24);
   const fits2 = await page.evaluate(() => { const p = document.querySelector('#chest .panel') || document.getElementById('chest').firstElementChild; const r = p.getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight + 1; });
   assert.ok(fits2, 'the large chest fits the phone screen');
+  assert.deepStrictEqual(page.errors, []);
+});
+
+// ---------------- stage 7: menus and save slots ----------------
+await test('stage 7: three save slots: a second game goes to slot 2, CONTINUE takes the latest, LOAD lists both; how to play; new settings', async () => {
+  const { page } = await open({ save: { ...stage3Save, day: 3 } });
+  assert.match(await page.textContent('#continueInfo'), /Slot 1 · Day 3/);
+  assert.ok(await page.isVisible('#btnLoad'));
+  // how to play
+  await page.click('#btnHelp'); await page.waitForSelector('#help:not([hidden])');
+  assert.match(await page.textContent('#help'), /Stay alive/);
+  await page.click('#btnHelpBack');
+  // a new game in the empty slot 2: slot 1 is kept
+  await page.click('#btnNew'); await page.waitForSelector('#slots:not([hidden])');
+  assert.match(await page.textContent('#slot1'), /Day 3/); assert.match(await page.textContent('#slot2'), /Empty slot/);
+  await page.click('#slot2'); await page.waitForFunction(() => window.__LI.G.mode === 'play');
+  await page.evaluate(() => window.__LI.game.saveNow());
+  const keys = await page.evaluate(() => [!!localStorage.getItem('lostisland.save'), !!localStorage.getItem('lostisland.save.2')]);
+  assert.deepStrictEqual(keys, [true, true]);
+  await page.keyboard.press('Escape'); await page.waitForSelector('#pause:not([hidden])');
+  await page.click('#btnMenu'); await page.waitForSelector('#title:not([hidden])');
+  assert.match(await page.textContent('#continueInfo'), /Slot 2 · Day 1/, 'continue = the latest save');
+  // load slot 1 again
+  await page.click('#btnLoad'); await page.waitForSelector('#slots:not([hidden])');
+  assert.ok(await page.isDisabled('#slot3'), 'an empty slot cannot be loaded');
+  await page.click('#slot1'); await page.waitForFunction(() => window.__LI.G.mode === 'play');
+  assert.strictEqual(await page.evaluate(() => window.__LI.G.day), 3);
+  // settings: touch look speed, and reset
+  await page.keyboard.press('Escape'); await page.waitForSelector('#pause:not([hidden])');
+  await page.click('#btnSettingsP'); await page.waitForSelector('#settings:not([hidden])');
+  await page.fill('#setTouch', '1.8'); await page.dispatchEvent('#setTouch', 'input');
+  assert.strictEqual(await page.evaluate(() => window.__LI.store.settings.get().touchSens), 1.8);
+  await page.click('#btnResetSettings'); await page.click('#btnYes');
+  assert.strictEqual(await page.evaluate(() => window.__LI.store.settings.get().touchSens), 1);
+  assert.deepStrictEqual(page.errors, []);
+});
+
+await test('stage 7 on a phone: the title menu, the slots and how to play fit the screen', async () => {
+  const { page } = await open({ viewport: { width: 844, height: 390 }, touch: true, save: stage3Save });
+  const fits = sel => page.evaluate(s => { const r = document.querySelector(s).getBoundingClientRect(); return r.top >= -1 && r.bottom <= innerHeight + 1 && r.left >= -1 && r.right <= innerWidth + 1; }, sel);
+  assert.ok(await fits('#title .menu'), 'title menu');
+  await page.tap('#btnLoad'); await page.waitForSelector('#slots:not([hidden])');
+  assert.ok(await fits('#slots .panel'), 'slots'); await page.tap('#btnSlotsBack');
+  await page.tap('#btnHelp'); await page.waitForSelector('#help:not([hidden])');
+  assert.ok(await fits('#help .panel'), 'how to play');
   assert.deepStrictEqual(page.errors, []);
 });
 

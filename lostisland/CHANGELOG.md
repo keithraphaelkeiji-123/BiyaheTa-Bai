@@ -2,6 +2,55 @@
 
 Newest first. Each entry is the full summary of one round of work.
 
+## Stage 7: polish, version 1.0 (December 21, 2026)
+**Game: menus and saving**
+- **Main menu** finished:
+  - **CONTINUE** now shows which save it opens (for example "Slot 1 · Day 4 · Build a shelter") and always picks your most recent save.
+  - **NEW GAME** lets you choose one of **3 save slots**. Replacing a slot that already has a game asks first. With no saves at all it starts straight away.
+  - **LOAD GAME** lists the 3 slots with the day, objective, places found and time played. Empty slots can't be loaded.
+  - **HOW TO PLAY**: a one-page guide (controls for computer and phone, staying alive, making and building, exploring). It's also in the pause menu.
+  - The title footer now says "Version 1.0 · Saves on this device only".
+- Your old save is kept: it becomes slot 1.
+
+**Game: settings**
+- New **Touch look speed** slider (for dragging to look on phones and tablets), separate from the mouse.
+- "Look sensitivity" is renamed **Mouse look speed**.
+- New **Reset to defaults** button (asks first).
+
+**Game: speed (optimisation)**
+- Plants (palms, jungle trees, bushes, berries, ferns, grass) are now drawn in 80 m patches. Patches behind you or far away are skipped.
+  - Low graphics draws plants up to 150 m, medium 220 m, high 320 m.
+  - Measured in the test browser: **about half the triangles** at every quality level. For example, medium went from about 1.66 million to 0.72–1.12 million.
+  - The number of draw calls went up a little (one per patch). It's a fair trade on phones, but real phone speed could not be measured here.
+
+**Bugs found and fixed**
+- **A damaged save put you in the middle of the island** (inside the mountain). A save with a missing or broken position, or a spot out at sea, now starts you on the beach, keeping your bag and progress.
+- **Saving could fail without telling you** (phone storage full or blocked). The game now shows a warning once.
+- **Stair moves could leak into the next game.** If you went to the main menu during the half-second fade on the hidden stairway, the move still happened in the next game, and the screen could stay black. Fixed.
+- During the work: a first try with 48 m plant patches doubled the draw calls, so 80 m patches are used instead.
+- Checked with no problem found:
+  - saving in the chamber
+  - switching graphics during play
+  - resizing the window
+  - spamming keys in menus
+  - damaged settings
+  - wiping storage during play
+
+**Tests**
+- Logic tests: 47 (was 46), all pass. The new one checks the 3 save slots (old save = slot 1, the newest save is picked, deleting a slot, slot numbers kept in range) and the touch look speed limits.
+- Browser tests: 2 new ones.
+  - The slots, CONTINUE, LOAD, HOW TO PLAY and the new settings.
+  - The title menu, slots and guide fit an 844×390 phone screen.
+  - The old "new game replaces the save" test now goes through the slot choice.
+- Results: 47 logic tests and 35 browser tests, all pass on this computer. GitHub build: see the summary in the chat (checked after pushing).
+
+**Not done or not checked**
+- Real frame rate on phones can't be measured here (the test browser draws 3D in software at about 1 frame per second).
+- Saves stay on one device: there is no cloud saving.
+
+**What you need to do**
+- Nothing. Play it from the artifact link or the GitHub Pages address.
+
 ## Stage 6: progression, the story's ending (December 20, 2026)
 **Game: the story has an ending**
 - **The blue ring.**

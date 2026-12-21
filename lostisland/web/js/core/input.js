@@ -74,7 +74,8 @@ export function createInput(canvas, settings) {
         st.move.x = dx / R; st.move.y = -dy / R;
         ui.knob.style.transform = `translate(${dx}px, ${dy}px)`;
       } else if (t.identifier === lookId) {
-        st.look.x += (t.clientX - tlx) * 1.6; st.look.y += (t.clientY - tly) * 1.6; tlx = t.clientX; tly = t.clientY;
+        const ts = 1.6 * settings.get().touchSens / Math.max(0.1, settings.get().sensitivity);   // touch has its own speed (stage 7)
+        st.look.x += (t.clientX - tlx) * ts; st.look.y += (t.clientY - tly) * ts; tlx = t.clientX; tly = t.clientY;
       }
     }
     e.preventDefault();

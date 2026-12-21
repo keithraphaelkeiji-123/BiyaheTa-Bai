@@ -4,8 +4,8 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 export function createUI(store, audio) {
-  const panels = ['pause', 'settings', 'credits', 'confirm', 'reader', 'map', 'ending'];
-  let onConfirm = null, settingsBack = null, readerNav = null, discoverT = 0;
+  const panels = ['pause', 'settings', 'credits', 'confirm', 'reader', 'map', 'ending', 'slots', 'help'];
+  let onConfirm = null, settingsBack = null, helpBack = null, readerNav = null, discoverT = 0;
 
   const ui = {
     $, esc,
@@ -52,6 +52,7 @@ export function createUI(store, audio) {
       $('readerBody').scrollTop = 0;
       ui.show('reader');
     },
+    openHelp(back) { helpBack = back; ui.show('help'); },
     /** a place was found: a big title across the screen */
     discover(name) {
       const d = $('discover'); d.querySelector('b').textContent = name;
@@ -64,7 +65,7 @@ export function createUI(store, audio) {
       settingsBack = back;
       const s = store.settings.get();
       document.querySelectorAll('#setQuality button').forEach(b => b.classList.toggle('on', b.dataset.v === s.quality));
-      $('setSens').value = s.sensitivity; $('setDist').value = s.cameraDistance; $('setInvert').checked = s.invertY;
+      $('setSens').value = s.sensitivity; $('setTouch').value = s.touchSens; $('setDist').value = s.cameraDistance; $('setInvert').checked = s.invertY;
       $('setVol').value = s.volume; $('setMusic').value = s.music; $('setFps').checked = s.showFps; $('setHints').checked = s.hints;
       ui.show('settings');
     }
@@ -82,6 +83,14 @@ export function createUI(store, audio) {
   // settings changes apply at once (graphics quality needs a reload: see main.js)
   const set = patch => { const s = store.settings.set(patch); if (ui.onSettings) ui.onSettings(s, patch); };
   $('setSens').addEventListener('input', e => set({ sensitivity: +e.target.value }));
+  $('setTouch').addEventListener('input', e => set({ touchSens: +e.target.value }));
+  $('btnResetSettings').addEventListener('click', () => ui.confirm('RESET SETTINGS?', 'Graphics, controls and sound go back to how they started. Your saved games are not touched.', () => {
+    const before = store.settings.get().quality;
+    const s = store.settings.set({ quality: 'auto', sensitivity: 1, touchSens: 1, invertY: false, cameraDistance: 5.5, volume: 0.8, music: 0.5, showFps: false, hints: true });
+    if (ui.onSettings) ui.onSettings(s, before !== 'auto' ? { quality: 'auto' } : {});
+    ui.openSettings(settingsBack);
+  }));
+  $('btnHelpBack').addEventListener('click', () => { ui.hide('help'); if (helpBack) helpBack(); });
   $('setDist').addEventListener('input', e => set({ cameraDistance: +e.target.value }));
   $('setInvert').addEventListener('change', e => set({ invertY: e.target.checked }));
   $('setVol').addEventListener('input', e => set({ volume: +e.target.value }));

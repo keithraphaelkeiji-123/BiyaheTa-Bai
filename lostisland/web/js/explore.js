@@ -44,7 +44,10 @@ export function createExplore(env) {
     if (rig) { rig.yaw = player.yaw; rig.first = true; }
   }
 
+  let era = 0;   // goes up at every new game or load, so a stair move still waiting in its fade cannot reach the next game
+  const later = (fn, ms) => { const e = era; setTimeout(() => { if (e === era) fn(); }, ms); };
   function load(G) {
+    era++; ui.fade(false);
     for (const id of MARK_IDS) places.setMark(id, G.marks.includes(id));
     places.setDoor(G.ruinsOpen, true);
     colliders.removeStructures('ruins-door');
@@ -120,12 +123,12 @@ export function createExplore(env) {
     }
     if (t.what === 'down') {
       ui.fade(true);
-      setTimeout(() => { setUnder(G, true, { x: STAIRS.bottom.x, z: STAIRS.bottom.z - 1.2, yaw: Math.PI }); ui.fade(false); ui.toast('You climb down, step after step, deep under the ruins…', true); }, 450);
+      later(() => { setUnder(G, true, { x: STAIRS.bottom.x, z: STAIRS.bottom.z - 1.2, yaw: Math.PI }); ui.fade(false); ui.toast('You climb down, step after step, deep under the ruins…', true); }, 450);
       return true;
     }
     if (t.what === 'up') {
       ui.fade(true);
-      setTimeout(() => { setUnder(G, false, { x: STAIRS.top.x + 1.4, z: STAIRS.top.z, yaw: 0 }); ui.fade(false); }, 450);
+      later(() => { setUnder(G, false, { x: STAIRS.top.x + 1.4, z: STAIRS.top.z, yaw: 0 }); ui.fade(false); }, 450);
       return true;
     }
     if (t.what === 'socket') {

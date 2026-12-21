@@ -177,7 +177,7 @@ test('settings and saves: bad values are cleaned, missing ones get defaults', ()
   assert.strictEqual(cleanSave(null), null);
   assert.strictEqual(cleanSave({ v: 2 }), null);
   const c = cleanSave({ v: 1, x: 1e9, z: 'a', picked: ['coconut-3', '<img src=x>', 'coconut-3', 5], counts: { coconut: -4, stone: 2.6, hack: 9 }, objective: 99 });
-  assert.strictEqual(c.x, 250); assert.strictEqual(c.z, 0);
+  assert.strictEqual(c.x, 250); assert.strictEqual(c.z, null, "a missing position is unknown: the game starts on the beach");
   assert.deepStrictEqual(c.picked, ['coconut-3']);
   assert.deepStrictEqual(c.counts, { coconut: 0, stone: 3, driftwood: 0 });
   assert.strictEqual(c.objective, 20);
@@ -665,6 +665,20 @@ test('stage 6: the hut has walls with a doorway, the large chest holds 24, the s
   assert.match(canPlace('signal', PLACES.camp.x, PLACES.camp.z, w, []).reason, /beach/);
   const saved = cleanStructures([{ type: 'signal', x: 1, z: 2, lit: true }, { type: 'bigchest', x: 5, z: 5, store: { slots: [] } }]);
   assert.strictEqual(saved[0].lit, true); assert.ok(saved[1].store);
+});
+
+test('stage 7: three save slots; the old save is slot 1; empty slots are empty; latest picks the newest', () => {
+  const mem = new Map(), st = createStore({ getItem: k => mem.get(k) ?? null, setItem: (k, v) => mem.set(k, v), removeItem: k => mem.delete(k) });
+  mem.set('lostisland.save', JSON.stringify({ v: 1, day: 3, objective: 5, savedAt: 100 }));
+  assert.strictEqual(st.slot, 1);
+  assert.strictEqual(st.slots()[0].day, 3); assert.strictEqual(st.slots()[1], null);
+  st.setSlot(2); st.saveGame({ x: 1, z: 1 });
+  assert.ok(mem.has('lostisland.save.2'));
+  assert.strictEqual(st.latest(), 2);
+  assert.strictEqual(st.loadGame(1).day, 3);
+  st.deleteSave(2); assert.strictEqual(st.slots()[1], null); assert.strictEqual(st.latest(), 1);
+  st.setSlot(9); assert.strictEqual(st.slot, 3, 'slot numbers are kept in range');
+  assert.strictEqual(cleanSettings({ touchSens: 9 }).touchSens, 2.5);
 });
 
 console.log(`\n${passed} passed, ${failed} failed`);
