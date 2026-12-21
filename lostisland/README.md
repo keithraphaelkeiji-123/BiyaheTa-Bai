@@ -92,6 +92,7 @@ lostisland/
     js/world/water.js           ocean and lake: waves, reflections, glitter, shore foam, clear shallows
     js/core/danger.js           boars, snakes, the shark, difficulty levels (no graphics, tested in Node)
     js/world/danger.js          the dangerous animals in 3D and the lost bag
+    js/world/post.js            the camera stage: bloom, sun rays, colour grading, vignette, grain
     js/world/vegetation.js      palms, jungle trees, bushes, ferns, grass (instanced in 80 m patches, far ones skipped, swaying)
     js/world/props.js           rocks, pebbles and shells, the shipwreck, pick-up items
     js/world/icons.js           bag icons, drawn in code
@@ -117,11 +118,15 @@ The browser tests use software 3D (no graphics card), which runs at about 1–2 
 few minutes. That is fine for checking that things work, but it says nothing about speed on real devices.
 
 ## Graphics quality
-| Level | Who gets it (Auto) | Shadows | Grass | Plants drawn up to | Notes |
-|---|---|---|---|---|---|
-| Low | phones with < 8 cores | off | off | 150 m | fewer plants, simpler water |
-| Medium | phones with 8+ cores | 1024 | about half | 220 m | |
-| High | computers | 2048 | full | 320 m | anti-aliasing, sharper on high-DPI screens |
+Medium and High also draw through a **camera stage** (`js/world/post.js`), like a film camera in a big game: the world
+is drawn into an HDR picture, then bright things glow (bloom), sun rays stream towards the camera (High), colours are
+graded by the time of day (brighter by day, warm gold at sunrise and sunset, cool blue at night), and the picture gets
+filmic tone mapping, soft dark corners and (High) a fine film grain. Settings → "Camera effects" turns it off.
+| Level | Who gets it (Auto) | Shadows | Grass | Plants drawn up to | Camera stage | Notes |
+|---|---|---|---|---|---|---|
+| Low | phones with < 8 cores | off | off | 150 m | off | fewer plants, simpler water |
+| Medium | phones with 8+ cores | 1024 | about half | 220 m | glow and colours | |
+| High | computers | 2048 | full | 320 m | glow, sun rays, colours, grain, 4× smoothing | sharper on high-DPI screens |
 Changing it in Settings saves the game and reloads the page.
 
 ## The 7 stages (from the design brief)

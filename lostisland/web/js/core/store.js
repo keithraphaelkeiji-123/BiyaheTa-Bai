@@ -9,9 +9,9 @@ const num = (v, lo, hi, d) => (typeof v === 'number' && isFinite(v) ? Math.min(h
 const bool = (v, d) => (typeof v === 'boolean' ? v : d);
 
 export const QUALITY = {
-  low: { name: 'Low', pixelRatio: 0.85, shadows: 0, density: 0.55, grassDensity: 0, grassDistance: 0, oceanSegments: 160, ripples: false, texSize: 256, antialias: false, charCell: 0.017, plantDistance: 150 },
-  medium: { name: 'Medium', pixelRatio: 1.25, shadows: 1024, density: 0.8, grassDensity: 0.45, grassDistance: 55, oceanSegments: 220, ripples: true, texSize: 512, antialias: false, charCell: 0.0145, plantDistance: 220 },
-  high: { name: 'High', pixelRatio: 2, shadows: 2048, density: 1, grassDensity: 1, grassDistance: 85, oceanSegments: 300, ripples: true, texSize: 512, antialias: true, charCell: 0.0125, plantDistance: 320 }
+  low: { name: 'Low', pixelRatio: 0.85, shadows: 0, density: 0.55, grassDensity: 0, grassDistance: 0, oceanSegments: 160, ripples: false, texSize: 256, antialias: false, charCell: 0.017, plantDistance: 150, post: 0 },
+  medium: { name: 'Medium', pixelRatio: 1.25, shadows: 1024, density: 0.8, grassDensity: 0.45, grassDistance: 55, oceanSegments: 220, ripples: true, texSize: 512, antialias: false, charCell: 0.0145, plantDistance: 220, post: 1 },
+  high: { name: 'High', pixelRatio: 2, shadows: 2048, density: 1, grassDensity: 1, grassDistance: 85, oceanSegments: 300, ripples: true, texSize: 512, antialias: false, charCell: 0.0125, plantDistance: 320, post: 2 }
 };
 
 export function cleanSettings(s) {
@@ -25,7 +25,8 @@ export function cleanSettings(s) {
     volume: num(s.volume, 0, 1, 0.8),
     music: num(s.music, 0, 1, 0.5),
     showFps: bool(s.showFps, false),
-    hints: bool(s.hints, true)
+    hints: bool(s.hints, true),
+    effects: bool(s.effects, true)   // camera effects: glow, sun rays, colours (medium and high graphics)
   };
 }
 

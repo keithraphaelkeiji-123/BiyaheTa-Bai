@@ -2,6 +2,39 @@
 
 Newest first. Each entry is the full summary of one round of work.
 
+## Version 1.2: cinematic graphics (December 21, 2026)
+You asked for graphics like Genshin Impact and GTA 6. To be honest: those games were made by huge teams for consoles and gaming PCs, and a browser game that also has to run on phones can't fully match them. What I added is the biggest step in that direction: the "camera stage" that big games use to make a picture look like film.
+
+**Game: the camera stage** (Medium and High graphics)
+- The world is now drawn into an HDR picture first (brighter than white is allowed), then finished like a film camera would:
+  - **Glow (bloom):** the sun, its glitter on the sea, fires, the torch, fireflies and the blue lights now glow softly.
+  - **Sun rays** stream towards you when you look at the sun (High only).
+  - **Colour grading that follows the time of day:** brighter tropical colours by day, warm gold light at sunrise and sunset, a cool blue at night.
+  - Filmic tone mapping (the same ACES look as before), **soft darker corners**, and on High a **fine film grain** that also hides colour bands in the sky.
+  - On High, edges are smoothed 4× inside the camera stage.
+- **Settings → "Camera effects"** turns it all off (for slower phones). On by default.
+- **Low graphics** is unchanged, so weak phones keep their speed.
+- The title says Version 1.2.
+
+**Bugs found and fixed while building it**
+- My first colour grading crushed the shadows to pure black: the insides of bushes and the jungle shade at night. The shadows now keep their detail.
+- The first version made the morning sun's glare on the sea too strong, washing out the middle of the screen. The rays and glow are now toned down.
+
+**Tests**
+- Logic tests: 53, up from 52, all pass. The new one checks the quality levels, the setting and that all five camera steps exist.
+- Browser tests: 38, up from 37, all pass. The new one checks:
+  - Medium draws through the camera stage, with no errors and a real picture.
+  - The Settings switch turns it off and the game still draws.
+- Results: 53 logic tests and 38 browser tests, all pass on this computer. GitHub build: CHECKING
+
+**Not done or not checked**
+- **Speed on real phones:** the camera stage costs extra work on Medium. I couldn't measure it here, because the test browser has no graphics card. If your phone gets slow, turn off "Camera effects" or choose Low.
+- On High with "Camera effects" off, edges are not smoothed. The smoothing now lives inside the camera stage.
+- Things that would take the look further (better water reflections, detailed ground, character close-ups) are not done.
+
+**What you need to do**
+- Try it on your phone. Tell me if it's smooth, and whether you like the look or want it brighter, warmer or less glowy.
+
 ## Version 1.1: danger, hunting and difficulty (December 21, 2026)
 **Game: dangerous animals**
 - **Wild boars** (7) roam the jungle.

@@ -751,5 +751,14 @@ test('difficulty: easy is gentler, hard is harsher; poison hurts until it wears 
   assert.ok(QUESTS.some(q => q.id === 'hunter'));
 });
 
+test('graphics: camera effects (glow, sun rays, film colours) are off on low, on for medium and high, and can be turned off', () => {
+  assert.deepStrictEqual([QUALITY.low.post, QUALITY.medium.post, QUALITY.high.post], [0, 1, 2]);
+  assert.strictEqual(cleanSettings(null).effects, true);
+  assert.strictEqual(cleanSettings({ effects: false }).effects, false);
+  assert.strictEqual(cleanSettings({ effects: 'yes' }).effects, true);
+  const src = readFileSync(new URL('../web/js/world/post.js', import.meta.url), 'utf8');
+  for (const k of ['BRIGHT', 'DOWN', 'UP', 'RAYS', 'FINAL']) assert.ok(src.includes('const ' + k + ' = `'), k);
+});
+
 console.log(`\n${passed} passed, ${failed} failed`);
 if (failed) process.exitCode = 1;

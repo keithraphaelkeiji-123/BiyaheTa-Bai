@@ -996,6 +996,23 @@ await test('danger on Easy: needs drain slower and a boar hurts less; the campfi
   assert.deepStrictEqual(page.errors, []);
 });
 
+// ---------------- graphics: the camera stage ----------------
+await test('graphics: medium quality draws through the camera stage (glow, colours) with no errors; the Settings switch turns it off', async () => {
+  const { page } = await open({ settings: { quality: 'medium' } });
+  await page.waitForTimeout(2500);
+  assert.deepStrictEqual(await page.evaluate(() => [window.__LI.quality, !!window.__LI.post, window.__LI.post && window.__LI.post.enabled]), ['medium', true, true]);
+  const shot = await page.screenshot();
+  assert.ok(shot.length > 60000, 'a real picture, not a blank screen: ' + shot.length);
+  await page.click('#btnSettingsT'); await page.waitForSelector('#settings:not([hidden])');
+  assert.ok(await page.isChecked('#setFx'));
+  await page.click('#setFx');
+  await page.waitForFunction(() => window.__LI.post.enabled === false);
+  assert.strictEqual(await page.evaluate(() => window.__LI.store.settings.get().effects), false);
+  const off = await page.screenshot();
+  assert.ok(off.length > 60000, 'still draws without the effects');
+  assert.deepStrictEqual(page.errors, []);
+});
+
 await browser.close(); server.close();
 console.log(`\n${passed} passed, ${failed} failed`);
 if (failed) process.exitCode = 1;
