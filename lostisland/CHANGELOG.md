@@ -25,7 +25,7 @@ You asked for graphics like Genshin Impact and GTA 6. To be honest: those games 
 - Browser tests: 38, up from 37, all pass. The new one checks:
   - Medium draws through the camera stage, with no errors and a real picture.
   - The Settings switch turns it off and the game still draws.
-- Results: 53 logic tests and 38 browser tests, all pass on this computer. GitHub build: CHECKING
+- Results: 53 logic tests and 38 browser tests, all pass on this computer. The GitHub build for this work passed (checked).
 
 **Not done or not checked**
 - **Speed on real phones:** the camera stage costs extra work on Medium. I couldn't measure it here, because the test browser has no graphics card. If your phone gets slow, turn off "Camera effects" or choose Low.
