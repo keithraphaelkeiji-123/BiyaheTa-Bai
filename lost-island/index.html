@@ -24,12 +24,14 @@
   <div class="logo"><span>LOST</span><b>ISLAND</b></div>
   <p class="tag">A survival adventure</p>
   <nav class="menu">
-    <button id="btnContinue" hidden>CONTINUE</button>
+    <button id="btnContinue" hidden>CONTINUE<small id="continueInfo"></small></button>
     <button id="btnNew">NEW GAME</button>
+    <button id="btnLoad" class="ghost" hidden>LOAD GAME</button>
+    <button id="btnHelp" class="ghost">HOW TO PLAY</button>
     <button id="btnSettingsT" class="ghost">SETTINGS</button>
     <button id="btnCredits" class="ghost">CREDITS</button>
   </nav>
-  <p class="foot">Stage 6 preview · Saves on this device only</p>
+  <p class="foot">Version 1.0 · Saves on this device only</p>
 </div>
 
 <!-- HUD -->
@@ -142,6 +144,7 @@
       <button id="btnResume">RESUME</button>
       <button id="btnJournal" class="ghost" hidden>JOURNAL</button>
       <button id="btnSettingsP" class="ghost">SETTINGS</button>
+      <button id="btnHelpP" class="ghost">HOW TO PLAY</button>
       <button id="btnSave" class="ghost">SAVE GAME</button>
       <button id="btnMenu" class="ghost">MAIN MENU</button>
     </nav>
@@ -156,7 +159,8 @@
     <div class="rows">
       <div class="row"><span>Graphics quality<small id="qualityNote">Auto picks the best level for this device</small></span>
         <div class="seg" id="setQuality"><button data-v="auto">AUTO</button><button data-v="low">LOW</button><button data-v="medium">MEDIUM</button><button data-v="high">HIGH</button></div></div>
-      <label class="row"><span>Camera sensitivity</span><input type="range" id="setSens" min="0.3" max="2.5" step="0.1"></label>
+      <label class="row"><span>Mouse look speed</span><input type="range" id="setSens" min="0.3" max="2.5" step="0.1"></label>
+      <label class="row"><span>Touch look speed<small>Dragging on a phone or tablet</small></span><input type="range" id="setTouch" min="0.3" max="2.5" step="0.1"></label>
       <label class="row"><span>Camera distance</span><input type="range" id="setDist" min="2.5" max="10" step="0.5"></label>
       <label class="row"><span>Invert look up/down</span><input type="checkbox" id="setInvert"></label>
       <label class="row"><span>Volume</span><input type="range" id="setVol" min="0" max="1" step="0.05"></label>
@@ -164,8 +168,37 @@
       <label class="row"><span>Show FPS</span><input type="checkbox" id="setFps"></label>
       <label class="row"><span>Show control hints</span><input type="checkbox" id="setHints"></label>
       <div class="row"><span>Full screen</span><button id="btnFull" class="ghost mini">TOGGLE</button></div>
+      <div class="row"><span>Reset all settings</span><button id="btnResetSettings" class="ghost mini">RESET</button></div>
     </div>
     <nav class="menu"><button id="btnSettingsBack">BACK</button></nav>
+  </div>
+</div>
+
+<!-- SAVE SLOTS (stage 7) -->
+<div id="slots" class="panel-wrap" hidden>
+  <div class="panel wide">
+    <h2 id="slotsTitle">LOAD GAME</h2>
+    <div id="slotList" class="slot-list"></div>
+    <nav class="menu"><button id="btnSlotsBack" class="ghost">BACK</button></nav>
+  </div>
+</div>
+
+<!-- HOW TO PLAY (stage 7) -->
+<div id="help" class="panel-wrap" hidden>
+  <div class="panel wide help-panel">
+    <h2>HOW TO PLAY</h2>
+    <div class="help-cols">
+      <section><h3>Controls</h3>
+        <p><b>Computer:</b> WASD to walk · mouse to look (click the game first) · Shift run · Space jump · C crouch · E use · I or Tab bag · M map · R rest · Q turn a building · Esc pause</p>
+        <p><b>Phone:</b> left stick to walk · drag on the right to look · ✋ use · the round buttons jump, run and crouch · bag, pause and map at the top right</p></section>
+      <section><h3>Stay alive</h3>
+        <p>Watch the four bars: <b>health, food, water, energy</b>. Eat coconuts (crack them with a stone), berries and cooked fish or crab. Drink at the lake, never the sea. Rest (R) or sleep in a bed to get energy back.</p></section>
+      <section><h3>Make and build</h3>
+        <p>Open the bag → <b>CRAFT</b>. Start with a stone knife and a campfire. An axe chops wood; wood builds a shelter, a chest, a bed and later a hut. Kits are PLACEd from the bag: green means the spot is good.</p></section>
+      <section><h3>Explore</h3>
+        <p>Follow the objective at the top left and the dirt trails. Read every journal page. The <b>map</b> shows what you have found. At night the island changes: take a torch. Bag → <b>TASKS</b> lists side tasks with rewards.</p></section>
+    </div>
+    <nav class="menu"><button id="btnHelpBack">GOT IT</button></nav>
   </div>
 </div>
 

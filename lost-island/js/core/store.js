@@ -2,13 +2,16 @@
 // Every value read back is checked, so a damaged or edited save can never break the game.
 
 const SETTINGS_KEY = 'lostisland.settings', SAVE_KEY = 'lostisland.save';
+// stage 7: three save slots. Slot 1 keeps the old key, so earlier saved games are simply "slot 1".
+export const SLOTS = 3;
+const slotKey = n => (n === 1 ? SAVE_KEY : SAVE_KEY + '.' + n);
 const num = (v, lo, hi, d) => (typeof v === 'number' && isFinite(v) ? Math.min(hi, Math.max(lo, v)) : d);
 const bool = (v, d) => (typeof v === 'boolean' ? v : d);
 
 export const QUALITY = {
-  low: { name: 'Low', pixelRatio: 0.85, shadows: 0, density: 0.55, grassDensity: 0, grassDistance: 0, oceanSegments: 160, ripples: false, texSize: 256, antialias: false, charCell: 0.017 },
-  medium: { name: 'Medium', pixelRatio: 1.25, shadows: 1024, density: 0.8, grassDensity: 0.45, grassDistance: 55, oceanSegments: 220, ripples: true, texSize: 512, antialias: false, charCell: 0.0145 },
-  high: { name: 'High', pixelRatio: 2, shadows: 2048, density: 1, grassDensity: 1, grassDistance: 85, oceanSegments: 300, ripples: true, texSize: 512, antialias: true, charCell: 0.0125 }
+  low: { name: 'Low', pixelRatio: 0.85, shadows: 0, density: 0.55, grassDensity: 0, grassDistance: 0, oceanSegments: 160, ripples: false, texSize: 256, antialias: false, charCell: 0.017, plantDistance: 150 },
+  medium: { name: 'Medium', pixelRatio: 1.25, shadows: 1024, density: 0.8, grassDensity: 0.45, grassDistance: 55, oceanSegments: 220, ripples: true, texSize: 512, antialias: false, charCell: 0.0145, plantDistance: 220 },
+  high: { name: 'High', pixelRatio: 2, shadows: 2048, density: 1, grassDensity: 1, grassDistance: 85, oceanSegments: 300, ripples: true, texSize: 512, antialias: true, charCell: 0.0125, plantDistance: 320 }
 };
 
 export function cleanSettings(s) {
@@ -16,6 +19,7 @@ export function cleanSettings(s) {
   return {
     quality: ['auto', 'low', 'medium', 'high'].includes(s.quality) ? s.quality : 'auto',
     sensitivity: num(s.sensitivity, 0.3, 2.5, 1),
+    touchSens: num(s.touchSens, 0.3, 2.5, 1),
     invertY: bool(s.invertY, false),
     cameraDistance: num(s.cameraDistance, 2.5, 10, 5.5),
     volume: num(s.volume, 0, 1, 0.8),
@@ -44,7 +48,7 @@ export function cleanSave(s) {
   if (s.crafted && typeof s.crafted === 'object') for (const k of Object.keys(s.crafted).slice(0, 50)) if (/^[a-z]{1,16}$/.test(k)) crafted[k] = Math.round(num(s.crafted[k], 0, 1e6, 0));
   return {
     v: 1,
-    x: num(s.x, -250, 250, 0), z: num(s.z, -250, 250, 0), yaw: num(s.yaw, -100, 100, 0),
+    x: num(s.x, -250, 250, null), z: num(s.z, -250, 250, null), yaw: num(s.yaw, -100, 100, 0),
     picked: [...new Set(ids(s.picked))], notes: [...new Set(ids(s.notes))], counts,   // stage 1 fields (converted on load)
     taken, stats, crafted,
     built: Array.isArray(s.built) ? s.built.slice(0, 100) : [],   // checked in structures.js
@@ -68,7 +72,7 @@ export function cleanSave(s) {
 function deviceStorage() { try { const s = globalThis.localStorage; s && s.length; return s || null; } catch (e) { return null; } }
 
 export function createStore(storage = deviceStorage()) {
-  let settings = cleanSettings(null);
+  let settings = cleanSettings(null), slot = 1;
   const read = k => { try { const t = storage && storage.getItem(k); return t ? JSON.parse(t) : null; } catch (e) { return null; } };
   const write = (k, v) => { try { storage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } };
   settings = cleanSettings(read(SETTINGS_KEY));
@@ -77,11 +81,18 @@ export function createStore(storage = deviceStorage()) {
       get: () => settings,
       set(patch) { settings = cleanSettings({ ...settings, ...patch }); write(SETTINGS_KEY, settings); return settings; }
     },
-    loadGame: () => cleanSave(read(SAVE_KEY)),
-    saveGame: data => write(SAVE_KEY, { ...data, v: 1, savedAt: Date.now() }),
-    hasSave: () => !!cleanSave(read(SAVE_KEY)),
+    /** which slot saving goes to (1..3) */
+    get slot() { return slot; },
+    setSlot(n) { slot = Math.max(1, Math.min(SLOTS, Math.round(n) || 1)); },
+    loadGame: (n = slot) => cleanSave(read(slotKey(n))),
+    saveGame: data => write(slotKey(slot), { ...data, v: 1, savedAt: Date.now() }),
+    hasSave: (n) => (n ? !!cleanSave(read(slotKey(n))) : [1, 2, 3].some(k => !!cleanSave(read(slotKey(k))))),
+    /** a short summary of every slot, for the LOAD screen: null for an empty slot */
+    slots() { return Array.from({ length: SLOTS }, (_, i) => { const g = cleanSave(read(slotKey(i + 1))); return g ? { slot: i + 1, day: g.day, objective: g.objective, played: g.played, savedAt: g.savedAt, rescued: g.story.rescued, found: g.found.length } : null; }); },
+    /** the slot saved most recently (for CONTINUE), or 0 */
+    latest() { let best = 0, t = -1; this.slots().forEach(s => { if (s && s.savedAt > t) { t = s.savedAt; best = s.slot; } }); return best; },
     canSave: () => { try { storage.setItem('li.probe', '1'); storage.removeItem('li.probe'); return true; } catch (e) { return false; } },
-    deleteSave() { try { storage.removeItem(SAVE_KEY); } catch (e) { /* ignore */ } }
+    deleteSave(n = slot) { try { storage.removeItem(slotKey(n)); } catch (e) { /* ignore */ } }
   };
 }
 

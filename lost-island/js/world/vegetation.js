@@ -223,29 +223,49 @@ function instanced(geo, mat, list, place, { shadow = true, receive = true } = {}
 }
 const yawQ = (q, yaw) => q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), yaw);
 
+// Stage 7 (speed): plants are split into patches of CH x CH metres, one instanced mesh per patch and kind, so the
+// graphics card skips patches that are behind the camera (frustum culling) and the game hides far-away ones.
+const CH = 80;
+/**
+ * Like instanced(), but split into patches. Returns the meshes. onEach(listIndex, mesh, instanceIndex) tells where
+ * every plant ended up (for harvesting), colour(listIndex) gives an optional per-plant colour.
+ */
+function chunked(group, chunks, geo, mat, list, place, opts, onEach, colour) {
+  const buckets = new Map();
+  list.forEach((it, i) => { if (!(it.scale > 0)) return; const k = Math.floor(it.x / CH) + ':' + Math.floor(it.z / CH); if (!buckets.has(k)) buckets.set(k, []); buckets.get(k).push(i); });
+  const out = [], c = new THREE.Color();
+  for (const idx of buckets.values()) {
+    const mesh = instanced(geo, mat, idx.map(i => list[i]), place, opts);
+    idx.forEach((li, k) => { if (onEach) onEach(li, mesh, k); if (colour) mesh.setColorAt(k, colour(li, c)); });
+    const cx = idx.reduce((a, i) => a + list[i].x, 0) / idx.length, cz = idx.reduce((a, i) => a + list[i].z, 0) / idx.length;
+    mesh.userData.centre = new THREE.Vector2(cx, cz);
+    group.add(mesh); chunks.push(mesh); out.push(mesh);
+  }
+  return out;
+}
+
 export function createVegetation(scene, data, T, quality) {
   const group = new THREE.Group(); group.name = 'vegetation';
   const shadows = quality.shadows > 0;
+  const patches = [];   // every plant patch, for hiding far-away ones
 
   const barkMat = addWind(new THREE.MeshStandardMaterial({ map: T.palmBark, roughness: 0.95, vertexColors: true }), 11, 0, 'palmbark');
   const frondMat = addWind(new THREE.MeshStandardMaterial({ map: T.frond, alphaTest: 0.45, side: THREE.DoubleSide, roughness: 0.8, vertexColors: true }), 11, 1.2, 'frond');
   for (let v = 0; v < 3; v++) {
     const list = data.palms.filter(p => p.variant === v), g = palmGeometries(v);
     const place = (it, p, q, s) => { p.set(it.x, it.y - 0.25, it.z); yawQ(q, it.rot); s.setScalar(it.scale); };
-    group.add(instanced(g.trunk, barkMat, list, place, { shadow: shadows }));
-    group.add(instanced(g.crown, frondMat, list, place, { shadow: shadows }));
+    chunked(group, patches, g.trunk, barkMat, list, place, { shadow: shadows });
+    chunked(group, patches, g.crown, frondMat, list, place, { shadow: shadows });
   }
   const treeBark = addWind(new THREE.MeshStandardMaterial({ map: T.treeBark, roughness: 0.95, vertexColors: true }), 12, 0, 'treebark');
   const leafMat = addWind(new THREE.MeshStandardMaterial({ map: T.leaves, alphaTest: 0.5, side: THREE.DoubleSide, roughness: 0.85, vertexColors: true }), 12, 0.9, 'leaves');
   for (let v = 0; v < 3; v++) {
     const list = data.trees.filter(p => p.variant === v), g = treeGeometries(v);
     const place = (it, p, q, s) => { p.set(it.x, it.y - 0.3, it.z); yawQ(q, it.rot); s.setScalar(it.scale); };
-    group.add(instanced(g.trunk, treeBark, list, place, { shadow: shadows }));
-    const crown = instanced(g.crown, leafMat, list, place, { shadow: shadows });
-    // a little colour variety per tree
-    const c = new THREE.Color(), r = rng(500 + v);
-    list.forEach((_, i) => crown.setColorAt(i, c.setRGB(0.85 + r() * 0.25, 0.9 + r() * 0.2, 0.75 + r() * 0.2)));
-    group.add(crown);
+    chunked(group, patches, g.trunk, treeBark, list, place, { shadow: shadows });
+    // a little colour variety per tree (worked out per tree, so it does not depend on the patches)
+    const r = rng(500 + v), tint = list.map(() => [0.85 + r() * 0.25, 0.9 + r() * 0.2, 0.75 + r() * 0.2]);
+    chunked(group, patches, g.crown, leafMat, list, place, { shadow: shadows }, null, (i, c) => c.setRGB(...tint[i]));
   }
   const bushMat = addWind(new THREE.MeshStandardMaterial({ map: T.leaves, alphaTest: 0.5, side: THREE.DoubleSide, roughness: 0.85, vertexColors: true }), 1.6, 0.6, 'bush');
   // every gatherable plant remembers where it is drawn, so harvesting can shrink it and regrowing can restore it
@@ -255,9 +275,7 @@ export function createVegetation(scene, data, T, quality) {
   for (let v = 0; v < 2; v++) {
     const idx = [], list = [];
     data.bushes.forEach((b, i) => { if (b.variant === v) { idx.push(i); list.push(b); } });
-    const mesh = instanced(bushGeometry(v), bushMat, list, bushPlace, { shadow: shadows && quality.shadows >= 2048 });
-    idx.forEach((bi, k) => remember(slots.bush, bi, mesh, k));
-    group.add(mesh);
+    chunked(group, patches, bushGeometry(v), bushMat, list, bushPlace, { shadow: shadows && quality.shadows >= 2048 }, (li, mesh, k) => remember(slots.bush, idx[li], mesh, k));
   }
   // berries: red clusters on the berry bushes
   { const idx = [], list = [];
@@ -269,19 +287,15 @@ export function createVegetation(scene, data, T, quality) {
       parts.push({ pos: Array.from(g.attributes.position.array), nrm: Array.from(g.attributes.normal.array), uv: Array.from(g.attributes.uv.array), idx: Array.from(g.index.array) });
     }
     const berryMat = new THREE.MeshStandardMaterial({ color: 0xc81e32, roughness: 0.35, emissive: 0x3a0508, emissiveIntensity: 0.4 });
-    const mesh = instanced(merge(parts), berryMat, list, bushPlace, { shadow: false });
-    idx.forEach((bi, k) => remember(slots.berry, bi, mesh, k));
-    group.add(mesh); }
+    chunked(group, patches, merge(parts), berryMat, list, bushPlace, { shadow: false }, (li, mesh, k) => remember(slots.berry, idx[li], mesh, k)); }
   const fernMat = addWind(new THREE.MeshStandardMaterial({ map: T.frond, alphaTest: 0.45, side: THREE.DoubleSide, roughness: 0.8, vertexColors: true }), 1.2, 0.8, 'fern');
-  { const mesh = instanced(fernGeometry(), fernMat, data.ferns, (it, p, q, s) => { p.set(it.x, it.y, it.z); yawQ(q, it.rot); s.setScalar(it.scale); }, { shadow: false });
-    data.ferns.forEach((_, i) => remember(slots.fern, i, mesh, i));
-    group.add(mesh); }
+  chunked(group, patches, fernGeometry(), fernMat, data.ferns, (it, p, q, s) => { p.set(it.x, it.y, it.z); yawQ(q, it.rot); s.setScalar(it.scale); }, { shadow: false }, (i, mesh, k) => remember(slots.fern, i, mesh, k));
 
   // grass: split into chunks so far-away chunks can be hidden
   const grassChunks = [];
   if (data.grass.length) {
     const grassMat = addWind(new THREE.MeshStandardMaterial({ map: T.grassTuft, alphaTest: 0.4, side: THREE.DoubleSide, roughness: 1, vertexColors: true }), 0.62, 0, 'grass');
-    const geo = grassGeometry(), CH = 48, buckets = new Map();
+    const geo = grassGeometry(), buckets = new Map();
     for (const g of data.grass) { const k = Math.floor(g.x / CH) + ':' + Math.floor(g.z / CH); if (!buckets.has(k)) buckets.set(k, []); buckets.get(k).push(g); }
     const c = new THREE.Color(), r = rng(600);
     for (const list of buckets.values()) {
@@ -293,13 +307,14 @@ export function createVegetation(scene, data, T, quality) {
     }
   }
   scene.add(group);
-  const grassFar = quality.grassDistance, camXZ = new THREE.Vector2();
+  const grassFar = quality.grassDistance, camXZ = new THREE.Vector2(), plantFar = quality.plantDistance || 300;
   return {
     group,
     update(time, cam) {
       windUniforms.uTime.value = time;
       camXZ.set(cam.x, cam.z);
       for (const m of grassChunks) m.visible = m.userData.centre.distanceTo(camXZ) < grassFar;
+      for (const m of patches) m.visible = m.userData.centre.distanceTo(camXZ) < plantFar + CH * 0.7;
     },
     setWind(w) { windUniforms.uWind.value = w; },
     /** kind: 'bush' (leaves taken: smaller), 'berry' (berries hidden), 'fern' (cut: small). harvested=false restores it. */

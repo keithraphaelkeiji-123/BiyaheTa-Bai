@@ -6,7 +6,7 @@ import { scatter, colliderGrid } from './core/scatter.js';
 import { createStore, QUALITY, pickQuality } from './core/store.js';
 import { createInput } from './core/input.js';
 import { createAudio } from './core/audio.js';
-import { JOURNAL } from './core/story.js';
+import { JOURNAL, OBJECTIVES } from './core/story.js';
 import { LAKE } from './core/island.js';
 import { makeTextures } from './world/textures.js';
 import { createSky } from './world/sky.js';
@@ -187,16 +187,43 @@ async function boot() {
   }
   function toTitle() {
     saveNow(); ui.closePanels(); ui.hide('hud'); input.setEnabled(false); G.mode = 'title';
-    document.getElementById('btnContinue').hidden = !store.hasSave();
+    refreshTitle();
     ui.show('title');
   }
   // ---------- menu buttons ----------
   const $ = id => document.getElementById(id);
-  $('btnContinue').addEventListener('click', () => { const s = store.loadGame(); if (s) startGame(s); });
-  $('btnNew').addEventListener('click', () => {
-    if (store.hasSave()) ui.confirm('START A NEW GAME?', 'Your saved game on this device will be replaced.', () => { store.deleteSave(); startGame(null); });
-    else startGame(null);
-  });
+  // ---------- save slots (stage 7): CONTINUE takes the latest one; NEW GAME and LOAD GAME show all three ----------
+  const objTitle = i => (OBJECTIVES[Math.max(0, Math.min(OBJECTIVES.length - 1, i))] || {}).title || '';
+  const slotText = g => 'Day ' + g.day + ' · ' + (g.rescued ? 'Rescued!' : objTitle(g.objective)) + ' · ' + g.found + '/6 places · ' + Math.round(g.played / 60) + ' min played';
+  function refreshTitle() {
+    const n = store.latest(), g = n && store.slots()[n - 1];
+    $('btnContinue').hidden = !g; $('btnLoad').hidden = !g;
+    $('continueInfo').textContent = g ? 'Slot ' + n + ' · Day ' + g.day + ' · ' + (g.rescued ? 'Rescued!' : objTitle(g.objective)) : '';
+  }
+  function openSlots(mode) {
+    $('slotsTitle').textContent = mode === 'new' ? 'NEW GAME: CHOOSE A SLOT' : 'LOAD GAME';
+    const list = $('slotList'); list.textContent = '';
+    store.slots().forEach((g, i) => {
+      const n = i + 1, b = document.createElement('button');
+      b.className = 'slot-row' + (g ? '' : ' empty'); b.id = 'slot' + n;
+      const t = document.createElement('b'); t.textContent = 'Slot ' + n; b.appendChild(t);
+      const d = document.createElement('span'); d.textContent = g ? slotText(g) : 'Empty slot'; b.appendChild(d);
+      if (mode === 'load' && !g) b.disabled = true;
+      b.addEventListener('click', () => {
+        if (mode === 'load') { store.setSlot(n); const s = store.loadGame(n); if (s) { ui.hide('slots'); startGame(s); } return; }
+        const go = () => { store.deleteSave(n); store.setSlot(n); ui.hide('slots'); startGame(null); };
+        if (g) ui.confirm('REPLACE SLOT ' + n + '?', 'The game saved in slot ' + n + ' (' + slotText(g) + ') will be replaced by a new game.', go); else go();
+      });
+      list.appendChild(b);
+    });
+    ui.show('slots');
+  }
+  $('btnContinue').addEventListener('click', () => { const n = store.latest(); if (!n) return; store.setSlot(n); const s = store.loadGame(n); if (s) startGame(s); });
+  $('btnNew').addEventListener('click', () => { if (!store.hasSave()) { store.setSlot(1); startGame(null); } else openSlots('new'); });
+  $('btnLoad').addEventListener('click', () => openSlots('load'));
+  $('btnSlotsBack').addEventListener('click', () => ui.hide('slots'));
+  $('btnHelp').addEventListener('click', () => ui.openHelp(null));
+  $('btnHelpP').addEventListener('click', () => { ui.hide('pause'); ui.openHelp(() => ui.show('pause')); });
   $('btnSettingsT').addEventListener('click', () => ui.openSettings(null));
   $('btnCredits').addEventListener('click', () => ui.show('credits'));
   $('btnResume').addEventListener('click', resume);
@@ -235,7 +262,7 @@ async function boot() {
   addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight, false); });
 
   // ---------- title screen ----------
-  $('btnContinue').hidden = !store.hasSave();
+  refreshTitle();
   ui.hide('loading'); ui.show('title');
   const titleCentre = new THREE.Vector3((L.spawn.x + L.wreck.x) / 2, 0, (L.spawn.z + L.wreck.z) / 2);
 

@@ -90,7 +90,8 @@ export function createGame(env) {
       // saved deep in the chamber: you continue at the top of the stairs
       ...(UNDER.on ? { x: STAIRS.top.x + 1.4, z: STAIRS.top.z } : {}) };
   }
-  const saveNow = () => store.saveGame(snapshot());
+  let warned = false;   // tell the player once if the device refuses to save (storage full or blocked)
+  const saveNow = () => { const ok = store.saveGame(snapshot()); if (!ok && !warned) { warned = true; ui.toast('This device could not save your game: its storage may be full or blocked', true); } if (ok) warned = false; return ok; };
 
   // ---------- the world: things taken and growing back ----------
   function applyTaken(id, isTaken) {
@@ -134,7 +135,9 @@ export function createGame(env) {
         G.stats.picked = Math.max(G.stats.picked, save.picked.filter(id => !id.startsWith('note-')).length);
       }
       for (const id of G.notes) if (!isTaken(id)) take(id, -1);
-      player.place(save.x, save.z, save.yaw);
+      // a damaged save, or a spot out in the sea: start again on the beach (the bag and progress are kept)
+      const lost = save.x === null || save.z === null || (!island.inLake(save.x, save.z) && island.heightAt(save.x, save.z) < SEA - 0.3);
+      if (lost) player.place(L.spawn.x, L.spawn.z, L.spawn.yaw); else player.place(save.x, save.z, save.yaw);
       G.walked = 99;
     } else player.place(L.spawn.x, L.spawn.z, L.spawn.yaw);
     explore.load(G);
