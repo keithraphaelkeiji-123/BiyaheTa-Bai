@@ -1013,6 +1013,19 @@ await test('graphics: medium quality draws through the camera stage (glow, colou
   assert.deepStrictEqual(page.errors, []);
 });
 
+await test('the castaway (version 1.3): stubble and a tropical shirt; on medium he reflects the sky; the sea makes him wet and he dries on land', async () => {
+  const { page } = await open({ settings: { quality: 'medium' } });
+  await newGame(page);
+  const mats = await page.evaluate(() => { const out = {}; window.__LI.hero.root.traverse(o => { if (o.isMesh) out[o.material.name] = o.material.type; }); return out; });
+  assert.strictEqual(mats['Skin'], 'MeshPhysicalMaterial'); assert.strictEqual(mats['Short-sleeve resort shirt'], 'MeshPhysicalMaterial');
+  await page.waitForFunction(() => window.__LI.looks().env);
+  await page.evaluate(() => { const L = window.__LI, s = L.data.landmarks.spawn, a = Math.atan2(s.x, s.z); for (let r = 175; r < 240; r += 2) { const x = Math.sin(a) * r, z = Math.cos(a) * r; if (L.island.heightAt(x, z) < -3) { L.player.place(x, z, a); break; } } });
+  await page.waitForFunction(() => window.__LI.looks().wet === 1, null, { timeout: 60000 });
+  await page.evaluate(() => { const s = window.__LI.data.landmarks.spawn; window.__LI.player.place(s.x, s.z, 0); window.__LI.atmos.force = 'sunny'; });
+  await page.waitForFunction(() => window.__LI.looks().wet < 0.97, null, { timeout: 90000 });
+  assert.deepStrictEqual(page.errors, []);
+});
+
 await browser.close(); server.close();
 console.log(`\n${passed} passed, ${failed} failed`);
 if (failed) process.exitCode = 1;

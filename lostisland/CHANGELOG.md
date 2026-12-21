@@ -2,6 +2,41 @@
 
 Newest first. Each entry is the full summary of one round of work.
 
+## Version 1.3: a better-looking castaway (December 21, 2026)
+**Game: a new look for the castaway**
+- He was rebuilt with the same character tool as before (ara3d, free MakeHuman data), from the same character file, so his body, size and animations stay the same. New:
+  - **Stubble.** He has been stranded for days.
+  - **A light sun tan**, dark brown eyes and a slightly more defined face.
+  - **A colourful tropical-print shirt** (teal with yellow flowers) instead of the plain beige one. It stands out from the sand and the jungle, while the blue-grey shorts stay.
+- I also tried a torn, dirty shirt (it looked blotchy) and a short beard (it made the model 30 MB, far too big for phones). Neither was used.
+
+**Game: better light on him**
+- **Tree shadows now fall on him.** Before, he stayed fully lit under the trees, which made him look pasted in. (Medium and High.)
+- **Clothes** have a soft fabric sheen, and his **eyes** a small wet glint.
+- **A thin warm rim of light** outlines him, so he stands out from the background like a game character.
+- **Sky reflections** (Medium and High): a small picture of the current sky, refreshed every 12 seconds, gently lights his eyes, hair and clothes.
+- **He gets wet:** after swimming or in the rain, his skin, hair and clothes look darker and shinier. They dry in about a minute.
+- Low graphics keeps simpler materials, for speed.
+
+**Bugs found and fixed while building it**
+- My first try made him **too bright and washed out**: the sky picture lit him a second time, on top of the sky light.
+- My second try made his **skin pale and greyish-blue and his eyes look blank white**. I compared every step side by side and removed what didn't clearly look better: skin keeps its original finish, and the eye glint is now small.
+- The new model was at first **missing the sitting animation** used when you rest. I spotted it before it went in, and it's included.
+
+**Tests**
+- Logic tests: 53, all pass. They check that the new model has its skeleton, every animation the game plays and its licence.
+- Browser tests: 39, up from 38. The new one checks:
+  - On Medium his materials are upgraded and he gets the sky picture.
+  - Swimming makes him fully wet, and on land he starts to dry.
+- Results: 53 logic tests and 39 browser tests, all pass on this computer. GitHub build: CHECKING
+
+**Not done or not checked**
+- **Speed on real phones:** I couldn't measure it here. The new model is about the same size as before (8.4 MB, was 8.0 MB). Sky reflections and shadows on him cost a little extra on Medium and High.
+- **His face is still a generated MakeHuman face.** Close up, it can't match the hand-made faces of big studio games.
+
+**What you need to do**
+- Nothing. If you prefer the torn shirt, a different shirt colour or a beard, tell me and I'll change it.
+
 ## Version 1.2: cinematic graphics (December 21, 2026)
 You asked for graphics like Genshin Impact and GTA 6. To be honest: those games were made by huge teams for consoles and gaming PCs, and a browser game that also has to run on phones can't fully match them. What I added is the biggest step in that direction: the "camera stage" that big games use to make a picture look like film.
 

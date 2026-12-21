@@ -31,4 +31,7 @@ Built with the ara3d command-line tool (version 0.30.0, MIT licence; character d
 from the character file castaway-recipe.json in this folder:
 
   ARA3D_DATA=<ara3d-data>/assets ara3d export --params castaway-recipe.json --formats glb --detail medium \
-    --animations idle,walk,run,crouch,jump_start,jump_air,jump_land,swim_freestyle,tread_water,pick_up,sword_slash,hit,knockdown,sleep
+    --animations idle,walk,run,crouch,jump_start,jump_air,jump_land,swim_freestyle,tread_water,pick_up,sword_slash,hit,knockdown,sleep,sit_passenger
+
+Version 1.3 of the game: rebuilt from the same character file with stubble, a sun tan (skinTint),
+dark brown eyes, a little more defined face (attractiveness 0.72) and a tropical-print shirt.

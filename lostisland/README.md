@@ -164,6 +164,12 @@ Changing it in Settings saves the game and reloads the page.
   then bite. Your camp (campfire, shelter, hut) is always safe. New: roast boar (the best meal), the hide vest
   (3 hide + 2 rope: a third less harm while it is in your bag) and the Hunter task. Logic in `js/core/danger.js`,
   3D in `js/world/danger.js`.
+- **Cinematic graphics (1.2)** and **a better-looking castaway (1.3):** rebuilt with the ara3d tool from the same
+  character file, now with stubble, a light sun tan, dark brown eyes, a more defined face and a tropical-print
+  shirt (`assets/castaway-recipe.json`). In the game (`js/player/model-character.js`) tree shadows fall on him, the
+  clothes have a soft fabric sheen, the eyes a small wet glint, a thin warm rim of light outlines him, and on
+  Medium/High he reflects a small picture of the sky (refreshed every 12 s). Skin, clothes and hair look wet after
+  swimming or in the rain and dry in about a minute.
 - **Difficulty (Easy / Normal / Hard)**, chosen at NEW GAME and kept in the save (old saves: Normal). Easy: needs
   drain at 0.6×, animals do half harm. Hard: needs at 1.4×, animals do 1.5× harm and notice you sooner, and passing
   out leaves your bag where you fell (shown on the map; washed up by the start beach if you were swimming).
