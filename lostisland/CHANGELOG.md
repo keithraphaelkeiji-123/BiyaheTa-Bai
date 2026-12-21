@@ -2,6 +2,64 @@
 
 Newest first. Each entry is the full summary of one round of work.
 
+## Version 1.1: danger, hunting and difficulty (December 21, 2026)
+**Game: dangerous animals**
+- **Wild boars** (7) roam the jungle.
+  - Come within about 10 m and one grunts and scrapes the ground (your warning), then charges. If it reaches you it slams into you, knocks you back, and then backs off.
+  - **Hunting:** hold the fishing spear and press the action button (E, or the hand button on phones) as it comes: "Strike the boar". Two hits and you get **2 raw boar meat and a boar hide**.
+  - **A torch** in your hand makes boars back away.
+  - Boars come back about 6 minutes later.
+- **Snakes** (9) hide in the jungle grass, **only at night**. They are black with yellow bands, like the Philippine mangrove snake.
+  - Walk near one and it hisses (your warning). Step right up to it and it bites.
+  - A bite hurts and **poisons** you: your health slowly drops for about 25 seconds, and the health bar turns green.
+  - A torch makes snakes slither away, and the spear can kill them ("Kill the snake").
+- **Sharks:** swim out into deep sea water and after a few seconds a fin appears and circles closer. Stay out there and the shark bites. Get back to the shallows and it leaves.
+- **Your camp is safe:** no animal comes within about 14 m of a campfire, shelter or hut. The start beach and the shipwreck have no boars or snakes, so the first minutes are calm.
+- Animals don't follow you while you swim, and there are none in the chamber under the ruins.
+
+**Game: hunting rewards**
+- **Roast boar:** cook raw boar meat on a campfire. It's now the most filling food in the game (food +45). Raw meat hurts your stomach, like raw fish.
+- **Hide vest** (new recipe: 3 boar hide and 2 rope, after the spear). Keep it in your bag and every bite and charge does a third less harm.
+- **New island task "Hunter":** hunt 3 wild boars. Reward: 2 roast boar and 2 rope.
+- The RESCUED screen now also shows "Wild boars hunted" and your difficulty.
+
+**Game: difficulty (chosen at NEW GAME)**
+- **Easy:** hunger and thirst go down at 60% speed. Animals do half the harm and notice you later.
+- **Normal:** as before.
+- **Hard:** hunger and thirst go down 40% faster. Animals do 50% more harm and notice you sooner.
+  - **Pass out and your bag stays where you fell.** Go back and pick it up ("Pick up your lost bag"). It shows on the map.
+  - If you were swimming, it washes up by the start beach. If you were underground, it's at the top of the stairs.
+  - The tool in your hand is kept.
+- The difficulty is saved with each game, and the LOAD GAME list shows it.
+- Saved games from before this update play on Normal.
+- HOW TO PLAY has a new "Danger" paragraph. The title says Version 1.1.
+
+**Sounds:** a boar's grunt and squeal, a snake's hiss, and a warning sound for the shark.
+
+**Bugs found and fixed while building it**
+- The first snakes were too thin to see at night (7 cm wide). They're now thicker and banded black and yellow, so they show up in the torchlight.
+- The shark fin was too small to notice. It's now 1.7 times bigger.
+- Choosing NEW GAME in a used slot used to delete the old game straight away. Now it is only replaced once you pick a difficulty, so BACK keeps it safe.
+
+**Tests**
+- Logic tests: 52, up from 47, all pass. The 5 new ones check:
+  - boars: where they live, the grunt-charge-hit order, the torch, the camp and swimming keeping you safe, two spear hits, coming back
+  - snakes: only at night, hiss before bite, the torch
+  - the shark: circles, bites, leaves, never in the shallows
+  - difficulty: needs speed, harm, poison wearing off, the hide vest, the Hunter task
+- Browser tests: 2 new ones.
+  - Hard: a real boar charge, killing a boar with the spear, a snake bite with poison, the torch, a shark bite, and passing out with the bag left behind and picked up again.
+  - Easy: less harm and slower needs. Also cooking boar meat at a campfire, and an old save playing on Normal.
+  - The phone test now also checks that the difficulty screen fits. All the older tests now pick a difficulty when they start a new game.
+- Results: 52 logic tests and 37 browser tests, all pass on this computer. The GitHub build for this work passed (checked).
+
+**Not done or not checked**
+- Real phones: I couldn't measure speed or try the touch controls against a charging boar here. The test browser runs at about 1 frame per second.
+- The other ideas (farming and cooking, Filipino language, game websites, an Android app) aren't started yet.
+
+**What you need to do**
+- Nothing. Try Hard if you want a real fight, and tell me if the boars feel too strong or too weak.
+
 ## Stage 7: polish, version 1.0 (December 21, 2026)
 **Game: menus and saving**
 - **Main menu** finished:

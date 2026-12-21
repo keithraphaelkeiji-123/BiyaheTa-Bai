@@ -2,6 +2,7 @@
 // drinking, resting and falling. Balanced to be forgiving: thirst empties in about 20 minutes of play, hunger in
 // about 30. Plain maths (tested in Node).
 import { ITEMS } from './items.js';
+import { POISON_RATE } from './danger.js';
 
 export const RATES = {
   hunger: 100 / (30 * 60),        // per second
@@ -21,17 +22,18 @@ export const AFTER_COLLAPSE = { health: 60, hunger: 45, thirst: 45, energy: 60 }
 const clamp = v => Math.max(0, Math.min(100, v));
 const num = (v, d) => (typeof v === 'number' && Number.isFinite(v) ? clamp(v) : d);
 
-export function createSurvival(saved) {
+/** saved: the saved needs; needsRate: how fast hunger and thirst go down (difficulty: 0.6 easy, 1, 1.4 hard) */
+export function createSurvival(saved, needsRate = 1) {
   const s = {
     health: num(saved && saved.health, START.health), hunger: num(saved && saved.hunger, START.hunger),
     thirst: num(saved && saved.thirst, START.thirst), energy: num(saved && saved.energy, START.energy),
-    hurtT: 99, warned: {}, events: []
+    poison: Math.max(0, Math.min(60, num(saved && saved.poison, 0))), hurtT: 99, warned: {}, events: [], needsRate
   };
 
   /** activity: { running, moving, swimming, swimFast, resting, jumped } */
   s.update = function (dt, a) {
     s.events.length = 0;
-    const run = a.running && a.moving ? RATES.runFactor : 1;
+    const run = (a.running && a.moving ? RATES.runFactor : 1) * s.needsRate;
     s.hunger = clamp(s.hunger - RATES.hunger * run * dt);
     s.thirst = clamp(s.thirst - RATES.thirst * run * dt);
     // energy: spent by running, swimming and jumping; rest restores it fastest
@@ -48,6 +50,7 @@ export function createSurvival(saved) {
     if (s.hunger <= 0) dmg += RATES.starve;
     if (s.thirst <= 0) dmg += RATES.dehydrate;
     if (a.swimming && s.energy <= 0) dmg += RATES.exhaustedSwim;
+    if (s.poison > 0) { s.poison = Math.max(0, s.poison - dt); dmg += POISON_RATE; if (s.poison === 0) s.events.push({ type: 'cured' }); }
     if (dmg > 0) s.damage(dmg * dt, 'needs', true);
     else if (s.hunger > 40 && s.thirst > 40 && s.hurtT > 5) s.health = clamp(s.health + RATES.healthRegen * dt);
     if (a.cozy && dmg === 0 && s.hunger > 20 && s.thirst > 20) s.health = clamp(s.health + RATES.cozyHeal * dt);
@@ -81,7 +84,7 @@ export function createSurvival(saved) {
   };
   s.drink = function () { s.thirst = clamp(s.thirst + RATES.drink); };
   s.canRun = () => s.energy > 8;
-  s.reset = function (v = AFTER_COLLAPSE) { Object.assign(s, { ...v, hurtT: 99, warned: {} }); };
-  s.toJSON = () => ({ health: s.health, hunger: s.hunger, thirst: s.thirst, energy: s.energy });
+  s.reset = function (v = AFTER_COLLAPSE) { Object.assign(s, { ...v, hurtT: 99, warned: {}, poison: 0 }); };
+  s.toJSON = () => ({ health: s.health, hunger: s.hunger, thirst: s.thirst, energy: s.energy, poison: s.poison });
   return s;
 }

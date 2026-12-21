@@ -19,6 +19,7 @@ import { advanceClock, skyAt, phaseName, clockText, isNight, START_HOUR, MINUTES
 import { forecast, weatherAt, KINDS } from '../web/js/core/weather.js';
 import { crabSpots, updateCrab, CRAB } from '../web/js/core/wildlife.js';
 import { QUESTS, progress, newlyDone } from '../web/js/core/quests.js';
+import { DIFFICULTY, DIFF_IDS, diff, BOAR, SNAKE, SHARK, boarSpots, snakeSpots, updateBoar, hitBoar, respawnAnimals, updateSnake, createShark, updateShark, animalDamage, POISON_RATE } from '../web/js/core/danger.js';
 import { CHAMBER, STAIRS, HEART, RING_SPOT, RADIO, POUCH_IDS, inChamber, UNDER } from '../web/js/core/places.js';
 import { storeSize } from '../web/js/core/structures.js';
 import { PLACES, PATHS, MARKS, LOOT, PAGES, JETTY, deckAt, pathDistance, along, canOpenRuins, newlyFound, interiorAt, PATH_WIDTH } from '../web/js/core/places.js';
@@ -346,7 +347,7 @@ test('gathering places: berry bushes, ferns and palms exist; sticks lie under tr
 test('saves: stage 2 fields are cleaned; a stage 1 save keeps working', () => {
   const c = cleanSave({ v: 1, taken: { 'bush-3': 120, 'note-captain-1': -50, '__proto__': 1, 'x': 2 }, stats: { ate: 2, drank: 'a' }, inv: { slots: [] }, surv: 5 });
   assert.deepStrictEqual(c.taken, { 'bush-3': 120, 'note-captain-1': -1 });
-  assert.deepStrictEqual(c.stats, { picked: 0, ate: 2, drank: 0, collapses: 0, cooked: 0, slept: 0, fish: 0, crabs: 0, pouches: 0 });
+  assert.deepStrictEqual(c.stats, { picked: 0, ate: 2, drank: 0, collapses: 0, cooked: 0, slept: 0, fish: 0, crabs: 0, pouches: 0, boars: 0, snakes: 0, bites: 0 });
   assert.strictEqual(c.surv, null);
   const old = cleanSave({ v: 1, x: 3, z: 4, picked: ['coconut-3', 'note-captain-1'], notes: ['note-captain-1'], counts: { coconut: 2 }, objective: 3 });
   assert.deepStrictEqual(old.picked, ['coconut-3', 'note-captain-1']); assert.strictEqual(old.counts.coconut, 2); assert.strictEqual(old.inv, null);
@@ -356,10 +357,10 @@ test('saves: stage 2 fields are cleaned; a stage 1 save keeps working', () => {
 // ---------- stage 3: crafting and building ----------
 const fullInv = () => { const inv = createInventory(); for (const [id, n] of [['stone', 20], ['fiber', 30], ['driftwood', 8], ['leaves', 30], ['stick', 8], ['wood', 30], ['coconut', 3]]) add(inv, id, n); return inv; };
 
-test('recipes: the 8 from the brief plus 6 advanced ones exist, each makes a real item with a cost and a time; unlocks form a path', () => {
-  assert.strictEqual(RECIPES.length, 14);
+test('recipes: the 8 from the brief plus 7 advanced ones exist, each makes a real item with a cost and a time; unlocks form a path', () => {
+  assert.strictEqual(RECIPES.length, 15);
   const makes = RECIPES.map(r => r.makes).sort();
-  assert.deepStrictEqual(makes, ['axe', 'bedKit', 'campfireKit', 'chestKit', 'flask', 'knife', 'rod', 'shelterKit', 'rope', 'torch', 'spear', 'hutKit', 'bigChestKit', 'signalKit'].sort());
+  assert.deepStrictEqual(makes, ['axe', 'bedKit', 'campfireKit', 'chestKit', 'flask', 'knife', 'rod', 'shelterKit', 'rope', 'torch', 'spear', 'hutKit', 'bigChestKit', 'signalKit', 'vest'].sort());
   for (const r of RECIPES) {
     assert.ok(ITEM_DEFS[r.makes] && r.time > 0 && Object.keys(r.needs).length, r.id);
     Object.keys(r.needs).forEach(id => assert.ok(ITEM_DEFS[id], r.id + ' needs ' + id));
@@ -458,8 +459,8 @@ test('food from crafting: cooked fish is the best meal; raw fish hurts a little;
   const before = s.health; s.eat('rawfish'); assert.strictEqual(s.health, before - ITEM_DEFS.rawfish.food.harm);
   s.eat('waterflask'); assert.ok(s.thirst >= 30 + 30);
   assert.strictEqual(ITEM_DEFS.waterflask.after, 'flask');
-  const best = Object.entries(ITEM_DEFS).filter(([, d]) => d.food).sort((a, b) => b[1].food.hunger - a[1].food.hunger)[0][0];
-  assert.strictEqual(best, 'cookedfish');
+  const order = Object.entries(ITEM_DEFS).filter(([, d]) => d.food).sort((a, b) => b[1].food.hunger - a[1].food.hunger).map(e => e[0]);
+  assert.deepStrictEqual(order.slice(0, 2), ['cookedmeat', 'cookedfish'], 'roast boar (you have to hunt it) beats fish');
 });
 
 test('resting by a fire or in a shelter heals and restores energy faster than resting in the open', () => {
@@ -679,6 +680,75 @@ test('stage 7: three save slots; the old save is slot 1; empty slots are empty; 
   st.deleteSave(2); assert.strictEqual(st.slots()[1], null); assert.strictEqual(st.latest(), 1);
   st.setSlot(9); assert.strictEqual(st.slot, 3, 'slot numbers are kept in range');
   assert.strictEqual(cleanSettings({ touchSens: 9 }).touchSens, 2.5);
+});
+
+test('danger: boars live in the jungle away from the start beach; one notices you, grunts, charges and hits, then backs off', () => {
+  const spawn = landmarks(island).spawn;
+  const boars = boarSpots(island, [{ x: spawn.x, z: spawn.z, r: 40 }]);
+  assert.strictEqual(boars.length, BOAR.count);
+  for (const b of boars) { assert.ok(island.heightAt(b.x, b.z) > 3); assert.ok(Math.hypot(b.x - spawn.x, b.z - spawn.z) > 40); }
+  const b = { ...boars[0], home: { ...boars[0].home } }, P = { x: b.x + 6, z: b.z, mode: 'ground' }, ev = [];
+  for (let i = 0; i < 400 && !ev.includes('hit'); i++) { const e = updateBoar(b, { player: P, dt: 1 / 30, island, random: () => 0.5 }); if (e) ev.push(e); }
+  assert.deepStrictEqual(ev, ['grunt', 'hit'], 'grunt first (a warning), then the hit');
+  assert.strictEqual(b.state, 'flee'); assert.ok(b.cool > 0, 'it backs off for a while');
+});
+
+test('danger: a torch in hand or your camp keeps boars away; the spear kills one in two hits; it comes back later', () => {
+  const [b0] = boarSpots(island);
+  const fresh = () => ({ ...b0, home: { ...b0.home }, state: 'idle', t: 1 });
+  let b = fresh(), P = { x: b0.x + 5, z: b0.z, mode: 'ground' };
+  assert.strictEqual(updateBoar(b, { player: P, dt: 0.05, island, torch: true }), 'flee');
+  b = fresh(); assert.strictEqual(updateBoar(b, { player: P, dt: 0.05, island, safe: [{ x: P.x, z: P.z }] }), null, 'safe at camp');
+  b = fresh(); assert.strictEqual(updateBoar(b, { player: { ...P, mode: 'swim' }, dt: 0.05, island }), null, 'not while you swim');
+  b = fresh();
+  assert.strictEqual(hitBoar(b, P), 'hurt'); assert.strictEqual(b.state, 'flee');
+  assert.strictEqual(hitBoar(b, P), 'dead'); assert.ok(b.dead);
+  assert.strictEqual(updateBoar(b, { player: P, dt: 0.05, island }), null, 'a dead boar does nothing');
+  b.back = 100; respawnAnimals([b], 50, BOAR.hp); assert.ok(b.dead);
+  respawnAnimals([b], 100, BOAR.hp); assert.ok(!b.dead); assert.strictEqual(b.hp, BOAR.hp); assert.strictEqual(b.x, b0.home.x);
+});
+
+test('danger: snakes only at night: a hiss first, a bite if you walk right up; a torch scares them off', () => {
+  const snakes = snakeSpots(island);
+  assert.strictEqual(snakes.length, SNAKE.count);
+  const s = { ...snakes[0] }, at = d => ({ x: s.x + d, z: s.z, mode: 'ground' });
+  assert.strictEqual(updateSnake(s, { player: at(1), night: false, dt: 0.1 }), null, 'asleep by day');
+  assert.strictEqual(updateSnake(s, { player: at(4), night: true, dt: 0.1 }), 'hiss');
+  assert.strictEqual(updateSnake(s, { player: at(3), night: true, dt: 0.1 }), null, 'one hiss is enough');
+  assert.strictEqual(updateSnake(s, { player: at(1), night: true, dt: 0.1 }), 'bite');
+  assert.ok(s.gone > 0, 'it slithers off after biting');
+  const s2 = { ...snakes[1] };
+  assert.strictEqual(updateSnake(s2, { player: { x: s2.x + 1, z: s2.z, mode: 'ground' }, night: true, torch: true, dt: 0.1 }), 'flee');
+});
+
+test('danger: the shark circles when you swim in deep sea water, bites if you stay, and leaves when you get out', () => {
+  const sh = createShark(), deep = { player: { mode: 'swim' }, depth: 5, dt: 0.1 }, ev = [];
+  for (let i = 0; i < 200; i++) { const e = updateShark(sh, deep); if (e) ev.push(e); if (e === 'bite') break; }
+  assert.deepStrictEqual(ev, ['fin', 'bite']);
+  const sh2 = createShark(); for (let i = 0; i < 70; i++) updateShark(sh2, deep);
+  assert.strictEqual(sh2.state, 'circling');
+  let gone = false; for (let i = 0; i < 100; i++) if (updateShark(sh2, { player: { mode: 'ground' }, depth: 0, dt: 0.1 }) === 'gone') gone = true;
+  assert.ok(gone && sh2.state === 'away');
+  const sh3 = createShark(); for (let i = 0; i < 300; i++) assert.strictEqual(updateShark(sh3, { player: { mode: 'swim' }, depth: 1, dt: 0.1 }), null, 'never in the shallows');
+});
+
+test('difficulty: easy is gentler, hard is harsher; poison hurts until it wears off; the hide vest softens hits', () => {
+  assert.deepStrictEqual(DIFF_IDS, ['easy', 'normal', 'hard']);
+  assert.strictEqual(diff('nonsense'), DIFFICULTY.normal);
+  assert.ok(animalDamage(20, diff('easy')) < animalDamage(20, diff('normal')) && animalDamage(20, diff('normal')) < animalDamage(20, diff('hard')));
+  assert.ok(animalDamage(20, diff('normal'), true) < animalDamage(20, diff('normal')));
+  assert.ok(DIFFICULTY.hard.dropBag && !DIFFICULTY.normal.dropBag);
+  const easy = createSurvival(null, diff('easy').needs), hard = createSurvival(null, diff('hard').needs);
+  for (let i = 0; i < 600; i++) { easy.update(0.1, {}); hard.update(0.1, {}); }
+  assert.ok(easy.hunger > hard.hunger && easy.thirst > hard.thirst);
+  const s = createSurvival({ health: 80, hunger: 90, thirst: 90 }); s.poison = 10;
+  for (let i = 0; i < 50; i++) s.update(0.1, {});
+  assert.ok(Math.abs(s.health - (80 - 5 * POISON_RATE)) < 0.01, 'poison: ' + s.health);
+  for (let i = 0; i < 60; i++) s.update(0.1, {});
+  assert.strictEqual(s.poison, 0);
+  assert.strictEqual(createSurvival(s.toJSON()).poison, 0);
+  assert.strictEqual(createSurvival({ poison: 9e9 }).poison, 60, 'saved poison is kept in range');
+  assert.ok(QUESTS.some(q => q.id === 'hunter'));
 });
 
 console.log(`\n${passed} passed, ${failed} failed`);

@@ -71,6 +71,7 @@ export function createMap(island) {
     }
     for (const [id, m] of Object.entries(MARKS)) if (G.marks.includes(id)) { g.beginPath(); g.arc(px(m.x), pz(m.z), 4, 0, Math.PI * 2); g.fillStyle = '#4fd8ff'; g.fill(); }
     if (home) { g.fillStyle = '#c0392b'; g.fillRect(px(home.x) - 5, pz(home.z) - 5, 10, 10); g.strokeStyle = '#2a1404'; g.lineWidth = 2; g.strokeRect(px(home.x) - 5, pz(home.z) - 5, 10, 10); }
+    if (G.dropped) { marker(G.dropped.x, G.dropped.z, '#f2c14e', 6); text('Your lost bag', px(G.dropped.x), pz(G.dropped.z) - 12); }
     // you: an arrow pointing the way you face
     g.save(); g.translate(px(player.x), pz(player.z)); g.rotate(Math.PI - player.yaw);
     g.beginPath(); g.moveTo(0, -12); g.lineTo(8, 9); g.lineTo(0, 4); g.lineTo(-8, 9); g.closePath();

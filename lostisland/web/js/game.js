@@ -4,6 +4,7 @@
 // main.js builds the world and calls update() every frame while playing.
 import { ITEMS } from './core/items.js';
 import { createInventory, add, remove, count, bagCount, canAdd, total, toJSON } from './core/inventory.js';
+import { diff, animalDamage, BOAR, SNAKE, SHARK } from './core/danger.js';
 import { craft } from './core/recipes.js';
 import { createSurvival, AFTER_COLLAPSE } from './core/survival.js';
 import { JOURNAL, SOURCE, ITEM_REGROW, advance, objectiveText } from './core/story.js';
@@ -18,6 +19,7 @@ import { createMap } from './map-ui.js';
 
 const $ = id => document.getElementById(id);
 
+const DROP_SLOTS = 40;   // a bag left behind on Hard (big enough to hold two bags' worth)
 const freshStory = () => ({ ringSeen: false, beaconOff: false, radioFixed: false, called: false, signalLit: false, rescued: false, endSeen: false });
 
 export function createGame(env) {
@@ -32,7 +34,7 @@ export function createGame(env) {
     inv: createInventory(), surv: createSurvival(), crafted: {}, built: {}, cozy: null, held: null,
     saveTimer: 0, regrowTimer: 0, hudTimer: 0, near: null, pending: null, edgeTimer: 0, swimTimer: 0, resting: false, hintTimer: {},
     found: [], marks: [], ruinsOpen: false, hour: START_HOUR, day: 1, rainT: 0,
-    story: freshStory(), quests: [], under: false, questT: 0
+    story: freshStory(), quests: [], under: false, questT: 0, difficulty: 'normal', dropped: null, dangerHint: {}
   };
   let invUI = null;
   const camp = createCamp({ ...env, colliders: env.colliders, onChange: () => { hud(); checkObjective(); if (invUI && G.mode === 'bag') invUI.render(); } });
@@ -50,7 +52,7 @@ export function createGame(env) {
   });
   const builtCounts = () => { const o = {}; for (const t of ['campfire', 'shelter', 'chest', 'bed', 'hut', 'bigchest', 'signal']) o[t] = camp.count(t); return o; };
   // island tasks (stage 6): checked every second, rewards go straight into the bag
-  const questState = () => ({ fish: G.stats.fish || 0, crabs: G.stats.crabs || 0, cooked: G.stats.cooked || 0, pouches: G.stats.pouches || 0, found: G.found, places: PLACE_IDS.length, built: builtCounts(), day: G.day, crafted: G.crafted });
+  const questState = () => ({ boars: G.stats.boars || 0, fish: G.stats.fish || 0, crabs: G.stats.crabs || 0, cooked: G.stats.cooked || 0, pouches: G.stats.pouches || 0, found: G.found, places: PLACE_IDS.length, built: builtCounts(), day: G.day, crafted: G.crafted });
   function checkQuests() {
     for (const q of newlyDone(questState(), G.quests)) {
       G.quests.push(q.id);
@@ -86,7 +88,7 @@ export function createGame(env) {
   // ---------- saving ----------
   function snapshot() {
     return { x: player.x, z: player.z, yaw: player.yaw, notes: [...G.notes], taken: G.taken, stats: G.stats, inv: toJSON(G.inv), surv: G.surv.toJSON(), objective: G.objective, played: G.played, crafted: G.crafted, built: camp.toSave(),
-      found: G.found, marks: G.marks, ruinsOpen: G.ruinsOpen, hour: G.hour, day: G.day, story: G.story, quests: G.quests,
+      found: G.found, marks: G.marks, ruinsOpen: G.ruinsOpen, hour: G.hour, day: G.day, story: G.story, quests: G.quests, difficulty: G.difficulty, dropped: G.dropped && { x: G.dropped.x, z: G.dropped.z, inv: toJSON(G.dropped.inv) },
       // saved deep in the chamber: you continue at the top of the stairs
       ...(UNDER.on ? { x: STAIRS.top.x + 1.4, z: STAIRS.top.z } : {}) };
   }
@@ -110,13 +112,16 @@ export function createGame(env) {
   }
 
   // ---------- start / continue ----------
-  function start(save) {
+  function start(save, difficulty = 'normal') {
     // reset the world from any earlier game in this session
     for (const id of Object.keys(G.taken)) applyTaken(id, false);
-    Object.assign(G, { taken: {}, notes: new Set(), objective: 0, walked: 0, played: 0, stats: { picked: 0, ate: 0, drank: 0, collapses: 0 }, resting: false, pending: null, near: null, crafted: {}, cozy: null, held: undefined, found: [], marks: [], ruinsOpen: false, hour: START_HOUR, day: 1, rainT: 0, story: freshStory(), quests: [], under: false, questT: 0 });
+    Object.assign(G, { taken: {}, notes: new Set(), objective: 0, walked: 0, played: 0, stats: { picked: 0, ate: 0, drank: 0, collapses: 0 }, resting: false, pending: null, near: null, crafted: {}, cozy: null, held: undefined, found: [], marks: [], ruinsOpen: false, hour: START_HOUR, day: 1, rainT: 0, story: freshStory(), quests: [], under: false, questT: 0, difficulty: save ? save.difficulty || 'normal' : difficulty, dropped: null, dangerHint: {} });
+    if (env.danger) env.danger.reset();
     camp.endPlace(); camp.stopFishing(); camp.clear();
     G.inv = createInventory(save && save.inv);
-    G.surv = createSurvival(save && save.surv);
+    G.surv = createSurvival(save && save.surv, diff(G.difficulty).needs);
+    if (save && save.dropped) G.dropped = { x: save.dropped.x, z: save.dropped.z, inv: createInventory(save.dropped.inv, DROP_SLOTS) };
+    if (env.danger) env.danger.setDropped(G.dropped);
     if (save) {
       G.played = save.played; G.objective = save.objective; G.stats = { ...save.stats }; G.crafted = { ...save.crafted };
       G.found = [...(save.found || [])]; G.marks = [...(save.marks || [])]; G.ruinsOpen = !!save.ruinsOpen;
@@ -192,12 +197,22 @@ export function createGame(env) {
       const fx = Math.sin(player.yaw), fz = Math.cos(player.yaw);
       for (const d of [1, 1.6, 2.2]) { const x = player.x + fx * d, z = player.z + fz * d, dep = island.waterDepthAt(x, z); if (dep > 0.25 && dep < 1.6) { best = { kind: 'spearfish', x, z, y: island.waterLevelAt(x, z), d }; break; } }
     }
+    // danger: with the spear, a boar or a snake in reach comes first (it matters most)
+    const dz = env.danger;
+    if (dz && spear) {
+      const bo = dz.nearestBoar(player.x, player.z);
+      if (bo) return { kind: 'boar', b: bo.b, d: bo.d };
+      const sn = dz.nearestSnake(player.x, player.z, isNight(G.hour));
+      if (sn) return { kind: 'snake', s: sn.s, d: sn.d };
+    }
+    // the bag you left where you passed out (hard)
+    if (G.dropped) { const d = Math.hypot(G.dropped.x - player.x, G.dropped.z - player.z); if (d < 2 && (!best || d < bd)) best = { kind: 'dropped', d }; }
     return best;
   }
   const label = t => t.kind === 'item' ? ITEMS[t.it.type].verb + ' ' + ITEMS[t.it.type].name.toLowerCase()
     : t.kind === 'source' ? SOURCE[t.s.kind].label + (SOURCE[t.s.kind].needs && G.inv.equip.tool !== SOURCE[t.s.kind].needs ? ' (needs ' + (SOURCE[t.s.kind].needs === 'axe' ? 'an axe' : 'a stick') + ' in hand)' : '')
     : t.kind === 'water' ? (bagCount(G.inv, 'flask') ? 'Drink and fill your flasks' : 'Drink fresh water')
-    : t.kind === 'sea' ? 'Taste the seawater' : t.kind === 'place' ? explore.label(t, G) : t.kind === 'crab' ? (G.inv.equip.tool === 'spear' ? 'Spear the crab' : 'Catch the crab') : t.kind === 'spearfish' ? 'Spear a fish' : camp.label(t, G);
+    : t.kind === 'sea' ? 'Taste the seawater' : t.kind === 'place' ? explore.label(t, G) : t.kind === 'crab' ? (G.inv.equip.tool === 'spear' ? 'Spear the crab' : 'Catch the crab') : t.kind === 'spearfish' ? 'Spear a fish' : t.kind === 'boar' ? 'Strike the boar' : t.kind === 'snake' ? 'Kill the snake' : t.kind === 'dropped' ? 'Pick up your lost bag' : camp.label(t, G);
   // same thing as last frame? (places: the same stone / door / crate, so the hint updates when you walk from one to the next)
   const key = t => t.it || t.s || t.b || t.c || (t.kind === 'place' ? t.what + ':' + (t.id || '') : t.kind);   // spearfish: one target kind
   const sameTarget = (a, b) => (!a && !b) || (a && b && a.kind === b.kind && key(a) === key(b));
@@ -253,6 +268,25 @@ export function createGame(env) {
         if (!canAdd(G.inv, 'rawfish')) { ui.toast('Your bag is full'); return; }
         add(G.inv, 'rawfish', 1); G.stats.fish = (G.stats.fish || 0) + 1; audio.pickup(); ui.toast('+1 Raw fish, speared!'); bagPop();
       } else ui.toast('Missed! The fish dart away. Try again.');
+    } else if (t.kind === 'boar') {
+      const b = t.b;
+      if (b.dead || Math.hypot(b.x - player.x, b.z - player.z) > BOAR.reach + 0.8) { ui.toast('Missed! Wait for it to come closer'); audio.warn(); return; }
+      const r = env.danger.hitBoar(b, player, G.played);
+      audio.squeal(); fx.emit('dust', b.x, island.heightAt(b.x, b.z) + 0.5, b.z);
+      if (r === 'hurt') ui.toast('Hit! The boar runs off squealing. One more strike…');
+      else {
+        G.stats.boars = (G.stats.boars || 0) + 1;
+        const lost = add(G.inv, 'rawmeat', 2) + add(G.inv, 'hide', 1);
+        ui.toast('You hunted a wild boar! +2 Raw boar meat, +1 Boar hide' + (lost ? ' (your bag is full: some was left behind)' : '') + '. Roast the meat on a campfire.', true); bagPop();
+      }
+    } else if (t.kind === 'snake') {
+      env.danger.killSnake(t.s, G.played); G.stats.snakes = (G.stats.snakes || 0) + 1;
+      audio.knock(); ui.toast('The snake is dead. The jungle is a little safer tonight.');
+    } else if (t.kind === 'dropped') {
+      const d = G.dropped; let left = 0;
+      d.inv.slots.forEach((sl, i) => { if (!sl) return; const r = add(G.inv, sl.id, sl.n); d.inv.slots[i] = r ? { id: sl.id, n: r } : null; left += r; });
+      if (!left) { G.dropped = null; env.danger.setDropped(null); }
+      audio.pickup(); bagPop(); ui.toast(left ? 'Your bag is full: some things are still in the lost bag' : 'You got your things back!');
     } else if (t.kind === 'place') {
       if (!explore.use(t, G)) return;
     } else if (t.kind === 'sea') {
@@ -309,6 +343,14 @@ export function createGame(env) {
     camp.endPlace(); G.pending = null; G.resting = false;
     G.mode = 'collapsed'; input.setEnabled(false); G.stats.collapses++;
     ui.closePanels(); $('collapse').hidden = false; audio.hurt();
+    // hard: your bag stays where you fell (washed up on the beach if you were swimming, at the stairs if underground)
+    const dropping = diff(G.difficulty).dropBag && G.inv.slots.some(Boolean);
+    if (dropping) {
+      const at = player.mode === 'swim' ? { x: L.spawn.x + 2, z: L.spawn.z } : UNDER.on ? { x: STAIRS.top.x + 2, z: STAIRS.top.z } : { x: player.x, z: player.z };
+      const inv = G.dropped ? G.dropped.inv : createInventory(null, DROP_SLOTS);
+      G.inv.slots.forEach((sl, i) => { if (sl) { add(inv, sl.id, sl.n); G.inv.slots[i] = null; } });
+      G.dropped = { x: at.x, z: at.z, inv }; env.danger && env.danger.setDropped(G.dropped);
+    }
     setTimeout(() => {
       G.surv.reset(AFTER_COLLAPSE);
       camp.stopFishing();
@@ -317,7 +359,7 @@ export function createGame(env) {
       env.rig.yaw = player.yaw; env.rig.first = true;
       $('collapse').hidden = true; G.mode = 'play'; input.setEnabled(true); hud(true); saveNow();
     }, 3200);
-    $('collapseWhere').textContent = camp.respawn() ? 'You wake up at your camp. Your bag is still with you.' : 'You wake up on the beach. Your bag is still with you.';
+    $('collapseWhere').textContent = (camp.respawn() ? 'You wake up at your camp. ' : 'You wake up on the beach. ') + (dropping ? 'Your bag is lost where you fell: go back for it (it shows on the map).' : 'Your bag is still with you.');
   }
   const WARN = {
     hunger: { 30: 'You are getting hungry', 10: 'You are starving! Eat something (open your bag)' },
@@ -383,12 +425,15 @@ export function createGame(env) {
     if (inp.interact && target) {
       const low = target.kind === 'water' || target.kind === 'sea' || (target.kind === 'source' && SOURCE[target.s.kind].kneel);
       const chop = target.kind === 'source' && SOURCE[target.s.kind].chop && G.inv.equip.tool === 'axe';
-      if (chop) { hero.chop(1.3); audio.knock(); } else if (low) hero.kneel(target.kind === 'water' ? 1.4 : 0.9); else if (target.kind !== 'build' && target.kind !== 'fish') hero.reach();
-      G.pending = { t: target, wait: chop ? 1.25 : low ? 0.55 : target.kind === 'build' || target.kind === 'fish' ? 0.05 : target.kind === 'crab' ? 0.12 : target.kind === 'spearfish' ? 0.45 : 0.32 };
+      if (target.kind === 'boar' || target.kind === 'snake') hero.chop(0.6);
+      else if (chop) { hero.chop(1.3); audio.knock(); } else if (low) hero.kneel(target.kind === 'water' ? 1.4 : 0.9); else if (target.kind !== 'build' && target.kind !== 'fish') hero.reach();
+      G.pending = { t: target, wait: chop ? 1.25 : low ? 0.55 : target.kind === 'build' || target.kind === 'fish' ? 0.05 : target.kind === 'crab' || target.kind === 'boar' || target.kind === 'snake' ? 0.12 : target.kind === 'spearfish' ? 0.45 : 0.32 };
       ui.prompt(null); input.showAct(false); G.near = null;
     }
     if (G.pending) { G.pending.wait -= dt; if (G.pending.wait <= 0) { const t = G.pending.t; G.pending = null; act(t); } }
 
+    updateDanger(dt, time);
+    if (G.mode !== 'play') return;   // the animals can knock you out
     if (explore.update(dt, G).length) { checkObjective(); saveNow(); }
     // rain fills empty coconut flasks: one every 40 seconds of real rain
     const w = env.atmos && env.atmos.state.weather;
@@ -401,6 +446,41 @@ export function createGame(env) {
     G.regrowTimer += dt; if (G.regrowTimer > 1) { G.regrowTimer = 0; regrow(); }
     G.hudTimer += dt; if (G.hudTimer > 0.2) { G.hudTimer = 0; hud(); }
     G.saveTimer += dt; if (G.saveTimer > 20) { G.saveTimer = 0; saveNow(); }
+  }
+  // ---------- danger: boars, snakes, the shark ----------
+  function updateDanger(dt, time) {
+    const dz = env.danger; if (!dz) return;
+    const torch = G.inv.equip.tool === 'torch', night = isNight(G.hour), d = diff(G.difficulty);
+    const safe = camp.built.filter(b => b.type === 'campfire' || b.type === 'hut' || b.type === 'shelter');
+    const evs = dz.update(dt, time, { player, torch, night, safe, played: G.played, d, under: UNDER.on, active: G.mode === 'play' });
+    const vest = bagCount(G.inv, 'vest') > 0;
+    const hurt = (base, why) => {
+      G.surv.damage(animalDamage(base, d, vest), why); G.stats.bites = (G.stats.bites || 0) + 1;
+      hero.hurt(); flashHurt(); audio.hurt(); G.resting = false;
+    };
+    for (const e of evs) {
+      if (e.who === 'boar' && e.what === 'grunt') {
+        audio.grunt();
+        hint('boar', G.inv.equip.tool === 'spear' ? 'A wild boar is about to charge! Strike it with the spear (E) as it comes' : 'A wild boar is about to charge! Run, or hold a spear or a torch', 25);
+      } else if (e.who === 'boar' && e.what === 'hit') {
+        hurt(BOAR.damage, 'boar'); audio.grunt();
+        // knocked back, away from the boar
+        const a = Math.atan2(player.x - e.b.x, player.z - e.b.z); player.vx = Math.sin(a) * 7; player.vz = Math.cos(a) * 7;
+        ui.toast('The boar slams into you! ' + (vest ? '(the hide vest took some of it)' : ''));
+      } else if (e.who === 'boar' && e.what === 'flee') hint('boarflee', 'The boar backs away from you', 30);
+      else if (e.who === 'snake' && e.what === 'hiss') { audio.hiss(); hint('hiss', 'Something hisses in the grass… a snake! Step back (a torch scares snakes)', 20); }
+      else if (e.who === 'snake' && e.what === 'bite') {
+        hurt(SNAKE.damage, 'snake'); audio.hiss();
+        G.surv.poison = Math.max(G.surv.poison, SNAKE.poison * d.hurt);
+        ui.toast('Snake bite! You are poisoned: your health drops for a while. Carry a torch at night.', true);
+      } else if (e.who === 'snake' && e.what === 'flee') hint('snakeflee', 'A snake slithers away from your torch', 30);
+      else if (e.who === 'shark' && e.what === 'fin') { audio.danger(); ui.toast('A shark fin! Swim back to the shallows, fast!', true); }
+      else if (e.who === 'shark' && e.what === 'bite') { hurt(SHARK.damage, 'shark'); audio.splash(); fx.emit('splash', player.x, player.y + 0.3, player.z); ui.toast('The shark bites! Get out of the deep water!', true); }
+      else if (e.who === 'shark' && e.what === 'gone') hint('sharkgone', 'The fin sinks out of sight', 20);
+    }
+    for (const e of G.surv.events) if (e.type === 'cured') ui.toast('The poison has worn off');
+    $('barHealth').parentElement.parentElement.classList.toggle('poison', G.surv.poison > 0);
+    if (G.surv.health <= 0 && G.mode === 'play') collapse();
   }
   function hint(key, text, every) { const t = performance.now() / 1000; if ((G.hintTimer[key] || -1e9) + every < t) { G.hintTimer[key] = t; ui.toast(text); } }
   function flashHurt() { const h = $('hurt'); h.classList.add('flash'); setTimeout(() => h.classList.remove('flash'), 120); }
@@ -426,5 +506,5 @@ export function createGame(env) {
 
   /** hours since this game began (the weather follows it) */
   const gameHours = () => (G.day - 1) * 24 + G.hour - START_HOUR;
-  return { G, gameHours, questState, checkQuests, questCount: QUESTS.length, isNight: () => isNight(G.hour), start, update, saveNow, hud, openBag, closeBag, openMap, closeMap, objState, act, findTarget, camp, explore };
+  return { G, diff: () => diff(G.difficulty), gameHours, questState, checkQuests, questCount: QUESTS.length, isNight: () => isNight(G.hour), start, update, saveNow, hud, openBag, closeBag, openMap, closeMap, objState, act, findTarget, camp, explore };
 }

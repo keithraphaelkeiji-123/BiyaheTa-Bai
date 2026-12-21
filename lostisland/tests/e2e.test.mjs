@@ -35,6 +35,8 @@ async function test(name, fn) {
 async function open(opts = {}) {
   const ctx = await browser.newContext({ viewport: opts.viewport || { width: 1024, height: 640 }, hasTouch: !!opts.touch, isMobile: !!opts.touch });
   openContexts.add(ctx);
+  // the boars, snakes and the shark only attack in the danger tests (a random bite would upset the other tests)
+  if (!opts.danger) await ctx.addInitScript(() => { window.__LI_CALM = true; });
   const page = await ctx.newPage();
   page.setDefaultTimeout(90000); page.setDefaultNavigationTimeout(180000);
   page.errors = []; page.requests = [];
@@ -55,7 +57,7 @@ const state = page => page.evaluate(() => {
 });
 const nearId = (page, id) => page.waitForFunction(id => { const n = window.__LI.G.near; return n && ((n.it && n.it.id === id) || (n.s && n.s.id === id)); }, id, { timeout: 45000 });
 const teleport = (page, x, z) => page.evaluate(([x, z]) => { window.__LI.player.place(x, z); }, [x, z]);
-async function newGame(page) { await page.click('#btnNew'); await page.waitForFunction(() => window.__LI.G.mode === 'play'); }
+async function newGame(page, d = 'Normal') { await page.click('#btnNew'); await page.click('#diff' + d); await page.waitForFunction(() => window.__LI.G.mode === 'play'); }
 
 console.log('LOST ISLAND browser tests');
 
@@ -170,7 +172,7 @@ await test('pause, save, main menu and CONTINUE bring back the position and the 
   await page.click('#btnMenu'); await page.waitForSelector('#title:not([hidden])');
   await page.click('#btnNew'); await page.waitForSelector('#slots:not([hidden])');
   await page.click('#slot1'); await page.waitForSelector('#confirm:not([hidden])');
-  await page.click('#btnYes'); await page.waitForFunction(() => window.__LI.G.mode === 'play');
+  await page.click('#btnYes'); await page.click('#diffNormal'); await page.waitForFunction(() => window.__LI.G.mode === 'play');
   const f = await state(page);
   assert.strictEqual(f.G.picked.length, 0); assert.strictEqual(f.G.counts.coconut, 0);
   assert.deepStrictEqual(page.errors, []);
@@ -235,7 +237,7 @@ await test('phone sideways: touch controls appear, the joystick walks, the hand 
   assert.ok(await page.isHidden('#rotate'));
   const fits = await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth && [...document.querySelectorAll('#title button:not([hidden])')].every(b => { const r = b.getBoundingClientRect(); return r.right <= innerWidth && r.bottom <= innerHeight && r.top >= 0; }));
   assert.ok(fits, 'title fits');
-  await page.tap('#btnNew'); await page.waitForFunction(() => window.__LI.G.mode === 'play');
+  await page.tap('#btnNew'); await page.tap('#diffNormal'); await page.waitForFunction(() => window.__LI.G.mode === 'play');
   assert.ok(await page.isVisible('#touch'));
   assert.ok(await page.isVisible('#hintTouch'));
   const it = await page.evaluate(() => { const L = window.__LI, s = L.data.landmarks.spawn; return L.data.items.find(i => i.type === 'coconut' && Math.hypot(i.x - s.x, i.z - s.z) < 9); });
@@ -416,7 +418,7 @@ await test('a saved game from stage 1 continues: found items go into the bag, th
 
 await test('phone sideways: the bag fits the screen and works by tapping', async () => {
   const { page } = await open({ viewport: { width: 844, height: 390 }, touch: true });
-  await page.tap('#btnNew'); await page.waitForFunction(() => window.__LI.G.mode === 'play');
+  await page.tap('#btnNew'); await page.tap('#diffNormal'); await page.waitForFunction(() => window.__LI.G.mode === 'play');
   await page.evaluate(() => { const G = window.__LI.G; G.inv.slots[0] = { id: 'berries', n: 5 }; G.surv.hunger = 50; });
   await page.tap('#btnBag'); await page.waitForSelector('#inv:not([hidden])');
   const fits = await page.evaluate(() => { const r = document.querySelector('.inv-panel').getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight && r.right <= innerWidth; });
@@ -625,7 +627,7 @@ await test('a saved game from stage 2 continues into the crafting objectives', a
 
 await test('phone sideways: the CRAFT tab and the building bar fit and work by tapping', async () => {
   const { page } = await open({ viewport: { width: 844, height: 390 }, touch: true });
-  await page.tap('#btnNew'); await page.waitForFunction(() => window.__LI.G.mode === 'play');
+  await page.tap('#btnNew'); await page.tap('#diffNormal'); await page.waitForFunction(() => window.__LI.G.mode === 'play');
   await giveAll(page);
   await page.tap('#btnBag'); await page.waitForSelector('#inv:not([hidden])');
   await page.tap('#tabCraft');
@@ -884,7 +886,7 @@ await test('stage 7: three save slots: a second game goes to slot 2, CONTINUE ta
   // a new game in the empty slot 2: slot 1 is kept
   await page.click('#btnNew'); await page.waitForSelector('#slots:not([hidden])');
   assert.match(await page.textContent('#slot1'), /Day 3/); assert.match(await page.textContent('#slot2'), /Empty slot/);
-  await page.click('#slot2'); await page.waitForFunction(() => window.__LI.G.mode === 'play');
+  await page.click('#slot2'); await page.click('#diffEasy'); await page.waitForFunction(() => window.__LI.G.mode === 'play');
   await page.evaluate(() => window.__LI.game.saveNow());
   const keys = await page.evaluate(() => [!!localStorage.getItem('lostisland.save'), !!localStorage.getItem('lostisland.save.2')]);
   assert.deepStrictEqual(keys, [true, true]);
@@ -914,6 +916,83 @@ await test('stage 7 on a phone: the title menu, the slots and how to play fit th
   assert.ok(await fits('#slots .panel'), 'slots'); await page.tap('#btnSlotsBack');
   await page.tap('#btnHelp'); await page.waitForSelector('#help:not([hidden])');
   assert.ok(await fits('#help .panel'), 'how to play');
+  await page.tap('#btnHelpBack'); await page.tap('#btnNew'); await page.waitForSelector('#slots:not([hidden])'); await page.tap('#slot2');
+  await page.waitForSelector('#difficulty:not([hidden])'); assert.ok(await fits('#difficulty .panel'), 'difficulty');
+  assert.deepStrictEqual(page.errors, []);
+});
+
+// ---------------- danger and hunting, difficulty ----------------
+await test('danger on Hard: a boar charges and hits; the spear kills it for meat and a hide; a snake bite poisons; the shark bites in deep water; passing out leaves the bag behind', async () => {
+  const { page } = await open({ danger: true });
+  await newGame(page, 'Hard');
+  assert.deepStrictEqual(await page.evaluate(() => [window.__LI.G.difficulty, window.__LI.G.surv.needsRate]), ['hard', 1.4]);
+  const E = () => page.keyboard.press('KeyE');
+  const health = () => page.evaluate(() => window.__LI.G.surv.health);
+  // a boar: stand 6 m from it in daylight, no spear, no torch
+  await page.evaluate(() => { const L = window.__LI; L.G.hour = 11; const b = L.danger.boars[0]; Object.assign(b, { x: b.home.x, z: b.home.z, state: 'idle', t: 0.2, cool: 0 }); L.player.place(b.x + 6, b.z, -Math.PI / 2); L.rig.yaw = -Math.PI / 2; });
+  await page.waitForFunction(() => window.__LI.G.surv.health < 90, null, { timeout: 120000 });
+  const h1 = await health();
+  assert.ok(h1 <= 100 - 20 && h1 > 60, 'Hard: about 21 damage from one charge, was ' + h1);
+  // the spear: strike twice
+  await page.evaluate(() => { const L = window.__LI; L.G.inv.equip.tool = 'spear'; L.G.surv.health = 100; });
+  for (const hp of [1, 0]) {
+    await page.evaluate(() => { const L = window.__LI, b = L.danger.boars[0], P = L.player; Object.assign(b, { x: P.x + Math.sin(P.yaw) * 2, z: P.z + Math.cos(P.yaw) * 2, state: 'idle', t: 5, cool: 99, speed: 0 }); });
+    await nearWhat(page, 'boar'); assert.match(await page.textContent('#promptText'), /Strike the boar/);
+    await E(); await page.waitForFunction(hp => window.__LI.danger.boars[0].hp === hp, hp);
+  }
+  assert.deepStrictEqual(await page.evaluate(() => { const L = window.__LI, c = id => L.G.inv.slots.reduce((a, s) => a + (s && s.id === id ? s.n : 0), 0); return [L.danger.boars[0].dead, c('rawmeat'), c('hide'), L.G.stats.boars]; }), [true, 2, 1, 1]);
+  // a snake at night: a hiss first, then a bite that poisons
+  await page.evaluate(() => { const L = window.__LI; L.G.hour = 22; L.G.inv.equip.tool = null; const s = L.danger.snakes[0]; s.gone = 0; L.player.place(s.x + 3.5, s.z, 0); });
+  await page.waitForFunction(() => window.__LI.danger.snakes[0].warned, null, { timeout: 60000 });
+  await page.evaluate(() => { const L = window.__LI, s = L.danger.snakes[0]; L.player.place(s.x + 0.4, s.z, 0); });
+  await page.waitForFunction(() => window.__LI.G.surv.poison > 0, null, { timeout: 60000 });
+  await page.waitForSelector('.stat.health.poison');
+  // a torch scares the next snake away
+  await page.evaluate(() => { const L = window.__LI; L.G.inv.equip.tool = 'torch'; const s = L.danger.snakes[1]; s.gone = 0; L.player.place(s.x + 2, s.z, 0); });
+  await page.waitForFunction(() => window.__LI.danger.snakes[1].gone > 0, null, { timeout: 60000 });
+  assert.strictEqual(await page.evaluate(() => window.__LI.G.surv.poison > 0 && window.__LI.danger.snakes[1].warned), false, 'no hiss, no bite with a torch');
+  // the shark: swim out into deep water off the start beach
+  await page.evaluate(() => {
+    const L = window.__LI, s = L.data.landmarks.spawn, a = Math.atan2(s.x, s.z); L.G.hour = 11; L.G.inv.equip.tool = null; L.G.surv.poison = 0; L.G.surv.health = 100;
+    for (let r = 190; r < 250; r += 2) { const x = Math.sin(a) * r, z = Math.cos(a) * r; if (L.island.heightAt(x, z) < -4) { L.player.place(x, z, a); break; } }
+    L.danger.shark.t = 4.8;
+  });
+  await page.waitForFunction(() => window.__LI.danger.shark.state === 'circling', null, { timeout: 60000 });
+  await page.evaluate(() => { window.__LI.danger.shark.t = 12.9; });
+  await page.waitForFunction(() => window.__LI.G.surv.health < 80, null, { timeout: 60000 });
+  // pass out on Hard (while swimming): the bag washes up by the start beach; get it back
+  await page.evaluate(() => { window.__LI.G.surv.health = 0; });
+  await page.waitForFunction(() => window.__LI.G.mode === 'collapsed');
+  assert.match(await page.textContent('#collapseWhere'), /bag is lost/);
+  await page.waitForFunction(() => window.__LI.G.mode === 'play', null, { timeout: 60000 });
+  const lost = await page.evaluate(() => ({ dropped: !!window.__LI.G.dropped, bag: window.__LI.G.inv.slots.filter(Boolean).length }));
+  assert.deepStrictEqual(lost, { dropped: true, bag: 0 });
+  await page.evaluate(() => window.__LI.game.saveNow());
+  assert.strictEqual(await page.evaluate(() => { const s = window.__LI.store.loadGame(); return s.difficulty + ':' + !!s.dropped; }), 'hard:true');
+  await page.evaluate(() => { const L = window.__LI, d = L.G.dropped; L.player.place(d.x + 0.3, d.z, -Math.PI / 2); });
+  await nearWhat(page, 'dropped'); await E();
+  await page.waitForFunction(() => !window.__LI.G.dropped);
+  assert.ok(await page.evaluate(() => window.__LI.G.inv.slots.some(s => s && s.id === 'rawmeat')), 'the meat is back');
+  assert.deepStrictEqual(page.errors, []);
+});
+
+await test('danger on Easy: needs drain slower and a boar hurts less; the campfire cooks boar meat; old saves are Normal', async () => {
+  const { page } = await open({ danger: true, save: { ...stage3Save, built: [{ type: 'campfire', x: -14, z: 154, rot: 0 }], inv: { slots: [{ id: 'rawmeat', n: 1 }], equip: { tool: null } } } });
+  await page.click('#btnContinue'); await page.waitForFunction(() => window.__LI.G.mode === 'play');
+  assert.strictEqual(await page.evaluate(() => window.__LI.G.difficulty), 'normal', 'an old save plays on Normal');
+  await go(page, -14, 152.2, 0); await nearWhat(page, 'build');
+  assert.match(await page.textContent('#promptText'), /Cook boar meat/);
+  await page.keyboard.press('KeyE');
+  await page.waitForFunction(() => window.__LI.G.inv.slots.some(s => s && s.id === 'cookedmeat'), null, { timeout: 60000 });
+  // a new Easy game in slot 2
+  await page.keyboard.press('Escape'); await page.waitForSelector('#pause:not([hidden])');
+  await page.click('#btnMenu'); await page.waitForSelector('#title:not([hidden])');
+  await page.click('#btnNew'); await page.click('#slot2'); await page.click('#diffEasy'); await page.waitForFunction(() => window.__LI.G.mode === 'play');
+  assert.strictEqual(await page.evaluate(() => window.__LI.G.surv.needsRate), 0.6);
+  await page.evaluate(() => { const L = window.__LI; L.G.hour = 11; const b = L.danger.boars[1]; Object.assign(b, { x: b.home.x, z: b.home.z, state: 'idle', t: 0.2, cool: 0 }); L.player.place(b.x + 5, b.z, -Math.PI / 2); });
+  await page.waitForFunction(() => window.__LI.G.surv.health < 100, null, { timeout: 120000 });
+  const h = await page.evaluate(() => window.__LI.G.surv.health);
+  assert.ok(h >= 92 && h < 100, 'Easy: about 7 damage, was ' + h);
   assert.deepStrictEqual(page.errors, []);
 });
 

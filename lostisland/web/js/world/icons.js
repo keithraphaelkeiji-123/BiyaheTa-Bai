@@ -127,6 +127,18 @@ Object.assign(DRAW, {
   campfireKit(g) { kit(g, k => { for (let i = 0; i < 6; i++) { const a = i / 6 * Math.PI * 2; k.beginPath(); k.arc(Math.cos(a) * 26, Math.sin(a) * 14 + 10, 9, 0, Math.PI * 2); k.fillStyle = '#8f8a84'; k.fill(); outline(k, 2); } k.beginPath(); k.moveTo(-14, 10); k.quadraticCurveTo(0, -40, 14, 10); k.fillStyle = '#ff9a3c'; k.fill(); k.beginPath(); k.moveTo(-6, 10); k.quadraticCurveTo(0, -16, 6, 10); k.fillStyle = '#ffe9a0'; k.fill(); }); },
   shelterKit(g) { kit(g, k => { k.beginPath(); k.moveTo(-40, 30); k.lineTo(30, -30); k.lineTo(44, -30); k.lineTo(44, 30); k.closePath(); k.fillStyle = '#5c9a32'; k.fill(); outline(k, 3); k.fillStyle = '#6b4424'; k.fillRect(38, -32, 7, 62); }); },
   chestKit(g) { kit(g, k => { k.beginPath(); k.rect(-36, -10, 72, 40); k.fillStyle = '#8a6440'; k.fill(); outline(k, 3); k.beginPath(); k.moveTo(-36, -10); k.quadraticCurveTo(0, -42, 36, -10); k.closePath(); k.fillStyle = '#a07650'; k.fill(); outline(k, 3); k.fillStyle = '#9da25a'; k.fillRect(-24, -26, 8, 56); k.fillRect(16, -26, 8, 56); }); },
+  rawmeat(g) { meat(g, '#c44a4a', '#6e1c1c', false); },
+  cookedmeat(g) { meat(g, '#a8642e', '#4e2a10', true); },
+  hide(g) {
+    g.beginPath(); g.moveTo(-30, -22); g.quadraticCurveTo(-8, -32, 0, -24); g.quadraticCurveTo(10, -32, 30, -22); g.quadraticCurveTo(38, 0, 28, 24); g.quadraticCurveTo(0, 32, -28, 24); g.quadraticCurveTo(-38, 0, -30, -22); g.closePath();
+    g.fillStyle = shade(g, 0, 0, 40, '#7a5a40', '#3a2818'); g.fill(); outline(g);
+    g.strokeStyle = 'rgba(25,15,8,0.6)'; g.lineWidth = 1.5; for (let i = -20; i <= 20; i += 6) { g.beginPath(); g.moveTo(i, -16); g.lineTo(i + 3, -8); g.stroke(); g.beginPath(); g.moveTo(i - 2, 6); g.lineTo(i + 1, 14); g.stroke(); }
+  },
+  vest(g) {
+    g.beginPath(); g.moveTo(-26, -30); g.lineTo(-10, -30); g.lineTo(-4, -10); g.lineTo(4, -10); g.lineTo(10, -30); g.lineTo(26, -30); g.lineTo(32, -12); g.lineTo(26, 30); g.lineTo(-26, 30); g.lineTo(-32, -12); g.closePath();
+    g.fillStyle = shade(g, 0, 0, 40, '#8a6646', '#3e2a18'); g.fill(); outline(g);
+    g.strokeStyle = '#d8c79a'; g.lineWidth = 2; g.setLineDash([4, 4]); g.beginPath(); g.moveTo(0, -8); g.lineTo(0, 28); g.stroke(); g.setLineDash([]);
+  },
   crab(g) { crabIcon(g, '#d9542c', '#7a1d0c'); },
   cookedcrab(g) { crabIcon(g, '#ff8a4a', '#a8401a'); g.strokeStyle = 'rgba(255,255,255,0.5)'; g.lineWidth = 2; for (const x of [-8, 6]) { g.beginPath(); g.moveTo(x, -18); g.quadraticCurveTo(x + 6, -26, x, -34); g.stroke(); } },
   coins(g) {
@@ -146,6 +158,13 @@ Object.assign(DRAW, {
   bedKit(g) { kit(g, k => { k.beginPath(); k.rect(-42, -6, 84, 22); k.fillStyle = '#9bb85a'; k.fill(); outline(k, 3); k.fillStyle = '#6b4424'; k.fillRect(-46, 14, 92, 8); k.beginPath(); k.ellipse(-26, -10, 14, 7, 0, 0, Math.PI * 2); k.fillStyle = '#c7d08a'; k.fill(); outline(k, 2); }); }
 });
 
+function meat(g, c1, c2, cooked) {
+  g.beginPath(); g.ellipse(-4, 4, 26, 20, -0.4, 0, Math.PI * 2); g.fillStyle = shade(g, -4, 4, 28, c1, c2); g.fill(); outline(g);
+  g.beginPath(); g.ellipse(-8, 0, 10, 7, -0.4, 0, Math.PI * 2); g.fillStyle = cooked ? '#d9a066' : '#f2b8b0'; g.fill();
+  g.beginPath(); g.moveTo(18, -8); g.lineTo(34, -22); g.lineWidth = 7; g.strokeStyle = '#efe6cf'; g.stroke(); g.lineWidth = 2; g.strokeStyle = 'rgba(20,12,4,0.85)'; g.stroke();
+  g.beginPath(); g.arc(35, -23, 5, 0, Math.PI * 2); g.fillStyle = '#efe6cf'; g.fill(); outline(g, 2);
+  if (cooked) { g.strokeStyle = 'rgba(255,255,255,0.5)'; g.lineWidth = 2; for (const x of [-12, 2]) { g.beginPath(); g.moveTo(x, -20); g.quadraticCurveTo(x + 6, -28, x, -36); g.stroke(); } }
+}
 function crabIcon(g, c1, c2) {
   g.strokeStyle = c2; g.lineWidth = 3.5;
   for (const s of [-1, 1]) for (let i = 0; i < 3; i++) { g.beginPath(); g.moveTo(s * 14, 4 + i * 6); g.lineTo(s * 30, 10 + i * 8); g.lineTo(s * 34, 22 + i * 4); g.stroke(); }

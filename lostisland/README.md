@@ -90,6 +90,8 @@ lostisland/
     js/world/sky.js             sky dome with sun and clouds, sunlight + shadows, fog
     js/world/terrain.js         the ground mesh with blended sand/grass/rock/dirt and wet sand
     js/world/water.js           ocean and lake: waves, reflections, glitter, shore foam, clear shallows
+    js/core/danger.js           boars, snakes, the shark, difficulty levels (no graphics, tested in Node)
+    js/world/danger.js          the dangerous animals in 3D and the lost bag
     js/world/vegetation.js      palms, jungle trees, bushes, ferns, grass (instanced in 80 m patches, far ones skipped, swaying)
     js/world/props.js           rocks, pebbles and shells, the shipwreck, pick-up items
     js/world/icons.js           bag icons, drawn in code
@@ -148,6 +150,18 @@ Changing it in Settings saves the game and reloads the page.
    HOW TO PLAY guide (also in the pause menu), touch look speed and a reset button in Settings; plants are drawn in
    80 m patches and far patches are skipped (about half the triangles); damaged saves start on the beach; a warning
    when the device cannot save; a stairway move can no longer leak into the next game.
+
+## After the 7 stages
+- **Danger and hunting (version 1.1).** Wild boars in the jungle grunt, then charge: strike them with the fishing
+  spear as they come (two hits) for raw boar meat and a hide, or hold a torch to keep them off. Snakes (black with
+  yellow bands) hide in the jungle at night: a hiss is the warning, a bite hurts and poisons you for a while (the
+  health bar turns green); a torch scares them, the spear kills them. Sharks circle when you swim in deep sea water,
+  then bite. Your camp (campfire, shelter, hut) is always safe. New: roast boar (the best meal), the hide vest
+  (3 hide + 2 rope: a third less harm while it is in your bag) and the Hunter task. Logic in `js/core/danger.js`,
+  3D in `js/world/danger.js`.
+- **Difficulty (Easy / Normal / Hard)**, chosen at NEW GAME and kept in the save (old saves: Normal). Easy: needs
+  drain at 0.6×, animals do half harm. Hard: needs at 1.4×, animals do 1.5× harm and notice you sooner, and passing
+  out leaves your bag where you fell (shown on the map; washed up by the start beach if you were swimming).
 
 ## How survival works (balance)
 | Need | Empties in | Refill |
