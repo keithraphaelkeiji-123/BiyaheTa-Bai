@@ -66,7 +66,7 @@ Newest first. Each entry is the full summary of one round of work.
 - **GitHub build:** the first try was **cancelled**. All the tests passed, but the whole run took longer than the build's 25-minute limit, because the ending test waited 45 seconds of game time for the ship in a slow software-3D browser. Fixed:
   - the test now fast-forwards the ship's voyage (a test-only shortcut; the game is unchanged)
   - the build's limit is raised to 40 minutes, since the test list keeps growing
-  - RESULT_CI
+  - after the fix: **passed** (checked on GitHub, about 20 minutes). Updated on GitHub Pages and in the Claude artifact.
 
 **Not done / not checked**
 - **The ship and the rowing boat:** you don't actually board the ship. The ending is the RESCUED screen with the ship at anchor, then free play.
