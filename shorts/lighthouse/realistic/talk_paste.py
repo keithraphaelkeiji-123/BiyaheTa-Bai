@@ -12,6 +12,23 @@ while True:
     if not ok: break
     F.append(f.astype(np.float32))
 n = 256
+if F[0].shape[0] == src.shape[0] and F[0].shape[1] == src.shape[1]:
+    # full-picture SadTalker output (its own paste worked): bend the sharp still with the flow measured at 1/2 scale,
+    # blend the animated pixels in only where new detail appears
+    os.makedirs(f"{R}/talk/s{k:02d}", exist_ok=True)
+    h, w = src.shape[:2]; q = 0.5
+    dis = cv2.DISOpticalFlow_create(cv2.DISOPTICAL_FLOW_PRESET_MEDIUM)
+    small = lambda im: cv2.cvtColor(cv2.resize(im, None, fx=q, fy=q, interpolation=cv2.INTER_AREA), cv2.COLOR_BGR2GRAY).astype(np.uint8)
+    G0 = small(F[0]); yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
+    for i, f in enumerate(F):
+        fl = cv2.resize(dis.calc(small(f), G0, None), (w, h), interpolation=cv2.INTER_CUBIC) / q
+        w0 = cv2.remap(F[0], xx + fl[:, :, 0], yy + fl[:, :, 1], cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
+        m = np.clip((cv2.GaussianBlur(np.abs(f - w0).mean(2), (0, 0), 6) - 10) / 18, 0, 1)
+        m = cv2.GaussianBlur(m, (0, 0), 8)[:, :, None]
+        warped = cv2.remap(src, xx + fl[:, :, 0], yy + fl[:, :, 1], cv2.INTER_CUBIC, borderMode=cv2.BORDER_REFLECT)
+        up = cv2.addWeighted(f, 1.5, cv2.GaussianBlur(f, (0, 0), 2.5), -0.5, 0)
+        cv2.imwrite(f"{R}/talk/s{k:02d}/f{i:04d}.jpg", np.clip(warped * (1 - m) + up * m, 0, 255).astype(np.uint8), [cv2.IMWRITE_JPEG_QUALITY, 94])
+    print(f"shot {k}: full-picture mode, wrote {len(F)} frames"); sys.exit()
 # find where the 256 crop sits in the still: template match over scales
 g0 = cv2.cvtColor(F[0], cv2.COLOR_BGR2GRAY)
 gs = cv2.cvtColor(src, cv2.COLOR_BGR2GRAY)
