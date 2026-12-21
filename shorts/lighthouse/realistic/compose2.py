@@ -75,6 +75,19 @@ def noise1(t, seed, speed=1.0):  # smooth 1D noise in -1..1
 
 yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
 
+# talking faces: SadTalker-driven frames (talk_paste.py) at 25 fps, starting 0.3 s before the shot's first frame
+import functools, glob as _glob
+TALK = {i: sorted(_glob.glob(f"{HERE}/realistic/talk/s{i + 1:02d}/f*.jpg")) for i in range(len(C.S))}
+@functools.lru_cache(maxsize=6)
+def _load_talk(path):
+    return cv2.cvtColor(cv2.imread(path), cv2.COLOR_BGR2RGB).astype(np.float32)
+def talk_frame(i, f):
+    fs = TALK.get(i)
+    if not fs: return C.imgs[i]
+    t0 = C.S[i][0] / FPS - 0.3
+    k = int(round((f / FPS - t0) * 25))
+    return _load_talk(fs[min(max(k, 0), len(fs) - 1)])
+
 def ease(u):  # mostly constant speed, a touch of ease; never stops at the cut
     return 0.85 * u + 0.15 * (u * u * (3 - 2 * u)) if 0 <= u <= 1 else u
 
@@ -84,7 +97,7 @@ def view(i, f):
     u = ease((f - a) / max(1, b - a))
     z = min(0.92, z0 + (z1 - z0) * u)
     cx = c0[0] + (c1[0] - c0[0]) * u; cy = c0[1] + (c1[1] - c0[1]) * u
-    src = C.imgs[i]; D = DEP[i]; h, w = src.shape[:2]
+    src = talk_frame(i, f); D = DEP[i]; h, w = src.shape[:2]
     cw = z * w; ch = cw * H / W
     if ch > h: ch = h; cw = ch * W / H
     x0 = min(max(cx * w - cw / 2, 0), w - cw); y0 = min(max(cy * h - ch / 2, 0), h - ch)
