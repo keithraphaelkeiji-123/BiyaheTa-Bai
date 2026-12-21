@@ -42,7 +42,7 @@ export function cleanSave(s) {
     for (const k of Object.keys(s.taken)) { if (n++ > 5000) break; const v = s.taken[k]; if (ID.test(k) && typeof v === 'number' && isFinite(v)) taken[k] = v < 0 ? -1 : Math.min(v, 1e8); }
   }
   const stats = {};
-  for (const k of ['picked', 'ate', 'drank', 'collapses', 'cooked', 'slept', 'fish', 'crabs', 'pouches']) stats[k] = Math.round(num(s.stats && s.stats[k], 0, 1e7, 0));
+  for (const k of ['picked', 'ate', 'drank', 'collapses', 'cooked', 'slept', 'fish', 'crabs', 'pouches', 'boars', 'snakes', 'bites']) stats[k] = Math.round(num(s.stats && s.stats[k], 0, 1e7, 0));
   // recipes crafted (unlocks): recipe id -> times
   const crafted = {};
   if (s.crafted && typeof s.crafted === 'object') for (const k of Object.keys(s.crafted).slice(0, 50)) if (/^[a-z]{1,16}$/.test(k)) crafted[k] = Math.round(num(s.crafted[k], 0, 1e6, 0));
@@ -63,6 +63,10 @@ export function cleanSave(s) {
     quests: Array.isArray(s.quests) ? [...new Set(s.quests.filter(x => typeof x === 'string' && /^[a-z]{1,16}$/.test(x)))].slice(0, 30) : [],
     inv: s.inv && typeof s.inv === 'object' ? s.inv : null,      // checked item by item in inventory.js
     surv: s.surv && typeof s.surv === 'object' ? s.surv : null,  // checked in survival.js
+    // danger update: the difficulty chosen at NEW GAME (old saves: normal), and a bag left where you passed out (hard)
+    difficulty: ['easy', 'normal', 'hard'].includes(s.difficulty) ? s.difficulty : 'normal',
+    dropped: s.dropped && typeof s.dropped === 'object' && typeof s.dropped.x === 'number' && isFinite(s.dropped.x) && typeof s.dropped.z === 'number' && isFinite(s.dropped.z) && s.dropped.inv && typeof s.dropped.inv === 'object'
+      ? { x: num(s.dropped.x, -250, 250, 0), z: num(s.dropped.z, -250, 250, 0), inv: s.dropped.inv } : null,
     objective: Math.round(num(s.objective, 0, 20, 0)),
     played: num(s.played, 0, 1e8, 0), savedAt: num(s.savedAt, 0, 1e14, 0)
   };
@@ -88,7 +92,7 @@ export function createStore(storage = deviceStorage()) {
     saveGame: data => write(slotKey(slot), { ...data, v: 1, savedAt: Date.now() }),
     hasSave: (n) => (n ? !!cleanSave(read(slotKey(n))) : [1, 2, 3].some(k => !!cleanSave(read(slotKey(k))))),
     /** a short summary of every slot, for the LOAD screen: null for an empty slot */
-    slots() { return Array.from({ length: SLOTS }, (_, i) => { const g = cleanSave(read(slotKey(i + 1))); return g ? { slot: i + 1, day: g.day, objective: g.objective, played: g.played, savedAt: g.savedAt, rescued: g.story.rescued, found: g.found.length } : null; }); },
+    slots() { return Array.from({ length: SLOTS }, (_, i) => { const g = cleanSave(read(slotKey(i + 1))); return g ? { slot: i + 1, difficulty: g.difficulty, day: g.day, objective: g.objective, played: g.played, savedAt: g.savedAt, rescued: g.story.rescued, found: g.found.length } : null; }); },
     /** the slot saved most recently (for CONTINUE), or 0 */
     latest() { let best = 0, t = -1; this.slots().forEach(s => { if (s && s.savedAt > t) { t = s.savedAt; best = s.slot; } }); return best; },
     canSave: () => { try { storage.setItem('li.probe', '1'); storage.removeItem('li.probe'); return true; } catch (e) { return false; } },

@@ -17,6 +17,7 @@ import { createProps } from './world/props.js';
 import { createPlaces } from './world/places-models.js';
 import { createAtmosphere } from './world/atmosphere.js';
 import { createWildlife } from './world/wildlife.js';
+import { createDanger } from './world/danger.js';
 import { clockText } from './core/time.js';
 import { deckAt, interiorAt, UNDER, CHAMBER, HEART } from './core/places.js';
 import { createBeneath } from './world/beneath-models.js';
@@ -100,6 +101,7 @@ async function boot() {
     setLooted(id, done, instant) { placesBase.setLooted(id, done, instant); beneath.setLooted(id, done, instant); },
     update(dt, time) { placesBase.update(dt, time); beneath.update(dt, time); } };
   const wildlife = createWildlife(scene, island, data, Q);
+  const danger = createDanger(scene, island, data);
   const colliders = colliderGrid([...data.colliders, ...props.colliders, ...places.colliders]);
   // the player walks on the ground, and on the jetty's planks out over the lake
   // the player walks on the ground, on the jetty's planks out over the lake, and (stage 6) on the chamber's floor deep
@@ -134,7 +136,7 @@ async function boot() {
   ui.loading(1, 'Ready'); await frame();
 
   // ---------- the game rules (game.js) ----------
-  const game = createGame({ island, data, props, veg, fx, hero, player, audio, ui, store, input, icons, rig, models, colliders, scene, camera, light: fireLight, places, world, atmos, wildlife, onRescued: () => showEnding() });
+  const game = createGame({ island, data, props, veg, fx, hero, player, audio, ui, store, input, icons, rig, models, colliders, scene, camera, light: fireLight, places, world, atmos, wildlife, danger, onRescued: () => showEnding() });
   const G = game.G;
   const saveNow = () => game.saveNow();
   function applySettings(s) {
@@ -161,9 +163,9 @@ async function boot() {
   }
   portrait.addEventListener('change', () => { if (portrait.matches && G.mode === 'play') pause(); });
 
-  function startGame(save) {
+  function startGame(save, difficulty) {
     goLandscape();
-    game.start(save);
+    game.start(save, difficulty);
     rig.yaw = player.yaw; rig.pitch = 0.3; rig.first = true;
     ui.hide('title'); ui.show('hud'); ui.closePanels();
     ui.hints(store.settings.get().hints, input.touch);
@@ -194,7 +196,7 @@ async function boot() {
   const $ = id => document.getElementById(id);
   // ---------- save slots (stage 7): CONTINUE takes the latest one; NEW GAME and LOAD GAME show all three ----------
   const objTitle = i => (OBJECTIVES[Math.max(0, Math.min(OBJECTIVES.length - 1, i))] || {}).title || '';
-  const slotText = g => 'Day ' + g.day + ' · ' + (g.rescued ? 'Rescued!' : objTitle(g.objective)) + ' · ' + g.found + '/6 places · ' + Math.round(g.played / 60) + ' min played';
+  const slotText = g => (g.difficulty !== 'normal' ? (g.difficulty === 'easy' ? 'Easy' : 'Hard') + ' · ' : '') + 'Day ' + g.day + ' · ' + (g.rescued ? 'Rescued!' : objTitle(g.objective)) + ' · ' + g.found + '/6 places · ' + Math.round(g.played / 60) + ' min played';
   function refreshTitle() {
     const n = store.latest(), g = n && store.slots()[n - 1];
     $('btnContinue').hidden = !g; $('btnLoad').hidden = !g;
@@ -211,7 +213,7 @@ async function boot() {
       if (mode === 'load' && !g) b.disabled = true;
       b.addEventListener('click', () => {
         if (mode === 'load') { store.setSlot(n); const s = store.loadGame(n); if (s) { ui.hide('slots'); startGame(s); } return; }
-        const go = () => { store.deleteSave(n); store.setSlot(n); ui.hide('slots'); startGame(null); };
+        const go = () => { ui.hide('slots'); chooseDifficulty(n); };
         if (g) ui.confirm('REPLACE SLOT ' + n + '?', 'The game saved in slot ' + n + ' (' + slotText(g) + ') will be replaced by a new game.', go); else go();
       });
       list.appendChild(b);
@@ -219,7 +221,14 @@ async function boot() {
     ui.show('slots');
   }
   $('btnContinue').addEventListener('click', () => { const n = store.latest(); if (!n) return; store.setSlot(n); const s = store.loadGame(n); if (s) startGame(s); });
-  $('btnNew').addEventListener('click', () => { if (!store.hasSave()) { store.setSlot(1); startGame(null); } else openSlots('new'); });
+  $('btnNew').addEventListener('click', () => { if (!store.hasSave()) chooseDifficulty(1); else openSlots('new'); });
+  // the difficulty for a new game in slot n (the old game there is only replaced once you pick one)
+  let newSlot = 1;
+  function chooseDifficulty(n) { newSlot = n; ui.show('difficulty'); }
+  for (const [id, d] of [['diffEasy', 'easy'], ['diffNormal', 'normal'], ['diffHard', 'hard']]) $(id).addEventListener('click', () => {
+    store.deleteSave(newSlot); store.setSlot(newSlot); ui.hide('difficulty'); startGame(null, d);
+  });
+  $('btnDiffBack').addEventListener('click', () => ui.hide('difficulty'));
   $('btnLoad').addEventListener('click', () => openSlots('load'));
   $('btnSlotsBack').addEventListener('click', () => ui.hide('slots'));
   $('btnHelp').addEventListener('click', () => ui.openHelp(null));
@@ -248,7 +257,7 @@ async function boot() {
   function showEnding() {
     G.mode = 'ending'; input.setEnabled(false); ui.prompt(null);
     const s = G.stats, rows = [['Days on the island', G.day], ['Places found', G.found.length + ' of 6'], ['Journal pages', G.notes.size], ['Island tasks done', G.quests.length + ' of ' + game.questCount],
-      ['Fish caught', s.fish || 0], ['Crabs caught', s.crabs || 0], ['Meals cooked', s.cooked || 0], ['Times you passed out', s.collapses || 0]];
+      ['Fish caught', s.fish || 0], ['Crabs caught', s.crabs || 0], ['Wild boars hunted', s.boars || 0], ['Meals cooked', s.cooked || 0], ['Times you passed out', s.collapses || 0], ['Difficulty', game.diff().name]];
     $('endStats').innerHTML = rows.map(([k, v]) => '<li><span>' + ui.esc(k) + '</span><b>' + ui.esc(String(v)) + '</b></li>').join('');
     G.story.endSeen = true; saveNow();
     audio.chime();
@@ -367,7 +376,7 @@ async function boot() {
   requestAnimationFrame(loop);
 
   // for automated tests (read-only use)
-  window.__LI = { G, game, player, hero, island, data, rig, store, scene, renderer, camera, quality: qName, input, places, world, atmos, wildlife };
+  window.__LI = { G, game, player, hero, island, data, rig, store, scene, renderer, camera, quality: qName, input, places, world, atmos, wildlife, danger };
 }
 
 boot().catch(e => { console.error(e); ui.loading(0, 'Something went wrong while building the island: ' + (e && e.message)); });

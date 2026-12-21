@@ -49,6 +49,11 @@ export const ITEMS = {
   antenna: { name: 'Radio antenna', stack: 1, kind: 'part', desc: 'A telescopic radio antenna, a little bent. Part of the expedition\'s radio.' },
   battery: { name: 'Radio battery', stack: 1, kind: 'part', desc: 'A heavy battery wrapped in oilcloth. It still has some charge.' },
   valve: { name: 'Radio valve', stack: 1, kind: 'part', desc: 'A glass radio valve (vacuum tube), unbroken. The radio cannot work without it.' },
+  // ---- danger and hunting ----
+  rawmeat: { name: 'Raw boar meat', stack: 10, kind: 'food', desc: 'A cut of wild boar. Cook it on a campfire first: raw meat can make you ill.', food: { hunger: 8, thirst: 0, harm: 8 } },
+  cookedmeat: { name: 'Roast boar', stack: 10, kind: 'food', desc: 'Juicy roast wild boar. The most filling meal on the island.', food: { hunger: 45, thirst: 2 } },
+  hide: { name: 'Boar hide', stack: 10, kind: 'material', desc: 'A tough, bristly hide from a wild boar. Makes a protective vest.' },
+  vest: { name: 'Hide vest', stack: 1, kind: 'tool', desc: 'A vest of thick boar hide. Kept in your bag, it softens every bite and charge (a third less harm).' },
   note: { name: 'Journal page', stack: 1, kind: 'story', verb: 'Read', desc: '' }
 };
 

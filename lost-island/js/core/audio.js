@@ -207,6 +207,11 @@ export function createAudio() {
     rumble() { for (let i = 0; i < 14; i++) setTimeout(() => burst({ freq: 90 + Math.random() * 60, type: 'lowpass', dur: 0.4, gain: 0.35 }), i * 180); tone(55, 2.6, 0.12, 'sawtooth', 0, 0.8); },
     /** a thunderclap after `delay` seconds (light travels faster than sound) */
     thunder(delay = 1) { setTimeout(() => { burst({ freq: 180, type: 'lowpass', dur: 0.5, gain: 0.5 }); for (let i = 0; i < 10; i++) setTimeout(() => burst({ freq: 60 + Math.random() * 90, type: 'lowpass', dur: 0.7, gain: 0.45 - i * 0.035 }), 120 + i * 160 + Math.random() * 80); }, delay * 1000); },
+    // danger: a boar's grunt and squeal, a snake's hiss, the shark's warning
+    grunt() { for (let i = 0; i < 3; i++) setTimeout(() => { tone(95 + Math.random() * 20, 0.16, 0.22, 'sawtooth', 0, 0.7); burst({ freq: 400, type: 'lowpass', dur: 0.14, gain: 0.25 }); }, i * 190); },
+    squeal() { tone(900, 0.35, 0.12, 'sawtooth', 0, 1.4); tone(1300, 0.25, 0.06, 'square', 0.05, 0.7); },
+    hiss() { burst({ freq: 6000, type: 'highpass', dur: 0.9, gain: 0.16, sweep: 0.8 }); },
+    danger() { tone(110, 0.6, 0.12, 'sawtooth', 0, 0.9); tone(116, 0.6, 0.1, 'sawtooth', 0.35, 0.9); },
     warn() { tone(520, 0.12, 0.06, 'triangle'); tone(390, 0.2, 0.06, 'triangle', 0.12); },
     get running() { return !!ctx && ctx.state === 'running'; }
   };

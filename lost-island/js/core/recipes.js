@@ -22,6 +22,7 @@ export const RECIPES = [
   { id: 'spear', makes: 'spear', needs: { stick: 1, stone: 1, rope: 1 }, time: 3, after: ['rope'] },
   { id: 'hut', makes: 'hutKit', needs: { wood: 14, leaves: 12, rope: 3 }, time: 6, after: ['shelter', 'rope'], tip: 'Base upgrade' },
   { id: 'bigchest', makes: 'bigChestKit', needs: { wood: 8, rope: 1, stone: 2 }, time: 4, after: ['chest', 'rope'], tip: 'Base upgrade' },
+  { id: 'vest', makes: 'vest', needs: { hide: 3, rope: 2 }, time: 4, after: ['spear'], tip: 'Protection' },
   { id: 'signal', makes: 'signalKit', needs: { wood: 8, leaves: 6, rope: 2 }, time: 4, after: ['rope'] }
 ];
 export const recipe = id => RECIPES.find(r => r.id === id);

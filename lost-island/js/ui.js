@@ -4,7 +4,7 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 export function createUI(store, audio) {
-  const panels = ['pause', 'settings', 'credits', 'confirm', 'reader', 'map', 'ending', 'slots', 'help'];
+  const panels = ['pause', 'settings', 'credits', 'confirm', 'reader', 'map', 'ending', 'slots', 'help', 'difficulty'];
   let onConfirm = null, settingsBack = null, helpBack = null, readerNav = null, discoverT = 0;
 
   const ui = {

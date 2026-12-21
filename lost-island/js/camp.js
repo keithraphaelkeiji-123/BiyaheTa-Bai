@@ -108,7 +108,7 @@ export function createCamp(env) {
   // ---------- using buildings ----------
   let cooking = null, sleeping = false;
   // what the campfire can cook: raw fish, and (stage 5) crabs
-  const COOK = { rawfish: { makes: 'cookedfish', what: 'fish', done: 'Cooked fish ready! Eat it from your bag.' }, crab: { makes: 'cookedcrab', what: 'crab', done: 'Roast crab ready! Eat it from your bag.' } };
+  const COOK = { rawfish: { makes: 'cookedfish', what: 'fish', done: 'Cooked fish ready! Eat it from your bag.' }, crab: { makes: 'cookedcrab', what: 'crab', done: 'Roast crab ready! Eat it from your bag.' }, rawmeat: { makes: 'cookedmeat', what: 'boar meat', done: 'Roast boar ready! Eat it from your bag.' } };
   const rawToCook = G => Object.keys(COOK).find(k => bagCount(G.inv, k) > 0) || null;
   function use(t, G, done) {
     const s = t.b;
