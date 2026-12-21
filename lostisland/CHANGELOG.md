@@ -42,7 +42,7 @@ Newest first. Each entry is the full summary of one round of work.
   - The slots, CONTINUE, LOAD, HOW TO PLAY and the new settings.
   - The title menu, slots and guide fit an 844×390 phone screen.
   - The old "new game replaces the save" test now goes through the slot choice.
-- Results: 47 logic tests and 35 browser tests, all pass on this computer. GitHub build: see the summary in the chat (checked after pushing).
+- Results: 47 logic tests and 35 browser tests, all pass on this computer. The GitHub build for this work passed (checked).
 
 **Not done or not checked**
 - Real frame rate on phones can't be measured here (the test browser draws 3D in software at about 1 frame per second).
