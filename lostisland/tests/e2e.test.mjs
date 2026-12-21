@@ -837,7 +837,8 @@ await test('stage 6: the idol at the blue ring, the chamber, the heart, the radi
   await page.evaluate(() => { const b = window.__LI.game.camp.built.find(b => b.type === 'signal'); window.__LI.player.place(b.x + 2.2, b.z, 0); });
   await nearWhat(page, 'build'); await E();
   await page.waitForFunction(() => window.__LI.G.story.signalLit);
-  await page.waitForSelector('#ending:not([hidden])', { timeout: 400000 });
+  await page.evaluate(() => window.__LI.game.explore.fastForwardShip(43));   // the voyage takes 45 s; the slow test browser skips most of it
+  await page.waitForSelector('#ending:not([hidden])', { timeout: 120000 });
   assert.match(await page.textContent('#ending'), /RESCUED/);
   await page.click('#btnEndPlay'); await page.waitForFunction(() => window.__LI.G.mode === 'play');
   assert.match(await page.textContent('#objText'), /Free play/);

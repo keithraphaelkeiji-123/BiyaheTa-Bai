@@ -45,6 +45,9 @@ Newest first. Each entry is the full summary of one round of work.
 - **Hut** (base upgrade): a log cabin with a doorway, a thatched roof, a plank floor and a little table. You can walk in. Resting there is the best way to recover, and you wake up there after passing out.
 - **Large chest** (base upgrade): iron-bound, 24 slots.
 
+**Build/CI**
+- The GitHub build's time limit went from 25 to 40 minutes (see Tests).
+
 **Bugs found and fixed while building it**
 - **Loading a game crashed:** a leftover call to a function that didn't exist (the play-through test caught it).
 - **Closing screens crashed:** the TASKS tab was listed as a separate screen. The play-through test caught this too.
@@ -60,7 +63,10 @@ Newest first. Each entry is the full summary of one round of work.
   - tasks show progress, finish once, and give real items
   - the hut has a doorway and a closed back wall, the large chest holds 24, and the signal fire must stand on a beach
 - Browser tests: 33, up from 31, and all pass. The new ones play the whole ending (ring by day and night, chamber, heart, valve, saving underground, antenna, battery, radio, signal fire, ship, RESCUED, keep playing) and, on a phone, the TASKS tab, the 24-slot chest and the torch.
-- GitHub build: RESULT_CI
+- **GitHub build:** the first try was **cancelled**. All the tests passed, but the whole run took longer than the build's 25-minute limit, because the ending test waited 45 seconds of game time for the ship in a slow software-3D browser. Fixed:
+  - the test now fast-forwards the ship's voyage (a test-only shortcut; the game is unchanged)
+  - the build's limit is raised to 40 minutes, since the test list keeps growing
+  - RESULT_CI
 
 **Not done / not checked**
 - **The ship and the rowing boat:** you don't actually board the ship. The ending is the RESCUED screen with the ship at anchor, then free play.
