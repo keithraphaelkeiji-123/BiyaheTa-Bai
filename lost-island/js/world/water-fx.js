@@ -124,6 +124,7 @@ export function createWaterFX(scene, island, water, fx, audio) {
     droplets(x, y, z, Math.round(30 + power * 60), 0.9 + power * 0.9, 2.4 + power * 2.2, dx, dz, 0.05 + power * 0.015);
     if (power > 0.6) crown(x, y, z, Math.min(1.4, power * 0.7));
     fx.emit('mist', x, y + 0.3, z, { n: Math.round(3 + power * 6), power: 0.6 + power * 0.3 });
+    if (api.onSplash) api.onSplash(power);
   }
 
   // ---- footprints in the sand ----
@@ -151,7 +152,8 @@ export function createWaterFX(scene, island, water, fx, audio) {
   let prevMode = 'ground', prevVy = 0, wakeT = 0, strokeT = 0, dripT = 0, wadeT = 0, arm = 1;
   const S = { splashes: 0, prints: 0, rings: 0 };   // counters (tests): big splashes, footprints, splashes moving the water now
 
-  return {
+  const api = {
+    onSplash: null,   // called with the power of each big splash (first person: drops on the screen)
     stats: S, footprint, splash,
     /** ctx = { wet (0..1), active (playing) } */
     update(dt, time, player, ctx) {
@@ -213,4 +215,5 @@ export function createWaterFX(scene, island, water, fx, audio) {
       }
     }
   };
+  return api;
 }

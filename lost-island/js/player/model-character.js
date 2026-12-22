@@ -189,6 +189,19 @@ export function createModelCharacter(gltf, opts = {}) {
       lift = (s.speed > 0.5 ? 0.36 : 0.5) - headUp;
     }
     model.position.y = ease(model.position.y, lift, 5, dt);
+    // first person: the head (with the hair and eyes) shrinks to nothing, so the camera can sit where his eyes are
+    if (head) head.scale.setScalar(firstPerson ? 0.001 : 1);
+  }
+  let firstPerson = false;
+  const fwd = new THREE.Vector3();
+  /** where his eyes are: a little above and in front of the head bone, facing yaw */
+  function eye(out, yaw) {
+    if (!head) return false;
+    root.updateMatrixWorld(true);
+    head.getWorldPosition(out);
+    fwd.set(Math.sin(yaw), 0, Math.cos(yaw));
+    out.addScaledVector(fwd, 0.07); out.y += 0.08;   // close enough to the body that looking down shows his chest and legs
+    return true;
   }
   const tmp = new THREE.Vector3();
 
@@ -203,7 +216,8 @@ export function createModelCharacter(gltf, opts = {}) {
   }
 
   return {
-    setLook,
+    setLook, eye,
+    setFirstPerson(on) { firstPerson = !!on; },
     root,
     head,
     realistic: true,

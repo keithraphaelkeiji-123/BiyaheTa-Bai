@@ -138,9 +138,36 @@ async function boot() {
   const L = data.landmarks;
   const player = createController(world, L.spawn);
   const rig = createCameraRig(camera, world);
+  // ---------- first or third person (version 1.6): V key, the eye button, or Settings ----------
+  function setView(v, announce) {
+    v = v === 'first' && hero.setFirstPerson ? 'first' : 'third';
+    if (rig.view !== v) { rig.view = v; rig.first = true; rig.pitch = v === 'first' ? 0.05 : 0.28; }
+    if (hero.setFirstPerson) hero.setFirstPerson(v === 'first');
+    document.body.classList.toggle('fp', v === 'first');
+    if (store.settings.get().view !== v) store.settings.set({ view: v });
+    if (announce) ui.toast(v === 'first' ? 'First person (V or the eye button to switch back)' : 'Third person');
+  }
+  const toggleView = () => { if (G.mode === 'play') setView(rig.view === 'first' ? 'third' : 'first', true); };
+  addEventListener('keydown', e => { if (e.code === 'KeyV' && !e.repeat) toggleView(); });
+  document.getElementById('btnView').addEventListener('click', toggleView);
+  // drops of water on the "lens" after a splash, in first person
+  const lens = document.getElementById('lensDrops');
+  function lensDrops(power) {
+    if (rig.view !== 'first') return;
+    lens.textContent = '';
+    const n = Math.round(6 + power * 10);
+    for (let i = 0; i < n; i++) {
+      const d = document.createElement('i'), r = 10 + Math.random() * 34 * Math.min(1.5, power);
+      d.style.cssText = `left:${Math.random() * 100}%;top:${Math.random() * 100}%;width:${r}px;height:${r * (1 + Math.random() * 0.4)}px;animation-delay:${Math.random() * 0.6}s;animation-duration:${1.6 + Math.random() * 1.6}s`;
+      lens.appendChild(d);
+    }
+    lens.classList.remove('on'); void lens.offsetWidth; lens.classList.add('on');
+  }
   const input = createInput(canvas, store.settings);
   const fx = createFX(scene);
   const waterFX = createWaterFX(scene, island, water, fx, audio);
+  waterFX.onSplash = power => lensDrops(power);
+  rig.surfaceY = water.surfaceY;
   const icons = makeIcons();
   const models = createBuildModels(T);
   // one light for the nearest campfire (created now: adding lights later would make every material recompile)
@@ -159,7 +186,7 @@ async function boot() {
   const G = game.G;
   const saveNow = () => game.saveNow();
   function applySettings(s) {
-    rig.distance = s.cameraDistance; audio.setVolume(s.volume); audio.setMusic(s.music);
+    rig.distance = s.cameraDistance; audio.setVolume(s.volume); audio.setMusic(s.music); setView(s.view);
   }
   applySettings(store.settings.get());
   ui.onSettings = (s, patch) => {
@@ -325,6 +352,7 @@ async function boot() {
   const camXZ = new THREE.Vector3();
   function loop() {
     timer.update(); const dt = Math.min(timer.getDelta(), 0.1);
+    if (hero.setFirstPerson) hero.setFirstPerson(rig.view === 'first' && G.mode !== 'title' && G.mode !== 'ending');   // his head shows on the title and ending screens
     time += dt;
     if (G.mode === 'play' || G.mode === 'build') {
       const inp = input.read();
@@ -338,9 +366,11 @@ async function boot() {
         else { fireLight.color.setHex(0xff9a40); fireLight.distance = 14; }
         input.endFrame();
       }
+      if (rig.view === 'first') player.yaw = rig.yaw;   // first person: he always faces where you look
       hero.root.position.set(player.x, player.y, player.z);
       hero.root.rotation.y = player.yaw;
       hero.animate(dt, { speed: player.speed, mode: player.mode, grounded: player.grounded, crouching: player.crouching, vy: player.vy, resting: G.resting, fishing: !!game.camp.fishing });
+      rig.eyeOK = rig.view === 'first' && !!hero.eye && hero.eye(rig.eye, player.yaw);
       rig.update(dt, player);
       compass();
       const coastR = Math.hypot(player.x, player.z);
@@ -398,7 +428,7 @@ async function boot() {
   requestAnimationFrame(loop);
 
   // for automated tests (read-only use)
-  window.__LI = { waterFX, looks: () => ({ wet, env: !!envRT }), post, sky, G, game, player, hero, island, data, rig, store, scene, renderer, camera, quality: qName, input, places, world, atmos, wildlife, danger };
+  window.__LI = { setView, waterFX, looks: () => ({ wet, env: !!envRT }), post, sky, G, game, player, hero, island, data, rig, store, scene, renderer, camera, quality: qName, input, places, world, atmos, wildlife, danger };
 }
 
 boot().catch(e => { console.error(e); ui.loading(0, 'Something went wrong while building the island: ' + (e && e.message)); });
