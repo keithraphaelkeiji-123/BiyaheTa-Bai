@@ -25,7 +25,7 @@ Newest first. Each entry is the full summary of one round of work.
   - The first-person test also checks that the neck is hidden and the camera stays at eye height when looking down.
   - Eye height in the chamber, and standing fully upright after passing out.
   - On a phone, messages never cover the place name.
-- Results: 54 logic tests and 44 browser tests, all pass on this computer. GitHub build: CHECKING
+- Results: 54 logic tests and 44 browser tests, all pass on this computer. The GitHub build for this work passed (checked).
 
 **Not done or not checked**
 - There are still no separate first-person arms: you see his real body.
