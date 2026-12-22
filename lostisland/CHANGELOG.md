@@ -21,7 +21,7 @@ Newest first. Each entry is the full summary of one round of work.
   - In third person there's no crosshair and the nearest item is used whichever way you face.
   - In first person, facing away gives no target and a white dot.
   - Turning toward the stone makes it the target and turns the crosshair gold.
-- Results: 54 logic tests and 45 browser tests, all pass on this computer. GitHub build: CHECKING
+- Results: 54 logic tests and 45 browser tests, all pass on this computer. The GitHub build for this work passed (checked).
 
 **Not done or not checked**
 - If by "cursor" you meant the mouse pointer instead (on a computer it's hidden while you look around), tell me. Press Esc to get the pointer back for the menus.
