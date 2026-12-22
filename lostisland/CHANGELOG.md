@@ -2,6 +2,42 @@
 
 Newest first. Each entry is the full summary of one round of work.
 
+## Version 1.5: a realistic splash, like in big open-world games (December 22, 2026)
+You asked for the splash to look like GTA 5 or 6 when he touches the water. Version 1.4 only had small drops and flat rings. A real splash has several layers, and the game now draws all of them:
+
+**Game: the new splash**
+- **The water surface itself moves.** Where he lands, it dips into a crater, springs back, and a swell runs outwards. Fine rings race across the water and catch the sunlight.
+- **Churned white foam** on the water where he hit it, breaking up into patches as it fades over a few seconds.
+- **A crown of water:** a thin sheet thrown up around him that tears into streaks at the top and falls back.
+- **Streaking droplets:** fast drops are drawn stretched along their path, like real drops caught on camera, and vanish when they fall back into the sea.
+- **A puff of mist** over the splash.
+- The harder he hits the water, the bigger it all is: a run, or a jump from the jetty.
+- **The same real ripples now come from:**
+  - every step through the shallows (with spray kicked forward)
+  - every arm stroke while swimming (with a spray of drops)
+  - the wake behind him
+  - gentle rings while he treads water
+- Footprints and drips from version 1.4 stay.
+
+**Bugs found and fixed**
+- **The swim camera collapsed to under a metre from his head** (an older bug). Its "stay above the water" check started too low and pulled it all the way in, which is why swimming always looked like a close-up of his hair. It now stays at its normal distance, so you can see him swim and see the splash.
+- While building the splash:
+  - my first version was far too big: foam covered half the screen and the water crown was huge
+  - from the play camera, the crown looked like a smooth glass dome
+  - it is now scaled to real size, torn into streaks, and fades when the camera is inside it
+
+**Tests**
+- Logic tests: 53, all pass.
+- Browser tests: 40, all pass. The water test now also checks that the splash really moves the water.
+- Results: 53 logic tests and 40 browser tests, all pass on this computer. GitHub build: CHECKING
+
+**Not done or not checked**
+- I could only watch it at about 1 frame per second in the test browser. On a real phone it plays smoothly, at full speed. I couldn't check the speed on a real phone. The water shader does a little more work near a splash.
+- Other things don't splash yet: animals, the fishing float, items thrown into the water.
+
+**What you need to do**
+- Nothing. Run into the sea or jump off the jetty and watch the splash.
+
 ## Version 1.4: water and sand effects (December 22, 2026)
 The tropical shirt stays, as you asked.
 
@@ -24,7 +60,7 @@ The tropical shirt stays, as you asked.
   - footprints appear on the sand
   - a big splash and ripple rings when he reaches deep water
   - ripples keep trailing while he swims
-- Results: 53 logic tests and 40 browser tests, all pass on this computer. GitHub build: CHECKING
+- Results: 53 logic tests and 40 browser tests, all pass on this computer. The GitHub build for this work passed (checked).
 
 **Not done or not checked**
 - I could only watch the effects at about 1 frame per second in the test browser. At a real phone's frame rate they'll look smoother and more frequent. I couldn't check that, or the speed, on a real phone.

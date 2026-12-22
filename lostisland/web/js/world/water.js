@@ -6,6 +6,7 @@ import { WORLD, LAKE } from '../core/island.js';
 
 const VERT = /* glsl */`
 uniform float uTime, uLevel, uAmp, uWorld;
+uniform vec4 uDrops[16];   // splashes: x, z, start time, strength
 uniform sampler2D uHeight;
 varying vec3 vWorld;
 varying float vDepth;
@@ -26,6 +27,16 @@ void main() {
     y += a * sin(f); grad += a * k * d * cos(f);
   }
   y *= calm; grad *= calm;
+  // splashes push the surface down into a crater, it springs back, and a swell runs outwards
+  for (int i = 0; i < 16; i++) {
+    vec4 D = uDrops[i]; float age = uTime - D.z;
+    if (D.w <= 0.0 || age < 0.0 || age > 4.0) continue;
+    float r = length(wp.xz - D.xy);
+    if (r > 14.0) continue;
+    float dip = -0.4 * exp(-r * r * 1.2) * exp(-age * 2.8) * sin(min(age * 7.0, 3.6));
+    float swell = 0.14 * sin(r * 1.6 - age * 6.0) * exp(-pow((r - age * 3.6) / 1.5, 2.0)) * exp(-age * 0.7);
+    y += (dip + swell) * D.w;
+  }
   wp.y = uLevel + y;
   vWorld = wp.xyz; vDepth = depth;
   vNormalW = normalize(vec3(-grad.x, 1.0, -grad.y));
@@ -39,6 +50,7 @@ uniform float uTime, uRipple, uFoam, uLevel, uWorld, uLight;
 uniform sampler2D uHeight;
 uniform vec3 uSunDir, uSunColor, uDeep, uShallow, uZenith, uHorizon;
 uniform vec3 fogColor; uniform float fogNear, fogFar;
+uniform vec4 uDrops[16];
 varying vec3 vWorld; varying float vDepth; varying vec3 vNormalW; varying float vFogDepth;
 float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float noise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
@@ -52,12 +64,31 @@ vec2 ripples(vec2 p) {
   g += (vec2(noise(q3 + vec2(e, 0)), noise(q3 + vec2(0, e))) - noise(q3)) / e * 0.12;
   return g;
 }
+// splashes: rings racing outwards (as a tilt of the surface, so they catch the light) and churned white foam
+vec3 splashFX(vec2 p) {
+  vec2 g = vec2(0.0); float f = 0.0;
+  for (int i = 0; i < 16; i++) {
+    vec4 D = uDrops[i]; float age = uTime - D.z;
+    if (D.w <= 0.0 || age < 0.0 || age > 5.0) continue;
+    vec2 d = p - D.xy; float r2 = dot(d, d);
+    if (r2 > 196.0) continue;
+    float r = sqrt(r2); vec2 dir = d / max(r, 0.001);
+    float front = 0.3 + age * 2.7;
+    float band = smoothstep(front + 0.25, front - 0.6, r) * smoothstep(0.0, 0.6, r) * exp(-max(front - r, 0.0) * 0.45);
+    g += dir * cos(r * 6.5 - age * 17.0) * band * exp(-age * 0.9) * D.w * 0.6;
+    float fr = 0.3 + D.w * 0.45 + age * 0.3;
+    float n = noise(p * 3.2 + D.z * 7.0) * 0.6 + noise(p * 8.0 - D.z * 5.0) * 0.4;
+    f += smoothstep(fr, fr * 0.25, r) * smoothstep(0.3 + age * 0.15, 0.65 + age * 0.15, n) * exp(-age * 0.7) * min(0.9, D.w * 1.1);
+  }
+  return vec3(g, f);
+}
 float terrainF(vec2 xz) { vec2 uv = xz / uWorld + 0.5; return (uv.x < 0.0 || uv.y < 0.0 || uv.x > 1.0 || uv.y > 1.0) ? -18.0 : texture2D(uHeight, uv).r; }
 void main() {
   vec3 V = normalize(cameraPosition - vWorld);
   float dist = length(cameraPosition - vWorld);
   vec2 rg = ripples(vWorld.xz) * uRipple * (1.0 - smoothstep(40.0, 260.0, dist));
-  vec3 N = normalize(vNormalW + vec3(-rg.x, 0.0, -rg.y) * 0.32);
+  vec3 sfx = splashFX(vWorld.xz);
+  vec3 N = normalize(vNormalW + vec3(-rg.x, 0.0, -rg.y) * 0.32 + vec3(-sfx.x, 0.0, -sfx.y) * 0.55);
   float fres = 0.02 + 0.98 * pow(1.0 - max(dot(N, V), 0.0), 5.0);
   vec3 R = reflect(-V, N);
   vec3 sky = mix(uHorizon, uZenith, pow(clamp(R.y, 0.0, 1.0), 0.5));
@@ -75,6 +106,7 @@ void main() {
   float bands = smoothstep(0.55, 0.95, sin(depth * 5.0 - uTime * 1.6 + noise(vWorld.xz * 0.4) * 3.0) * 0.5 + 0.5);
   float foamN = noise(vWorld.xz * 2.2 + uTime * 0.3) * 0.6 + noise(vWorld.xz * 6.0 - uTime * 0.2) * 0.4;
   float foam = clamp(shore * (0.35 + bands * 0.8) * smoothstep(0.25, 0.65, foamN) + (1.0 - smoothstep(0.0, 0.18, depth)) * 0.9, 0.0, 1.0) * uFoam;
+  foam = max(foam, clamp(sfx.z, 0.0, 1.0));
   col = mix(col, vec3(0.95, 0.97, 0.96) * (0.12 + uLight * 0.88), foam);
   // clear in the shallows (the sand shows through), solid further out
   float alpha = mix(smoothstep(-0.02, 2.2, depth) * 0.82 + 0.12, 1.0, max(foam, smoothstep(2.0, 6.0, depth)));
@@ -113,9 +145,10 @@ function radialGrid(segments, extent, power) {
 
 export function createWater(scene, island, sky, quality) {
   const hTex = heightTexture(island);
+  const drops = Array.from({ length: 16 }, () => new THREE.Vector4(0, 0, -100, 0)); let nextDrop = 0;
   const make = (geo, opts) => {
     const uniforms = {
-      uTime: { value: 0 }, uLevel: { value: opts.level }, uAmp: { value: opts.amp }, uWorld: { value: WORLD }, uHeight: { value: hTex },
+      uTime: { value: 0 }, uLevel: { value: opts.level }, uAmp: { value: opts.amp }, uWorld: { value: WORLD }, uHeight: { value: hTex }, uDrops: { value: drops },
       uRipple: { value: quality.ripples ? 1 : 0.35 }, uFoam: { value: opts.foam }, uLight: { value: 1 },
       uSunDir: sky.uniforms.uSunDir, uSunColor: sky.uniforms.uSunColor, uZenith: sky.uniforms.uZenith, uHorizon: sky.uniforms.uHorizon,
       uDeep: { value: new THREE.Color(opts.deep) }, uShallow: { value: new THREE.Color(opts.shallow) },
@@ -144,10 +177,19 @@ export function createWater(scene, island, sky, quality) {
       const k = 6.2831 / L, c = Math.sqrt(9.8 / k) * sp, a = u.uAmp.value * (L / 38) * 0.55;
       y += a * Math.sin(k * (dx * x + dz * z) - c * k * 0.25 * now);
     }
-    return u.uLevel.value + y * (sm * 0.75 + 0.25);
+    y *= sm * 0.75 + 0.25;
+    for (const D of drops) {
+      const age = now - D.z; if (D.w <= 0 || age < 0 || age > 4) continue;
+      const r = Math.hypot(x - D.x, z - D.y); if (r > 14) continue;
+      y += (-0.4 * Math.exp(-r * r * 1.2) * Math.exp(-age * 2.8) * Math.sin(Math.min(age * 7, 3.6)) + 0.14 * Math.sin(r * 1.6 - age * 6) * Math.exp(-(((r - age * 3.6) / 1.5) ** 2)) * Math.exp(-age * 0.7)) * D.w;
+    }
+    return u.uLevel.value + y;
   }
+  /** a splash at (x, z): strength about 0.2 (a step) to 1.6 (a big jump) */
+  function drop(x, z, strength) { drops[nextDrop].set(x, z, now, strength); nextDrop = (nextDrop + 1) % drops.length; }
+  const activeDrops = () => drops.filter(D => D.w > 0 && now - D.z < 5).length;
   return {
-    ocean, lake, surfaceY,
+    ocean, lake, surfaceY, drop, activeDrops,
     update(time, cam) {
       for (const m of [ocean, lake]) { const u = m.material.uniforms; u.fogNear.value = scene.fog.near; u.fogFar.value = scene.fog.far; }
       ocean.material.uniforms.uTime.value = time; now = time;

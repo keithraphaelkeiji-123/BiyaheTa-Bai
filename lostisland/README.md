@@ -175,6 +175,9 @@ Changing it in Settings saves the game and reloads the page.
   rings when he jumps or runs into deep water, a kick of spray and a ripple at every step through the shallows,
   a wake of ripples and arm-stroke splashes while swimming, drops falling from him while he is wet, and footprints
   in the sand that fade (sooner in the wet sand by the water). The ripples follow the moving waves (`water.surfaceY`).
+- **A realistic splash (1.5):** splashes now move the water itself (up to 16 at once: a crater, a swell, fine rings
+  in the light and churned foam, in the water shader via `water.drop`), plus a crown of water, streaking droplets
+  moved on the graphics card, and mist. The swim camera keeps its distance (it used to collapse onto his head).
 - **Difficulty (Easy / Normal / Hard)**, chosen at NEW GAME and kept in the save (old saves: Normal). Easy: needs
   drain at 0.6×, animals do half harm. Hard: needs at 1.4×, animals do 1.5× harm and notice you sooner, and passing
   out leaves your bag where you fell (shown on the map; washed up by the start beach if you were swimming).
