@@ -16,6 +16,8 @@ export function createCameraRig(camera, world) {
 
   rig.update = function (dt, player) {
     rig.target.set(player.x, player.y + (player.mode === 'swim' ? 0.75 : player.crouching ? 1.15 : 1.55), player.z);
+    // swimming: look from just above the water, or the check below pulls the camera right up to his head (fixed in 1.5)
+    if (player.mode === 'swim') rig.target.y = Math.max(rig.target.y, world.waterLevelAt(player.x, player.z) + 0.75);
     if (rig.first) { rig.current.copy(rig.target); rig.first = false; }
     rig.current.lerp(rig.target, 1 - Math.exp(-14 * dt));
     // the camera sits behind the look direction (yaw 0 = looking towards +z)

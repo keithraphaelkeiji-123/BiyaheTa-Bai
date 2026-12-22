@@ -18,12 +18,13 @@ const STYLES = {
   spray: { colors: [[0.92, 0.97, 1], [0.75, 0.9, 0.97], [1, 1, 1]], n: 90, speed: 2.6, up: 5.2, life: 1.1, size: 0.11, gravity: 12 },
   kick: { colors: [[0.9, 0.97, 1], [0.7, 0.88, 0.95]], n: 16, speed: 1.2, up: 2.4, life: 0.6, size: 0.085, gravity: 11 },
   wake: { colors: [[0.95, 0.98, 1], [0.85, 0.93, 0.97]], n: 4, speed: 0.5, up: 0.6, life: 0.5, size: 0.05, gravity: 6 },
+  mist: { colors: [[0.86, 0.91, 0.93]], n: 8, speed: 1.1, up: 0.9, life: 1.5, size: 0.7, gravity: -0.15, alpha: 0.18 },
   drip: { colors: [[0.8, 0.92, 1]], n: 1, speed: 0.04, up: -0.1, life: 0.45, size: 0.035, gravity: 9.8 }
 };
 
 export function createFX(scene) {
   const pos = new Float32Array(MAX * 3), col = new Float32Array(MAX * 3), alpha = new Float32Array(MAX), size = new Float32Array(MAX);
-  const vel = new Float32Array(MAX * 3), life = new Float32Array(MAX), maxLife = new Float32Array(MAX), grav = new Float32Array(MAX);
+  const fade = new Float32Array(MAX).fill(1), vel = new Float32Array(MAX * 3), life = new Float32Array(MAX), maxLife = new Float32Array(MAX), grav = new Float32Array(MAX);
   const geo = new THREE.BufferGeometry();
   geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
   geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
@@ -56,7 +57,7 @@ export function createFX(scene) {
         pos[i * 3] = x + (Math.random() - 0.5) * 0.3; pos[i * 3 + 1] = y + Math.random() * 0.3; pos[i * 3 + 2] = z + (Math.random() - 0.5) * 0.3;
         vel[i * 3] = Math.cos(a) * sp + bx * (0.5 + Math.random()); vel[i * 3 + 1] = S.up * pw * (0.5 + Math.random() * 0.8); vel[i * 3 + 2] = Math.sin(a) * sp + bz * (0.5 + Math.random());
         const c = S.colors[k % S.colors.length]; col[i * 3] = c[0]; col[i * 3 + 1] = c[1]; col[i * 3 + 2] = c[2];
-        life[i] = maxLife[i] = S.life * (0.7 + Math.random() * 0.6); size[i] = S.size * (0.7 + Math.random() * 0.6); grav[i] = S.gravity;
+        life[i] = maxLife[i] = S.life * (0.7 + Math.random() * 0.6); size[i] = S.size * (0.7 + Math.random() * 0.6); grav[i] = S.gravity; fade[i] = S.alpha || 1;
       }
     },
     update(dt, renderer) {
@@ -70,7 +71,7 @@ export function createFX(scene) {
         const drag = 1 - 1.8 * dt;
         vel[i * 3] *= drag; vel[i * 3 + 2] *= drag;
         pos[i * 3] += vel[i * 3] * dt; pos[i * 3 + 1] += vel[i * 3 + 1] * dt; pos[i * 3 + 2] += vel[i * 3 + 2] * dt;
-        alpha[i] = Math.min(1, life[i] / maxLife[i] * 2);
+        alpha[i] = Math.min(1, life[i] / maxLife[i] * 2) * fade[i];
       }
       points.visible = any;
       geo.attributes.position.needsUpdate = true; geo.attributes.alpha.needsUpdate = true; geo.attributes.color.needsUpdate = true; geo.attributes.size.needsUpdate = true;
