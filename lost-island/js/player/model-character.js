@@ -119,11 +119,19 @@ export function createModelCharacter(gltf, opts = {}) {
   const st = { pickT: 0, chopT: 0, hurtT: 0, landT: 0, grounded: true, down: false };
   const ease = (cur, target, rate, dt) => cur + (target - cur) * (1 - Math.exp(-rate * dt));
 
+  const fading = new Set();
   function playOnce(k, fade = 0.15, speed = 1) {
     const a = once[k]; if (!a) return;
+    fading.delete(k);
     a.reset(); a.timeScale = speed; a.setEffectiveWeight(1); a.fadeIn(fade).play();
   }
-  function stopOnce(k, fade = 0.25) { const a = once[k]; if (a && a.isRunning()) a.fadeOut(fade); }
+  // fade a move out, also one that has already finished and is holding its last pose (fixed in 1.6.1: the
+  // "passed out" pose used to stay mixed in after waking up, so he stood bent and low)
+  function stopOnce(k, fade = 0.25) {
+    const a = once[k];
+    if (!a || !a.enabled || fading.has(k) || a.getEffectiveWeight() <= 0) return;
+    fading.add(k); a.paused = false; a.fadeOut(fade);
+  }
 
   /**
    * speed: horizontal m/s, mode: 'ground'|'swim', grounded, crouching, vy: vertical speed, resting, fishing,
@@ -189,18 +197,31 @@ export function createModelCharacter(gltf, opts = {}) {
       lift = (s.speed > 0.5 ? 0.36 : 0.5) - headUp;
     }
     model.position.y = ease(model.position.y, lift, 5, dt);
-    // first person: the head (with the hair and eyes) shrinks to nothing, so the camera can sit where his eyes are
-    if (head) head.scale.setScalar(firstPerson ? 0.001 : 1);
+    // first person: the head and the neck (with the hair, eyes and collar) shrink to nothing, so the camera can sit
+    // where his eyes are and looking down never shows the inside of his neck. Where the head is gets measured first.
+    const hide = neck || head;
+    if (hide) {
+      hide.scale.setScalar(1);
+      if (head) { root.updateMatrixWorld(true); head.getWorldPosition(headAt); }
+      hide.scale.setScalar(firstPerson ? 0.001 : 1);
+    }
+    // ...but his shadow keeps its head: an invisible stand-in that only casts a shadow
+    if (shadowHead) {
+      shadowHead.visible = firstPerson && !!head;
+      if (shadowHead.visible) { root.updateMatrixWorld(true); shadowHead.position.copy(headAt); shadowHead.position.y += 0.1; root.worldToLocal(shadowHead.position); }
+    }
   }
   let firstPerson = false;
-  const fwd = new THREE.Vector3();
-  /** where his eyes are: a little above and in front of the head bone, facing yaw */
+  const fwd = new THREE.Vector3(), headAt = new THREE.Vector3();
+  const neck = model.getObjectByName('Neck');
+  const shadowHead = opts.shadows ? new THREE.Mesh(new THREE.SphereGeometry(0.11, 12, 8), new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false })) : null;
+  if (shadowHead) { shadowHead.scale.set(1, 1.2, 1.05); shadowHead.castShadow = true; shadowHead.visible = false; shadowHead.frustumCulled = false; root.add(shadowHead); }
+  /** where his eyes are: a little above and in front of the head bone, facing yaw (measured before the head is hidden) */
   function eye(out, yaw) {
     if (!head) return false;
-    root.updateMatrixWorld(true);
-    head.getWorldPosition(out);
+    out.copy(headAt);
     fwd.set(Math.sin(yaw), 0, Math.cos(yaw));
-    out.addScaledVector(fwd, 0.07); out.y += 0.08;   // close enough to the body that looking down shows his chest and legs
+    out.addScaledVector(fwd, 0.07); out.y += 0.08;
     return true;
   }
   const tmp = new THREE.Vector3();

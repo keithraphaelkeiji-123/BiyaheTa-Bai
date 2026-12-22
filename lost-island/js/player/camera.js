@@ -25,8 +25,12 @@ export function createCameraRig(camera, world) {
       if (rig.first) { fp.copy(rig.eye); rig.first = false; rig.current.copy(rig.eye); }
       fp.lerp(rig.eye, 1 - Math.exp(-22 * dt));
       camera.position.copy(fp);
+      // looking down: lean the view forward over the collar, so you see your chest and legs, not the inside of your shirt
+      const down = Math.max(0, rig.pitch);
+      camera.position.x += Math.sin(rig.yaw) * down * 0.14; camera.position.z += Math.cos(rig.yaw) * down * 0.14; camera.position.y -= down * 0.03;
       const ground = world.heightAt(fp.x, fp.z) + 0.25;
-      const water = rig.surfaceY ? rig.surfaceY(fp.x, fp.z) : world.waterLevelAt(fp.x, fp.z);
+      const level = world.waterLevelAt(fp.x, fp.z);   // -1000 deep under the ruins: no sea up there to stay above
+      const water = level < -500 ? level : rig.surfaceY ? rig.surfaceY(fp.x, fp.z) : level;
       camera.position.y = Math.max(camera.position.y, ground, water > -500 ? water + 0.14 : -1e9);   // never under the waves
       if (world.keepCamera) world.keepCamera(camera.position);
       const cp = Math.cos(rig.pitch);

@@ -33,6 +33,7 @@ export function createSurvival(saved, needsRate = 1) {
   /** activity: { running, moving, swimming, swimFast, resting, jumped } */
   s.update = function (dt, a) {
     s.events.length = 0;
+    const down = s.health <= 0;   // reached zero: he passes out, even if healing would start this very second
     const run = (a.running && a.moving ? RATES.runFactor : 1) * s.needsRate;
     s.hunger = clamp(s.hunger - RATES.hunger * run * dt);
     s.thirst = clamp(s.thirst - RATES.thirst * run * dt);
@@ -60,7 +61,7 @@ export function createSurvival(saved, needsRate = 1) {
       if (s[k] <= line && !s.warned[key]) { s.warned[key] = true; s.events.push({ type: 'warn', need: k, level: line }); }
       if (s[k] > line + 8) s.warned[key] = false;
     }
-    if (s.health <= 0) s.events.push({ type: 'collapse' });
+    if (s.health <= 0 || down) s.events.push({ type: 'collapse' });
     return s;
   };
 
