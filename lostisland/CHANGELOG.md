@@ -28,7 +28,7 @@ You asked whether first person would be better. My advice was to add it as a swi
 - Browser tests: 42, up from 40. The 2 new ones check:
   - V switches to his eyes and back, his head hides, he faces where you look, and the choice is kept after the menu (with his head showing on the title).
   - On a phone, the eye button fits and doesn't cover any touch buttons.
-- Results: 53 logic tests and 42 browser tests, all pass on this computer. GitHub build: CHECKING
+- Results: 53 logic tests and 42 browser tests, all pass on this computer. The GitHub build failed once (see above); after the test fix, it passed (checked: 53 and 42 passed).
 
 **Not done or not checked**
 - **No separate first-person arms.** You see his real body, so with empty hands at his sides you won't see your arms when looking straight ahead. Big first-person games draw special arms in front of the camera. I can add that later.
