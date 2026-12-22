@@ -19,6 +19,7 @@ import { createAtmosphere } from './world/atmosphere.js';
 import { createWildlife } from './world/wildlife.js';
 import { createDanger } from './world/danger.js';
 import { createPost } from './world/post.js';
+import { createWaterFX } from './world/water-fx.js';
 import { clockText } from './core/time.js';
 import { deckAt, interiorAt, UNDER, CHAMBER, HEART } from './core/places.js';
 import { createBeneath } from './world/beneath-models.js';
@@ -139,6 +140,7 @@ async function boot() {
   const rig = createCameraRig(camera, world);
   const input = createInput(canvas, store.settings);
   const fx = createFX(scene);
+  const waterFX = createWaterFX(scene, island, water, fx, audio);
   const icons = makeIcons();
   const models = createBuildModels(T);
   // one light for the nearest campfire (created now: adding lights later would make every material recompile)
@@ -382,6 +384,7 @@ async function boot() {
     sky.follow(G.mode === 'title' ? titleCentre : new THREE.Vector3(player.x, player.y, player.z), dt, time);
     sky.dome.position.copy(camera.position);
     heroLooks(dt, A.weather.rain);
+    waterFX.update(dt, time, player, { wet, active: G.mode === 'play' && !UNDER.on });
     water.update(time, camXZ);
     fx.update(dt, renderer);
     veg.update(time, camXZ);
@@ -395,7 +398,7 @@ async function boot() {
   requestAnimationFrame(loop);
 
   // for automated tests (read-only use)
-  window.__LI = { looks: () => ({ wet, env: !!envRT }), post, sky, G, game, player, hero, island, data, rig, store, scene, renderer, camera, quality: qName, input, places, world, atmos, wildlife, danger };
+  window.__LI = { waterFX, looks: () => ({ wet, env: !!envRT }), post, sky, G, game, player, hero, island, data, rig, store, scene, renderer, camera, quality: qName, input, places, world, atmos, wildlife, danger };
 }
 
 boot().catch(e => { console.error(e); ui.loading(0, 'Something went wrong while building the island: ' + (e && e.message)); });

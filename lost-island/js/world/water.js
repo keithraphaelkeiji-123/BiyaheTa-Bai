@@ -132,11 +132,25 @@ export function createWater(scene, island, sky, quality) {
   const lake = make(g, { level: LAKE.level, amp: 0.05, deep: 0x1d4a3a, shallow: 0x4a9a7a, foam: 0.5 });
   lake.position.set(LAKE.x, 0, LAKE.z);
   const snap = 32;
+  // the same swells as the shader, so splashes and ripples sit exactly on the moving surface
+  const SW = [[0.8, 0.6, 38, 1], [-0.3, 0.95, 23, 0.8], [0.95, -0.2, 14, 0.9], [0.2, 1, 9, 1.1]].map(([x, z, L, sp]) => { const n = Math.hypot(x, z); return [x / n, z / n, L, sp]; });
+  let now = 0;
+  function surfaceY(x, z) {
+    const inLake = island.inLake(x, z), m = inLake ? lake : ocean, u = m.material.uniforms;
+    const depth = u.uLevel.value - island.heightAt(x, z);
+    const calm = Math.min(1, Math.max(0, (depth + 0.5) / 5.5)), sm = calm * calm * (3 - 2 * calm);
+    let y = 0;
+    for (const [dx, dz, L, sp] of SW) {
+      const k = 6.2831 / L, c = Math.sqrt(9.8 / k) * sp, a = u.uAmp.value * (L / 38) * 0.55;
+      y += a * Math.sin(k * (dx * x + dz * z) - c * k * 0.25 * now);
+    }
+    return u.uLevel.value + y * (sm * 0.75 + 0.25);
+  }
   return {
-    ocean, lake,
+    ocean, lake, surfaceY,
     update(time, cam) {
       for (const m of [ocean, lake]) { const u = m.material.uniforms; u.fogNear.value = scene.fog.near; u.fogFar.value = scene.fog.far; }
-      ocean.material.uniforms.uTime.value = time;
+      ocean.material.uniforms.uTime.value = time; now = time;
       if (lake) lake.material.uniforms.uTime.value = time;
       ocean.position.set(Math.round(cam.x / snap) * snap, 0, Math.round(cam.z / snap) * snap);
     },

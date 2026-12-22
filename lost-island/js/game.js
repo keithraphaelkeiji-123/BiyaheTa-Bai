@@ -399,7 +399,7 @@ export function createGame(env) {
         audio.land(Math.min(1, v / 14)); hero.landed(Math.min(1, v / 12));
         if (v > 9) fx.emit('dust', player.x, player.y, player.z);
         if (G.surv.fall(v) > 0) { hero.hurt(); flashHurt(); audio.hurt(); ui.toast('Ouch! That was a long fall'); }
-      } else if (ev === 'splash' || ev === 'swimStart') { audio.splash(); fx.emit('splash', player.x, player.y + 0.3, player.z); }
+      } else if (ev === 'splash') audio.splash();   // the splash itself is drawn by world/water-fx.js
       else if (ev === 'edge' && G.edgeTimer <= 0) { ui.toast('A strong current pulls you back to the island'); G.edgeTimer = 4; }
     }
     G.edgeTimer -= dt;
