@@ -1058,7 +1058,8 @@ await test('first person (version 1.6): V switches to his eyes and back; his hea
   // kept after leaving to the menu and coming back
   await page.keyboard.press('Escape'); await page.waitForSelector('#pause:not([hidden])');
   await page.click('#btnMenu'); await page.waitForSelector('#title:not([hidden])');
-  assert.ok(await page.evaluate(() => { const h = new window.__LI.camera.position.constructor(); window.__LI.hero.head.getWorldScale(h); return h.x > 0.5; }), 'his head shows on the title screen');
+  // his head shows again on the title screen (from the next frame drawn there)
+  await page.waitForFunction(() => { const L = window.__LI, h = new L.camera.position.constructor(); L.hero.root.updateMatrixWorld(true); L.hero.head.getWorldScale(h); return h.x > 0.5; }, null, { timeout: 30000 });
   await page.click('#btnContinue'); await page.waitForFunction(() => window.__LI.G.mode === 'play');
   assert.strictEqual(await page.evaluate(() => window.__LI.rig.view), 'first');
   await page.click('#btnView'); await page.waitForFunction(() => window.__LI.rig.view === 'third');

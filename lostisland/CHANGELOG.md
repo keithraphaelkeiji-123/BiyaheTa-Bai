@@ -21,6 +21,7 @@ You asked whether first person would be better. My advice was to add it as a swi
 **Bugs found and fixed while building it**
 - His head would have vanished on the title screen if you left the game in first person. It now only hides while you're playing.
 - The first eye position was too far in front of his face: looking down showed only sand, as if you were a floating camera. It's now closer, so you see his body.
+- **My first GitHub build of 1.6 failed** (41 of 42 browser tests passed). My new test checked that his head shows on the title screen at the very moment the title appeared, before the game had drawn a single frame there. On GitHub's faster computer that was too early. The game itself was fine. The test now waits for the next frame.
 
 **Tests**
 - Logic tests: 53, all pass.
