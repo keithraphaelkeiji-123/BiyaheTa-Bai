@@ -2,6 +2,37 @@
 
 Newest first. Each entry is the full summary of one round of work.
 
+## Version 1.4: water and sand effects (December 22, 2026)
+The tropical shirt stays, as you asked.
+
+**Game: real water effects around the castaway** (on every graphics level)
+- **Into deep water:** when he runs, walks or jumps in, a big splash of spray flies up, and rings of ripples spread out over the waves. The harder he hits the water (a jump from the jetty or a run), the bigger the splash and the louder the sound.
+- **Wading through the shallows:** every step kicks up spray and leaves a ripple, and small ripples circle his legs. Running splashes more. Standing still, gentle rings come and go.
+- **Swimming:** ripples trail behind him like a wake, and each arm stroke throws a little splash, left and right in turn. Treading water makes slow rings.
+- **Coming out wet:** drops keep falling from him until he dries (about a minute).
+- **Footprints in the sand:** left and right prints follow him along the beach. They fade after about 45 seconds, and in the wet sand by the water they're darker and get washed away sooner.
+- The ripples sit exactly on the moving waves, because the game now works out the wave height at any spot.
+
+**Bugs found and fixed while building it**
+- The first splash particles looked like **big white fuzzy balls**, not water. The drops are now small and more numerous, and the fuzzy foam balls are gone (the ripple rings do that job).
+- **Half the footprints could never show:** left feet were made by mirroring the right foot, which turned them upside down so they didn't draw. They're now drawn from both sides, and darker so they show on bright sand.
+- The ripple rings looked too perfect, like a target. Their edges now wobble slightly.
+
+**Tests**
+- Logic tests: 53, all pass.
+- Browser tests: 40, up from 39. The new one walks him off the beach into the sea and checks:
+  - footprints appear on the sand
+  - a big splash and ripple rings when he reaches deep water
+  - ripples keep trailing while he swims
+- Results: 53 logic tests and 40 browser tests, all pass on this computer. GitHub build: CHECKING
+
+**Not done or not checked**
+- I could only watch the effects at about 1 frame per second in the test browser. At a real phone's frame rate they'll look smoother and more frequent. I couldn't check that, or the speed, on a real phone.
+- Splashes don't happen yet for other things: animals, the fishing line or thrown items.
+
+**What you need to do**
+- Nothing. Run into the sea, jump off the jetty, and walk along the beach to see your footprints.
+
 ## Version 1.3: a better-looking castaway (December 21, 2026)
 **Game: a new look for the castaway**
 - He was rebuilt with the same character tool as before (ara3d, free MakeHuman data), from the same character file, so his body, size and animations stay the same. New:

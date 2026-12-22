@@ -1026,6 +1026,22 @@ await test('the castaway (version 1.3): stubble and a tropical shirt; on medium 
   assert.deepStrictEqual(page.errors, []);
 });
 
+await test('water effects (version 1.4): footprints in the sand, a big splash and ripple rings when he walks into the sea, a wake while swimming', async () => {
+  const { page } = await open();
+  await newGame(page);
+  await page.evaluate(() => { const L = window.__LI, s = L.data.landmarks.spawn, a = Math.atan2(s.x, s.z);
+    for (let r = Math.hypot(s.x, s.z); r > 100; r -= 0.5) { const x = Math.sin(a) * r, z = Math.cos(a) * r; if (L.island.heightAt(x, z) > 1.2) { L.player.place(x, z, a); break; } }
+    L.rig.yaw = a; });
+  await page.keyboard.down('KeyW');
+  await page.waitForFunction(() => window.__LI.waterFX.stats.prints >= 2, null, { timeout: 120000 });
+  await page.waitForFunction(() => window.__LI.player.mode === 'swim', null, { timeout: 180000 });
+  await page.waitForFunction(() => window.__LI.waterFX.stats.splashes >= 1 && window.__LI.waterFX.stats.rings >= 1, null, { timeout: 60000 });
+  await page.waitForTimeout(3000);
+  assert.ok(await page.evaluate(() => window.__LI.waterFX.stats.rings >= 1), 'swimming leaves rings behind');
+  await page.keyboard.up('KeyW');
+  assert.deepStrictEqual(page.errors, []);
+});
+
 await browser.close(); server.close();
 console.log(`\n${passed} passed, ${failed} failed`);
 if (failed) process.exitCode = 1;

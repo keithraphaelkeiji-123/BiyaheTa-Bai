@@ -93,6 +93,7 @@ lostisland/
     js/core/danger.js           boars, snakes, the shark, difficulty levels (no graphics, tested in Node)
     js/world/danger.js          the dangerous animals in 3D and the lost bag
     js/world/post.js            the camera stage: bloom, sun rays, colour grading, vignette, grain
+    js/world/water-fx.js        splashes, ripple rings, wake, drips and footprints around the castaway
     js/world/vegetation.js      palms, jungle trees, bushes, ferns, grass (instanced in 80 m patches, far ones skipped, swaying)
     js/world/props.js           rocks, pebbles and shells, the shipwreck, pick-up items
     js/world/icons.js           bag icons, drawn in code
@@ -170,6 +171,10 @@ Changing it in Settings saves the game and reloads the page.
   clothes have a soft fabric sheen, the eyes a small wet glint, a thin warm rim of light outlines him, and on
   Medium/High he reflects a small picture of the sky (refreshed every 12 s). Skin, clothes and hair look wet after
   swimming or in the rain and dry in about a minute.
+- **Water and sand effects (1.4)** (`js/world/water-fx.js`, all graphics levels): a big splash of spray and ripple
+  rings when he jumps or runs into deep water, a kick of spray and a ripple at every step through the shallows,
+  a wake of ripples and arm-stroke splashes while swimming, drops falling from him while he is wet, and footprints
+  in the sand that fade (sooner in the wet sand by the water). The ripples follow the moving waves (`water.surfaceY`).
 - **Difficulty (Easy / Normal / Hard)**, chosen at NEW GAME and kept in the save (old saves: Normal). Easy: needs
   drain at 0.6×, animals do half harm. Hard: needs at 1.4×, animals do 1.5× harm and notice you sooner, and passing
   out leaves your bag where you fell (shown on the map; washed up by the start beach if you were swimming).
