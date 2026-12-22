@@ -1131,6 +1131,62 @@ await test('crosshair (1.6.2): first person shows a crosshair; only what you aim
   assert.deepStrictEqual(page.errors, []);
 });
 
+// ---------------- version 1.7: garden, cooking pot, first-person hands ----------------
+await test('garden (1.7): plant berries, water them, they ripen, harvest more than you planted; it is all kept in the save', async () => {
+  const save = { ...stage3Save, built: [{ type: 'garden', x: -14, z: 154, rot: 0 }], inv: { slots: [{ id: 'berries', n: 2 }, { id: 'waterflask', n: 1 }], equip: { tool: null } } };
+  const { page } = await open({ save });
+  await page.click('#btnContinue'); await page.waitForFunction(() => window.__LI.G.mode === 'play');
+  await go(page, -14, 152.4, 0); await nearWhat(page, 'build');
+  assert.match(await page.textContent('#promptText'), /Plant 2 berries/);
+  await page.keyboard.press('KeyE');
+  await page.waitForFunction(() => window.__LI.game.camp.built[0].plot.crop === 'berry');
+  await page.waitForFunction(() => /Water the plants/.test(document.getElementById('promptText').textContent), null, { timeout: 30000 });
+  await page.keyboard.press('KeyE');
+  await page.waitForFunction(() => window.__LI.game.camp.built[0].plot.wetUntil > window.__LI.G.played);
+  assert.ok(await page.evaluate(() => window.__LI.G.inv.slots.some(s => s && s.id === 'flask')), 'the flask comes back empty');
+  // almost grown: it ripens and tells you
+  await page.evaluate(() => { window.__LI.game.camp.built[0].plot.grow = 299; });
+  await page.waitForFunction(() => /Harvest the berries/.test(document.getElementById('promptText').textContent), null, { timeout: 60000 });
+  await page.evaluate(() => window.__LI.game.saveNow());
+  assert.strictEqual(await page.evaluate(() => window.__LI.store.loadGame().built[0].plot.crop), 'berry', 'the crop is saved');
+  await page.keyboard.press('KeyE');
+  await page.waitForFunction(() => window.__LI.G.inv.slots.some(s => s && s.id === 'berries' && s.n >= 8));
+  assert.strictEqual(await page.evaluate(() => [window.__LI.game.camp.built[0].plot.crop, window.__LI.G.stats.harvests].join()), ',1');
+  assert.deepStrictEqual(page.errors, []);
+});
+
+await test('cooking pot (1.7): cooks the best meal from the bag; the meal fills you up and heals', async () => {
+  const save = { ...stage3Save, built: [{ type: 'pot', x: -14, z: 154, rot: 0 }], surv: { health: 60, hunger: 30, thirst: 30, energy: 90 },
+    inv: { slots: [{ id: 'rawfish', n: 1 }, { id: 'coconut', n: 1 }, { id: 'berries', n: 2 }], equip: { tool: null } } };
+  const { page } = await open({ save });
+  await page.click('#btnContinue'); await page.waitForFunction(() => window.__LI.G.mode === 'play');
+  await go(page, -14, 152.7, 0); await nearWhat(page, 'build');
+  assert.match(await page.textContent('#promptText'), /Cook fish and coconut stew/);
+  await page.keyboard.press('KeyE');
+  await page.waitForFunction(() => window.__LI.G.inv.slots.some(s => s && s.id === 'fishstew'), null, { timeout: 60000 });
+  assert.deepStrictEqual(await page.evaluate(() => ['rawfish', 'coconut', 'berries'].map(k => window.__LI.G.inv.slots.some(s => s && s.id === k))), [false, false, false], 'the ingredients were used');
+  const before = await page.evaluate(() => ({ ...window.__LI.G.surv.toJSON() }));
+  await page.evaluate(() => { const L = window.__LI; L.G.surv.eat('fishstew'); });
+  const after = await page.evaluate(() => window.__LI.G.surv.toJSON());
+  assert.ok(after.hunger > before.hunger + 40 && after.thirst > before.thirst + 30 && after.health > before.health, JSON.stringify([before, after]));
+  assert.strictEqual(await page.evaluate(() => window.__LI.G.stats.meals), 1);
+  assert.deepStrictEqual(page.errors, []);
+});
+
+await test('first-person hands (1.7): holding a tool in first person, his hand and the tool show at the lower right of the view; not in third person', async () => {
+  const { page } = await open({ settings: { view: 'first' } });
+  await newGame(page);
+  await page.evaluate(() => { const L = window.__LI; L.G.inv.equip.tool = 'spear'; L.game.hud(true); L.rig.pitch = 0.05; });
+  await page.waitForTimeout(2500);
+  const ndc = () => page.evaluate(() => { const L = window.__LI, v = new L.camera.position.constructor(); L.hero.root.getObjectByName('RightHand').getWorldPosition(v); v.project(L.camera); return [v.x, v.y, v.z]; });
+  const [x, y, z] = await ndc();
+  assert.ok(x > 0.1 && x < 1 && y > -1 && y < 0 && z < 1, 'hand at the lower right of the screen: ' + [x, y, z]);
+  await page.keyboard.press('KeyV'); await page.waitForTimeout(2500);
+  const grip = await page.evaluate(() => { const g = window.__LI.hero.root.getObjectByName('grip'); return [g.rotation.x, g.position.y]; });
+  assert.ok(Math.abs(grip[0] - Math.PI) < 1e-3 && Math.abs(grip[1] - 0.085) < 1e-3, 'third person: the tool is back in its normal grip');
+  assert.deepStrictEqual(page.errors, []);
+});
+
 await browser.close(); server.close();
 console.log(`\n${passed} passed, ${failed} failed`);
 if (failed) process.exitCode = 1;

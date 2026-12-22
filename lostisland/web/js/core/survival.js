@@ -81,6 +81,7 @@ export function createSurvival(saved, needsRate = 1) {
     if (!f) return false;
     s.hunger = clamp(s.hunger + f.hunger); s.thirst = clamp(s.thirst + f.thirst);
     if (f.harm) s.damage(f.harm, 'food');   // raw fish
+    if (f.heal) s.health = clamp(s.health + f.heal);   // meals from the cooking pot heal
     return true;
   };
   s.drink = function () { s.thirst = clamp(s.thirst + RATES.drink); };

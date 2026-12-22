@@ -94,6 +94,7 @@ lostisland/
     js/world/danger.js          the dangerous animals in 3D and the lost bag
     js/world/post.js            the camera stage: bloom, sun rays, colour grading, vignette, grain
     js/world/water-fx.js        splashes, ripple rings, wake, drips and footprints around the castaway
+    js/core/garden.js           garden crops and cooking-pot meals (no graphics, tested in Node)
     js/world/vegetation.js      palms, jungle trees, bushes, ferns, grass (instanced in 80 m patches, far ones skipped, swaying)
     js/world/props.js           rocks, pebbles and shells, the shipwreck, pick-up items
     js/world/icons.js           bag icons, drawn in code
@@ -183,6 +184,10 @@ Changing it in Settings saves the game and reloads the page.
   put drops on the screen (`#lensDrops`). Third person stays the default (`js/player/camera.js`).
 - **Crosshair (1.6.2):** first person shows a crosshair (`#crosshair`, gold when something usable is in your sights); targets
   more than about 34 degrees off to the side cannot be used (`aimCost` in `game.js`, `setAim` in `explore.js`).
+- **Garden, cooking pot and first-person hands (1.7):** garden plots grow berries or coconut palms (`js/core/garden.js`:
+  growth, watering, rain, harvest; plots saved with the buildings); the cooking pot cooks 4 meals that heal; in first
+  person the right arm is posed (angles found by a search in the game) so the hand grips the tool at the lower right,
+  and each tool is turned to point the right way on screen (`aimTool` in `model-character.js`).
 - **Difficulty (Easy / Normal / Hard)**, chosen at NEW GAME and kept in the save (old saves: Normal). Easy: needs
   drain at 0.6×, animals do half harm. Hard: needs at 1.4×, animals do 1.5× harm and notice you sooner, and passing
   out leaves your bag where you fell (shown on the map; washed up by the start beach if you were swimming).

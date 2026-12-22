@@ -19,6 +19,7 @@ import { advanceClock, skyAt, phaseName, clockText, isNight, START_HOUR, MINUTES
 import { forecast, weatherAt, KINDS } from '../web/js/core/weather.js';
 import { crabSpots, updateCrab, CRAB } from '../web/js/core/wildlife.js';
 import { QUESTS, progress, newlyDone } from '../web/js/core/quests.js';
+import { CROPS, stage, growPlot, seedFor, cleanPlot, MEALS, mealFor, WATERED_FOR } from '../web/js/core/garden.js';
 import { DIFFICULTY, DIFF_IDS, diff, BOAR, SNAKE, SHARK, boarSpots, snakeSpots, updateBoar, hitBoar, respawnAnimals, updateSnake, createShark, updateShark, animalDamage, POISON_RATE } from '../web/js/core/danger.js';
 import { CHAMBER, STAIRS, HEART, RING_SPOT, RADIO, POUCH_IDS, inChamber, UNDER } from '../web/js/core/places.js';
 import { storeSize } from '../web/js/core/structures.js';
@@ -347,7 +348,7 @@ test('gathering places: berry bushes, ferns and palms exist; sticks lie under tr
 test('saves: stage 2 fields are cleaned; a stage 1 save keeps working', () => {
   const c = cleanSave({ v: 1, taken: { 'bush-3': 120, 'note-captain-1': -50, '__proto__': 1, 'x': 2 }, stats: { ate: 2, drank: 'a' }, inv: { slots: [] }, surv: 5 });
   assert.deepStrictEqual(c.taken, { 'bush-3': 120, 'note-captain-1': -1 });
-  assert.deepStrictEqual(c.stats, { picked: 0, ate: 2, drank: 0, collapses: 0, cooked: 0, slept: 0, fish: 0, crabs: 0, pouches: 0, boars: 0, snakes: 0, bites: 0 });
+  assert.deepStrictEqual(c.stats, { picked: 0, ate: 2, drank: 0, collapses: 0, cooked: 0, slept: 0, fish: 0, crabs: 0, pouches: 0, boars: 0, snakes: 0, bites: 0, harvests: 0, meals: 0 });
   assert.strictEqual(c.surv, null);
   const old = cleanSave({ v: 1, x: 3, z: 4, picked: ['coconut-3', 'note-captain-1'], notes: ['note-captain-1'], counts: { coconut: 2 }, objective: 3 });
   assert.deepStrictEqual(old.picked, ['coconut-3', 'note-captain-1']); assert.strictEqual(old.counts.coconut, 2); assert.strictEqual(old.inv, null);
@@ -357,10 +358,10 @@ test('saves: stage 2 fields are cleaned; a stage 1 save keeps working', () => {
 // ---------- stage 3: crafting and building ----------
 const fullInv = () => { const inv = createInventory(); for (const [id, n] of [['stone', 20], ['fiber', 30], ['driftwood', 8], ['leaves', 30], ['stick', 8], ['wood', 30], ['coconut', 3]]) add(inv, id, n); return inv; };
 
-test('recipes: the 8 from the brief plus 7 advanced ones exist, each makes a real item with a cost and a time; unlocks form a path', () => {
-  assert.strictEqual(RECIPES.length, 15);
+test('recipes: the 8 from the brief plus 9 advanced ones exist, each makes a real item with a cost and a time; unlocks form a path', () => {
+  assert.strictEqual(RECIPES.length, 17);
   const makes = RECIPES.map(r => r.makes).sort();
-  assert.deepStrictEqual(makes, ['axe', 'bedKit', 'campfireKit', 'chestKit', 'flask', 'knife', 'rod', 'shelterKit', 'rope', 'torch', 'spear', 'hutKit', 'bigChestKit', 'signalKit', 'vest'].sort());
+  assert.deepStrictEqual(makes, ['axe', 'bedKit', 'campfireKit', 'chestKit', 'flask', 'knife', 'rod', 'shelterKit', 'rope', 'torch', 'spear', 'hutKit', 'bigChestKit', 'signalKit', 'vest', 'gardenKit', 'potKit'].sort());
   for (const r of RECIPES) {
     assert.ok(ITEM_DEFS[r.makes] && r.time > 0 && Object.keys(r.needs).length, r.id);
     Object.keys(r.needs).forEach(id => assert.ok(ITEM_DEFS[id], r.id + ' needs ' + id));
@@ -459,7 +460,8 @@ test('food from crafting: cooked fish is the best meal; raw fish hurts a little;
   const before = s.health; s.eat('rawfish'); assert.strictEqual(s.health, before - ITEM_DEFS.rawfish.food.harm);
   s.eat('waterflask'); assert.ok(s.thirst >= 30 + 30);
   assert.strictEqual(ITEM_DEFS.waterflask.after, 'flask');
-  const order = Object.entries(ITEM_DEFS).filter(([, d]) => d.food).sort((a, b) => b[1].food.hunger - a[1].food.hunger).map(e => e[0]);
+  const MEAL_IDS = ['boarstew', 'fishstew', 'crabcurry', 'fruitbowl'];   // cooking pot meals (1.7) are better still
+  const order = Object.entries(ITEM_DEFS).filter(([k, d]) => d.food && !MEAL_IDS.includes(k)).sort((a, b) => b[1].food.hunger - a[1].food.hunger).map(e => e[0]);
   assert.deepStrictEqual(order.slice(0, 2), ['cookedmeat', 'cookedfish'], 'roast boar (you have to hunt it) beats fish');
 });
 
@@ -765,6 +767,39 @@ test('passing out: health at zero always means passing out, even when well fed (
   s.health = 0; s.hurtT = 99;
   s.update(0.1, {});
   assert.ok(s.events.some(e => e.type === 'collapse'), JSON.stringify(s.events));
+});
+
+test('garden (1.7): plant, grow faster when watered or in rain, ripe after the set time; saves are cleaned', () => {
+  const p = { crop: 'berry', grow: 0, wetUntil: 0 };
+  assert.strictEqual(stage(p), 1);
+  growPlot(p, CROPS.berry.grow * 0.5, 0, false); assert.strictEqual(stage(p), 2);
+  const q = { crop: 'berry', grow: 0, wetUntil: 100 };
+  growPlot(q, CROPS.berry.grow * 0.5, 50, false); assert.strictEqual(stage(q), 3, 'watered: twice as fast');
+  const r = { crop: 'coconut', grow: 0, wetUntil: 0 };
+  growPlot(r, CROPS.coconut.grow * 0.5, 0, true); assert.strictEqual(stage(r), 3, 'rain waters it too');
+  assert.strictEqual(stage({ crop: null, grow: 0 }), 0);
+  const have = { berries: 1, coconut: 1 };
+  assert.strictEqual(seedFor(k => have[k] || 0), 'coconut', 'one berry is not enough: the coconut is planted');
+  have.berries = 2; assert.strictEqual(seedFor(k => have[k] || 0), 'berry');
+  assert.strictEqual(seedFor(() => 0), null);
+  assert.deepStrictEqual(cleanPlot({ crop: 'tomato', grow: 9 }), { crop: null, grow: 0, wetUntil: 0 });
+  assert.strictEqual(cleanPlot({ crop: 'berry', grow: 1e9 }).grow, CROPS.berry.grow);
+  assert.ok(CROPS.berry.yield.berries > CROPS.berry.seeds && CROPS.coconut.yield.coconut > CROPS.coconut.seeds, 'you harvest more than you plant');
+  assert.ok(WATERED_FOR > 60);
+});
+
+test('cooking pot (1.7): the best meal you have everything for; meals fill, quench and heal', () => {
+  const have = { rawmeat: 1, berries: 3, rawfish: 1, coconut: 1 };
+  const c = k => have[k] || 0;
+  assert.strictEqual(mealFor(c).id, 'boarstew');
+  have.rawmeat = 0; assert.strictEqual(mealFor(c).id, 'fishstew');
+  have.rawfish = 0; have.crab = 1; assert.strictEqual(mealFor(c).id, 'crabcurry');
+  have.crab = 0; have.berries = 4; assert.strictEqual(mealFor(c).id, 'fruitbowl');
+  have.coconut = 0; assert.strictEqual(mealFor(c), null);
+  for (const m of MEALS) { const f = ITEM_DEFS[m.id].food; assert.ok(f.hunger >= 22 && f.thirst > 0, m.id); }
+  const s = createSurvival({ health: 50, hunger: 20, thirst: 20 }); s.eat('boarstew');
+  assert.strictEqual(s.health, 50 + ITEM_DEFS.boarstew.food.heal);
+  assert.ok(QUESTS.some(q => q.id === 'gardener') && QUESTS.some(q => q.id === 'chef'));
 });
 
 console.log(`\n${passed} passed, ${failed} failed`);

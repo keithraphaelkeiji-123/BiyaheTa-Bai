@@ -2,6 +2,63 @@
 
 Newest first. Each entry is the full summary of one round of work.
 
+## Version 1.7: garden, cooking pot and first-person hands (December 22, 2026)
+**Game: grow your own food**
+- New **garden plot kit** (4 wood, 3 fiber, 2 stone; after the axe). PLACE it at your camp.
+- **Plant** 2 berries (they grow in about 5 minutes) or 1 coconut (a young palm, about 8 minutes).
+- You can watch it grow in stages: a sprout, a young plant, then ripe, with red berries or a palm with coconuts.
+- **Water it** with a water flask (the flask comes back empty) or let the **rain** do it: watered crops grow twice as fast for 4 minutes.
+- **Harvest** gives more than you planted: 8 berries, or 3 coconuts.
+- Crops grow while you sleep too, and they're saved with your game.
+- The prompt shows how far along a crop is ("Berries: 45% grown, watered").
+
+**Game: real meals**
+- New **cooking pot kit** (4 stone, 2 wood, 1 rope; after the campfire and rope): a clay pot on three sticks over its own small fire.
+- It cooks the best meal you have everything for:
+  - **Boar and berry stew** (raw boar meat + 3 berries): food +60, water +15, **heals 15**
+  - **Fish and coconut stew** (raw fish + coconut + 2 berries): food +50, water +35, heals 10
+  - **Coconut crab curry** (crab + coconut): food +42, water +20, heals 8
+  - **Island fruit bowl** (coconut + 4 berries): food +22, water +30
+- With nothing to cook, it tells you every recipe.
+- **2 new island tasks:**
+  - **Gardener** (harvest 3 crops): reward, a cooking pot kit
+  - **Island chef** (cook 3 meals): reward, 25 coins
+
+**Game: hands in first person**
+- Holding a tool in first person, his arm comes up and his hand **grips the tool** in the lower right of the view, as in first-person games:
+  - the spear held diagonally, ready to throw
+  - the torch upright with its flame in view
+  - the axe with its stone head showing
+  - the rod angled up
+  - the knife and the stick
+- Strikes, picking things up, sitting and swimming still play their normal moves. Third person is unchanged.
+- HOW TO PLAY mentions the garden and the pot. The title says Version 1.7.
+
+**Bugs found and fixed**
+- **The action prompt didn't update while you stood at the same thing.** It only changed when you moved to something else, so "Water the plants" stayed after watering, and the campfire's "Cook fish (2 raw)" count didn't go down. It now refreshes whenever its words change.
+- Getting the hands right took several rounds:
+  - The first pose showed an open hand waving at you.
+  - Then the spear pointed straight away from the camera, so it was invisible.
+  - Then the torch was upside down, because that model is built flipped, and the rod floated out of the hand.
+  - Each was checked in pictures and fixed. The arm and hand angles were found by a computer search in the real game, not guessed.
+- My first cooking-pot logic test expected the wrong answer (it said fish stew couldn't be cooked when it could). I fixed the test.
+
+**Tests**
+- Logic tests: 56, up from 54. New: the garden (growing, watering, rain, seeds, harvest, cleaning saves) and the cooking pot (which meal, healing, the tasks).
+- Browser tests: 48, up from 45. New:
+  - plant, water, ripen, save and harvest
+  - cook a fish stew and eat it
+  - in first person the hand shows at the lower right with the spear, and the grip resets in third person
+- Results: 56 logic tests and 48 browser tests, all pass on this computer. GitHub build: CHECKING
+
+**Not done or not checked**
+- Only the right hand shows. The left hand stays at his side.
+- When striking with the spear or axe in first person, the normal swing plays, not a special first-person strike.
+- I couldn't check on a real phone.
+
+**What you need to do**
+- Nothing. Craft a garden plot after the axe, and a cooking pot after the campfire and rope.
+
 ## Version 1.6.2: crosshair for first person (December 22, 2026)
 **Game: a crosshair in first person**
 - A small white dot in the middle of the screen shows where you're looking.

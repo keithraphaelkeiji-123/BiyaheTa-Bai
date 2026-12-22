@@ -52,7 +52,7 @@ export function createGame(env) {
   });
   const builtCounts = () => { const o = {}; for (const t of ['campfire', 'shelter', 'chest', 'bed', 'hut', 'bigchest', 'signal']) o[t] = camp.count(t); return o; };
   // island tasks (stage 6): checked every second, rewards go straight into the bag
-  const questState = () => ({ boars: G.stats.boars || 0, fish: G.stats.fish || 0, crabs: G.stats.crabs || 0, cooked: G.stats.cooked || 0, pouches: G.stats.pouches || 0, found: G.found, places: PLACE_IDS.length, built: builtCounts(), day: G.day, crafted: G.crafted });
+  const questState = () => ({ harvests: G.stats.harvests || 0, meals: G.stats.meals || 0, boars: G.stats.boars || 0, fish: G.stats.fish || 0, crabs: G.stats.crabs || 0, cooked: G.stats.cooked || 0, pouches: G.stats.pouches || 0, found: G.found, places: PLACE_IDS.length, built: builtCounts(), day: G.day, crafted: G.crafted });
   function checkQuests() {
     for (const q of newlyDone(questState(), G.quests)) {
       G.quests.push(q.id);
@@ -80,7 +80,7 @@ export function createGame(env) {
     $('bagCount').textContent = total(G.inv);
     $('btnJournal').hidden = G.notes.size === 0;
     $('restInfo').hidden = !G.resting;
-    if (G.held !== G.inv.equip.tool) { G.held = G.inv.equip.tool; hero.hold(G.held ? models.tool(G.held) : null); }
+    if (G.held !== G.inv.equip.tool) { G.held = G.inv.equip.tool; hero.toolId = G.held; hero.hold(G.held ? models.tool(G.held) : null); }
     if (force) showObjective(false);
   }
   function bagPop() { const b = $('btnBag'); b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop'); }
@@ -432,7 +432,9 @@ export function createGame(env) {
     // the action button
     let target = null;
     if (!G.pending && player.mode !== 'swim' && !G.resting && G.mode === 'play' && !camp.fishing && !camp.cooking) target = findTarget();
-    if (!sameTarget(target, G.near)) { G.near = target; ui.prompt(target && label(target), input.touch); input.showAct(!!target); }
+    // the prompt also refreshes when its words change at the same spot (the garden growing, fish left to cook; fixed in 1.7)
+    const words = target ? label(target) : null;
+    if (!sameTarget(target, G.near) || words !== G.nearWords) { G.near = target; G.nearWords = words; ui.prompt(words, input.touch); input.showAct(!!target); }
     if (inp.interact && target) {
       const low = target.kind === 'water' || target.kind === 'sea' || (target.kind === 'source' && SOURCE[target.s.kind].kneel);
       const chop = target.kind === 'source' && SOURCE[target.s.kind].chop && G.inv.equip.tool === 'axe';

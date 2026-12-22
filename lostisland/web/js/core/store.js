@@ -44,7 +44,7 @@ export function cleanSave(s) {
     for (const k of Object.keys(s.taken)) { if (n++ > 5000) break; const v = s.taken[k]; if (ID.test(k) && typeof v === 'number' && isFinite(v)) taken[k] = v < 0 ? -1 : Math.min(v, 1e8); }
   }
   const stats = {};
-  for (const k of ['picked', 'ate', 'drank', 'collapses', 'cooked', 'slept', 'fish', 'crabs', 'pouches', 'boars', 'snakes', 'bites']) stats[k] = Math.round(num(s.stats && s.stats[k], 0, 1e7, 0));
+  for (const k of ['picked', 'ate', 'drank', 'collapses', 'cooked', 'slept', 'fish', 'crabs', 'pouches', 'boars', 'snakes', 'bites', 'harvests', 'meals']) stats[k] = Math.round(num(s.stats && s.stats[k], 0, 1e7, 0));
   // recipes crafted (unlocks): recipe id -> times
   const crafted = {};
   if (s.crafted && typeof s.crafted === 'object') for (const k of Object.keys(s.crafted).slice(0, 50)) if (/^[a-z]{1,16}$/.test(k)) crafted[k] = Math.round(num(s.crafted[k], 0, 1e6, 0));

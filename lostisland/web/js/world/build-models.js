@@ -138,6 +138,71 @@ export function createBuildModels(T) {
     }
   };
 
+  // ---------- version 1.7: the garden plot and the cooking pot ----------
+  const soil = new THREE.MeshStandardMaterial({ color: 0x3b2a1c, roughness: 1 });
+  const green = new THREE.MeshStandardMaterial({ color: 0x4f8a2e, roughness: 0.85 });
+  const berryMat = new THREE.MeshStandardMaterial({ color: 0xc8142a, roughness: 0.35 });
+  const nutMat = new THREE.MeshStandardMaterial({ color: 0x6b4423, roughness: 0.8 });
+  const clay = new THREE.MeshStandardMaterial({ color: 0x9a5a3a, roughness: 0.75 });
+  const broth = new THREE.MeshStandardMaterial({ color: 0xd9b46a, roughness: 0.3 });
+  function cropModel(crop, stage) {
+    const g = new THREE.Group(), r = rng(stage * 7 + (crop === 'berry' ? 1 : 2));
+    if (!crop || stage === 0) return g;
+    if (crop === 'berry') {
+      const size = [0, 0.12, 0.28, 0.4][stage];
+      for (let i = 0; i < (stage === 1 ? 4 : 7); i++) {
+        const a = i * 2.4, b = new THREE.Mesh(new THREE.SphereGeometry(size * (0.6 + r() * 0.4), 8, 6), green);
+        b.position.set(Math.cos(a) * size * 0.6, size * (0.6 + r() * 0.5), Math.sin(a) * size * 0.6); g.add(b);
+      }
+      if (stage === 3) for (let i = 0; i < 14; i++) {
+        const a = r() * 6.28, h = 0.25 + r() * 0.35, b = new THREE.Mesh(new THREE.SphereGeometry(0.045, 6, 5), berryMat);
+        b.position.set(Math.cos(a) * (0.3 + r() * 0.1), h, Math.sin(a) * (0.3 + r() * 0.1)); g.add(b);
+      }
+    } else {
+      const H = [0, 0.15, 0.7, 1.4][stage];
+      if (stage === 1) { const n = new THREE.Mesh(new THREE.SphereGeometry(0.12, 10, 8), nutMat); n.position.y = 0.05; n.scale.y = 0.8; g.add(n); }
+      const t = log(H, 0.04 + stage * 0.015, wood); t.position.y = H / 2 + 0.05; g.add(t);
+      for (let i = 0; i < 6; i++) {
+        const f = new THREE.Mesh(new THREE.PlaneGeometry(0.22 * stage, 0.7 * stage * 0.6), leaf), a = (i / 6) * Math.PI * 2;
+        f.position.set(Math.cos(a) * 0.2 * stage, H + 0.05, Math.sin(a) * 0.2 * stage); f.rotation.set(-1.1, -a + Math.PI / 2, 0, 'YXZ'); g.add(f);
+      }
+      if (stage === 3) for (let i = 0; i < 3; i++) { const n = new THREE.Mesh(new THREE.SphereGeometry(0.1, 10, 8), nutMat); n.position.set(Math.cos(i * 2.1) * 0.1, H - 0.08, Math.sin(i * 2.1) * 0.1); g.add(n); }
+    }
+    return shadowed(g);
+  }
+  build.garden = function () {
+    const g = new THREE.Group();
+    const box = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.22, 1.6), soil); box.position.y = 0.11; g.add(box);
+    for (const [x, z, w, d] of [[0, 0.8, 1.75, 0.1], [0, -0.8, 1.75, 0.1], [0.8, 0, 0.1, 1.6], [-0.8, 0, 0.1, 1.6]]) { const b = new THREE.Mesh(new THREE.BoxGeometry(w, 0.3, d), planks); b.position.set(x, 0.15, z); g.add(b); }
+    for (let i = -2; i <= 2; i++) { const row = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.05, 0.12), soil); row.position.set(0, 0.24, i * 0.28); g.add(row); }
+    const crop = new THREE.Group(); crop.name = 'crop'; crop.position.y = 0.24; g.add(crop);
+    let shown = '';
+    g.userData.setStage = (cropId, stage) => {
+      const key = cropId + ':' + stage; if (key === shown) return; shown = key;
+      crop.clear(); crop.add(cropModel(cropId, stage));
+    };
+    return shadowed(g);
+  };
+  build.pot = function () {
+    const g = new THREE.Group(), r = rng(57);
+    for (let i = 0; i < 7; i++) { const a = (i / 7) * Math.PI * 2, st = new THREE.Mesh(new THREE.IcosahedronGeometry(0.11, 0), stone); st.position.set(Math.cos(a) * 0.4, 0.06, Math.sin(a) * 0.4); st.rotation.set(r() * 3, r() * 3, 0); g.add(st); }
+    for (let i = 0; i < 3; i++) {   // the tripod
+      const a = (i / 3) * Math.PI * 2, l = log(1.35, 0.03, wood);
+      l.position.set(Math.cos(a) * 0.32, 0.62, Math.sin(a) * 0.32); l.rotation.set(Math.sin(a) * 0.45, 0, -Math.cos(a) * 0.45); g.add(l);
+    }
+    const prof = [[0.05, 0], [0.24, 0.04], [0.3, 0.18], [0.27, 0.34], [0.22, 0.38], [0.24, 0.41]].map(([x, y]) => new THREE.Vector2(x, y));
+    const pot = new THREE.Mesh(new THREE.LatheGeometry(prof, 20), clay); pot.position.y = 0.42; g.add(pot);
+    const top = new THREE.Mesh(new THREE.CircleGeometry(0.22, 18), broth); top.rotation.x = -Math.PI / 2; top.position.y = 0.42 + 0.36; g.add(top);
+    const rope = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.5, 4), fiber); rope.position.y = 1.1; g.add(rope);
+    const flames = new THREE.Group(); flames.name = 'flames';
+    for (let i = 0; i < 4; i++) {
+      const big = i < 2, f = new THREE.Mesh(new THREE.ConeGeometry(big ? 0.11 : 0.07, big ? 0.38 : 0.25, 7, 1, true), big ? flameMat : flameCore);
+      f.position.set((r() - 0.5) * 0.12, big ? 0.2 : 0.16, (r() - 0.5) * 0.12); f.userData.phase = r() * 6; f.userData.base = f.scale.clone(); flames.add(f);
+    }
+    g.add(flames);
+    return shadowed(g);
+  };
+
   // ---------- see-through placement preview ----------
   const okMat = new THREE.MeshBasicMaterial({ color: 0x6cff8a, transparent: true, opacity: 0.38, depthWrite: false });
   const badMat = new THREE.MeshBasicMaterial({ color: 0xff5a5a, transparent: true, opacity: 0.38, depthWrite: false });
