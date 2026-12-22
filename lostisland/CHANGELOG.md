@@ -29,7 +29,7 @@ You asked for the splash to look like GTA 5 or 6 when he touches the water. Vers
 **Tests**
 - Logic tests: 53, all pass.
 - Browser tests: 40, all pass. The water test now also checks that the splash really moves the water.
-- Results: 53 logic tests and 40 browser tests, all pass on this computer. GitHub build: CHECKING
+- Results: 53 logic tests and 40 browser tests, all pass on this computer. The GitHub build for this work passed (checked).
 
 **Not done or not checked**
 - I could only watch it at about 1 frame per second in the test browser. On a real phone it plays smoothly, at full speed. I couldn't check the speed on a real phone. The water shader does a little more work near a splash.
