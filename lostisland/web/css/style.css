@@ -258,6 +258,18 @@ kbd { display: inline-block; min-width: 28px; padding: 3px 7px; border-radius: 7
 /* ---------- stage 4: map button, discovery banner, map panel, journal page turning ---------- */
 #btnMap { position: absolute; right: max(16px, env(safe-area-inset-right)); top: calc(max(12px, env(safe-area-inset-top)) + 112px); pointer-events: auto; width: 44px; height: 44px; padding: 0; border-radius: 12px; background: var(--glass); border: 1px solid var(--line); box-shadow: none; display: grid; place-items: center; }
 #btnMap svg { width: 22px; height: 22px; fill: var(--sand); }
+/* first or third person (version 1.6) */
+#btnView { position: absolute; right: max(16px, env(safe-area-inset-right)); top: calc(max(12px, env(safe-area-inset-top)) + 168px); pointer-events: auto; width: 44px; height: 44px; padding: 0; border-radius: 12px; background: var(--glass); border: 1px solid var(--line); box-shadow: none; display: grid; place-items: center; }
+#btnView svg { width: 22px; height: 22px; fill: var(--sand); }
+body.fp #btnView { background: rgba(232, 180, 74, 0.35); }
+/* drops of water on the screen after a splash (first person) */
+#lensDrops { position: fixed; inset: 0; pointer-events: none; z-index: 4; opacity: 0; }
+#lensDrops.on { opacity: 1; }
+#lensDrops i { position: absolute; border-radius: 50%; transform: translate(-50%, -50%); opacity: 0;
+  background: radial-gradient(circle at 35% 30%, rgba(255,255,255,0.55), rgba(220,240,255,0.12) 45%, rgba(160,200,230,0.22) 70%, rgba(255,255,255,0) 72%);
+  box-shadow: inset 0 -2px 4px rgba(255,255,255,0.25); backdrop-filter: blur(2px); -webkit-backdrop-filter: blur(2px); }
+#lensDrops.on i { animation-name: lensdrop; animation-timing-function: ease-in; animation-fill-mode: both; }
+@keyframes lensdrop { 0% { opacity: 0; } 8% { opacity: 1; } 70% { opacity: 0.8; } 100% { opacity: 0; transform: translate(-50%, 20%) scale(0.85, 1.1); } }
 #discover { position: absolute; left: 50%; top: 30%; transform: translateX(-50%); text-align: center; pointer-events: none; color: var(--sand); text-shadow: 0 2px 18px rgba(0, 0, 0, 0.85); white-space: nowrap; }
 #discover i { display: block; font: 600 12px var(--font); letter-spacing: 0.35em; color: var(--accent); }
 #discover b { display: block; font: italic 700 clamp(24px, 6vh, 40px) var(--display); letter-spacing: 0.04em; }
@@ -313,6 +325,7 @@ kbd { display: inline-block; min-width: 28px; padding: 3px 7px; border-radius: 7
   #btnBag { top: 8px; width: 40px; height: 40px; }
   #btnPauseHud { top: 54px; }
   #btnMap { top: 100px; width: 40px; height: 40px; }
+  #btnView { top: 148px; width: 40px; height: 40px; }
   .help-cols p { font-size: 11px; margin-bottom: 4px; }
   .help-cols { gap: 4px 12px; }
   .slot-row { padding: 7px 10px; }

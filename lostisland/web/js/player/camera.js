@@ -1,20 +1,40 @@
-// LOST ISLAND: third-person camera. Orbits around the player, follows smoothly, never goes under the ground
+// LOST ISLAND: the camera: third person (default) or first person (version 1.6, V key / eye button).
+// Third person: Orbits around the player, follows smoothly, never goes under the ground
 // or the water, and can be zoomed (camera distance setting / mouse wheel / pinch).
 import * as THREE from '../../vendor/three.module.js';
 
 export function createCameraRig(camera, world) {
   const rig = {
     yaw: 0, pitch: 0.28, distance: 5.5, minDist: 2.2, maxDist: 12,
-    target: new THREE.Vector3(), current: new THREE.Vector3(), first: true
+    target: new THREE.Vector3(), current: new THREE.Vector3(), first: true,
+    view: 'third',                 // 'third' or 'first'
+    eye: new THREE.Vector3(), eyeOK: false,   // first person: where his eyes are (set every frame by main.js)
+    surfaceY: null                 // the moving water surface at (x, z), so the first-person camera stays above the waves
   };
+  const fp = new THREE.Vector3(), dir = new THREE.Vector3();
   const ideal = new THREE.Vector3(), look = new THREE.Vector3();
 
   rig.rotate = function (dx, dy) {
-    rig.yaw -= dx; rig.pitch = THREE.MathUtils.clamp(rig.pitch + dy, -0.35, 1.25);
+    rig.yaw -= dx; rig.pitch = rig.view === 'first' ? THREE.MathUtils.clamp(rig.pitch + dy, -1.3, 1.4) : THREE.MathUtils.clamp(rig.pitch + dy, -0.35, 1.25);
   };
   rig.zoom = function (f) { rig.distance = THREE.MathUtils.clamp(rig.distance * f, rig.minDist, rig.maxDist); };
 
   rig.update = function (dt, player) {
+    if (rig.view === 'first' && rig.eyeOK) {
+      // at his eyes, smoothed a little so walking bobs gently instead of shaking
+      if (rig.first) { fp.copy(rig.eye); rig.first = false; rig.current.copy(rig.eye); }
+      fp.lerp(rig.eye, 1 - Math.exp(-22 * dt));
+      camera.position.copy(fp);
+      const ground = world.heightAt(fp.x, fp.z) + 0.25;
+      const water = rig.surfaceY ? rig.surfaceY(fp.x, fp.z) : world.waterLevelAt(fp.x, fp.z);
+      camera.position.y = Math.max(camera.position.y, ground, water > -500 ? water + 0.14 : -1e9);   // never under the waves
+      if (world.keepCamera) world.keepCamera(camera.position);
+      const cp = Math.cos(rig.pitch);
+      dir.set(Math.sin(rig.yaw) * cp, -Math.sin(rig.pitch), Math.cos(rig.yaw) * cp);
+      camera.lookAt(camera.position.x + dir.x, camera.position.y + dir.y, camera.position.z + dir.z);
+      rig.current.copy(camera.position);
+      return;
+    }
     rig.target.set(player.x, player.y + (player.mode === 'swim' ? 0.75 : player.crouching ? 1.15 : 1.55), player.z);
     // swimming: look from just above the water, or the check below pulls the camera right up to his head (fixed in 1.5)
     if (player.mode === 'swim') rig.target.y = Math.max(rig.target.y, world.waterLevelAt(player.x, player.z) + 0.75);

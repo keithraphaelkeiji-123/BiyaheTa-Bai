@@ -66,7 +66,7 @@ export function createUI(store, audio) {
       const s = store.settings.get();
       document.querySelectorAll('#setQuality button').forEach(b => b.classList.toggle('on', b.dataset.v === s.quality));
       $('setSens').value = s.sensitivity; $('setTouch').value = s.touchSens; $('setDist').value = s.cameraDistance; $('setInvert').checked = s.invertY;
-      $('setVol').value = s.volume; $('setMusic').value = s.music; $('setFps').checked = s.showFps; $('setHints').checked = s.hints; $('setFx').checked = s.effects;
+      $('setVol').value = s.volume; $('setMusic').value = s.music; $('setFps').checked = s.showFps; $('setHints').checked = s.hints; $('setFx').checked = s.effects; $('setFP').checked = s.view === 'first';
       ui.show('settings');
     }
   };
@@ -86,7 +86,7 @@ export function createUI(store, audio) {
   $('setTouch').addEventListener('input', e => set({ touchSens: +e.target.value }));
   $('btnResetSettings').addEventListener('click', () => ui.confirm('RESET SETTINGS?', 'Graphics, controls and sound go back to how they started. Your saved games are not touched.', () => {
     const before = store.settings.get().quality;
-    const s = store.settings.set({ quality: 'auto', sensitivity: 1, touchSens: 1, invertY: false, cameraDistance: 5.5, volume: 0.8, music: 0.5, showFps: false, hints: true, effects: true });
+    const s = store.settings.set({ quality: 'auto', sensitivity: 1, touchSens: 1, invertY: false, cameraDistance: 5.5, volume: 0.8, music: 0.5, showFps: false, hints: true, effects: true, view: 'third' });
     if (ui.onSettings) ui.onSettings(s, before !== 'auto' ? { quality: 'auto' } : {});
     ui.openSettings(settingsBack);
   }));
@@ -98,6 +98,7 @@ export function createUI(store, audio) {
   $('setFps').addEventListener('change', e => set({ showFps: e.target.checked }));
   $('setHints').addEventListener('change', e => set({ hints: e.target.checked }));
   $('setFx').addEventListener('change', e => set({ effects: e.target.checked }));
+  $('setFP').addEventListener('change', e => set({ view: e.target.checked ? 'first' : 'third' }));
   $('setQuality').addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
     document.querySelectorAll('#setQuality button').forEach(x => x.classList.toggle('on', x === b));

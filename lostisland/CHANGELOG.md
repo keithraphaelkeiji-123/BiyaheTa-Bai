@@ -2,6 +2,40 @@
 
 Newest first. Each entry is the full summary of one round of work.
 
+## Version 1.6: first-person view (December 22, 2026)
+You asked whether first person would be better. My advice was to add it as a switch and keep third person: in third person you see the castaway and the splash, while first person feels more "you are there". So now you can have both.
+
+**Game: first or third person, any time**
+- **Switch** with the **V** key, the new **eye button** at the top right (under the map button; it lights up gold in first person), or Settings → **First-person view**. Your choice is saved.
+- **Third person stays the default.**
+- **In first person:**
+  - The camera sits at his eyes and bobs gently as he walks.
+  - His head is hidden so you don't see the inside of it. Look down and you see his chest and legs.
+  - He always turns to face where you look, and you can look further up and down than in third person.
+  - The tool in his hand shows in view (for example the spear).
+  - **Swimming:** your eyes stay just above the waves, so you see the water right in front of your face.
+  - **After a big splash, water drops land on the screen** and run down as they fade.
+- His head still shows on the title and ending screens, and the camera stays inside the chamber walls underground.
+- HOW TO PLAY now lists V and the eye button. The title says Version 1.6.
+
+**Bugs found and fixed while building it**
+- His head would have vanished on the title screen if you left the game in first person. It now only hides while you're playing.
+- The first eye position was too far in front of his face: looking down showed only sand, as if you were a floating camera. It's now closer, so you see his body.
+
+**Tests**
+- Logic tests: 53, all pass.
+- Browser tests: 42, up from 40. The 2 new ones check:
+  - V switches to his eyes and back, his head hides, he faces where you look, and the choice is kept after the menu (with his head showing on the title).
+  - On a phone, the eye button fits and doesn't cover any touch buttons.
+- Results: 53 logic tests and 42 browser tests, all pass on this computer. GitHub build: CHECKING
+
+**Not done or not checked**
+- **No separate first-person arms.** You see his real body, so with empty hands at his sides you won't see your arms when looking straight ahead. Big first-person games draw special arms in front of the camera. I can add that later.
+- Motion sickness and comfort on a real phone couldn't be checked here.
+
+**What you need to do**
+- Nothing. Press V or tap the eye button to try it.
+
 ## Version 1.5: a realistic splash, like in big open-world games (December 22, 2026)
 You asked for the splash to look like GTA 5 or 6 when he touches the water. Version 1.4 only had small drops and flat rings. A real splash has several layers, and the game now draws all of them:
 

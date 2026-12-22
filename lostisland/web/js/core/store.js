@@ -26,7 +26,8 @@ export function cleanSettings(s) {
     music: num(s.music, 0, 1, 0.5),
     showFps: bool(s.showFps, false),
     hints: bool(s.hints, true),
-    effects: bool(s.effects, true)   // camera effects: glow, sun rays, colours (medium and high graphics)
+    effects: bool(s.effects, true),
+    view: s.view === 'first' ? 'first' : 'third'   // camera: third person (default) or first person   // camera effects: glow, sun rays, colours (medium and high graphics)
   };
 }
 

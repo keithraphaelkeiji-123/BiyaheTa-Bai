@@ -1042,6 +1042,40 @@ await test('water effects (version 1.4): footprints in the sand, a big splash an
   assert.deepStrictEqual(page.errors, []);
 });
 
+await test('first person (version 1.6): V switches to his eyes and back; his head hides; he faces where you look; the choice is kept; the eye button fits a phone', async () => {
+  const { page } = await open({ settings: { quality: 'medium' } });
+  await newGame(page);
+  assert.strictEqual(await page.evaluate(() => window.__LI.rig.view), 'third', 'third person by default');
+  await page.keyboard.press('KeyV');
+  await page.waitForFunction(() => window.__LI.rig.view === 'first');
+  await page.waitForTimeout(1500);
+  const fp = await page.evaluate(() => { const L = window.__LI, P = L.player, c = L.camera.position, h = new L.camera.position.constructor(); L.hero.head.getWorldScale(h);
+    L.rig.yaw += 1; return { dist: Math.hypot(c.x - P.x, c.z - P.z), up: c.y - P.y, head: h.x, set: L.store.settings.get().view }; });
+  assert.ok(fp.dist < 0.6 && fp.up > 1.3 && fp.up < 2.1, 'the camera is at his eyes: ' + JSON.stringify(fp));
+  assert.ok(fp.head < 0.01, 'his head is hidden'); assert.strictEqual(fp.set, 'first');
+  await page.waitForTimeout(800);
+  assert.ok(await page.evaluate(() => Math.abs(window.__LI.player.yaw - window.__LI.rig.yaw) < 1e-6), 'he turns with the camera');
+  // kept after leaving to the menu and coming back
+  await page.keyboard.press('Escape'); await page.waitForSelector('#pause:not([hidden])');
+  await page.click('#btnMenu'); await page.waitForSelector('#title:not([hidden])');
+  assert.ok(await page.evaluate(() => { const h = new window.__LI.camera.position.constructor(); window.__LI.hero.head.getWorldScale(h); return h.x > 0.5; }), 'his head shows on the title screen');
+  await page.click('#btnContinue'); await page.waitForFunction(() => window.__LI.G.mode === 'play');
+  assert.strictEqual(await page.evaluate(() => window.__LI.rig.view), 'first');
+  await page.click('#btnView'); await page.waitForFunction(() => window.__LI.rig.view === 'third');
+  assert.deepStrictEqual(page.errors, []);
+});
+
+await test('first person on a phone: the eye button fits next to the others and does not cover the touch buttons', async () => {
+  const { page } = await open({ viewport: { width: 844, height: 390 }, touch: true });
+  await page.tap('#btnNew'); await page.tap('#diffNormal'); await page.waitForFunction(() => window.__LI.G.mode === 'play');
+  const boxes = await page.evaluate(() => [...document.querySelectorAll('#btnBag, #btnPauseHud, #btnMap, #btnView, #touch button, #touch [id]')].filter(e => e.offsetParent !== null).map(e => { const r = e.getBoundingClientRect(); return { id: e.id || e.className, x: r.left, y: r.top, r: r.right, b: r.bottom }; }));
+  const view = boxes.find(b => b.id === 'btnView');
+  assert.ok(view && view.b <= 390 && view.r <= 844, 'fits the screen');
+  for (const o of boxes) if (o.id !== 'btnView') assert.ok(o.r <= view.x || o.x >= view.r || o.b <= view.y || o.y >= view.b, 'overlaps ' + o.id);
+  await page.tap('#btnView'); await page.waitForFunction(() => window.__LI.rig.view === 'first');
+  assert.deepStrictEqual(page.errors, []);
+});
+
 await browser.close(); server.close();
 console.log(`\n${passed} passed, ${failed} failed`);
 if (failed) process.exitCode = 1;

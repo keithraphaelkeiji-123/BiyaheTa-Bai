@@ -178,6 +178,9 @@ Changing it in Settings saves the game and reloads the page.
 - **A realistic splash (1.5):** splashes now move the water itself (up to 16 at once: a crater, a swell, fine rings
   in the light and churned foam, in the water shader via `water.drop`), plus a crown of water, streaking droplets
   moved on the graphics card, and mist. The swim camera keeps its distance (it used to collapse onto his head).
+- **First-person view (1.6):** V key, the eye button or Settings (`view`). The camera sits at his eyes (`hero.eye`),
+  the head bone shrinks to nothing while playing, he faces the camera, it stays above the waves, and big splashes
+  put drops on the screen (`#lensDrops`). Third person stays the default (`js/player/camera.js`).
 - **Difficulty (Easy / Normal / Hard)**, chosen at NEW GAME and kept in the save (old saves: Normal). Easy: needs
   drain at 0.6×, animals do half harm. Hard: needs at 1.4×, animals do 1.5× harm and notice you sooner, and passing
   out leaves your bag where you fell (shown on the map; washed up by the start beach if you were swimming).
