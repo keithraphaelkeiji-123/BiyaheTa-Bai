@@ -169,29 +169,40 @@ export function createGame(env) {
     const depth = SEA - island.heightAt(player.x, player.z);
     return !island.inLake(player.x, player.z) && depth > 0.05 && depth < 1 ? { kind: 'sea', x: player.x, z: player.z, y: SEA, d: 1.2 } : null;
   }
+  // first person (1.6.2): what you aim at with the crosshair wins. Things more than about 34 degrees to the side of
+  // where you look cannot be used; the closer to the middle, the better. Third person: the nearest thing, as before.
+  const AIM = 0.6;
+  function aimCost(x, z) {
+    if (!env.rig || env.rig.view !== 'first') return 0;
+    let a = Math.atan2(x - player.x, z - player.z) - env.rig.yaw; a = Math.atan2(Math.sin(a), Math.cos(a));
+    return Math.abs(a) > AIM ? Infinity : Math.abs(a) * 1.6;
+  }
+  explore.setAim(aimCost);
   function findTarget() {
     let best = null, bd = 1e9;
     for (const it of data.items) {
       if (isTaken(it.id)) continue;
-      const d = Math.hypot(it.x - player.x, it.z - player.z), reach = it.type === 'note' ? 2.4 : 1.9;
-      if (d < reach && d < bd) { bd = d; best = { kind: 'item', it, d }; }
+      const d = Math.hypot(it.x - player.x, it.z - player.z), reach = it.type === 'note' ? 2.4 : 1.9, k = d + aimCost(it.x, it.z);
+      if (d < reach && k < bd) { bd = k; best = { kind: 'item', it, d }; }
     }
     // gatherable plants: a quick box check first (there are over a thousand of them)
     for (const s of data.sources) {
       if (Math.abs(s.x - player.x) > 3 || Math.abs(s.z - player.z) > 3 || isTaken(s.id)) continue;
       const d = Math.hypot(s.x - player.x, s.z - player.z);
-      if (d < s.reach && d + 0.3 < bd) { bd = d + 0.3; best = { kind: 'source', s, d }; }
+      const k = d + 0.3 + aimCost(s.x, s.z);
+      if (d < s.reach && k < bd) { bd = k; best = { kind: 'source', s, d }; }
     }
     const w = freshWaterNear() || seaWaterNear();
     if (w && (!best || w.d < bd)) { best = w; bd = w.d; }
     const c = camp.target(G);
-    if (c && (!best || c.d < bd)) { best = c; bd = c.d; }
+    if (c && c.b) { const k = c.d + (c.d < 1.6 ? 0 : aimCost(c.b.x, c.b.z));   // right beside or inside a building: no need to aim
+      if (k < bd) { best = c; bd = k; } } else if (c && (!best || c.d < bd)) { best = c; bd = c.d; }
     const e = explore.target(G);
     if (e && (!best || e.d < bd)) { best = e; bd = e.d; }
     // a crab within reach (stage 5)
     const spear = G.inv.equip.tool === 'spear';
     const cr = env.wildlife && env.wildlife.nearestCrab(player.x, player.z, spear ? 3 : undefined);
-    if (cr && (!best || cr.d < bd)) { best = { kind: 'crab', c: cr.c, d: cr.d }; bd = cr.d; }
+    if (cr && cr.d + aimCost(cr.c.x, cr.c.z) < bd) { best = { kind: 'crab', c: cr.c, d: cr.d }; bd = cr.d + aimCost(cr.c.x, cr.c.z); }
     // with the spear in hand: fish in the shallows just ahead (stage 6)
     if (spear && !best) {
       const fx = Math.sin(player.yaw), fz = Math.cos(player.yaw);
@@ -201,12 +212,12 @@ export function createGame(env) {
     const dz = env.danger;
     if (dz && spear) {
       const bo = dz.nearestBoar(player.x, player.z);
-      if (bo) return { kind: 'boar', b: bo.b, d: bo.d };
+      if (bo && aimCost(bo.b.x, bo.b.z) < Infinity) return { kind: 'boar', b: bo.b, d: bo.d };
       const sn = dz.nearestSnake(player.x, player.z, isNight(G.hour));
-      if (sn) return { kind: 'snake', s: sn.s, d: sn.d };
+      if (sn && aimCost(sn.s.x, sn.s.z) < Infinity) return { kind: 'snake', s: sn.s, d: sn.d };
     }
     // the bag you left where you passed out (hard)
-    if (G.dropped) { const d = Math.hypot(G.dropped.x - player.x, G.dropped.z - player.z); if (d < 2 && (!best || d < bd)) best = { kind: 'dropped', d }; }
+    if (G.dropped) { const d = Math.hypot(G.dropped.x - player.x, G.dropped.z - player.z), k = d + aimCost(G.dropped.x, G.dropped.z); if (d < 2 && k < bd) best = { kind: 'dropped', d }; }
     return best;
   }
   const label = t => t.kind === 'item' ? ITEMS[t.it.type].verb + ' ' + ITEMS[t.it.type].name.toLowerCase()

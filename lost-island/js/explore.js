@@ -61,9 +61,10 @@ export function createExplore(env) {
   }
 
   /** the nearest thing at a place the action button can use, or null */
+  let aimCost = null;   // first person: things off to the side of the crosshair cost more (set by game.js)
   function target(G) {
     let best = null, bd = 1e9;
-    const consider = (t, x, z, reach) => { const d = Math.hypot(x - player.x, z - player.z); if (d < reach && d < bd) { bd = d; best = { ...t, d }; } };
+    const consider = (t, x, z, reach) => { const d = Math.hypot(x - player.x, z - player.z) + (aimCost ? aimCost(x, z) : 0); if (d < reach + (aimCost ? aimCost(x, z) : 0) && d < bd) { bd = d; best = { ...t, d, at: { x, z } }; } };
     for (const id of MARK_IDS) if (!G.marks.includes(id)) consider({ kind: 'place', what: 'mark', id }, MARKS[id].x, MARKS[id].z, 1.9);
     for (const [id, L] of Object.entries(LOOT)) if (G.taken[id] === undefined && (!L.needsOpen || G.ruinsOpen) && !!L.under === UNDER.on) consider({ kind: 'place', what: 'loot', id }, L.x, L.z, 1.7);
     if (UNDER.on) {
@@ -194,5 +195,5 @@ export function createExplore(env) {
 
   /** tests only: jump the ship's voyage forward to `seconds` */
   const fastForwardShip = seconds => { shipT = Math.max(shipT, seconds); };
-  return { load, target, label, use, update, setUnder, fastForwardShip };
+  return { load, target, label, use, update, setUnder, fastForwardShip, setAim(f) { aimCost = f; } };
 }

@@ -152,6 +152,7 @@ async function boot() {
   document.getElementById('btnView').addEventListener('click', toggleView);
   // drops of water on the "lens" after a splash, in first person
   const lens = document.getElementById('lensDrops');
+  const crosshair = document.getElementById('crosshair');
   function lensDrops(power) {
     if (rig.view !== 'first') return;
     lens.textContent = '';
@@ -371,6 +372,7 @@ async function boot() {
       hero.root.rotation.y = player.yaw;
       hero.animate(dt, { speed: player.speed, mode: player.mode, grounded: player.grounded, crouching: player.crouching, vy: player.vy, resting: G.resting, fishing: !!game.camp.fishing });
       rig.eyeOK = rig.view === 'first' && !!hero.eye && hero.eye(rig.eye, player.yaw);
+      crosshair.classList.toggle('on', rig.view === 'first' && !!G.near);   // gold when something usable is in your sights
       rig.update(dt, player);
       compass();
       const coastR = Math.hypot(player.x, player.z);
