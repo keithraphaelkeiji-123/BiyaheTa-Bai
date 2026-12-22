@@ -57,7 +57,8 @@ export function createUI(store, audio) {
     discover(name) {
       const d = $('discover'); d.querySelector('b').textContent = name;
       d.hidden = false; d.classList.remove('show'); void d.offsetWidth; d.classList.add('show');
-      clearTimeout(discoverT); discoverT = setTimeout(() => { d.hidden = true; }, 4200);
+      $('toasts').classList.add('below');   // messages move down while the place name shows, so they never overlap it
+      clearTimeout(discoverT); discoverT = setTimeout(() => { d.hidden = true; $('toasts').classList.remove('below'); }, 4200);
     },
 
     // ---------- settings ----------

@@ -1053,6 +1053,11 @@ await test('first person (version 1.6): V switches to his eyes and back; his hea
     L.rig.yaw += 1; return { dist: Math.hypot(c.x - P.x, c.z - P.z), up: c.y - P.y, head: h.x, set: L.store.settings.get().view }; });
   assert.ok(fp.dist < 0.6 && fp.up > 1.3 && fp.up < 2.1, 'the camera is at his eyes: ' + JSON.stringify(fp));
   assert.ok(fp.head < 0.01, 'his head is hidden'); assert.strictEqual(fp.set, 'first');
+  // looking down never shows the inside of his neck: the neck is hidden too, but the camera stays at eye height
+  const nk = await page.evaluate(() => { const L = window.__LI, h = new L.camera.position.constructor(); L.hero.root.getObjectByName('Neck').getWorldScale(h); L.rig.pitch = 1.38; return h.x; });
+  assert.ok(nk < 0.01, 'his neck is hidden');
+  await page.waitForTimeout(1200);
+  assert.ok(await page.evaluate(() => window.__LI.camera.position.y - window.__LI.player.y > 1.25), 'still at eye height when looking down');
   await page.waitForTimeout(800);
   assert.ok(await page.evaluate(() => Math.abs(window.__LI.player.yaw - window.__LI.rig.yaw) < 1e-6), 'he turns with the camera');
   // kept after leaving to the menu and coming back
@@ -1074,6 +1079,33 @@ await test('first person on a phone: the eye button fits next to the others and 
   assert.ok(view && view.b <= 390 && view.r <= 844, 'fits the screen');
   for (const o of boxes) if (o.id !== 'btnView') assert.ok(o.r <= view.x || o.x >= view.r || o.b <= view.y || o.y >= view.b, 'overlaps ' + o.id);
   await page.tap('#btnView'); await page.waitForFunction(() => window.__LI.rig.view === 'first');
+  assert.deepStrictEqual(page.errors, []);
+});
+
+await test('messages never cover the place name (bug fix 1.6.1): on a phone, a long task message moves below a new place banner', async () => {
+  const { page } = await open({ viewport: { width: 844, height: 390 }, touch: true });
+  await page.tap('#btnNew'); await page.tap('#diffNormal'); await page.waitForFunction(() => window.__LI.G.mode === 'play');
+  await page.evaluate(() => { const u = window.__LI.ui; u.discover('The Heart of the Island'); u.toast('Task done: Explorer! Reward: 20 Old gold coins', true); u.toast('New objective: Silence the heart of the island'); });
+  await page.waitForTimeout(900);
+  const r = await page.evaluate(() => { const box = e => e.getBoundingClientRect(); const d = box(document.querySelector('#discover b')); return { d: [d.top, d.bottom], t: [...document.querySelectorAll('#toasts .toast')].map(e => [box(e).top, box(e).bottom, box(e).right - box(e).left]) }; });
+  for (const [top, bottom, w] of r.t) { assert.ok(top >= r.d[1] || bottom <= r.d[0], 'overlap: ' + JSON.stringify(r)); assert.ok(w <= 844 * 0.85, 'fits the screen'); }
+  assert.deepStrictEqual(page.errors, []);
+});
+
+await test('first person bug fixes (1.6.1): the camera stays at eye height in the chamber, and after passing out he stands fully up again', async () => {
+  const { page } = await open({ settings: { view: 'first' } });
+  await newGame(page);
+  assert.strictEqual(await page.evaluate(() => window.__LI.rig.view), 'first', 'first person kept from Settings');
+  await page.evaluate(() => { const L = window.__LI; L.game.explore.setUnder(L.G, true, { x: -27, z: -192, yaw: Math.PI }); });
+  await page.waitForTimeout(2500);
+  const up = await page.evaluate(() => window.__LI.camera.position.y - window.__LI.player.y);
+  assert.ok(up > 1.3 && up < 2, 'eye height underground, not at the ceiling: ' + up);
+  await page.evaluate(() => { const L = window.__LI; L.game.explore.setUnder(L.G, false, { x: L.data.landmarks.spawn.x, z: L.data.landmarks.spawn.z, yaw: 0 }); L.G.surv.health = 0; });
+  await page.waitForFunction(() => window.__LI.G.mode === 'collapsed', null, { timeout: 60000 });
+  await page.waitForFunction(() => window.__LI.G.mode === 'play', null, { timeout: 60000 });
+  await page.waitForTimeout(3000);
+  const after = await page.evaluate(() => window.__LI.camera.position.y - window.__LI.player.y);
+  assert.ok(after > 1.45, 'standing fully upright after waking: ' + after);
   assert.deepStrictEqual(page.errors, []);
 });
 

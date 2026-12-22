@@ -760,5 +760,12 @@ test('graphics: camera effects (glow, sun rays, film colours) are off on low, on
   for (const k of ['BRIGHT', 'DOWN', 'UP', 'RAYS', 'FINAL']) assert.ok(src.includes('const ' + k + ' = `'), k);
 });
 
+test('passing out: health at zero always means passing out, even when well fed (healing must not win)', () => {
+  const s = createSurvival({ health: 50, hunger: 95, thirst: 95, energy: 90 });
+  s.health = 0; s.hurtT = 99;
+  s.update(0.1, {});
+  assert.ok(s.events.some(e => e.type === 'collapse'), JSON.stringify(s.events));
+});
+
 console.log(`\n${passed} passed, ${failed} failed`);
 if (failed) process.exitCode = 1;

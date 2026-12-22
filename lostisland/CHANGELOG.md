@@ -2,6 +2,38 @@
 
 Newest first. Each entry is the full summary of one round of work.
 
+## Version 1.6.1: first-person fixes and a bug hunt (December 22, 2026)
+**Game: the first-person glitch you found**
+- **Looking down showed the inside of his neck.** Only his head was hidden, so the neck stayed right in front of the camera. Now:
+  - The neck is hidden too, while the camera stays at eye height.
+  - The view leans forward slightly as you look down.
+  - Looking straight down, you see your hands, feet, shorts and the tropical shirt, and no neck.
+
+**Bugs found and fixed in the bug hunt** (I played through first person: the hut, the jetty, the chamber, building, the torch at night, passing out, bag and map, switching views fast)
+- **His shadow had no head in first person.** An invisible stand-in head now casts the head's shadow.
+- **In the chamber under the ruins, the first-person camera was stuck at the ceiling,** about 6 m up. It still tried to stay above the sea, far overhead. It now stays at his eyes underground.
+- **After passing out and waking up, he stayed bent and low** (an older bug, in third person too). The "fall down" animation holds its last frame, lying on the ground. The code meant to fade it out skipped animations that had already finished, so the lying pose stayed mixed into his body. He now stands fully upright again.
+- **Health at exactly zero could heal back instead of him passing out,** if he was well fed and had no recent injury. In normal play an injury always comes first, so this was unlikely, but it's now impossible: zero health always means passing out.
+- **Messages printed on top of the place name.** "Task done: Explorer…" covered "The Heart of the Island". While a place name shows, messages now move below it, and long messages wrap instead of running off the screen. Big messages are a little smaller on phones.
+
+**Build/CI**
+- The GitHub build's time limit went from 40 to 55 minutes. The browser tests now take about 32 minutes there.
+
+**Tests**
+- Logic tests: 54, up from 53. The new one checks that zero health always means passing out.
+- Browser tests: 44, up from 42. New:
+  - The first-person test also checks that the neck is hidden and the camera stays at eye height when looking down.
+  - Eye height in the chamber, and standing fully upright after passing out.
+  - On a phone, messages never cover the place name.
+- Results: 54 logic tests and 44 browser tests, all pass on this computer. GitHub build: CHECKING
+
+**Not done or not checked**
+- There are still no separate first-person arms: you see his real body.
+- I couldn't try it on a real phone.
+
+**What you need to do**
+- Nothing.
+
 ## Version 1.6: first-person view (December 22, 2026)
 You asked whether first person would be better. My advice was to add it as a switch and keep third person: in third person you see the castaway and the splash, while first person feels more "you are there". So now you can have both.
 

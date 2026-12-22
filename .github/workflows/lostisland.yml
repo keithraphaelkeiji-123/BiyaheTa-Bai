@@ -14,7 +14,7 @@ permissions:
 jobs:
   test:
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 55   # the browser tests take about 32 minutes on GitHub (44 tests)
     defaults:
       run:
         working-directory: lostisland
