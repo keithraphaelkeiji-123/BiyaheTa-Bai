@@ -2,6 +2,34 @@
 
 Newest first. Each entry is the full summary of one round of work.
 
+## Version 1.6.2: crosshair for first person (December 22, 2026)
+**Game: a crosshair in first person**
+- A small white dot in the middle of the screen shows where you're looking.
+- When something you can use is in your sights, it turns into a **gold ring**, and the action prompt appears ("Pick up coconut"). This works for items, plants, trees, crabs, boars, snakes, buildings, places and your lost bag.
+- **What you aim at now matters in first person:**
+  - Things more than about 34° to the side of where you look can't be used, so you no longer pick up something behind you.
+  - Of the things in your sights, the one closest to the middle wins.
+  - Right beside or inside a building (like the hut), you don't need to aim exactly.
+- **Third person is unchanged:** no crosshair, the nearest thing as before.
+
+**Bugs found and fixed**
+- In first person, the game picked up whatever was nearest, even behind your back. The aim rule above fixes it.
+
+**Tests**
+- Logic tests: 54, all pass.
+- Browser tests: 45, up from 44. The new one checks:
+  - In third person there's no crosshair and the nearest item is used whichever way you face.
+  - In first person, facing away gives no target and a white dot.
+  - Turning toward the stone makes it the target and turns the crosshair gold.
+- Results: 54 logic tests and 45 browser tests, all pass on this computer. GitHub build: CHECKING
+
+**Not done or not checked**
+- If by "cursor" you meant the mouse pointer instead (on a computer it's hidden while you look around), tell me. Press Esc to get the pointer back for the menus.
+- I couldn't try it on a real phone.
+
+**What you need to do**
+- Nothing. Switch to first person (V or the eye button) to see the crosshair.
+
 ## Version 1.6.1: first-person fixes and a bug hunt (December 22, 2026)
 **Game: the first-person glitch you found**
 - **Looking down showed the inside of his neck.** Only his head was hidden, so the neck stayed right in front of the camera. Now:

@@ -262,6 +262,12 @@ kbd { display: inline-block; min-width: 28px; padding: 3px 7px; border-radius: 7
 #btnView { position: absolute; right: max(16px, env(safe-area-inset-right)); top: calc(max(12px, env(safe-area-inset-top)) + 168px); pointer-events: auto; width: 44px; height: 44px; padding: 0; border-radius: 12px; background: var(--glass); border: 1px solid var(--line); box-shadow: none; display: grid; place-items: center; }
 #btnView svg { width: 22px; height: 22px; fill: var(--sand); }
 body.fp #btnView { background: rgba(232, 180, 74, 0.35); }
+/* the crosshair (first person, 1.6.2): a small dot; a gold ring when something you can use is in your sights */
+#crosshair { position: absolute; left: 50%; top: 50%; width: 6px; height: 6px; margin: -3px 0 0 -3px; border-radius: 50%; background: rgba(255, 255, 255, 0.85); box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.35); pointer-events: none; display: none; transition: transform 0.12s ease, background 0.12s ease; }
+#crosshair::after { content: ''; position: absolute; left: 50%; top: 50%; width: 22px; height: 22px; margin: -11px 0 0 -11px; border-radius: 50%; border: 2px solid var(--accent, #e8b44a); opacity: 0; transform: scale(0.6); transition: opacity 0.12s ease, transform 0.12s ease; box-shadow: 0 0 6px rgba(0, 0, 0, 0.35); }
+body.fp #crosshair { display: block; }
+#crosshair.on { background: var(--accent, #e8b44a); }
+#crosshair.on::after { opacity: 1; transform: scale(1); }
 /* drops of water on the screen after a splash (first person) */
 #lensDrops { position: fixed; inset: 0; pointer-events: none; z-index: 4; opacity: 0; }
 #lensDrops.on { opacity: 1; }

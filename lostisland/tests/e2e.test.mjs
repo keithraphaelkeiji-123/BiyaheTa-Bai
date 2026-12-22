@@ -1109,6 +1109,28 @@ await test('first person bug fixes (1.6.1): the camera stays at eye height in th
   assert.deepStrictEqual(page.errors, []);
 });
 
+await test('crosshair (1.6.2): first person shows a crosshair; only what you aim at can be used, and the crosshair turns gold; third person is unchanged', async () => {
+  const { page } = await open();
+  await newGame(page);
+  const setup = await page.evaluate(() => { const L = window.__LI, it = L.data.items.find(i => i.type === 'stone' && !L.G.taken[i.id]);
+    L.player.place(it.x, it.z - 1.2, 0); return { x: it.x, z: it.z, id: it.id }; });
+  // third person: the nearest thing, whichever way you face
+  await page.evaluate(() => { window.__LI.rig.yaw = Math.PI; });
+  await page.waitForFunction(id => { const n = window.__LI.G.near; return n && n.it && n.it.id === id; }, setup.id, { timeout: 30000 });
+  assert.ok(await page.isHidden('#crosshair'), 'no crosshair in third person');
+  // first person, facing away: nothing in your sights
+  await page.keyboard.press('KeyV'); await page.waitForFunction(() => window.__LI.rig.view === 'first');
+  await page.evaluate(() => { window.__LI.rig.yaw = Math.PI; });
+  await page.waitForFunction(() => !window.__LI.G.near, null, { timeout: 30000 });
+  assert.ok(await page.isVisible('#crosshair'));
+  assert.ok(!(await page.getAttribute('#crosshair', 'class') || '').includes('on'));
+  // turn towards the stone: it is in your sights, the crosshair turns gold
+  await page.evaluate(() => { window.__LI.rig.yaw = 0; });
+  await page.waitForFunction(id => { const n = window.__LI.G.near; return n && n.it && n.it.id === id; }, setup.id, { timeout: 30000 });
+  await page.waitForFunction(() => document.getElementById('crosshair').classList.contains('on'));
+  assert.deepStrictEqual(page.errors, []);
+});
+
 await browser.close(); server.close();
 console.log(`\n${passed} passed, ${failed} failed`);
 if (failed) process.exitCode = 1;

@@ -181,6 +181,8 @@ Changing it in Settings saves the game and reloads the page.
 - **First-person view (1.6):** V key, the eye button or Settings (`view`). The camera sits at his eyes (`hero.eye`),
   the head bone shrinks to nothing while playing, he faces the camera, it stays above the waves, and big splashes
   put drops on the screen (`#lensDrops`). Third person stays the default (`js/player/camera.js`).
+- **Crosshair (1.6.2):** first person shows a crosshair (`#crosshair`, gold when something usable is in your sights); targets
+  more than about 34 degrees off to the side cannot be used (`aimCost` in `game.js`, `setAim` in `explore.js`).
 - **Difficulty (Easy / Normal / Hard)**, chosen at NEW GAME and kept in the save (old saves: Normal). Easy: needs
   drain at 0.6×, animals do half harm. Hard: needs at 1.4×, animals do 1.5× harm and notice you sooner, and passing
   out leaves your bag where you fell (shown on the map; washed up by the start beach if you were swimming).
