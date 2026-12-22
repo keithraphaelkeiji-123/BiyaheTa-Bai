@@ -49,7 +49,7 @@ Newest first. Each entry is the full summary of one round of work.
   - plant, water, ripen, save and harvest
   - cook a fish stew and eat it
   - in first person the hand shows at the lower right with the spear, and the grip resets in third person
-- Results: 56 logic tests and 48 browser tests, all pass on this computer. GitHub build: CHECKING
+- Results: 56 logic tests and 48 browser tests, all pass on this computer. The GitHub build for this work passed (checked).
 
 **Not done or not checked**
 - Only the right hand shows. The left hand stays at his side.
