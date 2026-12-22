@@ -139,6 +139,12 @@ Object.assign(DRAW, {
     g.fillStyle = shade(g, 0, 0, 40, '#8a6646', '#3e2a18'); g.fill(); outline(g);
     g.strokeStyle = '#d8c79a'; g.lineWidth = 2; g.setLineDash([4, 4]); g.beginPath(); g.moveTo(0, -8); g.lineTo(0, 28); g.stroke(); g.setLineDash([]);
   },
+  gardenKit(g) { kit(g, k => { k.beginPath(); k.rect(-40, 4, 80, 26); k.fillStyle = '#4a3220'; k.fill(); outline(k, 3); k.fillStyle = '#8a6440'; k.fillRect(-44, 0, 88, 8); for (const x of [-22, 0, 22]) { k.beginPath(); k.ellipse(x - 5, -6, 8, 4, -0.6, 0, Math.PI * 2); k.ellipse(x + 5, -8, 8, 4, 0.6, 0, Math.PI * 2); k.fillStyle = '#5fae35'; k.fill(); } }); },
+  potKit(g) { kit(g, k => { k.strokeStyle = '#6b4424'; k.lineWidth = 5; for (const x of [-30, 30]) { k.beginPath(); k.moveTo(x, 34); k.lineTo(0, -34); k.stroke(); } k.beginPath(); k.ellipse(0, 8, 26, 22, 0, 0, Math.PI * 2); k.fillStyle = shade(k, 0, 8, 28, '#c07a4e', '#6e3a20'); k.fill(); outline(k, 3); k.beginPath(); k.moveTo(-10, 34); k.quadraticCurveTo(0, 16, 10, 34); k.fillStyle = '#ff9a3c'; k.fill(); }); },
+  boarstew(g) { bowl(g, '#8a3a24', '#c8142a'); },
+  fishstew(g) { bowl(g, '#e8d2a0', '#9fb8c0'); },
+  crabcurry(g) { bowl(g, '#e0a040', '#ff7a3a'); },
+  fruitbowl(g) { bowl(g, '#f5f0e0', '#c8142a', true); },
   crab(g) { crabIcon(g, '#d9542c', '#7a1d0c'); },
   cookedcrab(g) { crabIcon(g, '#ff8a4a', '#a8401a'); g.strokeStyle = 'rgba(255,255,255,0.5)'; g.lineWidth = 2; for (const x of [-8, 6]) { g.beginPath(); g.moveTo(x, -18); g.quadraticCurveTo(x + 6, -26, x, -34); g.stroke(); } },
   coins(g) {
@@ -164,6 +170,13 @@ function meat(g, c1, c2, cooked) {
   g.beginPath(); g.moveTo(18, -8); g.lineTo(34, -22); g.lineWidth = 7; g.strokeStyle = '#efe6cf'; g.stroke(); g.lineWidth = 2; g.strokeStyle = 'rgba(20,12,4,0.85)'; g.stroke();
   g.beginPath(); g.arc(35, -23, 5, 0, Math.PI * 2); g.fillStyle = '#efe6cf'; g.fill(); outline(g, 2);
   if (cooked) { g.strokeStyle = 'rgba(255,255,255,0.5)'; g.lineWidth = 2; for (const x of [-12, 2]) { g.beginPath(); g.moveTo(x, -20); g.quadraticCurveTo(x + 6, -28, x, -36); g.stroke(); } }
+}
+function bowl(g, soup, bits, fruit) {
+  g.beginPath(); g.ellipse(0, 0, 34, 11, 0, 0, Math.PI * 2); g.fillStyle = soup; g.fill();
+  for (let i = 0; i < 6; i++) { g.beginPath(); g.arc(-20 + i * 8, -2 + (i % 2) * 4, fruit ? 6 : 4, 0, Math.PI * 2); g.fillStyle = fruit && i % 2 ? '#8a5a30' : bits; g.fill(); }
+  g.beginPath(); g.moveTo(-36, 0); g.quadraticCurveTo(-34, 30, 0, 32); g.quadraticCurveTo(34, 30, 36, 0); g.closePath();
+  g.fillStyle = shade(g, 0, 14, 36, '#a87a50', '#5a3a20'); g.fill(); outline(g);
+  if (!fruit) { g.strokeStyle = 'rgba(255,255,255,0.55)'; g.lineWidth = 2; for (const x of [-10, 8]) { g.beginPath(); g.moveTo(x, -12); g.quadraticCurveTo(x + 6, -22, x, -32); g.stroke(); } }
 }
 function crabIcon(g, c1, c2) {
   g.strokeStyle = c2; g.lineWidth = 3.5;

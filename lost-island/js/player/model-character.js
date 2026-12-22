@@ -205,13 +205,51 @@ export function createModelCharacter(gltf, opts = {}) {
       if (head) { root.updateMatrixWorld(true); head.getWorldPosition(headAt); }
       hide.scale.setScalar(firstPerson ? 0.001 : 1);
     }
+    // first person with a tool in hand (1.7): his right arm comes up so the hand and the tool show at the lower right of
+    // the view, as in first-person games. Not while swimming, sitting, lying, or during a strike or a pick-up (those play)
+    fpHold = firstPerson && !!api.toolId && !!heldMesh && ground && !lying && !resting && st.chopT <= 0 && st.pickT <= 0 && st.hurtT <= 0 && !!armBone;
+    if (fpHold) {
+      armBone.quaternion.setFromEuler(FP_ARM); foreBone.quaternion.setFromEuler(FP_FORE); hand.quaternion.setFromEuler(FP_HAND);
+      for (const f of fingers) f.b.quaternion.copy(f.rest).multiply(CURL);   // a closed fist around the handle
+      fingersCurled = true;
+    } else if (fingersCurled) { for (const f of fingers) f.b.quaternion.copy(f.rest); fingersCurled = false; }
     // ...but his shadow keeps its head: an invisible stand-in that only casts a shadow
     if (shadowHead) {
       shadowHead.visible = firstPerson && !!head;
       if (shadowHead.visible) { root.updateMatrixWorld(true); shadowHead.position.copy(headAt); shadowHead.position.y += 0.1; root.worldToLocal(shadowHead.position); }
     }
   }
-  let firstPerson = false;
+  let firstPerson = false, fpHold = false, heldMesh = null;
+  const armBone = model.getObjectByName('RightArm'), foreBone = model.getObjectByName('RightForeArm');
+  // found by a search in the game: these put his right hand about 25 cm right, 18 cm down and 41 cm in front of his eyes
+  const FP_ARM = new THREE.Euler(0.74, -1.319, -0.82), FP_FORE = new THREE.Euler(0.001, -2.616, 0);
+  const FP_HAND = new THREE.Euler(-0.23, -0.717, 0.326);   // palm turned in, thumb up (also found by a search)
+  const CURL = new THREE.Quaternion().setFromEuler(new THREE.Euler(0, 0, 0.95));
+  const fingers = [];
+  for (const n of ['Index', 'Middle', 'Ring', 'Pinky']) for (const j of [1, 2, 3]) { const fb = model.getObjectByName('RightHand' + n + j); if (fb) fingers.push({ b: fb, rest: fb.quaternion.clone() }); }
+  let fingersCurled = false;
+  // long tools slide forward in the hand, so you hold them near the back end and they do not poke past the camera
+  const FP_SLIDE = { spear: 0.4, rod: -0.05, stick: 0.5, torch: -0.2, axe: 0.18, knife: 0 };
+  const GRIP_AT = new THREE.Vector3(0, 0.085, 0.03), vSlide = new THREE.Vector3();
+  // which way each tool points on screen (camera space: x right, y up, -z ahead): long tools forward and a little down
+  // to the right, so they never block the middle of the view; the torch and the axe held up
+  const FP_DIR = { spear: [-0.25, 0.2, -1], rod: [0.35, 0.55, -1], stick: [-0.2, 0.2, -1], torch: [0.1, 0.8, -0.6], axe: [0.15, 0.8, -0.6], knife: [0.1, 0.5, -1] };
+  // each tool model's own pointing axis (most point down their -Y; the torch is built flipped; the rod is pre-tilted)
+  const FP_AXIS = { torch: new THREE.Vector3(0, 1, 0), rod: new THREE.Vector3(0, -0.342, 0.94).normalize() };
+  const qHand = new THREE.Quaternion(), qWant = new THREE.Quaternion(), vDir = new THREE.Vector3(), DOWN = new THREE.Vector3(0, -1, 0);
+  /** first person: turn the tool in his grip so it points the right way on screen (called after the camera moved) */
+  function aimTool(camera) {
+    if (!fpHold) { grip.rotation.set(Math.PI, 0, 0); grip.position.copy(GRIP_AT); return; }
+    const d = FP_DIR[api.toolId] || FP_DIR.stick;
+    vDir.set(d[0], d[1], d[2]).normalize();
+    const axis = FP_AXIS[api.toolId] || DOWN;
+    qWant.setFromUnitVectors(axis, vDir).premultiply(camera.quaternion);
+    root.updateMatrixWorld(true);
+    hand.getWorldQuaternion(qHand);
+    grip.quaternion.copy(qHand.invert().multiply(qWant));
+    vSlide.copy(axis).applyQuaternion(grip.quaternion).multiplyScalar(FP_SLIDE[api.toolId] ?? 0.3);
+    grip.position.copy(GRIP_AT).add(vSlide);
+  }
   const fwd = new THREE.Vector3(), headAt = new THREE.Vector3();
   const neck = model.getObjectByName('Neck');
   const shadowHead = opts.shadows ? new THREE.Mesh(new THREE.SphereGeometry(0.11, 12, 8), new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false })) : null;
@@ -236,7 +274,8 @@ export function createModelCharacter(gltf, opts = {}) {
     grip.scale.setScalar(s);   // undo any scale on the skeleton so tools keep their size
   }
 
-  return {
+  const api = {
+    aimTool, toolId: null, FP_DIR, FP_SLIDE,   // (tests and tuning)
     setLook, eye,
     setFirstPerson(on) { firstPerson = !!on; },
     root,
@@ -251,7 +290,9 @@ export function createModelCharacter(gltf, opts = {}) {
     hold(mesh) {
       while (grip.children.length) grip.remove(grip.children[0]);
       if (mesh) grip.add(mesh);
+      heldMesh = mesh || null;
     },
     landed(strength) { if (strength > 0.25) { st.landT = 0.45; playOnce('land', 0.06, 1.5); } }
   };
+  return api;
 }

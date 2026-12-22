@@ -374,6 +374,7 @@ async function boot() {
       rig.eyeOK = rig.view === 'first' && !!hero.eye && hero.eye(rig.eye, player.yaw);
       crosshair.classList.toggle('on', rig.view === 'first' && !!G.near);   // gold when something usable is in your sights
       rig.update(dt, player);
+      if (hero.aimTool) hero.aimTool(camera);   // first person: the tool in his hand points the right way on screen
       compass();
       const coastR = Math.hypot(player.x, player.z);
       const coast = Math.max(1 - THREE.MathUtils.smoothstep(player.y, 2, 16), THREE.MathUtils.smoothstep(coastR, 150, 195));

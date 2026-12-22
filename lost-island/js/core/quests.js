@@ -12,6 +12,8 @@ export const QUESTS = [
   { id: 'treasure', name: 'Treasure hunter', desc: 'Find the 5 hidden coin pouches (look in remote corners)', goal: s => [s.pouches, 5], reward: { coins: 50 } },
   { id: 'survivor', name: 'Survivor', desc: 'Survive until day 5', goal: s => [Math.min(s.day, 5), 5], reward: { cookedcrab: 2, waterflask: 1 } },
   { id: 'hunter', name: 'Hunter', desc: 'Hunt 3 wild boars with the spear', goal: s => [s.boars || 0, 3], reward: { cookedmeat: 2, rope: 2 } },
+  { id: 'gardener', name: 'Gardener', desc: 'Harvest 3 crops from your garden', goal: s => [s.harvests || 0, 3], reward: { potKit: 1 } },
+  { id: 'chef', name: 'Island chef', desc: 'Cook 3 meals in the cooking pot', goal: s => [s.meals || 0, 3], reward: { coins: 25 } },
   { id: 'crafter', name: 'Master crafter', desc: 'Craft a torch, a fishing spear and a hut kit', goal: s => [['torch', 'spear', 'hut'].filter(k => (s.crafted[k] || 0) > 0).length, 3], reward: { coins: 15, rope: 2 } }
 ];
 

@@ -54,6 +54,13 @@ export const ITEMS = {
   cookedmeat: { name: 'Roast boar', stack: 10, kind: 'food', desc: 'Juicy roast wild boar. The most filling meal on the island.', food: { hunger: 45, thirst: 2 } },
   hide: { name: 'Boar hide', stack: 10, kind: 'material', desc: 'A tough, bristly hide from a wild boar. Makes a protective vest.' },
   vest: { name: 'Hide vest', stack: 1, kind: 'tool', desc: 'A vest of thick boar hide. Kept in your bag, it softens every bite and charge (a third less harm).' },
+  // ---- version 1.7: garden and cooking pot ----
+  gardenKit: { name: 'Garden plot kit', stack: 3, kind: 'build', builds: 'garden', desc: 'A raised bed of rich soil in a wooden frame. PLACE it, then plant 2 berries or 1 coconut and wait for the harvest.' },
+  potKit: { name: 'Cooking pot kit', stack: 1, kind: 'build', builds: 'pot', desc: 'A clay pot on three sticks over a small fire. PLACE it to cook real meals from what is in your bag.' },
+  boarstew: { name: 'Boar and berry stew', stack: 5, kind: 'food', desc: 'Rich, hot and sweet. Fills you right up and heals your wounds.', food: { hunger: 60, thirst: 15, heal: 15 } },
+  fishstew: { name: 'Fish and coconut stew', stack: 5, kind: 'food', desc: 'Creamy coconut broth with flaky fish. Food and drink in one bowl.', food: { hunger: 50, thirst: 35, heal: 10 } },
+  crabcurry: { name: 'Coconut crab curry', stack: 5, kind: 'food', desc: 'Sweet crab in coconut sauce, a feast.', food: { hunger: 42, thirst: 20, heal: 8 } },
+  fruitbowl: { name: 'Island fruit bowl', stack: 5, kind: 'food', desc: 'Coconut and berries, fresh and juicy.', food: { hunger: 22, thirst: 30 } },
   note: { name: 'Journal page', stack: 1, kind: 'story', verb: 'Read', desc: '' }
 };
 

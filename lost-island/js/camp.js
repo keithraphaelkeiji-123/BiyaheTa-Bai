@@ -4,6 +4,7 @@ import * as THREE from '../vendor/three.module.js';
 import { ITEMS } from './core/items.js';
 import { add, remove, bagCount, canAdd, createInventory, toJSON, transfer } from './core/inventory.js';
 import { STRUCTURES, canPlace, structureColliders, cleanStructures, baseHeight, storeSize } from './core/structures.js';
+import { CROPS, WATERED_FOR, stage, growPlot, seedFor, cleanPlot, mealFor, needsText, MEALS } from './core/garden.js';
 
 const $ = id => document.getElementById(id);
 
@@ -23,6 +24,7 @@ export function createCamp(env) {
     structureColliders(s).forEach(c => colliders.add(c));
     if (storeSize(s.type)) chests.set(s.id, createInventory(s.store, storeSize(s.type)));
     if (s.type === 'signal') lightSignal(s, !!s.lit);
+    if (s.type === 'garden') { s.plot = cleanPlot(s.plot); obj.userData.setStage(s.plot.crop, stage(s.plot)); }
   }
   function clear() {
     for (const obj of views.values()) scene.remove(obj);
@@ -32,7 +34,7 @@ export function createCamp(env) {
     clear();
     for (const s of cleanStructures(list)) addStructure({ ...s, id: 'b' + nextId++ });
   }
-  const toSave = () => built.map(s => ({ type: s.type, x: s.x, z: s.z, rot: s.rot, store: storeSize(s.type) ? toJSON(chests.get(s.id)) : undefined, lit: s.type === 'signal' ? !!s.lit : undefined }));
+  const toSave = () => built.map(s => ({ type: s.type, x: s.x, z: s.z, rot: s.rot, store: storeSize(s.type) ? toJSON(chests.get(s.id)) : undefined, lit: s.type === 'signal' ? !!s.lit : undefined, plot: s.type === 'garden' ? { ...s.plot } : undefined }));
   /** the signal fire: flames and a tall column of smoke */
   function lightSignal(s, on) {
     s.lit = on; const obj = views.get(s.id); if (!obj) return;
@@ -102,6 +104,14 @@ export function createCamp(env) {
     if (s.type === 'chest') return 'Open the chest';
     if (s.type === 'bigchest') return 'Open the large chest';
     if (s.type === 'signal') return s.lit ? 'The signal fire is burning' : 'Light the signal fire';
+    if (s.type === 'garden') {
+      const p = s.plot, st = stage(p);
+      if (!st) { const seed = seedFor(k => bagCount(G.inv, k)); return seed ? 'Plant ' + (seed === 'berry' ? '2 berries' : 'a coconut') : 'Garden plot: plant 2 berries or a coconut'; }
+      if (st === 3) return 'Harvest the ' + CROPS[p.crop].name.toLowerCase();
+      const pct = Math.round(p.grow / CROPS[p.crop].grow * 100) + '% grown';
+      return bagCount(G.inv, 'waterflask') && p.wetUntil <= G.played ? 'Water the plants (' + pct + ')' : CROPS[p.crop].name + ': ' + pct + (p.wetUntil > G.played ? ', watered' : '');
+    }
+    if (s.type === 'pot') { const m = mealFor(k => bagCount(G.inv, k)); return m ? 'Cook ' + m.name.toLowerCase() : 'Cooking pot: what can I cook?'; }
     return 'Sleep';
   }
 
@@ -135,6 +145,36 @@ export function createCamp(env) {
       done();
     } else if (s.type === 'bed') {
       sleep(G, done);
+    } else if (s.type === 'garden') {
+      const p = s.plot, st = stage(p), view = views.get(s.id);
+      if (!st) {
+        const seed = seedFor(k => bagCount(G.inv, k));
+        if (!seed) { ui.toast('Plant 2 berries (they grow in about 5 minutes) or a coconut (a young palm, about 8 minutes). Water them to grow twice as fast.', true); audio.warn(); return; }
+        remove(G.inv, CROPS[seed].seed, CROPS[seed].seeds);
+        Object.assign(p, { crop: seed, grow: 0, wetUntil: 0 }); hero.kneel(1);
+        audio.rustle(); fx.emit('dust', s.x, island.heightAt(s.x, s.z) + 0.3, s.z);
+        ui.toast('Planted ' + (seed === 'berry' ? 'berries' : 'a coconut') + '. Water it with a flask, or let the rain do it.');
+      } else if (st === 3) {
+        const got = Object.entries(CROPS[p.crop].yield).map(([k, n]) => { add(G.inv, k, n); return n + ' ' + ITEMS[k].name.toLowerCase(); }).join(', ');
+        G.stats.harvests = (G.stats.harvests || 0) + 1;
+        Object.assign(p, { crop: null, grow: 0, wetUntil: 0 }); hero.kneel(1);
+        audio.pickup(); fx.emit('leaves', s.x, island.heightAt(s.x, s.z) + 0.6, s.z);
+        ui.toast('Harvest: ' + got + '! Plant again for more.', true);
+      } else if (bagCount(G.inv, 'waterflask') && p.wetUntil <= G.played) {
+        remove(G.inv, 'waterflask', 1); add(G.inv, 'flask', 1);
+        p.wetUntil = G.played + WATERED_FOR; hero.kneel(1.2);
+        audio.gulp(); fx.emit('splash', s.x, island.heightAt(s.x, s.z) + 0.4, s.z);
+        ui.toast('Watered: it grows twice as fast for a few minutes');
+      } else { ui.toast(CROPS[p.crop].name + ' are growing (' + Math.round(p.grow / CROPS[p.crop].grow * 100) + '%). ' + (p.wetUntil > G.played ? 'Already watered.' : 'Fill a coconut flask at the lake to water them.')); return; }
+      if (view) view.userData.setStage(p.crop, stage(p));
+      done();
+    } else if (s.type === 'pot') {
+      const m = mealFor(k => bagCount(G.inv, k));
+      if (!m) { ui.toast('Meals: ' + MEALS.map(x => x.name + ' (' + needsText(x, k => ITEMS[k].name.toLowerCase()) + ')').join(' · '), true); audio.warn(); return; }
+      if (!canAdd(G.inv, m.id, 1)) { ui.toast('Your bag is full'); return; }
+      for (const [k, n] of Object.entries(m.needs)) remove(G.inv, k, n);
+      cooking = { s, t: m.time, meal: m }; hero.kneel(m.time); audio.sizzle();
+      $('actionBar').hidden = false; $('actionText').textContent = 'Cooking ' + m.name.toLowerCase() + '…';
     }
   }
   function sleep(G, done) {
@@ -148,7 +188,11 @@ export function createCamp(env) {
       G.stats.slept = (G.stats.slept || 0) + 1;
       // time passes: a night's sleep ends at dawn, a daytime nap takes three hours
       const night = G.hour >= 18 || G.hour < 5;
+      const from = G.hour;
       if (night) { if (G.hour >= 18) G.day++; G.hour = 6.25; } else { G.hour += 3; if (G.hour >= 24) { G.hour -= 24; G.day++; } }
+      // the garden grows overnight too (one game hour is a minute of play)
+      const slept = ((G.hour - from + 24) % 24) * 60;
+      for (const b of built) if (b.type === 'garden' && b.plot.crop) { growPlot(b.plot, slept, G.played, false); const v = views.get(b.id); if (v) v.userData.setStage(b.plot.crop, stage(b.plot)); }
       $('sleep').hidden = true; sleeping = false; G.mode = 'play'; input.setEnabled(true);
       const saved = done();
       ui.toast((night ? 'Morning. You wake up rested.' : 'You wake up rested.') + (saved ? ' Game saved.' : ''));
@@ -256,16 +300,26 @@ export function createCamp(env) {
       cooking.t -= dt;
       if (Math.random() < dt * 6) fx.emit('steam', cooking.s.x, island.heightAt(cooking.s.x, cooking.s.z) + 0.8, cooking.s.z);
       if (cooking.t <= 0) {
-        const raw = cooking.raw; cooking = null; $('actionBar').hidden = true;
-        if (remove(G.inv, raw, 1)) {
+        const raw = cooking.raw, meal = cooking.meal; cooking = null; $('actionBar').hidden = true;
+        if (meal) {   // the cooking pot: the ingredients were taken when cooking began
+          add(G.inv, meal.id, 1); G.stats.meals = (G.stats.meals || 0) + 1; G.stats.cooked = (G.stats.cooked || 0) + 1;
+          audio.pickup(); ui.toast(meal.name + ' is ready! Eat it from your bag.', true); env.onChange();
+        } else if (remove(G.inv, raw, 1)) {
           add(G.inv, COOK[raw].makes, 1); G.stats.cooked = (G.stats.cooked || 0) + 1;
           audio.pickup(); ui.toast(COOK[raw].done); env.onChange();
         }
       }
     }
+    // gardens grow while you play (twice as fast when watered or in the rain)
+    const raining = env.atmos && env.atmos.state.weather.rain > 0.3 && !G.under;
+    for (const s of built) if (s.type === 'garden' && s.plot.crop) {
+      const before = stage(s.plot); growPlot(s.plot, dt, G.played, raining);
+      const now = stage(s.plot);
+      if (now !== before) { const v = views.get(s.id); if (v) v.userData.setStage(s.plot.crop, now); if (now === 3) ui.toast('Your ' + CROPS[s.plot.crop].name.toLowerCase() + ' are ripe: harvest them!'); }
+    }
     // fire: flicker every campfire, light the nearest one, embers near the camera
     let near = null, nd = 45;
-    for (const s of built) if (s.type === 'campfire' || (s.type === 'signal' && s.lit)) {
+    for (const s of built) if (s.type === 'campfire' || s.type === 'pot' || (s.type === 'signal' && s.lit)) {
       const obj = views.get(s.id); models.animateFire(obj, time);
       const d = Math.hypot(s.x - cam.x, s.z - cam.z);
       if (d < nd) { nd = d; near = s; }

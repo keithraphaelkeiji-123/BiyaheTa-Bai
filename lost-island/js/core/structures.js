@@ -1,6 +1,7 @@
 // LOST ISLAND: things the player builds (campfire, shelter, chest, leaf bed) and where they may stand.
 // Plain data and functions (tested in Node); the 3D models are in world/build-models.js.
 import { SEA } from './island.js';
+import { cleanPlot } from './garden.js';
 
 export const STRUCTURES = {
   campfire: { name: 'Campfire', radius: 0.9, kit: 'campfireKit', use: 'Cook fish / sit by the fire' },
@@ -10,6 +11,9 @@ export const STRUCTURES = {
   // stage 6: base upgrades and the signal fire
   hut: { name: 'Hut', radius: 2.3, kit: 'hutKit', use: 'Rest in the hut', walkIn: true },
   bigchest: { name: 'Large chest', radius: 0.9, kit: 'bigChestKit', use: 'Open the chest', store: 24 },
+  // version 1.7: grow and cook
+  garden: { name: 'Garden plot', radius: 1.0, kit: 'gardenKit', use: 'Plant, water, harvest' },
+  pot: { name: 'Cooking pot', radius: 0.7, kit: 'potKit', use: 'Cook a meal' },
   signal: { name: 'Signal fire', radius: 1.2, kit: 'signalKit', use: 'Light the signal fire', sand: true }
 };
 STRUCTURES.chest.store = 12;
@@ -77,7 +81,7 @@ export function cleanStructures(list) {
   const out = [];
   for (const s of list.slice(0, MAX_STRUCTURES)) {
     if (!s || !STRUCTURES[s.type] || typeof s.x !== 'number' || typeof s.z !== 'number' || !isFinite(s.x) || !isFinite(s.z)) continue;
-    out.push({ id: 'b' + out.length, type: s.type, x: Math.max(-250, Math.min(250, s.x)), z: Math.max(-250, Math.min(250, s.z)), rot: typeof s.rot === 'number' && isFinite(s.rot) ? s.rot % (Math.PI * 2) : 0, store: storeSize(s.type) && s.store && typeof s.store === 'object' ? s.store : null, lit: s.type === 'signal' && s.lit === true });
+    out.push({ id: 'b' + out.length, type: s.type, x: Math.max(-250, Math.min(250, s.x)), z: Math.max(-250, Math.min(250, s.z)), rot: typeof s.rot === 'number' && isFinite(s.rot) ? s.rot % (Math.PI * 2) : 0, store: storeSize(s.type) && s.store && typeof s.store === 'object' ? s.store : null, lit: s.type === 'signal' && s.lit === true, plot: s.type === 'garden' ? cleanPlot(s.plot) : undefined });
   }
   return out;
 }
