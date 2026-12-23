@@ -440,10 +440,10 @@ await test('event: stopping on a start marker shows the prompt and E starts it',
 await test('traffic: cars drive, a crash knocks one away and costs you speed; people walk; the Traffic switch works', async () => {
   const { page } = await open({ settings: { traffic: true } });
   await drive(page);
-  const at = () => page.evaluate(() => window.__DC.traffic.cars.map(c => [c.x, c.z]));
-  const a = await at(), walk = await page.evaluate(() => window.__DC.peds.list.map(p => p.x + p.z)); await page.waitForTimeout(2500); const b = await at();
-  assert.ok(a.filter((p, i) => Math.hypot(p[0] - b[i][0], p[1] - b[i][1]) > 1).length > 4, 'the traffic stands still');
-  assert.ok((await page.evaluate(() => window.__DC.peds.list.map(p => p.x + p.z))).some((v, i) => Math.abs(v - walk[i]) > 0.5), 'nobody walks');
+  // (waits for the movement itself: how many frames fit in a second depends on the machine)
+  await page.evaluate(() => { const G = window.__DC; window.__from = { cars: G.traffic.cars.map(c => [c.x, c.z]), people: G.peds.list.map(p => [p.x, p.z]) }; });
+  const moved = (page, list, far, n) => until(page, ([list, far, n]) => (list === 'cars' ? window.__DC.traffic.cars : window.__DC.peds.list).filter((o, i) => { const f = window.__from[list][i], d = Math.hypot(o.x - f[0], o.z - f[1]); return d > far && d < 60; }).length >= n, [list, far, n], 45000);
+  await moved(page, 'cars', 3, 5); await moved(page, 'people', 0.5, 5);
   // drive into the back of one
   await page.evaluate(() => { const G = window.__DC, t = G.traffic.cars.find(c => c.mode === 'lane' && c.axis === 'z'); const f = t.dir; Object.assign(G.car, { x: t.x, z: t.z - f * 9, yaw: f > 0 ? 0 : Math.PI, vx: 0, vz: f * 28 }); window.__hit = t.id; });
   await until(page, () => window.__DC.traffic.cars[window.__hit].mode === 'hit' || window.__DC.traffic.cars.some(c => c.mode === 'hit'));
