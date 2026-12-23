@@ -625,7 +625,7 @@ async function boot() {
 
   // ---- photo mode ----
   let afterFrame = null;
-  const photo = createPhoto({ canvas, camera, city, car: () => car, grab: fn => { afterFrame = fn; }, close: () => { $('hud').classList.remove('hidden'); if (coarse) $('touch').classList.remove('hidden'); cams.view = cams.view; show('pause', true); } });
+  const photo = createPhoto({ canvas, camera, city, car: () => car, grab: fn => { afterFrame = fn; }, say: toast, close: () => { $('hud').classList.remove('hidden'); if (coarse) $('touch').classList.remove('hidden'); cams.view = cams.view; show('pause', true); } });
   $('btnPhoto').onclick = () => { show('pause', false); $('hud').classList.add('hidden'); $('touch').classList.add('hidden'); if (model.interior) model.interior.visible = false; photo.open(); };
 
   // ---- the loop ----

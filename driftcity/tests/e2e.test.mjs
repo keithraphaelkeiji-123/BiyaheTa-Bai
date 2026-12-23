@@ -605,6 +605,7 @@ await test('photo mode: opens from the pause menu, drag turns the camera, the pi
   await page.click('#phLooks [data-v=noir]'); await page.click('#phTake'); await page.waitForSelector('#phDone:not(.hidden)');
   const px = await page.evaluate(async () => { const i = document.getElementById('phShot'); await i.decode(); const c = document.createElement('canvas'); c.width = i.naturalWidth; c.height = i.naturalHeight; const g = c.getContext('2d'); g.drawImage(i, 0, 0); const d = g.getImageData(0, 0, c.width, Math.floor(c.height * 0.7)).data; let col = 0, lum = 0; for (let k = 0; k < d.length; k += 4) { col = Math.max(col, Math.abs(d[k] - d[k + 2])); lum += d[k]; } return [col, lum / d.length * 4]; });
   assert.ok(px[0] < 40 && px[1] > 3, 'noir picture: ' + px);
+  const [file] = await Promise.all([page.waitForEvent('download'), page.click('#phSave')]); assert.strictEqual(file.suggestedFilename(), 'drift-city.jpg');
   await page.keyboard.press('Escape'); assert.ok(await page.isVisible('#pause') && await page.isHidden('#photo'));
   assert.deepStrictEqual(page.errors, []);
 });
@@ -623,6 +624,15 @@ await test('cockpit mirrors show the road behind (medium graphics)', async () =>
   const { page } = await open({ settings: { quality: 1, view: 'cockpit' } }); await drive(page); await page.waitForTimeout(2500);
   assert.strictEqual(await page.evaluate(() => { let n = 0; window.__DC.model.interior.traverse(o => { if (o.name === 'mirror' && o.material.map === window.__DC.mirrors.texture) n++; }); return n; }), 3);
   assert.deepStrictEqual(page.errors, []);
+});
+
+await test('photo mode inside a Claude artifact: SAVE hands the picture to Claude instead of a link', async () => {
+  const { page } = await open();
+  await page.addInitScript(() => { window.claude = { use: async n => n === 'downloads' ? { save: async r => { window.__saved = [r.filename, r.data.type, r.data.size]; return { status: 'saved' }; } } : null }; });
+  await page.reload(); await page.waitForFunction(() => window.__DC && window.__DC.state === 'title', null, { timeout: 180000 });
+  await drive(page); await page.keyboard.press('Escape'); await page.click('#btnPhoto'); await page.click('#phTake'); await page.waitForSelector('#phDone:not(.hidden)'); await page.click('#phSave');
+  await until(page, () => window.__saved); const [name, type, size] = await page.evaluate(() => window.__saved);
+  assert.ok(name === 'drift-city.jpg' && type === 'image/jpeg' && size > 5000); assert.deepStrictEqual(page.errors, []);
 });
 
 console.log(`\n${passed} passed, ${failed} failed`);

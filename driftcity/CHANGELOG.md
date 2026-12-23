@@ -20,11 +20,12 @@
 
 - Older weak spot: every tree, lamp and parked car in the whole city was drawn in every frame, even behind you.
 - Older bug: the door mirrors showed flat coloured blobs.
+- The photo SAVE button did nothing inside the Claude artifact. Now it asks Claude to save the file.
 - Found while building this, before release: engine sounds took 0.2 s to make (now 0.02 s), and the repair sign was so bright that it hid the street.
 
 **Tests**
 
-- 75 logic tests and 38 browser tests pass on this machine. New: damage, repair spots, engine sounds, photo mode, mirrors, and a limit on how much is drawn.
+- 75 logic tests and 39 browser tests pass on this machine. New: damage, repair spots, engine sounds, photo mode, mirrors, and a limit on how much is drawn.
 - GitHub build: see below once it has run.
 
 **Not done / not checked**
