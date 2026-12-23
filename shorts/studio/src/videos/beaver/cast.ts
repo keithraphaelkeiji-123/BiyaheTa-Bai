@@ -266,6 +266,13 @@ const veilDraw = (seed: number, c = "250,250,255") => (p: Pen) => { const g = p.
 const puffDraw = (seed: number, a: number, c: string) => (p: Pen) => { const g = p.g; for (let i = 0; i < 7; i++) { const x = 200 + 130 * Math.sin(seed * 3 + i * 1.9), y = 170 + 50 * Math.cos(seed * 2 + i * 2.3), r = 60 + 30 * Math.sin(i * 1.3 + seed); g.fillStyle = `rgba(${c},${(a * (0.55 + 0.1 * (i % 3))).toFixed(3)})`; g.beginPath(); g.ellipse(x, y, r, r * 0.8, 0, 0, 7); g.fill(); } };
 const bird = (ph: number, c: string) => (p: Pen) => { const w = 30 * Math.sin(ph * 2 * Math.PI); p.stroke([[20, 60 - w], [70, 60], [100, 72], [130, 60], [180, 60 - w]], 13, c); };
 const robin = (p: Pen) => { p.poly([[24, 116], [70, 92], [70, 124]], "#5a4a58", 8); p.ell(116, 104, 58, 46, "#6a5a68", 9); p.ell(130, 116, 34, 32, "#e8743c", 0); p.ell(164, 62, 32, 30, "#6a5a68", 9); p.poly([[192, 56], [222, 66], [192, 76]], "#f0b840", 7); p.ell(172, 56, 6, 7, INKC, 0); for (const x of [104, 128]) p.stroke([[x, 148], [x, 176]], 7, "#c8863c"); };
+/** the hole he chews: ragged wicker ends round a dark opening, the beaver seen through it, leaning out once it is big enough (1000 x 1000) */
+const holeDraw = (o: BOpts, pal: BPal, r: number, up: number) => (p: Pen) => {
+  const g = p.g, cx = 500, cy = 560, ring = (k: number, jag: number): [number, number][] => Array.from({ length: 26 }, (_, i) => { const a = (i / 26) * 6.2832, m = k * (i % 2 ? 1 : 1 - jag) * (0.94 + 0.12 * hh(i, 9)); return [cx + 290 * r * m * Math.cos(a), cy + 250 * r * m * Math.sin(a)]; });
+  p.poly(ring(1.12, 0.1), "#f0cf94", 12); const H = ring(1.0, 0.16); p.poly(H, "#3a2a26", 9);
+  g.save(); g.beginPath(); H.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); g.closePath(); if (up > 0) g.rect(0, 0, 1000, cy + 20); g.clip();
+  const k = 0.8 + 0.12 * up; g.translate(cx - 300 * k, cy + 40 - 60 * up - 540 * k); g.scale(k, k); drawBeaver(o, pal)(p); g.restore();
+};
 const chips = (seed: number) => (p: Pen) => { for (let i = 0; i < 6; i++) { const a = seed * 2 + i * 1.05; p.poly([[100 + 60 * Math.cos(a), 100 + 60 * Math.sin(a)], [124 + 64 * Math.cos(a), 96 + 66 * Math.sin(a)], [116 + 60 * Math.cos(a), 116 + 62 * Math.sin(a)]], "#f0cf94", 5); } };
 const splash = (u: number) => (p: Pen) => { for (let i = 0; i < 7; i++) { const a = Math.PI * (0.12 + 0.76 * (i / 6)), r = 60 + 110 * u, x = 200 - Math.cos(a) * r * 1.1, y = 230 - Math.sin(a) * r; p.ell(x, y, 20 * (1.1 - u), 26 * (1.1 - u), "#d8f0fa", 6); } };
 const ring = (u: number) => (p: Pen) => { p.g.globalAlpha = 1 - u; p.arc(200, 100, 60 + 120 * u, 20 + 40 * u, 0, 360, 9, "#eefaff"); p.g.globalAlpha = 1; };
@@ -384,10 +391,12 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       veh("basket", "", Rm(2, -0.46, 0.9, -0.55), 0.12, { s: 0.72 }); P(1, HET, "het", Rm(2, 0.28, 0, -1.4), stand(ex<Expr>(t, [0, "smile_closed"], [29.0, "proud"]), { prop: "hold", headTilt: q(0.1 * Math.sin(t * 3), 30), tilt: q(2 * Math.sin(t * 4), 4) }), { blob: false }); for (let k = 0; k < 3; k++) { const a = t * 5 + k * 2; card(out, "wd", 40, 400, (p) => p.line([[20, 20], [14, 200], [22, 380]], "#a8b050", 12), Rm(2, -0.46 + 0.28 * Math.cos(a + 1), 1.4 + 0.05 * Math.sin(a), -0.6), 0.05, 0.5, { rot: 0.4 * Math.sin(a) }); }
       bv(5, GERO, "g", Rm(2, 0.68, 0.9, -0.3), { pose: "sit", arms: "cross", eyes: "half", look: -0.8, tilt: q(0.06 * Math.sin(t * 2), 30) }, 0.42); break;
     }
-    case 16: {
-      const on = t > T_CHEW + 0.12, u = t - T_CHEW - 0.12, ph = q((t * 1.8) % 1, 12); veh(on ? "basketh" : "basket", "", Rm(2, 0.12, 0.9, -0.6), 0, { roll: on ? 0.05 * Math.exp(-u * 3) * Math.sin(u * 20) : 0.03 * Math.sin(t * 22) });
-      if (on) { bv(5, GERO, "g", Rm(2, 0.12, 0.79, lerp(-0.45, -0.31, glide01(u / 0.3))), { pose: "sit", arms: "twig", eyes: u > 0.5 ? "happy" : "open", mouth: u > 0.5 ? "smile" : "chew", ph, tilt: q(0.07 * Math.sin(t * 4), 30) }, 0.37, { blob: false }); if (u < 0.45) card(out, `ch${q(u * 6, 1)}`, 200, 200, chips(q(u * 6, 1)), Rm(2, 0.12, 1.12, -0.05), 0.4 + 0.3 * u, 0.4 + 0.3 * u); }
-      else card(out, `ch${q((t * 7) % 1, 4)}`, 200, 200, chips(q((t * 7) % 1, 4) * 6), Rm(2, 0.12, 1.15, -0.2), 0.4, 0.4); break;
+    case 16: { // teeth first, then a ragged hole, then the whole beaver leans out of it
+      const u0 = clamp01((t - 29.95) / (T_CHEW + 0.12 - 29.95)), on = t > T_CHEW + 0.12, u = t - T_CHEW - 0.12, ph = q((t * 1.8) % 1, 12), front2 = Rm(2, 0.12, 0.9, -0.215);
+      veh("basket", "", Rm(2, 0.12, 0.9, -0.6), 0);
+      const r2 = q(on ? 0.7 + 0.18 * glide01(u / 0.2) : 0.2 + 0.5 * u0, 20), up2 = q(on ? glide01(u / 0.28) : 0, 10), o: BOpts = { pose: "sit", arms: on ? "hip" : "twig", eyes: on && u > 0.5 ? "happy" : "open", mouth: on && u > 0.5 ? "smile" : "chew", ph, tilt: q(0.07 * Math.sin(t * 4), 30), blink: lidAt(t, 5) };
+      card(out, `hol${r2}${up2}${fkey(o)}`, 1000, 1000, holeDraw(o, GERO, r2, up2), [front2[0], front2[1] + 0.33, front2[2]], 0.86, 0.86);
+      const cu = on ? u : (t * 5) % 1; if (cu < 0.5) card(out, `ch${q(cu * 5, 1)}`, 200, 200, chips(q(cu * 5, 1)), [front2[0], front2[1] + 0.22 - 0.3 * cu * cu, front2[2] + 0.12], 0.36 + 0.5 * cu, 0.36 + 0.5 * cu); break;
     }
     case 17: {
       const sw = 0.14 * Math.sin(t * 2.2), at = W(0.35 * Math.sin(t * 2.2), SKY + 0.2, 0), hole = t > 32.3, seen = t > 33.15; veh(hole ? "basketh" : "basket", "", at, 0, { roll: sw, s: 1.25 }); chute(at, "o", 1, sw, 1.1);
