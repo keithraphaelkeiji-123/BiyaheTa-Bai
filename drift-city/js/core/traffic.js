@@ -26,7 +26,9 @@ const lanePoint = (axis, dir, i, p) => axis === 'z' ? { x: roadAt(i) - dir * OFF
 export function createTraffic(world, opts = {}) {
   const rand = rng(opts.seed || 11);
   const cars = [], events = [], hits = [];
-  let speedK = 1;
+  let speedK = 1, closed = null;
+  /** is the piece of street between crossings k and k + 1 closed to traffic? */
+  const shut = (axis, i, k) => !!closed && closed.axis === axis && closed.i === i && closed.k === k;
 
   function newCar(k, ring) {
     let r = rand(), type = 0; while (type < TYPES.length - 1 && r > TYPES[type].share) { r -= TYPES[type].share; type++; }
@@ -42,7 +44,7 @@ export function createTraffic(world, opts = {}) {
     const node = c.axis === 'z' ? [c.i, c.to] : [c.to, c.i];
     const h = c.axis === 'z' ? [0, c.dir] : [c.dir, 0];
     const outs = [['straight', h, 3], ['left', [h[1], -h[0]], 1], ['right', [-h[1], h[0]], 1.4]]
-      .filter(([, d]) => { const a = node[0] + d[0], b = node[1] + d[1]; return a >= 0 && b >= 0 && a <= N && b <= N; });
+      .filter(([, d]) => { const a = node[0] + d[0], b = node[1] + d[1]; return a >= 0 && b >= 0 && a <= N && b <= N && !(d[1] ? shut('z', node[0], Math.min(node[1], b)) : shut('x', node[1], Math.min(node[0], a))); });
     let total = 0; for (const o of outs) total += o[2];
     let r = rand() * total, pick = outs[0];
     for (const o of outs) { if (r <= o[2]) { pick = o; break; } r -= o[2]; }
@@ -63,12 +65,13 @@ export function createTraffic(world, opts = {}) {
         Object.assign(c, { mode: 'ring', s, dir, off, x: p.x, z: p.z, yaw: wrap(p.yaw + (dir > 0 ? 0 : Math.PI)), v: 18, cruise: 20 + rand() * 6 });
       } else {
         const axis = rand() < 0.5 ? 'z' : 'x', dir = rand() < 0.5 ? 1 : -1, i = Math.floor(rand() * (N + 1)), from = Math.floor(rand() * N);
+        if (shut(axis, i, from)) continue;
         const p = roadAt(from) + EDGE + 6 + rand() * (roadAt(1) - roadAt(0) - 2 * EDGE - 14), q = lanePoint(axis, dir, i, p), d = Math.hypot(q.x - px, q.z - pz);
         if (d < dMin || d > dMax || !free(q.x, q.z, 13, c)) continue;
         Object.assign(c, { mode: 'lane', axis, dir, i, to: dir > 0 ? from + 1 : from, x: q.x, z: q.z, yaw: laneYaw(axis, dir), v: 7 });
         choose(c);
       }
-      Object.assign(c, { vx: 0, vz: 0, r: 0, waited: 0, blocked: 0, still: 0, near: 99, hitAt: 0, brake: false });
+      Object.assign(c, { vx: 0, vz: 0, r: 0, waited: 0, blocked: 0, still: 0, near: 99, touched: false, hitAt: 0, brake: false });
       return true;
     }
     c.mode = 'none'; c.x = c.z = 9999; return false;
@@ -182,6 +185,10 @@ export function createTraffic(world, opts = {}) {
     get active() { return active; },
     /** events run on closed roads: false clears the streets, true brings the traffic back */
     setActive(on, px = 0, pz = 0) { active = on; for (const c of cars) { if (on) spawn(c, px, pz, 45, 230); else { c.mode = 'none'; c.x = c.z = 9999; } } },
+    /** closes one piece of street (axis, road i, between crossings k and k + 1), or opens it again (null); call reset after */
+    close(street) { closed = street; },
+    /** moves any traffic standing where your car is about to be put back */
+    makeRoom(x, z, r = 9) { if (active) for (const c of cars) if (c.mode !== 'none' && Math.hypot(c.x - x, c.z - z) < r) spawn(c, x, z, 60, 230); },
     reset(px, pz) { for (const c of cars) spawn(c, px, pz, 28, 230); },
     /** the player's car against the traffic; called in every small physics step, so nothing is driven through */
     collide(p) {

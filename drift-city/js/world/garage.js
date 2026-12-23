@@ -1,7 +1,7 @@
 // DRIFT CITY: the garage showroom. A separate small 3D scene: a workshop with a ceiling of glowing hexagons,
 // neon and a mirror-like floor; the camera walks slowly round the chosen car. Also makes the little car pictures for the car strip.
 import * as THREE from '../../vendor/three.module.js';
-import { buildCar } from '../vehicles/car-model.js';
+import { buildCar, disposeCar } from '../vehicles/car-model.js';
 
 export function createGarage(renderer, quality) {
   const scene = new THREE.Scene();
@@ -35,7 +35,7 @@ export function createGarage(renderer, quality) {
   const mirror = new THREE.Group(); mirror.scale.y = -1; scene.add(mirror);   // the car upside down under the glassy floor: its reflection
   let model = null, angle = 0.62;
   function show(spec, look) {
-    if (model) { holder.remove(model.root); }
+    if (model) { holder.remove(model.root); disposeCar(model); }
     model = buildCar(spec, { quality: Math.max(1, quality), look, interior: false });
     model.root.rotation.y = 0; holder.add(model.root);
     model.update({ x: 0, y: 0, z: 0, yaw: 0, pitch: 0, roll: 0, steer: 0.25, frontSpin: 0, rearSpin: 0, braking: 0, handbrake: false, reversing: false, speed: 0, forward: 0, rpm: 0, spec }, 0);

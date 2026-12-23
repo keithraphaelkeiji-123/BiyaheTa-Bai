@@ -11,7 +11,7 @@ export function createAudio(onSong) {
     return b;
   }
   function start() {
-    if (ctx) { if (ctx.state === 'suspended') ctx.resume(); return; }
+    if (ctx) { if (ctx.state !== 'running') ctx.resume(); return; }
     const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
     ctx = new AC();
     master = ctx.createGain(); master.gain.value = enabled ? volume : 0; master.connect(ctx.destination);
@@ -87,6 +87,9 @@ export function createAudio(onSong) {
   }
   return {
     start, beep, shift,
+    /** the page went to the background (or came back): all sound stops, the music too */
+    set away(v) { if (ctx) { if (v) ctx.suspend(); else ctx.resume(); } },
+    get state() { return ctx ? ctx.state : 'off'; },
     get music() { return music; },
     set musicOn(v) { musicOn = !!v; if (music) { if (musicOn) music.play(); else music.stop(); } },
     set musicVolume(v) { musicVol = v; if (music) music.volume = v; },
@@ -102,7 +105,7 @@ export function createAudio(onSong) {
       const t = ctx.currentTime, sm = 0.05;
       if (rainNode) rainNode.gain.setTargetAtTime(rainOn * (inside ? 0.09 : 0.065), t, 0.3);
       if (music) music.low = paused;
-      if (turbo) { const red = c.spec.engine.redline, want = paused ? 0 : c.throttle * Math.max(0, c.rpm / red - 0.35); turbo.boost += (want - turbo.boost) * 0.08; turbo.g.gain.setTargetAtTime(turbo.boost * 0.075, t, 0.05); turbo.b.frequency.setTargetAtTime(2200 + turbo.boost * 5200, t, 0.05); }
+      if (turbo) { const red = c.spec.engine.redline, want = paused ? 0 : c.boosting ? 2.6 : c.throttle * Math.max(0, c.rpm / red - 0.35); turbo.boost += (want - turbo.boost) * 0.08; turbo.g.gain.setTargetAtTime(turbo.boost * 0.075, t, 0.05); turbo.b.frequency.setTargetAtTime(2200 + turbo.boost * 5200, t, 0.05); }
       if (paused) { eng.g.gain.setTargetAtTime(0, t, 0.05); squeal.g.gain.setTargetAtTime(0, t, 0.05); wind.g.gain.setTargetAtTime(0, t, 0.05); return; }
       const f = c.rpm / 60 * 2;   // a four-cylinder fires twice per turn
       eng.o1.frequency.setTargetAtTime(f, t, sm); eng.o2.frequency.setTargetAtTime(f, t, sm); eng.o3.frequency.setTargetAtTime(f / 2, t, sm);

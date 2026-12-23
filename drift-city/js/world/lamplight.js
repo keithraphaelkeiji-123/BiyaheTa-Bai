@@ -26,7 +26,13 @@ export function createLampLights(scene, city, quality) {
 
 export function createGroundShadows(scene, traffic) {
   const c = document.createElement('canvas'); c.width = 64; c.height = 128; const g = c.getContext('2d');
-  g.fillStyle = '#000'; g.fillRect(0, 0, 64, 128); g.filter = 'blur(6px)'; g.fillStyle = '#fff'; g.beginPath(); g.roundRect(13, 15, 38, 98, 12); g.fill();
+  // a soft-edged box, worked out pixel by pixel (Safari has no canvas blur: there the patch had hard edges)
+  const px = g.createImageData(64, 128);
+  for (let y = 0; y < 128; y++) for (let x = 0; x < 64; x++) {
+    const d = Math.hypot(Math.max(0, Math.abs(x - 31.5) - 8), Math.max(0, Math.abs(y - 63.5) - 38)), t = Math.max(0, Math.min(1, (22 - d) / 20)), v = 255 * t * t * (3 - 2 * t), k = (y * 64 + x) * 4;
+    px.data[k] = px.data[k + 1] = px.data[k + 2] = v; px.data[k + 3] = 255;
+  }
+  g.putImageData(px, 0, 0);
   const mat = new THREE.MeshBasicMaterial({ color: '#000000', alphaMap: new THREE.CanvasTexture(c), transparent: true, opacity: 0.8, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 });
   // (sized 1 x 1 for the car itself; the blurred edge reaches a little past it)
   const geo = new THREE.PlaneGeometry(1.55, 1.24).rotateX(-Math.PI / 2), im = new THREE.InstancedMesh(geo, mat, traffic.cars.length + 1);

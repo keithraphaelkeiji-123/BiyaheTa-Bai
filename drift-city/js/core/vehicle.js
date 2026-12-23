@@ -9,7 +9,7 @@
 // No graphics here: it is tested in Node. Yaw 0 = facing +z; positive yaw and steer = to the left.
 
 const G = 9.81;
-export const STEP = 1 / 120;   // fixed physics step
+export const STEP = 1 / 120;   // the longest physics step
 
 export function createVehicle(spec, at = {}) {
   const L = spec.wheelbase, a = spec.frontToCg, b = L - a;
@@ -24,7 +24,7 @@ export function createVehicle(spec, at = {}) {
     pitch: 0, roll: 0, pitchV: 0, rollV: 0,
     speed: 0, forward: 0, slip: 0, rearSlide: 0, wheelSpin: 0, frontSpin: 0, rearSpin: 0,
     throttle: 0, braking: 0, handbrake: false, reversing: false,
-    impact: 0, acc: 0, surface: 1
+    impact: 0, surface: 1, nos: 1, boosting: false   // the nitro bottle, 0..1
   };
 }
 
@@ -39,13 +39,15 @@ function torqueAt(rpm, e) {
 }
 
 /**
- * Advances the car by dt seconds (in fixed steps). input = { throttle 0..1, brake 0..1, steer -1 (right)..1 (left),
+ * Advances the car by dt seconds, in equal steps of at most STEP. (Every frame moves the car by exactly its own
+ * time: with fixed steps, screens faster than 60 Hz showed some frames with no movement at all, which stutters.) input = { throttle 0..1, brake 0..1, steer -1 (right)..1 (left),
  * handbrake: bool }. world = { heightAt(x, z), collide(car) }.
  */
 export function updateVehicle(c, input, dt, world) {
-  c.acc += Math.min(dt, 0.1);
+  dt = Math.min(dt, 0.1);
   c.impact = 0;
-  while (c.acc >= STEP) { step(c, input, STEP, world); c.acc -= STEP; }
+  const n = Math.ceil(dt / STEP - 1e-6);
+  for (let k = 0; k < n; k++) step(c, input, dt / n, world);
 }
 
 function step(c, input, dt, world) {
@@ -150,6 +152,12 @@ function step(c, input, dt, world) {
   let Fx = Fxr + Fxf * cs - Fyf * sn - s.drag * u * Math.abs(u) - s.rolling * u * (surf < 1 ? 6 : 1);
   let Fy = Fyr + Fyf * cs + Fxf * sn;
   const torque = c.a * (Fyf * cs + Fxf * sn) - c.b * Fyr;
+
+  // nitro (if fitted): a push from behind while the bottle lasts; it refills slowly, and quickly while drifting
+  const lvN = s.nitro || 0;
+  c.boosting = lvN > 0 && !!input.nitro && throttle > 0.1 && !c.reversing && c.nos > 0 && u > 1;
+  if (c.boosting) { Fx += m * (2.6 + 0.9 * lvN) * surf; c.nos = Math.max(0, c.nos - dt / (1.6 + 0.6 * lvN)); }
+  else if (lvN && !input.nitro) c.nos = Math.min(1, c.nos + dt * (speed > 6 && Math.abs(drift) > 0.21 ? 0.16 : 0.025));
 
   // a stopped car with no pedals pressed stays put (no creeping)
   if (speed < 0.25 && throttle < 0.05 && Math.abs(c.r) < 0.05) { c.vx = 0; c.vz = 0; c.r = 0; Fx = 0; Fy = 0; }

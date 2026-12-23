@@ -5,7 +5,7 @@
 //   wheels throw up brown dust and leave no rubber.
 import * as THREE from '../../vendor/three.module.js';
 
-const MAX_MARKS = 1600, MAX_PUFFS = 180;
+const MAX_MARKS = 1600, MAX_PUFFS = 240;
 
 /** what each wheel is doing: 0 = rolling, up to 1 = sliding hard. Pure function (tested in Node). */
 export function wheelSlide(c) {
@@ -47,7 +47,7 @@ export function createTyreFx(scene, T, quality) {
     vertexShader: `attribute float size; attribute float alpha; attribute vec3 tint; varying float vA; varying vec3 vT; uniform float uScale;
       void main() { vec4 mv = modelViewMatrix * vec4(position, 1.0); gl_PointSize = size * uScale / -mv.z; gl_Position = projectionMatrix * mv; vA = alpha; vT = tint; }`,
     fragmentShader: `uniform sampler2D map; uniform float uLight; varying float vA; varying vec3 vT;
-      void main() { float a = texture2D(map, gl_PointCoord).a * vA; if (a < 0.01) discard; gl_FragColor = vec4(vT * uLight, a); }`,
+      void main() { float a = smoothstep(0.0, 0.75, texture2D(map, gl_PointCoord).a) * vA; if (a < 0.01) discard; gl_FragColor = vec4(vT * uLight, a); }`,
     transparent: true, depthWrite: false
   });
   const smoke = new THREE.Points(pGeo, smokeMat); smoke.frustumCulled = false; smoke.renderOrder = 3; smoke.name = 'smoke';
@@ -73,7 +73,7 @@ export function createTyreFx(scene, T, quality) {
     p.life = 0; p.max = dust ? 1.4 : 1.8 + Math.random() * 0.9;
     p.x = x + (Math.random() - 0.5) * 0.4; p.y = y + 0.25; p.z = z + (Math.random() - 0.5) * 0.4;
     p.vx = c.vx * 0.15 + (Math.random() - 0.5) * 1.2; p.vy = 0.5 + Math.random() * 0.7; p.vz = c.vz * 0.15 + (Math.random() - 0.5) * 1.2;
-    p.s0 = 0.5 + Math.random() * 0.3; p.s1 = (dust ? 1.8 : 2.4) + Math.random() * 1.2; p.a = dust ? 0.2 : 0.22; p.dust = dust;
+    p.s0 = 0.5 + Math.random() * 0.3; p.s1 = (dust ? 1.8 : 3.4) + Math.random() * 1.6; p.a = dust ? 0.24 : 0.62; p.dust = dust;
   }
 
   return {
@@ -97,7 +97,7 @@ export function createTyreFx(scene, T, quality) {
       }
       geo.attributes.position.needsUpdate = true; geo.attributes.color.needsUpdate = true;
       // smoke (or dust on grass) from the rear wheels, more when sliding harder and faster
-      const rate = (grass ? Math.min(1, c.speed / 12) * 14 : sl.rear > 0.3 ? sl.rear * Math.min(1, c.speed / 8) * (quality >= 1 ? 22 : 12) : 0);
+      const rate = (grass ? Math.min(1, c.speed / 12) * 14 : sl.rear > 0.3 ? sl.rear * Math.min(1, c.speed / 8) * (quality >= 1 ? 40 : 22) : 0);
       emitAcc += rate * dt;
       while (emitAcc >= 1) { emitAcc -= 1; const i = 2 + (Math.random() < 0.5 ? 0 : 1); const [x, z] = wheelPos(c, i); puff(x, c.y, z, c, grass); }
       for (let i = 0; i < MAX_PUFFS; i++) {

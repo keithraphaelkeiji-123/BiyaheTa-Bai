@@ -10,12 +10,13 @@ const X_MAX = 345, Z_MAX = 345, Z_MIN = -500;     // the map covers x -345..345,
 const W = 2 * X_MAX, H = Z_MAX - Z_MIN;
 export const toMap = (x, z) => [X_MAX - x, Z_MAX - z];   // mirrored x, north up
 
+/** pic: its picture; to: where fast travel puts you (x, z, heading) */
 export const PLACES = [
-  { name: 'DOWNTOWN', x: 0, z: 40 },
-  { name: 'DRIFT LOT', x: roadAt(3) + BLOCK / 2 + ROAD / 2, z: roadAt(1) + BLOCK / 2 + ROAD / 2 },
-  { name: 'PARK', x: roadAt(1) + BLOCK / 2 + ROAD / 2, z: roadAt(4) + BLOCK / 2 + ROAD / 2 },
-  { name: 'RING ROAD', x: 0, z: RING.R + 0.5 },
-  { name: 'HARBOUR', x: 0, z: -400 }
+  { name: 'DOWNTOWN', x: 0, z: 40, pic: 'downtown', to: [0, 40, 0], desc: 'The heart of Drift City: neon signs, lantern streets and tight corners.' },
+  { name: 'DRIFT LOT', x: roadAt(3) + BLOCK / 2 + ROAD / 2, z: roadAt(1) + BLOCK / 2 + ROAD / 2, pic: 'lot', lot: true, desc: 'An open yard with nothing to hit in the middle. The place to practise.' },
+  { name: 'PARK', x: roadAt(1) + BLOCK / 2 + ROAD / 2, z: roadAt(4) + BLOCK / 2 + ROAD / 2, pic: 'park', to: [roadAt(1), roadAt(4) + 38, 0], desc: 'Trees, quiet streets and long straights around the green.' },
+  { name: 'RING ROAD', x: 0, z: RING.R + 0.5, pic: 'ring', to: [0, RING.R, -Math.PI / 2], desc: 'Six lanes round the whole city. Long fast curves, top speed.' },
+  { name: 'HARBOUR', x: 0, z: -400, pic: 'harbour', to: [0, -345, Math.PI], desc: 'Container alleys, cranes and the Ferris wheel by the sea.' }
 ];
 
 /** draws the whole world into a canvas (once) */
@@ -88,8 +89,15 @@ export function createMinimap(canvas, world) {
       const r = S / 2 - S * 0.09, nx = S / 2 + Math.sin(c.yaw) * r, ny = S / 2 - Math.cos(c.yaw) * r;
       g.fillStyle = '#ffffff'; g.font = `bold ${Math.round(S * 0.1)}px sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('N', nx, ny);
     },
+    /** the place nearest to a tap at (px, py) CSS pixels on the full map */
+    placeAt(big, px, py) {
+      const w = big.clientWidth, h = big.clientHeight, k = Math.min(w / W, h / H), ox = (w - W * k) / 2, oy = (h - H * k) / 2;
+      let best = null, bd = 60;
+      for (const p of PLACES) { const [a, b] = toMap(p.x, p.z), d = Math.hypot(ox + a * k - px, oy + b * k + 8 - py); if (d < bd) { bd = d; best = p; } }
+      return best;
+    },
     /** the full map into a bigger canvas: whole world, north up, place names, the car */
-    drawFull(big, c, marks = []) {
+    drawFull(big, c, marks = [], chosen = null) {
       const dpr = Math.min(2, window.devicePixelRatio || 1);
       const cw = big.clientWidth, ch = big.clientHeight;
       big.width = Math.round(cw * dpr); big.height = Math.round(ch * dpr);
@@ -103,7 +111,8 @@ export function createMinimap(canvas, world) {
         const [a, b] = toMap(p.x, p.z);
         G.font = `bold ${Math.round(12 * dpr)}px sans-serif`;
         G.lineWidth = 4 * dpr; G.strokeStyle = 'rgba(0,0,0,0.75)'; G.strokeText(p.name, ox + a * k, oy + b * k);
-        G.fillStyle = '#ffffff'; G.fillText(p.name, ox + a * k, oy + b * k);
+        G.fillStyle = p === chosen ? '#ffe14a' : '#ffffff'; G.fillText(p.name, ox + a * k, oy + b * k);
+        const r = (p === chosen ? 8 : 5.5) * dpr; G.beginPath(); G.arc(ox + a * k, oy + b * k + 15 * dpr, r, 0, 7); G.fillStyle = '#4a8cff'; G.fill(); G.lineWidth = 2 * dpr; G.strokeStyle = '#fff'; G.stroke();
       }
       for (const m of marks) if (m.big) { const [x, y] = toMap(m.x, m.z); G.beginPath(); G.arc(ox + x * k, oy + y * k, 6 * dpr, 0, 7); G.fillStyle = m.colour; G.fill(); G.lineWidth = 2 * dpr; G.strokeStyle = '#0d0a1a'; G.stroke(); }
       const [a, b] = toMap(c.x, c.z);

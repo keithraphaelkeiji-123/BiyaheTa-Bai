@@ -37,11 +37,11 @@ const KEYS = [
   { h: 0, top: '#04050f', mid: '#0a0d22', hor: '#251a38', sun: '#9fb4ff', sunI: 0.0, hemiS: '#2f3f78', hemiG: '#2a1c26', hemiI: 0.42, exp: 1.25 },
   { h: 5.2, top: '#08122a', mid: '#18284a', hor: '#3a3d58', sun: '#ffb27a', sunI: 0.0, hemiS: '#3a4a72', hemiG: '#22222a', hemiI: 0.5, exp: 1.2 },
   { h: 6.3, top: '#3a5a8c', mid: '#8b94b4', hor: '#f3a774', sun: '#ffb27a', sunI: 1.4, hemiS: '#8ea4cc', hemiG: '#6a5a50', hemiI: 1.0, exp: 1.12 },
-  { h: 8.5, top: '#3d74c0', mid: '#8fb8e0', hor: '#e6dccb', sun: '#fff0d8', sunI: 2.8, hemiS: '#c4daf2', hemiG: '#968672', hemiI: 1.6, exp: 1.05 },
-  { h: 12.5, top: '#2f6cc4', mid: '#86b6e6', hor: '#dfe6ea', sun: '#fff8ee', sunI: 3.3, hemiS: '#cfe2f6', hemiG: '#9a8a76', hemiI: 1.7, exp: 1.0 },
-  { h: 16.5, top: '#3f6fb0', mid: '#86aed4', hor: '#f1cfa4', sun: '#ffe2b8', sunI: 3.1, hemiS: '#c4daf2', hemiG: '#9a8670', hemiI: 1.8, exp: 1.12 },
-  { h: 18.3, top: '#3a3f86', mid: '#b07aa8', hor: '#ff8a5a', sun: '#ff9a50', sunI: 2.2, hemiS: '#a6a4c4', hemiG: '#7a5a48', hemiI: 1.25, exp: 1.15 },
-  { h: 19.3, top: '#1c1a52', mid: '#5a3a7a', hor: '#d0608a', sun: '#ff7a40', sunI: 0.3, hemiS: '#5a5e86', hemiG: '#3a3038', hemiI: 0.7, exp: 1.2 },
+  { h: 8.5, top: '#1f62c4', mid: '#5fa0e4', hor: '#bcd6ee', sun: '#fff0d8', sunI: 2.8, hemiS: '#c4daf2', hemiG: '#968672', hemiI: 1.6, exp: 1.05 },
+  { h: 12.5, top: '#0f52c0', mid: '#4a94ea', hor: '#a6cdf0', sun: '#fff8ee', sunI: 3.3, hemiS: '#cfe2f6', hemiG: '#9a8a76', hemiI: 1.7, exp: 1.0 },
+  { h: 16.5, top: '#2560b8', mid: '#6fa6dc', hor: '#e8cdae', sun: '#ffe2b8', sunI: 3.1, hemiS: '#c4daf2', hemiG: '#9a8670', hemiI: 1.8, exp: 1.12 },
+  { h: 18.3, top: '#2a2478', mid: '#a8489c', hor: '#ff7a48', sun: '#ff9a50', sunI: 2.2, hemiS: '#a6a4c4', hemiG: '#7a5a48', hemiI: 1.25, exp: 1.15 },
+  { h: 19.3, top: '#1a1450', mid: '#6a2f8a', hor: '#e0588e', sun: '#ff7a40', sunI: 0.3, hemiS: '#5a5e86', hemiG: '#3a3038', hemiI: 0.7, exp: 1.2 },
   { h: 20.4, top: '#050612', mid: '#0c0f27', hor: '#2a1c3c', sun: '#9fb4ff', sunI: 0.0, hemiS: '#2f3f78', hemiG: '#2a1c26', hemiI: 0.42, exp: 1.25 },
   { h: 24, top: '#04050f', mid: '#0a0d22', hor: '#251a38', sun: '#9fb4ff', sunI: 0.0, hemiS: '#2f3f78', hemiG: '#2a1c26', hemiI: 0.42, exp: 1.25 }
 ];

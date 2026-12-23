@@ -41,7 +41,7 @@ export function createMusic(ctx, out, onSong = () => {}) {
   function hiss(t, len, vol, type, f) { const s = ctx.createBufferSource(), l = ctx.createBiquadFilter(), g = ctx.createGain(); s.buffer = noise; l.type = type; l.frequency.value = f; g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + len); s.connect(l); l.connect(g); g.connect(bus); s.start(t); s.stop(t + len); }
   function write(t) {
     const S = SONGS[song], e = songAt(S, step), six = 15 / S.bpm;
-    if (e.end) { song = (song + 1) % SONGS.length; step = 0; onSong(SONGS[song].name); return write(t); }
+    if (e.end) { song = (song + 1) % SONGS.length; step = 0; echo.delayTime.value = 45 / SONGS[song].bpm; onSong(SONGS[song].name); return write(t); }
     if (e.kick) { const o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.setValueAtTime(150, t); o.frequency.exponentialRampToValueAtTime(42, t + 0.11); g.gain.setValueAtTime(0.75, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.26); o.connect(g); g.connect(bus); o.start(t); o.stop(t + 0.28); duck.gain.setValueAtTime(0.45, t); duck.gain.linearRampToValueAtTime(1, t + 0.2); }
     if (e.snare) { hiss(t, 0.2, 0.32, 'highpass', 1400); tone('triangle', 190, t, 0.12, 0.22, 2000); }
     if (e.hat) hiss(t, 0.05, 0.1, 'highpass', 7000);

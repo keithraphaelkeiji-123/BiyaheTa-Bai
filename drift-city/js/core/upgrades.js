@@ -7,13 +7,14 @@ export const PARTS = {
   tyres: { name: 'Tyres', desc: 'More grip in every corner, dry or wet', base: 2500 },
   brakes: { name: 'Brakes', desc: 'Shorter stops', base: 1500 },
   weight: { name: 'Weight', desc: 'A lighter car does everything better', base: 3500 },
-  steering: { name: 'Drift kit', desc: 'The front wheels turn further: catch bigger slides', base: 2000 }
+  steering: { name: 'Drift kit', desc: 'The front wheels turn further: catch bigger slides', base: 2000 },
+  nitro: { name: 'Nitro', desc: 'A boost button (Shift). Drifting refills the bottle', base: 5000 }
 };
 export const PART_IDS = Object.keys(PARTS), MAX_LEVEL = 3;
 export const GLOW_PRICE = 4000;
 export const GLOWS = ['#ff3fa4', '#20d8ff', '#7a5bff', '#2bff9a', '#ffcf3a', '#ff4a2a'];
 
-export const levelsOf = (save, id) => ({ engine: 0, tyres: 0, brakes: 0, weight: 0, steering: 0, ...((save.upgrades || {})[id] || {}) });
+export const levelsOf = (save, id) => ({ engine: 0, tyres: 0, brakes: 0, weight: 0, steering: 0, nitro: 0, ...((save.upgrades || {})[id] || {}) });
 
 /** what the next level of a part costs for this car, or null if it is at the top */
 export function partPrice(id, part, level) {
@@ -25,6 +26,7 @@ export function partPrice(id, part, level) {
 export function tuned(spec, lv) {
   return {
     ...spec,
+    nitro: lv.nitro || 0,
     mass: Math.round(spec.mass * (1 - 0.04 * lv.weight)),
     brake: spec.brake * (1 + 0.1 * lv.brakes),
     maxSteer: spec.maxSteer + 0.045 * lv.steering,
@@ -48,7 +50,7 @@ export function sellPrice(save, id) {
 export function sellCar(save, id) {
   const v = sellPrice(save, id); if (v === null) return 0;
   save.money += v; save.owned = save.owned.filter(o => o !== id);
-  delete save.upgrades[id]; delete save.custom[id];
+  delete save.upgrades[id]; delete save.custom[id]; save.glow = save.glow.filter(o => o !== id);   // the neon goes with the car
   if (save.car === id) save.car = STARTER;
   return v;
 }

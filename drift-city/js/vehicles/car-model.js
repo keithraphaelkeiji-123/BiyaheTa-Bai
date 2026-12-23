@@ -10,6 +10,7 @@
 import * as THREE from '../../vendor/three.module.js';
 import { loftBody } from './car-shape.js';
 import { paintFaces } from './car-face.js';
+import { TINTS } from '../core/save.js';
 
 /**
  * Merges every mesh inside `group` (except those inside a `skip` object) into one mesh per material, keeping
@@ -42,6 +43,14 @@ function flatten(group, skip = []) {
     const m = new THREE.Mesh(geo, mat); m.castShadow = cast; m.receiveShadow = true;
     group.add(m);
   }
+}
+
+/** frees the shapes and pictures of a car that is no longer shown (or every colour change would fill the memory) */
+export function disposeCar(model) {
+  model.root.traverse(o => {
+    if (o.geometry) o.geometry.dispose();
+    for (const m of o.material ? [].concat(o.material) : []) for (const k in m) if (k !== 'envMap' && m[k] && m[k].isTexture) m[k].dispose();
+  });
 }
 
 function canvasTex(w, h, draw, srgb = true) {
@@ -209,6 +218,9 @@ export function buildCar(spec, opts = {}) {
   const quality = opts.quality ?? 1;
   const M = opts.materials || carMaterials(quality, (opts.look && opts.look.paint) || opts.paint || spec.paint, opts.look && opts.look.finish);
   if (opts.look && opts.look.rims && !opts.materials) M.rim.color.set(opts.look.rims);
+  if (opts.look && opts.look.tint && !opts.materials) M.glass.color.set(TINTS[opts.look.tint] || TINTS.dark);
+  if (opts.look && opts.look.rim) spec = { ...spec, rim: opts.look.rim };
+  const kit = (opts.look && opts.look.kit) || 'stock';
   const root = new THREE.Group(); root.name = 'car';
   const body = new THREE.Group(); root.add(body);   // pitches and rolls on the suspension
   const full = !opts.simpleWheels, { geometry, P, sections, ROWS } = loftBody(spec, full ? 128 : 44);
@@ -234,6 +246,20 @@ export function buildCar(spec, opts = {}) {
     return L(new THREE.ExtrudeGeometry(sh, { depth: h, bevelEnabled: false }).rotateX(Math.PI / 2), mat, 0, y + h, 0);
   };
   plan(zF - 0.42, zF + 0.035, 0.03, P.bottom(zF - 0.2) - 0.012, 0.022, M.trim); plan(-P.b + 0.4, P.a - 0.4, 0.035, P.bottom(0) - 0.005, 0.03, M.trim); plan(zR + 0.02, -P.b - 0.4, 0.0, P.bottom(zR + 0.15) - 0.03, 0.03, M.trim);
+  // body kits (looks only). street: deeper splitter, skirts and rear apron in body colour, small canards.
+  // race: all of that further out in black, flared arches, big canards, a bonnet scoop and tall diffuser fins
+  if (kit !== 'stock' && full) {
+    const race = kit === 'race', o = race ? 0.075 : 0.045, mat = race ? M.trim : M.paint;
+    plan(zF - 0.5, zF + (race ? 0.07 : 0.045), race ? 0.045 : 0.035, P.bottom(zF - 0.2) - 0.03, 0.05, mat);
+    plan(-P.b + 0.42, P.a - 0.42, o, P.bottom(0) - 0.02, 0.075, mat);
+    plan(zR + (race ? -0.02 : 0.01), -P.b - 0.42, o * 0.6, P.bottom(zR + 0.15) - 0.03, 0.06, mat);
+    for (const s of [-1, 1]) for (let k = 0; k < (race ? 2 : 1); k++) { const cz = zF - 0.24 - k * 0.05; L(new THREE.BoxGeometry(race ? 0.15 : 0.1, 0.012, 0.2), M.trim, s * (P.width(cz) * 0.97 + 0.03), P.s.sill + 0.16 + k * 0.1, cz, -0.22, s * 0.25, s * 0.12); }
+    if (race) {
+      for (const az of [P.a, -P.b]) for (const s of [-1, 1]) for (let k = 0; k < 2; k++) L(new THREE.TorusGeometry(0.405 + k * 0.012, 0.04 - k * 0.012, 8, 30, Math.PI).rotateY(Math.PI / 2), M.trim, s * (P.width(az) + 0.002 + k * 0.022), spec.wheelRadius - 0.01, az);
+      const bz = P.a - 0.16; L(new THREE.BoxGeometry(0.42, 0.07, 0.34), M.paint, 0, P.deck(bz) + 0.02, bz, 0.1, 0, 0); L(new THREE.BoxGeometry(0.36, 0.045, 0.02), M.grille, 0, P.deck(bz + 0.17) + 0.032, bz + 0.172, 0.1, 0, 0, false);
+      for (let k = -3; k <= 3; k++) L(new THREE.BoxGeometry(0.012, 0.13, 0.26), M.trim, k * 0.14, P.bottom(zR + 0.12) + 0.01, zR + 0.06, 0, 0, 0, false);
+    }
+  }
   // a rolled lip round each wheel arch
   for (const az of [P.a, -P.b]) for (const s of [-1, 1]) L(new THREE.TorusGeometry(0.392, 0.017, 6, full ? 28 : 10, Math.PI).rotateY(Math.PI / 2), M.paint, s * (P.width(az) * 1.006 - 0.008), spec.wheelRadius - 0.01, az);
   for (const az of [P.a, -P.b]) for (const s of [-1, 1]) {
