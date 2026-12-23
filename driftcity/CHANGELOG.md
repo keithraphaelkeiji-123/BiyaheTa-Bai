@@ -42,7 +42,7 @@ Built from the user's picture of all the game's screens, together with a bug hun
 **Tests**
 
 - 69 logic tests and 34 browser tests pass on this machine. New: races, places and laps, ranks, nitro, every bug above that can be tested in numbers, fast travel, customizing, and the finale.
-- GitHub build: see below once it has run.
+- GitHub build: passed (run 51327412475), after two failed tries that found the race panel bug above.
 
 **Not done / not checked**
 
