@@ -50,7 +50,7 @@ export function createEventsUi(game) {
     $('raceHud').classList.toggle('hidden', ev.kind !== 'race');
     race = ev.kind === 'race' ? createRacers(ev, game.world) : null; game.rivals(race);
     game.place(ev.start);
-    count(String(run.count));   // the 3 shows straight away, not a frame later
+    count(String(run.count)); hud(game.car(), 0);   // the 3, your place and the lap show straight away, not a frame later
   }
   function quit() {
     run = null; goT = 0; if (race) { race = null; game.rivals(null); }
