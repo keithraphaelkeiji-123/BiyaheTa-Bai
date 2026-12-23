@@ -1,5 +1,38 @@
 # DRIFT CITY changelog (newest first)
 
+## 0.11 — Crash damage, real engine sounds, working mirrors, photo mode, much lighter to run
+
+**What changed**
+
+- **Game: crash damage**
+  - Hard hits dent, crumple and scrape the car where it was hit. Headlights can break. A badly damaged engine smokes and loses up to 30 % of its power.
+  - Drive over a green ring with a plus sign (six of them, green dots on the map) to repair for free. Missions and the garage also start you with a new car.
+  - Settings > Gameplay > Crash damage: dents and power loss, dents only, or off.
+- **Game: sound**
+  - Each car has its own engine, worked out from its cylinders: an even four, an uneven flat four, two different sixes and a burbling V8.
+  - You hear other cars pass by, on the correct side. Crashes ring like sheet metal, with breaking glass in hard ones.
+- **Game: cockpit:** the middle mirror and the door mirrors show the road behind you (Medium and High). The dashboard is easier to see.
+- **Game: photo mode** in the pause menu: turn round the car, zoom, change the lens, pick a look, and save the picture.
+- **Phones and slow computers:** only things that are near or in view are drawn. On Low, a frame went from about 650,000 triangles to about 210,000; on High from about 3.4 to about 1.7 million.
+- **Low graphics:** the headlights now light up the road, and streets are less black at night.
+
+**Bugs found and fixed**
+
+- Older weak spot: every tree, lamp and parked car in the whole city was drawn in every frame, even behind you.
+- Older bug: the door mirrors showed flat coloured blobs.
+- Found while building this, before release: engine sounds took 0.2 s to make (now 0.02 s), and the repair sign was so bright that it hid the street.
+
+**Tests**
+
+- 75 logic tests and 38 browser tests pass on this machine. New: damage, repair spots, engine sounds, photo mode, mirrors, and a limit on how much is drawn.
+- GitHub build: see below once it has run.
+
+**Not done / not checked**
+
+- Not tried on a real phone or graphics card: the lighter drawing is counted in triangles, not measured in frames per second.
+- Nobody has listened to the engines on real speakers: loudness, clean loops and pitch are checked in numbers.
+- Traffic and rivals do not show dents. Mirrors are not in Low graphics. The roads are still flat.
+
 ## 0.10 — Races, missions with stars, shop, nitro, and a new look for every screen
 
 Built from the user's picture of all the game's screens, together with a bug hunt.

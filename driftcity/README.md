@@ -21,10 +21,11 @@ It is built in stages:
 - **0.4** adds rain, headlight beams, a lit elevated expressway, hands on the wheel and crash sparks.
 
 - **0.5** adds rain on the camera lens, tyre spray, neon light streaks and live car reflections.
-- **Stage 7 (0.10, this version)** adds races against computer rivals, nine missions with stars, ranks, nitro, a shop, fast travel, body kits and a new design for every screen.
+- **Stage 8, first part (0.11, this version)** adds crash damage with repair spots, an engine sound for each car, working mirrors, photo mode, and draws only what you can see.
+- **Stage 7 (0.10)** added races against computer rivals, nine missions with stars, ranks, nitro, a shop, fast travel, body kits and a new design for every screen.
 - **Stages 3 to 6 (0.9)** added six events with medals, traffic and people, tuning parts and selling cars, and changing weather with wet grip.
 
-Later stages add car damage, hills and an Android app.
+Later stages add hills and an Android app.
 
 ## Play it
 
@@ -132,6 +133,11 @@ driftcity/
     js/core/events.js       the nine missions: routes, rules, medals, prizes
     js/core/racers.js       the race rivals and their computer driver
     js/core/progress.js     stars, ranks and bonuses
+    js/core/damage.js       crash damage and the repair spots
+    js/core/engine-sound.js the engine of each car, made in code
+    js/world/near.js        draws only what is near or in view
+    js/world/mirrors.js     cockpit mirrors; js/world/repairs3d.js repair rings
+    js/ui/photo.js          photo mode
     js/core/smooth.js       Auto graphics: fewer pixels on slow devices
     js/core/signals.js      the traffic light timetable
     js/core/traffic.js      computer cars: lanes, lights, right of way, crashes, near misses

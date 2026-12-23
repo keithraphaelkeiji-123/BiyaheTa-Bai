@@ -580,6 +580,51 @@ await test('menus: Escape closes settings even from a slider; M cannot cover a r
   assert.deepStrictEqual(page.errors, []);
 });
 
+await test('damage: a wall dents the body and can break a headlight; a repair spot makes the car new; the switch turns it off', async () => {
+  const { page } = await open(); await drive(page);
+  const shell = () => page.evaluate(() => { const a = window.__DC.model.body.getObjectByName('shell').geometry.attributes.position.array; let n = 0; for (const v of a) n += v; return n; }), fresh = await shell();
+  // a real crash: straight into a building
+  await page.evaluate(() => { const D = window.__DC, b = D.city.buildings[0]; Object.assign(D.car, { x: (b.x0 + b.x1) / 2, z: b.z0 - 5, yaw: 0, vx: 0, vz: 24 }); });
+  await until(page, () => window.__DC.damage.total > 0.1); assert.notStrictEqual(await shell(), fresh);
+  await page.evaluate(() => { for (let k = 0; k < 9; k++) window.__DC.crash({ x: 0.7, z: 2, nx: 0, nz: -1, v: 25 }); });
+  assert.ok(await page.evaluate(() => window.__DC.damage.total === 1 && window.__DC.car.power < 0.75));
+  await page.evaluate(async () => { const { REPAIRS } = await import('./js/core/damage.js'); Object.assign(window.__DC.car, { x: REPAIRS[0].x, z: REPAIRS[0].z, vx: 0, vz: 0, yaw: 0 }); });
+  await until(page, () => window.__DC.damage.total === 0); assert.strictEqual(await shell(), fresh); assert.strictEqual(await page.evaluate(() => window.__DC.car.power), 1);
+  await page.keyboard.press('Escape'); await page.click('#btnSettingsPause'); await page.click('.tabList [data-tab=gameplay]'); await page.selectOption('#setDamage', 'off');
+  await page.evaluate(() => window.__DC.crash({ x: 0.7, z: 2, nx: 0, nz: -1, v: 25 })); assert.strictEqual(await shell(), fresh);
+  assert.deepStrictEqual(page.errors, []);
+});
+
+await test('photo mode: opens from the pause menu, drag turns the camera, the picture is taken with its look, Escape goes back', async () => {
+  const { page } = await open({ viewport: { width: 844, height: 390 } }); await drive(page);
+  await page.keyboard.press('Escape'); await page.click('#btnPhoto'); assert.ok(await page.isVisible('#photo') && await page.isHidden('#hud'));
+  await page.waitForTimeout(500); const cam = () => page.evaluate(() => window.__DC.camera.position.toArray()), a = await cam();
+  await page.mouse.move(300, 150); await page.mouse.down(); await page.mouse.move(500, 160, { steps: 3 }); await page.mouse.up(); await page.waitForTimeout(500); const b = await cam();
+  assert.ok(Math.hypot(a[0] - b[0], a[2] - b[2]) > 1);
+  const bar = await page.locator('#photo > .phBar').boundingBox(); assert.ok(bar.x >= 0 && bar.x + bar.width <= 844 && bar.y + bar.height <= 390);
+  await page.click('#phLooks [data-v=noir]'); await page.click('#phTake'); await page.waitForSelector('#phDone:not(.hidden)');
+  const px = await page.evaluate(async () => { const i = document.getElementById('phShot'); await i.decode(); const c = document.createElement('canvas'); c.width = i.naturalWidth; c.height = i.naturalHeight; const g = c.getContext('2d'); g.drawImage(i, 0, 0); const d = g.getImageData(0, 0, c.width, Math.floor(c.height * 0.7)).data; let col = 0, lum = 0; for (let k = 0; k < d.length; k += 4) { col = Math.max(col, Math.abs(d[k] - d[k + 2])); lum += d[k]; } return [col, lum / d.length * 4]; });
+  assert.ok(px[0] < 40 && px[1] > 3, 'noir picture: ' + px);
+  await page.keyboard.press('Escape'); assert.ok(await page.isVisible('#pause') && await page.isHidden('#photo'));
+  assert.deepStrictEqual(page.errors, []);
+});
+
+await test('speed: what is behind or far away is not drawn, nothing near goes missing, and turning round brings it back', async () => {
+  const { page } = await open({ settings: { traffic: true } }); await drive(page);
+  const look = () => page.evaluate(() => { const D = window.__DC; let all = 0, now = 0; for (const s of D.near.sets) { all += s.n; now += s.im.count; } return { all, now, tris: D.renderer.info.render.triangles }; });
+  await page.waitForTimeout(800); const a = await look(); assert.ok(a.now < a.all * 0.5, JSON.stringify(a)); assert.ok(a.tris < 420000, 'too many triangles for phones: ' + a.tris);
+  // every lamp, tree or car within 50 m is still there, in every direction
+  assert.ok(await page.evaluate(() => { const D = window.__DC, p = D.camera.position; return D.near.sets.every(s => { let want = 0, got = 0; for (let i = 0; i < s.n; i++) if (Math.hypot(s.x[i] - p.x, s.z[i] - p.z) < 50) want++; const m = s.im.instanceMatrix.array; for (let i = 0; i < s.im.count; i++) if (Math.hypot(m[i * 16 + 12] - p.x, m[i * 16 + 14] - p.z) < 50) got++; return got >= want; }); }));
+  await page.evaluate(() => { window.__DC.car.yaw += Math.PI; window.__DC.cams.snap(); }); await page.waitForTimeout(1200); assert.ok((await look()).now > 50);
+  assert.deepStrictEqual(page.errors, []);
+});
+
+await test('cockpit mirrors show the road behind (medium graphics)', async () => {
+  const { page } = await open({ settings: { quality: 1, view: 'cockpit' } }); await drive(page); await page.waitForTimeout(2500);
+  assert.strictEqual(await page.evaluate(() => { let n = 0; window.__DC.model.interior.traverse(o => { if (o.name === 'mirror' && o.material.map === window.__DC.mirrors.texture) n++; }); return n; }), 3);
+  assert.deepStrictEqual(page.errors, []);
+});
+
 console.log(`\n${passed} passed, ${failed} failed`);
 await browser.close(); server.close();
 if (failed) process.exitCode = 1;

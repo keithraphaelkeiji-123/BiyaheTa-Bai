@@ -435,6 +435,16 @@ I(new THREE.BoxGeometry(0.37, 0.012, 0.09), M.trim, 0.37, 0.905, 0.195, 0.12, 0,
       const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.05, 1, 10), sleeve); inside.add(arm);
       hands.push({ hand, arm, shoulder: new THREE.Vector3(0.37 + sx * 0.2, 0.98, -0.5) });
     }
+    // mirror glass that shows the road behind (the picture comes from world/mirrors.js): u says which part of it
+    if (opts.mirror) {
+      const gm = new THREE.MeshBasicMaterial({ map: opts.mirror, color: new THREE.Color(0.95, 0.97, 1.02) }), glassOf = (g, u0, u1, x, y, z, ry) => {
+        const uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setX(i, u0 + (1 - uv.getX(i)) * (u1 - u0));   // (a mirror swaps left and right)
+        const m = new THREE.Mesh(g, gm); m.position.set(x, y, z); m.rotation.y = ry; m.name = 'mirror'; inside.add(m);
+      };
+      I(new THREE.BoxGeometry(0.262, 0.074, 0.02), M.trim, 0.02, 1.172, 0.098); glassOf(new THREE.PlaneGeometry(0.248, 0.06), 0.3, 0.7, 0.02, 1.172, 0.086, Math.PI);
+      const mz = P.s.cowl - 0.2, mx = P.width(mz) * 0.92, my = P.deck(mz) + 0.075;
+      for (const s of [-1, 1]) glassOf(new THREE.CircleGeometry(0.09, 24).scale(0.98, 0.52, 1), s > 0 ? 0.66 : 0, s > 0 ? 1 : 0.34, s * (mx + 0.126), my + 0.01, mz - 0.07, Math.PI + s * 0.12);
+    }
     inside.visible = false;   // only drawn in the cockpit view (saves work in the chase view)
   }
 
@@ -454,7 +464,7 @@ I(new THREE.BoxGeometry(0.37, 0.012, 0.09), M.trim, 0.37, 0.905, 0.195, 0.12, 0,
   const glowTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'); const r = g.createRadialGradient(32, 32, 0, 32, 32, 32); r.addColorStop(0, 'rgba(255,255,255,1)'); r.addColorStop(0.4, 'rgba(255,255,255,0.35)'); r.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = r; g.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); })();
   // (the beam fade: bright at the lamp end, fading out along the beam)
   const fadeTex = (() => { const c = document.createElement('canvas'); c.width = 4; c.height = 128; const g = c.getContext('2d'); const r = g.createLinearGradient(0, 0, 0, 128); r.addColorStop(0, 'rgba(255,255,255,1)'); r.addColorStop(0.25, 'rgba(255,255,255,0.5)'); r.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = r; g.fillRect(0, 0, 4, 128); return new THREE.CanvasTexture(c); })();
-  let cones = null, tailGlow = null;
+  let cones = null, tailGlow = null, pool = null;
   if (opts.headlights) {
     const coneMat = new THREE.MeshBasicMaterial({ color: '#fff0d6', map: fadeTex, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, toneMapped: false });
     cones = new THREE.Group();
@@ -464,6 +474,9 @@ I(new THREE.BoxGeometry(0.37, 0.012, 0.09), M.trim, 0.37, 0.905, 0.195, 0.12, 0,
       cones.add(cone);
     }
     cones.userData.mat = coneMat; body.add(cones);
+    // the pool of light on the road ahead (painted light: Low graphics has nothing else to light the road with)
+    pool = new THREE.Mesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: glowTex, color: '#ffe9c4', transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -5, polygonOffsetUnits: -5 }));
+    pool.scale.set(17, 1, 40); pool.position.set(0, 0.04, zF + 17); pool.renderOrder = 2; pool.name = 'headlight-pool'; root.add(pool);
     const tailMat = new THREE.PointsMaterial({ map: glowTex, color: '#ff2a1a', size: 0.9, sizeAttenuation: true, transparent: true, opacity: 0.5, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false });
     const tp = []; for (const s of [-1, 1]) tp.push(s * (hw * 0.62), yT, zR - 0.08);
     const tg = new THREE.BufferGeometry(); tg.setAttribute('position', new THREE.Float32BufferAttribute(tp, 3));
@@ -487,18 +500,67 @@ I(new THREE.BoxGeometry(0.37, 0.012, 0.09), M.trim, 0.37, 0.905, 0.195, 0.12, 0,
     flames.geometry.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); flames.position.set(0, P.bottom(zR + 0.1) + 0.05, zR - 0.06); flames.visible = false; flames.name = 'flames'; body.add(flames);
   }
   let nightNow = 0;
+  // ---- crash damage: the body's corners near the hit are pushed in, crumpled and scraped dark ----
+  const lampsOut = [false, false], dentable = [];
+  if (opts.headlights) {
+    const scraped = new Set([M.paint, M.front, M.rear, M.trim]);
+    body.traverse(o => {
+      if (!(o.isMesh || o.isLineSegments) || !o.geometry.attributes.position || o.name === 'flames') return;
+      for (let a = o; a; a = a.parent) if (a === inside || a === cones) return;
+      if (o.isMesh && [].concat(o.material).some(m => scraped.has(m))) o.geometry.setAttribute('color', new THREE.BufferAttribute(new Float32Array(o.geometry.attributes.position.count * 3).fill(1), 3));
+      dentable.push({ o, pos: null, nor: null });
+    });
+    for (const m of scraped) if (m) { m.vertexColors = true; m.needsUpdate = true; }
+    // (the wheels share the trim colour: they need plain white corners)
+    root.traverse(o => { if (o.isMesh && scraped.has(o.material) && !o.geometry.attributes.color) o.geometry.setAttribute('color', new THREE.BufferAttribute(new Float32Array(o.geometry.attributes.position.count * 3).fill(1), 3)); });
+  }
+  const bump = (x, y, z) => { const v = Math.sin(Math.round(x * 90) * 12.99 + Math.round(y * 90) * 78.23 + Math.round(z * 90) * 37.7) * 43758.5; return v - Math.floor(v); };
   return {
+    /** pushes the body in: { x, z, nx, nz, depth, radius } from core/damage.js */
+    dent({ x, z, nx, nz, depth, radius }) {
+      for (const d of dentable) {
+        const g = d.o.geometry, A = g.attributes, P0 = A.position.array; if (!d.pos) { d.pos = P0.slice(); d.nor = A.normal ? A.normal.array.slice() : null; }
+        const n = A.position.count, moved = new Uint8Array(n); let any = false;
+        for (let i = 0; i < n; i++) {
+          const ox = d.pos[i * 3], oy = d.pos[i * 3 + 1], oz = d.pos[i * 3 + 2], q = 1 - ((ox - x) ** 2 + (oz - z) ** 2) / (radius * radius) - ((oy - 0.58) / 0.75) ** 2;
+          if (q <= 0) continue;
+          const k = depth * q * (0.55 + 0.9 * bump(ox, oy, oz)); let mx = P0[i * 3] + nx * k - ox, my = P0[i * 3 + 1] - k * 0.22 - oy, mz = P0[i * 3 + 2] + nz * k - oz;
+          const l = Math.hypot(mx, my, mz), most = 0.3; if (l > most) { mx *= most / l; my *= most / l; mz *= most / l; }   // (never crushed further than this)
+          P0[i * 3] = ox + mx; P0[i * 3 + 1] = oy + my; P0[i * 3 + 2] = oz + mz; moved[i] = 1; any = true;
+          if (A.color) { const s = Math.max(0.28, A.color.array[i * 3] - q * depth * 3.2 * bump(oz, ox, oy)); A.color.array[i * 3] = A.color.array[i * 3 + 1] = A.color.array[i * 3 + 2] = s; }
+        }
+        if (!any) continue;
+        // crumpled metal: every moved triangle catches the light on its own
+        if (A.normal && !g.index) for (let t = 0; t < n; t += 3) if (moved[t] || moved[t + 1] || moved[t + 2]) {
+          const a = t * 3, ux = P0[a + 3] - P0[a], uy = P0[a + 4] - P0[a + 1], uz = P0[a + 5] - P0[a + 2], vx = P0[a + 6] - P0[a], vy = P0[a + 7] - P0[a + 1], vz = P0[a + 8] - P0[a + 2];
+          let fx = uy * vz - uz * vy, fy = uz * vx - ux * vz, fz = ux * vy - uy * vx; const l = Math.hypot(fx, fy, fz) || 1; fx /= l; fy /= l; fz /= l;
+          for (let v = a; v < a + 9; v += 3) { A.normal.array[v] = fx * 0.7 + d.nor[v] * 0.3; A.normal.array[v + 1] = fy * 0.7 + d.nor[v + 1] * 0.3; A.normal.array[v + 2] = fz * 0.7 + d.nor[v + 2] * 0.3; }
+        }
+        A.position.needsUpdate = true; if (A.normal) A.normal.needsUpdate = true; if (A.color) A.color.needsUpdate = true;
+      }
+    },
+    /** like new again */
+    mend() {
+      for (const d of dentable) { const A = d.o.geometry.attributes; if (!d.pos) continue; A.position.array.set(d.pos); A.position.needsUpdate = true; if (d.nor) { A.normal.array.set(d.nor); A.normal.needsUpdate = true; } if (A.color) { A.color.array.fill(1); A.color.needsUpdate = true; } }
+      lampsOut[0] = lampsOut[1] = false;
+    },
+    /** left, right: true when that headlight is broken (call setNight after) */
+    breakLamps(left, right) { const was = lampsOut.join(); lampsOut[0] = left; lampsOut[1] = right; return was !== lampsOut.join(); },
     /** night 0..1: headlights and tail lights on */
     setNight(n) {
       M.head.emissiveIntensity = headBase + n * 4; if (M.front) M.front.emissiveIntensity = 0.35 + n * 5;
       brakeBase = 0.35 + n * 1.1;
-      if (beam) { beam.intensity = n * 130; beam.visible = n > 0.02; }
+      const lit = (lampsOut[0] ? 0 : 0.5) + (lampsOut[1] ? 0 : 0.5);   // broken headlights
+      if (M.front) M.front.emissiveIntensity *= 0.25 + 0.75 * lit;
+      if (beam) { beam.intensity = n * 130 * lit; beam.visible = n > 0.02 && lit > 0; }
+      if (pool) { pool.material.opacity = n * lit * [0.7, 0.24, 0.18][quality]; pool.visible = n > 0.02 && lit > 0; pool.position.x = lampsOut[0] === lampsOut[1] ? 0 : lampsOut[0] ? -0.8 : 0.8; }
+      if (cones) cones.children.forEach((c, i) => { c.visible = !lampsOut[1 - i]; });   // (cone 0 is on the right)
       nightNow = n;
       if (glowPool) glowPool.material.opacity = 0.25 + n * 0.65;
       if (cones) { cones.userData.mat.opacity = n * 0.02; cones.visible = n > 0.02; }
       // the cockpit at night: a soft glow from the dashboard so the wheel, hands and seats can be seen
       // dark dashboard and lining with a faint glow, black seats and wheel, light gloves: the wheel and hands stand out
-      for (const [m, c, k] of [[M.cabin, '#2a2350', 0.22], [M.inside, '#1c1636', 0.2], [M.seat, '#3a3358', 0.25], [gloveMat, '#9a96b0', 0.22], [sleeveMat, '#3a2f66', 0.2]]) if (m) { m.emissive.set(c); m.emissiveIntensity = n * k; }
+      for (const [m, c, k] of [[M.cabin, '#2a2350', 0.22], [M.inside, '#1c1636', 0.2], [M.seat, '#3a3358', 0.25], [gloveMat, '#9a96b0', 0.22], [sleeveMat, '#3a2f66', 0.2]]) if (m) { m.emissive.set(c); m.emissiveIntensity = (0.45 + 0.75 * n) * k * 1.6; }
     },
     beam,
     root, body, wheels, materials: M, steeringWheel, interior: inside, profile: P,
@@ -542,51 +604,27 @@ export function buildParked(scene, spec, list, quality) {
   if (!list.length) return null;
   const PAINTS = ['#e6e6e3', '#1b1c1f', '#7a7d82', '#2c4f7c', '#8b1d1d', '#c9c2b0', '#365b45', '#b38a2e', '#4a4f57', '#f0f0ee'];
   const M = carMaterials(quality >= 2 ? 1 : 0, '#ffffff');
-  M.paint.vertexColors = true; M.tail.emissiveIntensity = 0.15;
+  M.tail.emissiveIntensity = 0.15;
   const proto = buildCar(spec, { quality: 0, interior: false, materials: M, simpleWheels: true });
   proto.root.updateMatrixWorld(true);
-  const buckets = new Map();
-  const m4 = new THREE.Matrix4(), col = new THREE.Color();
-  list.forEach((p, n) => {
-    const place = new THREE.Matrix4().compose(new THREE.Vector3(p.x, 0, p.z), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), p.yaw), new THREE.Vector3(1, 1, 1));
-    col.set(PAINTS[Math.floor(p.paint * PAINTS.length)]);
-    proto.root.traverse(o => {
-      if (!o.isMesh) return;
-      const mats = Array.isArray(o.material) ? o.material : [o.material];
-      const groups = Array.isArray(o.material) ? o.geometry.groups : [{ start: 0, count: Infinity, materialIndex: 0 }];
-      m4.multiplyMatrices(place, o.matrixWorld);
-      for (const gr of groups) {
-        const mat = mats[gr.materialIndex]; if (!mat || mat.visible === false) continue;
-        let g = o.geometry.index ? o.geometry.toNonIndexed() : o.geometry.clone();
-        if (Array.isArray(o.material)) {
-          // keep only this group's triangles
-          const src = o.geometry, idx = src.index ? src.index.array : null, total = idx ? idx.length : src.attributes.position.count;
-          const start = gr.start, end = Math.min(total, gr.start + gr.count);
-          const pos = [], nor = [], uv = [];
-          const P = src.attributes.position, Nn = src.attributes.normal, U = src.attributes.uv;
-          for (let i = start; i < end; i++) { const v = idx ? idx[i] : i; pos.push(P.getX(v), P.getY(v), P.getZ(v)); nor.push(Nn.getX(v), Nn.getY(v), Nn.getZ(v)); uv.push(U ? U.getX(v) : 0, U ? U.getY(v) : 0); }
-          g = new THREE.BufferGeometry();
-          g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
-        }
-        g.applyMatrix4(m4);
-        const cnt = g.attributes.position.count, cols = new Float32Array(cnt * 3);
-        const c = mat === M.paint ? col : { r: 1, g: 1, b: 1 };
-        for (let i = 0; i < cnt; i++) { cols[i * 3] = c.r; cols[i * 3 + 1] = c.g; cols[i * 3 + 2] = c.b; }
-        g.setAttribute('color', new THREE.BufferAttribute(cols, 3));
-        for (const k of Object.keys(g.attributes)) if (!['position', 'normal', 'uv', 'color'].includes(k)) g.deleteAttribute(k);
-        if (!g.attributes.uv) g.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array(cnt * 2), 2));
-        if (!buckets.has(mat)) buckets.set(mat, []);
-        buckets.get(mat).push(g);
-      }
-    });
-    void n;
+  // one shape per material, drawn once for every parked car (world/near.js leaves out the ones you cannot see)
+  const buckets = new Map(), group = new THREE.Group(); group.name = 'parked';
+  proto.root.traverse(o => {
+    if (!o.isMesh) return;
+    const src = o.geometry.index ? o.geometry.toNonIndexed() : o.geometry, mats = [].concat(o.material), total = src.attributes.position.count;
+    for (const gr of Array.isArray(o.material) ? src.groups : [{ start: 0, count: total, materialIndex: 0 }]) {
+      const mat = mats[gr.materialIndex]; if (!mat || mat.visible === false) continue;
+      const g = new THREE.BufferGeometry(), end = Math.min(total, gr.start + gr.count);
+      for (const [name, size] of [['position', 3], ['normal', 3], ['uv', 2]]) { const a = src.attributes[name]; g.setAttribute(name, new THREE.BufferAttribute(a ? a.array.slice(gr.start * size, end * size) : new Float32Array((end - gr.start) * size), size)); }
+      g.applyMatrix4(o.matrixWorld);
+      if (!buckets.has(mat)) buckets.set(mat, []); buckets.get(mat).push(g);
+    }
   });
-  const group = new THREE.Group(); group.name = 'parked';
+  const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), one = new THREE.Vector3(1, 1, 1), at = new THREE.Vector3(), col = new THREE.Color();
   for (const [mat, geos] of buckets) {
-    const merged = mergeAll(geos);
-    if (mat !== M.paint) { mat.vertexColors = true; }
-    const mesh = new THREE.Mesh(merged, mat); mesh.castShadow = quality >= 1; mesh.receiveShadow = quality >= 1; mesh.matrixAutoUpdate = false;
-    group.add(mesh);
+    const im = new THREE.InstancedMesh(mergeAll(geos), mat, list.length);
+    list.forEach((p, n) => { im.setMatrixAt(n, m4.compose(at.set(p.x, 0, p.z), q.setFromAxisAngle(up, p.yaw), one)); if (mat === M.paint) im.setColorAt(n, col.set(PAINTS[Math.floor(p.paint * PAINTS.length)])); });
+    im.castShadow = quality >= 1; im.receiveShadow = quality >= 1; group.add(im);
   }
   scene.add(group);
   return group;
@@ -594,17 +632,7 @@ export function buildParked(scene, spec, list, quality) {
 
 function mergeAll(geos) {
   let n = 0; for (const g of geos) n += g.attributes.position.count;
-  const pos = new Float32Array(n * 3), nor = new Float32Array(n * 3), uv = new Float32Array(n * 2), col = new Float32Array(n * 3);
-  let o = 0;
-  for (const g of geos) {
-    const c = g.attributes.position.count;
-    pos.set(g.attributes.position.array.subarray(0, c * 3), o * 3); nor.set(g.attributes.normal.array.subarray(0, c * 3), o * 3);
-    uv.set(g.attributes.uv.array.subarray(0, c * 2), o * 2); col.set(g.attributes.color.array.subarray(0, c * 3), o * 3);
-    o += c;
-  }
-  const g = new THREE.BufferGeometry();
-  g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(nor, 3));
-  g.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); g.setAttribute('color', new THREE.BufferAttribute(col, 3));
-  g.computeBoundingSphere();
-  return g;
+  const out = new THREE.BufferGeometry();
+  for (const [name, size] of [['position', 3], ['normal', 3], ['uv', 2]]) { const a = new Float32Array(n * size); let o = 0; for (const g of geos) { a.set(g.attributes[name].array, o); o += g.attributes[name].array.length; } out.setAttribute(name, new THREE.BufferAttribute(a, size)); }
+  return out;
 }

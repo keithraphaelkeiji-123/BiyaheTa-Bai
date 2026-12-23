@@ -24,6 +24,10 @@ import { createRacers } from '../web/js/core/racers.js';
 import { RANKS, MAX_STARS, totalStars, rankAt, checkRank } from '../web/js/core/progress.js';
 import { createSmooth } from '../web/js/core/smooth.js';
 import { timeText } from '../web/js/core/events.js';
+import { createDamage, takeHit, repair, powerLeft, lampBroken, REPAIRS, atRepair, SOFTEST } from '../web/js/core/damage.js';
+import { engineLoop, blend, ENGINES, ANCHORS, CYCLES } from '../web/js/core/engine-sound.js';
+import { rangeOf } from '../web/js/world/near.js';
+import { applyLook } from '../web/js/ui/photo.js';
 import { rng } from '../web/js/core/rng.js';
 import { driveEvent } from './bot.mjs';
 
@@ -705,6 +709,54 @@ test('auto graphics: a slow device gets fewer pixels; one held at 30 by battery 
   const run = (s, fps, secs) => { for (let i = 0; i < fps * secs; i++) s.feed(1 / fps, true); return s.scale; };
   assert.strictEqual(run(createSmooth(), 60, 10), 1); assert.ok(run(createSmooth(), 20, 30) <= 0.56);
   assert.strictEqual(run(createSmooth(), 30, 30), 1);
+});
+
+// ---------- version 0.11: damage, engine sound, drawing only what is near, photo looks ----------
+test('damage: a crash is remembered where it happened, in the car\'s own frame; soft touches leave no mark', () => {
+  // straight into a wall ahead, at any heading: always the front, pushed backwards
+  for (const yaw of [0, 1.2, -2.5, Math.PI]) {
+    const c = createVehicle({ ...CARS.rondo, assist: 1 }, { yaw }), f = 2.4, wall = { x0: -999, x1: 999, z0: 0, z1: 0 };
+    c.vx = Math.sin(yaw) * 15; c.vz = Math.cos(yaw) * 15; c.hit = null;
+    const post = { x: Math.sin(yaw) * f, z: Math.cos(yaw) * f, r: 0.4 }; collideCar(c, () => [post]); void wall;
+    assert.ok(c.hit && c.hit.z > 1.5 && Math.abs(c.hit.x) < 0.3 && c.hit.nz < -0.9 && c.hit.v > 10, JSON.stringify(c.hit));
+  }
+  const d = createDamage(); assert.strictEqual(takeHit(d, { x: 0, z: 2, nx: 0, nz: -1, v: SOFTEST - 0.1 }), null); assert.strictEqual(d.total, 0);
+  assert.strictEqual(takeHit(d, { x: 0, z: 2, nx: 0, nz: -1, v: 20 }, 'off'), null);
+});
+test('damage: adds up to a wreck but never stops the car; headlights break on their own side; repair makes it new', () => {
+  const d = createDamage(), hit = { x: 0.7, z: 2, nx: 0, nz: -1, v: 18 }, one = takeHit(d, hit);
+  assert.ok(one.depth > 0.1 && one.depth <= 0.24); assert.ok(d.total > 0.1 && d.total < 0.25); assert.strictEqual(powerLeft(d), 1, 'one crash does not slow you down');
+  assert.ok(lampBroken(d, 0) && !lampBroken(d, 1)); for (let k = 0; k < 20; k++) takeHit(d, hit);
+  assert.strictEqual(d.total, 1); assert.ok(Math.abs(powerLeft(d) - 0.7) < 1e-9); assert.strictEqual(powerLeft(d, 'looks'), 1);
+  const run = power => { const c = createVehicle({ ...CARS.rondo, assist: 1 }); c.power = power; for (let i = 0; i < 360; i++) updateVehicle(c, { throttle: 1 }, 1 / 60, {}); return c.speed; };
+  assert.ok(run(0.7) < run(1) - 2 && run(0.7) > run(1) * 0.7); repair(d); assert.deepStrictEqual(d, createDamage());
+});
+test('repair spots: on the road, clear of everything solid, away from mission starts', () => {
+  for (const r of REPAIRS) {
+    assert.strictEqual(world7.gripAt(r.x, r.z), 1); assert.strictEqual(world7.heightAt(r.x, r.z), 0); assert.strictEqual(atRepair(r), r);
+    for (const k of world7.nearby(r.x, r.z)) assert.ok(k.r !== undefined ? Math.hypot(r.x - k.x, r.z - k.z) > k.r + 2.5 : !(r.x > k.x0 - 2 && r.x < k.x1 + 2 && r.z > k.z0 - 2 && r.z < k.z1 + 2), 'touches a ' + k.kind);
+    for (const ev of EVENTS) assert.ok(Math.hypot(ev.start.x - r.x, ev.start.z - r.z) > 30);
+  }
+});
+test('engine sound: every car has its own engine; loops are clean, equally loud, and repeat at the firing rate', () => {
+  assert.deepStrictEqual(Object.keys(ENGINES).sort(), [...CAR_IDS].sort());
+  for (const id of CAR_IDS) for (const rpm of ANCHORS) for (const load of [0, 1]) {
+    const d = engineLoop(id, rpm, load, 22050, rng(3)), L = d.length; let e = 0, top = 0, jump = 0;
+    for (let i = 0; i < L; i++) { e += d[i] * d[i]; top = Math.max(top, Math.abs(d[i])); jump = Math.max(jump, Math.abs(d[(i + 1) % L] - d[i])); }
+    assert.ok(Math.abs(Math.sqrt(e / L) - 0.2) < 0.01 && top < 1, `${id} ${rpm}: loudness ${Math.sqrt(e / L)}, peak ${top}`);
+    assert.ok(Math.abs(d[0] - d[L - 1]) <= jump, 'a click where the loop joins');
+    // the same again one engine cycle later: that is what makes it a note and not noise
+    const per = L / CYCLES; let c = 0; for (let i = 0; i < L; i++) c += d[i] * d[Math.round(i + per) % L]; assert.ok(c / e > 0.4, `${id} ${rpm} load ${load}: ${(c / e).toFixed(2)}`);
+  }
+  for (const rpm of [500, 1500, 2400, 3400, 5000, 6400, 9000]) assert.ok(Math.abs(blend(rpm).reduce((n, g) => n + g * g, 0) - 1) < 1e-9);
+});
+test('drawing only what is near: big things are drawn from further away, High draws further than Low', () => {
+  assert.ok(rangeOf(8, 0) > rangeOf(1, 0) + 150); for (const s of [1, 3, 8]) assert.ok(rangeOf(s, 2) > rangeOf(s, 1) && rangeOf(s, 1) > rangeOf(s, 0));
+  assert.ok(rangeOf(1, 0) >= 90 && rangeOf(500, 2) === 900);
+});
+test('photo looks: noir has no colour, vivid has more, normal changes nothing', () => {
+  const px = () => [200, 80, 40, 255], a = px(), b = px(), c = px(); applyLook(a, [0, 1]); applyLook(b, [1.5, 1]); applyLook(c, [1, 1]);
+  assert.ok(Math.abs(a[0] - a[2]) < 1e-9 && a[3] === 255); assert.ok(b[0] - b[2] > 160); assert.deepStrictEqual(c, px());
 });
 
 console.log(`\n${passed} passed, ${failed} failed`);

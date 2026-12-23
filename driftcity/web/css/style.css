@@ -207,6 +207,12 @@ button.blue { background: linear-gradient(180deg, #2f7bff, #1553d8); border-colo
 #mapLegend { list-style: none; margin: 0; padding: 0; font-size: 16px; } #mapLegend li { display: flex; align-items: center; gap: 9px; padding: .7vh 0; } #mapLegend i { width: 13px; height: 13px; border-radius: 50%; background: var(--c); box-shadow: 0 0 8px var(--c); }
 #mapBig { width: 100%; height: 100%; min-height: 0; border-radius: 6px; cursor: pointer; } #mapCard { display: flex; flex-direction: column; gap: 6px; min-height: 0; } #mapCard b { font-size: 22px; } #mapCard img { width: 100%; min-height: 0; aspect-ratio: 8 / 5; object-fit: cover; border-radius: 6px; border: 1px solid #29315c; } #mapCard p { margin: 0; font-size: 16px; color: #c9cdea; }
 
+/* photo mode */
+#photo { z-index: 32; } #phArea { position: absolute; inset: 0; cursor: grab; touch-action: none; }
+.phBar { position: absolute; left: 50%; bottom: max(2vh, env(safe-area-inset-bottom)); transform: translateX(-50%); display: flex; align-items: center; gap: 14px; padding: 8px 12px; border-radius: 8px; background: rgba(8, 10, 26, .82); border: 1px solid #29315c; white-space: nowrap; } .phBar label { border: 0; padding: 0; } .phBar input { width: min(14vw, 130px); }
+.phBar button, a.btn { padding: 8px 16px; border-radius: 4px; font-weight: 800; text-decoration: none; color: #fff; } a.btn { background: linear-gradient(180deg, #ff2f86, #d9125f); border: 1px solid #ff6fae; } .phBar .seg button { border-radius: 0; padding: 7px 12px; }
+#phDone { position: absolute; inset: 0; background: #05070ef2; } #phShot { position: absolute; left: 50%; top: 2vh; transform: translateX(-50%); max-width: 94vw; max-height: calc(96vh - 76px); border: 4px solid #fff; -webkit-touch-callout: default; user-select: auto; -webkit-user-select: auto; }
+
 /* race panel, nitro */
 #raceHud { position: absolute; top: calc(2vh + clamp(44px, 12vh, 60px)); right: max(2vw, env(safe-area-inset-right)); padding: 6px 16px; border-radius: 8px; background: rgba(6, 8, 22, .66); font-weight: 700; font-size: clamp(13px, 4vh, 19px); text-align: right; line-height: 1.2; }
 #raceHud .lap { font-size: clamp(17px, 5.4vh, 26px); font-style: italic; } #raceHud .pos { margin-left: 16px; color: #ffcf3a; } #raceHud i { font-size: .7em; } #raceHud em { font-style: normal; font-variant-numeric: tabular-nums; margin-left: 6px; }

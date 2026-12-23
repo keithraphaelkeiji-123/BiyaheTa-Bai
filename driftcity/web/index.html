@@ -100,7 +100,7 @@
     <button id="btnQuitEvent" class="hidden"><svg viewBox="0 0 24 24"><path d="M5 3 v18 M5 4 h14 l-3 4 3 4 H5" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>Quit Mission</button>
     <button id="btnSettingsPause"><svg viewBox="0 0 24 24"><path d="M12 8 a4 4 0 1 0 .01 0 M12 2 v3 M12 19 v3 M2 12 h3 M19 12 h3 M5 5 l2 2 M17 17 l2 2 M19 5 l-2 2 M7 17 l-2 2" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>Settings</button>
     <button id="btnHowPause"><svg viewBox="0 0 24 24"><path d="M6 8 h12 a4 4 0 0 1 3 9 l-4 -3 H7 l-4 3 a4 4 0 0 1 3 -9 Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>Controls</button>
-    <div class="row"><button id="btnEventsPause"><svg viewBox="0 0 24 24"><path d="M5 3 v18 M5 4 h14 l-3 4 3 4 H5" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>Missions</button><button id="btnMap"><svg viewBox="0 0 24 24"><path d="M3 6 l6-2 6 2 6-2 v14 l-6 2 -6-2 -6 2 Z M9 4 v14 M15 6 v14" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>Map</button></div>
+    <div class="row"><button id="btnEventsPause"><svg viewBox="0 0 24 24"><path d="M5 3 v18 M5 4 h14 l-3 4 3 4 H5" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>Missions</button><button id="btnMap"><svg viewBox="0 0 24 24"><path d="M3 6 l6-2 6 2 6-2 v14 l-6 2 -6-2 -6 2 Z M9 4 v14 M15 6 v14" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>Map</button><button id="btnPhoto"><svg viewBox="0 0 24 24"><path d="M3 7 h4 l2 -3 h6 l2 3 h4 v12 H3 Z M12 10 a3.5 3.5 0 1 0 .01 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>Photo</button></div>
     <button id="btnGaragePause"><svg viewBox="0 0 24 24"><path d="M3 11 L12 4 L21 11 V20 H15 V14 H9 V20 H3 Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>Return to Garage</button>
     <button id="btnQuitToMenu"><svg viewBox="0 0 24 24"><path d="M3 11 L12 4 L21 11 V20 H15 V14 H9 V20 H3 Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>Main Menu</button>
   </div>
@@ -179,6 +179,7 @@
       <label>Weather
         <select id="setWeather"><option value="auto">Changing</option><option value="clear">Always clear</option><option value="rain">Always rain</option><option value="storm">Always storm</option><option value="fog">Always fog</option></select>
       </label>
+      <label>Crash damage <select id="setDamage"><option value="full">Dents and power loss</option><option value="looks">Dents only</option><option value="off">Off</option></select></label>
       <label>Traffic <input type="checkbox" id="setTraffic"></label>
       <label>Minimap <input type="checkbox" id="setMinimap"></label>
     </section>
@@ -260,7 +261,7 @@
   <div class="page mapPage">
     <header class="pHead"><svg viewBox="0 0 24 24"><path d="M3 6 l6-2 6 2 6-2 v14 l-6 2 -6-2 -6 2 Z M9 4 v14 M15 6 v14" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><b>MAP</b><span class="cashText">$<i class="wallet">0</i></span><button id="btnMapX" class="round x" aria-label="Back">✕</button></header>
     <div class="mapRow">
-      <ul id="mapLegend"><li><i style="--c:#ff7a2a"></i>You</li><li><i style="--c:#ff4a5a"></i>Race</li><li><i style="--c:#ff3fa4"></i>Drift trial</li><li><i style="--c:#20d8ff"></i>Time trial</li><li><i style="--c:#ff9a1f"></i>Checkpoints</li><li><i style="--c:#4a8cff"></i>Fast travel</li></ul>
+      <ul id="mapLegend"><li><i style="--c:#ff7a2a"></i>You</li><li><i style="--c:#ff4a5a"></i>Race</li><li><i style="--c:#ff3fa4"></i>Drift trial</li><li><i style="--c:#20d8ff"></i>Time trial</li><li><i style="--c:#ff9a1f"></i>Checkpoints</li><li><i style="--c:#2be07a"></i>Repair</li><li><i style="--c:#4a8cff"></i>Fast travel</li></ul>
       <canvas id="mapBig" aria-label="Map of the city"></canvas>
       <aside id="mapCard"><b id="mapName"></b><img id="mapPic" alt=""><p id="mapDesc"></p></aside>
     </div>
@@ -268,6 +269,12 @@
   </div>
 </div>
 
+<!-- photo mode -->
+<div id="photo" class="screen">
+  <div id="phArea"></div>
+  <div class="phBar"><button id="phBack">BACK</button><span id="phLooks" class="seg"><button data-v="normal">Normal</button><button data-v="vivid">Vivid</button><button data-v="noir">Noir</button><button data-v="soft">Soft</button></span><label>Lens <input type="range" id="phLens" min="20" max="90" value="50"></label><button id="phTake" class="primary">TAKE PHOTO</button></div>
+  <div id="phDone" class="hidden"><img id="phShot" alt="Your photo"><div class="phBar"><button id="phAgain">BACK</button><span class="small">On a phone you can also hold the picture to save it</span><a id="phSave" class="btn primary" download="drift-city.jpg">SAVE</a></div></div>
+</div>
 <div id="fps" class="hidden"></div>
 <div id="rotate"><div><div class="phone"></div><p>Turn your phone sideways to drive</p></div></div>
 <div id="toast"></div>
