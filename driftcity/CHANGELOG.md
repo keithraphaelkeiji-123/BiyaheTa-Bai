@@ -75,6 +75,7 @@
 - The windscreen tinted the view from inside; the glass is now clear from inside.
 - Changing the graphics used a pop-up box that the artifact page blocks. It now shows a RELOAD NOW button.
 - A shadow setting removed in three.js 0.187 printed a warning; the current one is used now.
+- My mistake in the first GitHub workflow file: a colon in a step name broke the file, so the first build failed before running. Fixed; the next build passed.
 
 **Tests**
 
@@ -87,7 +88,7 @@
   - settings are saved
   - Medium and High graphics start
 - The one-file artifact copy was also started and driven with no errors.
-- GitHub build: see the entry below once checked.
+- GitHub build: **passed** (run 51224800666, logic + browser tests, checked).
 
 **Not done / could not be checked**
 
