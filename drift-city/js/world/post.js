@@ -61,7 +61,7 @@ void main() {
 }`;
 const FINAL = `
 uniform sampler2D tScene, tBloom, tRays;
-uniform float uExposure, uBloom, uRays, uSat, uContrast, uVignette, uGrain, uTime, uWarm, uCool, uBlur;
+uniform float uExposure, uBloom, uRays, uSat, uContrast, uVignette, uGrain, uTime, uWarm, uCool, uBlur, uStreak, uRain;
 uniform vec2 uRes;
 varying vec2 vUv;
 vec3 RRTAndODTFit(vec3 v) { vec3 a = v * (v + 0.0245786) - 0.000090537; vec3 b = v * (0.983729 * v + 0.4329510) + 0.238081; return a / b; }
@@ -72,15 +72,51 @@ vec3 aces(vec3 c) {
 }
 vec3 toSRGB(vec3 c) { return mix(c * 12.92, 1.055 * pow(c, vec3(1.0 / 2.4)) - 0.055, step(vec3(0.0031308), c)); }
 float hash(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
+// rain on the lens: one drop per grid cell that appears, slides down a little and dries up.
+// Returns the drop's bend (which way the picture is pushed) and in z how much drop covers this spot.
+vec3 drops(vec2 uv, float cells, float t) {
+  vec2 p = uv * vec2(uRes.x / uRes.y, 1.0) * cells;
+  vec2 id = floor(p), f = fract(p) - 0.5;
+  float h = hash(id), h2 = hash(id + 7.31), h3 = hash(id + 3.17);
+  if (hash(id + 1.71) < 0.72) return vec3(0.0);   // most cells are dry
+  float life = fract(t * (0.18 + h * 0.22) + h2);
+  vec2 c = (vec2(h, h2) - 0.5) * 0.55; c.y -= life * life * 0.35;
+  float r = 0.07 + 0.1 * h3;
+  vec2 d = (f - c) * vec2(1.0, 0.8);
+  float k = length(d);
+  float m = smoothstep(r, r * 0.55, k) * smoothstep(1.0, 0.55, life) * smoothstep(0.0, 0.06, life);
+  return vec3(d / r * m, m);
+}
 void main() {
-  vec3 c = texture2D(tScene, vUv).rgb;
-  // speed blur: at high speed the picture smears outwards from the middle (stronger at the edges)
-  if (uBlur > 0.001) {
-    vec2 d = (vUv - 0.5) * uBlur;
-    for (int k = 1; k < 6; k++) c += texture2D(tScene, vUv - d * float(k)).rgb;
-    c /= 6.0;
+  vec2 uv = vUv; float wet = 0.0;
+  if (uRain > 0.001) {
+    vec3 a = drops(vUv, 6.0, uTime), b = drops(vUv + 0.37, 11.0, uTime * 1.3);
+    vec3 dr = a + b * 0.6;
+    uv -= dr.xy * 0.022 * uRain;          // a drop shows the world bent and flipped, like a tiny lens
+    wet = clamp(dr.z, 0.0, 1.0) * uRain;
   }
-  c += texture2D(tBloom, vUv).rgb * uBloom;
+  vec3 c = texture2D(tScene, uv).rgb;
+  // speed blur: at high speed the picture smears outwards from the middle (stronger at the edges),
+  // and the colours split a tiny bit at the edges, like a real lens pushed hard
+  if (uBlur > 0.001) {
+    vec2 d = (uv - 0.5) * uBlur;
+    for (int k = 1; k < 6; k++) c += texture2D(tScene, uv - d * float(k)).rgb;
+    c /= 6.0;
+    c.r = mix(c.r, texture2D(tScene, uv + d * 0.6).r, 0.5);
+    c.b = mix(c.b, texture2D(tScene, uv - d * 0.6).b, 0.5);
+  }
+  c *= 1.0 + wet * 0.12;                  // drops catch a little extra light
+  vec3 bl = texture2D(tBloom, uv).rgb;
+  c += bl * uBloom;
+  // night: bright neon and lamps throw thin sideways streaks (anamorphic film-lens look)
+  if (uStreak > 0.001) {
+    vec3 st = vec3(0.0);
+    for (int k = 1; k <= 6; k++) {
+      float o = float(k) * 0.022, w = 1.0 - float(k) / 7.0;
+      st += (texture2D(tBloom, uv + vec2(o, 0.0)).rgb + texture2D(tBloom, uv - vec2(o, 0.0)).rgb) * w;
+    }
+    c += st * vec3(0.55, 0.6, 1.0) * uStreak * 0.07;
+  }
   c += texture2D(tRays, vUv).rgb * uRays;
   // grading in light (before tone mapping): warm highlights at golden hour, cool shadows at night
   float l = dot(c, vec3(0.2126, 0.7152, 0.0722));
@@ -123,7 +159,7 @@ export function createPost(renderer, scene, camera, level) {
   const finalM = mat(FINAL, {
     tScene: { value: sceneRT.texture }, tBloom: { value: null }, tRays: { value: black },
     uExposure: { value: 1 }, uBloom: { value: level >= 2 ? 0.24 : 0.2 }, uRays: { value: 0 }, uSat: { value: 1.18 }, uContrast: { value: 1.05 },
-    uVignette: { value: 0.32 }, uBlur: { value: 0 }, uGrain: { value: level >= 2 ? 0.018 : 0 }, uTime: { value: 0 }, uWarm: { value: 0 }, uCool: { value: 0 }, uRes: { value: new THREE.Vector2() }
+    uVignette: { value: 0.32 }, uBlur: { value: 0 }, uStreak: { value: 0 }, uRain: { value: 0 }, uGrain: { value: level >= 2 ? 0.018 : 0 }, uTime: { value: 0 }, uWarm: { value: 0 }, uCool: { value: 0 }, uRes: { value: new THREE.Vector2() }
   });
   const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), finalM); quad.frustumCulled = false;
   const qScene = new THREE.Scene(); qScene.add(quad);
@@ -141,7 +177,7 @@ export function createPost(renderer, scene, camera, level) {
   resize();
 
   const api = {
-    enabled: true, level,
+    enabled: true, level, rainLens: 0,
     resize,
     /** look: { sunDir (world, normalised), day, night, golden, exposure } for this frame */
     render(time, look) {
@@ -179,6 +215,10 @@ export function createPost(renderer, scene, camera, level) {
       u.uBlur.value = Math.max(0, Math.min(1, ((look.speed || 0) - 22) / 35)) * 0.022;
       u.uWarm.value = Math.min(1, look.golden * 1.2);
       u.uCool.value = look.night * 0.8;
+      u.uStreak.value = look.night * (level >= 2 ? 1 : 0.7);
+      // drops on the lens only when it rains and the camera is outside (the cockpit has its windscreen)
+      api.rainLens += ((look.lens ? 1 : 0) - api.rainLens) * Math.min(1, (look.dt || 0.016) * 0.8);
+      u.uRain.value = api.rainLens;
       u.uSat.value = 1.08 + look.day * 0.14 - look.night * 0.12;
       u.uVignette.value = 0.26 + look.night * 0.14;
       u.uBloom.value = (level >= 2 ? 0.24 : 0.2) + look.night * 0.16;   // neon and lamps glow more at night
