@@ -201,7 +201,7 @@ const plane3 = (b: Batch) => {
   b.add(new THREE.CircleGeometry(1.45, 28).translate(0, 0, 3.24), lam("prop", () => ({ color: "#c8ccd0", transparent: true, opacity: 0.35, depthWrite: false, side: THREE.DoubleSide })));
 };
 const canoeHull = (b: Batch, L: number, c1: string, c2: string) => { b.add(new THREE.SphereGeometry(1, 28, 10, 0, 6.2832, Math.PI / 2, Math.PI / 2).scale(0.55, 0.62, L / 2).translate(0, 0.55, 0), dbl(c1)); b.add(new THREE.CylinderGeometry(1, 1, 0.06, 30).scale(0.5, 1, L / 2 - 0.12).translate(0, 0.42, 0), col("#6a4428")); b.add(new THREE.TorusGeometry(1, 0.05, 6, 40).rotateX(Math.PI / 2).scale(0.57, 1.6, L / 2 + 0.02).translate(0, 0.56, 0), col(c2));
-  for (const s of [-1, 1]) { b.add(new THREE.CapsuleGeometry(0.09, L * 0.7, 4, 8).rotateX(Math.PI / 2).translate(s * 1.7, 0.12, 0), col("#d8b070")); } for (const z of [-L * 0.2, L * 0.2]) line(b, col("#c89a58"), V(-1.7, 0.2, z), V(1.7, 0.2, z), 0.05, 6); };
+  for (const s of [-1, 1]) { b.add(new THREE.CapsuleGeometry(0.09, L * 0.7, 4, 8).rotateX(Math.PI / 2).translate(s * 1.7, 0.2, 0), col("#d8b070")); } for (const z of [-L * 0.2, L * 0.2]) line(b, col("#c89a58"), V(-1.7, 0.28, z), V(1.7, 0.28, z), 0.05, 6); };
 export const vehicle = (kind: Kind, paint: string) => {
   const g = new THREE.Group(), b = new Batch(), lights: THREE.Mesh[] = [];
   if (kind === "ship") ship(b, g, paint === "cam");

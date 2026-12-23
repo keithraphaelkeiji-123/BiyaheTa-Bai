@@ -380,9 +380,9 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     }
     case 2: { helm(SMC, "smc", stand("stern", { prop: "hold" })); guns(); break; }
     case 3: {
-      const on = t >= T_STRAW + 0.12, u = clamp01((t - 3.1) / (T_STRAW + 0.12 - 3.1)), y = lerp(1.12, 1.98, smooth(u * 1.7)) - 0.2 * smooth((u - 0.78) / 0.22), at = L(0, PHF, 3.75);
+      const on = t >= T_STRAW + 0.12, u = clamp01((t - 3.1) / (T_STRAW + 0.12 - 3.1)), fit = smooth((u - 0.7) / 0.3), y = lerp(1.12, 1.98, smooth(u * 1.7)) - 0.285 * fit, at = L(0, PHF, 3.75);
       helm(on ? SMC : SMCN, on ? "smc" : "smcn", stand(ex<Expr>(t, [2.8, "stern"], [T_STRAW - 0.5, "neutral"], [T_STRAW + 0.3, "smile"]), { prop: "hold", headTilt: on ? 0.09 : -0.06, tilt: 1.5 * Math.sin(t * 2) }));
-      if (!on) card(out, "hat", 600, 340, hatDraw, near(at, 0.02, y, 0.22), 0.86, 0.49, { rot: 0.24 * (1 - u) });
+      if (!on) card(out, "hat", 600, 340, hatDraw, near(at, 0.02, y, 0.22), lerp(0.86, 0.63, fit), lerp(0.49, 0.36, fit), { rot: 0.24 * (1 - u) });
       break;
     }
     case 4: {
@@ -437,7 +437,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       const coat = t >= T_COAT + 0.05, hat = t >= T_HAT2 + 0.3, u = clamp01((t - (T_HAT2 - 0.45)) / 0.75), at = Rm(0, 0, 0, -1.2);
       P(1, hat ? SMC : coat ? SMCN : SMW, hat ? "smc" : coat ? "smcn" : "smw", at, stand(ex<Expr>(t, [0, "nervous"], [T_COAT + 0.1, "stern"], [T_HAT2 + 0.4, "smile"], [24.45, "stern"]), { prop: "hold", tilt: coat && t < T_COAT + 0.4 ? 5 * Math.sin((t - T_COAT) * 22) : 1.2 * Math.sin(t * 2), headTilt: hat ? 0.1 * Math.sin((t - T_HAT2) * 3) : 0 }));
       if (!coat && t > T_COAT - 0.3) card(out, "coat", 600, 680, coatDraw, near(at, lerp(0.9, 0, smooth((t - T_COAT + 0.3) / 0.33)), 0.95, 0.25), 1.2, 1.36, { rot: 0.3 * (1 - smooth((t - T_COAT + 0.3) / 0.33)) });
-      if (!hat && u > 0) card(out, "hat", 600, 340, hatDraw, near(at, 0.02, lerp(1.1, 2.02, smooth(u * 1.6)) - 0.22 * smooth((u - 0.72) / 0.28), 0.25), 0.86, 0.49, { rot: 0.2 * (1 - u) });
+      if (!hat && u > 0) { const fit = smooth((u - 0.62) / 0.38); card(out, "hat", 600, 340, hatDraw, near(at, 0.02, lerp(1.1, 2.02, smooth(u * 1.6)) - 0.325 * fit, 0.25), lerp(0.86, 0.63, fit), lerp(0.49, 0.36, fit), { rot: 0.2 * (1 - u) }); };
       { const d = 1.55, F2 = new THREE.Vector3(-cam.right.z, 0, cam.right.x).negate(); card(out, "mir", 1000, 1700, frameDraw, [cam.pos.x + F2.x * d, cam.pos.y - 0.055, cam.pos.z + F2.z * d], 0.78, 1.33); }
       card(out, "glw", 400, 400, glowDraw, Rm(0, -0.75, 2.5, -1.9), 2.1, 2.1, { soft: true });
       break;
@@ -539,12 +539,12 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       P(75, MEM(0), "me0", Rm(3, 0, 0.95, -7.2), stand("neutral", { prop: Math.sin(t * 7) > 0 ? "gavelUp" : "gavelDown" }), { blob: false }); break;
     }
     case 34: {
-      const g2 = smooth((t - T_BOUGHT + 0.2) / 0.5), at = Hs(-0.5, 0, 9.7); P(1, SMX, "smx", at, stand(ex<Expr>(t, [0, "neutral"], [T_BOUGHT, "grin"]), { prop: "hold", headTilt: 0.08 })); P(60, CLERK, "clk", Hs(0.75, 0, 9.4), stand(ex<Expr>(t, [0, "neutral"], [66.6, "smile"]), { prop: "hold", headTilt: -0.08 })); const kp = near(at, lerp(0.75, 0.2, g2), lerp(0.98, 1.0, g2), 0.25); card(out, "key", 360, 160, keyDraw, [kp[0], kp[1] + 0.03 * Math.sin(t * 9), kp[2]], 0.42, 0.19, { rot: 0.5 });
-      P(30, HAN, "han", Hs(0.02, 0, 8.1), stand("smile_closed", { prop: "hug", headTilt: 0.14 })); break;
+      const g2 = smooth((t - T_BOUGHT + 0.2) / 0.5), at = Hs(-0.5, 0.07, 9.7); P(1, SMX, "smx", at, stand(ex<Expr>(t, [0, "neutral"], [T_BOUGHT, "grin"]), { prop: "hold", headTilt: 0.08 })); P(60, CLERK, "clk", Hs(0.75, 0.07, 9.4), stand(ex<Expr>(t, [0, "neutral"], [66.6, "smile"]), { prop: "hold", headTilt: -0.08 })); const kp = near(at, lerp(0.75, 0.2, g2), lerp(0.98, 1.0, g2), 0.25); card(out, "key", 360, 160, keyDraw, [kp[0], kp[1] + 0.03 * Math.sin(t * 9), kp[2]], 0.42, 0.19, { rot: 0.5 });
+      P(30, HAN, "han", Hs(0.02, 0.07, 8.1), stand("smile_closed", { prop: "hug", headTilt: 0.14 })); break;
     }
     case 35: {
       const at = Hs(0, 1.1, 2.75), on = t > 68.75; P(1, on ? { ...SMX, hat: "fedora", cap: STRAW } : SMX, on ? "smxh" : "smx", at, stand(ex<Expr>(t, [0, "proud"], [T_HIM, "smile"]), { prop: "hold", headTilt: on ? 0.08 : 0 }));
-      if (!on) { const u = smooth((t - 67.7) / 0.95); card(out, "hat", 600, 340, hatDraw, near(at, 0.02 + 0.35 * (1 - u), lerp(1.0, 1.98, u) - 0.18 * smooth((t - 68.5) / 0.25), 0.22), 0.86, 0.49, { rot: 0.3 * (1 - u) }); }
+      if (!on) { const u = smooth((t - 67.7) / 0.95); card(out, "hat", 600, 340, hatDraw, near(at, 0.02 + 0.35 * (1 - u), lerp(1.0, 1.98, u) - 0.285 * smooth((t - 68.45) / 0.3), 0.22), lerp(0.86, 0.63, smooth((t - 68.45) / 0.3)), lerp(0.49, 0.36, smooth((t - 68.45) / 0.3)), { rot: 0.3 * (1 - u) }); }
       P(30, HAN, "han", Hs(0.8, 1.1, 2.4), stand("smile", { prop: "hug", headTilt: -0.1 })); const kx = -5 + 3.2 * (t - 67.2); P(31, KID(0), "k0", Hs(-0.8, 1.1, 2.7), stand("laugh", { wave: 0.6 + 0.4 * Math.sin(t * 7) })); void kx; flyers(HX, 10, HZ + 4, 4, 7, "#fdf4e8", 0.8);
       break;
     }

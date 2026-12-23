@@ -140,7 +140,7 @@ const J = (x: number, y: number, z: number) => at3("jungle", x, y, z), Au = (x: 
 /** a camera riding with the ship: positions in her frame */
 const ride = (i: number, p0: V3, l0: V3, p1: V3, l1: V3, f0: number, f1: number, roll = 0) => (f: number): Shot => { const u = glide(U(i, f)); return { pos: D(i, f, ...lerp3(p0, p1, u)), look: D(i, f, ...lerp3(l0, l1, u)), fov: lerp(f0, f1, u), roll: roll + sway(f) }; };
 const CAMF: ((f: number) => Shot)[] = [
-  ride(1, [12.5, 4.1, 7.6], [12.2, 3.95, 2], [12.1, 4.3, 8.6], [12.15, 4.0, 2], 44, 48, 0.02),
+  ride(1, [12.35, 4.1, 8.0], [12.02, 3.95, 2], [12.1, 4.3, 8.6], [12.15, 4.0, 2], 44, 48, 0.02),
   go(2, I(-10, 26, 52), I(0, 1, -10), I(6, 22, 46), I(0, 2, -8), 46, 42, -0.02),
   go(3, O(-4, 1.5, 24), O(1, 6, -20), O(-1, 2.6, 17), O(1, 6, -20), 52, 48, 0.03),
   go(4, Rm(0, 1.3, 2.3, 3.1), Rm(0, -0.4, 1.3, -1.6), Rm(0, 0.2, 2.05, 2.3), Rm(0, -0.46, 1.3, -1.5), 46, 44),
