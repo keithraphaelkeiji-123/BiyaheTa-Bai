@@ -71,6 +71,21 @@ export function createSky(scene, renderer, quality) {
   const band = new THREE.Mesh(new THREE.CylinderGeometry(90, 90, 26, 32, 1, true), bandMat); band.position.y = 6; envScene.add(band);
   const floorMat = new THREE.MeshBasicMaterial({ color: '#3b3a39' });
   const floor = new THREE.Mesh(new THREE.CircleGeometry(95, 24).rotateX(-Math.PI / 2), floorMat); floor.position.y = -6; envScene.add(floor);
+  // neon in the reflections: coloured light panels round the horizon (signs, shop windows), only at night, so
+  // car paint and glass pick up pink, cyan and purple like a real street at night
+  const neonMats = [];
+  const NEON = ['#ff3fa4', '#20d8ff', '#a64dff', '#ff9a1f', '#2bff9a', '#ff2fd2', '#ffe14a', '#7a5bff'];
+  for (let k = 0; k < 22; k++) {
+    const m = new THREE.MeshBasicMaterial({ color: NEON[k % NEON.length], side: THREE.DoubleSide });
+    neonMats.push(m);
+    const a = k / 22 * Math.PI * 2 + (k % 3) * 0.07, w = 8 + (k % 4) * 5, h = 3 + (k % 5) * 2.5;
+    const p = new THREE.Mesh(new THREE.PlaneGeometry(w, h), m);
+    p.position.set(Math.cos(a) * 85, 2 + (k % 6) * 3.5, Math.sin(a) * 85); p.lookAt(0, p.position.y, 0);
+    envScene.add(p);
+  }
+  // street lamps overhead: a row of warm dots high in the reflection
+  const lampMat = new THREE.MeshBasicMaterial({ color: '#ffd9a0' });
+  for (let k = 0; k < 12; k++) { const a = k / 12 * Math.PI * 2; const p = new THREE.Mesh(new THREE.SphereGeometry(2.2, 8, 6), lampMat); p.position.set(Math.cos(a) * 60, 28, Math.sin(a) * 60); envScene.add(p); }
   const pm = new THREE.PMREMGenerator(renderer);
   let envRT = null;
   function bakeEnv() {
@@ -102,7 +117,10 @@ export function createSky(scene, renderer, quality) {
       scene.fog.color.fromArray(sky.horizon).multiplyScalar(0.95);
       bandMat.color.setRGB(0.36, 0.35, 0.34).multiplyScalar(0.25 + 0.75 * sky.day);
       floorMat.color.setRGB(0.23, 0.23, 0.22).multiplyScalar(0.25 + 0.75 * sky.day);
-      scene.environmentIntensity = 0.35 + 0.55 * sky.day;
+      const glow = sky.lamps;
+      for (let k = 0; k < neonMats.length; k++) neonMats[k].color.set(NEON[k % NEON.length]).multiplyScalar(glow * 2.5);
+      lampMat.color.set('#ffd9a0').multiplyScalar(glow * 3);
+      scene.environmentIntensity = 0.55 + 0.35 * sky.day;
       Object.assign(look, { day: sky.day, night: sky.night, golden: sky.golden, exposure: sky.exposure, lamps: sky.lamps });
       look.sunDir.fromArray(sky.sunDir);
       // redraw the reflections when the sky has moved on by a quarter of an hour (about 15 real seconds)

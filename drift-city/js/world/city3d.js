@@ -60,6 +60,7 @@ export function buildCity(scene, city, T, quality) {
 
   // ---- the ground: asphalt for the whole city, plain ground beyond the walls ----
   const asphalt = std({ map: T.asphalt, roughnessMap: T.asphaltRough, roughness: 1, color: '#ffffff' });
+  asphalt.userData.wet = 1;   // the wet-road reflections are added to this (world/wet.js)
   T.asphalt.repeat.set((2 * HALF + 12) / 8, (2 * HALF + 12) / 8); T.asphaltRough.repeat.copy(T.asphalt.repeat);
   const ground = add(new THREE.PlaneGeometry(2 * HALF + 12, 2 * HALF + 12).rotateX(-Math.PI / 2), asphalt);
   ground.name = 'road';
@@ -277,7 +278,8 @@ function buildProps(group, city, quality, std, T) {
   const leafMat = std({ color: '#5f8f3c', roughness: 0.85, vertexColors: true });
   const crowns = inst(canopy, leafMat, city.trees, treeAt);
   const tc = new THREE.Color(), rc = rng(9);
-  city.trees.forEach((t, i) => crowns.setColorAt(i, tc.setHSL(0.24 + rc() * 0.07, 0.42 + rc() * 0.2, 0.36 + rc() * 0.1)));
+  // about a third are cherry trees in pink blossom (the neon city in spring)
+  city.trees.forEach((t, i) => crowns.setColorAt(i, rc() < 0.34 ? tc.setHSL(0.92 + rc() * 0.04, 0.55 + rc() * 0.2, 0.74 + rc() * 0.08) : tc.setHSL(0.24 + rc() * 0.07, 0.42 + rc() * 0.2, 0.36 + rc() * 0.1)));
 
   // traffic lights: a post with an arm over the lanes and two signal heads facing the oncoming traffic
   const sigGeo = mergeSimple([

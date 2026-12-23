@@ -1,5 +1,5 @@
 // DRIFT CITY: settings, kept in the browser (localStorage). Bad or missing values fall back to defaults.
-export const DEFAULTS = { quality: 'auto', effects: true, sound: true, volume: 0.8, view: 'chase', assist: true, time: 'cycle', minimap: true };
+export const DEFAULTS = { quality: 'auto', effects: true, sound: true, volume: 0.8, view: 'chase', assist: true, time: 'night', minimap: true, scale: 1, fps: 0, showFps: false };
 export const QUALITY_NAMES = ['Low', 'Medium', 'High'];
 const KEY = 'driftcity.settings';
 
@@ -7,7 +7,9 @@ export function cleanSettings(s) {
   const o = { ...DEFAULTS };
   if (!s || typeof s !== 'object') return o;
   if (['auto', 0, 1, 2].includes(s.quality)) o.quality = s.quality;
-  for (const k of ['effects', 'sound', 'assist', 'minimap']) if (typeof s[k] === 'boolean') o[k] = s[k];
+  for (const k of ['effects', 'sound', 'assist', 'minimap', 'showFps']) if (typeof s[k] === 'boolean') o[k] = s[k];
+  if (typeof s.scale === 'number' && s.scale >= 0.5 && s.scale <= 1) o.scale = s.scale;
+  if ([0, 30, 60].includes(s.fps)) o.fps = s.fps;
   if (['cycle', 'morning', 'noon', 'sunset', 'night'].includes(s.time)) o.time = s.time;
   if (typeof s.volume === 'number' && s.volume >= 0 && s.volume <= 1) o.volume = s.volume;
   if (['chase', 'cockpit'].includes(s.view)) o.view = s.view;
