@@ -2,7 +2,7 @@
 // revs and gets louder and brighter with throttle, tyre squeal while sliding, wind at speed and a crunch on
 // impacts. Starts after the first tap/key (browsers only allow sound after the player does something).
 export function createAudio() {
-  let ctx = null, master = null, eng = null, squeal = null, wind = null, enabled = true, volume = 0.8;
+  let ctx = null, master = null, eng = null, squeal = null, wind = null, rainNode = null, rainOn = false, enabled = true, volume = 0.8;
   function noiseBuffer(c, secs = 2) {
     const b = c.createBuffer(1, c.sampleRate * secs, c.sampleRate), d = b.getChannelData(0);
     for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
@@ -36,6 +36,12 @@ export function createAudio() {
     const wg = ctx.createGain(); wg.gain.value = 0;
     wn.connect(lp); lp.connect(wg); wg.connect(master); wn.start();
     wind = { lp, g: wg };
+    // rain: soft high hiss
+    const rn = ctx.createBufferSource(); rn.buffer = noiseBuffer(ctx); rn.loop = true;
+    const hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 2500;
+    const rg = ctx.createGain(); rg.gain.value = 0;
+    rn.connect(hp); hp.connect(rg); rg.connect(master); rn.start();
+    rainNode = rg;
   }
   function crunch(strength) {
     if (!ctx || !enabled) return;
@@ -51,10 +57,12 @@ export function createAudio() {
     get enabled() { return enabled; },
     set enabled(v) { enabled = !!v; if (master) master.gain.value = enabled ? volume : 0; },
     set volume(v) { volume = v; if (master && enabled) master.gain.value = volume; },
+    set rain(v) { rainOn = !!v; },
     /** call every frame with the car state; inside = cockpit view (engine louder, wind quieter) */
     update(c, paused, inside) {
       if (!ctx) return;
       const t = ctx.currentTime, sm = 0.05;
+      if (rainNode) rainNode.gain.setTargetAtTime(rainOn ? (inside ? 0.07 : 0.045) : 0, t, 0.3);
       if (paused) { eng.g.gain.setTargetAtTime(0, t, 0.05); squeal.g.gain.setTargetAtTime(0, t, 0.05); wind.g.gain.setTargetAtTime(0, t, 0.05); return; }
       const f = c.rpm / 60 * 2;   // a four-cylinder fires twice per turn
       eng.o1.frequency.setTargetAtTime(f, t, sm); eng.o2.frequency.setTargetAtTime(f, t, sm); eng.o3.frequency.setTargetAtTime(f / 2, t, sm);
