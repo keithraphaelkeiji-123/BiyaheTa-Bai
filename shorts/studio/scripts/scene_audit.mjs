@@ -156,7 +156,7 @@ export async function run(o) {
       for (const dd of [-1, 0, 1]) {
         for (const j of H.get(key(t, dd)) ?? []) {
           if (j <= i) continue; const u = T[j];
-          if (u.src === t.src || t.n.dot(u.n) < 0.9995 || t.po || u.po || t.dw || u.dw) continue;
+          const self = u.src === t.src; if (t.n.dot(u.n) < 0.9995 || t.po || u.po || t.dw || u.dw) continue;
           if (Math.abs(t.d - u.d) > 0.5) continue;
           // overlap in the plane: clip triangle u against triangle t (both projected onto t's plane basis)
           const ax = Math.abs(t.n.x) > 0.9 ? new THREE.Vector3(0, 1, 0) : new THREE.Vector3(1, 0, 0);
@@ -177,7 +177,8 @@ export async function run(o) {
           let area = 0; for (let z = 0; z < poly.length; z++) { const p = poly[z], q = poly[(z + 1) % poly.length]; area += p[0] * q[1] - q[0] * p[1]; }
           area = Math.abs(area) / 2; if (area < 0.003) continue;
           const cen = new THREE.Vector3(); poly.forEach((p) => cen.addScaledVector(e1, p[0] / poly.length).addScaledVector(e2, p[1] / poly.length)); cen.addScaledVector(t.n, t.d);
-          const gap = Math.abs(u.n.dot(cen) - u.d); if (gap > 0.06) continue; // measured at the overlap, not at the origin
+          const gap = Math.abs(u.n.dot(cen) - u.d); if (gap > 0.06 || (self && (area < 0.15 || gap > 0.004))) continue; // same colour, same mesh: no colour fight, but the ink pass sprinkles blinking dots along it (eggnog capitol steps)
+          // measured at the overlap, not at the origin
           let worst = null;
           for (const c of cams) {
             fr.setFromProjectionMatrix(c.m); if (!fr.containsPoint(cen)) continue;
@@ -186,14 +187,14 @@ export async function run(o) {
             if (!worst || ratio < worst.ratio) worst = { ratio, D, shot: c.shot, f: c.f };
           }
           if (!worst || worst.ratio >= 1) continue;
-          const k3 = [t.src, u.src].sort().join("|") + "@" + worst.shot;
+          const k3 = [t.src, u.src].sort().join("|") + "@" + worst.shot + (self ? "s" + cen.toArray().map((x) => Math.round(x / 2)).join() : "");
           const prev = found.get(k3);
-          if (!prev || worst.ratio < prev.ratio) found.set(k3, { ...worst, gap, area: (prev?.area ?? 0) + area, at: cen.toArray().map((x) => +x.toFixed(2)), names: [t.name, u.name], dbg: o.debug ? [t, u].map((q) => "n" + q.n.toArray().map((x) => x.toFixed(2)) + " " + [q.a, q.b, q.c].map((p) => p.toArray().map((x) => x.toFixed(2)).join(",")).join(" | ")).join(" ;; ") : "" });
+          if (!prev || worst.ratio < prev.ratio) found.set(k3, { ...worst, self, gap, area: (prev?.area ?? 0) + area, at: cen.toArray().map((x) => +x.toFixed(2)), names: [t.name, u.name], dbg: o.debug ? [t, u].map((q) => "n" + q.n.toArray().map((x) => x.toFixed(2)) + " " + [q.a, q.b, q.c].map((p) => p.toArray().map((x) => x.toFixed(2)).join(",")).join(" | ")).join(" ;; ") : "" });
           else prev.area += area;
         }
       }
     });
-    for (const z of found.values()) issues.push({ sev: z.gap < 1e-4 ? "WARN" : "FAIL", type: z.gap < 1e-4 ? "coplanar" : "z-fight", shot: z.shot, frames: [z.f, z.f], detail: "gap " + z.gap.toFixed(3) + " m seen from " + z.D.toFixed(0) + " m (needs >= " + (2 * depthStep(z.D)).toFixed(3) + " m), " + z.area.toFixed(2) + " m2 at [" + z.at + "] " + z.names.join(" vs ") + (z.dbg ? " DBG " + z.dbg : "") });
+    for (const z of found.values()) issues.push({ sev: z.self || z.gap < 1e-4 ? "WARN" : "FAIL", type: z.self ? "same-plane-overlap" : z.gap < 1e-4 ? "coplanar" : "z-fight", shot: z.shot, frames: [z.f, z.f], detail: "gap " + z.gap.toFixed(3) + " m seen from " + z.D.toFixed(0) + " m (needs >= " + (2 * depthStep(z.D)).toFixed(3) + " m), " + z.area.toFixed(2) + " m2 at [" + z.at + "] " + z.names.join(" vs ") + (z.dbg ? " DBG " + z.dbg : "") });
   }
   const xf = S.XFADE ?? {};
   return { video: o.video, frames: N, shots: SH.length, shotList: SH.map((s) => ({ id: s.id, a: s.a, b: s.b, xfade: xf[s.id] ?? 0 })), flash: S.FLASH_AT ?? -100, triangles: tris, issues };
@@ -214,7 +215,7 @@ if (errs.length) console.error("page errors:", errs.slice(0, 3));
 const merged = [];
 for (const i of rep.issues.sort((a, b) => a.type.localeCompare(b.type) || a.shot - b.shot || a.frames[0] - b.frames[0])) {
   const p = merged[merged.length - 1];
-  if (p && p.type === i.type && p.shot === i.shot && i.type !== "z-fight" && i.type !== "coplanar" && i.frames[0] - p.frames[1] <= 3 * step + 1) { p.frames[1] = i.frames[1]; p.n++; }
+  if (p && p.type === i.type && p.shot === i.shot && i.type !== "z-fight" && i.type !== "coplanar" && i.type !== "same-plane-overlap" && i.frames[0] - p.frames[1] <= 3 * step + 1) { p.frames[1] = i.frames[1]; p.n++; }
   else merged.push({ ...i, frames: [...i.frames], n: 1 });
 }
 rep.issues = merged;
