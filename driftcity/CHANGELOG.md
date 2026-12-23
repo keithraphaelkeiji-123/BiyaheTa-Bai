@@ -31,7 +31,7 @@
 **Tests**
 
 - 41 logic tests pass.
-- 20 browser tests pass. The GitHub build: see the entry below once checked.
+- 20 browser tests pass. GitHub build **passed** (run 51239769046, checked); Pages deploy succeeded.
 
 **Not done / could not be checked**
 
@@ -93,7 +93,7 @@
 - 41 logic tests pass. New ones: every car drives properly and can hold a drift, stats, drift scoring and crashes, a real physics drift earning points, the challenge levels, buying and save repair.
 - 20 browser tests pass. New ones: title menu and credits, a real drift banking money that is saved, the garage (buying, the price check, selecting, customizing paint), the main-menu button, wet roads on Medium.
 - The one-file artifact copy was started and driven with no errors.
-- GitHub build: see below once checked.
+- GitHub build **passed** (run 51235137586, checked).
 
 **Not done / could not be checked**
 
