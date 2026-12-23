@@ -61,7 +61,7 @@ void main() {
 }`;
 const FINAL = `
 uniform sampler2D tScene, tBloom, tRays;
-uniform float uExposure, uBloom, uRays, uSat, uContrast, uVignette, uGrain, uTime, uWarm, uCool;
+uniform float uExposure, uBloom, uRays, uSat, uContrast, uVignette, uGrain, uTime, uWarm, uCool, uBlur;
 uniform vec2 uRes;
 varying vec2 vUv;
 vec3 RRTAndODTFit(vec3 v) { vec3 a = v * (v + 0.0245786) - 0.000090537; vec3 b = v * (0.983729 * v + 0.4329510) + 0.238081; return a / b; }
@@ -74,6 +74,12 @@ vec3 toSRGB(vec3 c) { return mix(c * 12.92, 1.055 * pow(c, vec3(1.0 / 2.4)) - 0.
 float hash(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
 void main() {
   vec3 c = texture2D(tScene, vUv).rgb;
+  // speed blur: at high speed the picture smears outwards from the middle (stronger at the edges)
+  if (uBlur > 0.001) {
+    vec2 d = (vUv - 0.5) * uBlur;
+    for (int k = 1; k < 6; k++) c += texture2D(tScene, vUv - d * float(k)).rgb;
+    c /= 6.0;
+  }
   c += texture2D(tBloom, vUv).rgb * uBloom;
   c += texture2D(tRays, vUv).rgb * uRays;
   // grading in light (before tone mapping): warm highlights at golden hour, cool shadows at night
@@ -117,7 +123,7 @@ export function createPost(renderer, scene, camera, level) {
   const finalM = mat(FINAL, {
     tScene: { value: sceneRT.texture }, tBloom: { value: null }, tRays: { value: black },
     uExposure: { value: 1 }, uBloom: { value: level >= 2 ? 0.24 : 0.2 }, uRays: { value: 0 }, uSat: { value: 1.18 }, uContrast: { value: 1.05 },
-    uVignette: { value: 0.32 }, uGrain: { value: level >= 2 ? 0.018 : 0 }, uTime: { value: 0 }, uWarm: { value: 0 }, uCool: { value: 0 }, uRes: { value: new THREE.Vector2() }
+    uVignette: { value: 0.32 }, uBlur: { value: 0 }, uGrain: { value: level >= 2 ? 0.018 : 0 }, uTime: { value: 0 }, uWarm: { value: 0 }, uCool: { value: 0 }, uRes: { value: new THREE.Vector2() }
   });
   const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), finalM); quad.frustumCulled = false;
   const qScene = new THREE.Scene(); qScene.add(quad);
@@ -170,6 +176,7 @@ export function createPost(renderer, scene, camera, level) {
       // grading follows the time of day
       const u = finalM.uniforms;
       u.uExposure.value = look.exposure; u.uTime.value = time;
+      u.uBlur.value = Math.max(0, Math.min(1, ((look.speed || 0) - 22) / 35)) * 0.022;
       u.uWarm.value = Math.min(1, look.golden * 1.2);
       u.uCool.value = look.night * 0.8;
       u.uSat.value = 1.08 + look.day * 0.14 - look.night * 0.12;

@@ -10,7 +10,15 @@ It is built in stages:
   - skid marks, tyre smoke and grass that grips less
   - a minimap and a full map
 
-Later stages add drift scoring and events, traffic, the garage and money, weather and saving.
+- **The Neon update (0.3)** makes it look and play like the user's concept picture:
+  - a neon night city: signs, a Ferris wheel and cherry trees
+  - wet mirror roads (Medium/High)
+  - a new title screen and HUD
+  - drift scoring with combos, money and the Drift Challenge
+  - a garage of 5 original cars, paint and wing customizing, and saved progress
+  - tabbed settings
+
+Later stages add events, traffic, weather and more.
 
 ## Play it
 
@@ -108,6 +116,11 @@ driftcity/
     js/world/outskirts3d.js builds the ring, harbour, sea, ship, hills in 3D
     js/world/tyre-fx.js     skid marks and tyre smoke / grass dust
     js/ui/minimap.js        minimap (turns with the car) and the full map
+    js/core/drift.js        drift scoring: points, combo multiplier, banking, crashes, the Drift Challenge
+    js/core/save.js         money, owned cars, colours, best drift (saved in the browser)
+    js/world/neon.js        neon signs and their light streaks on the road
+    js/world/wet.js         wet mirror roads (a mirror camera drawn each frame)
+    js/world/garage.js      the garage showroom and the car pictures
     js/world/city3d.js      builds the 3D city from the plan
     js/world/textures.js    asphalt, sidewalks, building fronts, shop fronts... painted in code
     js/world/sky.js         sky, sun, shadows, sky reflections
@@ -132,6 +145,9 @@ GitHub runs both on every change (`.github/workflows/driftcity.yml`).
 ## Known limitations (honest list)
 
 - There is no traffic or pedestrians yet: the streets are empty apart from parked cars (Stage 4).
+- The wet roads are always wet (the city "after rain"), with no rain falling yet (Stage 6). On Low graphics they are painted streaks, not real reflections.
+- The cars are made in code, so they are simpler than a studio's 3D car models. Car names and designs are original, not real brands.
+- There's no QUIT button: a web page can't close itself, so it would be a fake button.
 - No weather yet (Stage 6). Night street light on the road is painted glow, not real light, so it does not light up the car body.
 - The far hills and skyline are scenery: you cannot drive there. The world ends at the ring barrier and the harbour walls.
 - One car. The garage, money, upgrades and paint shop are later stages. Nothing is saved except the settings.

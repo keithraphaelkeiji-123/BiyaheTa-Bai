@@ -53,6 +53,7 @@ export function buildOutskirts(scene, world, T, quality) {
 
   // ---- the ring highway (asphalt strip) and its markings ----
   const asphalt = std({ map: tex(T.asphalt, 1, 1), roughnessMap: tex(T.asphaltRough, 1, 1), roughness: 1 });
+  asphalt.userData.wet = 1;
   { const pos = [], uv = []; ringStrip(pos, uv, -RING.W / 2, RING.W / 2, 0, RING_LENGTH, 0.004); add(flatGeometry(pos, uv), asphalt); }
   // a gravel shoulder strip on both sides
   { const pos = [], uv = []; ringStrip(pos, uv, -RING.W / 2 - 1.2, -RING.W / 2, 0, RING_LENGTH, 0.002, 4, 4); ringStrip(pos, uv, RING.W / 2, RING.W / 2 + 2.2, 0, RING_LENGTH, 0.002, 4, 4); add(flatGeometry(pos, uv), std({ map: tex(T.concrete, 1, 1), roughness: 1, color: '#b8b2a6' })); }
@@ -123,6 +124,7 @@ export function buildOutskirts(scene, world, T, quality) {
   // ---- the harbour ----
   const H = HARBOUR;
   const conc = std({ map: tex(T.paving, (H.x1 - H.x0) / 16, (H.z1 - H.z0) / 16), roughness: 0.95, color: '#c9c4ba' });
+  conc.userData.wet = 0.45;
   add(new THREE.PlaneGeometry(H.x1 - H.x0, H.z1 - H.z0).rotateX(-Math.PI / 2).translate((H.x0 + H.x1) / 2, 0.003, (H.z0 + H.z1) / 2), conc);
   // the gate road across the ring verge into the yard
   add(new THREE.PlaneGeometry(2 * H.gate, 4).rotateX(-Math.PI / 2).translate(0, 0.0035, -RING_OUT - 1.5), conc);

@@ -20,6 +20,7 @@ import { createTyreFx } from './world/tyre-fx.js';
 import { createSky } from './world/sky.js';
 import { createPost } from './world/post.js';
 import { createGarage } from './world/garage.js';
+import { createWetRoads } from './world/wet.js';
 import { buildCar, buildParked } from './vehicles/car-model.js';
 import { createCameras } from './camera/cameras.js';
 import { createMinimap } from './ui/minimap.js';
@@ -91,10 +92,25 @@ async function boot() {
   let skyNow = applySky();
   let post = null;
   if (quality >= 1 && settings.effects) post = createPost(renderer, scene, camera, quality);
+  // wet mirror roads on Medium and High: patch the road materials, and leave everything lying flat on the
+  // ground (roads, markings, light pools, skid marks) out of the mirror picture
+  let wet = null;
+  if (quality >= 1) {
+    wet = createWetRoads(renderer, scene, camera, quality);
+    const patched = new Set();
+    scene.traverse(o => {
+      if (!o.isMesh || Array.isArray(o.material)) return;
+      if (o.material.userData.wet && !patched.has(o.material)) { wet.patch(o.material, o.material.userData.wet); patched.add(o.material); }
+      if (!o.geometry.boundingBox) o.geometry.computeBoundingBox();
+      const bb = o.geometry.boundingBox;
+      if (o.name === 'skidmarks' || (bb.max.y - bb.min.y < 0.06 && bb.max.y < 0.2 && !o.isInstancedMesh) || o.material.blending === THREE.AdditiveBlending) wet.hide(o);
+    });
+  }
   progress(0.95, 'Warming up the engine…'); await frame();
   renderer.compile(scene, camera);
   model.update(car, 0);
   Object.assign(G, { city, scene, camera, world3d, tyres, sky, neon, garage });
+  G.wet = wet;
   Object.defineProperty(G, 'car', { get: () => car });
   Object.defineProperty(G, 'model', { get: () => model });
   Object.defineProperty(G, 'cams', { get: () => cams });
@@ -402,8 +418,12 @@ async function boot() {
     outskirts3d.update(time);
     sky.follow(model.root.position);
     audio.update(car, !running, cams.view === 'cockpit');
-    if (G.state === 'garage') { garage.update(dt, innerWidth, innerHeight); renderer.setRenderTarget(null); renderer.render(garage.scene, garage.camera); }
-    else if (post && post.enabled) post.render(time, sky.look); else renderer.render(scene, camera);
+    if (G.state === 'garage') { garage.scene.environment = scene.environment; garage.update(dt, innerWidth, innerHeight); renderer.setRenderTarget(null); renderer.render(garage.scene, garage.camera); }
+    else {
+      if (wet) { wet.wet = 0.35 + 0.55 * skyNow.night; wet.render(); }
+      sky.look.speed = G.state === 'driving' && !paused ? car.speed : 0;
+      if (post && post.enabled) post.render(time, sky.look); else renderer.render(scene, camera);
+    }
   }
   progress(1, 'Ready');
   $('loading').classList.remove('show');

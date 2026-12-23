@@ -65,7 +65,7 @@ export function planSigns(city, uvs) {
     for (const s of sides) {
       const len = s.a1 - s.a0;
       // one horizontal sign above the shops on most street faces
-      if (rand() < 0.72 && len > 10) {
+      if (rand() < 0.9 && len > 10) {
         const k = Math.floor(rand() * uvs.signs.length), w = Math.min(len - 3, 7 + rand() * 4), h = w * 96 / 512;
         const mid = s.a0 + len * (0.3 + rand() * 0.4), y0 = CURB + 5 + rand() * 1.5;
         const off = 0.22;
@@ -73,7 +73,13 @@ export function planSigns(city, uvs) {
         streaks.push(streak(s, mid, w, uvs.signs[k][4]));
       }
       // a tall blade sign sticking out at one end of some faces
-      if (rand() < 0.28 && bd.h > 20) {
+      // a second, bigger sign higher up on taller buildings
+      if (rand() < 0.5 && bd.h > 26 && len > 14) {
+        const k = Math.floor(rand() * uvs.signs.length), w = Math.min(len - 4, 9 + rand() * 6), h = w * 96 / 512;
+        const mid = s.a0 + len * (0.3 + rand() * 0.4), y0 = CURB + 12 + rand() * Math.min(10, bd.h - 20);
+        quads.push(face(s, mid - w / 2, mid + w / 2, y0, y0 + h, 0.22, uvs.signs[k]));
+      }
+      if (rand() < 0.45 && bd.h > 20) {
         const k = Math.floor(rand() * uvs.blades.length), at = rand() < 0.5 ? s.a0 + 1.5 : s.a1 - 1.5;
         const y0 = CURB + 8 + rand() * 4, h = 7.5, w = h * 128 / 256;
         quads.push(blade(s, at, y0, y0 + h, w, uvs.blades[k]));

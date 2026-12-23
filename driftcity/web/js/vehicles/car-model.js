@@ -65,9 +65,9 @@ function profiles(spec) {
     roof(z) {    // top of the glasshouse (or the deck where there is none)
       const d = this.deck(z);
       if (z > 0.62 || z < -1.45) return d;
-      if (z > 0.02) return lerp(1.29, d, Math.pow((z - 0.02) / 0.6, 1.15));          // windscreen
-      if (z > -0.62) return 1.29 + 0.012 * Math.cos((z + 0.3) / 0.32 * 1.4);       // roof
-      return lerp(1.29, d, Math.pow((-0.62 - z) / 0.83, 0.85));                    // fastback rear window
+      if (z > 0.02) return lerp(1.235, d, Math.pow((z - 0.02) / 0.6, 1.1));          // windscreen
+      if (z > -0.62) return 1.235 + 0.012 * Math.cos((z + 0.3) / 0.32 * 1.4);      // roof (low and sleek)
+      return lerp(1.235, d, Math.pow((-0.62 - z) / 0.83, 0.85));                   // fastback rear window
     },
     cabin(z) { return z <= 0.62 && z >= -1.45; },
     arch(z) {    // how high the wheel arch cuts into the side here (0 = no arch)
@@ -217,7 +217,7 @@ export function carMaterials(quality, paint = '#d8312a') {
     : new THREE.MeshStandardMaterial({ color: paint, metalness: 0.5, roughness: 0.3 });
   return {
     paint: paintM,
-    glass: new THREE.MeshPhysicalMaterial({ color: '#16202a', metalness: 0.1, roughness: 0.04, transparent: true, opacity: 0.8, side: THREE.FrontSide, envMapIntensity: 1.6, depthWrite: false }),
+    glass: new THREE.MeshPhysicalMaterial({ color: '#0a0f15', metalness: 0.2, roughness: 0.06, transparent: true, opacity: 0.9, side: THREE.FrontSide, envMapIntensity: 0.8, depthWrite: false }),
     trim: new THREE.MeshStandardMaterial({ color: '#141516', roughness: 0.55, metalness: 0.2 }),
     chrome: new THREE.MeshStandardMaterial({ color: '#e6e8ea', roughness: 0.08, metalness: 1 }),
     rim: new THREE.MeshStandardMaterial({ color: '#b9bcc0', roughness: 0.22, metalness: 0.95 }),
@@ -239,7 +239,7 @@ export function carMaterials(quality, paint = '#d8312a') {
 
 /** one wheel: tyre (lathe), rim with five spokes, centre cap; the hub spins, the brake stays still */
 function wheel(spec, M, left) {
-  const R = spec.wheelRadius, W = 0.23, r = R * 0.64;
+  const R = spec.wheelRadius, W = 0.255, r = R * 0.71;   // low-profile tyres on big rims
   const pivot = new THREE.Group();   // steers
   const hub = new THREE.Group();     // spins
   pivot.add(hub);
@@ -414,7 +414,8 @@ export function buildCar(spec, opts = {}) {
   const wheels = [];
   for (const [z, front] of [[P.a, true], [-P.b, false]]) for (const s of [1, -1]) {
     const w = wheel(spec, M, s > 0);
-    w.pivot.position.set(s * (spec.track / 2), spec.wheelRadius, z);
+    // wheels flush with the fenders (a proper stance), not tucked inside the body
+    w.pivot.position.set(s * (P.halfW - 0.135), spec.wheelRadius, z);
     root.add(w.pivot);
     w.front = front; w.side = s;
     w.pivot.traverse(m => { if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; } });
@@ -458,13 +459,13 @@ export function buildCar(spec, opts = {}) {
     }
     // pillars (from inside) and the rear-view mirror
     for (const s of [-1, 1]) {
-      const p0 = new THREE.Vector3(s * hw * 0.82, 0.92, 0.6), p1 = new THREE.Vector3(s * hw * 0.62, 1.27, 0.03);
+      const p0 = new THREE.Vector3(s * hw * 0.82, 0.92, 0.6), p1 = new THREE.Vector3(s * hw * 0.62, 1.215, 0.03);
       const len = p0.distanceTo(p1), mid = p0.clone().add(p1).multiplyScalar(0.5);
       const pil = I(new THREE.CylinderGeometry(0.03, 0.035, len, 8), M.trim, mid.x, mid.y, mid.z);
       pil.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), p1.clone().sub(p0).normalize());
     }
-    I(new THREE.BoxGeometry(0.17, 0.045, 0.02), M.trim, 0, 1.21, 0.1);
-    I(new THREE.PlaneGeometry(0.155, 0.035), new THREE.MeshStandardMaterial({ color: '#6a7078', roughness: 0.1, metalness: 1 }), 0, 1.21, 0.089, 0, Math.PI, 0);
+    I(new THREE.BoxGeometry(0.17, 0.045, 0.02), M.trim, 0, 1.18, 0.1);
+    I(new THREE.PlaneGeometry(0.155, 0.035), new THREE.MeshStandardMaterial({ color: '#6a7078', roughness: 0.1, metalness: 1 }), 0, 1.18, 0.089, 0, Math.PI, 0);
     // steering wheel on its column (left-hand drive: the driver sits on the left, +x)
     steeringWheel = new THREE.Group(); steeringWheel.position.set(0.37, 0.78, 0.2); steeringWheel.rotation.x = -0.38;
     inside.add(steeringWheel);
@@ -503,7 +504,7 @@ export function buildCar(spec, opts = {}) {
     beam,
     root, body, wheels, materials: M, steeringWheel, interior: inside, profile: P,
     /** the driver's eye in car coordinates (cockpit camera) */
-    eye: new THREE.Vector3(0.37, 1.13, -0.2),
+    eye: new THREE.Vector3(0.37, 1.09, -0.2),
     /** moves the 3D car to match the physics state */
     update(c, dt) {
       root.position.set(c.x, c.y, c.z);

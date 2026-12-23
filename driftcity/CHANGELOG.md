@@ -1,5 +1,77 @@
 # DRIFT CITY changelog (newest first)
 
+## 0.3 — The Neon update (made to look and play like the user's concept picture)
+
+**What changed**
+
+- **Game: the look**
+  - The city at night is a neon city: glowing signs over the shops, tall blade signs, big DRIFT CITY billboards on the towers.
+  - Cherry trees in pink blossom, a Ferris wheel in the harbour with chasing rainbow lights, and purple night skies.
+  - **Wet mirror roads** (Medium/High): the streets really reflect the neon, the lamps, lit windows and your car, with long wet streaks and puddles.
+  - Car paint reflects the neon at night.
+  - Speed blur at high speed.
+- **Game: cars**
+  - Five original cars, each with its own handling, price and look:
+    | Car | Price |
+    |---|---|
+    | Rondo S2 | free |
+    | Kaze 86 | $35,000 |
+    | Shiro RS | $75,000 |
+    | Tsurugi R4 | $140,000 |
+    | Raiden V8 | $250,000 |
+  - Lower, sleeker roofs, wheels flush with the fenders, bigger rims.
+  - Big GT wings and twin round tail lights on some cars.
+- **Game: drift score and money**
+  - Sliding earns points from angle × speed. Linking slides raises the multiplier up to ×5.
+  - When the chain ends the points are banked and you earn $1 per 10 points. Crashing loses the chain.
+  - The **Drift Challenge**: bank one chain over the target (25,000 first) for a cash prize; the next target is bigger.
+- **Game: garage and customize**
+  - A showroom with a turntable, ‹ › arrows, pictures of each car, real stat bars, and BUY (only with enough money) or SELECT.
+  - CUSTOMIZE: 12 paints, 6 rim colours, GT wing / lip / none.
+  - Money, cars, colours, best drift and challenge level are saved in the browser.
+- **Web page: new screens**
+  - Title screen: brush DRIFT CITY logo; PLAY, GARAGE, CUSTOMIZE, SETTINGS, CREDITS; the slogan "DRIVE. DRIFT. EXPLORE. DOMINATE."
+  - HUD: round minimap, money and pause, Drift Challenge panel, yellow "DRIFT! +points ×2" pop-up, round rev gauge with speed and gear.
+  - Touch: round arrow buttons, a (!) handbrake and pedal-shaped gas and brake.
+  - Tabbed Settings: Graphics (quality, resolution scale, effects, FPS limit, show FPS), Controls, Audio, Gameplay.
+  - How to drift, Credits, and Main menu from pause.
+- **Docs:** README updated.
+
+**Bugs found and fixed**
+
+- The garage kept a reflection map that gets thrown away when the sky changes; it now always uses the current one.
+- The lower roof would have pushed the cockpit pillars and mirror through it; they were lowered.
+- Car windows reflected so brightly the car looked roofless; the glass is darker now.
+- The first wet-road streaks looked stepped; they are smoother now.
+- A test still expected the old default time of day; the default is now night.
+- The Stage 2 GitHub build passed (run 51230743443).
+
+**Tests**
+
+- 41 logic tests pass. New ones: every car drives properly and can hold a drift, stats, drift scoring and crashes, a real physics drift earning points, the challenge levels, buying and save repair.
+- 20 browser tests pass. New ones: title menu and credits, a real drift banking money that is saved, the garage (buying, the price check, selecting, customizing paint), the main-menu button, wet roads on Medium.
+- The one-file artifact copy was started and driven with no errors.
+- GitHub build: see below once checked.
+
+**Not done / could not be checked**
+
+- Not checked on a real phone: speed there is unmeasured. The wet roads draw the scene a second time, so on a slow phone choose Low (painted streaks) or lower the resolution scale.
+- Not done yet:
+  - hands on the steering wheel in the cockpit
+  - an elevated highway like in the picture
+  - rain falling
+- Not done on purpose:
+  - the car in the picture is a real brand (Nissan Skyline), so the cars here are original designs in that style
+  - no QUIT button (a web page can't close itself)
+- It won't match the concept picture exactly: that is a painted image, not a game screenshot.
+
+**What the user needs to do**
+
+- Play it on your phone and say:
+  - whether it runs smoothly
+  - how the wet roads look
+  - which car you want to buy first
+
 ## 0.2 — Stage 2: driving feel and the world (day and night, ring road, harbour, skid marks, minimap)
 
 **What changed**
