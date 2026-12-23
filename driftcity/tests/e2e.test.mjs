@@ -540,8 +540,10 @@ await test('race: from PLAY to the grid with three rivals, laps and places on sc
   await page.evaluate(() => localStorage.setItem('driftcity.save', JSON.stringify({ money: 20000 })));
   await page.reload(); await page.waitForFunction(() => window.__DC && window.__DC.state === 'title', null, { timeout: 180000 });
   await page.click('#btnShop'); await page.click('[data-g=parts]'); await page.click('#cParts [data-part=nitro]'); await page.click('#btnGarageBack');
-  await page.click('#btnDrive'); await page.click('#modeCards [data-mode=race]'); await page.click('#skyCards [data-sky=sunset]'); await page.click('#playGo'); await page.click('#missionStart');
-  await until(page, () => window.__DC.events.race);
+  await page.click('#btnDrive'); await page.click('#modeCards [data-mode=race]'); await page.click('#skyCards [data-sky=sunset]'); await page.click('#playGo');
+  // read in the same instant as the start, before any frame is drawn: slow devices show that moment for longest
+  const first = await page.evaluate(() => { document.getElementById('missionStart').click(); const on = id => !document.getElementById(id).classList.contains('hidden'); return [on('raceHud'), on('nos'), on('countdown'), document.getElementById('rhPos').textContent, document.getElementById('rhLap').textContent, document.getElementById('money').textContent]; });
+  assert.deepStrictEqual(first, [true, true, true, '4', '1/2', '15,000']);
   assert.strictEqual(await page.textContent('#rhPos'), '4'); assert.ok(await page.isVisible('#raceHud') && await page.isVisible('#nos'));
   assert.strictEqual(await page.evaluate(() => window.__DC.rivals().length), 3);
   await until(page, () => window.__DC.events.race && window.__DC.events.race.cars.every(c => c.speed > 3));
