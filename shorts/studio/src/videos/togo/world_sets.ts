@@ -30,7 +30,7 @@ export const line = (b: Batch, m: THREE.Material, a: THREE.Vector3, c: THREE.Vec
 };
 const hash = (i: number, s = 0) => { const v = Math.sin(i * 127.1 + s * 311.7) * 43758.5453; return v - Math.floor(v); };
 const rep = (t: THREE.Texture) => { t.wrapS = t.wrapT = THREE.RepeatWrapping; return t; };
-export type Refs = { nightGlows: THREE.Mesh[]; water: THREE.MeshLambertMaterial[]; waterTex: THREE.Texture[]; floes: Floe[]; glass: THREE.Object3D[]; broken: THREE.Object3D[]; veil: THREE.Object3D[]; zones: { x: number; g: THREE.Group }[] };
+export type Refs = { nightGlows: THREE.Mesh[]; water: THREE.MeshLambertMaterial[]; waterTex: THREE.Texture[]; floes: Floe[]; sheet?: THREE.Group; glass: THREE.Object3D[]; broken: THREE.Object3D[]; veil: THREE.Object3D[]; zones: { x: number; g: THREE.Group }[] };
 /** one plate of the sea ice at the beach: its centre, its distance from the first crack, a random seed */
 export type Floe = { m: THREE.Mesh; x: number; z: number; d: number; s: number };
 
@@ -207,7 +207,7 @@ const logM = () => lam("logM", () => ({ map: rep(logTex()) }));
 /** a paned window on a wall facing +z (or -z with s = -1): lit or dark */
 const win = (b: Batch, x: number, y: number, z: number, w: number, hh: number, s: number, lit: boolean, frame = "#e8e0cc") => {
   const f = col(frame), t = 0.07, zz = (a: number, c: number): [number, number] => (s > 0 ? [z + a, z + c] : [z - c, z - a]);
-  const [p0, p1] = zz(0, 0.11), [f0, f1] = zz(0.02, 0.17);
+  const [p0, p1] = zz(0, 0.08), [f0, f1] = zz(0.02, 0.32);
   bx(b, lit ? lam("winLit", () => ({ color: "#ffd27a", emissive: "#d88a2a", emissiveIntensity: 0.75 })) : col("#3c4c66"), x - w / 2, y, p0, x + w / 2, y + hh, p1);
   bx(b, f, x - w / 2 - t, y - t, f0, x + w / 2 + t, y, f1); bx(b, f, x - w / 2 - t, y + hh, f0, x + w / 2 + t, y + hh + t, f1); for (const q of [-w / 2 - t / 2, 0, w / 2 + t / 2]) bx(b, f, x + q - t / 2, y, f0, x + q + t / 2, y + hh, f1); bx(b, f, x - w / 2, y + hh / 2 - t / 2, f0, x + w / 2, y + hh / 2 + t / 2, f1);
   bx(b, snowPure(), x - w / 2 - 0.06, y, f1 - (s > 0 ? 0 : 0.17), x + w / 2 + 0.06, y + 0.07, f1 + (s > 0 ? 0.1 : 0) );
@@ -232,7 +232,8 @@ const logHouse = (b: Batch, x0: number, x1: number, z0: number, z1: number, hh: 
   snowRoof(b, x0, x1, z0, z1, hh, 1.7);
   bx(b, col("#7a5a48"), x1 - 1.4, hh + 0.3, (z0 + z1) / 2 - 0.35, x1 - 0.7, hh + 2.7, (z0 + z1) / 2 + 0.35); bx(b, snowPure(), x1 - 1.45, hh + 2.7, (z0 + z1) / 2 - 0.4, x1 - 0.65, hh + 2.85, (z0 + z1) / 2 + 0.4);
 };
-const door = (b: Batch, x: number, z: number, c: string) => { bx(b, col("#e8e0cc"), x - 0.62, 0, z, x + 0.62, 2.3, z + 0.12); bx(b, col(c), x - 0.5, 0, z + 0.02, x + 0.5, 2.18, z + 0.22); bx(b, col("#d8b050"), x + 0.32, 1.0, z + 0.2, x + 0.4, 1.12, z + 0.3); };
+// a deep frame round a set-back door: jumps of 0.25 m, so the ink on it is one steady line, not dashes
+const door = (b: Batch, x: number, z: number, c: string) => { const f = col("#e8e0cc"); for (const s of [-1, 1]) bx(b, f, x + s * 0.57 - 0.07, 0, z, x + s * 0.57 + 0.07, 2.18, z + 0.32); bx(b, f, x - 0.64, 2.18, z, x + 0.64, 2.32, z + 0.32); bx(b, col(c), x - 0.5, 0, z, x + 0.5, 2.18, z + 0.07); bx(b, col("#d8b050"), x + 0.3, 1.0, z + 0.07, x + 0.4, 1.12, z + 0.3); };
 const hills = (b: Batch, cx: number, cz: number, n: number, d0: number, d1: number, seed: number, skip?: (a: number) => boolean) => { for (let i = 0; i < n; i++) { const a = (i / n) * Math.PI * 2 + 0.2 * hash(i, seed), d = d0 + (d1 - d0) * hash(i, seed + 1); if (skip?.(a)) continue; const r = 90 + 80 * hash(i, seed + 2);
   b.add(new THREE.SphereGeometry(r, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2).scale(1.4, 0.32 + 0.3 * hash(i, seed + 3), 0.8).translate(cx + Math.cos(a) * d, -3, cz + Math.sin(a) * d), col(["#cfdaea", "#c2d0e4", "#dbe4f0"][i % 3])); } };
 const lampPost = (b: Batch, g: THREE.Group, refs: Refs, x: number, z: number, hh = 3.4, always = false) => { line(b, col("#22262c"), V(x, 0, z), V(x, hh, z), 0.06, 8); b.add(new THREE.CylinderGeometry(0.14, 0.09, 0.3, 8).translate(x, hh + 0.12, z), col("#22262c")); b.add(new THREE.ConeGeometry(0.24, 0.2, 8).translate(x, hh + 0.62, z), col("#22262c")); const gl = glow(g, x, hh + 0.38, z, 0.14); if (!always) refs.nightGlows.push(gl); };
@@ -275,9 +276,11 @@ export function buildShore(g: THREE.Group, refs: Refs) {
     const L = c.map(([x, z]) => V(x - cx, 0, z - cz)), D = L.map((v) => V(v.x * 0.94, -0.95, v.z * 0.94)), G = new THREE.Group(), bb = new Batch();
     const tq = quad(L[0], L[1], L[2], L[3]); { const pos = tq.attributes.position, uv = tq.attributes.uv; for (let k = 0; k < pos.count; k++) uv.setXY(k, (pos.getX(k) + cx) / 7, (pos.getZ(k) + cz) / 7); }
     bb.add(tq, top); for (let k = 0; k < 4; k++) { const n = (k + 1) % 4; bb.add(quad(D[k], D[n], L[n], L[k]), side); }
-    bb.build(G); const meshes = [...G.children] as THREE.Mesh[]; const holder = new THREE.Mesh(); for (const m of meshes) { m.matrixAutoUpdate = true; holder.add(m); } holder.position.set(cx, 0, cz); g.add(holder);
+    bb.build(G); const meshes = [...G.children] as THREE.Mesh[]; const holder = new THREE.Mesh(); for (const m of meshes) { m.matrixAutoUpdate = true; m.userData.side = m.material === side; holder.add(m); } holder.position.set(cx, 0, cz); g.add(holder);
     refs.floes.push({ m: holder, x: cx, z: cz, d: Math.hypot(cx - 2.5, (cz - 9) * 0.8), s: i * 40 + j });
   }
+  // until it breaks the ice is one flat sheet: plate seams showed as blinking specks from close up
+  { const x1 = X0 + NX * C, z1 = Z0 + NZ * C, sq = quad(V(X0, 0, z1), V(x1, 0, z1), V(x1, 0, Z0), V(X0, 0, Z0)), pos = sq.attributes.position, uv = sq.attributes.uv; for (let k = 0; k < pos.count; k++) uv.setXY(k, pos.getX(k) / 7, pos.getZ(k) / 7); const sb = new Batch(), sg = new THREE.Group(); sb.add(sq, top); sb.build(sg); g.add(sg); refs.sheet = sg; }
   // beyond the plates: a static ice field out to the horizon, with dark water between it and the plates' far edge
   const far = new Batch(); for (const [x0, z0, x1, z1] of [[-900, 69, 900, 1300], [-900, -0.7, X0 - 0.6, 69], [X0 + NX * C + 0.6, -0.7, 900, 69]] as const) far.add(quad(V(x0, -0.06, z1), V(x1, -0.06, z1), V(x1, -0.06, z0), V(x0, -0.06, z0), (x1 - x0) / 7, (z1 - z0) / 7), top);
   for (let i = 0; i < 10; i++) ridgeLine(far, -100 + i * 21, 76 + 8 * hash(i, 1), -84 + i * 21, 78 + 9 * hash(i, 2), 9, 1.4, i + 60);

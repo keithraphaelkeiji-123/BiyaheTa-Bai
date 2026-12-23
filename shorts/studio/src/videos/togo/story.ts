@@ -200,17 +200,17 @@ const S19 = (f: number) => { const L = add(land19(T(f)), 0, 0, -LEAD); return { 
 // 20 behind Seppala and Togo: the sea ice tears apart; crane up
 const S20 = (f: number) => crane(f, 1206, 60, Sh(0.2, 1.6, -8.4), Sh(0.45, 1.35, 6), Sh(0.1, 4.2, -10.6), Sh(0.5, -0.6, 10), 48, 54, -0.03);
 // 21 the ridge: tiny under a huge sky, tracking
-const S21 = (f: number) => { const p = ridge21(T(f)), u = glide((f - 1265) / 80); return { pos: [p[0] + lerp(4.2, 2.6, u), RIDGE_Y + lerp(-0.2, 0.3, u), RIDGE_Z + lerp(21, 17.5, u)] as V3, look: [p[0] + 2.45, RIDGE_Y + lerp(3.6, 2.7, u), RIDGE_Z] as V3, fov: 50, roll: 0.03 } as Shot; };
+const S21 = (f: number) => { const p = ridge21(T(f)), u = glide((f - 1265) / 80); return { pos: [p[0] + lerp(4.2, 2.6, u), RIDGE_Y + lerp(-0.2, 0.3, u), RIDGE_Z + lerp(23, 20.5, u)] as V3, look: [p[0] + 2.45, RIDGE_Y + lerp(3.6, 2.7, u), RIDGE_Z] as V3, fov: 50, roll: 0.03 } as Shot; };
 // 22 the roadhouse: a done musher, a done team
 const S22 = (f: number) => dolly(Tr(ROADH + 0.8, 1.25, -1.5), Tr(ROADH - 0.02, 1.0, -7.4), pushK(f, 1346, 0.0022), { fov: 48, roll: -0.03 });
 // 23 Balto out of the dark
-const S23 = (f: number) => { const L = add(balto23(T(f)), LEAD, 0, 0), u = glide((f - 1424) / 76); return { pos: add(L, lerp(4.6, 2.05, u), lerp(1.0, 0.66, u) + shake(f, 0.014), lerp(1.9, 0.7, u)), look: add(L, -0.9, 0.76, -0.1), fov: 48, roll: lerp(-0.06, 0.03, u) } as Shot; };
+const S23 = (f: number) => { const L = add(balto23(T(f)), LEAD, 0, 0), u = glide((f - 1424) / 76); return { pos: add(L, lerp(4.6, 2.05, u), lerp(1.0, 0.66, u) + shake(f, 0.014), lerp(1.9, 0.7, u)), look: add(L, -1.0, 0.76, -0.1), fov: 48, roll: lerp(-0.06, 0.03, u) } as Shot; };
 // 24 the gust: the sled goes over, the package flies toward us
-const S24 = (f: number) => { const x = sled24(T(f))[0] + 0.2; return { pos: [x + 0.9, lerp(1.3, 1.1, smooth((f - 1504) / 40)) + shake(f, f > T_FLIP * FPS && f < T_FLIP * FPS + 24 ? 0.05 : 0.012), 10.2] as V3, look: [x, 1.05, 0.6] as V3, fov: 50, roll: lerp(0.02, 0.07, smooth((f - 1504) / 40)) } as Shot; };
+const S24 = (f: number) => { const x = sled24(T(f))[0] - 0.1; return { pos: [x + 0.9, lerp(1.3, 1.1, smooth((f - 1504) / 40)) + shake(f, f > T_FLIP * FPS && f < T_FLIP * FPS + 24 ? 0.05 : 0.012), 11.3] as V3, look: [x, 1.05, 0.6] as V3, fov: 50, roll: lerp(0.02, 0.07, smooth((f - 1504) / 40)) } as Shot; };
 // 25 he digs, facing us, snow flying
 const S25 = (f: number) => dolly(add(DIG, 0.8, 1.15, 3.1), add(DIG, 0.0, 0.8, 0), pushK(f, 1590, 0.004), { fov: 44, roll: -0.04 });
 // 26 macro: bare hands in the snow
-const S26 = (f: number) => dolly(add(DIG, 0.0, 1.3, 2.35), add(DIG, 0.0, 0.24, 0.7), pushK(f, 1650, 0.003), { fov: 42, roll: 0.03 });
+const S26 = (f: number) => dolly(add(DIG, 0.0, 1.3, 2.6), add(DIG, 0.0, 0.26, 0.7), pushK(f, 1650, 0.003), { fov: 42, roll: 0.03 });
 // 27 Front Street before dawn: Balto leads them in
 const S27 = (f: number) => run([
   { f: 1714, s: () => crane(f, 1714, 50, Nm(-2.6, 4.6, -0.6), Nm(0, 2.0, 24), Nm(-1.7, 1.4, 2.6), Nm(0, 1.1, 13), 50, 48, 0.02) },
@@ -220,12 +220,12 @@ const S28 = (f: number) => dolly(Rm(1, 0.12, 1.68, 1.55), Rm(1, 0.0, 1.26, -0.2)
 // 29 the unveiling
 const S29 = (f: number) => crane(f, 1852, 98, Pk(-2.2, 1.5, 11.6), Pk(0.0, 1.7, 0), Pk(-0.5, 2.2, 8.8), Pk(0.0, ROCK + 0.15, 0), 48, 48, 0.02);
 // 30 the hero: low, against the sky
-const S30 = (f: number) => dolly(Pk(0.9, 0.8, 5.8), Pk(0.36, ROCK + 0.45, 0), pushK(f, 1950, 0.0018), { fov: 50, roll: -0.05 });
+const S30 = (f: number) => dolly(Pk(0.9, 0.8, 5.8), Pk(0.36, ROCK + 0.02, 0), pushK(f, 1950, 0.0018), { fov: 50, roll: -0.05 });
 // 31 2001: the little park
 const S31 = (f: number) => crane(f, 2024, 76, Pk(SEW - 3.0, 3.2, 10.6), Pk(SEW + 0.0, 1.5, 0), Pk(SEW - 0.4, 1.45, 7.2), Pk(SEW + 0.04, PED + 0.4, 0), 48, 46, 0.02);
 // 32 the final image: low beside the bronze; tilt up to the sky and settle
 const S32 = (f: number) => run([
-  { f: 2100, s: (g) => dolly(Pk(SEW + 0.0, 1.1, 5.5), Pk(SEW - 0.02, PED + 0.55, 0), pushK(g, 2100, 0.002), { fov: 46, roll: 0.03 }) },
+  { f: 2100, s: (g) => dolly(Pk(SEW + 0.0, 1.1, 5.5), Pk(SEW - 0.02, PED + 0.92, 0), pushK(g, 2100, 0.002), { fov: 46, roll: 0.03 }) },
   { f: 2134, dur: 70, s: (g) => dolly(Pk(SEW + 0.2, 0.7, 5.8), Pk(SEW + 0.02, PED + 1.5, 0), pushK(g, 2134, 0.001), { fov: 50, roll: 0 }) }], f);
 
 const CAMS: Record<number, Key[]> = Object.fromEntries([S1, S2, S3, S4, S5, S6, S7, S8, S9, S10, S11, S12, S13, S14, S15, S16, S17, S18, S19, S20, S21, S22, S23, S24, S25, S26, S27, S28, S29, S30, S31, S32].map((S, i) => [i + 1, [{ f: SHOTS[i].a, s: S }]]));

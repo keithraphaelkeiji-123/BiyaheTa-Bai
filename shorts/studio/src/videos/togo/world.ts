@@ -210,11 +210,13 @@ export class World {
     const smashed = s.set === "trail" && t >= T_WINDOW - 0.6; // the puppy goes through the window
     for (const g2 of this.refs.glass) g2.visible = !smashed; for (const g2 of this.refs.broken) g2.visible = smashed;
     if (s.set === "trail") for (const z of this.refs.zones) z.g.visible = id !== 21 && Math.abs(cam.position.x - TRAIL[0] - z.x) < 75;
+    if (s.set === "shore" && this.refs.sheet) this.refs.sheet.visible = id !== 20;
     if (s.set === "shore") for (const fl of this.refs.floes) {
+      fl.m.visible = id === 20; if (id !== 20) continue;
       // the sheet tears from the first crack outward: each plate shrinks from its neighbours, drops, rocks and drifts off
       const u = id === 20 ? Math.max(0, t - breakAt(fl.d)) : 0, k = smooth(u / 0.9), a = fl.s * 2.4, heave = Math.exp(-u * 1.1) * (u > 0 ? 1 : 0);
       fl.m.position.set(fl.x + k * 0.5 * Math.cos(a) + 0.05 * u * (fl.x > 0 ? 1 : -1), -0.16 * k + 0.7 * heave * Math.sin(u * 5.5) * smooth(u * 5) + 0.05 * k * Math.sin(t * 2 + a), fl.z + k * 0.5 * Math.sin(a) + 0.16 * u);
-      fl.m.scale.set(1 - 0.12 * k, 1, 1 - 0.12 * k);
+      fl.m.scale.set(1 - 0.12 * k, 1, 1 - 0.12 * k); for (const c of fl.m.children) if (c.userData.side) c.visible = u > 0;
       fl.m.rotation.set(k * 0.05 * Math.sin(t * 1.9 + a) + 0.42 * heave * Math.sin(u * 5 + 0.3) * Math.sin(a), k * 0.09 * Math.sin(a * 1.7), k * 0.05 * Math.cos(t * 1.7 + a) + 0.42 * heave * Math.sin(u * 5) * Math.cos(a));
     }
     for (const wt of this.refs.waterTex) wt.offset.set((t * 0.004) % 1, (t * 0.0016) % 1);
