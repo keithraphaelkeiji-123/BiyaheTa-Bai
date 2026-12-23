@@ -1,5 +1,37 @@
 # DRIFT CITY changelog (newest first)
 
+## 0.9.6 — Real cars, real surfaces, real music
+
+**What changed**
+
+- **Game: all five cars rebuilt**
+  - They used to share one body shape. Now each has its own: a sleek fastback (Rondo), a small round-eyed coupe (Kaze), a low wedge (Shiro), a boxy GT (Tsurugi) and a long muscle car (Raiden).
+  - Each has its own headlights, grille, tail lights, bumpers, badge and wheel design, and they follow the curves of the body.
+  - Flames shoot from the exhausts when you change up hard.
+- **Game: photo surfaces:** real photos of asphalt, brick, plaster, concrete, paving and grass (Poly Haven, free to use). They add only about 290 KB. If they can't load, the game paints its own instead.
+- **Game: music and sound**
+  - A radio with three original songs: Lantern Street, Wet Asphalt and Redline. Press N for the next song; the switch and volume are in Settings > Audio.
+  - A turbo whistle, and a crackle and sigh when you change gear.
+- **Game: new garage showroom** with a ceiling of glowing hexagons, a floor that mirrors the car, tool cabinets and neon.
+- **Docs and tools:** credits for the photos (in the game and in `web/assets/textures/LICENSE.txt`), and `tools/make-textures.py` to make them again.
+
+**Bugs found and fixed**
+
+- Older bug: the wet-road mirror switched hidden effects back on in every frame, so effects that should be off were still drawn.
+- The visible body of some cars was shorter than the size used for crashes. Now they match.
+- Found while building this, before release: a dark triangle in the cockpit window, and music that was too quiet.
+
+**Tests**
+
+- 61 logic tests and 31 browser tests pass on this machine. New: the songs, the five body shapes, the photos (and starting without them), the radio and the flames.
+- GitHub build: BUILDRESULT
+
+**Not done / not checked**
+
+- Nobody has listened to the music on real speakers yet. I checked its notes and loudness by measurement only.
+- Speed on a real phone or graphics card is still not measured.
+- Cars don't show dents yet, and the roads are still flat.
+
 ## 0.9.5 — The big graphics update
 
 **What changed**

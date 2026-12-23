@@ -518,6 +518,23 @@ await test('photo surfaces: all of them load from the game itself; if they canno
   assert.deepStrictEqual(await p2.evaluate(() => [window.__DC.photos, window.__DC.errors.length]), [0, 0]);
 });
 
+await test('radio and exhaust: music starts with the game, N changes the song, the switch stops it; flames only on a hard gear change', async () => {
+  const { page } = await open({ settings: { quality: 1 } });
+  await drive(page);
+  await until(page, () => window.__DC.audio.music && window.__DC.audio.music.playing);
+  const first = await page.evaluate(() => window.__DC.audio.music.song); await page.keyboard.press('KeyN');
+  assert.notStrictEqual(await page.evaluate(() => window.__DC.audio.music.song), first);
+  await page.waitForTimeout(1500);
+  const lit = () => page.evaluate(() => { let n = 0; window.__DC.model.body.traverse(o => { if (o.name === 'flames' && o.visible) n++; }); return n; });
+  assert.strictEqual(await lit(), 0, 'flames while standing still');
+  await page.evaluate(() => { window.__lit = 0; const m = window.__DC.model, f = m.flame; m.flame = () => { window.__lit++; f(); }; window.__DC_INPUT = { throttle: 1 }; });
+  await until(page, () => window.__lit > 0);
+  await page.evaluate(() => { window.__DC_INPUT = null; });
+  await page.keyboard.press('Escape'); await page.click('#btnSettingsPause'); await page.click('.tabList [data-tab="audio"]'); await page.uncheck('#setMusic');
+  assert.strictEqual(await page.evaluate(() => window.__DC.audio.music.playing), false);
+  assert.deepStrictEqual(page.errors, []);
+});
+
 console.log(`\n${passed} passed, ${failed} failed`);
 await browser.close(); server.close();
 if (failed) process.exitCode = 1;

@@ -18,6 +18,8 @@ import { createTraffic, collidePair } from '../web/js/core/traffic.js';
 import { createPeds } from '../web/js/core/peds.js';
 import { PART_IDS, buyPart, partPrice, levelsOf, tuned, sellCar, sellPrice, buyGlow } from '../web/js/core/upgrades.js';
 import { createWeather, updateWeather, weatherSky, wetGrip, WET_LOSS } from '../web/js/core/weather.js';
+import { SONGS, BARS, songAt } from '../web/js/core/music.js';
+import { loftBody } from '../web/js/vehicles/car-shape.js';
 import { rng } from '../web/js/core/rng.js';
 import { driveEvent } from './bot.mjs';
 
@@ -617,6 +619,28 @@ test('street life: machines, tables and shelters stand on sidewalks, clear of wa
     if (p.type === 'bus') for (const t of world7.trees) assert.ok(Math.hypot(t.x - p.x, t.z - p.z) > 2, 'a tree grows through a bus shelter');
   }
   for (const L of world7.lanternStreets) assert.ok(L.to - L.from > 20);
+});
+
+test('the radio: three songs with drums, bass, melody and quiet starts; every note is in a sensible range', () => {
+  assert.strictEqual(SONGS.length, 3);
+  for (const S of SONGS) {
+    const seen = { kick: 0, snare: 0, hat: 0, bass: 0, arp: 0, lead: 0, pad: 0 };
+    for (let k = 0; k < BARS * 16; k++) { const e = songAt(S, k); assert.ok(!e.end); for (const n in seen) if (e[n]) seen[n]++; for (const m of [e.bass, e.arp, e.lead, ...(e.pad || [])]) assert.ok(!m || (m >= 28 && m <= 96), `${S.name}: note ${m}`); }
+    for (const n in seen) assert.ok(seen[n] > 20, `${S.name} has little ${n}`);
+    assert.ok(songAt(S, BARS * 16).end); assert.ok(!songAt(S, 0).kick);
+  }
+});
+test('car bodies: five different shapes, closed at both ends, the right way out, and the size the physics uses', () => {
+  const seen = new Set();
+  for (const id of CAR_IDS) {
+    const spec = CARS[id], { geometry, P } = loftBody(spec, 60); geometry.computeBoundingBox(); const b = geometry.boundingBox, p = geometry.attributes.position, n = geometry.attributes.normal;
+    seen.add([b.max.y, b.max.z, b.min.z].map(v => v.toFixed(2)).join());
+    assert.ok(Math.abs((b.max.x - b.min.x) - spec.width) < 0.08, `${id} width ${b.max.x - b.min.x}`); assert.ok(Math.abs((b.max.z - b.min.z) - spec.length) < 0.12, `${id} length ${b.max.z - b.min.z} vs ${spec.length}`);
+    assert.strictEqual(new Set(geometry.groups.map(g => g.materialIndex)).size, 5);
+    let out = 0, all = 0; for (let i = 0; i < p.count; i += 7) { const x = p.getX(i), y = p.getY(i) - 0.55, z = p.getZ(i) / 2.4; all++; if (x * n.getX(i) + y * n.getY(i) + z * n.getZ(i) > -0.12) out++; }
+    assert.ok(out / all > 0.9, `${id}: ${Math.round(out / all * 100)} % faces outward`); assert.ok(P.roof(-0.3) > 1.2);
+  }
+  assert.strictEqual(seen.size, 5);
 });
 
 console.log(`\n${passed} passed, ${failed} failed`);

@@ -90,6 +90,7 @@ float wetNoise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0
       clip.multiplyScalar(2 / clip.dot(q));
       e[2] = clip.x; e[6] = clip.y; e[10] = clip.z + 1 - 0.003; e[14] = clip.w;
       // draw it (no new shadows, no fog changes; the roads and ground decals are left out)
+      const was = hidden.map(o => o.visible);   // (some of them are hidden anyway: leave those hidden)
       for (const o of hidden) o.visible = false;
       const shadowAuto = renderer.shadowMap.autoUpdate; renderer.shadowMap.autoUpdate = false;
       const tm = renderer.toneMapping; renderer.toneMapping = THREE.NoToneMapping;
@@ -97,7 +98,7 @@ float wetNoise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0
       renderer.setRenderTarget(rt); renderer.clear(); renderer.render(scene, mirror);
       renderer.setRenderTarget(old);
       renderer.toneMapping = tm; renderer.shadowMap.autoUpdate = shadowAuto;
-      for (const o of hidden) o.visible = true;
+      hidden.forEach((o, i) => { o.visible = was[i]; });
     }
   };
 }

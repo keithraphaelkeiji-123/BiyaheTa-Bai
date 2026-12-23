@@ -50,6 +50,7 @@ Later stages add missions, car damage, hills and an Android app.
 | Change camera | C (or V) | 🎥 | Y |
 | Start the event you stopped at | E or Enter | START | B |
 | Map | M | 🗺 | |
+| Next song | N | Settings > Audio | |
 | Reset car onto the nearest road (anywhere, including the ring) | R | ↺ | Back/Select |
 | Pause | ESC (or P) | ❚❚ | Start |
 
@@ -60,7 +61,7 @@ the rear out (power oversteer).
 ## How it is built (architecture)
 
 - **No build step, no game engine.** Plain JavaScript modules plus **three.js 0.187** (the 3D library, a copy
-  in `web/vendor/`, about 940 KB). Nothing is downloaded from the internet while playing.
+  in `web/vendor/`, about 940 KB). Nothing is downloaded from other websites while playing.
 - **Own car physics instead of a general physics engine.** General engines (Rapier, Cannon, Ammo) give
   "a box on springs". Making those drift well needs a lot of hidden tuning and adds a 1–2 MB download. Racing
   games use a dedicated vehicle model instead, and that is what this is (`core/vehicle.js`):
@@ -146,6 +147,10 @@ driftcity/
     js/world/textures.js    asphalt, sidewalks, building fronts, shop fronts... painted in code
     js/world/sky.js         sky, sun, shadows, sky reflections
     js/world/post.js        camera effects (bloom, colour grading, sun rays, neon streaks, lens rain drops)
+    js/vehicles/car-shape.js the body of each car as one smooth skin (from `body` in core/cars.js)
+    js/vehicles/car-face.js paints the faces and tails: lamps, grille, plate, bumper
+    js/core/music.js        the radio: three songs played by code
+    assets/textures/        photo surfaces (Poly Haven, CC0; made by tools/make-textures.py)
     js/vehicles/car-model.js the 3D car with its cockpit; parked cars
     js/camera/cameras.js    chase and cockpit cameras
     vendor/                 three.js
