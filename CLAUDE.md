@@ -103,10 +103,18 @@
      no static "weather" shots (its storm-approach shot was a still, blurry cloud bank: give it a character reacting,
      wind, flags, a moving camera); keep captions off faces in close-ups (frame the face above the caption line);
      every character must be doing something with a prop, not just standing and pointing at the camera.
+  15. FASTER RENDERS, NO FREEZES (Dec 2026): use `shorts/studio/src/StillCanvas.tsx` in every new video (copy the ShotView in
+     Smalls.tsx), never ThreeCanvas: it draws each frame exactly once (checked pixel for pixel against the old one) and
+     never leaves a render handle open, which was the cause of frozen frames. About 1 s per frame at the standard settings.
+  16. CHECK MANY FRAMES IN ONE PAGE: pass `"frames":[...]` to speed.mjs (the world is built once) instead of single stills.
+     Before the render look at 2 frames of every shot, then 8 consecutive frames of every shot with a blink map.
+  17. FAR WINDOWS AND THIN TRIMS: 3D window bars 60 m or more away blink (Togo's hospital). Paint them on one plane with their
+     outline in the texture; paint shallow trims as a dark strip. Back views need hair on the head and no buttons, or the
+     head reads as a blank face. Props held on a cord or rope must touch the hand and whatever they hang from.
 - Never repeat a topic. Done already: the Emu War and the Great Hanoi Rat Hunt (the user made them themselves), plus every title on the
   shelf (The Lake That Went Down the Drain, Strong, The Sweetest Disaster, Twice, Miss Unsinkable, The Bridge That
   Fell for a Song, The Dancing Plague, The Great Stink, Tarrare's Spy Mission, The Pig War, the Boston horse flu fire, the
-  Great Moon Hoax, Mike the Headless Chicken, the War of the Bucket, Dagen H, Acoustic Kitty, The Toledo War). Check
+  Great Moon Hoax, Mike the Headless Chicken, the War of the Bucket, Dagen H, Acoustic Kitty, The Toledo War, Togo, Robert Smalls). Check
   shorts/shorts_shelf.html too.
 
 ## When the user sends a historical YouTube Shorts script (their own process, follow exactly)
