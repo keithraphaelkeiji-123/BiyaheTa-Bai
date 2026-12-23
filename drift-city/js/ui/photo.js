@@ -13,8 +13,8 @@ export function applyLook(d, [s, c]) {
   }
 }
 
-/** opts: canvas (the game picture), camera, city, car(): your car, grab(fn): calls fn right after the next frame is drawn, close() */
-export function createPhoto({ canvas, camera, city, car, grab, close }) {
+/** opts: canvas (the game picture), camera, city, car(): your car, grab(fn): calls fn right after the next frame is drawn, close(), say(text): a short message */
+export function createPhoto({ canvas, camera, city, car, grab, close, say = () => {} }) {
   let on = false, a = 2.6, e = 0.16, dist = 6, fov = 50, look = 'normal', touches = new Map(), pinch = 0;
   const box = $('photo');
   const show = () => { canvas.style.filter = on && look !== 'normal' ? css(LOOKS[look]) : ''; for (const b of $('phLooks').children) b.classList.toggle('on', b.dataset.v === look); };
@@ -40,6 +40,14 @@ export function createPhoto({ canvas, camera, city, car, grab, close }) {
     g.fillStyle = '#ff3fa4'; g.fillText('CITY', w - s, h - s * 0.6); const cw = g.measureText('CITY ').width; g.fillStyle = '#fff'; g.fillText('DRIFT', w - s - cw, h - s * 0.6);
     const url = c.toDataURL('image/jpeg', 0.93); $('phShot').src = url; $('phSave').href = url; $('phDone').classList.remove('hidden');
   });
+  // inside a Claude artifact a plain download link does nothing: there the page has to ask Claude to save the file
+  let saver = null; try { window.claude?.use?.('downloads').then(d => { saver = d; }, () => {}); } catch (e) { /* an ordinary web page */ }
+  $('phSave').onclick = ev => {
+    if (!saver) return;                       // the link does the work
+    ev.preventDefault();
+    const raw = atob($('phShot').src.split(',')[1]), bytes = new Uint8Array(raw.length); for (let i = 0; i < raw.length; i++) bytes[i] = raw.charCodeAt(i);
+    saver.save({ filename: 'drift-city.jpg', data: new Blob([bytes], { type: 'image/jpeg' }) }).then(() => say('Photo saved'), er => { if (er && er.code !== 'declined') say('Saving is not possible here: hold the picture instead'); });
+  };
   const api = {
     get on() { return on; },
     open() { on = true; fov = 50; $('phLens').value = 50; dist = 6; e = 0.16; a = car().yaw + 2.6; look = 'normal'; box.classList.add('show'); $('phDone').classList.add('hidden'); show(); },
