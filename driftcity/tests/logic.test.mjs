@@ -333,10 +333,10 @@ test('skid marks and smoke: rolling leaves nothing; sliding, the handbrake and h
 });
 
 test('stage 2 settings: time of day and minimap are saved and checked', () => {
-  assert.strictEqual(DEFAULTS.time, 'cycle'); assert.strictEqual(DEFAULTS.minimap, true);
+  assert.strictEqual(DEFAULTS.time, 'night', 'the neon night look by default'); assert.strictEqual(DEFAULTS.minimap, true);
   assert.strictEqual(cleanSettings({ time: 'night', minimap: false }).time, 'night');
   assert.strictEqual(cleanSettings({ time: 'night', minimap: false }).minimap, false);
-  assert.strictEqual(cleanSettings({ time: 'midnight' }).time, 'cycle');
+  assert.strictEqual(cleanSettings({ time: 'midnight' }).time, 'night');
 });
 
 // ---------------- the neon update: cars, drift score, money, garage ----------------
