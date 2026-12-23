@@ -402,7 +402,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     }
     case 6: {
       P(1, { ...SMW, back: true, skin: "#2c2024" } as Outfit, "smwb", L(0, PHF, 3.9), stand("neutral", { prop: "hold", tilt: 3 * steering }), { blob: false }); guns();
-      P(16, { ...MATE(0), back: true } as Outfit, "m0b", L(-1.5, DK, 14.5), stand("neutral", { headTilt: 0.05 }), { blob: false }); flyers(L(0, 0, 0)[0] + 3, 11, L(0, 0, 40)[2], 4, 8, "#f4f0ea", 1.2);
+      P(16, { ...MATE(0), back: true, skin: "#4a3020" } as Outfit, "m0b", L(-1.5, DK, 14.5), stand("neutral", { headTilt: 0.05 }), { blob: false }); flyers(L(0, 0, 0)[0] + 3, 11, L(0, 0, 40)[2], 4, 8, "#f4f0ea", 1.2);
       break;
     }
     case 7: {
@@ -496,11 +496,11 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       veh("cannon", "#34323e", Ft(26.2, TT.PAR, -3.6), -Math.PI / 2); break;
     }
     case 23: {
-      P(40, { ...SOLD, back: true } as Outfit, "solb", Ft(25.15, TT.PAR, -2.85), stand("neutral", { wave: 0.6 + 0.4 * Math.sin(t * 8), headTilt: 0.05 })); helm(SMC, "smc", stand("stern", { prop: "hold" })); guns();
+      P(40, { ...SOLD, back: true, skin: "#5a3a26" } as Outfit, "solb", Ft(25.15, TT.PAR, -2.85), stand("neutral", { wave: 0.6 + 0.4 * Math.sin(t * 8), headTilt: 0.05 })); helm(SMC, "smc", stand("stern", { prop: "hold" })); guns();
       P(17, CREW(0), "c0", L(-1.2, DK, 13.8), stand("nervous", { prop: "hold" }), { blob: false }); break;
     }
-    case 24: { helm(SMC, "smc", stand(ex<Expr>(t, [0, "relief"], [T_FOG - 1.2, "nervous"], [T_FOG - 0.3, "shock"]), { prop: t > 45.6 ? "salute" : "hold", headTilt: 0.08 })); P(17, CREW(0), "c0", L(0.76, PHF, 2.8), stand(ex<Expr>(t, [0, "smile"], [45.6, "shock"]), { headTilt: -0.12 }), { blob: false }); fogBank(3); break; }
-    case 25: { veh("union", "", TT.UN, Math.PI / 2); P(17, { ...CREW(0), back: true } as Outfit, "c0b", L(-0.6, DK, 16.6), stand("neutral", { prop: "point" }), { blob: false }); usFlag(); fogBank(2); break; }
+    case 24: { helm(SMC, "smc", stand(ex<Expr>(t, [0, "relief"], [T_FOG - 1.2, "nervous"], [T_FOG - 0.3, "shock"]), { prop: t > 45.6 ? "salute" : "hold", headTilt: 0.08 })); P(17, CREW(0), "c0", L(0.7, PHF, 2.8), stand(ex<Expr>(t, [0, "smile"], [45.6, "shock"]), { headTilt: -0.12 }), { blob: false }); fogBank(3); break; }
+    case 25: { veh("union", "", TT.UN, Math.PI / 2); P(17, { ...CREW(0), back: true, skin: "#2c2024" } as Outfit, "c0b", L(-0.6, DK, 16.6), stand("neutral", { prop: "point" }), { blob: false }); usFlag(); fogBank(2); break; }
     case 26: {
       veh("union", "", TT.UN, Math.PI / 2); usFlag(); PORTX.forEach((x, i) => { const k = smooth((t - (T_AIM - 0.15 + 0.11 * i)) / 0.25); veh("muzzle", "", Un(x, 2.12, -3.3 - 1.5 * k), Math.PI); });
       for (const [i, x] of [[0, -3.0], [1, -1.0], [2, 1.2], [3, 3.4]] as const) P(50 + i, i === 1 ? UCAP : USN(i), i === 1 ? "uc" : `u${i}`, Un(x, 3.0, -3.55), stand(ex<Expr>(t, [0, "shock"], [T_AIM + 0.1 * i, "angry"]), { prop: i % 2 ? "point" : "salute", headTilt: 0.08 * Math.sin(t * 5 + i) }), { blob: false });

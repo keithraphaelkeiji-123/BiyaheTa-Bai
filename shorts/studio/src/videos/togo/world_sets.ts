@@ -210,7 +210,7 @@ const win = (b: Batch, x: number, y: number, z: number, w: number, hh: number, s
   const [p0, p1] = zz(0, 0.08), [f0, f1] = zz(0.02, 0.32);
   bx(b, lit ? lam("winLit", () => ({ color: "#ffd27a", emissive: "#d88a2a", emissiveIntensity: 0.75 })) : col("#3c4c66"), x - w / 2, y, p0, x + w / 2, y + hh, p1);
   bx(b, f, x - w / 2 - t, y - t, f0, x + w / 2 + t, y, f1); bx(b, f, x - w / 2 - t, y + hh, f0, x + w / 2 + t, y + hh + t, f1); for (const q of [-w / 2 - t / 2, 0, w / 2 + t / 2]) bx(b, f, x + q - t / 2, y, f0, x + q + t / 2, y + hh, f1); bx(b, f, x - w / 2, y + hh / 2 - t / 2, f0, x + w / 2, y + hh / 2 + t / 2, f1);
-  bx(b, snowPure(), x - w / 2 - 0.06, y, f1 - (s > 0 ? 0 : 0.17), x + w / 2 + 0.06, y + 0.07, f1 + (s > 0 ? 0.1 : 0) );
+  bx(b, snowPure(), x - w / 2 - 0.13, y, f1 - (s > 0 ? 0 : 0.17), x + w / 2 + 0.13, y + 0.07, f1 + (s > 0 ? 0.1 : 0) );
 };
 /** a gabled roof along x with a thick snow blanket */
 const snowRoof = (b: Batch, x0: number, x1: number, z0: number, z1: number, y: number, rise: number) => {
