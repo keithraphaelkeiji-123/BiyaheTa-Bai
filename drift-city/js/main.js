@@ -17,6 +17,8 @@ import { makeTextures } from './world/textures.js';
 import { buildCity } from './world/city3d.js';
 import { buildOutskirts } from './world/outskirts3d.js';
 import { buildNeon } from './world/neon.js';
+import { buildStreetLife } from './world/streetlife.js';
+import { createLampLights, createGroundShadows } from './world/lamplight.js';
 import { createTyreFx } from './world/tyre-fx.js';
 import { createSky } from './world/sky.js';
 import { createPost } from './world/post.js';
@@ -50,14 +52,15 @@ addEventListener('error', e => G.errors.push(String(e.message || e)));
 
 function progress(p, text) { $('loadBar').style.width = Math.round(p * 100) + '%'; if (text) $('loadText').textContent = text; }
 const frame = () => new Promise(r => requestAnimationFrame(() => setTimeout(r, 0)));
-const TITLE_HOUR = 18.7;                       // the title screen is always at sunset, like a poster
-const TITLE_SPOT = { x: 14, z: -332, yaw: 0 }; // on the harbour yard, looking across the ring at downtown
+const TITLE_HOUR = 21.5;                       // the title screen is always at night, in the neon
+const TITLE_SPOT = { x: 0.6, z: 14, yaw: 0.62 };  // sideways across the lantern street, as if caught in a slide
 
 async function boot() {
   // ---- renderer ----
   const canvas = $('view');
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: quality >= 1, powerPreference: 'high-performance' });
-  const pixelRatio = () => Math.min(devicePixelRatio || 1, [1, 1.5, 2][quality]) * settings.scale;
+  let autoScale = 1;   // with Auto graphics the picture gets a little softer instead of slower (see the loop)
+  const pixelRatio = () => Math.min(devicePixelRatio || 1, [1, 1.5, 2][quality]) * settings.scale * autoScale;
   renderer.setPixelRatio(pixelRatio());
   renderer.setSize(innerWidth, innerHeight, false);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -78,6 +81,7 @@ async function boot() {
   const neon = buildNeon(scene, city, quality);
   progress(0.6, 'Paving the ring road and the harbour…'); await frame();
   const outskirts3d = buildOutskirts(scene, city, T, quality);
+  const streetlife = buildStreetLife(scene, city, quality);
   progress(0.72, 'Parking the cars…'); await frame();
   buildParked(scene, CARS.rondo, city.parked, quality);
   progress(0.82, 'Preparing your car…'); await frame();
@@ -106,12 +110,13 @@ async function boot() {
   const traffic3d = createTraffic3d(scene, traffic, quality);
   const peds = createPeds(city, { count: [20, 44, 80][quality] }), peds3d = createPeds3d(scene, peds, quality);
   const events3d = createEvents3d(scene);
+  const lampLights = createLampLights(scene, city, quality), groundShadows = createGroundShadows(scene, traffic);
   const garage = createGarage(renderer, sky.env, quality);
 
   let hour = TITLE_HOUR, lampsNow = 0;
   const applySky = () => {
     const s = weatherSky(skyAt(hour), weather); sky.set(s); lampsNow = s.lamps;
-    world3d.setNight(s.lamps); outskirts3d.setNight(s.lamps); neon.setNight(s.lamps); model.setNight(s.lamps);
+    world3d.setNight(s.lamps); outskirts3d.setNight(s.lamps); neon.setNight(s.lamps); streetlife.setNight(s.lamps); model.setNight(s.lamps);
     renderer.toneMappingExposure = s.exposure;
     return s;
   };
@@ -135,7 +140,7 @@ async function boot() {
   progress(0.95, 'Warming up the engine…'); await frame();
   renderer.compile(scene, camera);
   model.update(car, 0);
-  Object.assign(G, { city, scene, camera, world3d, tyres, sky, neon, garage, rain, sparks, spray, reflect, post, weather, traffic, traffic3d, peds, peds3d, events3d });
+  Object.assign(G, { city, scene, camera, world3d, tyres, sky, neon, garage, rain, sparks, spray, reflect, post, weather, traffic, traffic3d, peds, peds3d, events3d, streetlife, lampLights });
   G.wet = wet;
   Object.defineProperty(G, 'car', { get: () => car });
   Object.defineProperty(G, 'model', { get: () => model });
@@ -495,6 +500,16 @@ async function boot() {
   }
 
   // ---- the loop ----
+  let slowT = 0, slowN = 0, wasRunning = false;
+  /** Auto graphics: if two seconds in a row run below 42 frames a second, draw fewer pixels (down to 55 %) */
+  function keepSmooth(raw, running) {
+    if (settings.quality !== 'auto' || settings.fps === 30 || autoScale <= 0.55 || !running || !wasRunning) { slowT = slowN = 0; wasRunning = running; return; }
+    slowT += Math.min(raw, 0.5); slowN++;   // (one long hiccup does not count as slow; hiccup after hiccup does)
+    if (slowT < 2) return;
+    if (slowN / slowT < 42) { autoScale = Math.max(0.55, autoScale * 0.87); renderer.setPixelRatio(pixelRatio()); resize(); }
+    slowT = slowN = 0;
+  }
+  G.autoScale = () => autoScale;
   let last = performance.now(), time = 0, lightClock = 0, fpsN = 0, fpsT = 0, skyT = 0, budget = 0;
   G.fps = 0;
   function loop(now) {
@@ -503,6 +518,7 @@ async function boot() {
     last = now;
     // optional FPS limit: skip frames until enough time has passed
     if (settings.fps) { budget += dt; if (budget < 1 / settings.fps - 0.002) return; dt = budget; budget = 0; }
+    keepSmooth(dt, G.state === 'driving' && !paused);
     dt = Math.min(0.1, dt);
     fpsN++; fpsT += dt; if (fpsT > 1) { G.fps = fpsN / fpsT; fpsN = 0; fpsT = 0; if (settings.showFps) $('fps').textContent = Math.round(G.fps) + ' FPS'; }
     time += dt;
@@ -529,14 +545,17 @@ async function boot() {
       if (settings.minimap) minimap.draw(car, false, mapMarks());
       hud(dt);
     } else if (G.state === 'title') {
-      // the title shot: low behind the car, looking past it at the skyline (slowly swaying)
-      const a = car.yaw + Math.PI + 0.55 + Math.sin(time * 0.15) * 0.12;
-      camera.position.set(car.x + Math.sin(a) * 6.2, 1.25, car.z + Math.cos(a) * 6.2);
-      camera.lookAt(car.x + Math.sin(car.yaw) * 6, 1.6, car.z + Math.cos(car.yaw) * 6);
-      if (camera.fov !== 48) { camera.fov = 48; camera.updateProjectionMatrix(); }
-      model.update(car, 0);
+      // the title shot: low in front of the car, front wheels turned into the slide, the lantern street running
+      // away behind it (slowly swaying)
+      const a = 0.1 + Math.sin(time * 0.15) * 0.1, X = TITLE_SPOT.x, Z = TITLE_SPOT.z;
+      camera.position.set(X + Math.sin(a) * 6.6 - 0.6, 0.95, Z + Math.cos(a) * 6.6);
+      camera.lookAt(X + 0.75, 1.75, Z - 4);
+      if (camera.fov !== 52) { camera.fov = 52; camera.updateProjectionMatrix(); }
+      model.update({ ...car, x: X, z: Z, yaw: TITLE_SPOT.yaw, y: 0, steer: -0.42, spec: car.spec }, 0);
       lightClock += dt; traffic.update(dt, lightClock, null);
     }
+    sky.uniforms.uTime.value = time;
+    lampLights.update(car, lampsNow); groundShadows.update(car, G.state !== 'garage');
     world3d.updateSignals(lightClock);
     if (G.state !== 'garage') { traffic3d.update(time, skyNow.night); peds3d.group.visible = events3d.group.visible = G.state === 'driving'; if (G.state === 'driving') { peds3d.update(weather.rain); events3d.update(events.run, time); } }
     outskirts3d.update(time, dt);

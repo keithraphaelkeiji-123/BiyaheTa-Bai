@@ -256,7 +256,14 @@ export function carMaterials(quality, paint = '#d8312a', finish = 'gloss') {
 }
 
 /** one wheel: tyre (lathe), rim with five spokes, centre cap; the hub spins, the brake stays still */
-function wheel(spec, M, left) {
+function wheel(spec, M, left, simple) {
+  if (simple) {   // traffic and parked cars: tyre, rim and five spokes, about 200 triangles instead of thousands
+    const R = spec.wheelRadius, pivot = new THREE.Group(), hub = new THREE.Group(), s = left ? 1 : -1; pivot.add(hub);
+    hub.add(new THREE.Mesh(new THREE.CylinderGeometry(R, R, 0.24, 18).rotateZ(Math.PI / 2), M.under));
+    const dish = new THREE.Mesh(new THREE.CylinderGeometry(R * 0.68, R * 0.68, 0.01, 16).rotateZ(Math.PI / 2), M.trim); dish.position.x = s * 0.121; hub.add(dish);
+    for (let k = 0; k < 5; k++) hub.add(new THREE.Mesh(new THREE.BoxGeometry(0.014, R * 0.62, 0.05).translate(s * 0.127, R * 0.33, 0).rotateX(k / 5 * Math.PI * 2), M.rim));
+    return { pivot, hub };
+  }
   const R = spec.wheelRadius, W = 0.255, r = R * 0.71;   // low-profile tyres on big rims
   const pivot = new THREE.Group();   // steers
   const hub = new THREE.Group();     // spins
@@ -467,7 +474,7 @@ export function buildCar(spec, opts = {}) {
   // wheels
   const wheels = [];
   for (const [z, front] of [[P.a, true], [-P.b, false]]) for (const s of [1, -1]) {
-    const w = wheel(spec, M, s > 0);
+    const w = wheel(spec, M, s > 0, opts.simpleWheels);
     // wheels flush with the fenders (a proper stance), not tucked inside the body
     w.pivot.position.set(s * (P.halfW - 0.135), spec.wheelRadius, z);
     root.add(w.pivot);
@@ -654,7 +661,7 @@ export function buildParked(scene, spec, list, quality) {
   const PAINTS = ['#e6e6e3', '#1b1c1f', '#7a7d82', '#2c4f7c', '#8b1d1d', '#c9c2b0', '#365b45', '#b38a2e', '#4a4f57', '#f0f0ee'];
   const M = carMaterials(quality >= 2 ? 1 : 0, '#ffffff');
   M.paint.vertexColors = true; M.tail.emissiveIntensity = 0.15;
-  const proto = buildCar(spec, { quality: 0, interior: false, materials: M });
+  const proto = buildCar(spec, { quality: 0, interior: false, materials: M, simpleWheels: true });
   proto.root.updateMatrixWorld(true);
   const buckets = new Map();
   const m4 = new THREE.Matrix4(), col = new THREE.Color();

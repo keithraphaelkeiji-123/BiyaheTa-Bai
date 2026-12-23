@@ -34,7 +34,7 @@ export function sunDirection(hour) {
 // key moments: hour, sky top / middle / horizon, sun colour, sun strength, sky light, ground light, sky light
 // strength, exposure
 const KEYS = [
-  { h: 0, top: '#07051a', mid: '#140d34', hor: '#34204e', sun: '#9fb4ff', sunI: 0.0, hemiS: '#3e3678', hemiG: '#24182c', hemiI: 0.5, exp: 1.25 },
+  { h: 0, top: '#04050f', mid: '#0a0d22', hor: '#251a38', sun: '#9fb4ff', sunI: 0.0, hemiS: '#2f3f78', hemiG: '#2a1c26', hemiI: 0.42, exp: 1.25 },
   { h: 5.2, top: '#08122a', mid: '#18284a', hor: '#3a3d58', sun: '#ffb27a', sunI: 0.0, hemiS: '#3a4a72', hemiG: '#22222a', hemiI: 0.5, exp: 1.2 },
   { h: 6.3, top: '#3a5a8c', mid: '#8b94b4', hor: '#f3a774', sun: '#ffb27a', sunI: 1.4, hemiS: '#8ea4cc', hemiG: '#6a5a50', hemiI: 1.0, exp: 1.12 },
   { h: 8.5, top: '#3d74c0', mid: '#8fb8e0', hor: '#e6dccb', sun: '#fff0d8', sunI: 2.8, hemiS: '#c4daf2', hemiG: '#968672', hemiI: 1.6, exp: 1.05 },
@@ -42,8 +42,8 @@ const KEYS = [
   { h: 16.5, top: '#3f6fb0', mid: '#86aed4', hor: '#f1cfa4', sun: '#ffe2b8', sunI: 3.1, hemiS: '#c4daf2', hemiG: '#9a8670', hemiI: 1.8, exp: 1.12 },
   { h: 18.3, top: '#3a3f86', mid: '#b07aa8', hor: '#ff8a5a', sun: '#ff9a50', sunI: 2.2, hemiS: '#a6a4c4', hemiG: '#7a5a48', hemiI: 1.25, exp: 1.15 },
   { h: 19.3, top: '#1c1a52', mid: '#5a3a7a', hor: '#d0608a', sun: '#ff7a40', sunI: 0.3, hemiS: '#5a5e86', hemiG: '#3a3038', hemiI: 0.7, exp: 1.2 },
-  { h: 20.4, top: '#08061c', mid: '#171038', hor: '#3a2252', sun: '#9fb4ff', sunI: 0.0, hemiS: '#3e3678', hemiG: '#24182c', hemiI: 0.5, exp: 1.25 },
-  { h: 24, top: '#07051a', mid: '#140d34', hor: '#34204e', sun: '#9fb4ff', sunI: 0.0, hemiS: '#3e3678', hemiG: '#24182c', hemiI: 0.5, exp: 1.25 }
+  { h: 20.4, top: '#050612', mid: '#0c0f27', hor: '#2a1c3c', sun: '#9fb4ff', sunI: 0.0, hemiS: '#2f3f78', hemiG: '#2a1c26', hemiI: 0.42, exp: 1.25 },
+  { h: 24, top: '#04050f', mid: '#0a0d22', hor: '#251a38', sun: '#9fb4ff', sunI: 0.0, hemiS: '#2f3f78', hemiG: '#2a1c26', hemiI: 0.42, exp: 1.25 }
 ];
 const hex = s => [parseInt(s.slice(1, 3), 16) / 255, parseInt(s.slice(3, 5), 16) / 255, parseInt(s.slice(5, 7), 16) / 255];
 const mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);

@@ -7,7 +7,7 @@ import * as THREE from '../../vendor/three.module.js';
 
 const SKY_VERT = `varying vec3 vDir; void main() { vDir = normalize(position); vec4 p = modelViewMatrix * vec4(position, 1.0); gl_Position = projectionMatrix * p; gl_Position.z = gl_Position.w; }`;
 const SKY_FRAG = `
-uniform vec3 uSun, uMoon, uTop, uMid, uHorizon, uSunCol; uniform float uSunSize, uStars, uDay;
+uniform vec3 uSun, uMoon, uTop, uMid, uHorizon, uSunCol; uniform float uSunSize, uStars, uDay, uCloud, uTime; uniform vec3 uCityGlow; uniform sampler2D tCloud;
 varying vec3 vDir;
 float hash(vec3 p) { p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
 void main() {
@@ -31,10 +31,30 @@ void main() {
     float m = max(dot(d, uMoon), 0.0);
     c += vec3(0.9, 0.92, 1.0) * (smoothstep(0.99955, 0.9997, m) * 3.0 + pow(m, 300.0) * 0.25) * uStars;
   }
+  // clouds: a drifting layer high above, lit by the sun by day and from below by the city at night
+  if (h > 0.015) {
+    vec2 p = d.xz / (h + 0.14) * 0.16; float k = uTime * 0.0012;
+    float n = texture2D(tCloud, p + k).r * 0.62 + texture2D(tCloud, p * 2.7 - k * 1.7).r * 0.27 + texture2D(tCloud, p * 6.1 + k).r * 0.11;
+    float lit = texture2D(tCloud, p + k + uSun.xz * 0.02).r * 0.62 + 0.19;                    // thicker towards the sun: in shade
+    float cover = smoothstep(0.66 - uCloud * 0.42, 0.9 - uCloud * 0.38, n) * smoothstep(0.015, 0.16, h);
+    vec3 day = mix(uHorizon * 1.05 + 0.08, vec3(1.0, 0.98, 0.95) * (0.75 + 0.45 * uDay), smoothstep(0.1, -0.12, lit - n)) + uSunCol * pow(s, 6.0) * 0.5 * up;
+    vec3 dark = uCityGlow * (0.55 + 0.75 * n) * mix(1.6, 0.55, smoothstep(0.0, 0.5, h));
+    c = mix(c, mix(dark, day, smoothstep(0.02, 0.4, uDay + up * 0.25)), cover * 0.88);
+  }
   // below the horizon: city haze
   c = mix(c, uHorizon * 0.92, smoothstep(0.0, -0.08, h));
   gl_FragColor = vec4(c, 1.0);
 }`;
+
+/** soft tileable noise for the clouds */
+function cloudNoise() {
+  const S = 256, d = new Uint8Array(S * S), f = new Float32Array(S * S); let amp = 0.5, tot = 0;
+  for (let n = 4; n <= 64; n *= 2) { const g = []; for (let i = 0; i < n * n; i++) { const x = Math.sin(i * 127.1 + n * 311.7) * 43758.5453; g.push(x - Math.floor(x)); }
+    for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) { const u = x / S * n, v = y / S * n, a = u | 0, b = v | 0, s = (u - a) ** 2 * (3 - 2 * (u - a)), t = (v - b) ** 2 * (3 - 2 * (v - b)), q = (i, j) => g[(j % n) * n + (i % n)]; f[y * S + x] += amp * ((q(a, b) * (1 - s) + q(a + 1, b) * s) * (1 - t) + (q(a, b + 1) * (1 - s) + q(a + 1, b + 1) * s) * t); }
+    tot += amp; amp *= 0.55; }
+  for (let i = 0; i < d.length; i++) d[i] = Math.max(0, Math.min(255, (f[i] / tot - 0.5) * 420 + 128));
+  const t = new THREE.DataTexture(d, S, S, THREE.RedFormat); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.needsUpdate = true; return t;
+}
 
 export const SUN_DIR = new THREE.Vector3(-0.62, 0.36, 0.7).normalize();
 
@@ -43,7 +63,7 @@ export function createSky(scene, renderer, quality) {
     uSun: { value: SUN_DIR.clone() }, uMoon: { value: new THREE.Vector3(0.5, 0.6, -0.4).normalize() },
     uTop: { value: new THREE.Color('#3f6fb0') }, uMid: { value: new THREE.Color('#86aed4') },
     uHorizon: { value: new THREE.Color('#f1cfa4') }, uSunCol: { value: new THREE.Color('#ffd49a') },
-    uSunSize: { value: 0.99965 }, uStars: { value: 0 }, uDay: { value: 1 }
+    uSunSize: { value: 0.99965 }, uCloud: { value: 0.35 }, uTime: { value: 0 }, uCityGlow: { value: new THREE.Color('#3b2350') }, tCloud: { value: cloudNoise() }, uStars: { value: 0 }, uDay: { value: 1 }
   };
   const dome = new THREE.Mesh(new THREE.SphereGeometry(1, 32, 16), new THREE.ShaderMaterial({ vertexShader: SKY_VERT, fragmentShader: SKY_FRAG, uniforms, side: THREE.BackSide, depthWrite: false }));
   dome.scale.setScalar(2500); dome.frustumCulled = false; dome.renderOrder = -1;
@@ -108,12 +128,13 @@ export function createSky(scene, renderer, quality) {
       uniforms.uMoon.value.fromArray(sky.moonDir).normalize();
       uniforms.uTop.value.fromArray(sky.top); uniforms.uMid.value.fromArray(sky.mid); uniforms.uHorizon.value.fromArray(sky.horizon);
       uniforms.uSunCol.value.fromArray(sky.sunColor);
+      uniforms.uCloud.value = 0.36 + 0.64 * (sky.cloud || 0);
       uniforms.uStars.value = sky.stars ?? sky.night; uniforms.uDay.value = sky.day;
       // the main light: the sun by day, the moon (dim and blue) at night, blended through dusk
       const sunUp = Math.max(0, Math.min(1, sky.sunDir[1] / 0.06));
       if (sunUp > 0.02) { lightDir.fromArray(sky.sunDir); sun.color.fromArray(sky.sunColor); sun.intensity = sky.sunIntensity * sunUp; }
       else { lightDir.fromArray(sky.moonDir).normalize(); sun.color.set('#9fb6ff'); sun.intensity = 0.35 * sky.night; }
-      hemi.color.fromArray(sky.hemiSky); hemi.groundColor.fromArray(sky.hemiGround); hemi.intensity = sky.hemiIntensity;
+      hemi.color.fromArray(sky.hemiSky); hemi.groundColor.fromArray(sky.hemiGround); hemi.intensity = sky.hemiIntensity * (quality ? 1 : 1 + 0.9 * sky.night);   // (Low has no real lamp light: a little more from the sky)
       scene.fog.color.fromArray(sky.horizon).multiplyScalar(0.95);
       // night haze: the glow of the city hangs in the air, closer in
       scene.fog.near = 160 - 100 * sky.night; scene.fog.far = fogFar - 330 * sky.night;

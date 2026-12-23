@@ -31,6 +31,8 @@ uniform sampler2D tReflect; uniform float uWet, uStrength; uniform vec2 uTexel; 
 float wetHash(vec2 p) { return fract(sin(dot(p, vec2(41.3, 289.1))) * 43758.5); }
 float wetNoise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
   return mix(mix(wetHash(i), wetHash(i + vec2(1, 0)), f.x), mix(wetHash(i + vec2(0, 1)), wetHash(i + vec2(1, 1)), f.x), f.y); }`)
+        // large soft patches of lighter, worn and darker, newer asphalt: the road never looks tiled
+        .replace('#include <map_fragment>', '#include <map_fragment>\ndiffuseColor.rgb *= 0.74 + 0.36 * wetNoise(vWetPos.xz * 0.045) + 0.2 * wetNoise(vWetPos.xz * 0.31 + 7.0);')
         .replace('#include <opaque_fragment>', `
 {
   // puddles: some patches of the road are wetter (mirror-like) than others

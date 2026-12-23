@@ -59,8 +59,31 @@ void main() {
   }
   gl_FragColor = vec4(sum / 40.0, 1.0);
 }`;
+// Ambient shading: corners, the foot of walls, under cars and ledges get less light. For each pixel, look at a
+// ring of points round it (in 3D, worked out from the depth picture): the more of them stand in front, the darker.
+const AO = `
+uniform sampler2D tDepth; uniform mat4 uProjInv; uniform vec2 uProj; uniform vec2 uTexel; varying vec2 vUv;
+vec3 at(vec2 uv) { vec4 p = uProjInv * vec4(vec3(uv, texture2D(tDepth, uv).r) * 2.0 - 1.0, 1.0); return p.xyz / p.w; }
+float hash(vec2 p) { return fract(52.9829189 * fract(dot(p, vec2(0.06711056, 0.00583715)))); }
+void main() {
+  vec3 p = at(vUv); if (-p.z > 90.0) { gl_FragColor = vec4(1.0); return; }
+  // the surface direction, from the nearer neighbour on each side (clean edges)
+  vec3 l = p - at(vUv - vec2(uTexel.x, 0.0)), r = at(vUv + vec2(uTexel.x, 0.0)) - p, d = p - at(vUv - vec2(0.0, uTexel.y)), u = at(vUv + vec2(0.0, uTexel.y)) - p;
+  vec3 n = normalize(cross(abs(l.z) < abs(r.z) ? l : r, abs(d.z) < abs(u.z) ? d : u));
+  float R = 1.1, sum = 0.0, a = hash(gl_FragCoord.xy) * 6.2832;
+  vec2 rad = min(uProj * R / -p.z * 0.5, vec2(0.18));
+  for (int i = 0; i < 12; i++) {
+    float f = (float(i) + 0.5) / 12.0; a += 2.39996;
+    vec3 v = at(vUv + vec2(cos(a), sin(a)) * rad * f) - p; float q = dot(v, v);
+    sum += max(0.0, dot(v, n) - 0.03 - 0.002 * -p.z) / (q + 0.05) * smoothstep(R * R * 1.6, 0.0, q);
+  }
+  gl_FragColor = vec4(vec3(clamp(1.0 - sum / 12.0 * 1.7, 0.0, 1.0)), 1.0);
+}`;
+const AO_BLUR = `
+uniform sampler2D tSrc; uniform vec2 uTexel; varying vec2 vUv;
+void main() { float s = 0.0; for (int x = -2; x < 2; x++) for (int y = -2; y < 2; y++) s += texture2D(tSrc, vUv + (vec2(x, y) + 0.5) * uTexel).r; gl_FragColor = vec4(vec3(s / 16.0), 1.0); }`;
 const FINAL = `
-uniform sampler2D tScene, tBloom, tRays;
+uniform sampler2D tScene, tBloom, tRays, tAO; uniform float uAO;
 uniform float uExposure, uBloom, uRays, uSat, uContrast, uVignette, uGrain, uTime, uWarm, uCool, uBlur, uStreak, uRain;
 uniform vec2 uRes;
 varying vec2 vUv;
@@ -105,6 +128,7 @@ void main() {
     c.r = mix(c.r, texture2D(tScene, uv + d * 0.6).r, 0.5);
     c.b = mix(c.b, texture2D(tScene, uv - d * 0.6).b, 0.5);
   }
+  c *= mix(1.0, texture2D(tAO, uv).r, uAO * smoothstep(3.0, 0.6, max(c.r, max(c.g, c.b))));   // (lamps and neon keep their light)
   c *= 1.0 + wet * 0.12;                  // drops catch a little extra light
   vec3 bl = texture2D(tBloom, uv).rgb;
   c += min(bl, vec3(6.0)) * uBloom;
@@ -122,7 +146,7 @@ void main() {
   // grading in light (before tone mapping): warm highlights at golden hour, cool shadows at night
   float l = dot(c, vec3(0.2126, 0.7152, 0.0722));
   c *= mix(vec3(1.0), vec3(1.10, 1.0, 0.86), uWarm * smoothstep(0.05, 1.2, l));
-  c *= mix(vec3(1.0), vec3(0.9, 0.84, 1.18), uCool);   // night: cool with a purple lean (neon city)
+  c *= mix(vec3(1.0), mix(vec3(0.86, 0.92, 1.2), vec3(1.05, 0.96, 0.98), smoothstep(0.02, 0.5, l)), uCool);   // night: blue shadows, warm lights
   c = aces(c);
   // vibrance: dull colours get more colour, already strong ones are left alone (no neon skin)
   float g = dot(c, vec3(0.2126, 0.7152, 0.0722));
@@ -146,6 +170,9 @@ export function createPost(renderer, scene, camera, level) {
   if (!(renderer.extensions.has('EXT_color_buffer_float') || renderer.extensions.has('EXT_color_buffer_half_float'))) return null;
   const opts = { type: THREE.HalfFloatType, depthBuffer: false, magFilter: THREE.LinearFilter, minFilter: THREE.LinearFilter };
   const sceneRT = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: level >= 2 ? 4 : 0 });
+  // High graphics: keep the depth of the picture too, for the ambient shading (drawn at half size)
+  const ao = level >= 2; if (ao) sceneRT.depthTexture = new THREE.DepthTexture(1, 1, THREE.UnsignedIntType);
+  const aoRT = ao ? [0, 1].map(() => new THREE.WebGLRenderTarget(1, 1, { minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, depthBuffer: false })) : null;
   const LEVELS = level >= 2 ? 6 : 5;
   const down = [], up = [];
   for (let i = 0; i < LEVELS; i++) { down.push(new THREE.WebGLRenderTarget(1, 1, opts)); up.push(new THREE.WebGLRenderTarget(1, 1, opts)); }
@@ -157,7 +184,11 @@ export function createPost(renderer, scene, camera, level) {
   const downM = mat(DOWN, { tSrc: { value: null }, uTexel: { value: new THREE.Vector2() } });
   const upM = mat(UP, { tSrc: { value: null }, tAdd: { value: null }, uTexel: { value: new THREE.Vector2() } });
   const raysM = mat(RAYS, { tSrc: { value: null }, uSun: { value: new THREE.Vector2() }, uAspect: { value: 1 } });
+  const white = new THREE.DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1); white.needsUpdate = true;
+  const aoM = ao ? mat(AO, { tDepth: { value: sceneRT.depthTexture }, uProjInv: { value: new THREE.Matrix4() }, uProj: { value: new THREE.Vector2() }, uTexel: { value: new THREE.Vector2() } }) : null;
+  const aoBlurM = ao ? mat(AO_BLUR, { tSrc: { value: null }, uTexel: { value: new THREE.Vector2() } }) : null;
   const finalM = mat(FINAL, {
+    tAO: { value: ao ? aoRT[1].texture : white }, uAO: { value: ao ? 0.85 : 0 },
     tScene: { value: sceneRT.texture }, tBloom: { value: null }, tRays: { value: black },
     uExposure: { value: 1 }, uBloom: { value: level >= 2 ? 0.24 : 0.2 }, uRays: { value: 0 }, uSat: { value: 1.18 }, uContrast: { value: 1.05 },
     uVignette: { value: 0.32 }, uBlur: { value: 0 }, uStreak: { value: 0 }, uRain: { value: 0 }, uGrain: { value: level >= 2 ? 0.018 : 0 }, uTime: { value: 0 }, uWarm: { value: 0 }, uCool: { value: 0 }, uRes: { value: new THREE.Vector2() }
@@ -172,6 +203,7 @@ export function createPost(renderer, scene, camera, level) {
     const w = Math.max(1, size.x), h = Math.max(1, size.y);
     sceneRT.setSize(w, h);
     for (let i = 0; i < LEVELS; i++) { const k = 2 ** (i + 1); down[i].setSize(Math.max(1, Math.round(w / k)), Math.max(1, Math.round(h / k))); up[i].setSize(down[i].width, down[i].height); }
+    if (ao) for (const t of aoRT) t.setSize(Math.max(1, w >> 1), Math.max(1, h >> 1));
     raysRT.setSize(Math.max(1, Math.round(w / 4)), Math.max(1, Math.round(h / 4)));
     finalM.uniforms.uRes.value.set(w, h);
   }
@@ -188,6 +220,11 @@ export function createPost(renderer, scene, camera, level) {
       // the 3D world, into the HDR picture (tone mapping happens at the end, in FINAL)
       const tm = renderer.toneMapping; renderer.toneMapping = THREE.NoToneMapping;
       renderer.setRenderTarget(sceneRT); renderer.render(scene, camera);
+      if (ao) {
+        const e = camera.projectionMatrix.elements;
+        aoM.uniforms.uProjInv.value.copy(camera.projectionMatrixInverse); aoM.uniforms.uProj.value.set(e[0], e[5]); aoM.uniforms.uTexel.value.set(1 / sceneRT.width, 1 / sceneRT.height);
+        pass(aoM, aoRT[0]); aoBlurM.uniforms.tSrc.value = aoRT[0].texture; aoBlurM.uniforms.uTexel.value.set(1 / aoRT[0].width, 1 / aoRT[0].height); pass(aoBlurM, aoRT[1]);
+      }
       // bloom: bright parts, shrunk step by step and grown back, each step adding a wider glow
       bright.uniforms.tSrc.value = sceneRT.texture; bright.uniforms.uTexel.value.set(1 / sceneRT.width, 1 / sceneRT.height);
       bright.uniforms.uThreshold.value = 1.0 + look.night * 0.4;

@@ -49,7 +49,7 @@ export function buildOutskirts(scene, world, T, quality) {
   const grassMat = std({ map: tex(T.grass, 700, (1800 - HARBOUR.quay) / 5), roughness: 1, color: '#c8d8b0' });
   // (it stops at the quay line: south of it is the sea, lower down)
   const north = 1800, south = HARBOUR.quay - 2.6;
-  add(new THREE.PlaneGeometry(3500, north - south).rotateX(-Math.PI / 2).translate(0, -0.03, (north + south) / 2), grassMat, false, true);
+  add(new THREE.PlaneGeometry(3500, north - south, 24, 16).rotateX(-Math.PI / 2).translate(0, -0.03, (north + south) / 2), grassMat, false, true);
 
   // ---- the ring highway (asphalt strip) and its markings ----
   const asphalt = std({ map: tex(T.asphalt, 1, 1), roughnessMap: tex(T.asphaltRough, 1, 1), roughness: 1 });

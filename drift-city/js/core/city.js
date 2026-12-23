@@ -128,6 +128,31 @@ export function createCity(seed = 7, opts = {}) {
       }
     }
   }
+  // things along the sidewalks (their own dice, so adding them moved nothing else): machines, tables and flower
+  // boxes stand against the buildings, behind the people walking; bins, hydrants and bus shelters by the kerb
+  const props = [], pr = rng(seed + 500);
+  const alongSide = (b, side, t, inset) => side === 0 ? { x: b.x0 + t, z: b.z0 + inset, ry: Math.PI } : side === 1 ? { x: b.x0 + t, z: b.z1 - inset, ry: 0 } : side === 2 ? { x: b.x0 + inset, z: b.z0 + t, ry: -Math.PI / 2 } : { x: b.x1 - inset, z: b.z0 + t, ry: Math.PI / 2 };
+  for (const b of blocks) if (b.kind === 'build') for (let side = 0; side < 4; side++) {
+    for (let t = 8; t < BLOCK - 7; t += 5.5) {
+      const r = pr(), type = r < 0.2 ? 'vending' : r < 0.36 ? 'cafe' : r < 0.52 ? 'flowers' : null; if (!type) continue;
+      const n = type === 'vending' && pr() < 0.5 ? 2 : 1;
+      for (let k = 0; k < n; k++) { const p = { type, ...alongSide(b, side, t + k * 1.02, type === 'cafe' ? 3.55 : 3.62) }; props.push(p); if (type !== 'cafe') colliders.push({ x: p.x, z: p.z, r: 0.42, kind: 'prop' }); }
+    }
+    for (const t of [15, 25, 35, 45]) { const r = pr(), type = r < 0.22 ? 'bin' : r < 0.38 ? 'hydrant' : null; if (type) { const p = { type, ...alongSide(b, side, t, 0.75) }; props.push(p); colliders.push({ x: p.x, z: p.z, r: 0.2, kind: 'prop' }); } }
+  }
+  // a bus shelter on every third block side, between two lamps, open towards the road
+  for (const b of blocks) if (b.kind !== 'lot' && (b.i + b.j * 2) % 3 === 0) {
+    // (the first side, from a random one on, where no tree is in the way)
+    const first = Math.floor(pr() * 4), side = [0, 1, 2, 3].map(k => (first + k) % 4).find(k => { const q = alongSide(b, k, 40, 1.15); return !trees.some(t => Math.hypot(t.x - q.x, t.z - q.z) < 2.6); });
+    if (side === undefined) continue;
+    const p = { type: 'bus', ...alongSide(b, side, 40, 1.15) };
+    for (let k = props.length - 1; k >= 0; k--) if (Math.hypot(props[k].x - p.x, props[k].z - p.z) < 2.6) { const q = props[k]; props.splice(k, 1); const c = colliders.findIndex(o => o.kind === 'prop' && o.x === q.x && o.z === q.z); if (c >= 0) colliders.splice(c, 1); }
+    props.push(p);
+    const ex = side < 2 ? 1.8 : 0.72, ez = side < 2 ? 0.72 : 1.8; colliders.push({ x0: p.x - ex, x1: p.x + ex, z0: p.z - ez, z1: p.z + ez, kind: 'bus' });
+  }
+  // streets with paper lanterns strung over them
+  const lanternStreets = [{ axis: 'z', road: 3, from: roadAt(2) + 16, to: roadAt(3) - 14 }, { axis: 'x', road: 2, from: roadAt(3) + 16, to: roadAt(4) - 14 }, { axis: 'z', road: 2, from: roadAt(4) + 16, to: roadAt(5) - 14 }, { axis: 'x', road: 4, from: roadAt(1) + 16, to: roadAt(2) - 14 }];
+
   for (const t of trees) if (!t.noCollide) colliders.push({ x: t.x, z: t.z, r: 0.25 * t.s + 0.08, kind: 'tree' });
 
   // traffic lights on the inner intersections: one post at two opposite corners, arms over the road
@@ -207,7 +232,7 @@ export function createCity(seed = 7, opts = {}) {
     return t;
   }
 
-  return { seed, blocks, buildings, lamps, trees, signals, parked, benches, extras, colliders, nearby, heightAt, blockAt, blocked, spawn, HALF };
+  return { seed, blocks, buildings, lamps, trees, signals, parked, benches, extras, props, lanternStreets, colliders, nearby, heightAt, blockAt, blocked, spawn, HALF };
 }
 
 /**
