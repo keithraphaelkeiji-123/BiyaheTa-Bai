@@ -160,6 +160,26 @@ export function buildCity(scene, city, T, quality) {
       const o = 0.35; trim.box(x0 - o, z0 - o, x1 + o, z1 + o, y - 0.05, y + 0.35, 2, tint.map(t => t * 0.9));
     }
     walls(fac[style], x0, z0, x1, z1, y, base + h, su, sv, tint, ((y - base) / sv) % 1);
+    // balconies on many apartment blocks: a slab and a dark railing every floor, a few per street face
+    if ((style === 'brick' || style === 'concrete') && rand() < 0.55) {
+      const fl = bd.floor, bay = BAY[style];
+      for (let yy = y + fl * 1.0; yy < base + h - fl * 0.8; yy += fl) {
+        for (const [ax, az, bx, bz, nx, nz] of [[x0, z0, x1, z0, 0, -1], [x0, z1, x1, z1, 0, 1], [x0, z0, x0, z1, -1, 0], [x1, z0, x1, z1, 1, 0]]) {
+          const len = Math.hypot(bx - ax, bz - az), n = Math.floor(len / (bay * 2));
+          for (let k = 0; k < n; k += 2) {
+            const t = (k + 0.5) * bay * 2 + bay * 0.5, cx = ax + (bx - ax) * t / len, cz = az + (bz - az) * t / len;
+            const hw2 = bay * 0.42, d = 0.9;
+            const bx0 = nx ? cx + (nx < 0 ? -d : 0) : cx - hw2, bx1 = nx ? cx + (nx > 0 ? d : 0) : cx + hw2;
+            const bz0 = nz ? cz + (nz < 0 ? -d : 0) : cz - hw2, bz1 = nz ? cz + (nz > 0 ? d : 0) : cz + hw2;
+            trim.box(bx0, bz0, bx1, bz1, yy - 0.12, yy, 2, tint.map(t2 => t2 * 0.85));
+            // railing along the outer edge
+            const rx0 = nx ? (nx > 0 ? bx1 - 0.05 : bx0) : bx0, rx1 = nx ? (nx > 0 ? bx1 : bx0 + 0.05) : bx1;
+            const rz0 = nz ? (nz > 0 ? bz1 - 0.05 : bz0) : bz0, rz1 = nz ? (nz > 0 ? bz1 : bz0 + 0.05) : bz1;
+            trim.box(rx0, rz0, rx1, rz1, yy, yy + 1.0, 2, [0.18, 0.18, 0.2]);
+          }
+        }
+      }
+    }
     // a cornice round the top and the roof
     const o = style === 'glass' ? 0.1 : 0.3;
     trim.box(x0 - o, z0 - o, x1 + o, z1 + o, base + h - 0.6, base + h, 2, style === 'glass' ? [0.45, 0.5, 0.55] : tint.map(t => t * 0.82));
@@ -190,7 +210,7 @@ export function buildCity(scene, city, T, quality) {
     if (b.empty) continue;
     const glass = style === 'glass';
     const m = std({ map: T.facade[style], roughnessMap: T.facadeRough[style], metalnessMap: T.facadeRough[style], roughness: 1, metalness: 1, vertexColors: true, envMapIntensity: glass ? 1.2 : 0.9,
-      emissiveMap: T.facadeLit[style], emissive: '#ffffff', emissiveIntensity: 0 });
+      emissiveMap: T.facadeLit[style], emissive: '#ffffff', emissiveIntensity: 0, bumpMap: quality >= 1 ? T.facadeBump[style] : null, bumpScale: 4 });
     windowMats.push(m);
     add(b.geometry(), m, true, true).name = 'buildings-' + style;
   }
