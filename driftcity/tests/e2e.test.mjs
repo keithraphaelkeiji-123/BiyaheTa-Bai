@@ -10,7 +10,7 @@ import { fileURLToPath } from 'node:url';
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../web');
-const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.txt': 'text/plain' };
+const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.txt': 'text/plain', '.webp': 'image/webp' };
 const server = http.createServer((req, res) => {
   const p = path.join(ROOT, decodeURIComponent(req.url.split('?')[0]).replace(/\/$/, '/index.html'));
   if (!p.startsWith(ROOT) || !fs.existsSync(p)) { res.writeHead(404); res.end(); return; }
@@ -504,6 +504,18 @@ await test('auto graphics: a slow device draws fewer pixels to stay smooth; a ch
   await ctx.close(); openContexts.delete(ctx);
   const two = await open({ settings: { quality: 0 } }); await drive(two.page); await two.page.waitForTimeout(5000);
   assert.strictEqual(await two.page.evaluate(() => window.__DC.autoScale()), 1);
+});
+
+await test('photo surfaces: all of them load from the game itself; if they cannot be loaded the game still starts', async () => {
+  const { ctx, page } = await open();
+  assert.strictEqual(await page.evaluate(() => window.__DC.photos), 9);
+  assert.ok(page.requests.filter(u => u.endsWith('.webp')).every(u => u.startsWith(URL)));
+  await ctx.close(); openContexts.delete(ctx);
+  const c2 = await browser.newContext({ viewport: { width: 640, height: 360 } }); openContexts.add(c2);
+  const p2 = await c2.newPage(); await p2.route('**/*.webp', r => r.abort());
+  await p2.addInitScript(() => localStorage.setItem('driftcity.settings', JSON.stringify({ quality: 0, scale: 0.5 })));
+  await p2.goto(URL); await p2.waitForFunction(() => window.__DC && window.__DC.state === 'title', null, { timeout: 90000 });
+  assert.deepStrictEqual(await p2.evaluate(() => [window.__DC.photos, window.__DC.errors.length]), [0, 0]);
 });
 
 console.log(`\n${passed} passed, ${failed} failed`);

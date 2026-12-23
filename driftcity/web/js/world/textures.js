@@ -1,4 +1,4 @@
-// DRIFT CITY: surface textures painted in code (no image downloads): asphalt, sidewalk tiles, grass, building
+// DRIFT CITY: surface textures: photos of real surfaces with windows, frames and signs painted over them in code: asphalt, sidewalk tiles, grass, building
 // fronts (with matching "roughness" pictures so windows shine like glass and walls stay matt), shop fronts, roofs.
 import * as THREE from '../../vendor/three.module.js';
 import { rng } from '../core/rng.js';
@@ -17,7 +17,26 @@ function speckle(g, w, h, rand, n, colors, size = 1.5) {
   for (let i = 0; i < n; i++) { g.fillStyle = colors[(rand() * colors.length) | 0]; const s = rand() * size + 0.5; g.fillRect(rand() * w, rand() * h, s, s); }
 }
 
-export function makeTextures(quality) {
+// ---- photos of real surfaces (Poly Haven, CC0; made ready by tools/make-textures.py) ----
+export const PHOTOS = ['asphalt', 'asphalt-normal', 'brick', 'plaster', 'concrete', 'pavement', 'paving', 'rough', 'grass'];
+/** loads the photos; one that cannot be loaded is left out, and its surface is painted instead */
+export async function loadPhotos() {
+  const inside = globalThis.__DC_PHOTOS || {}, out = {};   // (the one-file copy of the game carries them inside itself)
+  await Promise.all(PHOTOS.map(n => new Promise(done => {
+    const im = new Image(), t = setTimeout(done, 12000); im.onload = () => { out[n] = im; clearTimeout(t); done(); }; im.onerror = () => { clearTimeout(t); done(); };
+    im.src = inside[n] || `assets/textures/${n}.webp`;
+  })));
+  return out;
+}
+/** fills w x h with n x m copies of a photo (mode: how it mixes with what is there); false if there is no photo */
+function lay(g, im, w, h, n, m = n, mode = 'source-over', alpha = 1) {
+  if (!im) return false;
+  g.save(); g.globalCompositeOperation = mode; g.globalAlpha = alpha;
+  for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) g.drawImage(im, i * w / n, j * h / m, w / n + 0.5, h / m + 0.5);
+  g.restore(); return true;
+}
+
+export function makeTextures(quality, P = {}) {
   const rand = rng(11), aniso = quality >= 2 ? 8 : quality >= 1 ? 4 : 1;
   const T = {};
 
@@ -26,10 +45,12 @@ export function makeTextures(quality) {
     const A = quality >= 1 ? 1024 : 512, [c, g] = canvas(A); g.scale(A / 512, A / 512);
     g.fillStyle = '#4b4c50'; g.fillRect(0, 0, 512, 512);
     speckle(g, 512, 512, rand, quality >= 1 ? 60000 : 26000, ['#3e3f43', '#56575b', '#5d5e62', '#46474b', '#66676a', '#404145'], 0.9);
+    lay(g, P.asphalt, 512, 512, 2);
+    if (P['asphalt-normal']) { const [nc, ng] = canvas(1024); lay(ng, P['asphalt-normal'], 1024, 1024, 2); T.asphaltNormal = tex(nc, { srgb: false, aniso }); }
     g.globalAlpha = 0.18;
     for (let i = 0; i < 7; i++) { g.fillStyle = rand() < 0.5 ? '#3c3d40' : '#6a6b6e'; g.beginPath(); g.ellipse(rand() * 512, rand() * 512, 20 + rand() * 60, 12 + rand() * 40, rand() * 3, 0, 7); g.fill(); }
     g.globalAlpha = 0.5; g.strokeStyle = '#1f2022'; g.lineWidth = 1.2;
-    for (let i = 0; i < 4; i++) { g.beginPath(); let x = rand() * 512, y = rand() * 512; g.moveTo(x, y); for (let k = 0; k < 8; k++) { x += (rand() - 0.5) * 40; y += (rand() - 0.5) * 40; g.lineTo(x, y); } g.stroke(); }
+    for (let i = 0; i < (P.asphalt ? 0 : 4); i++) { g.beginPath(); let x = rand() * 512, y = rand() * 512; g.moveTo(x, y); for (let k = 0; k < 8; k++) { x += (rand() - 0.5) * 40; y += (rand() - 0.5) * 40; g.lineTo(x, y); } g.stroke(); }
     g.globalAlpha = 1;
     T.asphalt = tex(c, { aniso });
     // roughness: mostly rough, tar patches slightly smoother
@@ -47,6 +68,7 @@ export function makeTextures(quality) {
     speckle(g, 512, 512, rand, 9000, ['rgba(120,118,112,0.5)', 'rgba(210,208,200,0.5)', 'rgba(90,88,84,0.35)'], 1.4);
     g.strokeStyle = '#8b8780'; g.lineWidth = 3;
     for (let i = 0; i <= n; i++) { g.beginPath(); g.moveTo(i * s, 0); g.lineTo(i * s, 512); g.stroke(); g.beginPath(); g.moveTo(0, i * s); g.lineTo(512, i * s); g.stroke(); }
+    lay(g, P.pavement, 512, 512, 3);
     T.sidewalk = tex(c, { aniso });
   }
   // ---- plaza paving: smaller warm stone tiles in a pattern ----
@@ -60,24 +82,27 @@ export function makeTextures(quality) {
     speckle(g, 512, 512, rand, 6000, ['rgba(110,100,90,0.4)', 'rgba(230,220,200,0.4)'], 1.3);
     g.strokeStyle = '#7d7468'; g.lineWidth = 2;
     for (let i = 0; i <= n; i++) { g.beginPath(); g.moveTo(i * s, 0); g.lineTo(i * s, 512); g.stroke(); g.beginPath(); g.moveTo(0, i * s); g.lineTo(512, i * s); g.stroke(); }
+    lay(g, P.paving, 512, 512, 4);
     T.paving = tex(c, { aniso });
   }
   // ---- concrete (kerb sides, barriers, lot blocks) ----
   {
-    const [c, g] = canvas(256);
+    const [c, g] = canvas(384); g.scale(1.5, 1.5);
     g.fillStyle = '#9d9a94'; g.fillRect(0, 0, 256, 256);
     speckle(g, 256, 256, rand, 7000, ['#8a8781', '#aeaba5', '#7c7a75', '#b8b5ae'], 1.3);
+    lay(g, P.rough, 256, 256, 1);
     T.concrete = tex(c, { aniso });
   }
   // ---- grass ----
   {
-    const [c, g] = canvas(256);
+    const [c, g] = canvas(512); g.scale(2, 2);
     g.fillStyle = '#4f7a32'; g.fillRect(0, 0, 256, 256);
     for (let i = 0; i < 9000; i++) {
       const x = rand() * 256, y = rand() * 256, l = 2 + rand() * 4;
       g.strokeStyle = ['#3f6a26', '#5f8b3b', '#6c9a42', '#46722c', '#7aa54b'][(rand() * 5) | 0];
       g.lineWidth = 1; g.beginPath(); g.moveTo(x, y); g.lineTo(x + (rand() - 0.5) * 2, y - l); g.stroke();
     }
+    lay(g, P.grass, 256, 256, 1);
     T.grass = tex(c, { aniso });
   }
 
@@ -93,17 +118,20 @@ export function makeTextures(quality) {
   T.facade = {}; T.facadeRough = {}; T.facadeLit = {}; T.facadeBump = {};
   for (const [name, f] of Object.entries(FACADES)) {
     const S = quality >= 2 ? 512 : 256, bay = S / 4;
-    const [c, g] = canvas(S), [r, rg] = canvas(S), [lc, lg] = canvas(S);
+    const K = quality >= 1 ? 2 : 1, [c, g] = canvas(S * K), [r, rg] = canvas(S), [lc, lg] = canvas(S);
+    g.scale(K, K);   // (the colour picture is twice as sharp as the others: bricks are small)
     g.fillStyle = f.wall; g.fillRect(0, 0, S, S);
     lg.fillStyle = '#000'; lg.fillRect(0, 0, S, S);   // night: which windows have their lights on
     const [bc, bg] = canvas(S); bg.fillStyle = '#ffffff'; bg.fillRect(0, 0, S, S);   // depth: windows sit back in the wall
     rg.fillStyle = `rgb(${f.wallRough},${f.wallRough},0)`; rg.fillRect(0, 0, S, S);   // r unused, g = roughness, b = metalness
-    if (f.bricks) {
+    if (f.bricks && lay(g, P.brick, S, S, 4)) { /* real bricks */ }
+    else if (f.bricks) {
       const bh = S / 64, bw = S / 22;
       for (let y = 0; y < S; y += bh) for (let x = -((y / bh) % 2) * bw / 2; x < S; x += bw) {
         const d = (rand() * 30 - 15) | 0; g.fillStyle = `rgb(${150 + d},${72 + d / 2},${52 + d / 3})`; g.fillRect(x + 0.6, y + 0.6, bw - 1.2, bh - 1.2);
       }
     } else speckle(g, S, S, rand, S * 12, ['rgba(0,0,0,0.05)', 'rgba(255,255,255,0.06)'], 1.4);
+    if (!f.bricks && name !== 'glass') lay(g, name === 'concrete' ? P.concrete : P.plaster, S, S, name === 'concrete' ? 5 : 4, undefined, 'hard-light', 0.85);
     for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) {
       const x0 = i * bay, y0 = j * bay;
       // floor band (concrete slab) at the bottom of each bay

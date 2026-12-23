@@ -62,6 +62,7 @@ export function buildCity(scene, city, T, quality) {
 
   // ---- the ground: asphalt for the whole city, plain ground beyond the walls ----
   const asphalt = std({ map: T.asphalt, roughnessMap: T.asphaltRough, roughness: 1, color: '#ffffff' });
+  if (T.asphaltNormal && quality >= 1) { asphalt.normalMap = T.asphaltNormal; asphalt.normalScale.set(0.7, 0.7); T.asphaltNormal.repeat.set((2 * HALF + 12) / 8, (2 * HALF + 12) / 8); }
   asphalt.userData.wet = 1;   // the wet-road reflections are added to this (world/wet.js)
   T.asphalt.repeat.set((2 * HALF + 12) / 8, (2 * HALF + 12) / 8); T.asphaltRough.repeat.copy(T.asphalt.repeat);
   const ground = add(new THREE.PlaneGeometry(2 * HALF + 12, 2 * HALF + 12, 16, 16).rotateX(-Math.PI / 2), asphalt);

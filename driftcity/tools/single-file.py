@@ -4,7 +4,7 @@ Usage (repository root):  python3 driftcity/tools/single-file.py [output.html] [
 --artifact: the copy published as a Claude artifact. The artifact page is already sandboxed by claude.ai and adds its
 own helper scripts, so this copy leaves out the page's own security policy (which would block them) and adds a search line.
 Needs esbuild (downloaded by npx the first time): it joins the JavaScript modules into one script."""
-import os, re, subprocess, sys, tempfile
+import base64, json, os, re, subprocess, sys, tempfile
 W = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'web')
 args = [a for a in sys.argv[1:] if a != '--artifact']
 artifact = '--artifact' in sys.argv
@@ -19,7 +19,10 @@ css = open(os.path.join(W, 'css', 'style.css')).read()
 # one file carries its script and styles inline, so the security policy allows inline code (still no network)
 html = html.replace("script-src 'self'; style-src 'self' 'unsafe-inline';", "script-src 'unsafe-inline'; style-src 'unsafe-inline';")
 html = html.replace('<link rel="stylesheet" href="css/style.css">', '<style>\n' + css + '\n</style>')
-html = html.replace('<script type="module" src="js/main.js"></script>', '<script>\n' + js + '\n</script>')
+# the photo textures go inside the file too
+T = os.path.join(W, 'assets', 'textures')
+photos = {f[:-5]: 'data:image/webp;base64,' + base64.b64encode(open(os.path.join(T, f), 'rb').read()).decode() for f in sorted(os.listdir(T)) if f.endswith('.webp')}
+html = html.replace('<script type="module" src="js/main.js"></script>', '<script>window.__DC_PHOTOS = ' + json.dumps(photos) + ';</script>\n<script>\n' + js + '\n</script>')
 if artifact:
     html, n = re.subn(r'<meta http-equiv="Content-Security-Policy"[^>]*>\n', '', html)
     assert n == 1, 'security line changed: update this tool'
