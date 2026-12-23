@@ -3,6 +3,9 @@ import { bundle } from "@remotion/bundler";
 import { renderMedia, selectComposition } from "@remotion/renderer";
 import path from "node:path";
 const [props = "{}", scale = "0.6667", range = "880-885", out = "out/lake/speed.mp4", conc = "1"] = process.argv.slice(2);
+// The container sets SWIFTSHADER_THREADS=0: all drawing on one thread, 15-18 s a frame, and some shots spun for 10 min before
+// frame 1 ("togo kit" timeouts). Two threads: 9-10 s a frame, no stalls, same picture. Use concurrency 1 with it.
+process.env.SWIFTSHADER_THREADS = process.env.SWIFTSHADER_SUSTAINED_THREADS = process.env.RENDER_THREADS ?? "2";
 const browserExecutable = "/opt/pw-browsers/chromium_headless_shell-1243/chrome-headless-shell-linux64/chrome-headless-shell";
 const chromiumOptions = { gl: "swangle" };
 const inputProps = JSON.parse(props);

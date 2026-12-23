@@ -6,7 +6,7 @@ i=0
 for ((a=start; a<total; a+=size)); do
   b=$((a+size-1)); [ $b -ge $total ] && b=$((total-1))
   if [ $((i % nq)) -eq $q ] && [ ! -s "$out/c_$a-$b.mp4" ]; then
-    node scripts/speed.mjs '{"post":{"shadow":2048,"dpr":0.5}}' 0.5 $a-$b "$out/tmp_$a-$b.mp4" 2 > "$out/log_$a-$b.txt" 2>&1 && mv "$out/tmp_$a-$b.mp4" "$out/c_$a-$b.mp4"
+    node scripts/speed.mjs '{"post":{"shadow":2048,"dpr":0.5}}' 0.5 $a-$b "$out/tmp_$a-$b.mp4" 1 > "$out/log_$a-$b.txt" 2>&1 && mv "$out/tmp_$a-$b.mp4" "$out/c_$a-$b.mp4"
   fi
   i=$((i+1))
 done
