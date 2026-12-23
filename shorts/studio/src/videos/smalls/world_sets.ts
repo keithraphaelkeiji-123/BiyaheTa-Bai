@@ -28,7 +28,7 @@ export const line = (b: Batch, m: THREE.Material, a: THREE.Vector3, c: THREE.Vec
 };
 const hash = (i: number, s = 0) => { const v = Math.sin(i * 127.1 + s * 311.7) * 43758.5453; return v - Math.floor(v); };
 const rep = (t: THREE.Texture) => { t.wrapS = t.wrapT = THREE.RepeatWrapping; return t; };
-export type Refs = { nightGlows: THREE.Mesh[]; waterTex: THREE.Texture[]; pins: THREE.Mesh[] };
+export type Refs = { nightGlows: THREE.Mesh[]; waterTex: THREE.Texture[]; pins: THREE.Mesh[]; zones: Record<string, THREE.Group> };
 
 // ---------------- painted textures ----------------
 export const signTex = (key: string, lines: [string, number, string][], bg: string, w = 1024, h = 256, border = "", font = "serif") => ctex(key, w, h, (g) => {
@@ -91,6 +91,8 @@ const hull = (b: Batch, o: HullOpts) => {
 };
 
 const plankWall = () => lam("plankW", () => ({ map: rep(ctex("plankWT", 512, 512, (g, r) => { g.fillStyle = "#b09672"; g.fillRect(0, 0, 512, 512); for (let x = 0; x < 512; x += 64) { g.fillStyle = r() > 0.5 ? "rgba(255,240,210,.12)" : "rgba(60,36,20,.10)"; g.fillRect(x, 0, 64, 512); g.fillStyle = "rgba(50,28,16,.55)"; g.fillRect(x, 0, 4, 512); for (let k = 0; k < 3; k++) { g.fillStyle = "rgba(70,40,24,.25)"; g.fillRect(x + 12 + r() * 40, r() * 500, 3, 60); } } })) }));
+/** wall above the open ceiling: the lens sees over the wall top there; it casts no shadow, so the room stays lit */
+const overWall = (g: THREE.Object3D, o: number, c: string) => { plane(g, 9.2, 3, lam("ow" + c, () => ({ color: c })), o, 4.98, -3.9); };
 const roomShell = (b: Batch, o: number) => {
   bx(b, lam("floorM", () => ({ map: rep(planksHD()) })), o - 4.6, -0.2, -4, o + 4.6, 0, 4.4, 3); const w = plankWall();
   bx(b, w, o - 4.6, 0, -4.2, o + 4.6, 3.4, -4, 2); bx(b, w, o - 4.8, 0, -4.2, o - 4.6, 3.4, 4.4, 2); bx(b, w, o + 4.6, 0, -4.2, o + 4.8, 3.4, 4.4, 2); bx(b, w, o - 4.8, 0, 4.4, o + 4.8, 3.4, 4.6, 2);
@@ -130,10 +132,10 @@ const planter = (b: Batch) => {
   bx(b, tim, -1.75, UD, 2.6, 1.75, PH, 6.6);
   bx(b, wht, -1.75, PH, 6.36, 1.75, PH + 0.82, 6.5); for (const s of [-1, 1]) bx(b, wht, s * 1.68 - 0.07, PH, 2.7, s * 1.68 + 0.07, PH + 0.82, 6.5);
   bx(b, trim, -1.82, PH + 0.82, 6.3, 1.82, PH + 0.92, 6.58); for (const s of [-1, 1]) bx(b, trim, s * 1.68 - 0.14, PH + 0.82, 2.7, s * 1.68 + 0.14, PH + 0.92, 6.4);
-  for (const [x, z] of [[-1.68, 6.43], [1.68, 6.43], [-1.68, 2.75], [1.68, 2.75]] as const) bx(b, wht, x - 0.07, PH + 0.9, z - 0.07, x + 0.07, PH + 2.45, z + 0.07);
-  bx(b, col("#c8b896"), -2.1, PH + 2.45, 2.3, 2.1, PH + 2.65, 7.0); bx(b, trim, -2.2, PH + 2.65, 2.2, 2.2, PH + 2.75, 7.1);
+  for (const [x, z] of [[-1.68, 6.43], [1.68, 6.43], [-1.68, 2.75], [1.68, 2.75]] as const) bx(b, wht, x - 0.07, PH + 0.9, z - 0.07, x + 0.07, PH + 3.1, z + 0.07);
+  bx(b, col("#c8b896"), -2.1, PH + 3.1, 2.3, 2.1, PH + 3.3, 6.75); bx(b, trim, -2.2, PH + 3.3, 2.2, 2.2, PH + 3.4, 6.85); for (const z of [3.2, 4.2, 5.2, 6.1]) bx(b, tim, -1.95, PH + 2.92, z - 0.07, 1.95, PH + 3.1, z + 0.07);
   // the whistle on its pipe, the tall stack with its crown, the paddle boxes, masts and the flagstaffs
-  b.add(new THREE.CylinderGeometry(0.05, 0.05, 0.9, 8).translate(0.9, PH + 3.15, 3.2), col("#c8a040")); b.add(new THREE.CylinderGeometry(0.12, 0.12, 0.3, 10).translate(0.9, PH + 3.7, 3.2), col("#e0b850"));
+  b.add(new THREE.CylinderGeometry(0.05, 0.05, 0.9, 8).translate(0.9, PH + 3.8, 3.2), col("#c8a040")); b.add(new THREE.CylinderGeometry(0.12, 0.12, 0.3, 10).translate(0.9, PH + 4.35, 3.2), col("#e0b850"));
   b.add(new THREE.CylinderGeometry(0.72, 0.8, 9.4, 20).translate(0, UD + 4.7, -3.2), col("#2c2830")); b.add(new THREE.CylinderGeometry(1.05, 0.72, 0.8, 20).translate(0, UD + 9.6, -3.2), col("#3a343c")); b.add(new THREE.CylinderGeometry(0.84, 0.84, 0.34, 20).translate(0, UD + 6.6, -3.2), trim);
   for (const s of [-1, 1]) for (const dz of [-3.6, 2.2]) line(b, col("#2a2420"), V(0, UD + 8.2, -3.2), V(s * 3.9, UD + 0.4, -3.2 + dz), 0.025);
   for (const s of [-1, 1]) {
@@ -141,7 +143,7 @@ const planter = (b: Batch) => {
     b.add(new THREE.CircleGeometry(3.5, 40).rotateY((s * Math.PI) / 2).translate(s * 6.36, 1.7, -4.2), lam("paddleM", () => ({ map: paddleTex() })));
     b.add(new THREE.CircleGeometry(3.5, 40).rotateY((-s * Math.PI) / 2).translate(s * 4.36, 1.7, -4.2), col("#e4d8be"));
     b.add(new THREE.TorusGeometry(3.5, 0.09, 8, 48).rotateY(Math.PI / 2).translate(s * 6.36, 1.7, -4.2), trim);
-    bx(b, tim, s * 5.35 - 1.05, DK - 0.35, -9.2, s * 5.35 + 1.05, DK, -7.4); bx(b, tim, s * 5.35 - 1.05, DK - 0.35, -1.0, s * 5.35 + 1.05, DK, 0.8);
+    bx(b, tim, s * 5.35 - 1.05, DK - 0.35, -9.2, s * 5.35 + 1.05, DK + 0.06, -7.4); bx(b, tim, s * 5.35 - 1.05, DK - 0.35, -1.0, s * 5.35 + 1.05, DK + 0.06, 0.8);
   }
   line(b, col("#c8a060"), V(0, DK, 20.4), V(0, DK + 6.6, 20.4), 0.09, 8); b.add(new THREE.SphereGeometry(0.14, 10, 8).translate(0, DK + 6.7, 20.4), col("#e0b850"));
   line(b, col("#c8a060"), V(0, DK, -21), V(0, DK + 6, -22.2), 0.07, 8);
@@ -198,13 +200,16 @@ const fortTex = () => ctex("fortT", 1024, 1024, (g, r) => {
 });
 const litWin = (g: THREE.Group, x: number, y: number, z: number, w: number, h: number, ry: number) => { const m = plane(g, w, h, lam("litW", () => ({ color: "#ffd27a", emissive: "#ffb04a", emissiveIntensity: 1.1 })), x, y, z, ry); return m; };
 export function buildHarbour(g: THREE.Group, refs: Refs) {
-  const b = new Batch(), E = 1500, Z1 = 2600;
+  // one group per place: only the place in shot is drawn (world.ts), so nothing far away can shimmer on the horizon
+  const root = g, zoneOf = (k: string) => { const q = new THREE.Group(); root.add(q); refs.zones[k] = q; return q; };
+  let b = new Batch(); const E = 1500, Z1 = 2600;
   const wt = rep(water()); wt.repeat.set(1, 1); refs.waterTex.push(wt);
   b.add(quad(V(-E, 0, Z1), V(E, 0, Z1), V(E, 0, -E), V(-E, 0, -E), 130, 178), lam("seaS", () => ({ map: wt })));
-  const pile = (x: number, z: number, y = QY + 0.7) => { b.add(new THREE.CylinderGeometry(0.2, 0.22, y + 1.5, 10).translate(x, (y - 1.5) / 2, z), col("#5a4030")); b.add(new THREE.CylinderGeometry(0.23, 0.23, 0.14, 10).translate(x, y, z), col("#d8ccb0")); };
+  const pile = (x: number, z: number, y = QY + 0.7) => { b.add(new THREE.CylinderGeometry(0.2, 0.22, y + 1.5, 10).translate(x, (y - 1.5) / 2, z), col("#5a4030")); b.add(new THREE.CylinderGeometry(0.32, 0.32, 0.16, 10).translate(x, y, z), col("#d8ccb0")); };
+  b.build(g); b = new Batch(); g = zoneOf("city");
   // ---- the city quay along z, warehouses and town houses behind, a white steeple
   bx(b, qPlank(), 7, -1.2, -70, 24, QY, 80, 3); bx(b, col("#4a3226"), 6.75, QY - 0.4, -70, 7, QY + 0.06, 80); bx(b, brickM("st", "#b0a090", "#8a7c70"), 24, -1, -160, 400, QY, 170, 4);
-  for (let z = -66; z < 80; z += 8) pile(6.8, z);
+  for (let z = -66; z < 80; z += 8) pile(6.35, z);
   const hs: [number, number, number, string, string][] = [[-58, 15, 11, "#e8b8a0", "#4a6a5a"], [-41, 13, 9.5, "#f0dca8", "#3a5a4a"], [-26, 16, 8, "", ""], [-8, 13, 11.5, "#f0c8b0", "#3a4a6a"], [7, 14, 10, "#dce4d0", "#6a4a3a"], [23, 17, 8, "", ""], [42, 13, 11, "#f0d890", "#4a5a7a"], [57, 15, 10, "#e8c0b0", "#3a5a4a"]];
   hs.forEach(([z, w, hh, wall, shut], i) => { const x = 26 + (i % 2) * 1.2; bx(b, wall ? col(wall) : brickM("wh", "#a85a42", "#d8b898"), x, QY, z, x + 12, QY + hh, z + w, 3);
     b.add(quad(V(x - 0.12, QY, z), V(x - 0.12, QY, z + w), V(x - 0.12, QY + hh, z + w), V(x - 0.12, QY + hh, z)), lam("cf" + i, () => ({ map: facadeHD("cf" + i, w, hh, { wall: wall || "#a85a42", shutter: shut || "#3a4a3a", door: true, brick: !wall }) })));
@@ -219,12 +224,14 @@ export function buildHarbour(g: THREE.Group, refs: Refs) {
   for (const z of [-30, -6, 18.5, 42]) { line(b, col("#2a2630"), V(20.6, QY, z), V(20.6, QY + 3.4, z), 0.08, 8); b.add(new THREE.CylinderGeometry(0.24, 0.16, 0.45, 6).translate(20.6, QY + 3.65, z), dbl("#2a2630")); b.add(new THREE.ConeGeometry(0.32, 0.22, 6).translate(20.6, QY + 3.98, z), col("#2a2630")); refs.nightGlows.push(glow(g, 20.6, QY + 3.65, z, 0.17, [8, 4.8, 1.8])); }
   for (const [z, y] of [[-37, 5.8], [-2, 5.6], [10, 5.6], [45, 5.6]] as const) refs.nightGlows.push(litWin(g, 25.6, QY + y - 1.0, z, 0.9, 1.3, -Math.PI / 2));
   // the gangplank (city) and the derrick's foot stay clear of the deck; a second one at the jetty
-  for (const x of [0, JET]) { const p = new THREE.BoxGeometry(4.3, 0.12, 1.5).rotateZ(-0.1).translate(x + 5.6, 1.92, 12); b.add(p, col("#a87a4a")); for (let k = 0; k < 6; k++) b.add(new THREE.BoxGeometry(0.1, 0.06, 1.5).rotateZ(-0.1).translate(x + 3.9 + k * 0.7, 2.18 - 0.07 * k, 12), col("#6a4a30")); }
+  const plank = (x: number) => { const p = new THREE.BoxGeometry(4.3, 0.12, 1.5).rotateZ(-0.1).translate(x + 5.6, 1.92, 12); b.add(p, col("#a87a4a")); for (let k = 0; k < 6; k++) b.add(new THREE.BoxGeometry(0.1, 0.06, 1.5).rotateZ(-0.1).translate(x + 3.9 + k * 0.7, 2.18 - 0.07 * k, 12), col("#6a4a30")); }; plank(0);
+  b.build(g); b = new Batch(); g = zoneOf("jetty"); plank(JET);
   // ---- the upstream jetty: planks on piles, reeds and a wooded shore
   bx(b, qPlank(), JET + 7, QY - 0.3, 9, JET + 60, QY, 15, 3); bx(b, col("#4a3226"), JET + 7, QY - 0.55, 8.9, JET + 60, QY - 0.3, 15.1); for (let x = 7.5; x < 60; x += 5) for (const z of [8.8, 15.2]) pile(JET + x, z, QY + 0.8);
   for (const z of [8.8, 15.2]) line(b, col("#c8a870"), V(JET + 7.5, QY + 0.62, z), V(JET + 57.5, QY + 0.62, z), 0.04, 5);
   b.add(new THREE.SphereGeometry(60, 24, 12, 0, 6.3, 0, 1.57).scale(1, 0.09, 2.2).translate(JET + 98, -0.6, 12), col("#5a7048")); for (let i = 0; i < 24; i++) { const x = JET + 52 + 26 * hash(i, 1), z = -60 + i * 6.2; if (Math.abs(z - 12) < 4) continue; line(b, col("#5a4438"), V(x, 0, z), V(x, 6, z), 0.4, 7); for (const [dx, dy, dz, r] of [[0, 8, 0, 3.4], [-1.6, 6.6, 1.6, 2.4], [1.4, 6.8, -1.8, 2.5]] as const) b.add(new THREE.IcosahedronGeometry(r, 2).scale(1, 0.8, 1).translate(x + dx, dy, z + dz), col(["#4a7048", "#58804e", "#406444"][i % 3])); }
   line(b, col("#2a2630"), V(JET + 14, QY, 14.7), V(JET + 14, QY + 2.7, 14.7), 0.06, 6); refs.nightGlows.push(glow(g, JET + 14, QY + 2.85, 14.7, 0.15, [8, 4.8, 1.8]));
+  b.build(g); b = new Batch(); g = zoneOf("fort");
   // ---- Fort Sumter: a brick wall out of the sea, a parapet walk, cannon on top, a flag
   const F = FORT + WALL, fm = lam("fortM", () => ({ map: rep(fortTex()) })), stone = col("#8a7468"), Y0 = 0.7;
   const face = (x0: number, z0: number, x1: number, z1: number) => { const L = Math.hypot(x1 - x0, z1 - z0); b.add(quad(V(x0, Y0, z0), V(x1, Y0, z1), V(x1, PAR, z1), V(x0, PAR, z0), L / 12, 1), fm); };
@@ -237,7 +244,7 @@ export function buildHarbour(g: THREE.Group, refs: Refs) {
   for (const z of [-20, 3.4, 24]) { bx(b, col("#2a2630"), F + 6.6, PAR + 2.55, z - 0.05, F + 6.95, PAR + 2.62, z + 0.05); refs.nightGlows.push(glow(g, F + 6.6, PAR + 2.4, z, 0.14, [8, 4.8, 1.8])); }
   // two more low forts and the far shore, as dark shapes on the skyline
   for (const [x, z] of [[-60, 210], [90, 260], [-120, 40]] as const) { bx(b, col("#7a5c56"), FORT + x - 16, 0, z - 10, FORT + x + 16, 6, z + 10); bx(b, col("#a88a78"), FORT + x - 16.5, 6, z - 10.5, FORT + x + 16.5, 7, z + 10.5); refs.nightGlows.push(glow(g, FORT + x + 8, 8, z - 10.8, 0.3, [8, 4.8, 1.8])); }
-  for (const [x, z, s] of [[-340, -500, 90], [-260, 420, 120], [330, 560, 110], [-330, 60, 80], [240, -420, 90]] as const) b.add(new THREE.SphereGeometry(s, 20, 10, 0, 6.3, 0, 1.57).scale(1.4, 0.1, 1.2).translate(x + (z > 300 ? 0 : 0) + (x < 0 ? 0 : 0) + FORT * (Math.abs(x) > 325 ? 1 : 0), -0.8, z), col("#4a5a4e"));
+  for (const [x, z, s] of [[-300, -240, 90], [300, 420, 120], [-260, 330, 110]] as const) b.add(new THREE.SphereGeometry(s, 20, 10, 0, 6.3, 0, 1.57).scale(1.4, 0.1, 1.2).translate(FORT + x, -0.8, z), col("#4a5a4e"));
   b.build(g);
 }
 
@@ -246,20 +253,20 @@ export const FORTS: [number, number, string][] = [[300, 180, "JOHNSON"], [560, 2
 const flagUS = () => ctex("flUS", 512, 320, (g) => { for (let i = 0; i < 13; i++) { g.fillStyle = i % 2 ? "#f4eedf" : "#c23a34"; g.fillRect(0, (i * 320) / 13, 512, 320 / 13 + 1); } g.fillStyle = "#2c3f74"; g.fillRect(0, 0, 210, 172); g.fillStyle = "#fff"; for (let y = 0; y < 5; y++) for (let x = 0; x < 7 - (y % 2); x++) { g.beginPath(); g.arc(20 + x * 28 + (y % 2) * 14, 20 + y * 33, 7, 0, 7); g.fill(); } });
 export function buildRooms(g: THREE.Group, refs: Refs) {
   const b = new Batch(); NO_BOTTOM.add(b);
-  { const o = ROOM_X[0]; roomShell(b, o); // the captain's cabin: a chart table, a wall clock, pegs, a bunk, a porthole, a sea chest
+  { const o = ROOM_X[0]; roomShell(b, o); overWall(g, o, "#5a3c28"); // the captain's cabin: a chart table, a wall clock, pegs, a bunk, a porthole, a sea chest
     bx(b, col("#8a5a36"), o - 1.1, 0.72, -0.62, o + 1.1, 0.8, 0.6); for (const x of [-1.0, 1.0]) for (const z of [-0.54, 0.5]) bx(b, col("#6a4226"), o + x - 0.05, 0, z - 0.05, o + x + 0.05, 0.72, z + 0.05);
     b.add(new THREE.CylinderGeometry(0.36, 0.36, 0.1, 32).rotateX(Math.PI / 2).translate(o + 0.85, 2.35, -3.9), col("#a86a34")); plane(g, 0.6, 0.6, lam("clk", () => ({ map: ctex("clkT", 512, 512, (q) => { q.fillStyle = "#a86a34"; q.fillRect(0, 0, 512, 512); q.fillStyle = "#fbf4e0"; q.beginPath(); q.arc(256, 256, 236, 0, 7); q.fill(); q.strokeStyle = "#2a2230"; q.lineWidth = 10; q.stroke(); q.fillStyle = "#2a2230"; q.font = "bold 54px serif"; q.textAlign = "center"; q.textBaseline = "middle"; ["XII", "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI"].forEach((s, i) => q.fillText(s, 256 + 182 * Math.sin((i * Math.PI) / 6), 256 - 182 * Math.cos((i * Math.PI) / 6))); q.lineCap = "round"; q.lineWidth = 20; q.beginPath(); q.moveTo(256, 256); q.lineTo(366, 256); q.stroke(); q.lineWidth = 13; q.beginPath(); q.moveTo(256, 256); q.lineTo(256, 104); q.stroke(); q.beginPath(); q.arc(256, 256, 18, 0, 7); q.fill(); }) })), o + 0.85, 2.35, -3.72);
     bx(b, col("#6a4226"), o - 1.5, 2.12, -4, o - 0.1, 2.24, -3.86); for (const x of [-1.25, -0.8, -0.35]) line(b, col("#c8a040"), V(o + x, 2.18, -3.9), V(o + x, 2.24, -3.68), 0.025, 6);
     nightWin(g, b, o + 2.9, 1.9); bx(b, col("#7a5030"), o - 4.5, 0.5, -3.9, o - 2.2, 0.62, -2.5); bx(b, col("#5a7a9a"), o - 4.45, 0.62, -3.85, o - 2.25, 0.84, -2.55); bx(b, col("#f2ead8"), o - 4.4, 0.84, -3.8, o - 3.8, 1.0, -2.6);
     bx(b, col("#7a4a2a"), o + 1.6, 0, -3.7, o + 2.9, 0.6, -3.0); bx(b, col("#c8a040"), o + 2.15, 0.36, -3.02, o + 2.35, 0.56, -2.94);
     b.add(new THREE.CylinderGeometry(0.07, 0.09, 0.08, 12).translate(o + 0.8, 0.84, -0.4), col("#c8a040")); oilLamp(b, g, refs, o - 0.75, 2.45, -2.1); }
-  { const o = ROOM_X[1]; roomShell(b, o); // a bedroom ashore: a four-poster, a night stand, a window, boots
+  { const o = ROOM_X[1]; roomShell(b, o); overWall(g, o, "#5a3c28"); // a bedroom ashore: a four-poster, a night stand, a window, boots
     const w = col("#7a4a2a"); for (const [x, z, y] of [[-1.05, -3.7, 2.3], [1.05, -3.7, 2.3], [-1.05, -1.3, 1.5], [1.05, -1.3, 1.5]] as const) { b.add(new THREE.CylinderGeometry(0.06, 0.07, y, 10).translate(o + x, y / 2, z), w); b.add(new THREE.SphereGeometry(0.1, 12, 10).translate(o + x, y + 0.06, z), w); }
     bx(b, w, o - 1.05, 0.5, -3.75, o + 1.05, 1.6, -3.66); bx(b, w, o - 1.05, 0.35, -1.35, o + 1.05, 0.9, -1.27); bx(b, col("#f4eee0"), o - 1.0, 0.4, -3.65, o + 1.0, 0.68, -1.36);
     b.add(new THREE.CapsuleGeometry(0.2, 0.9, 6, 14).rotateZ(Math.PI / 2).translate(o, 0.92, -3.3), col("#ffffff")); b.add(new THREE.CapsuleGeometry(0.34, 1.0, 8, 24).rotateX(Math.PI / 2).scale(2.5, 0.75, 1).translate(o, 0.72, -2.15), col("#4a6aa0")); bx(b, col("#f4eee0"), o - 0.9, 0.93, -2.78, o + 0.9, 1.0, -2.45);
     bx(b, col("#8a5a34"), o + 1.4, 0, -3.8, o + 2.1, 0.85, -3.2); nightWin(g, b, o - 2.6, 1.95); oilLamp(b, g, refs, o + 1.75, 1.2, -3.45, false); bx(b, col("#b0503c"), o - 2, 0.0, -1.0, o + 2, 0.05, 1.2);
     for (const x of [-0.25, 0.05]) { bx(b, col("#2a2228"), o + x, 0.05, -0.6, o + x + 0.2, 0.55, -0.4); bx(b, col("#2a2228"), o + x, 0.05, -0.4, o + x + 0.2, 0.2, -0.15); } }
-  { const o = ROOM_X[2]; bx(b, col("#5a4a44"), o - 4.6, -0.2, -4, o + 4.6, 0, 4.4); const ir = col("#4c4450"); bx(b, ir, o - 4.6, 0, -4.2, o + 4.6, 3.4, -4); bx(b, ir, o - 4.8, 0, -4.2, o - 4.6, 3.4, 4.4); bx(b, ir, o + 4.6, 0, -4.2, o + 4.8, 3.4, 4.4); bx(b, col("#3a3238"), o - 4.8, 3.4, -4.2, o + 4.8, 3.5, 4.6); // the stokehold: a great boiler front, two fire doors, coal
+  { const o = ROOM_X[2]; overWall(g, o, "#3a3238"); bx(b, col("#5a4a44"), o - 4.6, -0.2, -4, o + 4.6, 0, 4.4); const ir = col("#4c4450"); bx(b, ir, o - 4.6, 0, -4.2, o + 4.6, 3.4, -4); bx(b, ir, o - 4.8, 0, -4.2, o - 4.6, 3.4, 4.4); bx(b, ir, o + 4.6, 0, -4.2, o + 4.8, 3.4, 4.4); bx(b, col("#3a3238"), o - 4.8, 3.4, -4.2, o + 4.8, 3.5, 4.6); // the stokehold: a great boiler front, two fire doors, coal
     b.add(new THREE.CylinderGeometry(1.75, 1.75, 1.2, 40).rotateX(Math.PI / 2).translate(o, 1.7, -3.4), col("#38343e")); b.add(new THREE.TorusGeometry(1.75, 0.08, 8, 48).translate(o, 1.7, -2.8), col("#6a5a50")); for (let k = 0; k < 16; k++) { const a = (k * Math.PI) / 8; b.add(new THREE.SphereGeometry(0.055, 8, 6).translate(o + 1.6 * Math.cos(a), 1.7 + 1.6 * Math.sin(a), -2.78), col("#8a7a6a")); }
     for (const x of [-0.72, 0.72]) { bx(b, col("#241c22"), o + x - 0.5, 0.75, -2.85, o + x + 0.5, 1.6, -2.7); const f = plane(g, 0.82, 0.68, glowM(3.4, 1.15, 0.24), o + x, 1.17, -2.62); f.layers.set(NOINK); refs.pins.push(f); bx(b, col("#57505a"), o + x + (x < 0 ? -0.62 : 0.54), 0.7, -2.72, o + x + (x < 0 ? -0.54 : 0.62), 1.65, -1.95); }
     for (const [x, r] of [[-0.5, 0.2], [0.5, 0.2]] as const) { b.add(new THREE.CylinderGeometry(r, r, 0.08, 20).rotateX(Math.PI / 2).translate(o + x, 2.45, -2.74), col("#d8a840")); b.add(new THREE.CircleGeometry(r - 0.04, 20).translate(o + x, 2.45, -2.66), col("#fbf4e0")); line(b, col("#2a2230"), V(o + x, 2.45, -2.62), V(o + x + 0.09, 2.55, -2.62), 0.012, 4); }

@@ -34,7 +34,7 @@ export class World {
   private cloudMaps: Record<LName | "storm", THREE.Texture[]>;
   private clouds: THREE.Mesh[] = []; private stormClouds: THREE.Mesh[] = [];
   private sets: Record<string, THREE.Group> = Object.fromEntries(["harb", "rooms", "house"].map((k) => [k, new THREE.Group()]));
-  private refs: Refs = { nightGlows: [], waterTex: [], pins: [] };
+  private refs: Refs = { nightGlows: [], waterTex: [], pins: [], zones: {} };
   private cars = new Map<string, { g: THREE.Group; lights: THREE.Mesh[] }[]>();
   private frustum = new THREE.Frustum();
   private m4 = new THREE.Matrix4(); private v = new THREE.Vector3(); private sph = new THREE.Sphere();
@@ -172,8 +172,8 @@ export class World {
     if (warm) { CHAR.uCharTint.value.set(1.0, 0.86, 0.7); TONE.uLitCol.value.set(0.95, 0.76, 0.58); TONE.uShadeCol.value.set(0.34, 0.27, 0.32); this.fog.near = 7; this.fog.far = 30; this.fog.color.setRGB(0.07, 0.04, 0.05); }
     if (nightOut) {
       // the work lights: warm key on the square, cool night shadows
-      TONE.uLitCol.value.set(0.62, 0.6, 0.78); TONE.uShadeCol.value.set(0.11, 0.12, 0.24); TONE.uShadeLift.value.set(0.02, 0.03, 0.06); CHAR.uCharTint.value.set(0.92, 0.84, 0.78);
-      this.fog.near = 40; this.fog.far = 300;
+      TONE.uLitCol.value.set(0.62, 0.6, 0.78); TONE.uShadeCol.value.set(0.11, 0.12, 0.24); TONE.uShadeLift.value.set(0.02, 0.03, 0.06); CHAR.uCharTint.value.set(1.22, 1.08, 0.92);
+      this.fog.near = 60; this.fog.far = 800;
     }
     if (storm > 0) {
       // flat cool light: the sun dims and greys, shadows lift, the fog closes in
@@ -206,6 +206,7 @@ export class World {
     // ---- sets ----
     for (const [k, g2] of Object.entries(this.sets)) g2.visible = k === s.set;
     for (const g2 of this.refs.nightGlows) g2.visible = s.light === "lamp" || s.light === "night";
+    if (s.set === "harb") { const x = c.pos[0], z = c.pos[2], here = z > 800 ? "sea" : x < -300 ? "fort" : x > 300 ? "jetty" : "city"; for (const [k, zg] of Object.entries(this.refs.zones)) zg.visible = k === here; }
     for (const wt of this.refs.waterTex) wt.offset.set((t * 0.004) % 1, (t * 0.0016) % 1);
     // ---- cast + effects + props ----
     const right = V(0, 0, 0).setFromMatrixColumn(cam.matrixWorld, 0);

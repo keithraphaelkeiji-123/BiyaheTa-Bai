@@ -4,6 +4,7 @@ import { bundle } from "@remotion/bundler";
 import { renderStill, selectComposition, openBrowser } from "@remotion/renderer";
 import path from "node:path";
 const [props = "{}", scale = "0.5", prefix = "out/s", list = "0", workers = "3"] = process.argv.slice(2);
+process.env.SWIFTSHADER_THREADS = process.env.SWIFTSHADER_SUSTAINED_THREADS = process.env.RENDER_THREADS ?? "2"; // see speed.mjs
 const browserExecutable = "/opt/pw-browsers/chromium_headless_shell-1243/chrome-headless-shell-linux64/chrome-headless-shell";
 const chromiumOptions = { gl: "swangle" }, inputProps = JSON.parse(props), q = list.split(",").map(Number), t0 = Date.now();
 const serveUrl = await bundle({ entryPoint: path.resolve("src/index.tsx"), publicDir: path.resolve("public") });
@@ -13,7 +14,7 @@ let bad = 0;
 await Promise.all(Array.from({ length: Number(workers) }, async () => {
   let br = await openBrowser("chrome", { browserExecutable, chromiumOptions });
   while (q.length) { const f = q.shift(); let ok = false;
-    for (let k = 0; k < 3 && !ok; k++) try { await renderStill({ composition, serveUrl, output: `${prefix}${f}.jpg`, frame: f, scale: Number(scale), imageFormat: "jpeg", inputProps, puppeteerInstance: br, chromiumOptions, browserExecutable, timeoutInMilliseconds: 32000 }); ok = true; } catch (e) { console.log("retry", f, String(e.message).slice(0, 160)); br.close({ silent: true }).catch(() => {}); br = await openBrowser("chrome", { browserExecutable, chromiumOptions }); }
+    for (let k = 0; k < 3 && !ok; k++) try { await renderStill({ composition, serveUrl, output: `${prefix}${f}.jpg`, frame: f, scale: Number(scale), imageFormat: "jpeg", inputProps, puppeteerInstance: br, chromiumOptions, browserExecutable, timeoutInMilliseconds: 90000 }); ok = true; } catch (e) { console.log("retry", f, String(e.message).slice(0, 160)); br.close({ silent: true }).catch(() => {}); br = await openBrowser("chrome", { browserExecutable, chromiumOptions }); }
     if (!ok) { bad++; console.log("MISSING", f); } }
   await br.close({ silent: true }).catch(() => {});
 }));

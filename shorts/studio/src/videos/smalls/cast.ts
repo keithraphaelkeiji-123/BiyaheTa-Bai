@@ -313,11 +313,11 @@ const glint = (p: Pen) => { const g = p.g; for (let i = 0; i < 40; i++) { const 
 const moonDraw = (p: Pen) => { const g = p.g, gr = g.createRadialGradient(200, 200, 60, 200, 200, 200); gr.addColorStop(0, "rgba(200,215,255,.55)"); gr.addColorStop(1, "rgba(160,180,255,0)"); g.fillStyle = gr; g.fillRect(0, 0, 400, 400); g.fillStyle = "#f4f2e2"; g.beginPath(); g.arc(200, 200, 68, 0, 7); g.fill(); g.fillStyle = "rgba(180,184,200,.6)"; for (const [x, y, r] of [[180, 180, 14], [222, 206, 18], [190, 228, 9]] as const) { g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); } };
 /** the harbour chart: land, the ship's route, five forts that light up one by one (1000 x 620) */
 const chartDraw = (n: number, k: number) => (p: Pen) => {
-  const g = p.g; p.poly([[8, 8], [992, 12], [988, 612], [10, 608]], "#efe2bf", 9); p.poly([[30, 30], [970, 32], [966, 590], [32, 588]], "#a9c8d4", 6);
-  p.poly([[30, 30], [560, 30], [470, 90], [330, 110], [250, 200], [160, 230], [120, 330], [30, 380]], "#e2cd98", 6); p.poly([[620, 32], [970, 32], [968, 130], [860, 160], [740, 126], [640, 90]], "#e2cd98", 6); p.poly([[30, 588], [30, 470], [170, 440], [300, 470], [420, 440], [560, 480], [700, 440], [820, 520], [860, 590]], "#e2cd98", 6);
-  label(p, "CHARLESTON", 190, 130, 48, "#5a4030", "serif", 300); g.save(); g.setLineDash([22, 16]); g.strokeStyle = "#7a5a8a"; g.lineWidth = 7; const R: [number, number][] = [[250, 250], [400, 290], [560, 320], [700, 270], [840, 230], [950, 210]]; g.beginPath(); g.moveTo(...R[0]); for (const q2 of R.slice(1)) g.lineTo(...q2); g.stroke(); g.restore();
+  const g = p.g, M = (a: [number, number][]) => a.map(([x, y]) => [620 - y, x] as [number, number]); p.poly(M([[8, 8], [992, 12], [988, 612], [10, 608]]), "#efe2bf", 9); p.poly(M([[30, 30], [970, 32], [966, 590], [32, 588]]), "#a9c8d4", 6);
+  p.poly(M([[30, 30], [560, 30], [470, 90], [330, 110], [250, 200], [160, 230], [120, 330], [30, 380]]), "#e2cd98", 6); p.poly(M([[620, 32], [970, 32], [968, 130], [860, 160], [740, 126], [640, 90]]), "#e2cd98", 6); p.poly(M([[30, 588], [30, 470], [170, 440], [300, 470], [420, 440], [560, 480], [700, 440], [820, 520], [860, 590]]), "#e2cd98", 6);
+  label(p, "CHARLESTON", 452, 92, 48, "#5a4030", "serif", 290); g.save(); g.setLineDash([22, 16]); g.strokeStyle = "#7a5a8a"; g.lineWidth = 7; const R = M([[250, 250], [400, 290], [560, 320], [700, 270], [840, 230], [950, 210]]); g.beginPath(); g.moveTo(...R[0]); for (const q2 of R.slice(1)) g.lineTo(...q2); g.stroke(); g.restore();
   const u = clamp01(k) * (R.length - 1), i0 = Math.min(R.length - 2, Math.floor(u)), f = u - i0, sx = lerp(R[i0][0], R[i0 + 1][0], f), sy = lerp(R[i0][1], R[i0 + 1][1], f);
-  FORTS.forEach(([x, y], i) => { const on = i < n; if (on) { g.fillStyle = "rgba(214,46,40,.24)"; g.beginPath(); g.arc(x, y, 82, 0, 7); g.fill(); g.strokeStyle = "rgba(214,46,40,.7)"; g.lineWidth = 5; g.stroke(); } p.poly([[x - 34, y + 24], [x - 34, y - 14], [x - 20, y - 14], [x - 20, y - 26], [x - 7, y - 26], [x - 7, y - 14], [x + 7, y - 14], [x + 7, y - 26], [x + 20, y - 26], [x + 20, y - 14], [x + 34, y - 14], [x + 34, y + 24]], on ? "#d62e28" : "#b8a888", 7); });
+  FORTS.forEach(([fx, fy], i) => { const x = 620 - fy, y = fx; const on = i < n; if (on) { g.fillStyle = "rgba(214,46,40,.24)"; g.beginPath(); g.arc(x, y, 82, 0, 7); g.fill(); g.strokeStyle = "rgba(214,46,40,.7)"; g.lineWidth = 5; g.stroke(); } p.poly([[x - 34, y + 24], [x - 34, y - 14], [x - 20, y - 14], [x - 20, y - 26], [x - 7, y - 26], [x - 7, y - 14], [x + 7, y - 14], [x + 7, y - 26], [x + 20, y - 26], [x + 20, y - 14], [x + 34, y - 14], [x + 34, y + 24]], on ? "#d62e28" : "#b8a888", 7); });
   p.poly([[sx - 30, sy - 4], [sx + 34, sy - 4], [sx + 20, sy + 18], [sx - 24, sy + 18]], "#3a2e44", 5); p.poly([[sx - 8, sy - 34], [sx + 4, sy - 34], [sx + 4, sy - 4], [sx - 8, sy - 4]], "#f4eedf", 5);
 };
 const billDraw = (n: number) => (p: Pen) => { for (let i = 0; i < n; i++) { const y = 250 - i * 17, x = 8 * Math.sin(i * 2.4); p.poly([[40 + x, y], [560 + x, y - 4], [562 + x, y + 34], [42 + x, y + 38]], i % 2 ? "#a8c890" : "#bcd8a4", 6); } const y = 250 - (n - 1) * 17; p.poly([[266, y - 6], [336, y - 6], [338, y + 38 + (n - 1) * 17], [268, y + 40 + (n - 1) * 17]], "#f4eedf", 5); };
@@ -357,8 +357,8 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
   const steering = 0.5 * Math.sin(t * 1.1);
   if (sail && s.set === "harb" && id !== 26 && id !== 30) {
     veh("planter", "", L(0, 0, 0));
-    if (id !== 5 && id !== 7) veh("wheel", "", L(0, PHF + 1.0, 5.1), 0, { roll: id === 1 ? 2.6 * glide01(t / 1.2) : steering });
-    if (night || id === 24) veh("lantern", "", L(-1.15, PHF + 2.45, 5.6));
+    if (id !== 5 && id !== 7) veh("wheel", "", L(0, PHF + 0.68, 4.75), 0, { s: 0.86, roll: id === 1 ? 2.6 * glide01(t / 1.2) : steering });
+    if (night || id === 24) veh("lantern", "", L(-1.15, PHF + 2.92, 5.2));
     if (![5, 7, 28, 29, 31].includes(id)) smoke(night ? "n" : "d", L(0, UD + 10.2, -3.2), 9, 4.2, 4.4, 5, -1.2, id === 4 ? -3 : -11, night ? "92,92,128" : "110,100,110", 0.75);
     if ([1, 2, 13, 18].includes(id)) for (let k = 0; k < 16; k++) { const u = (t * 0.7 + k / 16) % 1; card(out, "spk", 32, 32, spark, L(0.7 * Math.sin(k * 2.7 + u * 3), UD + 10.2 + 4 * u, -3.4 - 7 * u), 0.2 * (1 - u) + 0.05, 0.2 * (1 - u) + 0.05, { soft: true }); }
     const mv = [1, 2, 3, 6, 13, 15, 17, 18, 19, 20, 21, 22, 23, 24, 25].includes(id);
@@ -372,6 +372,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
   }
   const guns = () => { veh("cannon", "#3a3842", L(-1.7, DK, 11.4), -0.25); veh("cannon", "#4a4656", L(1.75, DK, 11.9), 0.22); veh("gunbarrel", "#5a4a3a", L(-0.05, DK + 0.62, 10.2), Math.PI / 2); };
   const helm = (o: Outfit, key: string, fo: FrontOpts) => P(1, o, key, L(0, PHF, 3.75), fo, { blob: false });
+  if (night && sail && Math.hypot(cam.pos.x - L(0, 0, 3.7)[0], cam.pos.z - L(0, 0, 3.7)[2]) < 12) card(out, "glw", 400, 400, glowDraw, L(-1.1, PHF + 2.4, 4.6), 2.6, 2.6, { soft: true });
   const HEAD = 1.42; // height of a standing adult's head centre above the soles
 
   switch (id) {
@@ -394,22 +395,22 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     }
     case 5: {
       // he hauls a rope hand over hand; the mate behind him points and shouts
-      const pull = Math.sin(t * 5), at: V3 = [10.1, QY, 13.5];
+      const pull = Math.sin(t * 5), at: V3 = [9.95, QY, 13.9];
       P(1, SMW, "smw", at, stand(ex<Expr>(t, [0, "stern"], [T_ENSL - 0.05, "sad"], [T_ENSL + 0.7, "angry"]), { prop: "hold", tilt: 5 * pull, headTilt: 0.08 * pull }));
-      P(14, MATE(1), "m1", [8.55, QY, 11.7], stand(ex<Expr>(t, [0, "angry"], [9.7, "stern"], [10.2, "angry"]), { prop: "point", headTilt: -0.08 + 0.05 * Math.sin(t * 9) }));
-      card(out, `rope${q(pull, 4)}`, 700, 500, (p: Pen) => { const d = 26 * q(pull, 4); p.stroke([[20, 60 + d], [350, 250 + d], [560, 470]], 24, "#2a1e22"); p.stroke([[20, 60 + d], [350, 250 + d], [560, 470]], 13, "#d8b880"); }, near(at, 0.12, 0.86, 0.12), 1.5, 1.07);
+      P(14, MATE(1), "m1", [9.75, QY, 11.6], stand(ex<Expr>(t, [0, "angry"], [9.7, "stern"], [10.2, "angry"]), { prop: "point", headTilt: -0.08 + 0.05 * Math.sin(t * 9) }));
+      card(out, `rope${q(pull, 4)}`, 700, 500, (p: Pen) => { const d = 26 * q(pull, 4); const r2: [number, number][] = [[0, 90], [90, 150 + d], [200, 176 + d], [330, 180 - d], [420, 210 - d], [470, 300], [440, 390], [500, 440], [600, 446]]; for (const [w2, c2] of [[30, "#2a1e22"], [17, "#d8b880"]] as const) { p.stroke(r2, w2, c2); for (const k of [0, 1, 2]) { p.g.strokeStyle = c2; p.g.lineWidth = w2; p.g.beginPath(); p.g.ellipse(580, 462 - k * 16, 74, 20, 0, 0, 7); p.g.stroke(); } } }, near(at, 0.12, 0.46, 0.14), 1.5, 1.07);
       walker(15, CREW(3), "c3", [12.6, QY, 7 + 0.9 * (t - 8.8)], 0, 1, "tired"); veh("crate", "", [8.0, QY, 15.0], 0.3); flyers(2, 9, 0, 3, 7, "#f4f0ea", 1);
       break;
     }
     case 6: {
-      P(1, { ...SMW, back: true } as Outfit, "smwb", L(0, PHF, 3.9), stand("neutral", { prop: "hold", tilt: 3 * steering }), { blob: false }); guns();
+      P(1, { ...SMW, back: true, skin: "#2c2024" } as Outfit, "smwb", L(0, PHF, 3.9), stand("neutral", { prop: "hold", tilt: 3 * steering }), { blob: false }); guns();
       P(16, { ...MATE(0), back: true } as Outfit, "m0b", L(-1.5, DK, 14.5), stand("neutral", { headTilt: 0.05 }), { blob: false }); flyers(L(0, 0, 0)[0] + 3, 11, L(0, 0, 40)[2], 4, 8, "#f4f0ea", 1.2);
       break;
     }
     case 7: {
-      const y = lerp(4.6, 2.75, smooth((t - 13.75) / 1.7)), sw = 0.5 * Math.sin((t - 13.6) * 1.9) * (1 - 0.6 * smooth((t - 14) / 1.6)), gp = L(sw, y, 13.2);
+      const y = lerp(5.6, 4.15, smooth((t - 13.75) / 1.7)), sw = 0.5 * Math.sin((t - 13.6) * 1.9) * (1 - 0.6 * smooth((t - 14) / 1.6)), gp = L(sw, y, 13.2);
       veh("gunbarrel", "#3a3842", gp, Math.PI / 2 + 0.25 * Math.sin(t * 1.4)); card(out, "hoist", 300, 900, (p: Pen) => { for (const x of [40, 260]) { p.stroke([[150, 20], [x, 820]], 20, "#2a1e22"); p.stroke([[150, 20], [x, 820]], 10, "#d8b880"); } p.stroke([[150, 0], [150, 40]], 20, "#2a1e22"); }, [gp[0], gp[1] + 1.45, gp[2] + 0.02], 1.1, 3.0);
-      P(17, CREW(0), "c0", L(-1.55, DK, 12.9), stand(ex<Expr>(t, [0, "stern"], [T_GUNS + 0.6, "pained"]), { wave: 0.7 + 0.2 * Math.sin(t * 6), headTilt: 0.1 })); P(18, CREW(1), "c1", L(1.75, DK, 12.7), stand("nervous", { prop: "point", headTilt: -0.12 })); P(1, SMW, "smw", L(0.35, DK, 11.2), stand("stern", { prop: "hold", tilt: 3 * Math.sin(t * 5) }));
+      P(17, CREW(0), "c0", L(-0.95, DK, 13.4), stand(ex<Expr>(t, [0, "stern"], [T_GUNS + 0.6, "pained"]), { wave: 0.7 + 0.2 * Math.sin(t * 6), headTilt: 0.1 })); P(18, CREW(1), "c1", L(1.25, DK, 13.0), stand("nervous", { wave: 0.85 + 0.15 * Math.sin(t * 5), headTilt: -0.12 })); P(1, SMW, "smw", L(0.35, DK, 11.2), stand("stern", { prop: "hold", tilt: 3 * Math.sin(t * 5) }));
       veh("cannon", "#4a4656", L(-2.5, DK, 10.0), -0.3); flyers(1, 9, 4, 3, 7, "#f4f0ea", 1);
       break;
     }
@@ -422,8 +423,8 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     case 9: {
       const br = Math.sin(t * 2.4), at = Rm(1, 0, 0.42, -3.05);
       P(20, { ...CAP, hat: "hair", hair: "#8a6a48", jacket: "#f4eee0" }, "capn", at, { mode: "sit", expr: t > T_SLEEP - 0.2 ? "sleep" : ex<Expr>(t, [0, "yawn"], [18.9, "sleep"]), blink: t > 18.9 ? 1 : 0, headTilt: 0.16 + 0.03 * br }, { blob: false });
-      card(out, "hat", 600, 340, hatDraw, Rm(1, 1.06, 1.68, -1.2), 0.62, 0.35, { rot: -0.16 });
-      for (let k = 0; k < 3; k++) { const u = (t * 0.5 + k / 3) % 1; card(out, "zz", 120, 128, zzz, Rm(1, 0.55 + 0.7 * u, 1.9 + 1.0 * u, -2.6), 0.2 + 0.25 * u, 0.2 + 0.25 * u); }
+      card(out, "hat", 600, 340, hatDraw, Rm(1, -1.05, 1.7, -1.2), 0.62, 0.35, { rot: 0.16 });
+      for (let k = 0; k < 3; k++) { const u = (t * 0.5 + k / 3) % 1; card(out, "zz", 120, 128, zzz, Rm(1, 0.35 + 0.35 * u, 1.75 + 0.8 * u, -2.6), 0.2 + 0.25 * u, 0.2 + 0.25 * u); }
       card(out, "glw", 400, 400, glowDraw, Rm(1, 1.75, 1.3, -3.2), 1.8, 1.8, { soft: true });
       break;
     }
@@ -447,13 +448,13 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       // the stokers swing coal into the fire doors
       const cyc = (off: number) => { const u = (((t * 1.05 + off) % 1) + 1) % 1; return u < 0.55 ? smooth(u / 0.55) : 1 - smooth((u - 0.55) / 0.45); };
       const st = (i: number, o: Outfit, k: string, x: number, z: number, off: number, e: Expr) => { const c = cyc(off), at = Rm(2, x, 0, z); P(i, o, k, at, stand(e, { prop: "hold", tilt: lerp(-7, 9, c) * -Math.sign(x), headTilt: -0.1 * Math.sign(x) })); card(out, `sh${c < 0.75 && ((t * 1.05 + off) % 1) < 0.55 ? 1 : 0}`, 620, 230, shovelDraw(c < 0.75 && ((t * 1.05 + off) % 1) < 0.55), near(at, -0.35 * Math.sign(x) * (0.4 + c), 0.72 + 0.2 * c, 0.14), 1.3 * -Math.sign(x), 0.48, { rot: (0.25 - 0.45 * c) * -Math.sign(x) }); };
-      st(17, CREW(0), "c0", -1.35, -0.9, 0, "stern"); st(18, CREW(2), "c2", 1.45, -1.25, 0.5, "grin");
+      st(17, CREW(0), "c0", -0.88, -0.7, 0, "stern"); st(18, CREW(2), "c2", 0.98, -1.1, 0.5, "grin");
       for (const x of [-0.72, 0.72]) { const fl = 1 + 0.14 * Math.sin(t * 21 + x * 9); card(out, "glw", 400, 400, glowDraw, Rm(2, x, 1.17, -2.45), 2.3 * fl, 2.3 * fl, { soft: true }); }
       for (let k = 0; k < 12; k++) { const u = (t * 0.8 + k / 12) % 1; card(out, "spk", 32, 32, spark, Rm(2, (k % 2 ? 0.72 : -0.72) + 0.5 * Math.sin(k * 3 + u * 4), 1.2 + 1.5 * u, -2.4 + 1.1 * u), 0.055 * (1 - u) + 0.015, 0.055 * (1 - u) + 0.015, { soft: true }); }
       break;
     }
     case 13: {
-      helm(SMC, "smc", stand("stern", { prop: "hold" })); guns(); P(17, CREW(0), "c0", L(3.5, UD, -13), stand("nervous", { wave: 0.5 + 0.3 * Math.sin(t * 3) }), { blob: false });
+      helm(SMC, "smc", stand("stern", { prop: "hold" })); guns(); P(17, CREW(0), "c0", L(3.5, UD, -10), stand("nervous", { wave: 0.5 + 0.3 * Math.sin(t * 3) }), { blob: false });
       veh("lantern", "", [11.4, QY + 1.8, -9.2]); veh("crate", "", [11.4, QY, -9.2], 0.3); veh("crate", "", [11.5, QY + 0.8, -9.3], 0.7); veh("crate", "", [12.5, QY, -8.6], 0.1); break;
     }
     case 14: {
@@ -464,17 +465,17 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     }
     case 15: {
       helm(SMC, "smc", stand(ex<Expr>(t, [0, "neutral"], [32.35, "nervous"], [32.9, "stern"]), { prop: "hold", look: 0.4 * Math.sin(t * 2), headTilt: 0.05 * Math.sin(t * 2) }));
-      P(30, HAN, "han", L(0.95, PHF, 3.05), stand(ex<Expr>(t, [0, "nervous"], [32.6, "shock"]), { headTilt: -0.14, prop: "hug" }), { blob: false }); P(31, KID(0), "k0", L(-0.85, PHF + 0.35, 3.1), stand("nervous", { headTilt: 0.16 }), { blob: false });
+      P(30, HAN, "han", L(0.72, PHF, 2.95), stand(ex<Expr>(t, [0, "nervous"], [32.6, "shock"]), { headTilt: -0.14, prop: "hug" }), { blob: false }); P(31, KID(0), "k0", L(-0.52, PHF + 0.45, 2.95), stand("nervous", { headTilt: 0.16 }), { blob: false });
       break;
     }
     case 16: {
       const n = t < T_FIVE ? 0 : Math.min(5, 1 + Math.floor((t - T_FIVE) / 0.14)), k = q(clamp01((t - 33.0) / 6), 30);
-      card(out, `cht${n}${k}`, 1000, 620, chartDraw(n, k), Rm(0, 0, 0.84, 0.0), 1.62, 1.0, { flat: true });
+      card(out, `cht${n}${k}`, 620, 1000, chartDraw(n, k), Rm(0, 0, 0.84, 0.0), 0.72, 1.16, { flat: true });
       break;
     }
     case 17: {
       for (let i = 0; i < 5; i++) veh("cannon", "#34323e", Ft(26.3, TT.PAR, -9 + i * 5.4), -Math.PI / 2);
-      P(40, SOLD, "sol", Ft(27.9, TT.PAR, 2.2), stand("stern", { headTilt: 0.05 * Math.sin(t * 3), prop: "salute" })); helm(SMC, "smc", stand("stern", { prop: "hold" }));
+      P(40, SOLD, "sol", Ft(27.3, TT.PAR, -1.4), stand("stern", { headTilt: 0.05 * Math.sin(t * 3), prop: "salute" })); helm(SMC, "smc", stand("stern", { prop: "hold" }));
       break;
     }
     case 18: { helm(SMC, "smc", stand("stern", { prop: "hold" })); for (const [k, z] of [[0, -9], [1, 7], [2, 20]] as const) P(40 + k, SOLD, "sol", Ft(24.9, TT.PAR, z), stand("stern", {}), { blob: false }); for (let i = 0; i < 6; i++) veh("cannon", "#34323e", Ft(25.2, TT.PAR, -30 + i * 11), -Math.PI / 2); break; }
@@ -490,7 +491,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       const pl = t > T_PULL && t < T_PULL + 1.1 ? smooth((t - T_PULL) / 0.12) : 0, at = L(0, PHF, 3.75);
       helm(SMC, "smc", stand(ex<Expr>(t, [0, "stern"], [T_PULL, "angry"], [T_WHIS + 0.4, "stern"]), { wave: 0.95 - 0.35 * q(pl, 5), headTilt: -0.06 }));
       card(out, "cord", 40, 500, (p: Pen) => { p.stroke([[20, 0], [20, 480]], 20, "#2a1e22"); p.stroke([[20, 0], [20, 480]], 9, "#e8d0a0"); }, near(at, 0.56, 2.05 - 0.12 * pl, 0.05), 0.05, 0.75);
-      if (t > T_WHIS - 0.06) for (let k = 0; k < 9; k++) { const u = (t - T_WHIS + 0.06) * 2.4 - k * 0.22; if (u < 0) continue; const v = u % 1, a = q(0.95 * (1 - v), 8); card(out, `stm${k % 4}${a}`, 400, 300, smokeDraw((k % 4) + 1, a, "244,246,255"), L(0.9 + 0.7 * v * Math.sin(k * 2), PHF + 3.9 + 2.3 * v, 3.2 + 0.3 * k * 0.1), 0.7 + 2.2 * v, 0.52 + 1.6 * v, { soft: true }); }
+      if (t > T_WHIS - 0.06) for (let k = 0; k < 9; k++) { const u = (t - T_WHIS + 0.06) * 2.4 - k * 0.22; if (u < 0) continue; const v = u % 1, a = q(0.95 * (1 - v), 8); card(out, `stm${k % 4}${a}`, 400, 300, smokeDraw((k % 4) + 1, a, "244,246,255"), L(0.9 + 0.7 * v * Math.sin(k * 2), PHF + 4.6 + 2.3 * v, 3.2 + 0.3 * k * 0.1), 0.7 + 2.2 * v, 0.52 + 1.6 * v, { soft: true }); }
       break;
     }
     case 22: {
