@@ -111,6 +111,9 @@
   17. FAR WINDOWS AND THIN TRIMS: 3D window bars 60 m or more away blink (Togo's hospital). Paint them on one plane with their
      outline in the texture; paint shallow trims as a dark strip. Back views need hair on the head and no buttons, or the
      head reads as a blank face. Props held on a cord or rope must touch the hand and whatever they hang from.
+  18. BOXES WITH NO DOTS OR DASHES (beaver crates): overlapping or stepped boards make the ink pass sprinkle blinking dots and
+     dashed lines. Build a prop seen up close as a shell of single quads: the outer faces share their edges with the painted front,
+     the inner faces stop 0.06 m short of it. Check it zoomed in at scale 0.5 over 4 consecutive frames.
 - Never repeat a topic. Done already: the Emu War and the Great Hanoi Rat Hunt (the user made them themselves), plus every title on the
   shelf (The Lake That Went Down the Drain, Strong, The Sweetest Disaster, Twice, Miss Unsinkable, The Bridge That
   Fell for a Song, The Dancing Plague, The Great Stink, Tarrare's Spy Mission, The Pig War, the Boston horse flu fire, the

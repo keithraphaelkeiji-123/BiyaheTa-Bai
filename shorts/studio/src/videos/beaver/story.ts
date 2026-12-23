@@ -163,7 +163,7 @@ const CAMF: ((f: number) => Shot)[] = [
   go(32, W(0.9, 0.55, 5.2), W(-0.2, 0.7, 0), W(1.0, 0.75, 6.0), W(-0.1, 0.6, 0), 50, 50, 0.02),
   push(33, W(0.45, 1.15, 2.7), W(0.03, 0.7, 0), 0.008, 40),
   push(34, W(-1.5, 0.8, 4.2), W(0, 0.62, 0), 0.004, 42, 0.02),
-  (f) => { const u = glide((f - 2084) / 110); return { pos: lerp3(W(0.45, 1.0, 3.3), W(1.0, 1.15, 5.3), u), look: lerp3(W(0, 0.76, 0), W(0.05, 1.32, 0), u), fov: lerp(40, 46, u), roll: sway(f) }; },
+  (f) => { const u = glide((f - 2084) / 110); return { pos: lerp3(W(0.45, 1.0, 3.3), W(1.0, 1.15, 5.3), u), look: lerp3(W(0, 0.76, 0), W(0.22, 1.32, 0), u), fov: lerp(40, 46, u), roll: sway(f) }; },
 ];
 const CAMS: Record<number, Key[]> = Object.fromEntries(CAMF.map((s, i) => [i + 1, [{ f: SHOTS[i].a, s }]]));
 const KICKS: [number, number][] = [[T_LIVED + 0.45, 0.8], [T_PANIC + 0.1, 0.8], [T_POP + 0.5, 0.6], [T_DROP + 0.75, 0.9], [T_AGAIN + 0.3, 0.9], [T_AGAIN2 + 0.22, 0.9], [T_LAND2 + 0.12, 0.9]];

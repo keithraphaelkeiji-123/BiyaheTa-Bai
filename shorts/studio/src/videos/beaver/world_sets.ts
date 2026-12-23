@@ -103,8 +103,12 @@ export const vehicle = (kind: Kind, paint: string) => {
   const g = new THREE.Group(), b = new Batch(), lights: THREE.Mesh[] = [], box = (c: string, x0: number, y0: number, z0: number, x1: number, y1: number, z1: number) => b.add(boxGeo(V(x0, y0, z0), V(x1, y1, z1), 0, true), col(c));
   if (kind === "half") { // one half of the hinged wooden box: hinge along x at the origin, the half reaches to +z; pitch it open
     const m = slat(), X = 0.62, Y = 0.62, Z = 0.42, t = 0.05; const add = (x0: number, y0: number, z0: number, x1: number, y1: number, z1: number) => b.add(boxGeo(V(x0, y0, z0), V(x1, y1, z1), 1.2, true), m);
-    add(-X, 0, 0, X, t, Z); add(-X, 0, Z - 0.13, X, Y, Z - 0.07); add(-X, 0, 0, -X + t, Y, Z); add(X - t, 0, 0, X, Y, Z); add(-X, Y - t, 0, X, Y, Z);
-    plane(g, 2 * X - 0.1, Y - 0.1, boxFace(paint || "b", paint || "LIVE BEAVER"), 0, Y / 2, Z - 0.01);
+    // a shell of single quads: the outer skin shares its edges with the front board, the inner skin stops short of it, so nothing touches the painted face from behind
+    const Zi = Z - 0.06, H = Math.PI / 2, q4 = (w: number, h: number, f: (g: THREE.BufferGeometry) => THREE.BufferGeometry) => { const a = new THREE.PlaneGeometry(w, h), uv = a.getAttribute("uv") as THREE.BufferAttribute; for (let k = 0; k < uv.count; k++) uv.setXY(k, uv.getX(k) * w / 1.2, uv.getY(k) * h / 1.2); b.add(f(a), m); };
+    q4(2 * X, Z, (a) => a.rotateX(-H).translate(0, Y, Z / 2)); q4(2 * X, Z, (a) => a.rotateX(H).translate(0, 0, Z / 2)); q4(Z, Y, (a) => a.rotateY(H).translate(X, Y / 2, Z / 2)); q4(Z, Y, (a) => a.rotateY(-H).translate(-X, Y / 2, Z / 2));
+    q4(2 * (X - t), Zi, (a) => a.rotateX(H).translate(0, Y - t, Zi / 2)); q4(2 * (X - t), Zi, (a) => a.rotateX(-H).translate(0, t, Zi / 2)); q4(Zi, Y - 2 * t, (a) => a.rotateY(-H).translate(X - t, Y / 2, Zi / 2)); q4(Zi, Y - 2 * t, (a) => a.rotateY(H).translate(-X + t, Y / 2, Zi / 2)); q4(2 * (X - t), Y - 2 * t, (a) => a.rotateY(Math.PI).translate(0, Y / 2, Zi));
+    q4(2 * X, t, (a) => a.rotateY(Math.PI).translate(0, Y - t / 2, 0)); q4(2 * X, t, (a) => a.rotateY(Math.PI).translate(0, t / 2, 0)); q4(t, Y - 2 * t, (a) => a.rotateY(Math.PI).translate(X - t / 2, Y / 2, 0)); q4(t, Y - 2 * t, (a) => a.rotateY(Math.PI).translate(-X + t / 2, Y / 2, 0));
+    plane(g, 2 * X, Y, boxFace(paint || "b", paint || "LIVE BEAVER"), 0, Y / 2, Z);
   } else if (kind === "chute") { // origin at the box top; the canopy hangs 5.6 m above
     const R = 2.5, cols = paint === "o" ? ["#f0803c", "#fdf4e4"] : ["#fdf6ea", "#e6dcc8"], N = 12, y0 = 5.2, ps = (Math.PI * 2) / N;
     for (let i = 0; i < N; i++) b.add(new THREE.SphereGeometry(R, 3, 8, i * ps, ps, 0, Math.PI * 0.46).scale(1, 0.78, 1).translate(0, y0, 0), dbl(cols[i % 2]));
