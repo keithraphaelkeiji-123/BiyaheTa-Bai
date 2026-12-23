@@ -9,6 +9,9 @@ import { advance, skyAt, clockText, sunDirection, MODES, START_HOUR } from '../w
 import { ringPoint, ringNearest, RING, RING_LENGTH, RING_IN, RING_OUT, HARBOUR, GRASS_GRIP, LINKS } from '../web/js/core/outskirts.js';
 import { createWorld, resetSpot as worldSpot } from '../web/js/core/world.js';
 import { wheelSlide } from '../web/js/world/tyre-fx.js';
+import { CAR_IDS, carStats, PAINTS } from '../web/js/core/cars.js';
+import { createDrift, updateDrift, challengeAt, MIN_SPEED, GRACE } from '../web/js/core/drift.js';
+import { cleanSave, buy, lookOf } from '../web/js/core/save.js';
 
 let passed = 0, failed = 0;
 function test(name, fn) {
@@ -334,6 +337,95 @@ test('stage 2 settings: time of day and minimap are saved and checked', () => {
   assert.strictEqual(cleanSettings({ time: 'night', minimap: false }).time, 'night');
   assert.strictEqual(cleanSettings({ time: 'night', minimap: false }).minimap, false);
   assert.strictEqual(cleanSettings({ time: 'midnight' }).time, 'cycle');
+});
+
+// ---------------- the neon update: cars, drift score, money, garage ----------------
+test('every car drives properly: 0-100 in 5-8 s, top speed 170-270, brakes in under 42 m, grips in corners', () => {
+  for (const id of CAR_IDS) {
+    const s = CARS[id]; let t100 = null;
+    const c = drive(createVehicle(s), { throttle: 1 }, 45, flat, (t, k) => { if (t100 === null && kmh(k) >= 100) t100 = t; });
+    assert.ok(t100 > 5 && t100 < 8, `${id} 0-100 ${t100}`);
+    assert.ok(kmh(c) > 170 && kmh(c) < 270, `${id} top ${kmh(c)}`);
+    let stop = null; const b = createVehicle(s); b.vz = 100 / 3.6; b.gear = 4;
+    drive(b, { brake: 1 }, 4, flat, (t, k) => { if (stop === null && k.forward < 0.3) stop = k.z; });
+    assert.ok(stop < 42, `${id} brakes in ${stop}`);
+    let mx = 0; const g = createVehicle(s); g.vz = 100 / 3.6; g.gear = 4;
+    drive(g, (t, k) => ({ throttle: kmh(k) < 100 ? 0.6 : 0.3, steer: 1 }), 6, flat, (t, k) => { mx = Math.max(mx, Math.abs(k.slip)); });
+    assert.ok(mx < 8 / 57.3, `${id} slid ${mx * 57.3}`);
+  }
+});
+
+test('every car can hold a handbrake drift for 4 s with throttle and countersteer', () => {
+  for (const id of CAR_IDS) {
+    let best = 0;
+    for (const ff of [-0.7, -0.4]) for (const t0 of [0.8, 1]) for (const kt of [-2, 0, 2]) {
+      let held = 0;
+      drive(car(55, 2, CARS[id]), (t, k) => t < 0.4 ? { steer: 1, handbrake: true, throttle: 0.6 } : { steer: cl(ff + k.slip + 0.5), throttle: Math.max(0, Math.min(1, t0 + kt * (k.slip + 0.5))) }, 6, flat, (t, k) => { if (t > 1.5 && Math.abs(k.slip) > 0.3 && Math.abs(k.slip) < 0.85) held += dt; });
+      best = Math.max(best, held);
+    }
+    assert.ok(best > 4, `${id} held ${best}`);
+  }
+});
+
+test('garage stats are worked out from the cars: dearer cars are faster and quicker', () => {
+  const st = Object.fromEntries(CAR_IDS.map(id => [id, carStats(CARS[id])]));
+  for (const v of Object.values(st)) for (const x of Object.values(v)) assert.ok(x > 0 && x <= 1);
+  assert.ok(st.tsurugi.speed > st.rondo.speed && st.raiden.acceleration > st.rondo.acceleration && st.raiden.drift > st.rondo.drift);
+  assert.strictEqual(CARS.rondo.price, 0);
+  for (const id of CAR_IDS) assert.ok(/^#[0-9a-f]{6}$/i.test(CARS[id].paint) && CARS[id].look && CARS[id].name);
+});
+
+const slideCar = (angleDeg, kmhv, extra = {}) => ({ slip: angleDeg / 57.3, speed: kmhv / 3.6, forward: kmhv / 3.6 * Math.cos(angleDeg / 57.3), impact: 0, surface: 1, ...extra });
+test('drift score: points for angle and speed, the chain multiplier grows, banked after the slide ends', () => {
+  const d = createDrift();
+  assert.deepStrictEqual(updateDrift(d, slideCar(30, 60), 0.1), { type: 'start' });
+  for (let t = 0; t < 2; t += 0.1) updateDrift(d, slideCar(30, 60), 0.1);
+  assert.ok(Math.abs(d.points - 300 * 2.1) < 5, `about 300 a second: ${d.points}`);
+  assert.strictEqual(d.mult, 1);
+  for (let t = 0; t < 1.5; t += 0.1) updateDrift(d, slideCar(30, 60), 0.1);
+  assert.strictEqual(d.mult, 2, 'x2 after 3 s');
+  // a short straight bit does not end the chain
+  for (let t = 0; t < 1; t += 0.1) updateDrift(d, slideCar(2, 60), 0.1);
+  assert.ok(d.active);
+  let ev = null;
+  for (let t = 0; t < GRACE + 0.3 && !ev; t += 0.1) ev = updateDrift(d, slideCar(2, 60), 0.1);
+  assert.strictEqual(ev.type, 'banked'); assert.ok(ev.points > 1000); assert.strictEqual(ev.coins, Math.floor(ev.points / 10));
+  assert.ok(!d.active && d.points === 0);
+});
+
+test('drift score: nothing when slow, reversing or on grass; a crash loses the chain', () => {
+  const d = createDrift();
+  assert.strictEqual(updateDrift(d, slideCar(40, MIN_SPEED * 3.6 - 2), 0.1), null);
+  assert.strictEqual(updateDrift(d, slideCar(40, 60, { forward: -5 }), 0.1), null);
+  assert.strictEqual(updateDrift(d, slideCar(40, 60, { surface: 0.55 }), 0.1), null);
+  updateDrift(d, slideCar(35, 70), 0.5); updateDrift(d, slideCar(35, 70), 0.5);
+  const ev = updateDrift(d, slideCar(35, 70, { impact: 9 }), 0.1);
+  assert.strictEqual(ev.type, 'crashed'); assert.ok(ev.points > 0 && !d.active);
+});
+
+test('a real car drifting in the physics earns points with the multiplier', () => {
+  const d = createDrift(); let banked = null;
+  drive(car(55, 2), (t, k) => t < 0.4 ? { steer: 1, handbrake: true, throttle: 0.6 } : t < 6 ? { steer: cl(-0.4 + k.slip + 0.5), throttle: Math.max(0, Math.min(1, 1 - 2 * (k.slip + 0.5))) } : { steer: cl(k.slip * 2), throttle: 0.2 }, 10, flat, (t, k) => { const e = updateDrift(d, k, dt); if (e && e.type === 'banked') banked = e; });
+  assert.ok(banked && banked.points > 2000, JSON.stringify(banked));
+});
+
+test('the Drift Challenge gets harder and pays more each level', () => {
+  const a = challengeAt(0), b = challengeAt(1), c = challengeAt(5);
+  assert.strictEqual(a.target, 25000);
+  assert.ok(b.target > a.target && c.target > b.target && c.reward > a.reward && a.reward > 0);
+});
+
+test('money and the garage: buy only with enough money, own each car once; saves are repaired', () => {
+  const s = cleanSave(null);
+  assert.deepStrictEqual([s.money, s.owned, s.car], [0, ['rondo'], 'rondo']);
+  assert.strictEqual(buy(s, 'kaze'), false, 'not enough money');
+  s.money = 40000;
+  assert.strictEqual(buy(s, 'kaze'), true); assert.strictEqual(s.money, 5000);
+  assert.strictEqual(buy(s, 'kaze'), false, 'already owned');
+  const bad = cleanSave({ money: -5, owned: ['nope', 'shiro'], car: 'raiden', custom: { shiro: { paint: 'red', rims: '#123456', wing: 'huge' } }, best: 'x' });
+  assert.strictEqual(bad.money, 0); assert.deepStrictEqual(bad.owned, ['rondo', 'shiro']); assert.strictEqual(bad.car, 'rondo', 'cannot drive a car you do not own');
+  assert.deepStrictEqual(lookOf(bad, 'shiro'), { paint: CARS.shiro.paint, rims: '#123456', wing: CARS.shiro.look.wing, tails: CARS.shiro.look.tails });
+  assert.ok(PAINTS.length >= 8);
 });
 
 console.log(`\n${passed} passed, ${failed} failed`);
