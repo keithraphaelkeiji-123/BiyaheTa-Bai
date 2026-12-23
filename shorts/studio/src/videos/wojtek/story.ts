@@ -161,9 +161,9 @@ export const GUN: V3 = Cs(-7, 0, 34);
 // 1 hook: low beside the gun as it fires, then crane up and out to the mountain and its monastery
 const S1 = (f: number) => run([
   { f: 0, s: (g) => dolly(Cs(-3.6, 0.75, 29.8), Cs(-7.2, 1.5, 35.2), pushK(g, 0, 0.003), { fov: 50, roll: 0.05 }) },
-  { f: 40, dur: 60, s: () => ({ pos: Cs(-2.4, 3.0, 27.2), look: Cs(MOUNT.x * 0.4, 70, 400), fov: 46, roll: 0.02 }) }], f);
+  { f: 26, dur: 74, s: () => ({ pos: Cs(-2.4, 4.0, 27.2), look: Cs(MOUNT.x * 0.4, 70, 400), fov: 46, roll: 0.02 }) }], f);
 // 2 behind the carrier, low, following him up the road toward the mountain
-const S2 = (f: number) => { const p = carry2(T(f)); return { pos: add(p, 1.0, 1.05, -3.3), look: add(p, -0.2, 1.75, 6), fov: 48, roll: -0.03 } as Shot; };
+const S2 = (f: number) => { const p = carry2(T(f)); return { pos: add(p, 0.5, 1.05, -3.3), look: add(p, -0.5, 1.6, 6), fov: 48, roll: -0.03 } as Shot; };
 // 3 the reveal: in front of him, close, his grin over the crate
 const S3 = (f: number) => { const p = carry2(T(f)); return dolly(add(p, 0.55, 1.6, 2.5), add(p, 0.1, 1.55, 0), pushK(f, 177, 0.006), { fov: 46, roll: 0.04 }); };
 // 4 Iran: high wide over the halt, the train steaming in; crane down to the platform
@@ -178,13 +178,13 @@ const S6 = (f: number) => run([
   { f: 396, s: (g) => dolly(Ca(-4.0, PL + 1.5, -2.4), Ca(-6.0, PL + 1.25, -5.2), pushK(g, 396, 0.002), { fov: 48, roll: -0.02 }) },
   { f: 458, dur: 26, s: () => ({ pos: Ca(-5.35, PL + 1.15, -3.55), look: Ca(-5.95, PL + 1.05, -5.1), fov: 42, roll: -0.04 }) }], f);
 // 7 two-shot: the soldier holds up the cub, the boy beside him
-const S7 = (f: number) => dolly(Ca(-3.2, PL + 1.3, -2.6), Ca(-5.4, PL + 1.45, -5.9), pushK(f, 498, 0.0025), { fov: 46, roll: 0.03 });
+const S7 = (f: number) => dolly(Ca(-3.2, PL + 1.3, -2.6), Ca(-4.95, PL + 1.5, -6.0), pushK(f, 498, 0.0015), { fov: 46, roll: 0.03 });
 // 8 macro: the cub on the blanket, the bottle
 const S8 = (f: number) => dolly(Rm(0, 0.55, 0.85, 1.35), Rm(0, 0.0, 0.42, 0.0), pushK(f, 600, 0.003), { fov: 44, roll: 0.04 });
 // 9 wrestling: low and close, a shaking hand-held push
 const S9 = (f: number) => { const k = pushK(f, 684, 0.01); return dolly(Cc(2.6, 0.7, 2.6), Cc(0, 1.0, 0), 0.7 + 0.3 * k, { fov: 50, roll: -0.06 + 0.02 * Math.sin(f * 0.9) }); };
 // 10 asleep: high angle down on the cot and the bear on the floor beside it
-const S10 = (f: number) => dolly(Rm(0, 0.7, 1.75, 1.4), Rm(0, 0.75, 0.45, -1.8), pushK(f, 711, 0.002), { fov: 50, roll: 0.03 });
+const S10 = (f: number) => dolly(Rm(0, 0.7, 1.3, 1.4), Rm(0, 0.75, 0.45, -1.8), pushK(f, 711, 0.002), { fov: 50, roll: 0.03 });
 // 11 "and grew": low, looking up at the soldier's hand on top of the bear's head
 const S11 = (f: number) => dolly(Cc(2.2, 0.55, 3.4), Cc(0.25, 1.45, 0), pushK(f, 750, 0.003), { fov: 50, roll: 0.04 });
 // 12 the troopship: high and wide over the quay, craning down along the gangway
@@ -196,7 +196,7 @@ const S13 = (f: number) => run([
   { f: 925, s: (g) => dolly(Po(-15.0, QY + 1.4, -3.4), Po(-11.6, QY + 1.5, 1.0), pushK(g, 925, 0.0025), { fov: 48, roll: 0.03 }) },
   { f: 968, dur: 24, s: () => ({ pos: Po(-12.0, QY + 1.2, -2.9), look: Po(-13.0, QY + 1.2, -0.4), fov: 44, roll: -0.04 }) }], f);
 // 14 the office tent: side two-shot across the desk
-const S14 = (f: number) => dolly(Rm(1, 2.4, 1.45, 2.4), Rm(1, 0.1, 1.0, -0.5), pushK(f, 1008, 0.003), { fov: 50, roll: 0.02 });
+const S14 = (f: number) => dolly(Rm(1, 1.5, 1.5, 3.3), Rm(1, -0.38, 0.9, -0.3), pushK(f, 1008, 0.0015), { fov: 54, roll: 0.02 });
 // 15 the pay book: top-down macro on the desk
 const S15 = (f: number) => dolly(Rm(1, 0.05, 2.15, 0.3), Rm(1, 0.05, 0.8, -0.05), pushK(f, 1056, 0.001), { fov: 42, roll: 0.0 });
 // 16 the supply point: high wide, craning down past the crates to the bear sitting by the road
@@ -210,18 +210,18 @@ const S18 = (f: number) => { const p = carry18(T(f)); return { pos: add(p, 3.6, 
 const S19 = (f: number) => dolly(Cs(1.6, 1.5, 21.0), Cs(-2.0, 1.35, 25.0), pushK(f, 1395, 0.004), { fov: 48, roll: 0.03 });
 // 20 the badge: the painter at the truck door, push in to the painted emblem
 const S20 = (f: number) => run([
-  { f: 1440, s: (g) => dolly(Cs(3.2, 1.6, 15.6), add(BADGE, 0, 0, -0.2), pushK(g, 1440, 0.002), { fov: 50, roll: -0.03 }) },
+  { f: 1440, s: (g) => dolly(Cs(2.6, 1.6, 14.4), add(BADGE, 0, 0, -0.2), pushK(g, 1440, 0.0015), { fov: 54, roll: -0.03 }) },
   { f: 1488, dur: 40, s: () => ({ pos: add(BADGE, -1.55, 0.02, -0.05), look: BADGE, fov: 44, roll: 0 }) }], f);
 // 21 war's end: low behind him as he sits on the rise at sunset (his back view), the men behind
 export const BEAR21: V3 = Cc(6, 0, 12);
-const S21 = (f: number) => crane(f, 1548, 97, add(BEAR21, -0.9, 1.1, -3.6), add(BEAR21, 0.3, 1.2, 4), add(BEAR21, -0.6, 1.5, -2.7), add(BEAR21, 0.2, 1.5, 6), 48, 46, 0.02);
+const S21 = (f: number) => crane(f, 1548, 97, add(BEAR21, -0.9, 1.1, -3.6), add(BEAR21, 0.3, 1.2, 4), add(BEAR21, -0.2, 1.5, -2.9), add(BEAR21, -0.1, 1.4, 6), 48, 46, 0.02);
 // 22 the fire: close on the soldier's face, the others behind
 const S22 = (f: number) => dolly(Cc(1.4, 1.05, 4.6), Cc(0.6, 1.0, 1.6), pushK(f, 1645, 0.0015), { fov: 52, roll: -0.03 });
 // 23 the zoo gate: crane up and over the sign
 const S23 = (f: number) => crane(f, 1710, 60, Zo(-0.4, 1.8, 38), Zo(-0.4, 3.4, 21), Zo(-0.2, 6.5, 30), Zo(0, 1.5, 4), 52, 50, 0.0);
 // 24 over the bear's shoulder (inside the enclosure) to the old soldiers at the rail
 export const BEARZ: V3 = Zo(0.2, 0, 5.0);
-const S24 = (f: number) => dolly(Zo(-0.5, 1.2, 2.3), Zo(0.6, 1.5, 9.2), pushK(f, 1770, 0.003), { fov: 48, roll: 0.03 });
+const S24 = (f: number) => dolly(Zo(-0.5, 1.2, 2.3), Zo(0.0, 1.5, 9.2), pushK(f, 1770, 0.002), { fov: 48, roll: 0.03 });
 // 25 reverse: from the path over the rail, he stands and lifts a paw
 const S25 = (f: number) => dolly(Zo(1.2, 1.8, 11.6), Zo(0.2, 1.2, 5.0), pushK(f, 1830, 0.004), { fov: 46, roll: -0.03 });
 // 26 1963: snow on the empty enclosure, the beret on the rail post; slow push

@@ -274,9 +274,10 @@ export function buildPort(g: THREE.Group, refs: Refs) {
   { const A = V(...GW0), C = V(...GW1), d = C.clone().sub(A), L = d.length(), geo = new THREE.BoxGeometry(L, 0.1, 1.1);
     geo.rotateZ(Math.atan2(d.y, d.x)); geo.translate((A.x + C.x) / 2, (A.y + C.y) / 2 + 0.05, A.z); b.add(geo, col("#8a6a4a"));
     for (const dz of [-0.55, 0.55]) { line(b, col("#a4a8aa"), V(A.x, A.y + 1.0, A.z + dz), V(C.x, C.y + 1.0, C.z + dz), 0.03); for (let u = 0; u <= 1.001; u += 0.125) { const p = A.clone().lerp(C, u); line(b, col("#a4a8aa"), V(p.x, p.y, p.z + dz), V(p.x, p.y + 1.0, p.z + dz), 0.025, 4); } }
-    // the sign on the handrail at the foot: NO ANIMALS ON BOARD (faces the quay, -z)
+    // the sign on two posts at the foot, above head height: NO ANIMALS ON BOARD (faces the quay, -z)
     const sm = new THREE.Mesh(new THREE.PlaneGeometry(1.25, 0.5), lam("noAnim", () => ({ map: signTex("noAnimT", [["NO ANIMALS|120", 0.4, "#f4f0e4"], ["ON BOARD|86", 0.78, "#f4f0e4"]], "#a8282a", 1024, 410, "#f4f0e4", "sans-serif") })));
-    sm.position.set(A.x + 1.6, A.y + 0.9, A.z - 0.66); sm.rotation.y = Math.PI; g.add(sm); }
+    sm.position.set(A.x + 1.6, A.y + 2.15, A.z - 0.66); sm.rotation.y = Math.PI; g.add(sm);
+    for (const dx of [-0.5, 0.5]) line(b, col("#3a3a3a"), V(A.x + 1.6 + dx, A.y, A.z - 0.6), V(A.x + 1.6 + dx, A.y + 2.4, A.z - 0.6), 0.04); }
   // the far shore and hills
   for (let i = 0; i < 10; i++) { const x = -900 + i * 200, d = 900 + 200 * hash(i, 4); b.add(new THREE.SphereGeometry(220 + 60 * hash(i, 5), 16, 8, 0, Math.PI * 2, 0, Math.PI / 2).scale(1, 0.25, 0.5).translate(x, -3, d), col(["#a8a080", "#9a9a7a", "#b0a888"][i % 3])); }
   b.build(g);
@@ -319,7 +320,7 @@ export function buildRooms(g: THREE.Group, refs: Refs, ROOM_X: number[]) {
     bx(b, col("#f0ead8"), o + 0.5, 0.95, -0.72, o + 0.8, 1.12, -0.69);
     bx(b, col("#f0ead8"), o - 0.7, 0.8, -0.6, o - 0.35, 0.81, -0.15);
     b.add(new THREE.CylinderGeometry(0.04, 0.04, 0.06, 10).translate(o - 0.85, 0.83, -0.75), col("#1e1e3a"));
-    bx(b, col("#5a3a22"), o - 0.3, 0, 0.6, o + 0.3, 0.46, 1.1); bx(b, col("#5a3a22"), o - 0.3, 0.46, 0.6, o + 0.3, 0.5, 1.1); // stool
+    // (no stool: the bear sits on the floor in front of the desk)
     bx(b, col("#5a3a22"), o - 0.3, 0, -1.9, o + 0.3, 0.46, -1.4); bx(b, col("#5a3a22"), o - 0.3, 0.46, -1.9, o + 0.3, 0.5, -1.4);
     bx(b, col("#4a5a3a"), o + 2.4, 0, -2.6, o + 3.4, 1.2, -1.6); // filing chest
     const map = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 1.1), lam("mapT", () => ({ map: ctex("mapItaly", 512, 352, (q, r) => { q.fillStyle = "#e8dcbc"; q.fillRect(0, 0, 512, 352); q.fillStyle = "#9ab0c8"; q.fillRect(0, 0, 512, 352); q.fillStyle = "#e0d0a0"; q.beginPath(); q.moveTo(120, 0); q.lineTo(300, 0); q.lineTo(320, 90); q.lineTo(380, 190); q.lineTo(430, 260); q.lineTo(400, 300); q.lineTo(330, 240); q.lineTo(260, 170); q.lineTo(200, 110); q.closePath(); q.fill(); q.strokeStyle = "#5a4a3a"; q.lineWidth = 4; q.stroke(); q.fillStyle = "#c8282a"; q.beginPath(); q.arc(280, 170, 9, 0, 7); q.fill(); for (let i = 0; i < 30; i++) { q.fillStyle = "rgba(90,70,50,.3)"; q.fillRect(r() * 512, r() * 352, 2, 2); } q.strokeStyle = "#3a3020"; q.lineWidth = 10; q.strokeRect(0, 0, 512, 352); }) })));

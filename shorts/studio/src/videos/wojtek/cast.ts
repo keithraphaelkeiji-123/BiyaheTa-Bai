@@ -391,7 +391,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       bear(1, "w", p0, { pose: "backCarry", bob: q(bob, 2) });
       P({ i: 63, o: SOLD(1), key: "s1", at: Cs(2.6, 0, 14.2), fo: stand(ex<Expr>(t, [0, "neutral"], [4.6, "grin"]), { prop: "hug", headTilt: 0.06 }) });
       card(out, "crS", 300, 180, crateCard, Cs(2.6, 1.08, 14.42), 0.6, 0.36);
-      P({ i: 64, o: HELM(3), key: "h3", at: Cs(-3.4, 0, 17.6), fo: stand(ex<Expr>(t, [0, "stern"], [5.0, "grin"]), { wave: 0.6 }) });
+      P({ i: 64, o: HELM(3), key: "h3", at: Cs(-2.6, 0, 18.0), fo: stand(ex<Expr>(t, [0, "stern"], [5.0, "grin"]), { wave: 0.6 }) });
       blast("g3", TT.add(GUN, 0, 1.38, 2.9), 4.6, 3.2, 2.5);
       break;
     }
@@ -399,8 +399,8 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       // "He was a bear": his grin over the crate; the soldier beside him does a double take
       const p0 = carry2(t), bob = 10 * Math.abs(Math.sin(t * 5.2));
       bear(1, "w", p0, { pose: "carry", face: ex<string>(t, [0, "calm"], [T_BEAR, "grin"]) as BearOpts["face"], bob: q(bob, 2), tilt: t > T_BEAR ? 0.08 : 0 });
-      P({ i: 63, o: SOLD(1), key: "s1", at: TT.add(p0, -1.15, 0, -0.9), fo: stand(ex<Expr>(t, [0, "neutral"], [T_BEAR + 0.1, "shock"]), { prop: "hug", headTilt: t > T_BEAR + 0.1 ? -0.12 : 0 }) });
-      card(out, "crS", 300, 180, crateCard, TT.add(p0, -1.15, 1.08, -0.68), 0.6, 0.36);
+      P({ i: 63, o: SOLD(1), key: "s1", at: TT.add(p0, -0.65, 0, -1.8), fo: stand(ex<Expr>(t, [0, "neutral"], [T_BEAR + 0.1, "shock"]), { prop: "hug", headTilt: t > T_BEAR + 0.1 ? -0.12 : 0 }) });
+      card(out, "crS", 300, 180, crateCard, TT.add(p0, -0.65, 1.08, -1.58), 0.6, 0.36);
       break;
     }
     case 4: {
@@ -447,7 +447,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     case 8: {
       // the tent: the cub on the blanket drinking condensed milk from an old bottle; the soldier kneels beside him
       bear(2, "cub", Rm(0, 0, 0.02, 0), { pose: "sitBottle", face: ex<string>(t, [0, "calm"], [T_MILK, "sleep"]) as BearOpts["face"], cub: true, tilt: 0.04 * Math.sin(t * 6) }, 0.42);
-      P({ i: 1, o: PIOTR, key: "p", at: Rm(0, -0.85, 0, -0.45), fo: { mode: "sit", expr: ex<Expr>(t, [0, "smile"], [T_MILK, "laugh"]), headTilt: 0.1 } });
+      P({ i: 1, o: PIOTR, key: "p", at: Rm(0, -0.25, 0, -1.4), fo: { mode: "sit", expr: ex<Expr>(t, [0, "smile"], [T_MILK, "laugh"]), headTilt: 0.1 } });
       for (const [x, z] of [[0.55, 0.3], [0.7, 0.1]] as const) card(out, "tin", 160, 200, (p) => { p.poly([[20, 20], [140, 20], [140, 180], [20, 180]], "#e8e0cc", 6); p.poly([[20, 70], [140, 70], [140, 130], [20, 130]], "#3a6aa8", 0); }, Rm(0, x, 0.08, z), 0.1, 0.13);
       break;
     }
@@ -462,9 +462,9 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     }
     case 10: {
       // asleep in the tent: the soldier on his camp bed, the young bear curled on the floor beside it
-      bear(1, "w", Rm(0, -0.2, 0, -1.6), { pose: "sleep", face: "sleep" }, 0.75);
+      bear(1, "w", Rm(0, 0.45, 0, -1.2), { pose: "sleep", face: "sleep" }, 0.75);
       P({ i: 1, o: { ...PIOTR, hat: null, hair: "#2a1e18" }, key: "ps", at: Rm(0, 1.3, 0, -2.0), fo: { mode: "sit", expr: "sleep", blink: 1, headTilt: 0.3 + 0.03 * Math.sin(t * 1.5) } });
-      card(out, "zzz", 300, 300, zzz, Rm(0, -0.75, 0.85 + 0.05 * Math.sin(t * 3), -1.5), 0.3, 0.3);
+      card(out, "zzz", 300, 300, zzz, Rm(0, 0.2, 0.8 + 0.05 * Math.sin(t * 3), -1.1), 0.28, 0.28);
       break;
     }
     case 11: {
@@ -489,15 +489,15 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       // the gangway foot: the officer's palm goes up: NO ANIMALS; the bear's face falls
       P({ i: 120, o: BRIT, key: "brit", at: OFFICER13, fo: stand(ex<Expr>(t, [0, "neutral"], [T_NOANIM - 0.1, "stern"]), { wave: t > T_RULES0() ? 1 : undefined, prop: t > T_RULES0() ? undefined : "paper", headTilt: -0.05 }) });
       bear(1, "w", BEAR13, { pose: "stand", face: ex<string>(t, [0, "smile"], [T_NOANIM, "sad"]) as BearOpts["face"], tilt: t > T_NOANIM ? -0.1 : 0 });
-      P({ i: 1, o: PIOTR, key: "p", at: Po(-14.3, QY, 0.5), fo: stand(ex<Expr>(t, [0, "smile"], [T_SHIPS, "nervous"]), { prop: "bag" }) });
+      P({ i: 1, o: PIOTR, key: "p", at: Po(-13.9, QY, 0.6), fo: stand(ex<Expr>(t, [0, "smile"], [T_SHIPS, "nervous"]), { prop: "bag" }) });
       break;
     }
     case 14: {
       // the office tent: the officer writes, then the stamp comes down on "him"; the bear sits up straight
       const down = t > T_HIM - 0.08;
-      P({ i: 121, o: CLERK, key: "clerk", at: Rm(1, 0, 0, -1.65), fo: { mode: "sit", expr: ex<Expr>(t, [0, "neutral"], [T_HIM, "grin"]), prop: down ? "gavelDown" : "gavelUp", headTilt: 0.06 } });
+      P({ i: 121, o: CLERK, key: "clerk", at: Rm(1, -0.3, 0, -1.65), fo: { mode: "sit", expr: ex<Expr>(t, [0, "neutral"], [T_HIM, "grin"]), prop: down ? "gavelDown" : "gavelUp", headTilt: 0.06 } });
       bear(1, "w", Rm(1, -0.2, 0, 0.75), { pose: "sit", face: ex<string>(t, [0, "curious"], [T_HIM + 0.1, "grin"]) as BearOpts["face"], look: -0.4 }, 0.95);
-      P({ i: 1, o: PIOTR, key: "p", at: Rm(1, -1.4, 0, 1.4), fo: stand(ex<Expr>(t, [0, "smile"], [T_HIM, "proud"]), { prop: "cane" }) });
+      P({ i: 1, o: PIOTR, key: "p", at: Rm(1, -1.0, 0, 1.0), fo: stand(ex<Expr>(t, [0, "smile"], [T_HIM, "proud"]), { prop: "cane" }) });
       flat("form", 400, 520, formDraw, Rm(1, -0.1, 0.835, -0.45), 0.38, 0.5, 0.1);
       if (down) flat("stampI", 400, 180, stampInk, Rm(1, -0.08, 0.845, -0.38), 0.3, 0.135, 0.1);
       puff(Rm(1, 0.0, 0.95, -0.4), T_HIM - 0.05, 0.4);
@@ -558,7 +558,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       const k = clamp01((t - (T_AFTER - 0.1)) / 1.9);
       card(out, `badge${q(k, 30)}`, 600, 600, badgeDraw(q(k, 30)), BADGE, 0.5, 0.5, { yaw: -Math.PI / 2 });
       P({ i: 150, o: SOLD(0), key: "s0", at: Cs(6.0, 0, 19.0), fo: stand(ex<Expr>(t, [0, "neutral"], [T_BADGE, "grin"]), { prop: "brushUp", headTilt: -0.05 + 0.04 * Math.sin(t * 6) }) });
-      bear(1, "w", Cs(5.2, 0, 16.6), { pose: "stand", face: ex<string>(t, [0, "curious"], [T_BADGE, "grin"]) as BearOpts["face"], look: 0.7 });
+      bear(1, "w", Cs(5.4, 0, 16.3), { pose: "stand", face: ex<string>(t, [0, "curious"], [T_BADGE, "grin"]) as BearOpts["face"], look: 0.7 });
       front();
       break;
     }
@@ -610,7 +610,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     case 27: {
       // the final image: on the knoll against the sun, he holds a shell like the badge; a soldier salutes
       bear(1, "w", SUNSET_HILL, { pose: "shell", face: "smile", tilt: 0.04 * Math.sin(t * 1.5) });
-      P({ i: 1, o: PIOTR, key: "p", at: Cs(-4.6, 0, 39.6), fo: stand(ex<Expr>(t, [0, "proud"], [T_CORPORAL, "teary"]), { prop: t > T_CORPORAL - 0.4 ? "salute" : undefined, headTilt: -0.08 }) });
+      P({ i: 1, o: PIOTR, key: "p", at: Cs(-5.3, 0, 42.0), fo: stand(ex<Expr>(t, [0, "proud"], [T_CORPORAL, "teary"]), { prop: t > T_CORPORAL - 0.4 ? "salute" : undefined, headTilt: -0.08 }) });
       P({ i: 190, o: SOLD(2), key: "s2", at: Cs(-8.0, 0, 41.0), fo: stand("proud", { prop: t > T_WOJ3() - 0.2 ? "salute" : undefined, headTilt: -0.06 }) });
       flyers(SUNSET_HILL[0] - 6, 14, SUNSET_HILL[2] + 40, 5, 12, "crow", 1.4);
       break;

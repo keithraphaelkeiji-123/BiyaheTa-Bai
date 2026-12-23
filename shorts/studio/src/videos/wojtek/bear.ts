@@ -76,14 +76,17 @@ export const drawBear = (o: BearOpts) => (p: Pen) => {
     if (!back) { p.ell(300, by + 50, 130, 140, belly, 0); for (const s of [-1, 1]) { p.ell(300 + s * 120, 940, 70, 42, FUR_D, 10); p.ell(300 + s * 120, 938, 36, 26, PAD, 0); } }
     else for (const s of [-1, 1]) p.ell(300 + s * 150, 945, 62, 34, FUR_D, 10);
     if (pose === "sitBottle") {
-      // both paws up holding the bottle to the mouth, tilted
-      const g = p.g; g.save(); g.translate(300, hy + 60); g.rotate(-0.9);
-      p.poly([[-26, -10], [26, -10], [30, 150], [-30, 150]], "rgba(225,240,240,0.9)", 8); p.poly([[-22, 40], [22, 40], [26, 146], [-26, 146]], "#f8f6ee", 0);
-      p.poly([[-12, -40], [12, -40], [14, -8], [-14, -8]], "rgba(225,240,240,0.9)", 7); g.restore();
-      arm(p, [[200, by - 90], [210, hy + 110], [262, hy + 80]], 56); arm(p, [[400, by - 90], [380, hy + 150], [330, hy + 140]], 56);
-      paw(p, 262, hy + 80, 32); paw(p, 330, hy + 140, 32);
+      // the head first, then the old vodka bottle tipped up to the mouth over it, held in both paws
+      head(p, o, 290, hy, hr, false);
+      arm(p, [[190, by - 90], [220, hy + 140], [332, hy + 27]], 54); arm(p, [[410, by - 90], [460, hy + 60], [403, hy - 43]], 54);
+      const g = p.g; g.save(); g.translate(296, hy + 62); g.rotate(-2.35);
+      p.poly([[-14, -52], [14, -52], [16, -10], [-16, -10]], "#cfe6ea", 7);
+      p.poly([[-34, -12], [34, -12], [38, 190], [-38, 190]], "#cfe6ea", 9); p.poly([[-29, 80], [29, 80], [33, 185], [-33, 185]], "#fffaf0", 0);
+      p.poly([[-30, 20], [30, 20], [31, 62], [-31, 62]], "#c8382c", 4); g.restore();
+      paw(p, 332, hy + 27, 30); paw(p, 403, hy - 43, 30);
+      return;
     } else if (!back) { arm(p, [[180, by - 100], [150, by + 10], [190, by + 90]], 64); arm(p, [[420, by - 100], [450, by + 10], [410, by + 90]], 64); paw(p, 196, by + 96, 36, true); paw(p, 404, by + 96, 36, true); }
-    head(p, o, 300 + (pose === "sitBottle" ? -10 : 0), hy, hr, back);
+    head(p, o, 300, hy, hr, back);
     return;
   }
   // standing upright
