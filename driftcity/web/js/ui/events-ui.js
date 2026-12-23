@@ -40,6 +40,7 @@ export function createEventsUi(game) {
     $('eventPrompt').classList.add('hidden'); $('eventHud').classList.remove('hidden'); $('challenge').classList.add('hidden');
     $('btnQuitEvent').classList.remove('hidden');
     game.place(ev.start);
+    count(String(run.count));   // the 3 shows straight away, not a frame later
   }
   function quit() {
     run = null; goT = 0;
