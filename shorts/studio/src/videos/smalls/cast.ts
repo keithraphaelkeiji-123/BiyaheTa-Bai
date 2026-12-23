@@ -315,7 +315,7 @@ const moonDraw = (p: Pen) => { const g = p.g, gr = g.createRadialGradient(200, 2
 const chartDraw = (n: number, k: number) => (p: Pen) => {
   const g = p.g, M = (a: [number, number][]) => a.map(([x, y]) => [620 - y, x] as [number, number]); p.poly(M([[8, 8], [992, 12], [988, 612], [10, 608]]), "#efe2bf", 9); p.poly(M([[30, 30], [970, 32], [966, 590], [32, 588]]), "#a9c8d4", 6);
   p.poly(M([[30, 30], [560, 30], [470, 90], [330, 110], [250, 200], [160, 230], [120, 330], [30, 380]]), "#e2cd98", 6); p.poly(M([[620, 32], [970, 32], [968, 130], [860, 160], [740, 126], [640, 90]]), "#e2cd98", 6); p.poly(M([[30, 588], [30, 470], [170, 440], [300, 470], [420, 440], [560, 480], [700, 440], [820, 520], [860, 590]]), "#e2cd98", 6);
-  label(p, "CHARLESTON", 452, 92, 48, "#5a4030", "serif", 290); g.save(); g.setLineDash([22, 16]); g.strokeStyle = "#7a5a8a"; g.lineWidth = 7; const R = M([[250, 250], [400, 290], [560, 320], [700, 270], [840, 230], [950, 210]]); g.beginPath(); g.moveTo(...R[0]); for (const q2 of R.slice(1)) g.lineTo(...q2); g.stroke(); g.restore();
+  label(p, "CHARLESTON", 446, 92, 42, "#5a4030", "serif", 250); g.save(); g.setLineDash([22, 16]); g.strokeStyle = "#7a5a8a"; g.lineWidth = 7; const R = M([[250, 250], [400, 290], [560, 320], [700, 270], [840, 230], [950, 210]]); g.beginPath(); g.moveTo(...R[0]); for (const q2 of R.slice(1)) g.lineTo(...q2); g.stroke(); g.restore();
   const u = clamp01(k) * (R.length - 1), i0 = Math.min(R.length - 2, Math.floor(u)), f = u - i0, sx = lerp(R[i0][0], R[i0 + 1][0], f), sy = lerp(R[i0][1], R[i0 + 1][1], f);
   FORTS.forEach(([fx, fy], i) => { const x = 620 - fy, y = fx; const on = i < n; if (on) { g.fillStyle = "rgba(214,46,40,.24)"; g.beginPath(); g.arc(x, y, 82, 0, 7); g.fill(); g.strokeStyle = "rgba(214,46,40,.7)"; g.lineWidth = 5; g.stroke(); } p.poly([[x - 34, y + 24], [x - 34, y - 14], [x - 20, y - 14], [x - 20, y - 26], [x - 7, y - 26], [x - 7, y - 14], [x + 7, y - 14], [x + 7, y - 26], [x + 20, y - 26], [x + 20, y - 14], [x + 34, y - 14], [x + 34, y + 24]], on ? "#d62e28" : "#b8a888", 7); });
   p.poly([[sx - 30, sy - 4], [sx + 34, sy - 4], [sx + 20, sy + 18], [sx - 24, sy + 18]], "#3a2e44", 5); p.poly([[sx - 8, sy - 34], [sx + 4, sy - 34], [sx + 4, sy - 4], [sx - 8, sy - 4]], "#f4eedf", 5);
@@ -325,8 +325,6 @@ const arm = (sleeve: string, skin: string, bend: number) => (p: Pen) => { p.line
 const shovelDraw = (load: boolean) => (p: Pen) => { p.band([[30, 60], [430, 150]], "#a87440", 18, 7, "round"); p.poly([[410, 108], [560, 130], [580, 190], [420, 196]], "#6a6474", 9); if (load) for (const [x, y] of [[450, 118], [500, 112], [540, 130], [478, 92]] as const) p.ell(x, y, 30, 24, "#2a2630", 6); };
 const zzz = (p: Pen) => label(p, "Z", 60, 64, 96, "#f4f0ff", "sans-serif", 200);
 const frameDraw = (p: Pen) => { const g = p.g; g.save(); g.lineWidth = 78; g.strokeStyle = "#2a1622"; g.beginPath(); g.ellipse(500, 850, 452, 780, 0, 0, 7); g.stroke(); g.lineWidth = 58; g.strokeStyle = "#a8703a"; g.beginPath(); g.ellipse(500, 850, 452, 780, 0, 0, 7); g.stroke(); g.lineWidth = 12; g.strokeStyle = "#e0b060"; g.beginPath(); g.ellipse(500, 850, 438, 766, 0, 0, 7); g.stroke(); g.restore(); };
-/** a shade under the brim: the face goes dark (600 x 420) */
-const brimShade = (a: number) => (p: Pen) => { const g = p.g, gr = g.createLinearGradient(0, 40, 0, 330); gr.addColorStop(0, `rgba(16,10,32,${a})`); gr.addColorStop(0.62, `rgba(16,10,32,${a * 0.9})`); gr.addColorStop(1, "rgba(16,10,32,0)"); g.fillStyle = gr; g.beginPath(); g.ellipse(300, 120, 172, 200, 0, 0, 7); g.fill(); };
 const coatDraw = (p: Pen) => { p.poly([[150, 60], [250, 40], [300, 80], [350, 40], [450, 60], [540, 380], [470, 410], [430, 260], [440, 640], [160, 640], [170, 260], [130, 410], [60, 380]], "#2c3e6c", 12); p.stroke([[300, 84], [300, 636]], 7, "#1a2444"); for (let i = 0; i < 5; i++) for (const x of [262, 338]) p.ell(x, 180 + i * 84, 13, 13, "#ecc04a", 5); };
 const keyDraw = (p: Pen) => { p.arc(90, 80, 46, 46, 0, 360, 22, "#e0b040"); p.band([[130, 80], [330, 80]], "#e0b040", 20, 7, "round"); p.poly([[270, 86], [270, 134], [294, 134], [294, 108], [312, 108], [312, 128], [334, 128], [334, 86]], "#e0b040", 7); };
 
@@ -398,7 +396,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       const pull = Math.sin(t * 5), at: V3 = [9.95, QY, 13.9];
       P(1, SMW, "smw", at, stand(ex<Expr>(t, [0, "stern"], [T_ENSL - 0.05, "sad"], [T_ENSL + 0.7, "angry"]), { prop: "hold", tilt: 5 * pull, headTilt: 0.08 * pull }));
       P(14, MATE(1), "m1", [9.75, QY, 11.6], stand(ex<Expr>(t, [0, "angry"], [9.7, "stern"], [10.2, "angry"]), { prop: "point", headTilt: -0.08 + 0.05 * Math.sin(t * 9) }));
-      card(out, `rope${q(pull, 4)}`, 700, 500, (p: Pen) => { const d = 26 * q(pull, 4); const r2: [number, number][] = [[0, 90], [90, 150 + d], [200, 176 + d], [330, 180 - d], [420, 210 - d], [470, 300], [440, 390], [500, 440], [600, 446]]; for (const [w2, c2] of [[30, "#2a1e22"], [17, "#d8b880"]] as const) { p.stroke(r2, w2, c2); for (const k of [0, 1, 2]) { p.g.strokeStyle = c2; p.g.lineWidth = w2; p.g.beginPath(); p.g.ellipse(580, 462 - k * 16, 74, 20, 0, 0, 7); p.g.stroke(); } } }, near(at, 0.12, 0.46, 0.14), 1.5, 1.07);
+      card(out, `rope${q(pull, 4)}`, 700, 500, (p: Pen) => { const d = 26 * q(pull, 4); const r2: [number, number][] = [[0, 90], [90, 150 + d], [200, 176 + d], [330, 180 - d], [420, 210 - d], [470, 300], [440, 390], [500, 415], [600, 420]]; for (const [w2, c2] of [[30, "#2a1e22"], [17, "#d8b880"]] as const) { p.stroke(r2, w2, c2); for (const k of [0, 1, 2]) { p.g.strokeStyle = c2; p.g.lineWidth = w2; p.g.beginPath(); p.g.ellipse(580, 436 - k * 16, 74, 20, 0, 0, 7); p.g.stroke(); } } }, near(at, 0.12, 0.46, 0.14), 1.5, 1.07);
       walker(15, CREW(3), "c3", [12.6, QY, 7 + 0.9 * (t - 8.8)], 0, 1, "tired"); veh("crate", "", [8.0, QY, 15.0], 0.3); flyers(2, 9, 0, 3, 7, "#f4f0ea", 1);
       break;
     }
@@ -410,7 +408,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     case 7: {
       const y = lerp(5.6, 4.15, smooth((t - 13.75) / 1.7)), sw = 0.5 * Math.sin((t - 13.6) * 1.9) * (1 - 0.6 * smooth((t - 14) / 1.6)), gp = L(sw, y, 13.2);
       veh("gunbarrel", "#3a3842", gp, Math.PI / 2 + 0.25 * Math.sin(t * 1.4)); card(out, "hoist", 300, 900, (p: Pen) => { for (const x of [40, 260]) { p.stroke([[150, 20], [x, 820]], 20, "#2a1e22"); p.stroke([[150, 20], [x, 820]], 10, "#d8b880"); } p.stroke([[150, 0], [150, 40]], 20, "#2a1e22"); }, [gp[0], gp[1] + 1.45, gp[2] + 0.02], 1.1, 3.0);
-      P(17, CREW(0), "c0", L(-0.95, DK, 13.4), stand(ex<Expr>(t, [0, "stern"], [T_GUNS + 0.6, "pained"]), { wave: 0.7 + 0.2 * Math.sin(t * 6), headTilt: 0.1 })); P(18, CREW(1), "c1", L(1.25, DK, 13.0), stand("nervous", { wave: 0.85 + 0.15 * Math.sin(t * 5), headTilt: -0.12 })); P(1, SMW, "smw", L(0.35, DK, 11.2), stand("stern", { prop: "hold", tilt: 3 * Math.sin(t * 5) }));
+      P(17, CREW(0), "c0", L(-0.8, DK, 13.4), stand(ex<Expr>(t, [0, "stern"], [T_GUNS + 0.6, "pained"]), { wave: 0.7 + 0.2 * Math.sin(t * 6), headTilt: 0.1 })); P(18, CREW(1), "c1", L(0.95, DK, 14.4), stand("nervous", { wave: 0.85 + 0.15 * Math.sin(t * 5), headTilt: -0.12 })); P(1, SMW, "smw", L(0.35, DK, 11.2), stand("stern", { prop: "hold", tilt: 3 * Math.sin(t * 5) }));
       veh("cannon", "#4a4656", L(-2.5, DK, 10.0), -0.3); flyers(1, 9, 4, 3, 7, "#f4f0ea", 1);
       break;
     }
@@ -448,7 +446,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       // the stokers swing coal into the fire doors
       const cyc = (off: number) => { const u = (((t * 1.05 + off) % 1) + 1) % 1; return u < 0.55 ? smooth(u / 0.55) : 1 - smooth((u - 0.55) / 0.45); };
       const st = (i: number, o: Outfit, k: string, x: number, z: number, off: number, e: Expr) => { const c = cyc(off), at = Rm(2, x, 0, z); P(i, o, k, at, stand(e, { prop: "hold", tilt: lerp(-7, 9, c) * -Math.sign(x), headTilt: -0.1 * Math.sign(x) })); card(out, `sh${c < 0.75 && ((t * 1.05 + off) % 1) < 0.55 ? 1 : 0}`, 620, 230, shovelDraw(c < 0.75 && ((t * 1.05 + off) % 1) < 0.55), near(at, -0.35 * Math.sign(x) * (0.4 + c), 0.72 + 0.2 * c, 0.14), 1.3 * -Math.sign(x), 0.48, { rot: (0.25 - 0.45 * c) * -Math.sign(x) }); };
-      st(17, CREW(0), "c0", -0.88, -0.7, 0, "stern"); st(18, CREW(2), "c2", 0.98, -1.1, 0.5, "grin");
+      st(17, CREW(0), "c0", -0.78, -0.8, 0, "stern"); st(18, CREW(2), "c2", 0.86, -1.1, 0.5, "grin");
       for (const x of [-0.72, 0.72]) { const fl = 1 + 0.14 * Math.sin(t * 21 + x * 9); card(out, "glw", 400, 400, glowDraw, Rm(2, x, 1.17, -2.45), 2.3 * fl, 2.3 * fl, { soft: true }); }
       for (let k = 0; k < 12; k++) { const u = (t * 0.8 + k / 12) % 1; card(out, "spk", 32, 32, spark, Rm(2, (k % 2 ? 0.72 : -0.72) + 0.5 * Math.sin(k * 3 + u * 4), 1.2 + 1.5 * u, -2.4 + 1.1 * u), 0.055 * (1 - u) + 0.015, 0.055 * (1 - u) + 0.015, { soft: true }); }
       break;
@@ -465,7 +463,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     }
     case 15: {
       helm(SMC, "smc", stand(ex<Expr>(t, [0, "neutral"], [32.35, "nervous"], [32.9, "stern"]), { prop: "hold", look: 0.4 * Math.sin(t * 2), headTilt: 0.05 * Math.sin(t * 2) }));
-      P(30, HAN, "han", L(0.72, PHF, 2.95), stand(ex<Expr>(t, [0, "nervous"], [32.6, "shock"]), { headTilt: -0.14, prop: "hug" }), { blob: false }); P(31, KID(0), "k0", L(-0.52, PHF + 0.45, 2.95), stand("nervous", { headTilt: 0.16 }), { blob: false });
+      P(30, HAN, "han", L(-0.5, PHF, 2.85), stand(ex<Expr>(t, [0, "nervous"], [32.6, "shock"]), { headTilt: 0.12, prop: "hug" }), { blob: false }); P(31, KID(0), "k0", L(0.52, PHF + 0.45, 2.95), stand("nervous", { headTilt: 0.16 }), { blob: false });
       break;
     }
     case 16: {
@@ -481,9 +479,8 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     case 18: { helm(SMC, "smc", stand("stern", { prop: "hold" })); for (const [k, z] of [[0, -9], [1, 7], [2, 20]] as const) P(40 + k, SOLD, "sol", Ft(24.9, TT.PAR, z), stand("stern", {}), { blob: false }); for (let i = 0; i < 6; i++) veh("cannon", "#34323e", Ft(25.2, TT.PAR, -30 + i * 11), -Math.PI / 2); break; }
     case 19: { helm(SMC, "smc", stand("stern", { prop: "hug", tilt: 0.8 * Math.sin(t * 2), headTilt: 0.03 * Math.sin(t * 1.6) })); break; }
     case 20: {
-      const at = L(0, PHF, 3.75), a = q(0.86 * smooth((t - T_FACE + 0.1) / 0.8), 8);
-      helm(SMC, "smc", stand(ex<Expr>(t, [0, "neutral"], [T_FACE + 0.9, "nervous"], [39.75, "stern"]), { prop: "hug", headTilt: -0.05 + 0.1 * smooth((t - T_FACE) / 0.6), look: 0.5 * Math.sin(t * 2.2) }));
-      if (a > 0) card(out, `bs${a}`, 600, 420, brimShade(a), near(at, 0, HEAD + 0.02, 0.06), 1.3, 0.91, { soft: true });
+      const at = L(0, PHF, 3.75), a = q(0.56 * smooth((t - T_FACE + 0.1) / 0.8), 8);
+      helm(SMC, "smc", stand(ex<Expr>(t, [0, "neutral"], [T_FACE + 0.9, "nervous"], [39.75, "stern"]), { prop: "hug", headTilt: -0.05 + 0.1 * smooth((t - T_FACE) / 0.6), look: 0.5 * Math.sin(t * 2.2), shade: a }));
       for (let k = 0; k < 2; k++) { const u = clamp01((t - 38.6 - k * 0.5) / 0.7); if (u > 0 && u < 1) card(out, "swt", 40, 60, (p: Pen) => p.ell(20, 34, 12, 18, "#bfe4f4", 4), near(at, 0.27, HEAD + 0.1 - 0.3 * u * u, 0.09), 0.05, 0.075); }
       break;
     }
@@ -499,15 +496,15 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       veh("cannon", "#34323e", Ft(26.2, TT.PAR, -3.6), -Math.PI / 2); break;
     }
     case 23: {
-      P(40, { ...SOLD, back: true } as Outfit, "solb", Ft(25.35, TT.PAR, -1.7), stand("neutral", { wave: 0.6 + 0.4 * Math.sin(t * 8), headTilt: 0.05 })); helm(SMC, "smc", stand("stern", { prop: "hold" })); guns();
+      P(40, { ...SOLD, back: true } as Outfit, "solb", Ft(24.5, TT.PAR, -2.5), stand("neutral", { wave: 0.6 + 0.4 * Math.sin(t * 8), headTilt: 0.05 })); helm(SMC, "smc", stand("stern", { prop: "hold" })); guns();
       P(17, CREW(0), "c0", L(-1.2, DK, 13.8), stand("nervous", { prop: "hold" }), { blob: false }); break;
     }
     case 24: { helm(SMC, "smc", stand(ex<Expr>(t, [0, "relief"], [T_FOG - 1.2, "nervous"], [T_FOG - 0.3, "shock"]), { prop: t > 45.6 ? "salute" : "hold", headTilt: 0.08 })); P(17, CREW(0), "c0", L(1.05, PHF, 2.95), stand(ex<Expr>(t, [0, "smile"], [45.6, "shock"]), { headTilt: -0.12 }), { blob: false }); fogBank(3); break; }
-    case 25: { veh("union", "", TT.UN, Math.PI / 2); P(17, { ...CREW(0), back: true } as Outfit, "c0b", L(0.9, DK, 15.4), stand("neutral", { prop: "point" }), { blob: false }); usFlag(); fogBank(6); break; }
+    case 25: { veh("union", "", TT.UN, Math.PI / 2); P(17, { ...CREW(0), back: true } as Outfit, "c0b", L(-0.6, DK, 16.6), stand("neutral", { prop: "point" }), { blob: false }); usFlag(); fogBank(2); break; }
     case 26: {
       veh("union", "", TT.UN, Math.PI / 2); usFlag(); PORTX.forEach((x, i) => { const k = smooth((t - (T_AIM - 0.15 + 0.11 * i)) / 0.25); veh("muzzle", "", Un(x, 2.12, -3.3 - 1.5 * k), Math.PI); });
       for (const [i, x] of [[0, -3.0], [1, -1.0], [2, 1.2], [3, 3.4]] as const) P(50 + i, i === 1 ? UCAP : USN(i), i === 1 ? "uc" : `u${i}`, Un(x, 3.0, -3.55), stand(ex<Expr>(t, [0, "shock"], [T_AIM + 0.1 * i, "angry"]), { prop: i % 2 ? "point" : "salute", headTilt: 0.08 * Math.sin(t * 5 + i) }), { blob: false });
-      fogBank(3); break;
+      break;
     }
     case 27: {
       const u = smooth((t - (T_UP - 0.1)) / 1.5), ph = q(((t * 1.2) % 1), 10), y = lerp(3.4, 7.6, u); card(out, `fls${ph}`, 628, 460, flagDraw("sheet", ph), L(1.35, y, 20.42), 2.6, 1.9);
@@ -516,14 +513,14 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     }
     case 28: {
       const at = L(0, DK, 15.4), up = smooth((t - (T_GOOD - 0.3)) / 0.35), wv = 0.05 * Math.sin(t * 9); P(1, SMCN, "smcn", at, stand(ex<Expr>(t, [0, "smile"], [T_GOOD, "laugh"], [53.6, "grin"], [54.2, "laugh"]), { wave: lerp(0.4, 1, up), headTilt: 0.08 * Math.sin(t * 5) }));
-      card(out, "hat", 600, 340, hatDraw, near(at, 0.6 + wv, lerp(1.1, 2.03, up), 0.08), 0.8, 0.45, { rot: -0.3 + 2 * wv }); P(17, CREW(0), "c0", L(-1.35, DK, 13.4), stand("grin", { wave: 0.6 + 0.4 * Math.sin(t * 8) })); P(18, CREW(1), "c1", L(1.7, DK, 12.7), stand("relief_open", { wave: 0.6 + 0.4 * Math.cos(t * 7) })); sheetUp(); break;
+      card(out, "hat", 600, 340, hatDraw, near(at, 0.53 + wv, lerp(1.1, 2.03, up), 0.08), 0.72, 0.405, { rot: -0.3 + 2 * wv }); P(17, CREW(0), "c0", L(-1.35, DK, 13.4), stand("grin", { wave: 0.6 + 0.4 * Math.sin(t * 8) })); P(18, CREW(1), "c1", L(1.7, DK, 12.7), stand("relief_open", { wave: 0.6 + 0.4 * Math.cos(t * 7) })); sheetUp(); break;
     }
     case 29: {
       guns(); P(1, SMC, "smc", L(0.05, DK, 12.75), stand(ex<Expr>(t, [0, "grin"], [T_BROUGHT + 0.7, "laugh"]), { prop: "point", headTilt: 0.08 * Math.sin(t * 6), tilt: 2 * Math.sin(t * 5) })); P(18, CREW(2), "c2", L(-2.75, DK, 13.2), stand("proud", { prop: "hug" })); sheetUp(); break;
     }
     case 30: {
-      veh("union", "", TT.UN, Math.PI / 2); const lb = Math.abs(Math.sin(t * 9)); P(51, UCAP, "uc", Un(0.05, 3.0 + 0.05 * lb, -3.55), stand(ex<Expr>(t, [0, "shock"], [T_OLD + 0.15, "laugh"]), { prop: t > T_OLD + 0.15 ? "hug" : "salute", tilt: 3 * Math.sin(t * 9) }), { blob: false });
-      P(50, USN(0), "u0", Un(-1.25, 3.0, -3.3), stand(ex<Expr>(t, [0, "nervous"], [T_OLD + 0.3, "laugh"]), { wave: 0.6 + 0.4 * lb }), { blob: false }); P(52, USN(2), "u2", Un(1.35, 3.0, -3.3), stand(ex<Expr>(t, [0, "shock"], [T_OLD + 0.4, "grin"]), { prop: "point" }), { blob: false }); break;
+      veh("union", "", TT.UN, Math.PI / 2); const lb = Math.abs(Math.sin(t * 9)); P(51, UCAP, "uc", Un(5.55, 3.0 + 0.05 * lb, -3.7), stand(ex<Expr>(t, [0, "shock"], [T_OLD + 0.15, "laugh"]), { prop: t > T_OLD + 0.15 ? "hug" : "salute", tilt: 3 * Math.sin(t * 9) }), { blob: false });
+      P(50, USN(0), "u0", Un(4.8, 3.0, -3.1), stand(ex<Expr>(t, [0, "nervous"], [T_OLD + 0.3, "laugh"]), { wave: 0.6 + 0.4 * lb }), { blob: false }); P(52, USN(2), "u2", Un(6.3, 3.0, -3.1), stand(ex<Expr>(t, [0, "shock"], [T_OLD + 0.4, "grin"]), { prop: "point" }), { blob: false }); break;
     }
     case 31: {
       const j = Math.abs(Math.sin(t * 6)), hug = smooth((t - 57.7) / 0.6); P(1, SMC, "smc", L(0, DK, 15.2), stand(ex<Expr>(t, [0, "relief"], [T_HIM, "teary"]), { prop: "hug", headTilt: 0.12 })); P(30, HAN, "han", L(lerp(1.4, 0.66, hug), DK, 15.35), stand(ex<Expr>(t, [0, "relief_open"], [58.6, "smile_closed"]), { prop: "hug", headTilt: -0.2 }));
@@ -532,8 +529,8 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       break;
     }
     case 32: {
-      const n = 2 + Math.floor(5 * smooth((t - 60.2) / 1.2)); P(1, SMX, "smx", Rm(0, 0.15, 0, -1.05), stand(ex<Expr>(t, [0, "neutral"], [T_1500, "shock"], [61.5, "grin"]), { prop: "hold", headTilt: 0.06 * Math.sin(t * 4) })); P(60, CLERK, "clk", Rm(0, -1.05, 0, -0.95), stand("stern", { prop: t < 61.2 ? "point" : "paper", headTilt: 0.1 }));
-      card(out, `bl${n}`, 600, 320, billDraw(n), Rm(0, 0.12, 0.99, 0.2), 0.78, 0.42); card(out, "tag", 700, 240, (p: Pen) => { p.poly([[14, 20], [686, 14], [690, 224], [10, 228]], "#fbf6e6", 10); label(p, "$1,500", 350, 126, 150, "#2a4a3a", "serif", 600); }, Rm(0, 0.12, 0.88, 0.52), 0.5, 0.17); card(out, "glw", 400, 400, glowDraw, Rm(0, -0.75, 2.5, -1.9), 2.1, 2.1, { soft: true });
+      const n = 2 + Math.floor(5 * smooth((t - 60.2) / 1.2)); P(1, SMX, "smx", Rm(0, 0.28, 0, -1.05), stand(ex<Expr>(t, [0, "neutral"], [T_1500, "shock"], [61.5, "grin"]), { prop: "hold", headTilt: 0.06 * Math.sin(t * 4) })); P(60, CLERK, "clk", Rm(0, -0.68, 0, -1.25), stand("stern", { prop: t < 61.2 ? "point" : "paper", headTilt: 0.1 }));
+      card(out, `bl${n}`, 600, 320, billDraw(n), Rm(0, 0.02, 0.99, 0.0), 0.7, 0.38); card(out, "tag", 700, 240, (p: Pen) => { p.poly([[14, 20], [686, 14], [690, 224], [10, 228]], "#fbf6e6", 10); label(p, "$1,500", 350, 126, 150, "#2a4a3a", "serif", 600); }, Rm(0, 0.02, 0.88, 0.34), 0.5, 0.17); card(out, "glw", 400, 400, glowDraw, Rm(0, -0.75, 2.5, -1.9), 2.1, 2.1, { soft: true });
       break;
     }
     case 33: {
@@ -543,12 +540,12 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     }
     case 34: {
       const g2 = smooth((t - T_BOUGHT + 0.2) / 0.5), at = Hs(-0.5, 0, 9.7); P(1, SMX, "smx", at, stand(ex<Expr>(t, [0, "neutral"], [T_BOUGHT, "grin"]), { prop: "hold", headTilt: 0.08 })); P(60, CLERK, "clk", Hs(0.75, 0, 9.4), stand(ex<Expr>(t, [0, "neutral"], [66.6, "smile"]), { prop: "hold", headTilt: -0.08 })); const kp = near(at, lerp(0.75, 0.2, g2), lerp(0.98, 1.0, g2), 0.25); card(out, "key", 360, 160, keyDraw, [kp[0], kp[1] + 0.03 * Math.sin(t * 9), kp[2]], 0.42, 0.19, { rot: 0.5 });
-      P(30, HAN, "han", Hs(-1.55, 0, 8.6), stand("smile_closed", { prop: "hug", headTilt: 0.14 })); break;
+      P(30, HAN, "han", Hs(0.02, 0, 8.1), stand("smile_closed", { prop: "hug", headTilt: 0.14 })); break;
     }
     case 35: {
       const at = Hs(0, 1.1, 2.75), on = t > 68.75; P(1, on ? { ...SMX, hat: "fedora", cap: STRAW } : SMX, on ? "smxh" : "smx", at, stand(ex<Expr>(t, [0, "proud"], [T_HIM, "smile"]), { prop: "hold", headTilt: on ? 0.08 : 0 }));
       if (!on) { const u = smooth((t - 67.7) / 0.95); card(out, "hat", 600, 340, hatDraw, near(at, 0.02 + 0.35 * (1 - u), lerp(1.0, 1.98, u) - 0.18 * smooth((t - 68.5) / 0.25), 0.22), 0.86, 0.49, { rot: 0.3 * (1 - u) }); }
-      P(30, HAN, "han", Hs(1.15, 1.1, 2.6), stand("smile", { prop: "hug", headTilt: -0.1 })); const kx = -5 + 3.2 * (t - 67.2); P(31, KID(0), "k0", Hs(-1.0, 1.1, 2.7), stand("laugh", { wave: 0.6 + 0.4 * Math.sin(t * 7) })); void kx; flyers(HX, 10, HZ + 4, 4, 7, "#fdf4e8", 0.8);
+      P(30, HAN, "han", Hs(0.8, 1.1, 2.4), stand("smile", { prop: "hug", headTilt: -0.1 })); const kx = -5 + 3.2 * (t - 67.2); P(31, KID(0), "k0", Hs(-0.8, 1.1, 2.7), stand("laugh", { wave: 0.6 + 0.4 * Math.sin(t * 7) })); void kx; flyers(HX, 10, HZ + 4, 4, 7, "#fdf4e8", 0.8);
       break;
     }
   }

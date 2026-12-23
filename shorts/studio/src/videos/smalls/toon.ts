@@ -583,6 +583,8 @@ export type FrontOpts = {
   prop?: Prop; tilt?: number; headTilt?: number; wave?: number;
   /** canvas angle the key light comes FROM (painted crescent + thick outline side) */
   light?: number; facing?: -1 | 0 | 1; seed?: number;
+  /** 0..1: the brim throws the face into shadow, chin still lit */
+  shade?: number;
 };
 
 const footStroke = (p: Pen, a: P2, b: P2, w: number, col: string) => {
@@ -857,6 +859,7 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
   hatBehind(p, o, H, 300, hc, light, thick, ow, false);
   const hp = blobPts(300, hc, H);
   p.shadedFill(hp, skin, mul(skin, SH_SKIN), light, H.a);
+  if (opts.shade) { const g = p.g, [, y0] = p.P(300, hc - H.b), [, y1] = p.P(300, hc + H.b), gr = g.createLinearGradient(0, y0, 0, y1); for (const [k, a] of [[0, 1], [0.66, 0.9], [0.84, 0.25], [1, 0]]) gr.addColorStop(k, `rgba(20,10,34,${a * opts.shade})`); g.save(); g.beginPath(); hp.forEach(([x, y], i) => { const [X, Y] = p.P(x, y); i ? g.lineTo(X, Y) : g.moveTo(X, Y); }); g.closePath(); g.clip(); g.fillStyle = gr; g.fillRect(-4000, -4000, 9000, 9000); g.restore(); }
   p.inkRing(hp, ow, thick);
   if (o.beard) p.ell(300 + 6 * facing * u, hc + 0.5 * H.b, 0.66 * H.a, 0.5 * H.b, o.beard, ow * 0.7, 0, 180);
   hatOn(p, o, hp, H, 300, hc, light, seed, facing, false);

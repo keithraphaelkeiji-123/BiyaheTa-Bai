@@ -10,6 +10,7 @@ import React, { useEffect, useMemo } from "react";
 import * as THREE from "three";
 import { AbsoluteFill, getInputProps, useCurrentFrame } from "remotion";
 import { ThreeCanvas } from "@remotion/three";
+import { StillCanvas } from "../../StillCanvas";
 import { useThree } from "@react-three/fiber";
 import { EffectComposer } from "@react-three/postprocessing";
 import { BlendFunction, BloomEffect, ToneMappingEffect, ToneMappingMode } from "postprocessing";
@@ -90,14 +91,17 @@ const Inner: React.FC<{ id: number; kit: Kit; f: number }> = ({ id, kit, f }) =>
 
 /** test stills only: inputProps `{ post: { dpr: 0.5 } }` forces the WebGL buffer size (R3F clamps dpr to >= 1 by default) */
 const dprOverride = () => (getInputProps() as { post?: { dpr?: number } }).post?.dpr;
-const ShotView: React.FC<{ id: number; kit: Kit; alpha: number; f: number }> = ({ id, kit, alpha, f }) => (
-  <AbsoluteFill style={{ opacity: alpha }}>
-    <ThreeCanvas width={1080} height={1920} {...(dprOverride() ? { dpr: dprOverride() } : {})} shadows gl={{ antialias: false, stencil: false, powerPreference: "high-performance", toneMappingExposure: 1.0 }}
-      camera={{ fov: 40, near: 0.2, far: 1500 }}>
-      <Inner id={id} kit={kit} f={f} />
-    </ThreeCanvas>
-  </AbsoluteFill>
-);
+const ShotView: React.FC<{ id: number; kit: Kit; alpha: number; f: number; k: string }> = ({ id, kit, alpha, f, k }) => {
+  const C = (getInputProps() as { oldCanvas?: boolean }).oldCanvas ? (ThreeCanvas as unknown as typeof StillCanvas) : StillCanvas; // oldCanvas: comparison only
+  return (
+    <AbsoluteFill style={{ opacity: alpha }}>
+      <C k={k} f={f} width={1080} height={1920} {...(dprOverride() ? { dpr: dprOverride() } : {})} shadows gl={{ antialias: false, stencil: false, powerPreference: "high-performance", toneMappingExposure: 1.0 }}
+        camera={{ fov: 40, near: 0.2, far: 1500 }}>
+        <Inner id={id} kit={kit} f={f} />
+      </C>
+    </AbsoluteFill>
+  );
+};
 
 /** word-by-word captions: one (sometimes two) words, small bold white with a thick black outline, centred at 70 % height */
 const Captions: React.FC<{ f: number }> = ({ f }) => {
@@ -119,7 +123,7 @@ export const SmallsShort: React.FC = () => {
   return (
     <AbsoluteFill style={{ background: "#10162a" }}>
       <AbsoluteFill style={{ filter: whipAmount(f) > 0.05 ? `blur(${(14 * whipAmount(f)).toFixed(1)}px)` : undefined }}>
-        {layersAt(f).map((l, i) => <ShotView key={i ? "over" : "base"} id={l.id} kit={kit} alpha={l.alpha} f={f} />)}
+        {layersAt(f).map((l, i) => <ShotView key={i ? "over" : "base"} k={i ? "over" : "base"} id={l.id} kit={kit} alpha={l.alpha} f={f} />)}
         {flash > 0 && <AbsoluteFill style={{ background: "#ffffff", opacity: flash }} />}
       </AbsoluteFill>
       <Captions f={f} />

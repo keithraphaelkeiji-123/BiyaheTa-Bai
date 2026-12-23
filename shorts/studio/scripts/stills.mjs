@@ -14,7 +14,7 @@ let bad = 0;
 await Promise.all(Array.from({ length: Number(workers) }, async () => {
   let br = await openBrowser("chrome", { browserExecutable, chromiumOptions });
   while (q.length) { const f = q.shift(); let ok = false;
-    for (let k = 0; k < 3 && !ok; k++) try { await renderStill({ composition, serveUrl, output: `${prefix}${f}.jpg`, frame: f, scale: Number(scale), imageFormat: "jpeg", inputProps, puppeteerInstance: br, chromiumOptions, browserExecutable, timeoutInMilliseconds: 90000 }); ok = true; } catch (e) { console.log("retry", f, String(e.message).slice(0, 160)); br.close({ silent: true }).catch(() => {}); br = await openBrowser("chrome", { browserExecutable, chromiumOptions }); }
+    for (let k = 0; k < 3 && !ok; k++) try { await renderStill({ composition, serveUrl, output: `${prefix}${f}.jpg`, frame: f, scale: Number(scale), imageFormat: "jpeg", inputProps, puppeteerInstance: br, chromiumOptions, browserExecutable, timeoutInMilliseconds: 90000, onBrowserLog: process.env.DBG ? (l) => console.log("LOG", ((Date.now() - t0) / 1000).toFixed(1), l.type, String(l.text).slice(0, 300)) : undefined }); ok = true; } catch (e) { console.log("retry", f, String(e.message).slice(0, 160)); br.close({ silent: true }).catch(() => {}); br = await openBrowser("chrome", { browserExecutable, chromiumOptions }); }
     if (!ok) { bad++; console.log("MISSING", f); } }
   await br.close({ silent: true }).catch(() => {});
 }));
