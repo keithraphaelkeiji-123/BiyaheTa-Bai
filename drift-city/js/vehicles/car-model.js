@@ -9,6 +9,39 @@
 // Car frame: forward +z, left +x, up +y, origin on the ground under the centre of gravity.
 import * as THREE from '../../vendor/three.module.js';
 
+/**
+ * Merges every mesh inside `group` (except those inside a `skip` object) into one mesh per material, keeping
+ * how they look. A car built from ~140 small parts becomes ~30 draws: much faster on phones.
+ */
+function flatten(group, skip = []) {
+  group.updateMatrixWorld(true);
+  const inv = new THREE.Matrix4().copy(group.matrixWorld).invert();
+  const buckets = new Map(), victims = [];
+  group.traverse(o => {
+    if (!o.isMesh || Array.isArray(o.material) || o === group) return;
+    for (let a = o; a && a !== group; a = a.parent) if (skip.includes(a)) return;
+    const key = o.material.uuid + (o.castShadow ? 's' : '');
+    if (!buckets.has(key)) buckets.set(key, { mat: o.material, cast: o.castShadow, geos: [] });
+    let g = o.geometry.index ? o.geometry.toNonIndexed() : o.geometry.clone();
+    for (const k of Object.keys(g.attributes)) if (!['position', 'normal', 'uv'].includes(k)) g.deleteAttribute(k);
+    if (!g.attributes.uv) g.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array(g.attributes.position.count * 2), 2));
+    g.applyMatrix4(new THREE.Matrix4().multiplyMatrices(inv, o.matrixWorld));
+    buckets.get(key).geos.push(g); victims.push(o);
+  });
+  for (const o of victims) o.parent.remove(o);
+  for (const { mat, cast, geos } of buckets.values()) {
+    let n = 0; for (const g of geos) n += g.attributes.position.count;
+    const P = new Float32Array(n * 3), N = new Float32Array(n * 3), U = new Float32Array(n * 2);
+    let at = 0;
+    for (const g of geos) { const c = g.attributes.position.count; P.set(g.attributes.position.array, at * 3); N.set(g.attributes.normal.array, at * 3); U.set(g.attributes.uv.array, at * 2); at += c; }
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.BufferAttribute(P, 3)); geo.setAttribute('normal', new THREE.BufferAttribute(N, 3)); geo.setAttribute('uv', new THREE.BufferAttribute(U, 2));
+    geo.computeBoundingSphere();
+    const m = new THREE.Mesh(geo, mat); m.castShadow = cast; m.receiveShadow = true;
+    group.add(m);
+  }
+}
+
 const smooth = (a, b, t) => { const k = Math.max(0, Math.min(1, (t - a) / (b - a))); return k * k * (3 - 2 * k); };
 const lerp = (a, b, t) => a + (b - a) * t;
 
@@ -363,6 +396,7 @@ export function buildCar(spec, opts = {}) {
     root.add(w.pivot);
     w.front = front; w.side = s;
     w.pivot.traverse(m => { if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; } });
+    flatten(w.hub); flatten(w.pivot, [w.hub]);
     wheels.push(w);
   }
 
@@ -422,11 +456,29 @@ export function buildCar(spec, opts = {}) {
     const hubM = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.06, 0.05, 16).rotateX(Math.PI / 2), M.cabin); steeringWheel.add(hubM);
     I(new THREE.CylinderGeometry(0.03, 0.035, 0.32, 10).rotateX(Math.PI / 2 - 0.38), M.cabin, 0.37, 0.77, 0.3);
     inside.traverse(m => { if (m.isMesh) { m.castShadow = false; m.receiveShadow = false; } });
+    flatten(steeringWheel); flatten(inside, [steeringWheel]);
     inside.visible = false;   // only drawn in the cockpit view (saves work in the chase view)
   }
 
-  const brakeBase = M.tail.emissiveIntensity;
+  flatten(body, [shell, inside].filter(Boolean));
+  let brakeBase = M.tail.emissiveIntensity;
+  const headBase = M.head.emissiveIntensity;
+  // real headlights for the player's car: one spotlight between the lamps lights the road ahead at night
+  let beam = null;
+  if (opts.headlights) {
+    beam = new THREE.SpotLight('#fff1d8', 0, 75, 0.52, 0.55, 1.1);
+    beam.position.set(0, 0.62, zF - 0.05);
+    beam.target.position.set(0, -0.6, zF + 18);
+    body.add(beam, beam.target);
+  }
   return {
+    /** night 0..1: headlights and tail lights on */
+    setNight(n) {
+      M.head.emissiveIntensity = headBase + n * 4;
+      brakeBase = 0.35 + n * 1.1;
+      if (beam) { beam.intensity = n * 260; beam.visible = n > 0.02; }
+    },
+    beam,
     root, body, wheels, materials: M, steeringWheel, interior: inside, profile: P,
     /** the driver's eye in car coordinates (cockpit camera) */
     eye: new THREE.Vector3(0.37, 1.13, -0.2),

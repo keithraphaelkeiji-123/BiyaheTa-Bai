@@ -89,11 +89,12 @@ export function makeTextures(quality) {
     modern: { wall: '#e9e7e2', win: ['#24313b', '#2c3a45', '#1f2a33'], frame: '#2b2f33', w: 0.8, h: 0.5, mull: 0, band: '#3a3f44', wallRough: 200, winRough: 25, metal: 90, strip: true },
     concrete: { wall: '#a7a49d', win: ['#30383f', '#38424a', '#2a3138'], frame: '#5d5f61', w: 0.55, h: 0.62, mull: 1, band: '#97948d', wallRough: 235, winRough: 32, metal: 40 }
   };
-  T.facade = {}; T.facadeRough = {};
+  T.facade = {}; T.facadeRough = {}; T.facadeLit = {};
   for (const [name, f] of Object.entries(FACADES)) {
     const S = quality >= 2 ? 512 : 256, bay = S / 4;
-    const [c, g] = canvas(S), [r, rg] = canvas(S);
+    const [c, g] = canvas(S), [r, rg] = canvas(S), [lc, lg] = canvas(S);
     g.fillStyle = f.wall; g.fillRect(0, 0, S, S);
+    lg.fillStyle = '#000'; lg.fillRect(0, 0, S, S);   // night: which windows have their lights on
     rg.fillStyle = `rgb(${f.wallRough},${f.wallRough},0)`; rg.fillRect(0, 0, S, S);   // r unused, g = roughness, b = metalness
     if (f.bricks) {
       const bh = S / 64, bw = S / 22;
@@ -119,14 +120,22 @@ export function makeTextures(quality) {
       // window sill
       if (!f.strip && name !== 'glass') { g.fillStyle = shade(f.wall, 22); g.fillRect(wx - 4, wy + wh + 2, ww + 8, 3); }
       rg.fillStyle = `rgb(0,${f.winRough},${f.metal})`; rg.fillRect(wx, wy, ww, wh);
+      if (rand() < (name === 'glass' ? 0.45 : 0.36)) {
+        const warm = rand() < 0.75;
+        lg.fillStyle = warm ? `rgb(255,${200 + (rand() * 30 | 0)},${120 + (rand() * 40 | 0)})` : 'rgb(190,215,255)';
+        lg.fillRect(wx + 1, wy + 1, ww - 2, wh - 2);
+        lg.fillStyle = 'rgba(0,0,0,0.35)'; lg.fillRect(wx + 1, wy + 1, ww - 2, wh * 0.25);   // a darker top: ceiling
+      }
     }
     T.facade[name] = tex(c, { aniso });
     T.facadeRough[name] = tex(r, { srgb: false, aniso });
+    T.facadeLit[name] = tex(lc, { aniso });
   }
 
   // ---- shop fronts (ground floor): big windows, a coloured awning band, doors ----
   {
-    const W = 512, H = 128, [c, g] = canvas(W, H), [r, rg] = canvas(W, H);
+    const W = 512, H = 128, [c, g] = canvas(W, H), [r, rg] = canvas(W, H), [lc, lg] = canvas(W, H);
+    lg.fillStyle = '#000'; lg.fillRect(0, 0, W, H);
     const awn = ['#b23a2e', '#2d6a8a', '#2f7a4b', '#c98a1c', '#6b3f8a', '#333a40', '#a5442a', '#20646a'];
     rg.fillStyle = 'rgb(0,200,10)'; rg.fillRect(0, 0, W, H);
     for (let k = 0; k < 4; k++) {
@@ -142,8 +151,15 @@ export function makeTextures(quality) {
       g.fillStyle = '#25282b'; g.fillRect(x0 + w * 0.68, H * 0.35, w * 0.2, H * 0.65);   // door
       g.fillStyle = '#1b1d1f'; for (const xx of [x0 + 6, x0 + w - 8]) g.fillRect(xx, H * 0.27, 2, H * 0.7);
       rg.fillStyle = 'rgb(0,30,60)'; rg.fillRect(x0 + 6, H * 0.27, w - 12, H * 0.7);
+      // night: lit shop window and a glowing sign
+      const lgr = lg.createLinearGradient(0, H * 0.27, 0, H); lgr.addColorStop(0, '#fff0c8'); lgr.addColorStop(1, '#c89a5a');
+      lg.fillStyle = lgr; lg.fillRect(x0 + 6, H * 0.27, w - 12, H * 0.7);
+      lg.fillStyle = '#111'; lg.fillRect(x0 + w * 0.68, H * 0.35, w * 0.2, H * 0.65);
+      lg.fillStyle = 'rgba(255,255,255,0.9)'; lg.font = `bold ${H * 0.11}px sans-serif`; lg.textAlign = 'center';
     }
-    T.shop = tex(c, { aniso }); T.shopRough = tex(r, { srgb: false, aniso });
+    // the shop signs glow too (copy the sign band at a lower strength)
+    lg.globalAlpha = 0.55; lg.drawImage(c, 0, 0, W, H * 0.2, 0, 0, W, H * 0.2); lg.globalAlpha = 1;
+    T.shop = tex(c, { aniso }); T.shopRough = tex(r, { srgb: false, aniso }); T.shopLit = tex(lc, { aniso });
   }
   // ---- roof: gravel with tar seams ----
   {
@@ -152,6 +168,23 @@ export function makeTextures(quality) {
     speckle(g, 256, 256, rand, 9000, ['#5f5d59', '#7b7975', '#55534f', '#868480'], 1.4);
     g.strokeStyle = 'rgba(40,40,40,0.5)'; g.lineWidth = 2; for (let i = 0; i < 4; i++) { g.beginPath(); g.moveTo(0, i * 64 + 10); g.lineTo(256, i * 64 + 10); g.stroke(); }
     T.roof = tex(c, { aniso });
+  }
+  // ---- a soft round glow (street light pools on the ground, lamp halos) ----
+  {
+    const [c, g] = canvas(128);
+    const grd = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+    grd.addColorStop(0, 'rgba(255,255,255,1)'); grd.addColorStop(0.35, 'rgba(255,255,255,0.55)'); grd.addColorStop(1, 'rgba(255,255,255,0)');
+    g.fillStyle = grd; g.fillRect(0, 0, 128, 128);
+    T.glow = tex(c, { repeat: false, aniso: 1 });
+  }
+  // ---- corrugated metal (containers, warehouses): ridges, a little rust and grime, painted per object ----
+  {
+    const [c, g] = canvas(256);
+    g.fillStyle = '#d8d8d8'; g.fillRect(0, 0, 256, 256);
+    for (let x = 0; x < 256; x += 8) { g.fillStyle = '#b4b4b4'; g.fillRect(x, 0, 3, 256); g.fillStyle = '#ececec'; g.fillRect(x + 4, 0, 2, 256); }
+    g.globalAlpha = 0.18; speckle(g, 256, 256, rand, 900, ['#6a4a30', '#8a5a36', '#555'], 4); g.globalAlpha = 1;
+    g.fillStyle = 'rgba(0,0,0,0.25)'; g.fillRect(0, 0, 256, 6); g.fillRect(0, 250, 256, 6);
+    T.metal = tex(c, { aniso });
   }
   return T;
 }

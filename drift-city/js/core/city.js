@@ -27,7 +27,8 @@ export function roadIndex(v) {
 
 const STYLES = ['glass', 'office', 'brick', 'modern', 'concrete'];
 
-export function createCity(seed = 7) {
+/** opts.extra: more colliders (the outskirts); opts.walls: false leaves out the wall round the city */
+export function createCity(seed = 7, opts = {}) {
   const rand = rng(seed);
   const pick = a => a[Math.floor(rand() * a.length)];
   const blocks = [], buildings = [], lamps = [], trees = [], signals = [], parked = [], benches = [], extras = [];
@@ -67,7 +68,7 @@ export function createCity(seed = 7) {
         h = Math.max(2, Math.round(h / floor)) * floor + 1.2;   // whole floors, plus a parapet
         const bld = { x0, x1, z0, z1, h, style, floor, hue: rand(), shop: style !== 'glass' || rand() < 0.5, roof: rand() };
         buildings.push(bld);
-        colliders.push({ x0, x1, z0, z1, kind: 'building' });
+        colliders.push({ x0, x1, z0, z1, kind: 'building', h });
       }
     } else if (b.kind === 'park') {
       // grass with two crossing paths, trees and a fountain in the middle
@@ -161,7 +162,8 @@ export function createCity(seed = 7) {
 
   // walls around the city (a concrete barrier beyond the outer roads)
   const W = HALF + 0.6, T = 1;
-  colliders.push({ x0: -W - T, x1: W + T, z0: W, z1: W + T, kind: 'wall' }, { x0: -W - T, x1: W + T, z0: -W - T, z1: -W, kind: 'wall' },
+  if (opts.extra) colliders.push(...opts.extra);
+  if (opts.walls !== false) colliders.push({ x0: -W - T, x1: W + T, z0: W, z1: W + T, kind: 'wall' }, { x0: -W - T, x1: W + T, z0: -W - T, z1: -W, kind: 'wall' },
     { x0: W, x1: W + T, z0: -W, z1: W, kind: 'wall' }, { x0: -W - T, x1: -W, z0: -W, z1: W, kind: 'wall' });
 
   // the collider grid: each cell lists what could touch a car (about 3 m) centred in it
@@ -198,14 +200,12 @@ export function createCity(seed = 7) {
     for (let s = 1; s <= steps; s++) {
       const f = s / steps, x = ax + (bx - ax) * f, z = az + (bz - az) * f;
       for (const k of nearby(x, z)) {
-        if (k.kind !== 'building' || y > buildingTop(k)) continue;
+        if (!k.h || y > k.h) continue;
         if (x > k.x0 - 0.4 && x < k.x1 + 0.4 && z > k.z0 - 0.4 && z < k.z1 + 0.4) { t = (s - 1) / steps; return t; }
       }
     }
     return t;
   }
-  const tops = new Map(buildings.map((bd, n) => [colliders.find(k => k.kind === 'building' && k.x0 === bd.x0 && k.z0 === bd.z0), bd.h]));
-  const buildingTop = k => tops.get(k) || 0;
 
   return { seed, blocks, buildings, lamps, trees, signals, parked, benches, extras, colliders, nearby, heightAt, blockAt, blocked, spawn, HALF };
 }

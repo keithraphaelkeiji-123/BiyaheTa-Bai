@@ -1,12 +1,15 @@
-// DRIFT CITY: the sky and the light. A golden late-afternoon sky (a gradient dome with a glowing sun and soft
-// haze at the horizon), the sun (with shadows that follow the car), soft sky light from above, and a sky
-// "reflection map" so car paint, windows and glass towers reflect the sky.
+// DRIFT CITY: the sky and the light, following the time of day (core/time.js):
+// - a gradient sky dome with a glowing sun, the moon and stars at night, and haze at the horizon
+// - the sun (or the moon at night) as the main light, with shadows that follow the car
+// - soft light from the sky and a warm bounce from the ground
+// - a sky "reflection map" for car paint, windows and glass towers, redrawn now and then as the sky changes
 import * as THREE from '../../vendor/three.module.js';
 
 const SKY_VERT = `varying vec3 vDir; void main() { vDir = normalize(position); vec4 p = modelViewMatrix * vec4(position, 1.0); gl_Position = projectionMatrix * p; gl_Position.z = gl_Position.w; }`;
 const SKY_FRAG = `
-uniform vec3 uSun, uTop, uMid, uHorizon, uSunCol; uniform float uSunSize;
+uniform vec3 uSun, uMoon, uTop, uMid, uHorizon, uSunCol; uniform float uSunSize, uStars, uDay;
 varying vec3 vDir;
+float hash(vec3 p) { p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
 void main() {
   vec3 d = normalize(vDir);
   float h = d.y;
@@ -14,61 +17,97 @@ void main() {
   c = mix(c, uTop, smoothstep(0.15, 0.75, h));
   float s = max(dot(d, uSun), 0.0);
   // warm glow around the sun, brighter along the horizon on the sun side
-  c += uSunCol * (pow(s, 8.0) * 0.35 + pow(s, 64.0) * 0.6) * (1.0 - smoothstep(0.0, 0.6, h) * 0.4);
-  c += uSunCol * pow(s, 2.0) * 0.12 * (1.0 - smoothstep(0.0, 0.3, abs(h)));
-  // the sun disc itself (very bright, so the camera bloom makes it glow)
-  c += uSunCol * smoothstep(uSunSize, uSunSize + 0.0008, s) * 16.0;
+  float up = smoothstep(-0.25, 0.05, uSun.y);
+  c += uSunCol * (pow(s, 8.0) * 0.35 + pow(s, 64.0) * 0.6) * (1.0 - smoothstep(0.0, 0.6, h) * 0.4) * up;
+  c += uSunCol * pow(s, 2.0) * 0.12 * (1.0 - smoothstep(0.0, 0.3, abs(h))) * up;
+  // the sun disc (very bright, so the camera glow makes it shine)
+  c += uSunCol * smoothstep(uSunSize, uSunSize + 0.0008, s) * 16.0 * step(-0.02, uSun.y);
+  // night: stars (twinkle-free, fixed points) and the moon with a faint halo
+  if (uStars > 0.01) {
+    vec3 q = floor(d * 420.0);
+    float st = hash(q);
+    float star = smoothstep(0.9965, 1.0, st) * smoothstep(0.02, 0.25, h);
+    c += vec3(0.85, 0.9, 1.0) * star * 2.2 * uStars;
+    float m = max(dot(d, uMoon), 0.0);
+    c += vec3(0.9, 0.92, 1.0) * (smoothstep(0.99955, 0.9997, m) * 3.0 + pow(m, 300.0) * 0.25) * uStars;
+  }
   // below the horizon: city haze
   c = mix(c, uHorizon * 0.92, smoothstep(0.0, -0.08, h));
   gl_FragColor = vec4(c, 1.0);
 }`;
 
-export const SUN_DIR = new THREE.Vector3(-0.62, 0.36, 0.7).normalize();   // low, from the south-west: long shadows
+export const SUN_DIR = new THREE.Vector3(-0.62, 0.36, 0.7).normalize();
 
 export function createSky(scene, renderer, quality) {
   const uniforms = {
-    uSun: { value: SUN_DIR.clone() },
+    uSun: { value: SUN_DIR.clone() }, uMoon: { value: new THREE.Vector3(0.5, 0.6, -0.4).normalize() },
     uTop: { value: new THREE.Color('#3f6fb0') }, uMid: { value: new THREE.Color('#86aed4') },
     uHorizon: { value: new THREE.Color('#f1cfa4') }, uSunCol: { value: new THREE.Color('#ffd49a') },
-    uSunSize: { value: 0.99965 }
+    uSunSize: { value: 0.99965 }, uStars: { value: 0 }, uDay: { value: 1 }
   };
   const dome = new THREE.Mesh(new THREE.SphereGeometry(1, 32, 16), new THREE.ShaderMaterial({ vertexShader: SKY_VERT, fragmentShader: SKY_FRAG, uniforms, side: THREE.BackSide, depthWrite: false }));
-  dome.scale.setScalar(1500); dome.frustumCulled = false; dome.renderOrder = -1;
+  dome.scale.setScalar(2500); dome.frustumCulled = false; dome.renderOrder = -1;
   scene.add(dome);
-  scene.fog = new THREE.Fog('#d9c3a5', 140, quality >= 2 ? 900 : 650);
+  const fogFar = quality >= 2 ? 1300 : 900;
+  scene.fog = new THREE.Fog('#d9c3a5', 160, fogFar);
 
-  // sky light (blue from above, warm bounce from the ground) and the sun
   const hemi = new THREE.HemisphereLight('#c4daf2', '#9a8670', 1.8);
   scene.add(hemi);
   const sun = new THREE.DirectionalLight('#ffe2b8', 3.1);
-  sun.position.copy(SUN_DIR).multiplyScalar(120);
   scene.add(sun, sun.target);
   if (quality >= 1) {
     sun.castShadow = true;
     const S = quality >= 2 ? 2048 : 1024, R = quality >= 2 ? 70 : 50;
     sun.shadow.mapSize.set(S, S);
-    Object.assign(sun.shadow.camera, { left: -R, right: R, top: R, bottom: -R, near: 1, far: 400 });
+    Object.assign(sun.shadow.camera, { left: -R, right: R, top: R, bottom: -R, near: 1, far: 500 });
     sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.04;
   }
 
-  // the reflection map: the sky dome rendered into a soft environment (plus a dark "city" band at the horizon
-  // so reflections are not too bright low down)
+  // the reflection map: the sky dome (with the current colours) plus a dark "city" band at the horizon
   const envScene = new THREE.Scene();
-  const envDome = new THREE.Mesh(new THREE.SphereGeometry(1, 32, 16), dome.material.clone()); envDome.material.uniforms = uniforms; envDome.scale.setScalar(100);
-  envScene.add(envDome);
-  const band = new THREE.Mesh(new THREE.CylinderGeometry(90, 90, 26, 32, 1, true), new THREE.MeshBasicMaterial({ color: '#5d5a58', side: THREE.BackSide }));
-  band.position.y = 6; envScene.add(band);
-  const floor = new THREE.Mesh(new THREE.CircleGeometry(95, 24).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#3b3a39' }));
-  floor.position.y = -6; envScene.add(floor);
+  const envDome = new THREE.Mesh(new THREE.SphereGeometry(1, 32, 16), new THREE.ShaderMaterial({ vertexShader: SKY_VERT, fragmentShader: SKY_FRAG, uniforms, side: THREE.BackSide, depthWrite: false }));
+  envDome.scale.setScalar(100); envScene.add(envDome);
+  const bandMat = new THREE.MeshBasicMaterial({ color: '#5d5a58', side: THREE.BackSide });
+  const band = new THREE.Mesh(new THREE.CylinderGeometry(90, 90, 26, 32, 1, true), bandMat); band.position.y = 6; envScene.add(band);
+  const floorMat = new THREE.MeshBasicMaterial({ color: '#3b3a39' });
+  const floor = new THREE.Mesh(new THREE.CircleGeometry(95, 24).rotateX(-Math.PI / 2), floorMat); floor.position.y = -6; envScene.add(floor);
   const pm = new THREE.PMREMGenerator(renderer);
-  const env = pm.fromScene(envScene, 0.02).texture;
-  pm.dispose();
-  scene.environment = env;
+  let envRT = null;
+  function bakeEnv() {
+    const old = envRT;
+    envRT = pm.fromScene(envScene, 0.02);
+    scene.environment = envRT.texture;
+    if (old) old.dispose();
+  }
+  bakeEnv();
   scene.environmentIntensity = 0.85;
 
-  const tmp = new THREE.Vector3();
-  return {
-    sun, hemi, dome, env, uniforms,
+  const tmp = new THREE.Vector3(), lightDir = new THREE.Vector3();
+  let bakedAt = -99, look = { day: 1, night: 0, golden: 0.45, exposure: 1.12, sunDir: SUN_DIR.clone(), lamps: 0 };
+  const api = {
+    sun, hemi, dome, uniforms, look,
+    get env() { return scene.environment; },
+    /** applies the sky for a time of day (the result of skyAt) */
+    set(sky) {
+      uniforms.uSun.value.fromArray(sky.sunDir);
+      uniforms.uMoon.value.fromArray(sky.moonDir).normalize();
+      uniforms.uTop.value.fromArray(sky.top); uniforms.uMid.value.fromArray(sky.mid); uniforms.uHorizon.value.fromArray(sky.horizon);
+      uniforms.uSunCol.value.fromArray(sky.sunColor);
+      uniforms.uStars.value = sky.night; uniforms.uDay.value = sky.day;
+      // the main light: the sun by day, the moon (dim and blue) at night, blended through dusk
+      const sunUp = Math.max(0, Math.min(1, sky.sunDir[1] / 0.06));
+      if (sunUp > 0.02) { lightDir.fromArray(sky.sunDir); sun.color.fromArray(sky.sunColor); sun.intensity = sky.sunIntensity * sunUp; }
+      else { lightDir.fromArray(sky.moonDir).normalize(); sun.color.set('#9fb6ff'); sun.intensity = 0.35 * sky.night; }
+      hemi.color.fromArray(sky.hemiSky); hemi.groundColor.fromArray(sky.hemiGround); hemi.intensity = sky.hemiIntensity;
+      scene.fog.color.fromArray(sky.horizon).multiplyScalar(0.95);
+      bandMat.color.setRGB(0.36, 0.35, 0.34).multiplyScalar(0.25 + 0.75 * sky.day);
+      floorMat.color.setRGB(0.23, 0.23, 0.22).multiplyScalar(0.25 + 0.75 * sky.day);
+      scene.environmentIntensity = 0.35 + 0.55 * sky.day;
+      Object.assign(look, { day: sky.day, night: sky.night, golden: sky.golden, exposure: sky.exposure, lamps: sky.lamps });
+      look.sunDir.fromArray(sky.sunDir);
+      // redraw the reflections when the sky has moved on by a quarter of an hour (about 15 real seconds)
+      if (Math.abs(sky.hour - bakedAt) > 0.25) { bakedAt = sky.hour; bakeEnv(); }
+    },
     /** keep the sun's shadow box around the car (snapped to texels so shadows do not shimmer) */
     follow(target) {
       tmp.copy(target);
@@ -77,8 +116,9 @@ export function createSky(scene, renderer, quality) {
         tmp.x = Math.round(tmp.x / step) * step; tmp.z = Math.round(tmp.z / step) * step;
       }
       sun.target.position.copy(tmp);
-      sun.position.copy(tmp).addScaledVector(SUN_DIR, 200);
+      sun.position.copy(tmp).addScaledVector(lightDir.lengthSq() ? lightDir : SUN_DIR, 200);
       dome.position.copy(target);
     }
   };
+  return api;
 }
