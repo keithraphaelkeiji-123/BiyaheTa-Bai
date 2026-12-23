@@ -53,6 +53,7 @@ export function buildOutskirts(scene, world, T, quality) {
 
   // ---- the ring highway (asphalt strip) and its markings ----
   const asphalt = std({ map: tex(T.asphalt, 1, 1), roughnessMap: tex(T.asphaltRough, 1, 1), roughness: 1 });
+  if (T.asphaltNormal && quality >= 1) { asphalt.normalMap = tex(T.asphaltNormal, 1, 1); asphalt.normalScale.set(0.7, 0.7); }
   asphalt.userData.wet = 1;
   { const pos = [], uv = []; ringStrip(pos, uv, -RING.W / 2, RING.W / 2, 0, RING_LENGTH, 0.004); add(flatGeometry(pos, uv), asphalt); }
   // a gravel shoulder strip on both sides

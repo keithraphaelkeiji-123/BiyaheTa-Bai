@@ -13,7 +13,7 @@ import { loadSave, writeSave, lookOf, buy } from './core/save.js';
 import { createDrift, updateDrift, challengeAt } from './core/drift.js';
 import { createInput } from './core/input.js';
 import { createAudio } from './core/audio.js';
-import { makeTextures } from './world/textures.js';
+import { makeTextures, loadPhotos } from './world/textures.js';
 import { buildCity } from './world/city3d.js';
 import { buildOutskirts } from './world/outskirts3d.js';
 import { buildNeon } from './world/neon.js';
@@ -73,7 +73,9 @@ async function boot() {
   progress(0.1, 'Planning the streets…'); await frame();
   const city = createWorld(7);
   progress(0.2, 'Painting the buildings…'); await frame();
-  const T = makeTextures(quality);
+  const photos = await loadPhotos();
+  const T = makeTextures(quality, photos);
+  G.photos = Object.keys(photos).length;
   progress(0.35, 'Building the city…'); await frame();
   const sky = createSky(scene, renderer, quality);
   const world3d = buildCity(scene, city, T, quality);
@@ -111,7 +113,7 @@ async function boot() {
   const peds = createPeds(city, { count: [20, 44, 80][quality] }), peds3d = createPeds3d(scene, peds, quality);
   const events3d = createEvents3d(scene);
   const lampLights = createLampLights(scene, city, quality), groundShadows = createGroundShadows(scene, traffic);
-  const garage = createGarage(renderer, sky.env, quality);
+  const garage = createGarage(renderer, quality);
 
   let hour = TITLE_HOUR, lampsNow = 0;
   const applySky = () => {
@@ -161,7 +163,7 @@ async function boot() {
   }
 
   // ---- sound, controls ----
-  const audio = createAudio(); audio.enabled = settings.sound; audio.volume = settings.volume; audio.rain = weather.rain;
+  const audio = createAudio(name => { toast('♪ ' + name); }); audio.musicOn = settings.music; audio.musicVolume = settings.musicVolume; audio.enabled = settings.sound; audio.volume = settings.volume; audio.rain = weather.rain;
   const input = createInput(action);
   input.bindHold($('tLeft'), 'left'); input.bindHold($('tRight'), 'right');
   input.bindHold($('tGas'), 'gas'); input.bindHold($('tBrake'), 'brake'); input.bindHold($('tHand'), 'hand');
@@ -210,6 +212,7 @@ async function boot() {
     if (a === 'camera') { cams.next(); setViewLabel(); toast(cams.view === 'chase' ? 'Chase view' : 'Cockpit view'); }
     if (a === 'reset') resetCar();
     if (a === 'use') events.use();
+    if (a === 'song') audio.nextSong();
   }
   function openPanel(id, from) { menuFrom = from; show(from, false); show(id, true); if (id === 'settings') fillSettings(); if (id === 'events') events.fillList(startEventFrom); }
   function closePanel() { for (const id of ['settings', 'how', 'credits', 'events']) show(id, false); show(menuFrom || 'title', true); }
@@ -379,7 +382,7 @@ async function boot() {
   function fillSettings() {
     for (const b of $('setQuality').children) b.classList.toggle('on', b.dataset.v === String(settings.quality));
     $('setEffects').checked = settings.effects; $('setAssist').checked = settings.assist;
-    $('setSound').checked = settings.sound; $('setVolume').value = settings.volume; $('setView').value = settings.view;
+    $('setSound').checked = settings.sound; $('setVolume').value = settings.volume; $('setMusic').checked = settings.music; $('setMusicVolume').value = settings.musicVolume; $('setView').value = settings.view;
     $('setTime').value = settings.time; $('setMinimap').checked = settings.minimap; $('setWeather').value = settings.weather; $('setTraffic').checked = settings.traffic;
     $('setScale').value = settings.scale; $('scaleVal').textContent = Math.round(settings.scale * 100) + '%';
     $('setFps').value = String(settings.fps); $('setShowFps').checked = settings.showFps;
@@ -395,6 +398,9 @@ async function boot() {
   $('setAssist').onchange = e => { settings.assist = e.target.checked; spec.assist = settings.assist ? 1 : 0; saveSet(); };
   $('setSound').onchange = e => { settings.sound = e.target.checked; audio.enabled = settings.sound; saveSet(); };
   $('setVolume').oninput = e => { settings.volume = Number(e.target.value); audio.volume = settings.volume; saveSet(); };
+  $('setMusic').onchange = e => { settings.music = e.target.checked; audio.musicOn = settings.music; saveSet(); };
+  $('setMusicVolume').oninput = e => { settings.musicVolume = Number(e.target.value); audio.musicVolume = settings.musicVolume; saveSet(); };
+  $('btnSong').onclick = () => audio.nextSong();
   $('setView').onchange = e => { settings.view = e.target.value; saveSet(); };
   $('setTime').onchange = e => { settings.time = e.target.value; saveSet(); if (G.state === 'driving' && MODES[settings.time] != null) { hour = MODES[settings.time]; skyNow = applySky(); } };
   $('setWeather').onchange = e => { settings.weather = e.target.value; saveSet(); setWeather(weather, settings.weather); showWeather(); if (G.state === 'driving') skyNow = applySky(); };
@@ -526,7 +532,9 @@ async function boot() {
     if (running) {
       const held = events.run && events.run.phase === 'countdown';   // the car waits for GO
       const inp = held ? { handbrake: false } : window.__DC_INPUT || input.read();
+      const gearWas = car.gear;
       updateVehicle(car, inp, dt, world);
+      if (car.gear > gearWas && car.throttle > 0.6) { model.flame(); audio.shift(1); }
       lightClock += dt;
       trafficEvents(traffic.update(dt, lightClock, car, world.wetGrip));
       peds.update(dt, car);
@@ -562,7 +570,7 @@ async function boot() {
     if (G.state !== 'garage') rain.update(dt, camera.position, G.state === 'driving' ? car.vx : 0, G.state === 'driving' ? car.vz : 0, skyNow.night);
     sky.follow(model.root.position);
     audio.update(car, !running, cams.view === 'cockpit');
-    if (G.state === 'garage') { garage.scene.environment = scene.environment; garage.update(dt, innerWidth, innerHeight); renderer.setRenderTarget(null); renderer.render(garage.scene, garage.camera); }
+    if (G.state === 'garage') { garage.update(dt, innerWidth, innerHeight); renderer.setRenderTarget(null); renderer.render(garage.scene, garage.camera); }
     else {
       if (reflect) reflect.update([model.root, rain.lines, spray.points, sparks.points]);
       if (wet) { wet.wet = (0.35 + 0.55 * skyNow.night) * (0.35 + 0.65 * weather.wet);   // a dry road keeps only a faint sheen
@@ -579,7 +587,7 @@ async function boot() {
   G.state = 'title';
   requestAnimationFrame(loop);
   // test hooks
-  G.events = events; G.lightClock = () => lightClock;
+  G.events = events; G.audio = audio; G.lightClock = () => lightClock;
   G.action = action; G.resetCar = resetCar; G.setPaused = setPaused; G.minimap = minimap; G.drift = drift; G.useCar = useCar;
 }
 

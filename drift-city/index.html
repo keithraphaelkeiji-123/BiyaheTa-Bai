@@ -153,12 +153,15 @@
     </section>
     <section data-tab="controls" class="tab">
       <div class="cols">
-        <div><h3>Keyboard</h3><p><kbd>W</kbd> gas · <kbd>S</kbd> brake/reverse</p><p><kbd>A</kbd> <kbd>D</kbd> steer · <kbd>SPACE</kbd> handbrake</p><p><kbd>C</kbd> camera · <kbd>E</kbd> start event · <kbd>M</kbd> map · <kbd>R</kbd> reset · <kbd>ESC</kbd> pause</p></div>
+        <div><h3>Keyboard</h3><p><kbd>W</kbd> gas · <kbd>S</kbd> brake/reverse</p><p><kbd>A</kbd> <kbd>D</kbd> steer · <kbd>SPACE</kbd> handbrake</p><p><kbd>C</kbd> camera · <kbd>E</kbd> start event · <kbd>M</kbd> map · <kbd>N</kbd> next song · <kbd>R</kbd> reset · <kbd>ESC</kbd> pause</p></div>
         <div><h3>Touch</h3><p>◀ ▶ steer · pedals: gas and brake</p><p>(!) handbrake · top: pause, map, camera, reset</p><h3>Controller</h3><p>Triggers gas/brake · stick steer · A handbrake · Y camera</p></div>
       </div>
     </section>
     <section data-tab="audio" class="tab">
       <label>Sound <input type="checkbox" id="setSound"></label>
+      <label>Music <input type="checkbox" id="setMusic"></label>
+      <label>Music volume <input type="range" id="setMusicVolume" min="0" max="1" step="0.05"></label>
+      <button id="btnSong">NEXT SONG</button>
       <label>Volume <input type="range" id="setVolume" min="0" max="1" step="0.05"></label>
     </section>
     <section data-tab="gameplay" class="tab">
@@ -221,7 +224,7 @@
   <div class="menu wide">
     <h2>CREDITS</h2>
     <p>DRIFT CITY: made for this project with Claude Code (Anthropic). Game code, car physics, cars, city and sounds are all made in code for this game.</p>
-    <p>3D engine: three.js (MIT licence, threejs.org).</p>
+    <p>3D engine: three.js (MIT licence, threejs.org). Photos of road, brick, concrete, paving and grass: Poly Haven (CC0, polyhaven.com).</p>
     <p>All car names and designs are original and not real brands.</p>
     <button id="btnCreditsBack" class="primary">BACK</button>
   </div>

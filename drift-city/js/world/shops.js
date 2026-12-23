@@ -173,7 +173,7 @@ export function roomInteriors(mat, uGlow, bay, floor, office) {
     // far away the details are smaller than a pixel: use the plain average, so windows do not flicker
     float far = clamp(max(fwidth(uvc.x), fwidth(uvc.y)) * 5.0 - 0.6, 0.0, 1.0);
     c = mix(c, vec3(0.55, 0.52, 0.48), far);
-    totalEmissiveRadiance = c * mix(vec3(1.0), L, 0.35 + 0.65 * uGlow) * (0.05 + on * uGlow * (0.55 + 0.7 * h2) + 0.015 * uGlow) * paneGlass;
+    totalEmissiveRadiance = c * mix(vec3(1.0), L, 0.35 + 0.65 * uGlow) * (0.05 + on * uGlow * (0.55 + 0.7 * h2) * ${office ? '0.6' : '1.0'} + 0.015 * uGlow) * paneGlass;
     diffuseColor.rgb *= 1.0 - 0.6 * paneGlass;
   }`);
   };
