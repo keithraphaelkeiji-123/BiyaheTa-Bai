@@ -36,6 +36,7 @@ Built from the user's picture of all the game's screens, together with a bug hun
 - Restarting in the Drift Lot mission could put you outside the zone.
 - MAIN MENU at full speed, then PLAY, started you at full speed. R could put you inside another car.
 - Car shadows had hard edges in Safari (iPhone).
+- Found by the GitHub build: for a moment at the start of a race, the panel showed the wrong place.
 - A time of 59.996 s read "0:60.00". Selling a car and buying it back kept its neon for free.
 
 **Tests**

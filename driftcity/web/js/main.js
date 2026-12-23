@@ -284,7 +284,7 @@ async function boot() {
   $('playGo').onclick = () => { show('play', false); if (mode === 'roam') { startDriving(); return; } events.setTab(mode); openPanel('events', 'title'); };
   // ---- events ----
   const events = createEventsUi({
-    save, world, rivals: setRivals, picture, writeSave: s => writeSave(s), beep: f => audio.beep(f), flash: t => note(t, 'good'), moneyChanged: () => hudMoney(),
+    save, world, car: () => car, rivals: setRivals, picture, writeSave: s => writeSave(s), beep: f => audio.beep(f), flash: t => note(t, 'good'), moneyChanged: () => hudMoney(),
     place(at) { placeCar(at); traffic.setActive(false); },     // events run on closed roads
     openResult() { paused = true; input.clear(); show('result', true); if (settings.traffic) traffic.setActive(true, car.x, car.z); },
     closeResult
