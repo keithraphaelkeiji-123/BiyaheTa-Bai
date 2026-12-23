@@ -608,5 +608,16 @@ test('the sky under weather: clouds dim the sun, fog hides the stars, lightning 
   assert.strictEqual(cleanSettings({ weather: 'fog' }).weather, 'fog'); assert.strictEqual(cleanSettings({ weather: 'lava' }).weather, 'auto');
 });
 
+test('street life: machines, tables and shelters stand on sidewalks, clear of walkers, lamps, trees and doorways to the road', () => {
+  const kinds = {}; for (const p of world7.props) kinds[p.type] = (kinds[p.type] || 0) + 1;
+  for (const k of ['vending', 'cafe', 'flowers', 'bin', 'hydrant', 'bus']) assert.ok(kinds[k] >= 5, `${k}: ${kinds[k]}`);
+  for (const p of world7.props) {
+    assert.ok(world7.heightAt(p.x, p.z) > 0, `${p.type} is on the road`);
+    for (const l of world7.lamps) assert.ok(Math.hypot(l.x - p.x, l.z - p.z) > 0.6, `${p.type} stands in a lamp post`);
+    if (p.type === 'bus') for (const t of world7.trees) assert.ok(Math.hypot(t.x - p.x, t.z - p.z) > 2, 'a tree grows through a bus shelter');
+  }
+  for (const L of world7.lanternStreets) assert.ok(L.to - L.from > 20);
+});
+
 console.log(`\n${passed} passed, ${failed} failed`);
 if (failed) process.exitCode = 1;

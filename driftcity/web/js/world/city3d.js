@@ -6,6 +6,7 @@ import * as THREE from '../../vendor/three.module.js';
 import { BLOCK, ROAD, WALK, N, HALF, CURB, LANE, PITCH, roadAt } from '../core/city.js';
 import { signalPhase, signalFor } from '../core/signals.js';
 import { rng } from '../core/rng.js';
+import { shopInteriors, roomInteriors, SHOP_W, SHOP_H, SHOP_COUNT } from './shops.js';
 
 /** collects quads into one geometry (position, normal, uv, colour) */
 function builder() {
@@ -63,7 +64,7 @@ export function buildCity(scene, city, T, quality) {
   const asphalt = std({ map: T.asphalt, roughnessMap: T.asphaltRough, roughness: 1, color: '#ffffff' });
   asphalt.userData.wet = 1;   // the wet-road reflections are added to this (world/wet.js)
   T.asphalt.repeat.set((2 * HALF + 12) / 8, (2 * HALF + 12) / 8); T.asphaltRough.repeat.copy(T.asphalt.repeat);
-  const ground = add(new THREE.PlaneGeometry(2 * HALF + 12, 2 * HALF + 12).rotateX(-Math.PI / 2), asphalt);
+  const ground = add(new THREE.PlaneGeometry(2 * HALF + 12, 2 * HALF + 12, 16, 16).rotateX(-Math.PI / 2), asphalt);
   ground.name = 'road';
   if (!city.out) {   // (with the outskirts, their grass covers the ground beyond the city)
     const outer = add(new THREE.RingGeometry(HALF + 5, 3000, 4, 1, Math.PI / 4).rotateX(-Math.PI / 2), std({ color: '#6f6a60', roughness: 1 }), false, false);
@@ -133,8 +134,7 @@ export function buildCity(scene, city, T, quality) {
 
   // ---- buildings ----
   const FLOORS_PER_TEX = 4, BAY = { glass: 3.6, office: 3.3, brick: 3.0, modern: 4.2, concrete: 3.4 };
-  const SHOP_H = 4.4;
-  const windowMats = [];
+  const windowMats = [], uGlow = { value: 0 };   // uGlow: how much of the light comes from inside (night = 1)
   const fac = {}, shop = builder(), roof = builder(), trim = builder(), roofTop = builder();
   for (const k of Object.keys(BAY)) fac[k] = builder();
   const tintOf = (bd) => {
@@ -143,9 +143,9 @@ export function buildCity(scene, city, T, quality) {
     if (bd.style === 'glass') return [0.9 + bd.roof * 0.1, 0.95 + bd.hue * 0.05, 1];
     return [v, v, v];
   };
-  const walls = (b, x0, z0, x1, z1, y0, y1, su, sv, color, v0) => {
+  const walls = (b, x0, z0, x1, z1, y0, y1, su, sv, color, v0, uStart = 0) => {
     // walls in order: south, west, north, east; u carries on round the corners so windows line up
-    let u = 0;
+    let u = uStart;
     for (const [ax, az, bx, bz] of [[x1, z0, x0, z0], [x0, z0, x0, z1], [x0, z1, x1, z1], [x1, z1, x1, z0]]) {
       b.wall(ax, az, bx, bz, y0, y1, su, sv, color, u, v0); u += Math.hypot(bx - ax, bz - az) / su;
     }
@@ -155,7 +155,7 @@ export function buildCity(scene, city, T, quality) {
     const base = CURB, su = BAY[style] * 4, sv = bd.floor * FLOORS_PER_TEX;
     let y = base;
     if (bd.shop) {
-      walls(shop, x0, z0, x1, z1, base, base + SHOP_H, 24, SHOP_H, [1, 1, 1], 0);
+      walls(shop, x0, z0, x1, z1, base, base + SHOP_H, SHOP_W * SHOP_COUNT, SHOP_H, [1, 1, 1], 0, Math.floor(bd.hue * SHOP_COUNT) / SHOP_COUNT);
       y = base + SHOP_H;
       // a ledge over the shops
       const o = 0.35; trim.box(x0 - o, z0 - o, x1 + o, z1 + o, y - 0.05, y + 0.35, 2, tint.map(t => t * 0.9));
@@ -212,11 +212,13 @@ export function buildCity(scene, city, T, quality) {
     const glass = style === 'glass';
     const m = std({ map: T.facade[style], roughnessMap: T.facadeRough[style], metalnessMap: T.facadeRough[style], roughness: 1, metalness: 1, vertexColors: true, envMapIntensity: glass ? 1.2 : 0.9,
       emissiveMap: T.facadeLit[style], emissive: '#ffffff', emissiveIntensity: 0, bumpMap: quality >= 1 ? T.facadeBump[style] : null, bumpScale: 4 });
+    if (quality >= 1) roomInteriors(m, uGlow, BAY[style], glass ? 3.8 : 3.4, style === 'glass' || style === 'office' || style === 'modern');
     windowMats.push(m);
     add(b.geometry(), m, true, true).name = 'buildings-' + style;
   }
   const shopMat = std({ map: T.shop, roughnessMap: T.shopRough, metalnessMap: T.shopRough, roughness: 1, metalness: 1, emissiveMap: T.shopLit, emissive: '#ffffff', emissiveIntensity: 0 });
-  add(shop.geometry(), shopMat, true, true);
+  if (quality >= 1) shopInteriors(shopMat, T, uGlow);
+  add(shop.geometry(), shopMat, true, true).name = 'shops';
   add(roof.geometry(), std({ map: T.roof, roughness: 1 }), false, true);
   add(trim.geometry(), std({ map: T.concrete, roughness: 0.85, vertexColors: true }), true, true);
   add(roofTop.geometry(), std({ map: T.concrete, roughness: 0.7, metalness: 0.2, vertexColors: true }), true, true);
@@ -234,8 +236,9 @@ export function buildCity(scene, city, T, quality) {
   const props = buildProps(group, city, quality, std, T);
   /** night (0..1): lit windows and shop fronts, street lamps and the pools of light under them */
   function setNight(n) {
+    uGlow.value = n;
     for (const m of windowMats) m.emissiveIntensity = n * 1.6;
-    shopMat.emissiveIntensity = n * 1.3;
+    shopMat.emissiveIntensity = n * 1.1;
     props.setLamps(n);
   }
   return { group, updateSignals: props.updateSignals, setNight };
@@ -283,24 +286,29 @@ function buildProps(group, city, quality, std, T) {
 
   // trees: a trunk and a canopy of a few lumpy leaf balls (colours vary per tree)
   const trunk = mergeSimple([new THREE.CylinderGeometry(0.13, 0.2, 3.2, 7).translate(0, 1.6, 0), new THREE.CylinderGeometry(0.05, 0.08, 1.4, 5).rotateZ(0.7).translate(0.45, 2.9, 0)]);
-  const leaves = [];
-  const rl = rng(5);
-  for (const [x, y, z, r] of [[0, 4.3, 0, 1.6], [0.9, 3.9, 0.4, 1.15], [-0.8, 4.0, -0.4, 1.2], [0.2, 5.1, -0.3, 1.1], [-0.3, 3.6, 0.9, 1.0]]) {
-    const g = new THREE.IcosahedronGeometry(r, 1); const p = g.attributes.position;   // (detail 1: 80 triangles a ball, light enough for phones)
-    for (let i = 0; i < p.count; i++) { const k = 1 + (rl() - 0.5) * 0.28; p.setXYZ(i, p.getX(i) * k + x, p.getY(i) * k * 0.85 + y, p.getZ(i) * k + z); }
-    g.computeVertexNormals(); leaves.push(g);
+  // the crown: a few dozen small cards covered in painted leaves, facing all ways round four soft clumps. Their
+  // normals point out from the middle of the crown, so light falls on them as on one leafy ball
+  const rl = rng(5), cp = [], cn = [], cu = [], lc = [], v3 = new THREE.Vector3(), ax = new THREE.Vector3(), ay = new THREE.Vector3(), nn = new THREE.Vector3();
+  for (const [bx, by, bz, r, n] of [[0, 4.6, 0, 1.75, 18], [1.0, 4.0, 0.5, 1.2, 10], [-0.9, 4.1, -0.5, 1.25, 10], [0.2, 5.4, -0.2, 1.15, 9], [-0.3, 3.8, 1.0, 1.05, 8]].map(q => quality ? q : [q[0], q[1], q[2], q[3], Math.ceil(q[4] * 0.6)])) for (let k = 0; k < n; k++) {
+    const u = 1 - 2 * (k + 0.5) / n, a = k * 2.39996 + rl(), w = Math.sqrt(1 - u * u); nn.set(Math.cos(a) * w, u, Math.sin(a) * w);
+    const px = bx + nn.x * r * 0.72, py = by + nn.y * r * 0.62, pz = bz + nn.z * r * 0.72, size = 0.75 + rl() * 0.4;
+    ax.set(rl() - 0.5, rl() - 0.5, rl() - 0.5).cross(nn).normalize(); ay.crossVectors(nn, ax).normalize(); ax.applyAxisAngle(ay, (rl() - 0.5) * 1.2);
+    const cx = (rl() * 2) | 0, cy = (rl() * 2) | 0;
+    for (const [s0, t0] of [[-1, -1], [1, -1], [1, 1], [-1, -1], [1, 1], [-1, 1]]) {
+      v3.set(px, py, pz).addScaledVector(ax, s0 * size).addScaledVector(ay, t0 * size); cp.push(v3.x, v3.y, v3.z);
+      v3.sub(nn.clone().set(0, 4.3, 0)).normalize(); cn.push(v3.x, v3.y * 0.8 + 0.2, v3.z); cu.push((cx + (s0 + 1) / 2) / 2, (cy + (t0 + 1) / 2) / 2);
+      const t = Math.min(1, Math.max(0, (py - 3.2) / 2.8)); lc.push(0.45 + t * 0.55, 0.5 + t * 0.5, 0.42 + t * 0.5);   // darker inside and below
+    }
   }
-  const canopy = mergeSimple(leaves);
-  const lp = canopy.attributes.position, lc = [];
-  for (let i = 0; i < lp.count; i++) { const t = Math.min(1, Math.max(0, (lp.getY(i) - 2.8) / 3)); lc.push(0.55 + t * 0.45, 0.75 + t * 0.25, 0.5 + t * 0.2); }
-  canopy.setAttribute('color', new THREE.Float32BufferAttribute(lc, 3));
+  const canopy = new THREE.BufferGeometry();
+  canopy.setAttribute('position', new THREE.Float32BufferAttribute(cp, 3)); canopy.setAttribute('normal', new THREE.Float32BufferAttribute(cn, 3)); canopy.setAttribute('uv', new THREE.Float32BufferAttribute(cu, 2)); canopy.setAttribute('color', new THREE.Float32BufferAttribute(lc, 3));
   const treeAt = t => place(t.x, t.kind === 'planter' ? 0.9 : t.kind === 'belt' ? 0 : 0.15, t.z, (t.x * 7.3 + t.z) % 6.28, t.s);
   inst(trunk, std({ color: '#5a4636', roughness: 0.95 }), city.trees, treeAt);
-  const leafMat = std({ color: '#5f8f3c', roughness: 0.85, vertexColors: true });
+  const leafMat = std({ color: '#ffffff', map: T.leaves, alphaTest: 0.45, side: THREE.DoubleSide, roughness: 0.8, vertexColors: true });
   const crowns = inst(canopy, leafMat, city.trees, treeAt);
   const tc = new THREE.Color(), rc = rng(9);
   // about a third are cherry trees in pink blossom (the neon city in spring)
-  city.trees.forEach((t, i) => crowns.setColorAt(i, rc() < 0.34 ? tc.setHSL(0.92 + rc() * 0.04, 0.55 + rc() * 0.2, 0.74 + rc() * 0.08) : tc.setHSL(0.24 + rc() * 0.07, 0.42 + rc() * 0.2, 0.36 + rc() * 0.1)));
+  city.trees.forEach((t, i) => crowns.setColorAt(i, rc() < 0.34 ? tc.setHSL(0.93 + rc() * 0.04, 0.6 + rc() * 0.25, 0.8 + rc() * 0.08) : tc.setHSL(0.22 + rc() * 0.09, 0.5 + rc() * 0.2, 0.42 + rc() * 0.14)));
 
   // traffic lights: a post with an arm over the lanes and two signal heads facing the oncoming traffic
   const sigGeo = mergeSimple([

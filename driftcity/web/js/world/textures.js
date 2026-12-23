@@ -2,6 +2,7 @@
 // fronts (with matching "roughness" pictures so windows shine like glass and walls stay matt), shop fronts, roofs.
 import * as THREE from '../../vendor/three.module.js';
 import { rng } from '../core/rng.js';
+import { makeShopTextures } from './shops.js';
 
 function canvas(w, h = w) { const c = document.createElement('canvas'); c.width = w; c.height = h; return [c, c.getContext('2d')]; }
 function tex(c, { repeat = true, srgb = true, aniso = 8 } = {}) {
@@ -22,9 +23,9 @@ export function makeTextures(quality) {
 
   // ---- asphalt: dark grey with stones, a few cracks and tar patches (repeats every 8 m) ----
   {
-    const [c, g] = canvas(512);
-    g.fillStyle = '#5a5b5e'; g.fillRect(0, 0, 512, 512);
-    speckle(g, 512, 512, rand, 26000, ['#4a4b4e', '#66676a', '#717275', '#535457', '#7c7c7e'], 1.6);
+    const A = quality >= 1 ? 1024 : 512, [c, g] = canvas(A); g.scale(A / 512, A / 512);
+    g.fillStyle = '#4b4c50'; g.fillRect(0, 0, 512, 512);
+    speckle(g, 512, 512, rand, quality >= 1 ? 60000 : 26000, ['#3e3f43', '#56575b', '#5d5e62', '#46474b', '#66676a', '#404145'], 0.9);
     g.globalAlpha = 0.18;
     for (let i = 0; i < 7; i++) { g.fillStyle = rand() < 0.5 ? '#3c3d40' : '#6a6b6e'; g.beginPath(); g.ellipse(rand() * 512, rand() * 512, 20 + rand() * 60, 12 + rand() * 40, rand() * 3, 0, 7); g.fill(); }
     g.globalAlpha = 0.5; g.strokeStyle = '#1f2022'; g.lineWidth = 1.2;
@@ -136,35 +137,7 @@ export function makeTextures(quality) {
     T.facadeBump[name] = tex(bc, { srgb: false, aniso });
   }
 
-  // ---- shop fronts (ground floor): big windows, a coloured awning band, doors ----
-  {
-    const W = 512, H = 128, [c, g] = canvas(W, H), [r, rg] = canvas(W, H), [lc, lg] = canvas(W, H);
-    lg.fillStyle = '#000'; lg.fillRect(0, 0, W, H);
-    const awn = ['#b23a2e', '#2d6a8a', '#2f7a4b', '#c98a1c', '#6b3f8a', '#333a40', '#a5442a', '#20646a'];
-    rg.fillStyle = 'rgb(0,200,10)'; rg.fillRect(0, 0, W, H);
-    for (let k = 0; k < 4; k++) {
-      const x0 = k * W / 4, w = W / 4;
-      g.fillStyle = '#3b3d40'; g.fillRect(x0, 0, w, H);
-      g.fillStyle = awn[(rand() * awn.length) | 0]; g.fillRect(x0, 0, w, H * 0.2);
-      g.fillStyle = 'rgba(255,255,255,0.85)'; g.font = `bold ${H * 0.11}px sans-serif`; g.textAlign = 'center';
-      g.fillText(['CAFE', 'SHOP', 'DELI', 'BOOKS', 'PIZZA', 'BANK', 'TECH', 'FLOWERS', 'BAR', 'GYM'][(rand() * 10) | 0], x0 + w / 2, H * 0.15);
-      const grd = g.createLinearGradient(0, H * 0.25, 0, H); grd.addColorStop(0, '#5a6b76'); grd.addColorStop(1, '#2a3238');
-      g.fillStyle = grd; g.fillRect(x0 + 6, H * 0.27, w - 12, H * 0.7);
-      // goods / lights inside
-      for (let i = 0; i < 6; i++) { g.fillStyle = `rgba(${200 + rand() * 55 | 0},${170 + rand() * 60 | 0},${120 + rand() * 80 | 0},0.35)`; g.fillRect(x0 + 10 + rand() * (w - 30), H * (0.55 + rand() * 0.3), 6 + rand() * 14, 4 + rand() * 12); }
-      g.fillStyle = '#25282b'; g.fillRect(x0 + w * 0.68, H * 0.35, w * 0.2, H * 0.65);   // door
-      g.fillStyle = '#1b1d1f'; for (const xx of [x0 + 6, x0 + w - 8]) g.fillRect(xx, H * 0.27, 2, H * 0.7);
-      rg.fillStyle = 'rgb(0,30,60)'; rg.fillRect(x0 + 6, H * 0.27, w - 12, H * 0.7);
-      // night: lit shop window and a glowing sign
-      const lgr = lg.createLinearGradient(0, H * 0.27, 0, H); lgr.addColorStop(0, '#fff0c8'); lgr.addColorStop(1, '#c89a5a');
-      lg.fillStyle = lgr; lg.fillRect(x0 + 6, H * 0.27, w - 12, H * 0.7);
-      lg.fillStyle = '#111'; lg.fillRect(x0 + w * 0.68, H * 0.35, w * 0.2, H * 0.65);
-      lg.fillStyle = 'rgba(255,255,255,0.9)'; lg.font = `bold ${H * 0.11}px sans-serif`; lg.textAlign = 'center';
-    }
-    // the shop signs glow too (copy the sign band at a lower strength)
-    lg.globalAlpha = 0.55; lg.drawImage(c, 0, 0, W, H * 0.2, 0, 0, W, H * 0.2); lg.globalAlpha = 1;
-    T.shop = tex(c, { aniso }); T.shopRough = tex(r, { srgb: false, aniso }); T.shopLit = tex(lc, { aniso });
-  }
+  Object.assign(T, makeShopTextures(quality));   // shop fronts and what is inside them (world/shops.js)
   // ---- roof: gravel with tar seams ----
   {
     const [c, g] = canvas(256);
@@ -189,6 +162,16 @@ export function makeTextures(quality) {
     g.globalAlpha = 0.18; speckle(g, 256, 256, rand, 900, ['#6a4a30', '#8a5a36', '#555'], 4); g.globalAlpha = 1;
     g.fillStyle = 'rgba(0,0,0,0.25)'; g.fillRect(0, 0, 256, 6); g.fillRect(0, 250, 256, 6);
     T.metal = tex(c, { aniso });
+  }
+  // ---- a spray of leaves with gaps between them (four different ones in a square), for the tree crowns ----
+  {
+    const S = quality >= 1 ? 512 : 256, [c, g] = canvas(S), h = S / 2;
+    for (let q = 0; q < 4; q++) for (let k = 0; k < 90; k++) {
+      const a = rand() * 6.283, d = Math.sqrt(rand()) * h * 0.4, x = (q % 2 + 0.5) * h + Math.cos(a) * d, y = ((q >> 1) + 0.5) * h + Math.sin(a) * d, l = h * (0.05 + rand() * 0.045), v = 150 + rand() * 105 | 0;
+      g.save(); g.translate(x, y); g.rotate(rand() * 6.283); g.fillStyle = `rgb(${v},${v},${v - 12})`; g.beginPath(); g.moveTo(-l, 0); g.quadraticCurveTo(0, -l * 0.62, l, 0); g.quadraticCurveTo(0, l * 0.62, -l, 0); g.fill();
+      g.strokeStyle = 'rgba(60,60,50,0.35)'; g.lineWidth = 1; g.beginPath(); g.moveTo(-l, 0); g.lineTo(l, 0); g.stroke(); g.restore();
+    }
+    T.leaves = tex(c, { repeat: false, aniso });
   }
   return T;
 }

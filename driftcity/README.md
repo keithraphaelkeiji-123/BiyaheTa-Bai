@@ -137,6 +137,9 @@ driftcity/
     js/world/events3d.js    start markers and checkpoint gates
     js/world/traffic3d.js   draws the traffic (one draw per kind of car)
     js/world/peds3d.js      draws the people and their umbrellas
+    js/world/shops.js       shop fronts and the rooms you see behind glass
+    js/world/streetlife.js  vending machines, café tables, bus shelters, lanterns...
+    js/world/lamplight.js   street lamps that light your car, and shadows under cars
     js/world/rain.js        rain streaks round the camera, sparks from crashes, tyre spray on wet roads
     js/world/car-reflect.js live street reflections on the car (High graphics)
     js/world/city3d.js      builds the 3D city from the plan

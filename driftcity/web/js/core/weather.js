@@ -52,5 +52,5 @@ export function weatherSky(s, w) {
   let hor = mix(s.horizon, grey(s.horizon), cl); hor = mix(hor, hor.map(v => v * 0.75), w.cloud * 0.35);
   let top = mix(mix(s.top, grey(s.top), cl), hor, f), mid = mix(mix(s.mid, grey(s.mid), cl), hor, f);
   if (w.flash > 0) { const fl = w.flash * 0.55; top = mix(top, [0.62, 0.6, 0.85], fl); mid = mix(mid, [0.7, 0.68, 0.9], fl); }
-  return { ...s, top, mid, horizon: hor, stars: s.night * (1 - w.cloud) * (1 - w.fog), sunIntensity: s.sunIntensity * (1 - 0.75 * Math.max(w.cloud, w.fog * 0.8)), hemiIntensity: s.hemiIntensity * (1 + 0.1 * w.cloud) + w.flash * 2.2, fog: w.fog, golden: s.golden * (1 - w.cloud) };
+  return { ...s, top, mid, horizon: hor, stars: s.night * (1 - w.cloud) * (1 - w.fog), sunIntensity: s.sunIntensity * (1 - 0.75 * Math.max(w.cloud, w.fog * 0.8)), hemiIntensity: s.hemiIntensity * (1 + 0.1 * w.cloud) + w.flash * 2.2, fog: w.fog, cloud: w.cloud, golden: s.golden * (1 - w.cloud) };
 }

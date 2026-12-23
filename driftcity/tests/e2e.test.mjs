@@ -63,7 +63,7 @@ await test('loads to the title screen with the city and the car drawn, no errors
   assert.deepStrictEqual(info.errors, []);
   assert.strictEqual(info.q, 0);
   assert.ok(info.calls > 20 && info.tris > 20000, JSON.stringify(info));
-  assert.ok(info.calls < 150, `too many draw calls for phones: ${info.calls}`);
+  assert.ok(info.calls < 180, `too many draw calls for phones: ${info.calls}`);
   assert.ok(await page.isVisible('#btnDrive'));
   assert.ok(await page.isHidden('#hud'));
   const outside = page.requests.filter(u => !u.startsWith(URL) && !u.startsWith('blob:') && !u.startsWith('data:'));
@@ -481,6 +481,29 @@ await test('weather: a storm soaks the road, cuts the grip and flashes; fog clos
   await page.click('#btnSettingsBack'); await page.click('#btnResume');
   await until(page, () => document.getElementById('clock').textContent.includes('Fog'));
   assert.deepStrictEqual(page.errors, []);
+});
+
+await test('the living street: lamps light the car, lanterns hang over the road, every car has a shadow, shops have insides', async () => {
+  const { page } = await open({ settings: { quality: 1, weather: 'clear' } });
+  await drive(page);
+  await until(page, () => window.__DC.lampLights.lights.some(l => l.intensity > 20));
+  const st = await page.evaluate(() => {
+    const G = window.__DC, seen = {}; G.scene.traverse(o => { if (o.name) seen[o.name] = o; });
+    const prog = m => { const p = G.renderer.properties.get(m).currentProgram; return p ? p.cacheKey : null; };
+    const rooms = ['glass', 'office', 'brick'].map(k => seen['buildings-' + k] && prog(seen['buildings-' + k].material));
+    return { lanterns: G.streetlife.lanterns, shadows: seen['ground-shadows'].count, cars: G.traffic.cars.length, shop: !!seen.shops, rooms, errors: G.errors };
+  });
+  assert.ok(st.lanterns > 100 && st.shop); assert.strictEqual(st.shadows, st.cars + 1);
+  assert.strictEqual(new Set(st.rooms).size, 3, 'each building style needs its own rooms');
+  assert.deepStrictEqual(st.errors, []); assert.deepStrictEqual(page.errors, []);
+});
+
+await test('auto graphics: a slow device draws fewer pixels to stay smooth; a chosen quality is left alone', async () => {
+  const { ctx, page } = await open({ settings: { quality: 'auto' } });
+  await drive(page); await until(page, () => window.__DC.autoScale() < 1);   // (software 3D is always slow)
+  await ctx.close(); openContexts.delete(ctx);
+  const two = await open({ settings: { quality: 0 } }); await drive(two.page); await two.page.waitForTimeout(5000);
+  assert.strictEqual(await two.page.evaluate(() => window.__DC.autoScale()), 1);
 });
 
 console.log(`\n${passed} passed, ${failed} failed`);

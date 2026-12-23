@@ -19,8 +19,8 @@ export function createEvents3d(scene) {
   const glow = (col, opacity) => new THREE.MeshBasicMaterial({ color: col, map: tex, transparent: true, opacity, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, toneMapped: false, fog: false });
   const solid = col => new THREE.MeshBasicMaterial({ color: new THREE.Color(col).multiplyScalar(2.2), toneMapped: false });
   // start markers
-  const starts = new THREE.Group(); group.add(starts);
-  const beamG = new THREE.CylinderGeometry(3.2, 3.2, 14, 32, 1, true).translate(0, 7, 0);
+  const starts = new THREE.Group(); group.add(starts);   // (a low glow you can see through; the map shows where they are)
+  const beamG = new THREE.CylinderGeometry(3.2, 3.2, 6, 32, 1, true).translate(0, 3, 0);
   const ringG = new THREE.RingGeometry(3.0, 3.35, 48).rotateX(-Math.PI / 2);
   const kinds = {};
   for (const k of Object.keys(KIND_COLOUR)) kinds[k] = { beam: glow(KIND_COLOUR[k], 0.35), ring: solid(KIND_COLOUR[k]) };
@@ -56,7 +56,7 @@ export function createEvents3d(scene) {
     update(run, time) {
       starts.visible = !run;
       if (!run) {
-        const p = 0.28 + 0.12 * Math.sin(time * 2.4);
+        const p = 0.13 + 0.05 * Math.sin(time * 2.4);
         for (const k of Object.values(kinds)) k.beam.opacity = p;
       }
       zone.visible = !!(run && run.ev.zone);

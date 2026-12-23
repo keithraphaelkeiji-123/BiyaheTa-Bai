@@ -1,5 +1,41 @@
 # DRIFT CITY changelog (newest first)
 
+## 0.9.5 — The big graphics update
+
+**What changed**
+
+- **Game: shops and windows have insides (Medium and High)**
+  - The blank glowing shopfronts are gone. There are eight real shops: café, ramen bar, record shop, shoe shop, arcade, bookshop, mini-market and florist. You can look in and see shelves, goods and people, and the view shifts as you drive past.
+  - Every window above is its own little room with its own light, curtains and furniture. No two buildings light up the same way.
+  - Low graphics shows the shop insides as flat pictures.
+- **Game: streets full of things:** vending machines, café tables, bus shelters with lit posters, flower boxes, bins, hydrants, manhole covers, and strings of paper lanterns over four streets.
+- **Game: light and sky**
+  - Street lamps near you really light your car, the road and the people (Medium and High).
+  - Soft shadows under every car, so they no longer seem to float.
+  - Corners and edges are gently shaded (High).
+  - Moving clouds by day and night, and a darker, richer night with blue shadows and warm lights.
+- **Game: trees** have real leaves instead of lumpy balls. The road surface has finer stone and worn patches.
+- **Game: new title screen:** your car sliding across the lantern street at night.
+- **Game: smoother on weak devices:** with Auto graphics, the game draws fewer pixels when it runs slowly.
+- **Docs:** README file map updated.
+
+**Bugs found and fixed**
+
+- The road could vanish and show grass at certain camera spots (seen in the test renderer). It was made of two giant triangles; now it is many smaller ones.
+- Event markers were a thick pink curtain that hid the street. Now they're a low glow.
+- Found while building this, before release: all building styles shared one room size, and the slowest devices were skipped by the new smoothness check.
+
+**Tests**
+
+- 59 logic tests and 29 browser tests pass on this machine. New: street furniture stands clear of lamps and trees, lamp light, lanterns, car shadows, room sizes, automatic smoothness.
+- GitHub build: BUILDRESULT
+
+**Not done / not checked**
+
+- Speed on a real phone or graphics card is still not measured. High graphics does more work than before.
+- Low graphics draws about 720,000 triangles, a little more than 0.9 (610,000 to 630,000).
+- All surfaces are still painted in code. Free photo textures (Poly Haven, ambientCG) need those websites allowed first.
+
 ## 0.9 — Stages 3, 4, 5 and 6: events, traffic and people, tuning, weather
 
 **What changed**

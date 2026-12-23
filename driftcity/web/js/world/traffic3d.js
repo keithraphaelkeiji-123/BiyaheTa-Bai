@@ -36,30 +36,20 @@ const WHITE = new THREE.Color('#ffffff');
 
 /** a car from the game's own car builder, baked: paint, and everything else with its colours */
 function bakeCar(spec, extra) {
-  const M = carMaterials(0, '#ffffff'), proto = buildCar(spec, { quality: 0, interior: false, materials: M });
+  const M = carMaterials(0, '#ffffff'), proto = buildCar(spec, { quality: 0, interior: false, materials: M, simpleWheels: true });
   proto.root.updateMatrixWorld(true);
   const rest = collector(), paint = rest;
-  // (the player's detailed wheels have thousands of triangles each: traffic gets simple ones)
-  const skip = new Set(); for (const w of proto.wheels) w.pivot.traverse(o => skip.add(o));
-  for (const w of proto.wheels) wheel(rest, w.pivot.position, w.side, spec.wheelRadius);
   proto.root.traverse(o => {
-    if (!o.isMesh || skip.has(o)) return;
+    if (!o.isMesh) return;
     const mats = Array.isArray(o.material) ? o.material : [o.material], groups = Array.isArray(o.material) ? o.geometry.groups : [{ start: 0, count: Infinity, materialIndex: 0 }];
     for (const g of groups) {
       const m = mats[g.materialIndex]; if (!m || m.visible === false || !m.color) continue;
-      const c = m === M.tyre ? C.set('#17181a') : m === M.plate ? C.set('#d8d8d2') : m === M.grille ? C.set('#121314') : m === M.tail ? C.set('#7a0f0c') : m.color;
+      const c = m === M.tyre ? C.set('#17181a') : m === M.plate ? C.set('#d8d8d2') : m === M.grille ? C.set('#121314') : m === M.tail ? C.set('#7a0f0c') : m === M.rim ? C.set('#a9adb3') : m.color;
       (m === M.paint ? paint : rest).add(o.geometry, o.matrixWorld, m === M.paint ? WHITE : c, g.start, g.start + g.count);
     }
   });
   if (extra) extra(rest);
   return rest.geometry();
-}
-/** a plain wheel: tyre, rim and five spokes */
-function wheel(rest, p, side, R) {
-  const at = (x, y, z) => new THREE.Matrix4().makeTranslation(p.x + x, p.y + y, p.z + z);
-  rest.add(new THREE.CylinderGeometry(R, R, 0.23, 20).rotateZ(Math.PI / 2), at(0, 0, 0), new THREE.Color('#141517'));
-  rest.add(new THREE.CylinderGeometry(R * 0.68, R * 0.68, 0.01, 18).rotateZ(Math.PI / 2), at(side * 0.117, 0, 0), new THREE.Color('#3a3d42'));
-  for (let k = 0; k < 5; k++) rest.add(new THREE.BoxGeometry(0.014, R * 0.62, 0.05).translate(side * 0.124, R * 0.33, 0).rotateX(k / 5 * Math.PI * 2), at(0, 0, 0), new THREE.Color('#a9adb3'));
 }
 /** a delivery van: a rounded body with a sloping nose, windscreen, side windows, load doors, bumpers, wheels */
 function bakeVan(T) {
