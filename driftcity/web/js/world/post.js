@@ -79,7 +79,7 @@ void main() {
   // grading in light (before tone mapping): warm highlights at golden hour, cool shadows at night
   float l = dot(c, vec3(0.2126, 0.7152, 0.0722));
   c *= mix(vec3(1.0), vec3(1.10, 1.0, 0.86), uWarm * smoothstep(0.05, 1.2, l));
-  c *= mix(vec3(1.0), vec3(0.84, 0.94, 1.14), uCool);
+  c *= mix(vec3(1.0), vec3(0.9, 0.84, 1.18), uCool);   // night: cool with a purple lean (neon city)
   c = aces(c);
   // vibrance: dull colours get more colour, already strong ones are left alone (no neon skin)
   float g = dot(c, vec3(0.2126, 0.7152, 0.0722));
@@ -174,6 +174,7 @@ export function createPost(renderer, scene, camera, level) {
       u.uCool.value = look.night * 0.8;
       u.uSat.value = 1.08 + look.day * 0.14 - look.night * 0.12;
       u.uVignette.value = 0.26 + look.night * 0.14;
+      u.uBloom.value = (level >= 2 ? 0.24 : 0.2) + look.night * 0.16;   // neon and lamps glow more at night
       pass(finalM, null);
       renderer.toneMapping = tm;
     }

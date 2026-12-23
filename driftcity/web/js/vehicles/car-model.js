@@ -319,7 +319,8 @@ function gauges() {
  */
 export function buildCar(spec, opts = {}) {
   const quality = opts.quality ?? 1;
-  const M = opts.materials || carMaterials(quality, opts.paint || spec.paint);
+  const M = opts.materials || carMaterials(quality, (opts.look && opts.look.paint) || opts.paint || spec.paint);
+  if (opts.look && opts.look.rims && !opts.materials) M.rim.color.set(opts.look.rims);
   const root = new THREE.Group(); root.name = 'car';
   const body = new THREE.Group(); root.add(body);   // pitches and rolls on the suspension
   const { geometry, P } = loftBody(spec);
@@ -351,24 +352,45 @@ export function buildCar(spec, opts = {}) {
     // headlight inner detail: two projector lenses
     for (const dx of [0.1, 0.22]) L(new THREE.CircleGeometry(0.03, 12), M.chrome, s * (0.26 + dx), P.deck(zF - 0.12) - 0.08, zF - 0.035, -0.2, 0, 0, false);
   }
-  // tail: a full-width light bar, reverse lights, diffuser, exhausts, plate
+  // tail: twin round lamps or a full-width light bar (per car), reverse lights, diffuser, exhausts, plate
+  const look = opts.look || { wing: (spec.look || {}).wing || 'duck', tails: (spec.look || {}).tails || 'bar' };
   const yT = P.deck(zR + 0.05) - 0.07;
-  L(new THREE.BoxGeometry(hw * 1.5, 0.05, 0.04), M.tail, 0, yT, zR + 0.0);
+  if (look.tails === 'round') {
+    // two round lamps each side, each with a dark ring and a glowing core
+    const ring = new THREE.CylinderGeometry(0.085, 0.085, 0.05, 24).rotateX(Math.PI / 2), core = new THREE.CircleGeometry(0.066, 24);
+    for (const s of [-1, 1]) for (const k of [0, 1]) {
+      const x = s * (hw * 0.78 - 0.1 - k * 0.2);
+      L(ring, M.trim, x, yT, zR + 0.02, 0, 0, 0, false);
+      L(core, M.tail, x, yT, zR - 0.007, 0, Math.PI, 0, false);
+    }
+    L(new THREE.BoxGeometry(hw * 0.7, 0.03, 0.03), M.tail, 0, yT + 0.02, zR + 0.0);
+  } else {
+    L(new THREE.BoxGeometry(hw * 1.5, 0.05, 0.04), M.tail, 0, yT, zR + 0.0);
+    for (const s of [-1, 1]) L(new THREE.BoxGeometry(0.3, 0.09, 0.05), M.tail, s * (hw * 0.8 - 0.2), yT - 0.01, zR + 0.01);
+  }
   for (const s of [-1, 1]) {
-    L(new THREE.BoxGeometry(0.3, 0.09, 0.05), M.tail, s * (hw * 0.8 - 0.2), yT - 0.01, zR + 0.01);
-    L(new THREE.BoxGeometry(0.1, 0.05, 0.03), M.reverse, s * (hw * 0.8 - 0.45), yT - 0.08, zR - 0.005);
+    L(new THREE.BoxGeometry(0.1, 0.05, 0.03), M.reverse, s * (hw * 0.8 - 0.45), yT - 0.1, zR - 0.005);
     L(new THREE.CylinderGeometry(0.045, 0.045, 0.14, 14, 1, true).rotateX(Math.PI / 2), M.chrome, s * 0.34, 0.27, zR + 0.04, 0, 0, 0, false);
     L(new THREE.CircleGeometry(0.038, 14), M.under, s * 0.34, 0.27, zR + 0.03, 0, Math.PI, 0, false);
   }
   L(new THREE.PlaneGeometry(0.52, 0.13), M.plate, 0, 0.47, zR - 0.005, 0, Math.PI, 0, false);
   L(new THREE.PlaneGeometry(0.52, 0.13), M.plate, 0, 0.3, zF + 0.012, 0, 0, 0, false);
   for (let k = -3; k <= 3; k++) L(new THREE.BoxGeometry(0.015, 0.05, 0.2), M.trim, k * 0.12, 0.31, zR + 0.12, 0, 0, 0, false);
-  // spoiler: a ducktail wing on two stands
-  const zS = zR + 0.28, yS = P.deck(zS);
-  for (const s of [-1, 1]) L(new THREE.BoxGeometry(0.03, 0.12, 0.1), M.trim, s * 0.5, yS + 0.06, zS);
-  const wingShape = new THREE.Shape(); wingShape.moveTo(0, 0); wingShape.quadraticCurveTo(0.12, 0.035, 0.26, 0.01); wingShape.lineTo(0.26, -0.005); wingShape.quadraticCurveTo(0.12, 0.01, 0, -0.012); wingShape.closePath();
-  const wingG = new THREE.ExtrudeGeometry(wingShape, { depth: hw * 1.6, bevelEnabled: false }); wingG.translate(0, 0, -hw * 0.8); wingG.rotateY(-Math.PI / 2);
-  L(wingG, M.paint, 0, yS + 0.13, zS - 0.13 + 0.26, 0, Math.PI, 0);
+  // spoiler: a big GT wing on tall stands with end plates, a small ducktail lip, or none
+  const airfoil = (chord, span) => {
+    const sh = new THREE.Shape(); sh.moveTo(0, 0); sh.quadraticCurveTo(chord * 0.45, chord * 0.14, chord, chord * 0.04); sh.lineTo(chord, -chord * 0.02); sh.quadraticCurveTo(chord * 0.45, chord * 0.04, 0, -chord * 0.05); sh.closePath();
+    const g = new THREE.ExtrudeGeometry(sh, { depth: span, bevelEnabled: false }); g.translate(0, 0, -span / 2); g.rotateY(-Math.PI / 2); return g;
+  };
+  if (look.wing === 'gt') {
+    const zS = zR + 0.32, yS = P.deck(zS), H = 0.3, chord = 0.34, span = hw * 1.9;
+    for (const s of [-1, 1]) L(new THREE.BoxGeometry(0.025, H, 0.16), M.trim, s * 0.48, yS + H / 2, zS, -0.12, 0, 0);
+    L(airfoil(chord, span), M.trim, 0, yS + H + 0.02, zS + chord / 2 + 0.04, 0, Math.PI, 0);
+    for (const s of [-1, 1]) L(new THREE.BoxGeometry(0.012, 0.14, chord + 0.08), M.paint, s * span / 2, yS + H + 0.03, zS + 0.02);
+  } else if (look.wing === 'duck') {
+    const zS = zR + 0.28, yS = P.deck(zS);
+    for (const s of [-1, 1]) L(new THREE.BoxGeometry(0.03, 0.12, 0.1), M.trim, s * 0.5, yS + 0.06, zS);
+    L(airfoil(0.26, hw * 1.6), M.paint, 0, yS + 0.13, zS - 0.13 + 0.26, 0, Math.PI, 0);
+  }
   // mirrors
   for (const s of [-1, 1]) {
     L(new THREE.BoxGeometry(0.03, 0.03, 0.1), M.trim, s * (hw * 0.9), 0.93, 0.52);

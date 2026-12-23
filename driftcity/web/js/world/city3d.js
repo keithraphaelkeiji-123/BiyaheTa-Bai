@@ -277,7 +277,8 @@ function buildProps(group, city, quality, std, T) {
   const leafMat = std({ color: '#5f8f3c', roughness: 0.85, vertexColors: true });
   const crowns = inst(canopy, leafMat, city.trees, treeAt);
   const tc = new THREE.Color(), rc = rng(9);
-  city.trees.forEach((t, i) => crowns.setColorAt(i, tc.setHSL(0.24 + rc() * 0.07, 0.42 + rc() * 0.2, 0.36 + rc() * 0.1)));
+  // about a third are cherry trees in pink blossom (the neon city in spring)
+  city.trees.forEach((t, i) => crowns.setColorAt(i, rc() < 0.34 ? tc.setHSL(0.92 + rc() * 0.04, 0.55 + rc() * 0.2, 0.74 + rc() * 0.08) : tc.setHSL(0.24 + rc() * 0.07, 0.42 + rc() * 0.2, 0.36 + rc() * 0.1)));
 
   // traffic lights: a post with an arm over the lanes and two signal heads facing the oncoming traffic
   const sigGeo = mergeSimple([

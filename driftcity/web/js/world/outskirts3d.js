@@ -224,6 +224,39 @@ export function buildOutskirts(scene, world, T, quality) {
   const pools = new THREE.InstancedMesh(new THREE.PlaneGeometry(46, 46).rotateX(-Math.PI / 2).translate(0, 0.03, 0), poolMat, out.masts.length);
   out.masts.forEach((p, i) => pools.setMatrixAt(i, m4.makeTranslation(p.x, 0, p.z))); pools.renderOrder = 2; group.add(pools);
 
+  // ---- the Ferris wheel: A-frame legs, rim, spokes, gondolas and 96 coloured lights that chase round the rim ----
+  const F = out.ferris, wheel = new THREE.Group();
+  {
+    const steel = std({ color: '#d8dde4', roughness: 0.35, metalness: 0.8 });
+    const legs = [];
+    for (const fz of [-4, 4]) for (const fx of [-14, 14]) {
+      const a = new THREE.Vector3(F.x + fx, 0, F.z + fz), b = new THREE.Vector3(F.x, F.hub, F.z + fz * 0.6);
+      const len = a.distanceTo(b), g = new THREE.CylinderGeometry(0.35, 0.5, len, 8);
+      g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), b.clone().sub(a).normalize()));
+      g.translate((a.x + b.x) / 2, (a.y + b.y) / 2, (a.z + b.z) / 2); legs.push(g);
+    }
+    legs.push(new THREE.CylinderGeometry(0.8, 0.8, 7, 12).rotateX(Math.PI / 2).translate(F.x, F.hub, F.z));
+    legs.push(new THREE.BoxGeometry(10, 2, 6).translate(F.x, 1, F.z));
+    add(mergeSimple(legs), steel, true, true);
+    wheel.position.set(F.x, F.hub, F.z);
+    const parts = [];
+    for (const dz of [-1.6, 1.6]) parts.push(new THREE.TorusGeometry(F.r, 0.28, 6, 72).translate(0, 0, dz));
+    for (let k = 0; k < 24; k++) { const a = k / 24 * Math.PI * 2; for (const dz of [-1.6, 1.6]) parts.push(new THREE.CylinderGeometry(0.1, 0.1, F.r, 4).translate(0, F.r / 2, dz).rotateZ(a)); }
+    const rimMesh = new THREE.Mesh(mergeSimple(parts), steel); rimMesh.castShadow = shadows; wheel.add(rimMesh);
+    const gond = [];
+    for (let k = 0; k < 24; k++) { const a = k / 24 * Math.PI * 2; gond.push(new THREE.BoxGeometry(2.2, 2.4, 2.6).translate(Math.cos(a) * F.r, Math.sin(a) * F.r - 1.6, 0)); }
+    const gondMesh = new THREE.Mesh(mergeSimple(gond), std({ color: '#ff3fa4', roughness: 0.4, metalness: 0.3, emissive: '#ff3fa4', emissiveIntensity: 0.05 }));
+    wheel.add(gondMesh); wheel.userData.gond = gondMesh;
+    const lp = [], lc = [];
+    for (let k = 0; k < 96; k++) { const a = k / 96 * Math.PI * 2; for (const dz of [-1.9, 1.9]) { lp.push(Math.cos(a) * (F.r + 0.4), Math.sin(a) * (F.r + 0.4), dz); lc.push(1, 1, 1); } }
+    const lg = new THREE.BufferGeometry(); lg.setAttribute('position', new THREE.Float32BufferAttribute(lp, 3)); lg.setAttribute('color', new THREE.Float32BufferAttribute(lc, 3).setUsage(THREE.DynamicDrawUsage));
+    const lights = new THREE.Points(lg, new THREE.PointsMaterial({ map: T.glow, size: 2.2, sizeAttenuation: true, vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false }));
+    wheel.add(lights); wheel.userData.lights = lights;
+    group.add(wheel);
+  }
+  const wheelCol = new THREE.Color();
+  let wheelNight = 0;
+
   // ---- far hills (scenery beyond the skyline; not reachable) ----
   {
     const pos = [], g2 = [];
@@ -241,7 +274,19 @@ export function buildOutskirts(scene, world, T, quality) {
 
   return {
     group,
+    /** turns the Ferris wheel and runs its chasing lights */
+    update(time) {
+      wheel.rotation.z = -time * 0.05;
+      const L = wheel.userData.lights, c = L.geometry.attributes.color;
+      const k = 0.35 + wheelNight * 2.4;
+      for (let i = 0; i < 96; i++) {
+        wheelCol.setHSL(((i / 96) + time * 0.08) % 1, 1, 0.55).multiplyScalar(k);
+        c.setXYZ(i * 2, wheelCol.r, wheelCol.g, wheelCol.b); c.setXYZ(i * 2 + 1, wheelCol.r, wheelCol.g, wheelCol.b);
+      }
+      c.needsUpdate = true;
+    },
     setNight(n) {
+      wheelNight = n; wheel.userData.gond.material.emissiveIntensity = 0.05 + n * 0.9;
       lampMat.emissiveIntensity = 0.1 + n * 6;
       poolMat.opacity = n * 0.5; pools.visible = n > 0.01;
       chevrons.emissiveIntensity = 0.05 + n * 0.35;

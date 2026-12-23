@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta name="theme-color" content="#0d0f12">
+<meta name="theme-color" content="#0d0a1a">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self'; worker-src 'self' blob:">
@@ -13,59 +13,75 @@
 <body>
 <canvas id="view"></canvas>
 
+<!-- the logo (brush-painted letters made with an SVG filter; no font download needed) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <filter id="brush" x="-10%" y="-20%" width="120%" height="140%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.035 0.6" numOctaves="2" seed="4" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="7" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+    <linearGradient id="pinkGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff5fb8"/><stop offset="1" stop-color="#e0186e"/></linearGradient>
+    <symbol id="logoArt" viewBox="0 0 520 230">
+      <g filter="url(#brush)" transform="skewX(-14) rotate(-6 260 115)">
+        <text x="70" y="105" font-family="Impact, 'Arial Black', sans-serif" font-size="112" font-weight="900" fill="#ffffff" stroke="#0b0812" stroke-width="10" paint-order="stroke" letter-spacing="2">DRIFT</text>
+        <text x="185" y="205" font-family="Impact, 'Arial Black', sans-serif" font-size="112" font-weight="900" fill="url(#pinkGrad)" stroke="#0b0812" stroke-width="10" paint-order="stroke" letter-spacing="2">CITY</text>
+        <path d="M40 120 C 140 112, 300 118, 470 98" stroke="#ff3fa4" stroke-width="7" fill="none" stroke-linecap="round" opacity="0.9"/>
+      </g>
+    </symbol>
+  </defs>
+</svg>
+
 <!-- loading -->
 <div id="loading" class="screen show">
-  <div class="logo">DRIFT <b>CITY</b></div>
+  <svg class="logo" viewBox="0 0 520 230"><use href="#logoArt"/></svg>
   <div class="bar"><i id="loadBar"></i></div>
   <p id="loadText">Building the city…</p>
 </div>
 
 <!-- title -->
 <div id="title" class="screen">
-  <div class="menu">
-    <div class="logo">DRIFT <b>CITY</b></div>
-    <p class="tag">Open streets. One car. Learn to slide.</p>
-    <button id="btnDrive" class="primary">DRIVE</button>
-    <div class="row">
-      <button id="btnHowTitle">CONTROLS</button>
-      <button id="btnSettingsTitle">SETTINGS</button>
-    </div>
-    <p class="small">Stage 2: day and night, the ring road and the harbour, skid marks and smoke, a minimap. More is coming.</p>
+  <div class="titleLeft">
+    <svg class="logo big" viewBox="0 0 520 230" role="img" aria-label="DRIFT CITY"><use href="#logoArt"/></svg>
+    <p class="slogan">DRIVE. DRIFT. EXPLORE. <b>DOMINATE.</b></p>
   </div>
+  <nav class="mainMenu">
+    <button id="btnDrive" class="hot"><svg viewBox="0 0 24 24"><path d="M4 18 L4 8 L9 5 L20 9 L20 18 Z M7 12 h8" fill="none" stroke="currentColor" stroke-width="2"/></svg>PLAY<span class="chev">›</span></button>
+    <button id="btnGarage"><svg viewBox="0 0 24 24"><path d="M3 14 l2-5 h14 l2 5 v4 h-3 v-2 H6 v2 H3 Z" fill="currentColor"/></svg>GARAGE</button>
+    <button id="btnCustom"><svg viewBox="0 0 24 24"><path d="M4 20 l7-7 M14 4 a4 4 0 0 0 5 6 l-3 3 -6-6 3-3 Z M6 4 l14 14" fill="none" stroke="currentColor" stroke-width="2"/></svg>CUSTOMIZE</button>
+    <button id="btnSettingsTitle"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2 v3 M12 19 v3 M2 12 h3 M19 12 h3 M5 5 l2 2 M17 17 l2 2 M19 5 l-2 2 M7 17 l-2 2" stroke="currentColor" stroke-width="2.4"/></svg>SETTINGS</button>
+    <button id="btnCredits"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3" fill="currentColor"/><circle cx="16" cy="9" r="2.5" fill="currentColor"/><path d="M3 19 c0-4 3-6 6-6 s6 2 6 6 Z M14 19 c0-3 1-5 3-5 s4 1 4 5 Z" fill="currentColor"/></svg>CREDITS</button>
+    <p class="small" id="titleMoney"></p>
+  </nav>
 </div>
 
 <!-- HUD -->
 <div id="hud" class="hidden">
-  <div id="speedo">
-    <div id="speed">0</div>
-    <div id="unit">km/h</div>
-    <div id="gear">N</div>
-    <div id="rpmBar"><i></i></div>
-  </div>
-  <div id="drift" class="hidden">DRIFT <span>0°</span></div>
-  <div id="viewName">CHASE VIEW</div>
-  <div id="clock">16:30</div>
   <canvas id="minimap" aria-label="Minimap"></canvas>
-  <div id="hint">W/S gas and brake · A/D steer · SPACE handbrake · C camera · M map · R reset · ESC pause</div>
-  <div id="topButtons">
-    <button id="tMap" aria-label="Map">🗺</button>
-    <button id="tCam" aria-label="Change camera">🎥</button>
-    <button id="tReset" aria-label="Reset car">↺</button>
-    <button id="tPause" aria-label="Pause">❚❚</button>
+  <div id="clock">22:30</div>
+  <div id="viewName">CHASE VIEW</div>
+  <div id="topRight">
+    <div class="money"><i class="cash"></i><span id="money">0</span></div>
+    <button id="tPause" class="round" aria-label="Pause"><svg viewBox="0 0 24 24"><rect x="6" y="5" width="4" height="14" rx="1" fill="currentColor"/><rect x="14" y="5" width="4" height="14" rx="1" fill="currentColor"/></svg></button>
   </div>
+  <div id="challenge"><b>🏆 Drift Challenge</b><span>Score: <em id="chTarget">25,000</em></span><span>Current: <em id="chCurrent">0</em></span></div>
+  <div id="drift" class="hidden"><div class="word">DRIFT!</div><div class="pts"><span id="driftPts">+0</span><span id="driftMult" class="mult">x1</span></div></div>
+  <div id="driftNote" class="hidden"></div>
+  <div id="sideButtons">
+    <button id="tMap" class="round small" aria-label="Map"><svg viewBox="0 0 24 24"><path d="M3 6 l6-2 6 2 6-2 v14 l-6 2 -6-2 -6 2 Z M9 4 v14 M15 6 v14" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
+    <button id="tCam" class="round small" aria-label="Change camera"><svg viewBox="0 0 24 24"><rect x="3" y="7" width="13" height="10" rx="2" fill="currentColor"/><path d="M16 11 l5-3 v8 l-5-3 Z" fill="currentColor"/></svg></button>
+    <button id="tReset" class="round small" aria-label="Reset car"><svg viewBox="0 0 24 24"><path d="M5 12 a7 7 0 1 0 2-5 M5 4 v4 h4" fill="none" stroke="currentColor" stroke-width="2.4"/></svg></button>
+  </div>
+  <div id="gauge"><canvas id="gaugeCanvas"></canvas><div id="speed">0</div><div id="unit">KM/H</div><div id="gear">N</div></div>
+  <div id="hint">W/S gas and brake · A/D steer · SPACE handbrake · C camera · M map · R reset · ESC pause</div>
 </div>
 
 <!-- touch controls -->
 <div id="touch" class="hidden">
-  <div class="left">
-    <button id="tLeft" aria-label="Steer left">◀</button>
-    <button id="tRight" aria-label="Steer right">▶</button>
-  </div>
-  <div class="right">
-    <button id="tHand" aria-label="Handbrake">HAND<br>BRAKE</button>
-    <button id="tBrake" aria-label="Brake and reverse">BRAKE</button>
-    <button id="tGas" aria-label="Gas">GAS</button>
-  </div>
+  <button id="tLeft" class="round arrow" aria-label="Steer left"><svg viewBox="0 0 24 24"><path d="M15 5 L7 12 L15 19 Z" fill="currentColor"/></svg></button>
+  <button id="tRight" class="round arrow" aria-label="Steer right"><svg viewBox="0 0 24 24"><path d="M9 5 L17 12 L9 19 Z" fill="currentColor"/></svg></button>
+  <button id="tHand" class="round" aria-label="Handbrake"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M5 6 a9 9 0 0 0 0 12 M19 6 a9 9 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2"/><rect x="11" y="8" width="2" height="5" fill="currentColor"/><rect x="11" y="14.5" width="2" height="2" fill="currentColor"/></svg></button>
+  <button id="tBrake" class="pedal brake" aria-label="Brake and reverse"><i></i><i></i><i></i></button>
+  <button id="tGas" class="pedal gas" aria-label="Gas"><i></i><i></i><i></i><i></i><i></i></button>
 </div>
 
 <!-- pause -->
@@ -77,63 +93,105 @@
       <button id="btnReset">RESET CAR</button>
       <button id="btnView">CHANGE VIEW</button>
     </div>
-    <button id="btnMap">MAP</button>
     <div class="row">
-      <button id="btnHowPause">CONTROLS</button>
+      <button id="btnMap">MAP</button>
+      <button id="btnHowPause">HOW TO DRIFT</button>
+    </div>
+    <div class="row">
       <button id="btnSettingsPause">SETTINGS</button>
+      <button id="btnQuitToMenu">MAIN MENU</button>
     </div>
   </div>
 </div>
 
-<!-- settings -->
+<!-- garage and customize (the 3D car is drawn behind these panels) -->
+<div id="garage" class="screen">
+  <header class="gHead"><span class="gTitle"><svg viewBox="0 0 24 24"><path d="M3 11 L12 4 L21 11 V20 H15 V14 H9 V20 H3 Z" fill="currentColor"/></svg><b id="gTitleText">GARAGE</b></span><div class="money"><i class="cash"></i><span id="gMoney">0</span></div><button id="btnGarageBack" class="round" aria-label="Back">✕</button></header>
+  <button id="gPrev" class="gArrow left" aria-label="Previous car">‹</button>
+  <button id="gNext" class="gArrow right" aria-label="Next car">›</button>
+  <aside id="gPanel">
+    <h3 id="gName">Rondo S2</h3>
+    <p id="gClass" class="small"></p>
+    <div id="gStats"></div>
+    <p id="gDesc" class="small"></p>
+    <button id="gAction" class="buy">SELECT</button>
+  </aside>
+  <aside id="cPanel" class="hidden">
+    <h3>Paint</h3><div id="cPaint" class="swatches"></div>
+    <h3>Rims</h3><div id="cRims" class="swatches"></div>
+    <h3>Wing</h3><div id="cWing" class="seg"><button data-v="gt">GT WING</button><button data-v="duck">LIP</button><button data-v="none">NONE</button></div>
+    <p class="small">Changes are free and saved straight away.</p>
+  </aside>
+  <div id="gStrip"></div>
+</div>
+
+<!-- settings with tabs -->
 <div id="settings" class="screen">
-  <div class="menu wide">
-    <h2>SETTINGS</h2>
-    <label>Graphics
-      <select id="setQuality">
-        <option value="auto">Auto</option><option value="0">Low (fastest)</option><option value="1">Medium</option><option value="2">High</option>
-      </select>
-    </label>
-    <label>Camera effects (glow, colour) <input type="checkbox" id="setEffects"></label>
-    <label>Drift assist (easier to catch big slides) <input type="checkbox" id="setAssist"></label>
-    <label>Sound <input type="checkbox" id="setSound"></label>
-    <label>Volume <input type="range" id="setVolume" min="0" max="1" step="0.05"></label>
-    <label>Time of day
-      <select id="setTime"><option value="cycle">Day and night (24 min day)</option><option value="morning">Always morning</option><option value="noon">Always noon</option><option value="sunset">Always sunset</option><option value="night">Always night</option></select>
-    </label>
-    <label>Minimap <input type="checkbox" id="setMinimap"></label>
-    <label>Start in view
-      <select id="setView"><option value="chase">Chase (behind)</option><option value="cockpit">Cockpit (inside)</option></select>
-    </label>
-    <p class="small" id="qualityNote"></p>
-    <button id="btnReload" class="hidden">RELOAD NOW TO APPLY</button>
-    <button id="btnSettingsBack" class="primary">BACK</button>
+  <div class="menu wide tabs">
+    <header class="tabHead"><b>⚙ SETTINGS</b><button id="btnSettingsBack" class="round" aria-label="Close">✕</button></header>
+    <nav class="tabList">
+      <button data-tab="graphics" class="on">Graphics</button><button data-tab="controls">Controls</button><button data-tab="audio">Audio</button><button data-tab="gameplay">Gameplay</button>
+    </nav>
+    <section data-tab="graphics" class="tab on">
+      <label>Graphics quality <span id="setQuality" class="seg"><button data-v="auto">Auto</button><button data-v="0">Low</button><button data-v="1">Medium</button><button data-v="2">High</button></span></label>
+      <label>Resolution scale <span class="rangeBox"><input type="range" id="setScale" min="0.5" max="1" step="0.05"><em id="scaleVal">100%</em></span></label>
+      <label>Camera effects (glow, colour) <input type="checkbox" id="setEffects"></label>
+      <label>FPS limit <select id="setFps"><option value="0">No limit</option><option value="60">60 FPS</option><option value="30">30 FPS</option></select></label>
+      <label>Show FPS <input type="checkbox" id="setShowFps"></label>
+      <p class="small" id="qualityNote"></p>
+      <button id="btnReload" class="hidden">RELOAD NOW TO APPLY</button>
+    </section>
+    <section data-tab="controls" class="tab">
+      <div class="cols">
+        <div><h3>Keyboard</h3><p><kbd>W</kbd> gas · <kbd>S</kbd> brake/reverse</p><p><kbd>A</kbd> <kbd>D</kbd> steer · <kbd>SPACE</kbd> handbrake</p><p><kbd>C</kbd> camera · <kbd>M</kbd> map · <kbd>R</kbd> reset · <kbd>ESC</kbd> pause</p></div>
+        <div><h3>Touch</h3><p>◀ ▶ steer · pedals: gas and brake</p><p>(!) handbrake · top: pause, map, camera, reset</p><h3>Controller</h3><p>Triggers gas/brake · stick steer · A handbrake · Y camera</p></div>
+      </div>
+    </section>
+    <section data-tab="audio" class="tab">
+      <label>Sound <input type="checkbox" id="setSound"></label>
+      <label>Volume <input type="range" id="setVolume" min="0" max="1" step="0.05"></label>
+    </section>
+    <section data-tab="gameplay" class="tab">
+      <label>Drift assist (easier to catch big slides) <input type="checkbox" id="setAssist"></label>
+      <label>Time of day
+        <select id="setTime"><option value="night">Always night (neon)</option><option value="cycle">Day and night (24 min day)</option><option value="morning">Always morning</option><option value="noon">Always noon</option><option value="sunset">Always sunset</option></select>
+      </label>
+      <label>Minimap <input type="checkbox" id="setMinimap"></label>
+      <label>Start in view <select id="setView"><option value="chase">Chase (behind)</option><option value="cockpit">Cockpit (inside)</option></select></label>
+    </section>
   </div>
 </div>
 
-<!-- controls help -->
+<!-- how to drift -->
 <div id="how" class="screen">
   <div class="menu wide">
-    <h2>CONTROLS</h2>
+    <h2>HOW TO DRIFT</h2>
     <div class="cols">
       <div>
-        <h3>Keyboard</h3>
-        <p><kbd>W</kbd> / <kbd>↑</kbd> gas</p>
-        <p><kbd>S</kbd> / <kbd>↓</kbd> brake (hold when stopped to reverse)</p>
-        <p><kbd>A</kbd> <kbd>D</kbd> / <kbd>←</kbd> <kbd>→</kbd> steer</p>
-        <p><kbd>SPACE</kbd> handbrake</p>
-        <p><kbd>C</kbd> change camera · <kbd>M</kbd> map · <kbd>R</kbd> reset car · <kbd>ESC</kbd> pause</p>
+        <h3>Start a slide</h3>
+        <p>Turn in, then tap the handbrake (SPACE or the (!) button). Or, slowly in a low gear, full gas with full steering kicks the back out.</p>
+        <h3>Hold it</h3>
+        <p>Keep the gas on and steer the other way (countersteer). More gas = more angle.</p>
       </div>
       <div>
-        <h3>Touch</h3>
-        <p>Left side: ◀ ▶ steer</p>
-        <p>Right side: GAS, BRAKE (hold to reverse), HAND BRAKE</p>
-        <p>Top: 🗺 map, 🎥 camera, ↺ reset, ❚❚ pause</p>
-        <h3>How to drift</h3>
-        <p>Turn in, tap the handbrake, then hold gas and steer the other way (countersteer) to hold the slide. Lift off and straighten to grip again.</p>
+        <h3>Score</h3>
+        <p>Points come from angle × speed. Link slides together and the multiplier climbs to ×5. When the chain ends you bank the points and earn 1 coin per 10 points. Hitting something loses the chain.</p>
+        <h3>Drift Challenge</h3>
+        <p>Bank one chain worth the target score to win a cash prize. The next target is bigger.</p>
       </div>
     </div>
     <button id="btnHowBack" class="primary">BACK</button>
+  </div>
+</div>
+
+<!-- credits -->
+<div id="credits" class="screen">
+  <div class="menu wide">
+    <h2>CREDITS</h2>
+    <p>DRIFT CITY: made for this project with Claude Code (Anthropic). Game code, car physics, cars, city and sounds are all made in code for this game.</p>
+    <p>3D engine: three.js (MIT licence, threejs.org).</p>
+    <p>All car names and designs are original and not real brands.</p>
+    <button id="btnCreditsBack" class="primary">BACK</button>
   </div>
 </div>
 
@@ -145,9 +203,8 @@
   </div>
 </div>
 
-<!-- turn the phone -->
+<div id="fps" class="hidden"></div>
 <div id="rotate"><div><div class="phone"></div><p>Turn your phone sideways to drive</p></div></div>
-
 <div id="toast"></div>
 <script type="module" src="js/main.js"></script>
 </body>
