@@ -466,6 +466,8 @@ export function buildCar(spec, opts = {}) {
 
   // cockpit
   let steeringWheel = null, dash = null, inside = null;
+  const hands = [], hv = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0);
+  let gloveMat = null, sleeveMat = null;
   if (opts.interior !== false) {
     inside = new THREE.Group(); inside.name = 'interior'; body.add(inside);
     const I = (geo, mat, x, y, z, rx = 0, ry = 0, rz = 0) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.rotation.set(rx, ry, rz); inside.add(m); return m; };
@@ -508,7 +510,7 @@ export function buildCar(spec, opts = {}) {
     I(new THREE.BoxGeometry(0.17, 0.045, 0.02), M.trim, 0, 1.18, 0.1);
     I(new THREE.PlaneGeometry(0.155, 0.035), new THREE.MeshStandardMaterial({ color: '#6a7078', roughness: 0.1, metalness: 1 }), 0, 1.18, 0.089, 0, Math.PI, 0);
     // steering wheel on its column (left-hand drive: the driver sits on the left, +x)
-    steeringWheel = new THREE.Group(); steeringWheel.position.set(0.37, 0.78, 0.2); steeringWheel.rotation.x = -0.38;
+    steeringWheel = new THREE.Group(); steeringWheel.position.set(0.37, 0.85, 0.08); steeringWheel.rotation.x = -0.38;
     inside.add(steeringWheel);
     const rim = new THREE.Mesh(new THREE.TorusGeometry(0.165, 0.018, 10, 36), M.seat); steeringWheel.add(rim);
     const mark = new THREE.Mesh(new THREE.BoxGeometry(0.012, 0.025, 0.044), M.stitch); mark.position.y = 0.165; steeringWheel.add(mark);
@@ -518,9 +520,21 @@ export function buildCar(spec, opts = {}) {
       steeringWheel.add(sp);
     }
     const hubM = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.06, 0.05, 16).rotateX(Math.PI / 2), M.cabin); steeringWheel.add(hubM);
-    I(new THREE.CylinderGeometry(0.03, 0.035, 0.32, 10).rotateX(Math.PI / 2 - 0.38), M.cabin, 0.37, 0.77, 0.3);
+    I(new THREE.CylinderGeometry(0.03, 0.035, 0.32, 10).rotateX(Math.PI / 2 - 0.38), M.cabin, 0.37, 0.8, 0.2);
     inside.traverse(m => { if (m.isMesh) { m.castShadow = false; m.receiveShadow = false; } });
     flatten(steeringWheel); flatten(inside, [steeringWheel]);
+    // the driver's hands: dark gloves gripping the wheel at quarter to three (they turn with it), and the arms
+    // reaching from the shoulders to the hands (worked out again each frame, so they bend, not spin)
+    const glove = gloveMat = new THREE.MeshStandardMaterial({ color: '#8c8a98', roughness: 0.55 });
+    const sleeve = sleeveMat = new THREE.MeshStandardMaterial({ color: '#4a3a7a', roughness: 0.85 });
+    for (const sx of [-1, 1]) {
+      const hand = new THREE.Group(); hand.position.set(sx * 0.165, 0, 0.02); steeringWheel.add(hand);
+      const palm = new THREE.Mesh(new THREE.SphereGeometry(0.045, 12, 8), glove); palm.scale.set(0.85, 1.25, 0.9); hand.add(palm);
+      for (let f = 0; f < 4; f++) { const fg = new THREE.Mesh(new THREE.CapsuleGeometry(0.011, 0.035, 3, 6), glove); fg.position.set(-sx * 0.022, 0.035 - f * 0.022, 0.028); fg.rotation.z = sx * 1.3; hand.add(fg); }
+      const thumb = new THREE.Mesh(new THREE.CapsuleGeometry(0.012, 0.03, 3, 6), glove); thumb.position.set(-sx * 0.02, 0.05, -0.02); thumb.rotation.x = 0.9; hand.add(thumb);
+      const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.05, 1, 10), sleeve); inside.add(arm);
+      hands.push({ hand, arm, shoulder: new THREE.Vector3(0.37 + sx * 0.2, 0.98, -0.5) });
+    }
     inside.visible = false;   // only drawn in the cockpit view (saves work in the chase view)
   }
 
@@ -535,12 +549,38 @@ export function buildCar(spec, opts = {}) {
     beam.target.position.set(0, -0.6, zF + 18);
     body.add(beam, beam.target);
   }
+  // visible beams: soft cones of light in front of the headlights (seen in the rain and haze at night), and a
+  // red glow round the tail lights that brightens when braking. Painted light, so it costs almost nothing.
+  const glowTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'); const r = g.createRadialGradient(32, 32, 0, 32, 32, 32); r.addColorStop(0, 'rgba(255,255,255,1)'); r.addColorStop(0.4, 'rgba(255,255,255,0.35)'); r.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = r; g.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); })();
+  // (the beam fade: bright at the lamp end, fading out along the beam)
+  const fadeTex = (() => { const c = document.createElement('canvas'); c.width = 4; c.height = 128; const g = c.getContext('2d'); const r = g.createLinearGradient(0, 0, 0, 128); r.addColorStop(0, 'rgba(255,255,255,1)'); r.addColorStop(0.25, 'rgba(255,255,255,0.5)'); r.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = r; g.fillRect(0, 0, 4, 128); return new THREE.CanvasTexture(c); })();
+  let cones = null, tailGlow = null;
+  if (opts.headlights) {
+    const coneMat = new THREE.MeshBasicMaterial({ color: '#fff0d6', map: fadeTex, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, toneMapped: false });
+    cones = new THREE.Group();
+    for (const s of [-1, 1]) {
+      const cone = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 2.4, 14, 20, 1, true).translate(0, -7, 0).rotateX(-Math.PI / 2 + 0.06), coneMat);
+      cone.position.set(s * (hw * 0.58), P.deck(zF) - 0.05, zF - 0.02);
+      cones.add(cone);
+    }
+    cones.userData.mat = coneMat; body.add(cones);
+    const tailMat = new THREE.PointsMaterial({ map: glowTex, color: '#ff2a1a', size: 0.9, sizeAttenuation: true, transparent: true, opacity: 0.5, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false });
+    const tp = []; for (const s of [-1, 1]) tp.push(s * (hw * 0.62), yT, zR - 0.08);
+    const tg = new THREE.BufferGeometry(); tg.setAttribute('position', new THREE.Float32BufferAttribute(tp, 3));
+    tailGlow = new THREE.Points(tg, tailMat); body.add(tailGlow);
+  }
+  let nightNow = 0;
   return {
     /** night 0..1: headlights and tail lights on */
     setNight(n) {
       M.head.emissiveIntensity = headBase + n * 4;
       brakeBase = 0.35 + n * 1.1;
       if (beam) { beam.intensity = n * 260; beam.visible = n > 0.02; }
+      nightNow = n;
+      if (cones) { cones.userData.mat.opacity = n * 0.028; cones.visible = n > 0.02; }
+      // the cockpit at night: a soft glow from the dashboard so the wheel, hands and seats can be seen
+      // dark dashboard and lining with a faint glow, black seats and wheel, light gloves: the wheel and hands stand out
+      for (const [m, c, k] of [[M.cabin, '#2a2350', 0.45], [M.inside, '#1c1636', 0.35], [gloveMat, '#9a96b0', 0.5], [sleeveMat, '#3a2f66', 0.3]]) if (m) { m.emissive.set(c); m.emissiveIntensity = n * k; }
     },
     beam,
     root, body, wheels, materials: M, steeringWheel, interior: inside, profile: P,
@@ -557,7 +597,19 @@ export function buildCar(spec, opts = {}) {
         w.hub.rotation.x += (w.front ? c.frontSpin : c.rearSpin) * dt;
       }
       if (steeringWheel) steeringWheel.rotation.z = -c.steer * 7.5 * 0.45;
-      M.tail.emissiveIntensity = c.braking > 0.05 || (c.handbrake && c.speed > 1) ? 3.2 : brakeBase;
+      if (inside && inside.visible && hands.length) {
+        inside.updateMatrixWorld(true);
+        for (const h of hands) {
+          h.hand.getWorldPosition(hv); inside.worldToLocal(hv);
+          const len = h.shoulder.distanceTo(hv);
+          h.arm.position.copy(h.shoulder).add(hv).multiplyScalar(0.5);
+          h.arm.scale.set(1, len, 1);
+          h.arm.quaternion.setFromUnitVectors(up, hv.clone().sub(h.shoulder).normalize());
+        }
+      }
+      const braking = c.braking > 0.05 || (c.handbrake && c.speed > 1);
+      M.tail.emissiveIntensity = braking ? 3.2 : brakeBase;
+      if (tailGlow) { tailGlow.material.opacity = braking ? 0.85 : 0.15 + nightNow * 0.45; tailGlow.material.size = braking ? 1.4 : 0.9; }
       M.reverse.emissiveIntensity = c.reversing ? 2.5 : 0;
       if (dash && inside.visible) dash.draw(Math.abs(c.forward) * 3.6, c.rpm, c.spec.engine.redline, c.reversing ? 'R' : String(c.gear));
     }

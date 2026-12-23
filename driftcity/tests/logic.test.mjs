@@ -428,5 +428,19 @@ test('money and the garage: buy only with enough money, own each car once; saves
   assert.ok(PAINTS.length >= 8);
 });
 
+test('the elevated expressway: its pillars stand on grass, never on a road or the ring', () => {
+  const V = world.out.viaduct;
+  assert.ok(V.pillars.length > 20 && V.y >= 9);
+  for (const x of V.pillars) assert.strictEqual(world.gripAt(x, V.z), GRASS_GRIP, `pillar at ${x}`);
+  // and the link roads under it stay clear for a car
+  for (const i of LINKS) assert.ok(world.nearby(roadAt(i), V.z).every(k => k.kind !== 'pillar' || Math.abs(k.x - roadAt(i)) > 10));
+});
+
+test('rain is on by default (the wet neon look) and can be switched off', () => {
+  assert.strictEqual(DEFAULTS.rain, true);
+  assert.strictEqual(cleanSettings({ rain: false }).rain, false);
+  assert.strictEqual(cleanSettings({ rain: 'yes' }).rain, true);
+});
+
 console.log(`\n${passed} passed, ${failed} failed`);
 if (failed) process.exitCode = 1;

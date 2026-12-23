@@ -21,6 +21,7 @@ import { createSky } from './world/sky.js';
 import { createPost } from './world/post.js';
 import { createGarage } from './world/garage.js';
 import { createWetRoads } from './world/wet.js';
+import { createRain, createSparks } from './world/rain.js';
 import { buildCar, buildParked } from './vehicles/car-model.js';
 import { createCameras } from './camera/cameras.js';
 import { createMinimap } from './ui/minimap.js';
@@ -77,6 +78,8 @@ async function boot() {
   let car = createVehicle(spec, TITLE_SPOT);
   const world = { heightAt: city.heightAt, gripAt: city.gripAt, collide: c => collideCar(c, city.nearby) };
   const tyres = createTyreFx(scene, T, quality);
+  const rain = createRain(scene, quality); rain.on = settings.rain;
+  const sparks = createSparks(scene);
   const minimap = createMinimap($('minimap'), city);
   let cams = createCameras(camera, model, city);
   cams.view = settings.view;
@@ -109,7 +112,7 @@ async function boot() {
   progress(0.95, 'Warming up the engine…'); await frame();
   renderer.compile(scene, camera);
   model.update(car, 0);
-  Object.assign(G, { city, scene, camera, world3d, tyres, sky, neon, garage });
+  Object.assign(G, { city, scene, camera, world3d, tyres, sky, neon, garage, rain, sparks });
   G.wet = wet;
   Object.defineProperty(G, 'car', { get: () => car });
   Object.defineProperty(G, 'model', { get: () => model });
@@ -129,7 +132,7 @@ async function boot() {
   }
 
   // ---- sound, controls ----
-  const audio = createAudio(); audio.enabled = settings.sound; audio.volume = settings.volume;
+  const audio = createAudio(); audio.enabled = settings.sound; audio.volume = settings.volume; audio.rain = settings.rain;
   const input = createInput(action);
   input.bindHold($('tLeft'), 'left'); input.bindHold($('tRight'), 'right');
   input.bindHold($('tGas'), 'gas'); input.bindHold($('tBrake'), 'brake'); input.bindHold($('tHand'), 'hand');
@@ -290,7 +293,7 @@ async function boot() {
     for (const b of $('setQuality').children) b.classList.toggle('on', b.dataset.v === String(settings.quality));
     $('setEffects').checked = settings.effects; $('setAssist').checked = settings.assist;
     $('setSound').checked = settings.sound; $('setVolume').value = settings.volume; $('setView').value = settings.view;
-    $('setTime').value = settings.time; $('setMinimap').checked = settings.minimap;
+    $('setTime').value = settings.time; $('setMinimap').checked = settings.minimap; $('setRain').checked = settings.rain;
     $('setScale').value = settings.scale; $('scaleVal').textContent = Math.round(settings.scale * 100) + '%';
     $('setFps').value = String(settings.fps); $('setShowFps').checked = settings.showFps;
     $('qualityNote').textContent = `Now running: ${QUALITY_NAMES[quality]} graphics${post ? ' with camera effects' : ''}. Quality and effects changes apply after a reload.`;
@@ -307,6 +310,7 @@ async function boot() {
   $('setVolume').oninput = e => { settings.volume = Number(e.target.value); audio.volume = settings.volume; saveSet(); };
   $('setView').onchange = e => { settings.view = e.target.value; saveSet(); };
   $('setTime').onchange = e => { settings.time = e.target.value; saveSet(); if (G.state === 'driving' && MODES[settings.time] != null) { hour = MODES[settings.time]; skyNow = applySky(); } };
+  $('setRain').onchange = e => { settings.rain = e.target.checked; saveSet(); rain.on = settings.rain; audio.rain = settings.rain; };
   $('setMinimap').onchange = e => { settings.minimap = e.target.checked; saveSet(); $('minimap').classList.toggle('hidden', !settings.minimap); };
   $('setScale').oninput = e => { settings.scale = Number(e.target.value); $('scaleVal').textContent = Math.round(settings.scale * 100) + '%'; saveSet(); renderer.setPixelRatio(pixelRatio()); resize(); };
   $('setFps').onchange = e => { settings.fps = Number(e.target.value); saveSet(); };
@@ -402,6 +406,7 @@ async function boot() {
       cams.update(car, dt);
       tyres.update(car, dt, world, skyNow.day, renderer.domElement.height);
       driftEvents(updateDrift(drift, car, dt));
+      sparks.update(car, dt, time);
       hour = advance(hour, dt, settings.time);
       skyT -= dt; if (skyT <= 0) { skyT = 0.25; skyNow = applySky(); }
       if (settings.minimap) minimap.draw(car);
@@ -415,7 +420,8 @@ async function boot() {
       model.update(car, 0);
     }
     world3d.updateSignals(time);
-    outskirts3d.update(time);
+    outskirts3d.update(time, dt);
+    if (G.state !== 'garage') rain.update(dt, camera.position, G.state === 'driving' ? car.vx : 0, G.state === 'driving' ? car.vz : 0, skyNow.night);
     sky.follow(model.root.position);
     audio.update(car, !running, cams.view === 'cockpit');
     if (G.state === 'garage') { garage.scene.environment = scene.environment; garage.update(dt, innerWidth, innerHeight); renderer.setRenderTarget(null); renderer.render(garage.scene, garage.camera); }

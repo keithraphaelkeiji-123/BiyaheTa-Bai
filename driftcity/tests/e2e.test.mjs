@@ -367,6 +367,21 @@ await test('medium graphics: wet roads reflect the city (a mirror picture is dra
   assert.deepStrictEqual(page.errors, []);
 });
 
+await test('rain falls around the camera; the Rain switch turns it off; hitting a wall throws sparks', async () => {
+  const { page } = await open();
+  await drive(page);
+  assert.strictEqual(await page.evaluate(() => window.__DC.rain.on), true);
+  await page.keyboard.press('Escape'); await page.click('#btnSettingsPause');
+  await page.click('.tabList [data-tab="gameplay"]'); await page.uncheck('#setRain');
+  assert.strictEqual(await page.evaluate(() => window.__DC.rain.on), false);
+  assert.strictEqual(await page.evaluate(() => JSON.parse(localStorage.getItem('driftcity.settings')).rain), false);
+  await page.click('#btnSettingsBack'); await page.click('#btnResume');
+  await page.evaluate(() => { const G = window.__DC, b = G.city.buildings.find(k => k.x1 - k.x0 > 15 && Math.abs((k.x0 + k.x1) / 2) < 120); const c = G.car; c.x = (b.x0 + b.x1) / 2; c.z = b.z0 - 10; c.yaw = 0; c.vx = 0; c.vz = 25; c.gear = 4; window.__DC_INPUT = { throttle: 1 }; });
+  await until(page, () => window.__DC.sparks.count > 5);
+  await page.evaluate(() => { window.__DC_INPUT = null; });
+  assert.deepStrictEqual(page.errors, []);
+});
+
 console.log(`\n${passed} passed, ${failed} failed`);
 await browser.close(); server.close();
 if (failed) process.exitCode = 1;

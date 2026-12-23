@@ -259,6 +259,33 @@ export function buildOutskirts(scene, world, T, quality) {
   const wheelCol = new THREE.Color();
   let wheelNight = 0;
 
+  // ---- the elevated expressway: deck, side walls, pillars, lamps and streams of traffic lights ----
+  const V = out.viaduct, traffic = [];
+  {
+    const concV = std({ map: tex(T.concrete, 1, 1), roughness: 0.85, color: '#b8b4ad' });
+    const parts = [new THREE.BoxGeometry(V.x1 - V.x0, 1.3, V.w).translate((V.x0 + V.x1) / 2, V.y, V.z)];
+    for (const dz of [-V.w / 2 + 0.25, V.w / 2 - 0.25]) parts.push(new THREE.BoxGeometry(V.x1 - V.x0, 0.55, 0.5).translate((V.x0 + V.x1) / 2, V.y + 0.92, V.z + dz));
+    for (const x of V.pillars) { parts.push(new THREE.CylinderGeometry(0.9, 1.1, V.y, 14).translate(x, V.y / 2, V.z)); parts.push(new THREE.BoxGeometry(2.4, 1.2, V.w - 2).translate(x, V.y - 1.1, V.z)); }
+    add(mergeSimple(parts), concV, true, true);
+    // a strip of light along each side wall
+    // light strips along the outer faces of the deck (seen from the streets below) and lamps under it
+    const sp = [-1, 1].map(s2 => new THREE.BoxGeometry(V.x1 - V.x0, 0.12, 0.06).translate((V.x0 + V.x1) / 2, V.y - 0.2, V.z + s2 * (V.w / 2 + 0.04)));
+    for (const x of V.pillars) sp.push(new THREE.BoxGeometry(1.2, 0.08, 0.6).translate(x + 16, V.y - 0.7, V.z));
+    const strip = new THREE.Mesh(mergeSimple(sp), new THREE.MeshBasicMaterial({ color: '#ffb06a', toneMapped: false }));
+    group.add(strip); traffic.strip = strip;
+    // traffic: white headlights going one way, red tail lights the other, in two lanes each
+    const n = 90, tp = [], tc = [];
+    for (let i = 0; i < n * 2; i++) { tp.push(0, V.y + 1.2, V.z); tc.push(1, 1, 1); }
+    const tg = new THREE.BufferGeometry(); tg.setAttribute('position', new THREE.Float32BufferAttribute(tp, 3).setUsage(THREE.DynamicDrawUsage)); tg.setAttribute('color', new THREE.Float32BufferAttribute(tc, 3));
+    const cars = [];
+    for (let i = 0; i < n; i++) cars.push({ x: V.x0 + Math.random() * (V.x1 - V.x0), dir: i % 2 ? 1 : -1, lane: (i % 4 < 2 ? 1 : 2), v: 18 + Math.random() * 12 });
+    const col = tg.attributes.color;
+    cars.forEach((c, i) => { const w = c.dir > 0 ? [2.6, 2.4, 2.0] : [2.6, 0.15, 0.1]; for (const k of [0, 1]) col.setXYZ(i * 2 + k, ...w); });
+    const tm = new THREE.PointsMaterial({ map: T.glow, size: 1.3, sizeAttenuation: true, vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false });
+    const pts = new THREE.Points(tg, tm); pts.frustumCulled = false; group.add(pts);
+    Object.assign(traffic, { cars, pts, tm });
+  }
+
   // ---- far hills (scenery beyond the skyline; not reachable) ----
   {
     const pos = [], g2 = [];
@@ -277,8 +304,17 @@ export function buildOutskirts(scene, world, T, quality) {
   return {
     group,
     /** turns the Ferris wheel and runs its chasing lights */
-    update(time) {
+    update(time, dt = 0.016) {
       wheel.rotation.z = -time * 0.05;
+      // expressway traffic: each car is a pair of lights moving along its lane, wrapping round at the ends
+      const P = traffic.pts.geometry.attributes.position;
+      traffic.cars.forEach((c, i) => {
+        c.x += c.dir * c.v * dt;
+        if (c.x > V.x1) c.x = V.x0; else if (c.x < V.x0) c.x = V.x1;
+        const z = V.z + (c.dir > 0 ? 1 : -1) * (c.lane * 3.2 - 1.4);
+        P.setXYZ(i * 2, c.x, V.y + 1.0, z - 0.7); P.setXYZ(i * 2 + 1, c.x, V.y + 1.0, z + 0.7);
+      });
+      P.needsUpdate = true;
       const L = wheel.userData.lights, c = L.geometry.attributes.color;
       const k = 0.35 + wheelNight * 2.4;
       for (let i = 0; i < 96; i++) {
@@ -288,6 +324,7 @@ export function buildOutskirts(scene, world, T, quality) {
       c.needsUpdate = true;
     },
     setNight(n) {
+      traffic.tm.opacity = 0.25 + n * 0.75; traffic.strip.material.color.set('#ff9a5a').multiplyScalar(0.4 + n * 2.2);
       wheelNight = n; wheel.userData.gond.material.emissiveIntensity = 0.05 + n * 0.9;
       lampMat.emissiveIntensity = 0.1 + n * 6;
       poolMat.opacity = n * 0.5; pools.visible = n > 0.01;

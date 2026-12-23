@@ -1,5 +1,48 @@
 # DRIFT CITY changelog (newest first)
 
+## 0.4 — Rain, light and atmosphere
+
+**What changed**
+
+- **Game: rain**
+  - Rain streaks fall all around you and come at you faster as you drive. There's a soft rain sound.
+  - It's on by default; switch it off in Settings > Gameplay > Rain.
+- **Game: car lights**
+  - Visible headlight beams in the rain at night.
+  - A red glow round the tail lights that brightens when you brake.
+- **Game: the elevated expressway**
+  - A lit motorway on pillars runs across the north of the city and over the ring road, like in the concept picture.
+  - It has glowing light strips, lamps underneath, and streams of headlights and tail lights moving along it.
+  - It's scenery (not drivable). Its pillars are solid and stand only on grass, never on a road.
+- **Game: cockpit**
+  - Gloved hands grip the steering wheel and turn with it; the arms follow from the shoulders.
+  - The wheel sits a little higher so you can see it.
+  - At night a soft dashboard glow lights the cabin.
+- **Game: sparks** fly from the car when it hits or scrapes a wall hard.
+
+**Bugs found and fixed**
+
+- A comment placed inside a one-line drawing function broke the car file. Caught by the syntax check before running.
+- The headlight beam faded the wrong way (bright far away); it now fades out from the lamp.
+- The expressway was only a black shape from the street (its lights were hidden behind its walls). It now has lower walls and outer light strips.
+- The cockpit was too dark to see the wheel and hands, and the wheel sat below the view. Both fixed.
+- The local test server had stopped after a restart and was started again (test setup only, not a game bug).
+
+**Tests**
+
+- 43 logic tests pass. New: expressway pillars only on grass and clear of the link roads; rain settings.
+- 21 browser tests pass. New: rain on by default and the switch turning it off, sparks after a wall hit. GitHub build: see below once checked.
+
+**Not done / could not be checked**
+
+- Not checked on a real phone. Rain adds a little work; switch it off if a phone struggles.
+- No sound check: the rain sound wasn't heard, only started.
+- Rain doesn't make the roads more slippery yet (that comes with the weather stage).
+
+**What the user needs to do**
+
+- Play it at night in the rain and say what to improve next.
+
 ## 0.3.1 — Graphics rebuild: a sharper car and a richer city
 
 **What changed**

@@ -18,6 +18,8 @@ It is built in stages:
   - a garage of 5 original cars, paint and wing customizing, and saved progress
   - tabbed settings
 
+- **0.4** adds rain, headlight beams, a lit elevated expressway, hands on the wheel and crash sparks.
+
 Later stages add events, traffic, weather and more.
 
 ## Play it
@@ -121,6 +123,7 @@ driftcity/
     js/world/neon.js        neon signs and their light streaks on the road
     js/world/wet.js         wet mirror roads (a mirror camera drawn each frame)
     js/world/garage.js      the garage showroom and the car pictures
+    js/world/rain.js        rain streaks round the camera, and sparks from crashes
     js/world/city3d.js      builds the 3D city from the plan
     js/world/textures.js    asphalt, sidewalks, building fronts, shop fronts... painted in code
     js/world/sky.js         sky, sun, shadows, sky reflections

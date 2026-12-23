@@ -148,6 +148,15 @@ export function createOutskirts(seed = 3) {
   for (let x = H.x0 + 10; x < H.x1 - 5; x += 18) { bollards.push({ x, z: H.z0 + 1.2 }); colliders.push({ x, z: H.z0 + 1.2, r: 0.35, kind: 'bollard' }); }
   for (const [x, z] of [[-60, -340], [40, -360], [-120, -445], [120, -440], [-20, -430]]) { masts.push({ x, z }); colliders.push({ x, z, r: 0.45, kind: 'mast' }); }
   // the Ferris wheel in the middle of the yard (its wheel faces the city); the feet and the boarding deck are solid
+  // the elevated expressway: scenery up in the air across the north belt (not drivable); only its pillars are
+  // solid, and they stand on the grass, never on a road
+  const viaduct = { z: 266, y: 10, x0: -620, x1: 620, w: 14, pillars: [] };
+  for (let x = viaduct.x0 + 10; x < viaduct.x1; x += 32) {
+    const onRoad = onLink(x, viaduct.z, 6) || Math.abs(ringNearest(x, viaduct.z).d) < RING.W / 2 + 6;
+    if (onRoad) continue;
+    viaduct.pillars.push(x);
+    colliders.push({ x, z: viaduct.z, r: 1.0, kind: 'pillar' });
+  }
   const ferris = { x: 30, z: -400, r: 28, hub: 33 };
   for (const fx of [-14, 14]) for (const fz of [-4, 4]) colliders.push({ x: ferris.x + fx, z: ferris.z + fz, r: 0.9, kind: 'ferris' });
   colliders.push({ x0: ferris.x - 5, x1: ferris.x + 5, z0: ferris.z - 3, z1: ferris.z + 3, kind: 'ferris', h: 2 });
@@ -161,6 +170,6 @@ export function createOutskirts(seed = 3) {
     if (z < -RING_OUT && x > H.x0 && x < H.x1) return 1;   // harbour yard
     return GRASS_GRIP;
   }
-  return { links, colliders, trees, lamps, containers, cranes, sheds, bollards, masts, ferris, barrierArcs, gripAt, onLink };
+  return { links, colliders, trees, lamps, containers, cranes, sheds, bollards, masts, ferris, viaduct, barrierArcs, gripAt, onLink };
 }
 
