@@ -146,12 +146,33 @@ export function buildNeon(scene, city, quality) {
   const glow = (() => { const c = document.createElement('canvas'); c.width = 64; c.height = 64; const q = c.getContext('2d'); const r = q.createRadialGradient(32, 32, 0, 32, 32, 32); r.addColorStop(0, 'rgba(255,255,255,1)'); r.addColorStop(1, 'rgba(255,255,255,0)'); q.fillStyle = r; q.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); })();
   const streakMat = new THREE.MeshBasicMaterial({ map: glow, vertexColors: true, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 });
   const streaks = new THREE.Mesh(sg, streakMat); streaks.renderOrder = 2; streaks.name = 'neon-streaks'; scene.add(streaks);
+  // neon outlines: glowing strips along the roof edges (and some corners) of the taller towers
+  const op = [], oc = [], ncol = new THREE.Color(), oRand = rng(77);
+  const strip = (x0, y0, z0, x1, y1, z1, t, c) => {
+    const g2 = new THREE.BoxGeometry(Math.abs(x1 - x0) + t, Math.abs(y1 - y0) + t, Math.abs(z1 - z0) + t).translate((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2).toNonIndexed();
+    const p2 = g2.attributes.position.array; for (let i = 0; i < p2.length; i++) op.push(p2[i]);
+    for (let i = 0; i < p2.length / 3; i++) oc.push(c.r, c.g, c.b);
+  };
+  const OUT = ['#ff3fa4', '#20d8ff', '#a64dff', '#ff2fd2', '#2bff9a'];
+  for (const bd of city.buildings) {
+    if (bd.h < 34 || oRand() > 0.7) continue;
+    ncol.set(OUT[Math.floor(oRand() * OUT.length)]);
+    const y = CURB + bd.h + 0.05, o = 0.15, c = ncol.clone();
+    strip(bd.x0 - o, y, bd.z0 - o, bd.x1 + o, y, bd.z0 - o, 0.14, c); strip(bd.x0 - o, y, bd.z1 + o, bd.x1 + o, y, bd.z1 + o, 0.14, c);
+    strip(bd.x0 - o, y, bd.z0 - o, bd.x0 - o, y, bd.z1 + o, 0.14, c); strip(bd.x1 + o, y, bd.z0 - o, bd.x1 + o, y, bd.z1 + o, 0.14, c);
+    if (oRand() < 0.5) for (const [cx, cz] of [[bd.x0 - o, bd.z0 - o], [bd.x1 + o, bd.z1 + o]]) strip(cx, CURB + bd.h * 0.35, cz, cx, y, cz, 0.12, c);
+  }
+  const og = new THREE.BufferGeometry(); og.setAttribute('position', new THREE.Float32BufferAttribute(op, 3)); og.setAttribute('color', new THREE.Float32BufferAttribute(oc, 3));
+  og.computeBoundingSphere();
+  const outlineMat = new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false });
+  const outlines = new THREE.Mesh(og, outlineMat); outlines.name = 'neon-outlines'; scene.add(outlines);
   void quality;
   return {
     count: plan.quads.length,
     /** night 0..1 */
     setNight(n) {
       signMat.color.setScalar(0.75 + n * 2.6);   // above 1 at night: the camera glow makes them bloom
+      outlineMat.color.setScalar(0.35 + n * 2.8);
       streakMat.opacity = n * 0.55; streaks.visible = n > 0.01;
     }
   };

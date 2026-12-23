@@ -1,5 +1,47 @@
 # DRIFT CITY changelog (newest first)
 
+## 0.3.1 — Graphics rebuild: a sharper car and a richer city
+
+**What changed**
+
+- **Game: the car body, rebuilt in code.**
+  - Twice as many slices along the car and 14 shape points per slice instead of 12.
+  - Real sharp edges (a sill edge, a character line along the doors, a crisp shoulder) while curves stay smooth.
+  - Muscular flares over the wheels with a pinched waist, and a bonnet lower than the raised front fenders with a small power dome.
+  - A lower roof, and wheels flush with the fenders on bigger rims.
+- **Game: car details.**
+  - A sculpted front: a framed lower intake, side intakes and a slim upper grille.
+  - Slim angled LED headlights wrapping round the corners, with glowing running lights.
+  - Bonnet vents, side skirts, panel gaps round the doors, bonnet and boot, and a black window frame.
+  - Mirrors sitting on the doors and cleaner wing end plates.
+- **Game: glass.** Tinted windows are now solid, dark and glossy from outside (they reflect the neon). From the driver's seat you still see straight out.
+- **Game: buildings.**
+  - Windows sit back in the walls (light and shade give depth, Medium/High).
+  - Balconies with railings on many apartment blocks.
+  - Glowing neon outlines along the roof edges and corners of the tall towers.
+  - A purple night haze.
+
+**Bugs found and fixed**
+
+- See-through car glass was invisible against the bright street at night, so the car looked like a convertible with no roof. I found it by testing the glass on and off in the browser, and fixed it with solid tinted glass.
+- The side mirrors floated outside the narrower waist; they now sit on the doors.
+- The parked cars' builder could only read the old body layout; it now reads the new one too.
+- The Neon update (0.3) passed its GitHub build (run 51235137586) and its Pages deploy succeeded.
+
+**Tests**
+
+- 41 logic tests pass.
+- 20 browser tests pass. The GitHub build: see the entry below once checked.
+
+**Not done / could not be checked**
+
+- It's still a car made in code. It looks much better, but not like a studio 3D model.
+- Not checked on a real phone: the balconies and outlines add a little drawing work.
+
+**What the user needs to do**
+
+- Look at the new pictures and play it. Say what still looks worst, and that's what gets fixed next.
+
 ## 0.3 — The Neon update (made to look and play like the user's concept picture)
 
 **What changed**

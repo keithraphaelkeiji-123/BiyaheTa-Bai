@@ -89,12 +89,13 @@ export function makeTextures(quality) {
     modern: { wall: '#e9e7e2', win: ['#24313b', '#2c3a45', '#1f2a33'], frame: '#2b2f33', w: 0.8, h: 0.5, mull: 0, band: '#3a3f44', wallRough: 200, winRough: 25, metal: 90, strip: true },
     concrete: { wall: '#a7a49d', win: ['#30383f', '#38424a', '#2a3138'], frame: '#5d5f61', w: 0.55, h: 0.62, mull: 1, band: '#97948d', wallRough: 235, winRough: 32, metal: 40 }
   };
-  T.facade = {}; T.facadeRough = {}; T.facadeLit = {};
+  T.facade = {}; T.facadeRough = {}; T.facadeLit = {}; T.facadeBump = {};
   for (const [name, f] of Object.entries(FACADES)) {
     const S = quality >= 2 ? 512 : 256, bay = S / 4;
     const [c, g] = canvas(S), [r, rg] = canvas(S), [lc, lg] = canvas(S);
     g.fillStyle = f.wall; g.fillRect(0, 0, S, S);
     lg.fillStyle = '#000'; lg.fillRect(0, 0, S, S);   // night: which windows have their lights on
+    const [bc, bg] = canvas(S); bg.fillStyle = '#ffffff'; bg.fillRect(0, 0, S, S);   // depth: windows sit back in the wall
     rg.fillStyle = `rgb(${f.wallRough},${f.wallRough},0)`; rg.fillRect(0, 0, S, S);   // r unused, g = roughness, b = metalness
     if (f.bricks) {
       const bh = S / 64, bw = S / 22;
@@ -120,6 +121,8 @@ export function makeTextures(quality) {
       // window sill
       if (!f.strip && name !== 'glass') { g.fillStyle = shade(f.wall, 22); g.fillRect(wx - 4, wy + wh + 2, ww + 8, 3); }
       rg.fillStyle = `rgb(0,${f.winRough},${f.metal})`; rg.fillRect(wx, wy, ww, wh);
+      bg.fillStyle = '#8a8a8a'; bg.fillRect(wx - 2, wy - 2, ww + 4, wh + 4); bg.fillStyle = '#2a2a2a'; bg.fillRect(wx + 2, wy + 2, ww - 4, wh - 4);
+      if (!f.strip && name !== 'glass') { bg.fillStyle = '#ffffff'; bg.fillRect(wx - 4, wy + wh + 2, ww + 8, 4); }
       if (rand() < (name === 'glass' ? 0.45 : 0.36)) {
         const warm = rand() < 0.75;
         lg.fillStyle = warm ? `rgb(255,${200 + (rand() * 30 | 0)},${120 + (rand() * 40 | 0)})` : 'rgb(190,215,255)';
@@ -130,6 +133,7 @@ export function makeTextures(quality) {
     T.facade[name] = tex(c, { aniso });
     T.facadeRough[name] = tex(r, { srgb: false, aniso });
     T.facadeLit[name] = tex(lc, { aniso });
+    T.facadeBump[name] = tex(bc, { srgb: false, aniso });
   }
 
   // ---- shop fronts (ground floor): big windows, a coloured awning band, doors ----

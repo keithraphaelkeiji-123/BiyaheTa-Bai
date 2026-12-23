@@ -115,6 +115,8 @@ export function createSky(scene, renderer, quality) {
       else { lightDir.fromArray(sky.moonDir).normalize(); sun.color.set('#9fb6ff'); sun.intensity = 0.35 * sky.night; }
       hemi.color.fromArray(sky.hemiSky); hemi.groundColor.fromArray(sky.hemiGround); hemi.intensity = sky.hemiIntensity;
       scene.fog.color.fromArray(sky.horizon).multiplyScalar(0.95);
+      // night haze: the glow of the city hangs in the air, closer in
+      scene.fog.near = 160 - 100 * sky.night; scene.fog.far = fogFar - 330 * sky.night;
       bandMat.color.setRGB(0.36, 0.35, 0.34).multiplyScalar(0.25 + 0.75 * sky.day);
       floorMat.color.setRGB(0.23, 0.23, 0.22).multiplyScalar(0.25 + 0.75 * sky.day);
       const glow = sky.lamps;
