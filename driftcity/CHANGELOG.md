@@ -28,7 +28,7 @@
 **Tests**
 
 - 79 logic tests and 40 browser tests pass on this machine. New: the shape of the road, slopes, rails, clean drives up and down, and the summit.
-- GitHub build: see below once it has run.
+- GitHub build: passed (run 51466554987), after one failed try: one test still expected no road where the mountain pass now starts, and one read the camera too early.
 
 **Not done / not checked**
 
