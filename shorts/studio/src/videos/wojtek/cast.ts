@@ -312,7 +312,14 @@ const crateCard = (p: Pen) => {
 };
 const bottleDraw = (p: Pen) => { p.poly([[70, 60], [130, 60], [136, 290], [64, 290]], "rgba(225,240,240,0.9)", 8); p.poly([[74, 150], [126, 150], [130, 286], [70, 286]], "#f8f6ee", 0); p.poly([[86, 6], [114, 6], [118, 62], [82, 62]], "rgba(225,240,240,0.9)", 7); };
 const pawDraw = (p: Pen) => { p.ell(150, 150, 120, 100, "#74492a", 12); for (const [x, y] of [[80, 70], [130, 50], [180, 50], [225, 75]] as const) p.ell(x, y, 26, 22, "#4a3226", 0); p.ell(150, 160, 60, 46, "#4a3226", 0); };
-const beretDraw = (p: Pen) => { p.ell(150, 120, 130, 60, "#6a5432", 10); p.ell(150, 132, 108, 30, "#5a4428", 0); p.ell(150, 62, 10, 12, "#5a4428", 5); p.ell(90, 140, 38, 14, "#d8c890", 4); };
+const beretDraw = (p: Pen) => {
+  // a Polish army beret seen from the front, tipped to one side: olive crown, dark leather band, silver eagle, snow on top
+  p.poly([[34, 150], [60, 82], [130, 46], [220, 44], [278, 78], [286, 136], [262, 160], [60, 166]], "#4a5428", 9);
+  p.poly([[70, 92], [140, 62], [214, 60], [262, 86]], "#5c6834", 0);
+  p.poly([[40, 146], [262, 152], [258, 182], [44, 178]], "#3a2c1e", 8);
+  p.ell(112, 128, 22, 26, "#dfe3e6", 6); p.ell(112, 124, 8, 10, "#9aa2aa", 0);
+  p.poly([[96, 52], [150, 30], [214, 36], [240, 58], [150, 54]], "#f6f8fb", 5);
+};
 const stampInk = (p: Pen) => { p.g.save(); p.g.strokeStyle = "#c8282a"; p.g.lineWidth = 16; p.g.strokeRect(20, 20, 360, 140); p.g.restore(); label(p, "ENLISTED", 200, 92, 66, "#c8282a", "sans-serif", 330); };
 const formDraw = (p: Pen) => { p.poly([[6, 6], [394, 4], [396, 520], [4, 516]], "#f4eedc", 6); rules(p, 40, 360, 80, 10, 40); };
 const rules = (p: Pen, x0: number, x1: number, y0: number, n: number, gap: number, c = "#9a9080") => { for (let i = 0; i < n; i++) p.stroke([[x0, y0 + i * gap], [x1 - (i % 3) * 30, y0 + i * gap]], 4, c); };
@@ -604,7 +611,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     }
     case 26: {
       // 1963: snow on the empty enclosure; a beret left on the stone post
-      card(out, "beret", 300, 200, beretDraw, TT.add(POSTZ, 0, 1.5, 0), 0.36, 0.24);
+      card(out, "beret", 300, 200, beretDraw, TT.add(POSTZ, 0, 1.565, 0.0), 0.48, 0.32);
       break;
     }
     case 27: {
