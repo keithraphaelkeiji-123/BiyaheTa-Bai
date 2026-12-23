@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0d0f12">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self'; worker-src 'self' blob:">
+<title>DRIFT CITY</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<canvas id="view"></canvas>
+
+<!-- loading -->
+<div id="loading" class="screen show">
+  <div class="logo">DRIFT <b>CITY</b></div>
+  <div class="bar"><i id="loadBar"></i></div>
+  <p id="loadText">Building the city…</p>
+</div>
+
+<!-- title -->
+<div id="title" class="screen">
+  <div class="menu">
+    <div class="logo">DRIFT <b>CITY</b></div>
+    <p class="tag">Open streets. One car. Learn to slide.</p>
+    <button id="btnDrive" class="primary">DRIVE</button>
+    <div class="row">
+      <button id="btnHowTitle">CONTROLS</button>
+      <button id="btnSettingsTitle">SETTINGS</button>
+    </div>
+    <p class="small">Stage 1 preview: the city, the Rondo S2, two camera views. More is coming.</p>
+  </div>
+</div>
+
+<!-- HUD -->
+<div id="hud" class="hidden">
+  <div id="speedo">
+    <div id="speed">0</div>
+    <div id="unit">km/h</div>
+    <div id="gear">N</div>
+    <div id="rpmBar"><i></i></div>
+  </div>
+  <div id="drift" class="hidden">DRIFT <span>0°</span></div>
+  <div id="viewName">CHASE VIEW</div>
+  <div id="hint">W/S gas and brake · A/D steer · SPACE handbrake · C camera · R reset · ESC pause</div>
+  <div id="topButtons">
+    <button id="tCam" aria-label="Change camera">🎥</button>
+    <button id="tReset" aria-label="Reset car">↺</button>
+    <button id="tPause" aria-label="Pause">❚❚</button>
+  </div>
+</div>
+
+<!-- touch controls -->
+<div id="touch" class="hidden">
+  <div class="left">
+    <button id="tLeft" aria-label="Steer left">◀</button>
+    <button id="tRight" aria-label="Steer right">▶</button>
+  </div>
+  <div class="right">
+    <button id="tHand" aria-label="Handbrake">HAND<br>BRAKE</button>
+    <button id="tBrake" aria-label="Brake and reverse">BRAKE</button>
+    <button id="tGas" aria-label="Gas">GAS</button>
+  </div>
+</div>
+
+<!-- pause -->
+<div id="pause" class="screen">
+  <div class="menu">
+    <h2>PAUSED</h2>
+    <button id="btnResume" class="primary">RESUME</button>
+    <div class="row">
+      <button id="btnReset">RESET CAR</button>
+      <button id="btnView">CHANGE VIEW</button>
+    </div>
+    <div class="row">
+      <button id="btnHowPause">CONTROLS</button>
+      <button id="btnSettingsPause">SETTINGS</button>
+    </div>
+  </div>
+</div>
+
+<!-- settings -->
+<div id="settings" class="screen">
+  <div class="menu wide">
+    <h2>SETTINGS</h2>
+    <label>Graphics
+      <select id="setQuality">
+        <option value="auto">Auto</option><option value="0">Low (fastest)</option><option value="1">Medium</option><option value="2">High</option>
+      </select>
+    </label>
+    <label>Camera effects (glow, colour) <input type="checkbox" id="setEffects"></label>
+    <label>Drift assist (easier to catch big slides) <input type="checkbox" id="setAssist"></label>
+    <label>Sound <input type="checkbox" id="setSound"></label>
+    <label>Volume <input type="range" id="setVolume" min="0" max="1" step="0.05"></label>
+    <label>Start in view
+      <select id="setView"><option value="chase">Chase (behind)</option><option value="cockpit">Cockpit (inside)</option></select>
+    </label>
+    <p class="small" id="qualityNote"></p>
+    <button id="btnSettingsBack" class="primary">BACK</button>
+  </div>
+</div>
+
+<!-- controls help -->
+<div id="how" class="screen">
+  <div class="menu wide">
+    <h2>CONTROLS</h2>
+    <div class="cols">
+      <div>
+        <h3>Keyboard</h3>
+        <p><kbd>W</kbd> / <kbd>↑</kbd> gas</p>
+        <p><kbd>S</kbd> / <kbd>↓</kbd> brake (hold when stopped to reverse)</p>
+        <p><kbd>A</kbd> <kbd>D</kbd> / <kbd>←</kbd> <kbd>→</kbd> steer</p>
+        <p><kbd>SPACE</kbd> handbrake</p>
+        <p><kbd>C</kbd> change camera · <kbd>R</kbd> reset car · <kbd>ESC</kbd> pause</p>
+      </div>
+      <div>
+        <h3>Touch</h3>
+        <p>Left side: ◀ ▶ steer</p>
+        <p>Right side: GAS, BRAKE (hold to reverse), HAND BRAKE</p>
+        <p>Top: 🎥 camera, ↺ reset, ❚❚ pause</p>
+        <h3>How to drift</h3>
+        <p>Turn in, tap the handbrake, then hold gas and steer the other way (countersteer) to hold the slide. Lift off and straighten to grip again.</p>
+      </div>
+    </div>
+    <button id="btnHowBack" class="primary">BACK</button>
+  </div>
+</div>
+
+<!-- turn the phone -->
+<div id="rotate"><div><div class="phone"></div><p>Turn your phone sideways to drive</p></div></div>
+
+<div id="toast"></div>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

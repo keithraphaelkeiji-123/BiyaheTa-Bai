@@ -1,0 +1,216 @@
+// DRIFT CITY browser tests: drives the real game in a hidden Chrome (software 3D, so it is slow but real).
+// Run: NODE_PATH=$(npm root -g) node driftcity/tests/e2e.test.mjs   (needs Playwright)
+import http from 'node:http';
+import fs from 'node:fs';
+import path from 'node:path';
+import assert from 'node:assert';
+import { createRequire } from 'node:module';
+import { fileURLToPath } from 'node:url';
+
+const require = createRequire(import.meta.url);
+const { chromium } = require('playwright');
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../web');
+const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.txt': 'text/plain' };
+const server = http.createServer((req, res) => {
+  const p = path.join(ROOT, decodeURIComponent(req.url.split('?')[0]).replace(/\/$/, '/index.html'));
+  if (!p.startsWith(ROOT) || !fs.existsSync(p)) { res.writeHead(404); res.end(); return; }
+  res.writeHead(200, { 'Content-Type': TYPES[path.extname(p)] || 'application/octet-stream' });
+  fs.createReadStream(p).pipe(res);
+});
+await new Promise(r => server.listen(0, '127.0.0.1', r));
+const URL = `http://127.0.0.1:${server.address().port}/`;
+const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+
+let passed = 0, failed = 0;
+const openContexts = new Set();
+async function test(name, fn) {
+  if (process.env.ONLY && !name.includes(process.env.ONLY)) return;
+  try { await fn(); passed++; console.log('  ok   ' + name); } catch (e) { failed++; console.log('  FAIL ' + name + '\n       ' + (e.stack || e.message).split('\n').slice(0, 14).join('\n       ')); }
+  for (const c of openContexts) await c.close().catch(() => {});
+  openContexts.clear();
+}
+
+/** Opens the game (low graphics unless asked: fast in software 3D) and waits for the title screen. */
+async function open(opts = {}) {
+  const ctx = await browser.newContext({ viewport: opts.viewport || { width: 1024, height: 600 }, hasTouch: !!opts.touch, isMobile: !!opts.touch });
+  openContexts.add(ctx);
+  const page = await ctx.newPage();
+  page.setDefaultTimeout(90000); page.setDefaultNavigationTimeout(180000);
+  page.errors = []; page.requests = [];
+  page.on('pageerror', e => page.errors.push(e.message));
+  page.on('console', m => { if (m.type() === 'error') page.errors.push(m.text()); });
+  page.on('request', r => page.requests.push(r.url()));
+  await page.addInitScript(s => { if (!localStorage.getItem('driftcity.settings')) localStorage.setItem('driftcity.settings', JSON.stringify(s)); }, { quality: 0, ...(opts.settings || {}) });
+  await page.goto(URL);
+  await page.waitForFunction(() => window.__DC && (window.__DC.state === 'title' || window.__DC.errors.length), null, { timeout: 180000 });
+  return { ctx, page };
+}
+const car = page => page.evaluate(() => { const c = window.__DC.car; return { x: c.x, z: c.z, yaw: c.yaw, speed: c.speed, forward: c.forward, slip: c.slip, gear: c.gear, handbrake: c.handbrake, reversing: c.reversing }; });
+const drive = page => page.click('#btnDrive');
+/** holds a key for ms (the game runs about 1 frame per second in software 3D, so holds are long) */
+async function hold(page, key, ms) { await page.keyboard.down(key); await page.waitForTimeout(ms); await page.keyboard.up(key); }
+const until = (page, fn, arg, timeout = 60000) => page.waitForFunction(fn, arg, { timeout });
+
+console.log('DRIFT CITY browser tests');
+
+await test('loads to the title screen with the city and the car drawn, no errors, nothing from the internet', async () => {
+  const { page } = await open();
+  await page.waitForTimeout(1500);
+  const info = await page.evaluate(() => ({ calls: window.__DC.renderer.info.render.calls, tris: window.__DC.renderer.info.render.triangles, q: window.__DC.quality, errors: window.__DC.errors }));
+  assert.deepStrictEqual(info.errors, []);
+  assert.strictEqual(info.q, 0);
+  assert.ok(info.calls > 20 && info.tris > 20000, JSON.stringify(info));
+  assert.ok(info.calls < 200, `too many draw calls for phones: ${info.calls}`);
+  assert.ok(await page.isVisible('#btnDrive'));
+  assert.ok(await page.isHidden('#hud'));
+  const outside = page.requests.filter(u => !u.startsWith(URL) && !u.startsWith('blob:') && !u.startsWith('data:'));
+  assert.deepStrictEqual(outside, []);
+  assert.deepStrictEqual(page.errors, []);
+});
+
+await test('DRIVE: W drives forward, the HUD shows speed and gear, S brakes to a stop', async () => {
+  const { page } = await open();
+  await drive(page);
+  assert.ok(await page.isVisible('#hud'));
+  const a = await car(page);
+  await page.keyboard.down('KeyW');
+  await until(page, () => window.__DC.car.speed > 8);
+  await page.keyboard.up('KeyW');
+  const b = await car(page);
+  assert.ok(b.z - a.z > 3 && Math.abs(b.x - a.x) < 1, `moved ${b.x - a.x}, ${b.z - a.z}`);
+  await until(page, () => Number(document.getElementById('speed').textContent) > 20);
+  await page.keyboard.down('KeyS');
+  await until(page, () => window.__DC.car.speed < 0.5);
+  await page.keyboard.up('KeyS');
+  assert.deepStrictEqual(page.errors, []);
+});
+
+await test('A steers left and D steers right', async () => {
+  const { page } = await open();
+  await drive(page);
+  await page.evaluate(() => { window.__DC.car.vz = 12; });
+  await page.keyboard.down('KeyA');
+  await until(page, () => window.__DC.car.yaw > 0.25);
+  await page.keyboard.up('KeyA');
+  await page.keyboard.down('KeyD');
+  await until(page, () => window.__DC.car.yaw < -0.1);
+  await page.keyboard.up('KeyD');
+});
+
+await test('SPACE pulls the handbrake: the tail lights glow and a turn becomes a slide', async () => {
+  const { page } = await open();
+  await drive(page);
+  await page.evaluate(() => { const c = window.__DC.car; c.vz = 17; c.gear = 3; });
+  await page.keyboard.down('KeyA'); await page.keyboard.down('Space');
+  await until(page, () => window.__DC.car.handbrake && Math.abs(window.__DC.car.slip) > 0.25);
+  const glow = await page.evaluate(() => window.__DC.model.materials.tail.emissiveIntensity);
+  await page.keyboard.up('Space'); await page.keyboard.up('KeyA');
+  assert.ok(glow > 2, `tail lights ${glow}`);
+  await until(page, () => !document.getElementById('drift').classList.contains('hidden') || window.__DC.car.speed < 6, null, 30000);
+});
+
+await test('C switches chase and cockpit views: the camera moves inside the car and the cockpit is drawn', async () => {
+  const { page } = await open();
+  await drive(page);
+  await page.waitForTimeout(800);
+  const where = () => page.evaluate(() => {
+    const G = window.__DC, c = G.car, p = G.camera.position, fx = Math.sin(c.yaw), fz = Math.cos(c.yaw);
+    return { view: G.cams.view, along: (p.x - c.x) * fx + (p.z - c.z) * fz, side: (p.x - c.x) * Math.cos(c.yaw) - (p.z - c.z) * Math.sin(c.yaw), up: p.y - c.y, interior: G.model.interior.visible, label: document.getElementById('viewName').textContent };
+  });
+  const chase = await where();
+  assert.strictEqual(chase.view, 'chase'); assert.ok(chase.along < -4 && chase.up > 1.2, JSON.stringify(chase)); assert.strictEqual(chase.interior, false);
+  await page.keyboard.press('KeyC');
+  await until(page, () => window.__DC.cams.view === 'cockpit');
+  await page.waitForTimeout(1500);
+  const cock = await where();
+  assert.ok(Math.abs(cock.along) < 0.8 && Math.abs(cock.side - 0.37) < 0.2 && cock.up > 0.9 && cock.up < 1.3, JSON.stringify(cock));
+  assert.ok(cock.interior && cock.label === 'COCKPIT VIEW');
+  await page.keyboard.press('KeyC');
+  await until(page, () => window.__DC.cams.view === 'chase');
+});
+
+await test('ESC pauses (the car stops moving, menu shown) and RESUME carries on; R puts the car back on a lane', async () => {
+  const { page } = await open();
+  await drive(page);
+  await page.evaluate(() => { window.__DC.car.vz = 15; });
+  await page.keyboard.press('Escape');
+  await until(page, () => document.getElementById('pause').classList.contains('show'));
+  const a = await car(page); await page.waitForTimeout(2500); const b = await car(page);
+  assert.strictEqual(a.z, b.z, 'physics frozen while paused');
+  await page.click('#btnResume');
+  await until(page, () => !document.getElementById('pause').classList.contains('show'));
+  // throw the car onto a sidewalk at an odd angle, then reset
+  await page.evaluate(() => { const c = window.__DC.car; c.x = 10.5; c.z = 30; c.yaw = 2.6; c.vx = c.vz = 0; });
+  await page.keyboard.press('KeyR');
+  await page.waitForTimeout(300);
+  const r = await car(page);
+  const onRoad = await page.evaluate(([x, z]) => window.__DC.city.heightAt(x, z) === 0, [r.x, r.z]);
+  assert.ok(onRoad, JSON.stringify(r));
+  assert.ok([0, Math.PI, Math.PI / 2, -Math.PI / 2].some(y => Math.abs(y - r.yaw) < 1e-6), `yaw ${r.yaw}`);
+});
+
+await test('driving into a building at speed: the car bounces off and never ends up inside', async () => {
+  const { page } = await open();
+  await drive(page);
+  const target = await page.evaluate(() => {
+    const G = window.__DC, b = G.city.buildings.find(k => k.x1 - k.x0 > 15 && Math.abs((k.x0 + k.x1) / 2) < 120);
+    const c = G.car; c.x = (b.x0 + b.x1) / 2; c.z = b.z0 - 14; c.yaw = 0; c.vx = 0; c.vz = 30; c.gear = 4;
+    window.__DC_INPUT = { throttle: 1 };
+    return b;
+  });
+  await until(page, () => window.__DC.car.vz < 5);
+  await page.waitForTimeout(2000);
+  const c = await car(page);
+  await page.evaluate(() => { window.__DC_INPUT = null; });
+  assert.ok(c.z < target.z0 - 0.8, `car centre at ${c.z}, wall at ${target.z0}`);
+  assert.ok([c.x, c.z, c.yaw].every(Number.isFinite));
+  assert.deepStrictEqual(page.errors, []);
+});
+
+await test('phone in landscape: touch buttons drive the car and every menu fits the screen', async () => {
+  const { page } = await open({ viewport: { width: 844, height: 390 }, touch: true, settings: { quality: 'auto' } });
+  assert.strictEqual(await page.evaluate(() => window.__DC.quality), 0, 'phones pick low or medium graphics');
+  await page.tap('#btnDrive');
+  assert.ok(await page.isVisible('#tGas') && await page.isVisible('#tLeft') && await page.isVisible('#tHand'));
+  await page.dispatchEvent('#tGas', 'pointerdown', { pointerId: 3, pointerType: 'touch' });
+  await page.dispatchEvent('#tLeft', 'pointerdown', { pointerId: 4, pointerType: 'touch' });
+  await until(page, () => window.__DC.car.speed > 5 && window.__DC.car.yaw > 0.05);
+  await page.dispatchEvent('#tGas', 'pointerup', { pointerId: 3, pointerType: 'touch' });
+  await page.dispatchEvent('#tLeft', 'pointerup', { pointerId: 4, pointerType: 'touch' });
+  const fits = async sel => { const b = await page.locator(sel + ' .menu').boundingBox(); return b && b.y >= 0 && b.y + b.height <= 390 && b.x >= 0 && b.x + b.width <= 844; };
+  await page.tap('#tCam'); assert.strictEqual(await page.evaluate(() => window.__DC.cams.view), 'cockpit');
+  await page.tap('#tPause'); assert.ok(await fits('#pause'));
+  await page.tap('#btnSettingsPause'); assert.ok(await fits('#settings'));
+  await page.tap('#btnSettingsBack'); await page.tap('#btnHowPause'); assert.ok(await fits('#how'));
+  assert.deepStrictEqual(page.errors, []);
+});
+
+await test('settings are saved: drift assist off reaches the physics, start view is remembered', async () => {
+  const { ctx, page } = await open();
+  await page.click('#btnSettingsTitle');
+  await page.uncheck('#setAssist');
+  await page.selectOption('#setView', 'cockpit');
+  const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('driftcity.settings')));
+  assert.strictEqual(saved.assist, false); assert.strictEqual(saved.view, 'cockpit');
+  assert.strictEqual(await page.evaluate(() => window.__DC.car.spec.assist), 0);
+  const p2 = await ctx.newPage();
+  await p2.goto(URL);
+  await p2.waitForFunction(() => window.__DC && window.__DC.state === 'title', null, { timeout: 180000 });
+  assert.strictEqual(await p2.evaluate(() => window.__DC.cams.view), 'cockpit');
+  assert.strictEqual(await p2.evaluate(() => window.__DC.car.spec.assist), 0);
+});
+
+await test('medium and high graphics start without errors (shadows, reflections, camera effects)', async () => {
+  for (const q of [1, 2]) {
+    const { ctx, page } = await open({ settings: { quality: q } });
+    await page.waitForTimeout(1500);
+    const st = await page.evaluate(() => ({ q: window.__DC.quality, errors: window.__DC.errors, shadows: window.__DC.renderer.shadowMap.enabled }));
+    assert.strictEqual(st.q, q); assert.deepStrictEqual(st.errors, []); assert.ok(st.shadows);
+    assert.deepStrictEqual(page.errors, []);
+    await ctx.close(); openContexts.delete(ctx);
+  }
+});
+
+console.log(`\n${passed} passed, ${failed} failed`);
+await browser.close(); server.close();
+if (failed) process.exitCode = 1;

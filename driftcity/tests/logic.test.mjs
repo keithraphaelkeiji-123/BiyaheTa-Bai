@@ -88,7 +88,7 @@ test('power oversteer: full throttle and full steer from 20 km/h kicks the rear 
 test('handbrake + steer starts a drift that a player can hold for 4 seconds with throttle and countersteer', () => {
   let held = 0, minK = 999;
   const c = drive(car(55, 2), (t, k) => t < 0.4 ? { steer: 1, handbrake: true, throttle: 0.6 }
-    : { steer: cl(-0.7 + (k.slip + 0.5)), throttle: 1 }, 6, flat, (t, k) => {
+    : { steer: cl(-0.4 + (k.slip + 0.5)), throttle: Math.max(0, Math.min(1, 1 - 2 * (k.slip + 0.5))) }, 6, flat, (t, k) => {
     if (t > 1.5) { if (Math.abs(k.slip) > 0.3 && Math.abs(k.slip) < 0.85) held += dt; minK = Math.min(minK, kmh(k)); }
   });
   assert.ok(held > 4, `held only ${held.toFixed(1)} s`);
@@ -98,7 +98,7 @@ test('handbrake + steer starts a drift that a player can hold for 4 seconds with
 
 test('the drift ends when the player straightens up and lifts', () => {
   const c = drive(car(55, 2), (t, k) => t < 0.4 ? { steer: 1, handbrake: true, throttle: 0.6 }
-    : t < 3 ? { steer: cl(-0.7 + (k.slip + 0.5)), throttle: 1 } : { steer: cl(k.slip * 2), throttle: 0.2 }, 6);
+    : t < 3 ? { steer: cl(-0.4 + (k.slip + 0.5)), throttle: 1 } : { steer: cl(k.slip * 2), throttle: 0.2 }, 6);
   assert.ok(Math.abs(c.slip) < 5 / 57.3, `still ${(c.slip * 57.3).toFixed(0)} deg sideways`);
 });
 

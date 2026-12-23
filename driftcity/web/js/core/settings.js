@@ -1,0 +1,28 @@
+// DRIFT CITY: settings, kept in the browser (localStorage). Bad or missing values fall back to defaults.
+export const DEFAULTS = { quality: 'auto', effects: true, sound: true, volume: 0.8, view: 'chase', assist: true };
+export const QUALITY_NAMES = ['Low', 'Medium', 'High'];
+const KEY = 'driftcity.settings';
+
+export function cleanSettings(s) {
+  const o = { ...DEFAULTS };
+  if (!s || typeof s !== 'object') return o;
+  if (['auto', 0, 1, 2].includes(s.quality)) o.quality = s.quality;
+  for (const k of ['effects', 'sound', 'assist']) if (typeof s[k] === 'boolean') o[k] = s[k];
+  if (typeof s.volume === 'number' && s.volume >= 0 && s.volume <= 1) o.volume = s.volume;
+  if (['chase', 'cockpit'].includes(s.view)) o.view = s.view;
+  return o;
+}
+export function loadSettings(storage = globalThis.localStorage) {
+  try { return cleanSettings(JSON.parse(storage.getItem(KEY))); } catch (e) { return cleanSettings(null); }
+}
+export function saveSettings(s, storage = globalThis.localStorage) {
+  try { storage.setItem(KEY, JSON.stringify(cleanSettings(s))); } catch (e) { /* private mode: not saved */ }
+}
+/** picks a graphics level for this device: phones and tablets medium or low, computers high */
+export function pickQuality(env = {}) {
+  const coarse = env.coarse ?? (typeof matchMedia !== 'undefined' && matchMedia('(pointer: coarse)').matches);
+  const cores = env.cores ?? (typeof navigator !== 'undefined' ? navigator.hardwareConcurrency || 4 : 4);
+  const mem = env.memory ?? (typeof navigator !== 'undefined' ? navigator.deviceMemory || 4 : 4);
+  if (coarse) return cores >= 8 && mem >= 6 ? 1 : 0;
+  return cores >= 4 ? 2 : 1;
+}

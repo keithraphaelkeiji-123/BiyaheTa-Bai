@@ -75,6 +75,8 @@ function step(c, input, dt, world) {
   const drift = Math.atan2(w, Math.max(Math.abs(u), 2));
   let lock = grip;
   if (c.steerIn * drift > 0 && u > 2) lock = Math.min(s.maxSteer, grip + Math.abs(drift));
+  // pulling the handbrake is a deliberate "throw it sideways": let the wheels turn further while it is held
+  if (input.handbrake && u > 2) lock = Math.max(lock, s.maxSteer * 0.38);
   c.steer = c.steerIn * lock;
 
   // ---- gears (automatic) and engine ----
