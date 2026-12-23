@@ -4,6 +4,7 @@
 // and floors have the same size on every building.
 import * as THREE from '../../vendor/three.module.js';
 import { BLOCK, ROAD, WALK, N, HALF, CURB, LANE, PITCH, roadAt } from '../core/city.js';
+import { signalPhase, signalFor } from '../core/signals.js';
 import { rng } from '../core/rng.js';
 
 /** collects quads into one geometry (position, normal, uv, colour) */
@@ -321,11 +322,10 @@ function buildProps(group, city, quality, std, T) {
   let lastPhase = -1;
   /** cycle: north-south green 9 s, amber 2.5 s, all red 1 s, east-west green 9 s, amber 2.5 s, all red 1 s */
   function updateSignals(time) {
-    const t = time % 25, phase = t < 9 ? 0 : t < 11.5 ? 1 : t < 12.5 ? 2 : t < 21.5 ? 3 : t < 24 ? 4 : 5;
+    const phase = signalPhase(time);
     if (phase === lastPhase) return; lastPhase = phase;
     city.signals.forEach((s, i) => {
-      const ns = s.axis === 'z';
-      const state = ns ? (phase === 0 ? 'g' : phase === 1 ? 'a' : 'r') : (phase === 3 ? 'g' : phase === 4 ? 'a' : 'r');
+      const state = signalFor(s.axis, time);
       lampsOf[0].setColorAt(i, state === 'r' ? RED : OFF);
       lampsOf[1].setColorAt(i, state === 'a' ? AMBER : OFF);
       lampsOf[2].setColorAt(i, state === 'g' ? GREEN : OFF);

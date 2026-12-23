@@ -58,7 +58,9 @@ function step(c, input, dt, world) {
   // the ground under the car: grass and dirt grip less than asphalt and drag more
   const surf = world && world.gripAt ? world.gripAt(c.x, c.z) : 1;
   c.surface = surf;
-  const muF = t.muFront * surf, muR = t.muRear * surf;
+  // rain: a wet road grips less everywhere (world.wetGrip, 1 = dry)
+  const wet = world && world.wetGrip ? world.wetGrip : 1;
+  const muF = t.muFront * surf * wet, muR = t.muRear * surf * wet;
 
   // ---- driver: S brakes while rolling forward and reverses once stopped; W brakes while rolling backwards ----
   const tIn = input.throttle || 0, bIn = input.brake || 0;

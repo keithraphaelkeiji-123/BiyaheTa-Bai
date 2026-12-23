@@ -1,5 +1,6 @@
 // DRIFT CITY: settings, kept in the browser (localStorage). Bad or missing values fall back to defaults.
-export const DEFAULTS = { quality: 'auto', effects: true, sound: true, volume: 0.8, view: 'chase', assist: true, time: 'night', minimap: true, scale: 1, fps: 0, showFps: false, rain: true };
+import { WEATHER_MODES } from './weather.js';
+export const DEFAULTS = { quality: 'auto', effects: true, sound: true, volume: 0.8, view: 'chase', assist: true, time: 'night', minimap: true, scale: 1, fps: 0, showFps: false, weather: 'auto', traffic: true };
 export const QUALITY_NAMES = ['Low', 'Medium', 'High'];
 const KEY = 'driftcity.settings';
 
@@ -7,10 +8,12 @@ export function cleanSettings(s) {
   const o = { ...DEFAULTS };
   if (!s || typeof s !== 'object') return o;
   if (['auto', 0, 1, 2].includes(s.quality)) o.quality = s.quality;
-  for (const k of ['effects', 'sound', 'assist', 'minimap', 'showFps', 'rain']) if (typeof s[k] === 'boolean') o[k] = s[k];
+  for (const k of ['effects', 'sound', 'assist', 'minimap', 'showFps', 'traffic']) if (typeof s[k] === 'boolean') o[k] = s[k];
   if (typeof s.scale === 'number' && s.scale >= 0.5 && s.scale <= 1) o.scale = s.scale;
   if ([0, 30, 60].includes(s.fps)) o.fps = s.fps;
   if (['cycle', 'morning', 'noon', 'sunset', 'night'].includes(s.time)) o.time = s.time;
+  if (WEATHER_MODES.includes(s.weather)) o.weather = s.weather;
+  else if (s.rain === false) o.weather = 'clear';   // the Rain switch of versions 0.4 and 0.5
   if (typeof s.volume === 'number' && s.volume >= 0 && s.volume <= 1) o.volume = s.volume;
   if (['chase', 'cockpit'].includes(s.view)) o.view = s.view;
   return o;

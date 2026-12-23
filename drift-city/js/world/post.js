@@ -107,13 +107,14 @@ void main() {
   }
   c *= 1.0 + wet * 0.12;                  // drops catch a little extra light
   vec3 bl = texture2D(tBloom, uv).rgb;
-  c += bl * uBloom;
+  c += min(bl, vec3(6.0)) * uBloom;
   // night: bright neon and lamps throw thin sideways streaks (anamorphic film-lens look)
   if (uStreak > 0.001) {
     vec3 st = vec3(0.0);
     for (int k = 1; k <= 6; k++) {
       float o = float(k) * 0.022, w = 1.0 - float(k) / 7.0;
-      st += (texture2D(tBloom, uv + vec2(o, 0.0)).rgb + texture2D(tBloom, uv - vec2(o, 0.0)).rgb) * w;
+      // (each sample is capped, so your own headlights on a wet road cannot white out the picture)
+      st += (min(texture2D(tBloom, uv + vec2(o, 0.0)).rgb, vec3(1.6)) + min(texture2D(tBloom, uv - vec2(o, 0.0)).rgb, vec3(1.6))) * w;
     }
     c += st * vec3(0.55, 0.6, 1.0) * uStreak * 0.07;
   }
