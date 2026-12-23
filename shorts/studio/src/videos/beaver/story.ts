@@ -87,7 +87,7 @@ export const layersAt = (f: number): { id: number; alpha: number }[] => {
 // ---------------- motion paths (shared with cast.ts) ----------------
 const at = (i: number) => SHOTS[i - 1].a, len = (i: number) => SHOTS[i - 1].b - SHOTS[i - 1].a;
 /** shot 1: the crate's fall, plane to lens */
-export const crate1 = (f: number): V3 => { const u = clamp01((f + 4) / 72), k = u * u * (1.6 - 0.6 * u); return W(lerp(-3.6, 0.25, k), lerp(SKY + 4.6, SKY - 6.6, k), lerp(-17, 11.6, k)); };
+export const crate1 = (f: number): V3 => { const u = clamp01((f + 4) / 72), k = 1 - (1 - u) ** 1.9; return W(lerp(-1.6, 0.3, k), lerp(SKY + 0.6, SKY - 7.6, k), lerp(-3.5, 12.1, k)); };
 /** shot 2: the plane's x at time t */
 export const plane2 = (t: number) => -6 + 11 * (t - 2.1);
 /** a parachute drop: straight down onto the ground point p, touching down at t0 */
@@ -129,41 +129,41 @@ const sway = (f: number, k = 1) => k * 0.012 * Math.sin(f * 0.045);
 const push = (i: number, p: V3, l: V3, rate: number, fov: number, roll = 0) => (f: number) => dolly(p, l, pushK(f, at(i), rate), { fov, roll: roll + sway(f) });
 const go = (i: number, p0: V3, l0: V3, p1: V3, l1: V3, f0: number, f1: number, roll = 0) => (f: number) => { const c = crane(f, at(i), len(i), p0, l0, p1, l1, f0, f1, roll); return { ...c, roll: roll + sway(f) }; };
 const CAMF: ((f: number) => Shot)[] = [
-  (f) => ({ pos: W(0.3 + 0.004 * f, SKY - 8.0, 15.5), look: lerp3(W(-1.5, SKY + 2.4, -12), W(0.2, SKY - 5.6, 6), glide(f / 60)), fov: 52, roll: 0.07 - 0.0016 * f }),
-  (f) => { const x = plane2(T(f)); return { pos: W(x - 3.4 - 0.02 * (f - 64), SKY - 1.6, 24), look: W(x - 1.9, SKY - 2.0, 0), fov: 52, roll: -0.04 }; },
+  (f) => ({ pos: W(0.3 + 0.004 * f, SKY - 8.0, 15.5), look: lerp3(W(-0.6, SKY + 0.6, -3), W(0.2, SKY - 6.6, 6), glide((f + 14) / 60)), fov: 52, roll: 0.07 - 0.0016 * f }),
+  (f) => { const x = plane2(T(f)); return { pos: W(x - 3.4 - 0.02 * (f - 64), SKY - 1.9, 19), look: W(x - 2.3, SKY - 1.7, 0), fov: 52, roll: -0.04 }; },
   push(3, Rm(3, 0.5, 1.6, 1.7), Rm(3, 0.12, 1.62, -2.6), 0.006, 34),
-  go(4, Tn(-9, 7.5, 21), Tn(2, 2.6, -8), Tn(-3.0, 2.4, 12.5), Tn(3.4, 2.0, -4), 48, 42),
+  go(4, Tn(-8, 6.4, 19), Tn(2, 2.4, -8), Tn(-2.0, 1.9, 9.6), Tn(2.6, 1.6, -4), 48, 42),
   go(5, Tn(DAM - 1.6, 1.5, 8.6), Tn(DAM + 0.4, 1.7, 0), Tn(DAM - 0.7, 1.05, 5.6), Tn(DAM + 0.5, 1.2, 0), 46, 46, 0.02),
   go(6, Tn(YARD + 2.6, 2.6, 8.4), Tn(YARD, 1.2, 0), Tn(YARD + 0.9, 1.6, 4.6), Tn(YARD - 0.05, 1.4, 0), 46, 42),
   go(7, W(-46, 46, 92), W(6, 8, -40), W(10, 20, 44), W(4, 6, -60), 50, 46, -0.03),
   go(8, Tr(-3.0, 1.5, 9.6), Tr(0.4, 1.6, 0), Tr(-1.8, 1.7, 6.4), Tr(0.7, 1.7, 0), 48, 44),
-  (f) => { const x = 3000 + mule9(T(f)); return { pos: [x + 4.6 - 0.03 * (f - 463), 1.3, TRAIL[2] + 11.5], look: [x + 0.5, 1.5, TRAIL[2]], fov: 46, roll: 0.02 }; },
+  (f) => { const x = 3000 + mule9(T(f)); return { pos: [x + 4.6 - 0.03 * (f - 463), 1.3, TRAIL[2] + 8.8], look: [x + 0.12, 1.25, TRAIL[2]], fov: 46, roll: 0.02 }; },
   push(10, Tr(PATH + 20.45, 1.5, 2.3), Tr(PATH + 20, 1.42, 0), 0.007, 36),
-  (f) => ({ pos: Tr(PATH + 41.6 + 0.09 * shake(f, 1), 0.9 + 0.06 * shake(f + 5, 1), 8.6 - 0.02 * (f - 535)), look: Tr(PATH + 40.5, 1.75, 0), fov: 50, roll: 0.07 }),
-  go(12, Rm(0, 1.6, 2.0, 3.6), Rm(0, 0, 1.25, -1.6), Rm(0, 0.55, 1.55, 1.7), Rm(0, 0, 1.45, -1.6), 42, 38),
-  (f) => run([{ f: at(13), s: (g) => dolly(Rm(0, 1.25, 1.35, 0.85), Rm(0, 0.6, 1.12, -0.62), pushK(g, at(13), 0.004), { fov: 38 }) }, { f: 680, dur: 14, s: (g) => dolly(Rm(0, 1.1, 1.65, 1.3), Rm(0, 0.12, 1.55, -1.3), pushK(g, 680, 0.004), { fov: 36 }) }], f),
-  (f) => run([{ f: at(14), s: (g) => dolly(Rm(1, -1.5, 1.7, 3.9), Rm(1, 0.1, 1.5, -1.2), pushK(g, at(14), 0.0025), { fov: 46 }) }, { f: 776, dur: 20, s: (g) => dolly(Rm(1, 0.9, 1.2, 3.9), Rm(1, 0, 1.75, -1.0), pushK(g, 776, 0.002), { fov: 50 }) }], f),
+  (f) => ({ pos: Tr(PATH + 41.6 + 0.09 * shake(f, 1), 0.9 + 0.06 * shake(f + 5, 1), 8.6 - 0.02 * (f - 535)), look: Tr(PATH + 40.25, 1.85, 0), fov: 50, roll: 0.07 }),
+  go(12, Rm(0, 1.6, 2.0, 3.6), Rm(0, 0, 1.25, -1.6), Rm(0, 0.5, 1.5, 2.0), Rm(0, 0.05, 1.16, -1.5), 42, 38),
+  (f) => run([{ f: at(13), s: (g) => dolly(Rm(0, 1.25, 1.35, 0.85), Rm(0, 0.6, 1.12, -0.62), pushK(g, at(13), 0.004), { fov: 38 }) }, { f: 680, dur: 14, s: (g) => dolly(Rm(0, 0.9, 1.5, 1.75), Rm(0, 0.12, 1.32, -1.3), pushK(g, 680, 0.004), { fov: 36 }) }], f),
+  (f) => run([{ f: at(14), s: (g) => dolly(Rm(1, -1.5, 1.7, 3.9), Rm(1, 0.1, 1.5, -1.2), pushK(g, at(14), 0.0025), { fov: 46 }) }, { f: 776, dur: 20, s: (g) => dolly(Rm(1, 0.7, 1.4, 4.0), Rm(1, 0, 1.25, -0.6), pushK(g, 776, 0.002), { fov: 50 }) }], f),
   go(15, Rm(2, -1.5, 1.9, 2.7), Rm(2, 0, 1.2, -1), Rm(2, -0.5, 1.6, 1.8), Rm(2, 0.05, 1.3, -1), 40, 36),
-  push(16, Rm(2, 0.5, 1.45, 1.05), Rm(2, 0.12, 1.16, -0.6), 0.005, 42),
+  push(16, Rm(2, 0.28, 1.36, 1.4), Rm(2, 0.12, 1.1, -0.3), 0.005, 33),
   (f) => ({ pos: W(1.0, SKY + 2.2 - 0.004 * (f - 952), 4.4 - 0.008 * (f - 952)), look: W(0.0, SKY + 0.9, 0), fov: 44, roll: 0.06 * Math.sin(f * 0.06) }),
-  (f) => run([{ f: at(18), s: (g) => dolly(Rm(2, 1.5, 1.8, 3.9), Rm(2, 0.1, 1.25, 0), pushK(g, at(18), 0.002), { fov: 42 }) }, { f: 1062, dur: 14, s: (g) => dolly(Rm(2, 0.9, 1.0, 3.9), Rm(2, 0, 0.75, 0.9), pushK(g, 1062, 0.002), { fov: 44, roll: 0.03 }) }], f),
+  (f) => run([{ f: at(18), s: (g) => dolly(Rm(2, 1.2, 1.8, 4.0), Rm(2, 0.05, 1.1, 0.3), pushK(g, at(18), 0.002), { fov: 42 }) }, { f: 1062, dur: 14, s: (g) => dolly(Rm(2, 0.9, 1.0, 3.9), Rm(2, 0, 0.75, 0.9), pushK(g, 1062, 0.002), { fov: 44, roll: 0.03 }) }], f),
   (f) => ({ pos: lerp3(Fd(-3.4, 0.95, 4.6), Fd(1.6, 0.95, 3.9), glide((f - 1128) / 64)), look: lerp3(Fd(-1.4, 0.85, 0), Fd(1.0, 0.85, 0), glide((f - 1128) / 58)), fov: 46, roll: 0.01 }),
   push(20, Fd(1.35, 0.34, 2.25), Fd(1.2, 0.62, 0), 0.0055, 40, -0.03),
   (f) => { const y = dropY(T(f), T_DROP + 0.75); return { pos: Fd(2.4, 1.2, 9.6), look: Fd(0, 1.0 + 0.55 * y, 0), fov: 52, roll: 0.02 }; },
   (f) => { const y = dropY(T(f), T_AGAIN + 0.3); return { pos: Fd(X22 + 1.4, 0.5, 5.4), look: Fd(X22, 0.9 + 0.55 * y, 0), fov: 54, roll: -0.05 }; },
   (f) => { const y = dropY(T(f), T_AGAIN2 + 0.22); return { pos: Fd(X23 - 1.6, 5.6, 6.0), look: Fd(X23, 0.6 + 0.5 * y, 0), fov: 50, roll: 0.06 }; },
-  (f) => run([{ f: at(24), s: (g) => dolly(Fd(-2.0, 1.0, 5.6), Fd(-0.1, 0.8, 0.4), pushK(g, at(24), 0.002), { fov: 44 }) }, { f: 1412, dur: 14, s: (g) => dolly(Fd(1.5, 1.7, 4.4), Fd(0.95, 1.4, 0.6), pushK(g, 1412, 0.004), { fov: 42, roll: 0.02 }) }], f),
+  (f) => run([{ f: at(24), s: (g) => dolly(Fd(-2.0, 1.0, 5.6), Fd(-0.1, 0.8, 0.4), pushK(g, at(24), 0.002), { fov: 44 }) }, { f: 1412, dur: 14, s: (g) => dolly(Fd(1.5, 1.5, 4.4), Fd(0.95, 1.08, 0.6), pushK(g, 1412, 0.004), { fov: 42, roll: 0.02 }) }], f),
   push(25, Fd(0.5, 0.75, 2.9), Fd(0.1, 0.6, 0.4), 0.0055, 38, -0.02),
   go(26, Fd(-1.9, 1.35, 5.6), Fd(0.35, 0.95, 0), Fd(-0.7, 1.0, 3.8), Fd(0.1, 0.65, 0), 46, 44),
   go(27, W(-10, SKY - 20, 62), W(4, SKY - 30, -40), W(6, SKY - 44, 46), W(0, SKY - 52, -60), 52, 56, 0.03),
   go(28, W(0, SKY - 2.0, 15), W(0.4, SKY + 1.0, 0), W(0.9, SKY - 1.0, 12.5), W(0.2, SKY + 0.6, 0), 44, 44, -0.02),
-  go(29, Rm(3, -1.5, 1.35, 2.4), Rm(3, -0.2, 1.0, -1), Rm(3, -0.55, 1.05, 1.0), Rm(3, -0.32, 0.86, -1), 42, 38),
-  push(30, Rm(3, 0.1, 1.15, 1.7), Rm(3, 0.98, 0.8, -1), 0.004, 42),
-  (f) => { const y = dropY(T(f), T_LAND2 + 0.12, 3); return { pos: lerp3(W(-3.6, 1.6, 8.6), W(-1.6, 1.3, 5.4), glide((f - 1886) / 50)), look: W(0, 0.75 + 0.5 * y, 0), fov: 50, roll: -0.02 }; },
-  go(32, W(0.9, 0.55, 5.2), W(-0.2, 0.7, 0), W(1.7, 0.75, 6.4), W(-0.3, 0.6, 0), 50, 52, 0.02),
+  go(29, Rm(3, -1.5, 1.35, 2.4), Rm(3, -0.2, 1.0, -1), Rm(3, -0.5, 1.12, 1.5), Rm(3, -0.3, 0.8, -1), 42, 38),
+  push(30, Rm(3, 0.35, 1.15, 2.1), Rm(3, 0.98, 0.72, -1), 0.004, 40),
+  (f) => { const y = dropY(T(f), T_LAND2 + 0.12, 3); return { pos: lerp3(W(-3.6, 1.6, 8.6), W(-1.0, 1.1, 4.3), glide((f - 1886) / 50)), look: W(0, 0.75 + 0.5 * y, 0), fov: 50, roll: -0.02 }; },
+  go(32, W(0.9, 0.55, 5.2), W(-0.2, 0.7, 0), W(1.0, 0.75, 6.0), W(-0.1, 0.6, 0), 50, 50, 0.02),
   push(33, W(0.45, 1.15, 2.7), W(0.03, 0.7, 0), 0.008, 40),
   push(34, W(-1.5, 0.8, 4.2), W(0, 0.62, 0), 0.004, 42, 0.02),
-  (f) => { const u = glide((f - 2084) / 110); return { pos: lerp3(W(0.45, 0.95, 3.3), W(1.4, 1.5, 8.4), u), look: lerp3(W(0, 0.66, 0), W(0, 1.75, 0), u), fov: lerp(40, 46, u), roll: sway(f) }; },
+  (f) => { const u = glide((f - 2084) / 110); return { pos: lerp3(W(0.45, 1.0, 3.3), W(1.1, 1.25, 6.6), u), look: lerp3(W(0, 0.76, 0), W(0, 1.55, 0), u), fov: lerp(40, 46, u), roll: sway(f) }; },
 ];
 const CAMS: Record<number, Key[]> = Object.fromEntries(CAMF.map((s, i) => [i + 1, [{ f: SHOTS[i].a, s }]]));
 const KICKS: [number, number][] = [[T_LIVED + 0.45, 0.8], [T_PANIC + 0.1, 0.8], [T_POP + 0.5, 0.6], [T_DROP + 0.75, 0.9], [T_AGAIN + 0.3, 0.9], [T_AGAIN2 + 0.22, 0.9], [T_LAND2 + 0.12, 0.9]];

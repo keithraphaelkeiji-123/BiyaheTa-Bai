@@ -207,6 +207,7 @@ export class World {
     for (const [k, g2] of Object.entries(this.sets)) g2.visible = k === s.set;
     for (const g2 of this.refs.nightGlows) g2.visible = s.light === "lamp" || s.light === "night";
     for (const wt of this.refs.waterTex) wt.offset.set((t * 0.004) % 1, (t * 0.0016) % 1);
+    this.refs.zones.near.visible = c.pos[1] < 15;
     // ---- cast + effects + props ----
     const right = V(0, 0, 0).setFromMatrixColumn(cam.matrixWorld, 0);
     const st = stage(id, t, { pos: cam.position, right, sun: sunDir });
