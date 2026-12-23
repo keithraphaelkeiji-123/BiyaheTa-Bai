@@ -147,7 +147,7 @@ const CAMF: ((f: number) => Shot)[] = [
   push(16, Rm(2, 0.28, 1.36, 1.4), Rm(2, 0.12, 1.1, -0.3), 0.005, 33),
   (f) => ({ pos: W(1.0, SKY + 2.2 - 0.004 * (f - 952), 4.4 - 0.008 * (f - 952)), look: W(0.0, SKY + 0.9, 0), fov: 44, roll: 0.06 * Math.sin(f * 0.06) }),
   (f) => run([{ f: at(18), s: (g) => dolly(Rm(2, 1.2, 1.8, 4.0), Rm(2, 0.05, 1.1, 0.3), pushK(g, at(18), 0.002), { fov: 42 }) }, { f: 1062, dur: 14, s: (g) => dolly(Rm(2, 0.9, 1.0, 3.9), Rm(2, 0, 0.75, 0.9), pushK(g, 1062, 0.002), { fov: 44, roll: 0.03 }) }], f),
-  (f) => ({ pos: lerp3(Fd(-3.4, 0.95, 4.6), Fd(1.6, 0.95, 3.9), glide((f - 1128) / 64)), look: lerp3(Fd(-1.4, 0.85, 0), Fd(1.0, 0.85, 0), glide((f - 1128) / 58)), fov: 46, roll: 0.01 }),
+  (f) => ({ pos: lerp3(Fd(-3.2, 0.95, 5.2), Fd(1.3, 0.95, 4.8), glide((f - 1128) / 64)), look: lerp3(Fd(-1.5, 0.85, 0), Fd(0.85, 0.85, 0), glide((f - 1128) / 58)), fov: 46, roll: 0.01 }),
   push(20, Fd(1.35, 0.34, 2.25), Fd(1.2, 0.62, 0), 0.0055, 40, -0.03),
   (f) => { const y = dropY(T(f), T_DROP + 0.75); return { pos: Fd(2.4, 1.2, 9.6), look: Fd(0, 1.0 + 0.55 * y, 0), fov: 52, roll: 0.02 }; },
   (f) => { const y = dropY(T(f), T_AGAIN + 0.3); return { pos: Fd(X22 + 1.4, 0.5, 5.4), look: Fd(X22, 0.9 + 0.55 * y, 0), fov: 54, roll: -0.05 }; },
@@ -163,7 +163,7 @@ const CAMF: ((f: number) => Shot)[] = [
   go(32, W(0.9, 0.55, 5.2), W(-0.2, 0.7, 0), W(1.0, 0.75, 6.0), W(-0.1, 0.6, 0), 50, 50, 0.02),
   push(33, W(0.45, 1.15, 2.7), W(0.03, 0.7, 0), 0.008, 40),
   push(34, W(-1.5, 0.8, 4.2), W(0, 0.62, 0), 0.004, 42, 0.02),
-  (f) => { const u = glide((f - 2084) / 110); return { pos: lerp3(W(0.45, 1.0, 3.3), W(1.1, 1.25, 6.6), u), look: lerp3(W(0, 0.76, 0), W(0, 1.55, 0), u), fov: lerp(40, 46, u), roll: sway(f) }; },
+  (f) => { const u = glide((f - 2084) / 110); return { pos: lerp3(W(0.45, 1.0, 3.3), W(1.0, 1.15, 5.3), u), look: lerp3(W(0, 0.76, 0), W(0.05, 1.32, 0), u), fov: lerp(40, 46, u), roll: sway(f) }; },
 ];
 const CAMS: Record<number, Key[]> = Object.fromEntries(CAMF.map((s, i) => [i + 1, [{ f: SHOTS[i].a, s }]]));
 const KICKS: [number, number][] = [[T_LIVED + 0.45, 0.8], [T_PANIC + 0.1, 0.8], [T_POP + 0.5, 0.6], [T_DROP + 0.75, 0.9], [T_AGAIN + 0.3, 0.9], [T_AGAIN2 + 0.22, 0.9], [T_LAND2 + 0.12, 0.9]];
