@@ -122,13 +122,13 @@ await test('C switches chase and cockpit views: the camera moves inside the car 
   });
   const chase = await where();
   assert.strictEqual(chase.view, 'chase'); assert.ok(chase.along < -4 && chase.up > 1.2, JSON.stringify(chase)); assert.strictEqual(chase.interior, false);
-  await page.keyboard.press('KeyC');
+  await page.keyboard.press('KeyC'); await page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(r)))));
   await until(page, () => window.__DC.cams.view === 'cockpit');
   await page.waitForTimeout(1500);
   const cock = await where();
   assert.ok(Math.abs(cock.along) < 0.8 && Math.abs(cock.side - 0.37) < 0.2 && cock.up > 0.9 && cock.up < 1.3, JSON.stringify(cock));
   assert.ok(cock.interior && cock.label === 'COCKPIT VIEW');
-  await page.keyboard.press('KeyC');
+  await page.keyboard.press('KeyC'); await page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(r)))));
   await until(page, () => window.__DC.cams.view === 'chase');
 });
 
@@ -286,7 +286,7 @@ await test('a handbrake slide leaves skid marks; R clears them', async () => {
 await test('out on the ring road: R puts the car in a ring lane facing along it, and it drives away', async () => {
   const { page } = await open();
   await drive(page);
-  await page.evaluate(() => { const c = window.__DC.car; c.x = 340; c.z = 10; c.yaw = 0.2; });
+  await page.evaluate(() => { const c = window.__DC.car; c.x = 299; c.z = 60; c.yaw = 0.2; });
   await page.keyboard.press('KeyR');
   await page.waitForTimeout(300);
   const r = await car(page);
