@@ -1,5 +1,40 @@
 # DRIFT CITY changelog (newest first)
 
+## 0.12 — The mountain, and a sharp, smooth game on phones
+
+**What changed**
+
+- **Game: a mountain pass** east of the city. Drive through the new gate in the ring road, or fast travel to MOUNTAIN on the map.
+  - 1.7 km of two-lane road with hairpins, climbing 118 m through red, orange and gold trees, with guard rails, reflectors and arrow boards.
+  - At the summit: a round car park to slide in, a car meet, strings of lanterns, a noodle stall and a big red gate.
+- **Game: real slopes.** The car rolls downhill, loses speed going up, and tilts with the road. The camera, shadows, skid marks and sparks follow the hill.
+- **Game: three new missions:** Midnight Touge (a downhill race for two), Mountain Climb (time trial) and Downhill Slide (drift). That makes 12 missions and 36 stars.
+- **Map:** wider, with the mountain on it.
+- **Look:** the mountain is drawn in a colourful, illustrated style, and it runs light: about 200,000 triangles a frame on Low.
+- **Computer drivers** brake for bends and hills, and steer into long curves instead of running wide.
+
+- **Phones: sharper and much faster** (the user reported: laggy, "like no graphics")
+  - Phones now always start on Low, and Low was rebuilt for them: up to 1.75 times finer than before, smooth edges, cheaper surfaces, painted neon glow, and a road you can see at night.
+  - Measured on this machine with a phone-sized screen: about 2.3 times as many frames as the Medium level that many phones got before, with a third more pixels.
+  - Fewer drawing jobs per frame, less data sent to the graphics chip, a lighter rev counter, and no blurred glass behind menus.
+  - Settings > Graphics > Show FPS now also shows the level, the picture size and the graphics chip.
+
+**Bugs found and fixed**
+
+- My mistake in earlier versions: many phones got Medium, which draws the city several times per frame. The game then ran slowly and made the picture blurrier and blurrier to catch up. Now it keeps the picture sharp if blurring does not help, and never goes below the screen's basic sharpness on phones.
+- Low graphics used only a third of a phone screen's real sharpness.
+- Found while building this, before release: computer drivers scraped the rails in long bends; sparks and spray would have appeared at city level, far below the car; the road's lines were jagged in the hairpins.
+
+**Tests**
+
+- 79 logic tests and 40 browser tests pass on this machine. New: the shape of the road, slopes, rails, clean drives up and down, and the summit.
+- GitHub build: see below once it has run.
+
+**Not done / not checked**
+
+- Not tried on a real phone. How the slopes feel was judged with a computer driver.
+- No traffic or people on the mountain yet, and no hills inside the city.
+
 ## 0.11 — Crash damage, real engine sounds, working mirrors, photo mode, much lighter to run
 
 **What changed**

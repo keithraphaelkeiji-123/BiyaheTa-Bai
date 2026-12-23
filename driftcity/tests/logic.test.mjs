@@ -28,6 +28,7 @@ import { createDamage, takeHit, repair, powerLeft, lampBroken, REPAIRS, atRepair
 import { engineLoop, blend, ENGINES, ANCHORS, CYCLES } from '../web/js/core/engine-sound.js';
 import { rangeOf } from '../web/js/world/near.js';
 import { applyLook } from '../web/js/ui/photo.js';
+import { mountain, PASS, SUMMIT } from '../web/js/core/mountain.js';
 import { rng } from '../web/js/core/rng.js';
 import { driveEvent } from './bot.mjs';
 
@@ -243,7 +244,7 @@ test('settings: bad values fall back to safe defaults; phones get low/medium gra
   assert.deepStrictEqual(cleanSettings({ quality: 9, view: 'roof', sound: 'yes', volume: 4 }), DEFAULTS);
   assert.strictEqual(cleanSettings({ quality: 2, view: 'cockpit', assist: false }).view, 'cockpit');
   assert.strictEqual(pickQuality({ coarse: true, cores: 4, memory: 3 }), 0);
-  assert.strictEqual(pickQuality({ coarse: true, cores: 8, memory: 8 }), 1);
+  assert.strictEqual(pickQuality({ coarse: true, cores: 8, memory: 8 }), 0);
   assert.strictEqual(pickQuality({ coarse: false, cores: 8 }), 2);
 });
 
@@ -474,7 +475,7 @@ test('events: on a wet road the same driver still finishes every route with a me
 test('events: start markers and checkpoints are on roads, clear of anything solid', () => {
   for (const ev of EVENTS) for (const p of [ev.start, ...(ev.grid || []), ...ev.gates]) {
     assert.strictEqual(world7.gripAt(p.x, p.z), 1, `${ev.id} is on grass`);
-    assert.strictEqual(world7.heightAt(p.x, p.z), 0, `${ev.id} is on a sidewalk`);
+    if (ev.road !== 'pass' && ev.id !== 'slide') assert.strictEqual(world7.heightAt(p.x, p.z), 0, `${ev.id} is on a sidewalk`);
     for (const k of world7.nearby(p.x, p.z)) assert.ok(k.r !== undefined ? Math.hypot(p.x - k.x, p.z - k.z) > k.r + 1.5 : !(p.x > k.x0 - 1.5 && p.x < k.x1 + 1.5 && p.z > k.z0 - 1.5 && p.z < k.z1 + 1.5), `${ev.id} touches a ${k.kind}`);
   }
 });
@@ -707,8 +708,11 @@ test('fixed: R in the drift lot goes back to its start, inside the zone; times n
 });
 test('auto graphics: a slow device gets fewer pixels; one held at 30 by battery saver gets its sharp picture back', () => {
   const run = (s, fps, secs) => { for (let i = 0; i < fps * secs; i++) s.feed(1 / fps, true); return s.scale; };
-  assert.strictEqual(run(createSmooth(), 60, 10), 1); assert.ok(run(createSmooth(), 20, 30) <= 0.56);
-  assert.strictEqual(run(createSmooth(), 30, 30), 1);
+  assert.strictEqual(run(createSmooth(), 60, 10), 1);
+  // a device limited by its pixels: fewer pixels, more frames; it settles where it is smooth, never under the floor
+  const real = (floor, base) => { const s = createSmooth(floor); for (let i = 0; i < 3000; i++) s.feed(s.scale ** 2 / base, true); return s.scale; };
+  assert.ok(real(0.55, 30) < 1 && real(0.55, 30) > 0.7); assert.strictEqual(real(0.57, 8), 0.57);
+  for (const fps of [30, 20, 12]) assert.strictEqual(run(createSmooth(), fps, 30), 1, 'fewer pixels did not help: stay sharp');
 });
 
 // ---------- version 0.11: damage, engine sound, drawing only what is near, photo looks ----------
@@ -757,6 +761,34 @@ test('drawing only what is near: big things are drawn from further away, High dr
 test('photo looks: noir has no colour, vivid has more, normal changes nothing', () => {
   const px = () => [200, 80, 40, 255], a = px(), b = px(), c = px(); applyLook(a, [0, 1]); applyLook(b, [1.5, 1]); applyLook(c, [1, 1]);
   assert.ok(Math.abs(a[0] - a[2]) < 1e-9 && a[3] === 255); assert.ok(b[0] - b[2] > 160); assert.deepStrictEqual(c, px());
+});
+
+// ---------- version 0.12: the mountain pass ----------
+const pass = mountain();
+test('mountain: the road climbs steadily, never too steep or too tight, and never crosses itself', () => {
+  assert.ok(pass.LENGTH > 1500); assert.ok(pass.pts[0].y < 0.01 && Math.abs(pass.pts.at(-1).y - PASS.H) < 0.01);
+  for (const p of pass.pts) { assert.ok(p.grade > -0.001 && p.grade < 0.12, `grade ${p.grade}`); assert.ok(Math.abs(p.bend) < 1 / 18, `radius ${1 / p.bend}`); }
+  for (let i = 0; i < pass.pts.length; i += 4) for (let j = i + 30; j < pass.pts.length; j += 4) assert.ok(Math.hypot(pass.pts[i].x - pass.pts[j].x, pass.pts[i].z - pass.pts[j].z) > 35);
+});
+test('mountain: the ground meets the road smoothly, is nowhere above it, and trees and rocks stay off it', () => {
+  for (let s = 20; s < pass.LENGTH; s += 5) for (const o of [-5, 0, 5]) { const p = pass.at(s, o); assert.ok(Math.abs(world7.heightAt(p.x, p.z) - p.y) < 0.15); assert.ok(pass.ground(p.x, p.z) < p.y + 0.3); assert.strictEqual(world7.gripAt(p.x, p.z), 1); }
+  for (const t of [...pass.trees, ...pass.rocks]) { const n = pass.nearest(t.x, t.z); assert.ok(!n || n.dist > PASS.W / 2 + 3); assert.ok(!pass.onSummit(t.x, t.z, 3)); }
+  assert.ok(pass.trees.length > 1200); assert.strictEqual(world7.gradAt(0, 40), null, 'the city is flat');
+});
+test('slopes are real: a car rolls downhill by itself, climbs slower than on the flat, and tilts with the road', () => {
+  const W = { heightAt: world7.heightAt, gripAt: world7.gripAt, gradAt: world7.gradAt }, run = (s, dir, input, v, secs) => { const p = pass.at(s), c = createVehicle({ ...CARS.rondo, assist: 1 }, { x: p.x, z: p.z, yaw: dir > 0 ? p.yaw : p.yaw + Math.PI }); c.y = p.y; c.vx = Math.sin(c.yaw) * v; c.vz = Math.cos(c.yaw) * v; for (let i = 0; i < secs * 60; i++) updateVehicle(c, input, 1 / 60, W); return c; };
+  let steep = 0; for (let s = 200; s < 1500; s += 10) if (pass.at(s).grade > pass.at(steep).grade && Math.abs(pass.at(s).bend) < 0.004) steep = s;
+  assert.ok(run(steep, -1, {}, 3, 4).speed > 4.5, 'rolls faster and faster downhill'); assert.ok(run(steep, 1, {}, 3, 2.5).speed < 1.5, 'and slows down uphill');
+  const up = run(steep, 1, { throttle: 1 }, 10, 2), down = run(steep, -1, { throttle: 1 }, 10, 2); assert.ok(down.speed > up.speed + 2.5, `${up.speed} up, ${down.speed} down`);
+  assert.ok(up.climb > 0.04 && down.climb < -0.04); assert.ok(Math.abs(up.y - world7.heightAt(up.x, up.z)) < 0.2, 'the wheels stay on the road');
+  const c = run(steep, 1, { brake: 1 }, 6, 0.4); for (let i = 0; i < 300 && c.speed > 0.2; i++) updateVehicle(c, { brake: 1 }, 1 / 60, W); const x = c.x, z = c.z;
+  for (let i = 0; i < 180; i++) updateVehicle(c, {}, 1 / 60, W); assert.ok(Math.hypot(c.x - x, c.z - z) < 0.2, 'once stopped it stays where it is');
+});
+test('mountain: rails hold a car at 100 km/h; R puts you back in your lane facing the same way; every route drives clean', () => {
+  const W = { heightAt: world7.heightAt, gripAt: world7.gripAt, gradAt: world7.gradAt, collide: c => collideCar(c, world7.nearby) };
+  for (let s = 100; s < 1700; s += 80) for (const side of [-1, 1]) { const p = pass.at(s), c = createVehicle({ ...CARS.raiden, assist: 1 }, { x: p.x, z: p.z, yaw: p.yaw + side * 0.7 }); c.vx = Math.sin(c.yaw) * 28; c.vz = Math.cos(c.yaw) * 28; for (let i = 0; i < 90; i++) updateVehicle(c, { throttle: 1 }, 1 / 60, W); const n = pass.nearest(c.x, c.z, true); assert.ok(n.dist < PASS.W / 2 + 1.6 || pass.onSummit(c.x, c.z), `through the rail at ${s}`); }
+  for (const s of [60, 700, 1500]) for (const dir of [1, -1]) { const p = pass.at(s, 4), yaw = dir > 0 ? p.yaw + 0.5 : p.yaw + Math.PI - 0.5, r = worldSpot(world7, p.x, p.z, yaw), n = pass.nearest(r.x, r.z); assert.ok(n.dist < 3 && Math.cos(r.yaw - (dir > 0 ? p.yaw : p.yaw + Math.PI)) > 0.9 && n.d * dir < 0); }
+  for (const id of ['climb', 'touge']) assert.strictEqual(driveEvent(eventById(id), CARS.rondo, world7).hits, 0, id);
 });
 
 console.log(`\n${passed} passed, ${failed} failed`);

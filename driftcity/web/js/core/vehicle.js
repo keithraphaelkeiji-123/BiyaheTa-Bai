@@ -24,6 +24,7 @@ export function createVehicle(spec, at = {}) {
     pitch: 0, roll: 0, pitchV: 0, rollV: 0,
     speed: 0, forward: 0, slip: 0, rearSlide: 0, wheelSpin: 0, frontSpin: 0, rearSpin: 0,
     throttle: 0, braking: 0, handbrake: false, reversing: false,
+    climb: 0, bank: 0,           // the slope under the car: nose up, left side up (radians)
     impact: 0, hit: null, power: 1, surface: 1, nos: 1, boosting: false   // the nitro bottle, 0..1
   };
 }
@@ -153,6 +154,11 @@ function step(c, input, dt, world) {
   let Fy = Fyr + Fyf * cs + Fxf * sn;
   const torque = c.a * (Fyf * cs + Fxf * sn) - c.b * Fyr;
 
+  // on a slope the car's weight pulls it downhill
+  const grad = world && world.gradAt ? world.gradAt(c.x, c.z) : null, up = grad ? grad[0] * fx + grad[1] * fz : 0, side = grad ? grad[0] * lx + grad[1] * lz : 0;
+  if (grad) { const k = m * G / Math.sqrt(1 + up * up + side * side); Fx -= k * up; Fy -= k * side; }
+  c.climb += (Math.atan(up) - c.climb) * Math.min(1, dt * 14); c.bank += (Math.atan(side) - c.bank) * Math.min(1, dt * 14);
+
   // nitro (if fitted): a push from behind while the bottle lasts; it refills slowly, and quickly while drifting
   const lvN = s.nitro || 0;
   c.boosting = lvN > 0 && !!input.nitro && throttle > 0.1 && !c.reversing && c.nos > 0 && u > 1;
@@ -193,6 +199,7 @@ function step(c, input, dt, world) {
   // ride height follows the ground under the wheels (curbs, ramps)
   if (world && world.heightAt) {
     const h = (world.heightAt(c.x + fx * c.a, c.z + fz * c.a) + world.heightAt(c.x - fx * c.b, c.z - fz * c.b)) / 2;
+    if (grad) c.y += (grad[0] * c.vx + grad[1] * c.vz) * dt;   // (follow the slope exactly; the line below only smooths kerbs)
     c.y += (h - c.y) * Math.min(1, dt * 14);
   }
 }

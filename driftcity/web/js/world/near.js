@@ -9,7 +9,7 @@ import * as THREE from '../../vendor/three.module.js';
 export const rangeOf = (size, quality) => Math.min(900, [60, 90, 130][quality] + size * [34, 50, 70][quality]);
 
 export function createNear(quality, maxFar = Infinity) {
-  const sets = [], cam = new THREE.PerspectiveCamera(), fr = new THREE.Frustum(), pm = new THREE.Matrix4(), ball = new THREE.Sphere(), last = new THREE.Vector3(1e9, 0, 0), dir = new THREE.Vector3(), was = new THREE.Vector3();
+  const singles = [], sets = [], cam = new THREE.PerspectiveCamera(), fr = new THREE.Frustum(), pm = new THREE.Matrix4(), ball = new THREE.Sphere(), last = new THREE.Vector3(1e9, 0, 0), dir = new THREE.Vector3(), was = new THREE.Vector3();
   let lastFov = 0, close = 60;
   const api = {
     sets,
@@ -23,7 +23,15 @@ export function createNear(quality, maxFar = Infinity) {
       sets.push({ im, n, m, c, x, y, z, r, range: Math.min(maxFar, rangeOf(size, quality)) });
     },
     /** adds every instanced mesh in a group, except the ones marked userData.live (they change on their own) */
-    addAll(group) { group.traverse(o => { if (o.isInstancedMesh && !o.userData.live) api.add(o); }); },
+    addAll(group) { group.traverse(o => {
+        if (o.userData.live) return;
+        if (o.isInstancedMesh) { api.add(o); return; }
+        // single small things (a bench, a planter, a ring of the sculpture): switched off when far away
+        if (!o.isMesh) return; if (!o.geometry.boundingSphere) o.geometry.computeBoundingSphere();
+        const b = o.geometry.boundingSphere, p = new THREE.Vector3(); if (b.radius > 9) return;
+        o.updateWorldMatrix(true, false); p.copy(b.center).applyMatrix4(o.matrixWorld); singles.push({ o, x: p.x, z: p.z, range: Math.min(maxFar, rangeOf(b.radius * 1.6, quality)) });
+      });
+    },
     /** is something at (x, z), r metres big, worth drawing? (as of the last update; for moving things) */
     sees(x, z, r = 3, range = 280) {
       const d = Math.hypot(x - last.x, z - last.z); if (d < close) return true; if (d > range) return false;
@@ -39,6 +47,7 @@ export function createNear(quality, maxFar = Infinity) {
       cam.position.copy(camera.position).addScaledVector(dir, -5); cam.quaternion.copy(camera.quaternion); cam.updateMatrixWorld();
       fr.setFromProjectionMatrix(pm.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse));
       const px = last.x, pz = last.z;
+      for (const s of singles) s.o.visible = Math.hypot(s.x - px, s.z - pz) < s.range;
       for (const s of sets) {
         const A = s.im.instanceMatrix.array, C = s.c && s.im.instanceColor.array; let k = 0;
         for (let i = 0; i < s.n; i++) {

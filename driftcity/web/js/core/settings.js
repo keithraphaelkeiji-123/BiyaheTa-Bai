@@ -28,11 +28,11 @@ export function loadSettings(storage = globalThis.localStorage) {
 export function saveSettings(s, storage = globalThis.localStorage) {
   try { storage.setItem(KEY, JSON.stringify(cleanSettings(s))); } catch (e) { /* private mode: not saved */ }
 }
-/** picks a graphics level for this device: phones and tablets medium or low, computers high */
+/** picks a graphics level for this device: phones and tablets always Low (sharp and smooth beats extra effects on a
+ * small screen; Medium can be chosen by hand), computers medium or high */
 export function pickQuality(env = {}) {
   const coarse = env.coarse ?? (typeof matchMedia !== 'undefined' && matchMedia('(pointer: coarse)').matches);
   const cores = env.cores ?? (typeof navigator !== 'undefined' ? navigator.hardwareConcurrency || 4 : 4);
-  const mem = env.memory ?? (typeof navigator !== 'undefined' ? navigator.deviceMemory || 4 : 4);
-  if (coarse) return cores >= 8 && mem >= 6 ? 1 : 0;
+  if (coarse) return 0;
   return cores >= 4 ? 2 : 1;
 }

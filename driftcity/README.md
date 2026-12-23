@@ -21,11 +21,12 @@ It is built in stages:
 - **0.4** adds rain, headlight beams, a lit elevated expressway, hands on the wheel and crash sparks.
 
 - **0.5** adds rain on the camera lens, tyre spray, neon light streaks and live car reflections.
-- **Stage 8, first part (0.11, this version)** adds crash damage with repair spots, an engine sound for each car, working mirrors, photo mode, and draws only what you can see.
+- **0.12 (this version)** adds the mountain pass, real slopes and three missions.
+- **Stage 8, first part (0.11)** added crash damage with repair spots, an engine sound for each car, working mirrors, photo mode, and draws only what you can see.
 - **Stage 7 (0.10)** added races against computer rivals, nine missions with stars, ranks, nitro, a shop, fast travel, body kits and a new design for every screen.
 - **Stages 3 to 6 (0.9)** added six events with medals, traffic and people, tuning parts and selling cars, and changing weather with wet grip.
 
-Later stages add hills and an Android app.
+Later stages add an Android app.
 
 ## Play it
 
@@ -95,7 +96,7 @@ the rear out (power oversteer).
   cars are merged into a few meshes, and the player car's ~140 parts are merged into about 35 meshes. A frame is
   about 100 draw calls on Low (measured), about 165 on Medium including the shadow pass.
 
-  There are three graphics levels, picked automatically (phones Low or Medium, computers High) or chosen in
+  There are three graphics levels, picked automatically (phones Low, computers Medium or High) or chosen in
   Settings:
 
   | Level | Shadows | Reflections | Glow and colour grading |
@@ -133,6 +134,8 @@ driftcity/
     js/core/events.js       the nine missions: routes, rules, medals, prizes
     js/core/racers.js       the race rivals and their computer driver
     js/core/progress.js     stars, ranks and bonuses
+    js/core/mountain.js     the mountain: road line, ground height, slopes, rails
+    js/world/mountain3d.js  the mountain in 3D
     js/core/damage.js       crash damage and the repair spots
     js/core/engine-sound.js the engine of each car, made in code
     js/world/near.js        draws only what is near or in view

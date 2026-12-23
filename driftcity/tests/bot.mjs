@@ -7,8 +7,8 @@ import { createRacers, driverInput } from '../web/js/core/racers.js';
 
 /** rivals: true to race against them (kind 'race') */
 export function driveEvent(ev, spec, w, wet = 1, rivals = false) {
-  const race = rivals && ev.rivals ? createRacers(ev, { heightAt: w.heightAt, gripAt: w.gripAt, nearby: w.nearby, wetGrip: wet }) : null;
-  const world = { heightAt: w.heightAt, gripAt: w.gripAt, wetGrip: wet, collide: c => { collideCar(c, w.nearby); if (race) race.collide(c); } };
+  const race = rivals && ev.rivals ? createRacers(ev, { heightAt: w.heightAt, gripAt: w.gripAt, gradAt: w.gradAt, nearby: w.nearby, wetGrip: wet }) : null;
+  const world = { heightAt: w.heightAt, gripAt: w.gripAt, gradAt: w.gradAt, wetGrip: wet, collide: c => { collideCar(c, w.nearby); if (race) race.collide(c); } };
   const c = createVehicle({ ...spec, assist: 1 }, ev.start), run = startEvent(ev); run.phase = 'run';
   let hits = 0, t = 0; const splits = [];
   while (t < 300 && run.phase !== 'done') {

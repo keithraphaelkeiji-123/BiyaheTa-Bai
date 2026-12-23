@@ -104,7 +104,7 @@ export function createEventsUi(game) {
       b.innerHTML = `<span>${ev.name}</span><span class="stars">${starRow(starsOf(save, ev.id))}</span><small>${s ? 'Best ' + valueText(ev, s.best) + (s.lap ? ' · lap ' + timeText(s.lap) : '') : 'Not driven yet'}</small>`;
       b.onclick = () => { chosen = ev.id; fillList(onStart); }; box.appendChild(b);
     }
-    const ev = eventById(chosen); game.picture($('mPic'), { lot: 'lot', ringrace: 'ring', ring: 'ring', harbour: 'harbour', duel: 'night', zigzag: 'sunset', downtown: 'downtown', midnight: 'drift' }[ev.id] || 'race');
+    const ev = eventById(chosen); game.picture($('mPic'), { lot: 'lot', ringrace: 'ring', ring: 'ring', harbour: 'harbour', duel: 'night', zigzag: 'sunset', downtown: 'downtown', midnight: 'drift', touge: 'mountain', climb: 'mountain', slide: 'mountain' }[ev.id] || 'race');
     $('mDesc').textContent = ev.desc; $('mGoals').textContent = goals(ev); $('mPrize').textContent = `First prize $${fmt(ev.prize[0])}`;
     $('missionStart').onclick = () => onStart(ev.id);
     const n = totalStars(save), r = rankAt(n); $('eventCount').textContent = `${RANKS[r].name}  ★ ${n}/${MAX_STARS}` + (RANKS[r + 1] ? ` · next rank at ${RANKS[r + 1].stars}` : '');

@@ -80,7 +80,8 @@ export function createOutskirts(seed = 3) {
   const B = RING_OUT + 1.2, C = C0;
   const T = 0.8;
   colliders.push({ x0: -C, x1: C, z0: B, z1: B + T, kind: 'barrier' });                              // north
-  colliders.push({ x0: B, x1: B + T, z0: -C, z1: C, kind: 'barrier' }, { x0: -B - T, x1: -B, z0: -C, z1: C, kind: 'barrier' });
+  for (const [z0, z1] of [[-C, -9], [9, C]]) colliders.push({ x0: B, x1: B + T, z0, z1, kind: 'barrier' });   // east, with the gate to the mountain pass
+  colliders.push({ x0: -B - T, x1: -B, z0: -C, z1: C, kind: 'barrier' });
   colliders.push({ x0: -C, x1: -HARBOUR.gate, z0: -B - T, z1: -B, kind: 'barrier' }, { x0: HARBOUR.gate, x1: C, z0: -B - T, z1: -B, kind: 'barrier' });
   // corner barriers: posts along the outer arc
   const barrierArcs = [];

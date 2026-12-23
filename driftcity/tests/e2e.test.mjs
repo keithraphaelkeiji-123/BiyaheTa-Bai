@@ -405,7 +405,7 @@ await test('rain: fast tyres on a wet road throw spray; High graphics: the car p
 
 await test('event: start from the list, countdown holds the car, checkpoints, finish with a medal and money, retry', async () => {
   const { page } = await open();
-  await page.click('#btnEvents'); assert.strictEqual(await page.locator('.mRow').count(), 3);
+  await page.click('#btnEvents'); assert.strictEqual(await page.locator('.mRow').count(), 4);
   await page.click('#missionTabs [data-k=time]'); await page.click('#eventList [data-id=downtown]'); await page.click('#missionStart');
   await until(page, () => window.__DC.state === 'driving' && window.__DC.events.run);
   await page.evaluate(() => { window.__DC_INPUT = { throttle: 1 }; });
@@ -562,7 +562,7 @@ await test('map: fast travel moves the car; customize: body kit, rims and tint a
   const l = await look(); assert.deepStrictEqual([l.kit, l.rim, l.tint], ['race', 'mesh', 'blue']);
   await page.click('#cReset'); assert.strictEqual(await look(), undefined); await page.click('#btnGarageBack');
   await drive(page); await page.keyboard.press('KeyM');
-  const at = await page.evaluate(() => { const m = document.getElementById('mapBig'), w = m.clientWidth, h = m.clientHeight, k = Math.min(w / 690, h / 845); return [(w - 690 * k) / 2 + 345 * k, (h - 845 * k) / 2 + 745 * k]; });
+  const at = await page.evaluate(() => { const m = document.getElementById('mapBig'), w = m.clientWidth, h = m.clientHeight, k = Math.min(w / 1355, h / 845); return [(w - 1355 * k) / 2 + 1010 * k, (h - 845 * k) / 2 + 745 * k]; });
   await page.click('#mapBig', { position: { x: at[0], y: at[1] } }); assert.strictEqual(await page.textContent('#mapName'), 'Harbour');
   await page.click('#btnTravel'); const c = await car(page); assert.ok(c.z < -320 && await page.isHidden('#mapScreen'));
   assert.deepStrictEqual(page.errors, []);
@@ -633,6 +633,18 @@ await test('photo mode inside a Claude artifact: SAVE hands the picture to Claud
   await drive(page); await page.keyboard.press('Escape'); await page.click('#btnPhoto'); await page.click('#phTake'); await page.waitForSelector('#phDone:not(.hidden)'); await page.click('#phSave');
   await until(page, () => window.__saved); const [name, type, size] = await page.evaluate(() => window.__saved);
   assert.ok(name === 'drift-city.jpg' && type === 'image/jpeg' && size > 5000); assert.deepStrictEqual(page.errors, []);
+});
+
+await test('mountain: fast travel to the summit, the car and camera stand on the hill, and it drives down the pass', async () => {
+  const { page } = await open(); await drive(page); await page.keyboard.press('KeyM');
+  const at = await page.evaluate(() => { const m = document.getElementById('mapBig'), w = m.clientWidth, h = m.clientHeight, k = Math.min(w / 1355, h / 845); return [(w - 1355 * k) / 2 + 160 * k, (h - 845 * k) / 2 + 299 * k]; });
+  await page.click('#mapBig', { position: { x: at[0], y: at[1] } }); assert.strictEqual(await page.textContent('#mapName'), 'Mountain'); await page.click('#btnTravel'); await page.waitForTimeout(800);
+  const top = await page.evaluate(() => { const D = window.__DC; return [D.car.y, D.camera.position.y, D.model.root.position.y]; }); assert.ok(top.every(y => y > 117), top.join());
+  await page.evaluate(() => { const D = window.__DC, p = D.city.pass.at(900); Object.assign(D.car, { x: p.x, z: p.z, y: p.y, yaw: p.yaw + Math.PI, vx: -Math.sin(p.yaw) * 6, vz: -Math.cos(p.yaw) * 6 }); });
+  await until(page, () => window.__DC.car.climb < -0.03 && window.__DC.model.root.rotation.x > 0.03);
+  const y = await page.evaluate(() => window.__DC.car.y); await until(page, y => window.__DC.car.y < y - 1, y); assert.ok(await page.evaluate(() => { const D = window.__DC, p = D.camera.position; return p.y > D.city.heightAt(p.x, p.z) + 0.5; }));
+  assert.ok(await page.evaluate(() => window.__DC.renderer.info.render.triangles) < 420000);
+  assert.deepStrictEqual(page.errors, []);
 });
 
 console.log(`\n${passed} passed, ${failed} failed`);

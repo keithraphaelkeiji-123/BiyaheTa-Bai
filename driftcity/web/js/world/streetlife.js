@@ -3,6 +3,7 @@
 // of paper lanterns hanging over some streets. Where everything stands is planned in core/city.js (city.props);
 // here it is only drawn. Each kind is one shape drawn many times (instancing).
 import * as THREE from '../../vendor/three.module.js';
+import { surface } from './materials.js';
 import { rng } from '../core/rng.js';
 import { CURB, roadAt, ROAD, N } from '../core/city.js';
 
@@ -27,7 +28,7 @@ export function buildStreetLife(scene, city, quality) {
   const group = new THREE.Group(); group.name = 'streetlife'; scene.add(group);
   const glow = { value: 0.2 }, shadows = quality >= 1, rand = rng(71);
   // one material for everything: parts marked as glowing shine in their own colour at night
-  const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.55, metalness: 0.15 });
+  const mat = surface(quality, { vertexColors: true, roughness: 0.55, metalness: 0.15 });
   mat.onBeforeCompile = sh => {
     sh.uniforms.uLit = glow;
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float aGlow; varying float vGlow;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvGlow = aGlow;');

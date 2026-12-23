@@ -41,6 +41,8 @@ import { createCameras } from './camera/cameras.js';
 import { rankAt, totalStars, RANKS } from './core/progress.js';
 import { TINTS } from './core/save.js';
 import { fireworks } from './ui/fireworks.js';
+import { buildMountain } from './world/mountain3d.js';
+import { SUMMIT } from './core/mountain.js';
 import { createNear } from './world/near.js';
 import { createMirrors } from './world/mirrors.js';
 import { createRepairs3d } from './world/repairs3d.js';
@@ -72,9 +74,10 @@ const TITLE_SPOT = { x: 0.6, z: 14, yaw: 0.62 + Math.PI };  // sideways across t
 async function boot() {
   // ---- renderer ----
   const canvas = $('view');
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: quality >= 1, powerPreference: 'high-performance' });
-  const smooth = createSmooth();   // with Auto graphics the picture gets a little softer instead of slower (see the loop)
-  const pixelRatio = () => Math.min(devicePixelRatio || 1, [1, 1.5, 2][quality]) * settings.scale * smooth.scale;
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+  // Low draws up to 1.75 times the page's own pixels: phone screens are so fine that one to one looks blurry
+  const dprMax = [1.75, 1.5, 2][quality], smooth = createSmooth(devicePixelRatio >= 1.5 ? Math.max(0.55, 1 / Math.min(devicePixelRatio, dprMax)) : 0.55);   // with Auto graphics the picture gets a little softer instead of slower (see the loop)
+  const pixelRatio = () => Math.min(devicePixelRatio || 1, dprMax) * settings.scale * smooth.scale;
   renderer.setPixelRatio(pixelRatio());
   renderer.setSize(innerWidth, innerHeight, false);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -83,6 +86,8 @@ async function boot() {
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(62, innerWidth / innerHeight, 0.1, 3500);
   G.renderer = renderer;
+  // the name of the graphics chip, shown with the FPS (helps to find out why a device is slow)
+  const gpuName = (() => { try { const gl = renderer.getContext(), e = gl.getExtension('WEBGL_debug_renderer_info'); return String(gl.getParameter(e ? e.UNMASKED_RENDERER_WEBGL : gl.RENDERER)).replace(/^ANGLE \(|\)$|Direct3D.*|OpenGL.*/g, '').slice(0, 48); } catch (e) { return ''; } })();
 
   progress(0.1, 'Planning the streets…'); await frame();
   const city = createWorld(7);
@@ -97,6 +102,7 @@ async function boot() {
   const neon = buildNeon(scene, city, quality);
   progress(0.6, 'Paving the ring road and the harbour…'); await frame();
   const outskirts3d = buildOutskirts(scene, city, T, quality);
+  const mountain3d = buildMountain(scene, city, T, quality);
   const streetlife = buildStreetLife(scene, city, quality);
   progress(0.72, 'Parking the cars…'); await frame();
   const parked3d = buildParked(scene, CARS.rondo, city.parked, quality);
@@ -111,7 +117,7 @@ async function boot() {
   scene.add(model.root);
   let car = createVehicle(spec, TITLE_SPOT);
   const weather = createWeather(settings.weather);
-  const world = { heightAt: city.heightAt, gripAt: city.gripAt, get wetGrip() { return wetGrip(weather); }, collide: c => { collideCar(c, city.nearby); traffic.collide(c); if (events.race) events.race.collide(c); }, nearby: city.nearby };
+  const world = { heightAt: city.heightAt, gripAt: city.gripAt, gradAt: city.gradAt, get wetGrip() { return wetGrip(weather); }, collide: c => { collideCar(c, city.nearby); traffic.collide(c); if (events.race) events.race.collide(c); }, nearby: city.nearby };
   // the rivals of a race: simple car models, made when the race starts
   let rivalCars = [];
   function setRivals(race) {
@@ -141,17 +147,17 @@ async function boot() {
   if (!settings.traffic) traffic.setActive(false);
   const traffic3d = createTraffic3d(scene, traffic, quality);
   const peds = createPeds(city, { count: [20, 44, 80][quality] }), peds3d = createPeds3d(scene, peds, quality);
-  const events3d = createEvents3d(scene);
+  const events3d = createEvents3d(scene, city);
   const lampLights = createLampLights(scene, city, quality), groundShadows = createGroundShadows(scene, traffic);
   const garage = createGarage(renderer, quality);
   const damage = createDamage(), repairs3d = createRepairs3d(scene);
   // draw only what can be seen: everything that stands still in the city
-  const near = createNear(quality); for (const g of [world3d.group, streetlife.group, parked3d, scene.getObjectByName('outskirts')]) if (g) near.addAll(g);
+  const near = createNear(quality); for (const g of [world3d.group, streetlife.group, parked3d, scene.getObjectByName('outskirts'), mountain3d.group]) if (g) near.addAll(g);
 
   let hour = TITLE_HOUR, lampsNow = 0;
   const applySky = () => {
     const s = weatherSky(skyAt(hour), weather); sky.set(s); lampsNow = s.lamps;
-    world3d.setNight(s.lamps); outskirts3d.setNight(s.lamps); neon.setNight(s.lamps); streetlife.setNight(s.lamps); model.setNight(s.lamps); for (const r of rivalCars) r.model.setNight(s.lamps);
+    world3d.setNight(s.lamps); outskirts3d.setNight(s.lamps); mountain3d.setNight(s.lamps); neon.setNight(s.lamps); streetlife.setNight(s.lamps); model.setNight(s.lamps); for (const r of rivalCars) r.model.setNight(s.lamps);
     renderer.toneMappingExposure = s.exposure;
     return s;
   };
@@ -216,7 +222,7 @@ async function boot() {
   function placeCar(s) {
     tyres.clear(); traffic.makeRoom(s.x, s.z);
     Object.assign(car, { x: s.x, z: s.z, yaw: s.yaw, vx: 0, vz: 0, r: 0, steer: 0, steerIn: 0, gear: 1, reversing: false, pitch: 0, roll: 0, pitchV: 0, rollV: 0, rearSlide: 0 });
-    car.y = city.heightAt(s.x, s.z);
+    car.y = city.heightAt(s.x, s.z); { const g = city.gradAt(s.x, s.z), f = Math.sin(s.yaw), k = Math.cos(s.yaw); car.climb = g ? Math.atan(g[0] * f + g[1] * k) : 0; car.bank = g ? Math.atan(g[0] * k - g[1] * f) : 0; }
     Object.assign(drift, createDrift());
     cams.snap();
   }
@@ -241,7 +247,7 @@ async function boot() {
   $('mapBig').onclick = e => { const p = minimap.placeAt($('mapBig'), e.offsetX, e.offsetY); if (p) pickPlace(p); };
   $('btnTravel').onclick = () => {
     if (events.run) return;
-    placeCar(place.lot ? { x: place.x, z: place.z, yaw: 0 } : resetSpot(city, ...place.to));
+    placeCar(place.summit ? { x: SUMMIT.x - 14, z: SUMMIT.z + 6, yaw: -0.5 } : place.lot ? { x: place.x, z: place.z, yaw: 0 } : resetSpot(city, ...place.to));
     if (settings.traffic) traffic.reset(car.x, car.z); peds.reset(car.x, car.z);
     setPaused(false); toast($('mapName').textContent);
   };
@@ -528,31 +534,33 @@ async function boot() {
 
   // ---- HUD: round rev gauge, speed, gear, money, drift score, challenge ----
   const gc = $('gaugeCanvas'), gctx = gc.getContext('2d');
-  let gaugeKey = '';
+  let gaugeKey = '', dialKey = ''; const dial = document.createElement('canvas');
   function drawGauge() {
     const size = gc.clientWidth || 180, dpr = Math.min(2, devicePixelRatio || 1);
     if (gc.width !== Math.round(size * dpr)) { gc.width = gc.height = Math.round(size * dpr); gaugeKey = ''; }
     const red = spec.engine.redline, rpm = Math.min(car.rpm, red * 1.02);
-    const key = Math.round(rpm / 40) + '|' + gc.width; if (key === gaugeKey) return; gaugeKey = key;
-    const S = gc.width, c = S / 2, R = S * 0.44, g = gctx;
-    g.clearRect(0, 0, S, S);
-    const a0 = Math.PI * 0.72, a1 = Math.PI * 2.28, maxK = Math.ceil(red / 1000) + 1, ang = v => a0 + (a1 - a0) * v / (maxK * 1000);
-    g.lineCap = 'round';
-    g.lineWidth = S * 0.035; g.strokeStyle = 'rgba(10,8,20,0.55)'; g.beginPath(); g.arc(c, c, R, a0, a1); g.stroke();
-    g.strokeStyle = 'rgba(255,255,255,0.9)'; g.lineWidth = S * 0.012; g.beginPath(); g.arc(c, c, R + S * 0.02, a0, ang(red * 0.85)); g.stroke();
-    g.strokeStyle = '#ff2b3a'; g.lineWidth = S * 0.04; g.beginPath(); g.arc(c, c, R, ang(red * 0.85), ang(maxK * 1000)); g.stroke();
-    g.font = `italic 800 ${S * 0.085}px sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
-    for (let k = 0; k <= maxK; k++) {
-      const a = ang(k * 1000), hot = k * 1000 >= red * 0.85;
-      g.strokeStyle = hot ? '#ff2b3a' : '#fff'; g.lineWidth = S * 0.012;
-      g.beginPath(); g.moveTo(c + Math.cos(a) * (R - S * 0.03), c + Math.sin(a) * (R - S * 0.03)); g.lineTo(c + Math.cos(a) * (R + S * 0.03), c + Math.sin(a) * (R + S * 0.03)); g.stroke();
-      g.fillStyle = hot ? '#ff4a55' : '#fff';
-      g.fillText(String(k), c + Math.cos(a) * (R - S * 0.11), c + Math.sin(a) * (R - S * 0.11));
+    const key = Math.round(rpm / 60) + '|' + red + '|' + gc.width; if (key === gaugeKey) return; gaugeKey = key;
+    const S = gc.width, c = S / 2, R = S * 0.44, maxK = Math.ceil(red / 1000) + 1, a0 = Math.PI * 0.72, a1 = Math.PI * 2.28, ang = v => a0 + (a1 - a0) * v / (maxK * 1000);
+    if (dialKey !== red + '|' + S) {   // the dial itself is painted once, not in every frame
+      dialKey = red + '|' + S; dial.width = dial.height = S; const g = dial.getContext('2d');
+      g.lineCap = 'round';
+      g.lineWidth = S * 0.035; g.strokeStyle = 'rgba(10,8,20,0.55)'; g.beginPath(); g.arc(c, c, R, a0, a1); g.stroke();
+      g.strokeStyle = 'rgba(255,255,255,0.9)'; g.lineWidth = S * 0.012; g.beginPath(); g.arc(c, c, R + S * 0.02, a0, ang(red * 0.85)); g.stroke();
+      g.strokeStyle = '#ff2b3a'; g.lineWidth = S * 0.04; g.beginPath(); g.arc(c, c, R, ang(red * 0.85), ang(maxK * 1000)); g.stroke();
+      g.font = `italic 800 ${S * 0.085}px sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
+      for (let k = 0; k <= maxK; k++) {
+        const a = ang(k * 1000), hot = k * 1000 >= red * 0.85;
+        g.strokeStyle = hot ? '#ff2b3a' : '#fff'; g.lineWidth = S * 0.012;
+        g.beginPath(); g.moveTo(c + Math.cos(a) * (R - S * 0.03), c + Math.sin(a) * (R - S * 0.03)); g.lineTo(c + Math.cos(a) * (R + S * 0.03), c + Math.sin(a) * (R + S * 0.03)); g.stroke();
+        g.fillStyle = hot ? '#ff4a55' : '#fff';
+        g.fillText(String(k), c + Math.cos(a) * (R - S * 0.11), c + Math.sin(a) * (R - S * 0.11));
+      }
     }
+    const g = gctx; g.clearRect(0, 0, S, S); g.drawImage(dial, 0, 0); g.lineCap = 'round';
     // the sweep: a glowing arc up to the current revs
     const grd = g.createLinearGradient(0, S, S, 0); grd.addColorStop(0, '#20d8ff'); grd.addColorStop(0.7, '#ff3fa4'); grd.addColorStop(1, '#ff2b3a');
-    g.strokeStyle = grd; g.lineWidth = S * 0.03; g.shadowColor = '#ff3fa4'; g.shadowBlur = S * 0.04;
-    g.beginPath(); g.arc(c, c, R, a0, ang(rpm)); g.stroke(); g.shadowBlur = 0;
+    g.strokeStyle = grd; g.globalAlpha = 0.3; g.lineWidth = S * 0.06; g.beginPath(); g.arc(c, c, R, a0, ang(rpm)); g.stroke(); g.globalAlpha = 1; g.lineWidth = S * 0.03;
+    g.beginPath(); g.arc(c, c, R, a0, ang(rpm)); g.stroke();
   }
   const elSpeed = $('speed'), elGear = $('gear'), elDrift = $('drift'), elPts = $('driftPts'), elMult = $('driftMult');
   const elClock = $('clock'), elMoney = $('money'), elChT = $('chTarget'), elChC = $('chCurrent');
@@ -641,7 +649,7 @@ async function boot() {
     if (settings.fps) { const each = 1 / settings.fps; budget += dt; since += dt; if (budget < each - 0.002) return; budget = Math.max(0, Math.min(each, budget - each)); dt = since; since = 0; }
     if (smooth.feed(dt, settings.quality === 'auto' && settings.fps !== 30 && G.state === 'driving' && !paused)) { renderer.setPixelRatio(pixelRatio()); resize(); }
     input.poll();
-    fpsN++; fpsT += dt; if (fpsT > 1) { G.fps = fpsN / fpsT; fpsN = 0; fpsT = 0; if (settings.showFps) $('fps').textContent = Math.round(G.fps) + ' FPS'; }
+    fpsN++; fpsT += dt; if (fpsT > 1) { G.fps = fpsN / fpsT; fpsN = 0; fpsT = 0; if (settings.showFps) $('fps').textContent = `${Math.round(G.fps)} FPS · ${QUALITY_NAMES[wantQ]} · ${canvas.width}×${canvas.height} · ${gpuName}`; }
     dt = Math.min(0.1, dt);
     time += dt;
     const running = G.state === 'driving' && !paused;
@@ -689,7 +697,7 @@ async function boot() {
     sky.uniforms.uTime.value = time;
     lampLights.update(car, lampsNow); groundShadows.update(car, G.state !== 'garage');
     world3d.updateSignals(lightClock);
-    if (G.state !== 'garage') { const inCar = mirrors && G.state === 'driving' && cams.view === 'cockpit' && !photo.on; near.update(camera, inCar ? 120 : 60); traffic3d.update(time, skyNow.night, near); repairs3d.group.visible = G.state === 'driving' && !events.run; if (inCar) mirrors.render(model, [model.root, rain.lines, spray.points, sparks.points]); peds3d.group.visible = events3d.group.visible = G.state === 'driving'; if (G.state === 'driving') { peds3d.update(weather.rain); events3d.update(events.run, time); } }
+    if (G.state !== 'garage') { const inCar = mirrors && G.state === 'driving' && cams.view === 'cockpit' && !photo.on; near.update(camera, inCar ? 120 : 60); mountain3d.update(camera); traffic3d.update(time, skyNow.night, near); repairs3d.group.visible = G.state === 'driving' && !events.run; if (inCar) mirrors.render(model, [model.root, rain.lines, spray.points, sparks.points]); peds3d.group.visible = events3d.group.visible = G.state === 'driving'; if (G.state === 'driving') { peds3d.update(weather.rain); events3d.update(events.run, time); } }
     outskirts3d.update(time, dt);
     if (G.state !== 'garage') rain.update(dt, camera.position, G.state === 'driving' ? car.vx : 0, G.state === 'driving' ? car.vz : 0, skyNow.night);
     sky.follow(model.root.position);

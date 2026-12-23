@@ -245,3 +245,6 @@ button.blue { background: linear-gradient(180deg, #2f7bff, #1553d8); border-colo
   h3 { margin: .6vh 0 .2vh; }
   .seg button { padding: 5px 8px; font-size: 11px; }
 }
+
+/* phones: no blurred glass behind the menus (it is slow there) */
+body.touch .screen { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
