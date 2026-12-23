@@ -26,7 +26,8 @@
 **Tests**
 
 - 75 logic tests and 39 browser tests pass on this machine. New: damage, repair spots, engine sounds, photo mode, mirrors, and a limit on how much is drawn.
-- GitHub build: see below once it has run.
+- GitHub build of the game: passed (run 51333897142).
+- Build: the browser tests now run on 10 GitHub machines at once instead of 3, and an older run stops when a newer version arrives.
 
 **Not done / not checked**
 
