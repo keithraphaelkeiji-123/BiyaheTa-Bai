@@ -108,7 +108,7 @@ export function createSky(scene, renderer, quality) {
       uniforms.uMoon.value.fromArray(sky.moonDir).normalize();
       uniforms.uTop.value.fromArray(sky.top); uniforms.uMid.value.fromArray(sky.mid); uniforms.uHorizon.value.fromArray(sky.horizon);
       uniforms.uSunCol.value.fromArray(sky.sunColor);
-      uniforms.uStars.value = sky.night; uniforms.uDay.value = sky.day;
+      uniforms.uStars.value = sky.stars ?? sky.night; uniforms.uDay.value = sky.day;
       // the main light: the sun by day, the moon (dim and blue) at night, blended through dusk
       const sunUp = Math.max(0, Math.min(1, sky.sunDir[1] / 0.06));
       if (sunUp > 0.02) { lightDir.fromArray(sky.sunDir); sun.color.fromArray(sky.sunColor); sun.intensity = sky.sunIntensity * sunUp; }
@@ -117,6 +117,8 @@ export function createSky(scene, renderer, quality) {
       scene.fog.color.fromArray(sky.horizon).multiplyScalar(0.95);
       // night haze: the glow of the city hangs in the air, closer in
       scene.fog.near = 160 - 100 * sky.night; scene.fog.far = fogFar - 330 * sky.night;
+      // fog weather: the far end of the street disappears
+      if (sky.fog) { scene.fog.near *= 1 - 0.92 * sky.fog; scene.fog.far += (105 - scene.fog.far) * sky.fog; }
       bandMat.color.setRGB(0.36, 0.35, 0.34).multiplyScalar(0.25 + 0.75 * sky.day);
       floorMat.color.setRGB(0.23, 0.23, 0.22).multiplyScalar(0.25 + 0.75 * sky.day);
       const glow = sky.lamps;

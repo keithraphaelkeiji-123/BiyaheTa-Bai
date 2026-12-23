@@ -19,6 +19,8 @@ export function createRain(scene, quality) {
     lines,
     set on(v) { lines.visible = !!v; },
     get on() { return lines.visible; },
+    /** how hard it rains, 0..1: fewer and fainter drops in light rain */
+    set amount(a) { lines.visible = a > 0.03; geo.setDrawRange(0, Math.round(N * Math.min(1, 0.25 + a * 0.75)) * 2); mat.opacity = 0.14 + a * 0.24; },
     /** camera position, car velocity, night 0..1 (rain is lit by the city at night, greyer by day) */
     update(dt, cam, vx, vz, night) {
       if (!lines.visible) return;
@@ -49,7 +51,7 @@ export function createSparks(scene) {
   geo.setAttribute('color', new THREE.BufferAttribute(col, 3).setUsage(THREE.DynamicDrawUsage));
   geo.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 1e5);
   const pts = new THREE.Points(geo, new THREE.PointsMaterial({ size: 0.12, vertexColors: true, toneMapped: false, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
-  pts.frustumCulled = false; pts.name = 'sparks'; scene.add(pts);
+  pts.visible = false; pts.frustumCulled = false; pts.name = 'sparks'; scene.add(pts);
   let next = 0, lastHit = 0;
   return {
     points: pts,
@@ -68,6 +70,7 @@ export function createSparks(scene) {
           p.vx = c.vx / sp * 3 + (Math.random() - 0.5) * 7; p.vy = 1 + Math.random() * 4; p.vz = c.vz / sp * 3 + (Math.random() - 0.5) * 7;
         }
       }
+      pts.visible = parts.some(p => p.life < p.max);   // nothing flying: nothing to draw
       for (let i = 0; i < N; i++) {
         const p = parts[i];
         if (p.life >= p.max) { pos[i * 3 + 1] = -50; continue; }
@@ -103,7 +106,7 @@ export function createSpray(scene, quality) {
   geo.setAttribute('color', new THREE.BufferAttribute(col, 3).setUsage(THREE.DynamicDrawUsage));
   geo.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 1e5);
   const pts = new THREE.Points(geo, new THREE.PointsMaterial({ size: 0.9, map: softDot(), vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
-  pts.frustumCulled = false; pts.name = 'spray'; scene.add(pts);
+  pts.visible = false; pts.frustumCulled = false; pts.name = 'spray'; scene.add(pts);
   let next = 0, carry = 0;
   return {
     on: true, points: pts,
@@ -127,6 +130,7 @@ export function createSpray(scene, quality) {
           p.vz = c.vz * keep + sz * side * (0.6 + Math.random()) + (Math.random() - 0.5) * 1.5;
         }
       } else carry = 0;
+      pts.visible = parts.some(p => p.life < p.max);
       const r = 0.07 + night * 0.05, g = 0.075 + night * 0.02, b = 0.085 + night * 0.04;
       for (let i = 0; i < N; i++) {
         const p = parts[i];

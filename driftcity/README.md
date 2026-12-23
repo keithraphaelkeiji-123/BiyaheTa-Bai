@@ -4,7 +4,7 @@ A 3D open-world driving and drifting game for the browser (computers and phones,
 It is built in stages:
 
 - **Stage 1** was the foundation: a downtown city, one detailed car (the Rondo S2), real car physics and two camera views.
-- **Stage 2 (this version)** adds:
+- **Stage 2** added:
   - day and night, with lit windows, street lamps and headlights
   - a ring highway with long curves, link roads across a grass belt, and a harbour district
   - skid marks, tyre smoke and grass that grips less
@@ -20,7 +20,10 @@ It is built in stages:
 
 - **0.4** adds rain, headlight beams, a lit elevated expressway, hands on the wheel and crash sparks.
 
-Later stages add events, traffic, weather and more.
+- **0.5** adds rain on the camera lens, tyre spray, neon light streaks and live car reflections.
+- **Stages 3 to 6 (0.9, this version)** add six events with medals, traffic and people, tuning parts and selling cars, and changing weather with wet grip.
+
+Later stages add missions, car damage, hills and an Android app.
 
 ## Play it
 
@@ -45,6 +48,7 @@ Later stages add events, traffic, weather and more.
 | Steer | A D or ← → | ◀ ▶ | left stick |
 | Handbrake | SPACE | HAND BRAKE | A or X |
 | Change camera | C (or V) | 🎥 | Y |
+| Start the event you stopped at | E or Enter | START | B |
 | Map | M | 🗺 | |
 | Reset car onto the nearest road (anywhere, including the ring) | R | ↺ | Back/Select |
 | Pause | ESC (or P) | ❚❚ | Start |
@@ -123,6 +127,16 @@ driftcity/
     js/world/neon.js        neon signs and their light streaks on the road
     js/world/wet.js         wet mirror roads (a mirror camera drawn each frame)
     js/world/garage.js      the garage showroom and the car pictures
+    js/core/events.js       the six events: routes, rules, medals, prizes
+    js/core/signals.js      the traffic light timetable
+    js/core/traffic.js      computer cars: lanes, lights, right of way, crashes, near misses
+    js/core/peds.js         people walking and jumping clear
+    js/core/upgrades.js     tuning parts, neon, selling
+    js/core/weather.js      clear, rain, storm, fog; how wet the road is
+    js/ui/events-ui.js      event list, countdown, timer, arrow, result
+    js/world/events3d.js    start markers and checkpoint gates
+    js/world/traffic3d.js   draws the traffic (one draw per kind of car)
+    js/world/peds3d.js      draws the people and their umbrellas
     js/world/rain.js        rain streaks round the camera, sparks from crashes, tyre spray on wet roads
     js/world/car-reflect.js live street reflections on the car (High graphics)
     js/world/city3d.js      builds the 3D city from the plan
@@ -148,13 +162,13 @@ GitHub runs both on every change (`.github/workflows/driftcity.yml`).
 
 ## Known limitations (honest list)
 
-- There is no traffic or pedestrians yet: the streets are empty apart from parked cars (Stage 4).
-- The wet roads are always wet (the city "after rain"), with no rain falling yet (Stage 6). On Low graphics they are painted streaks, not real reflections.
+- Traffic stays on the city grid and the ring road; it does not use the link roads or the harbour. The streets are cleared during events.
+- People always jump clear. You can't hit them, on purpose.
+- Real reflections on wet roads need Medium or High graphics. On Low they are painted streaks.
 - The cars are made in code, so they are simpler than a studio's 3D car models. Car names and designs are original, not real brands.
 - There's no QUIT button: a web page can't close itself, so it would be a fake button.
-- No weather yet (Stage 6). Night street light on the road is painted glow, not real light, so it does not light up the car body.
+- Night street light on the road is painted glow, not real light, so it does not light up the car body.
 - The far hills and skyline are scenery: you cannot drive there. The world ends at the ring barrier and the harbour walls.
-- One car. The garage, money, upgrades and paint shop are later stages. Nothing is saved except the settings.
 - Car damage is not shown, only bumps and sounds.
 - The car and city are made in code, not by a 3D artist. They look clean and detailed for a browser game, but
   not like a big studio game such as Forza or GTA.
@@ -169,10 +183,10 @@ GitHub runs both on every change (`.github/workflows/driftcity.yml`).
    settings.
 2. **Driving feel and the world (done):** day/night, street lights, ring highway, harbour, skid marks and
    smoke, grass grip, minimap and map. (Hills with real slopes need slope physics: moved to a later stage.)
-3. Drift scoring and events: drift points, combos, time trials, checkpoints.
-4. Traffic and life: AI cars that follow lanes and traffic lights, pedestrians on sidewalks.
-5. Garage and economy: money, more cars, upgrades, paint.
-6. Weather: rain (wet grip), fog.
+3. **Drift scoring and events (done):** drift points, combos, time trials, checkpoint rushes, drift trials, medals.
+4. **Traffic and life (done):** AI cars that follow lanes and traffic lights, near misses, people on sidewalks.
+5. **Garage and economy (done):** money, five cars, tuning parts, paint finishes, neon, selling.
+6. **Weather (done):** clear, rain and storm (wet grip), fog.
 7. Save system, progression and missions.
 8. Polish: damage, better sound, menus, performance on phones.
 9. Release: game websites, Android app.

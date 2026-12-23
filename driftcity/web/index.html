@@ -46,6 +46,7 @@
   </div>
   <nav class="mainMenu">
     <button id="btnDrive" class="hot"><svg viewBox="0 0 24 24"><path d="M4 18 L4 8 L9 5 L20 9 L20 18 Z M7 12 h8" fill="none" stroke="currentColor" stroke-width="2"/></svg>PLAY<span class="chev">›</span></button>
+    <button id="btnEvents"><svg viewBox="0 0 24 24"><path d="M5 3 v18 M5 4 h14 l-3 4 3 4 H5" fill="none" stroke="currentColor" stroke-width="2.2"/></svg>EVENTS</button>
     <button id="btnGarage"><svg viewBox="0 0 24 24"><path d="M3 14 l2-5 h14 l2 5 v4 h-3 v-2 H6 v2 H3 Z" fill="currentColor"/></svg>GARAGE</button>
     <button id="btnCustom"><svg viewBox="0 0 24 24"><path d="M4 20 l7-7 M14 4 a4 4 0 0 0 5 6 l-3 3 -6-6 3-3 Z M6 4 l14 14" fill="none" stroke="currentColor" stroke-width="2"/></svg>CUSTOMIZE</button>
     <button id="btnSettingsTitle"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2 v3 M12 19 v3 M2 12 h3 M19 12 h3 M5 5 l2 2 M17 17 l2 2 M19 5 l-2 2 M7 17 l-2 2" stroke="currentColor" stroke-width="2.4"/></svg>SETTINGS</button>
@@ -66,13 +67,16 @@
   <div id="challenge"><b>🏆 Drift Challenge</b><span>Score: <em id="chTarget">25,000</em></span><span>Current: <em id="chCurrent">0</em></span></div>
   <div id="drift" class="hidden"><div class="word">DRIFT!</div><div class="pts"><span id="driftPts">+0</span><span id="driftMult" class="mult">x1</span></div></div>
   <div id="driftNote" class="hidden"></div>
+  <button id="eventPrompt" class="hidden"></button>
+  <div id="eventHud" class="hidden"><svg id="evArrow" viewBox="0 0 24 24"><path d="M12 2 L20 20 L12 15.5 L4 20 Z" fill="#ffcf3a" stroke="#1a1020" stroke-width="1.4"/></svg><div><div id="evTime">0:00.00</div><div id="evInfo"></div></div><div id="evWarn" class="hidden">BACK TO THE ZONE!</div></div>
+  <div id="countdown" class="hidden"></div>
   <div id="sideButtons">
     <button id="tMap" class="round small" aria-label="Map"><svg viewBox="0 0 24 24"><path d="M3 6 l6-2 6 2 6-2 v14 l-6 2 -6-2 -6 2 Z M9 4 v14 M15 6 v14" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
     <button id="tCam" class="round small" aria-label="Change camera"><svg viewBox="0 0 24 24"><rect x="3" y="7" width="13" height="10" rx="2" fill="currentColor"/><path d="M16 11 l5-3 v8 l-5-3 Z" fill="currentColor"/></svg></button>
     <button id="tReset" class="round small" aria-label="Reset car"><svg viewBox="0 0 24 24"><path d="M5 12 a7 7 0 1 0 2-5 M5 4 v4 h4" fill="none" stroke="currentColor" stroke-width="2.4"/></svg></button>
   </div>
   <div id="gauge"><canvas id="gaugeCanvas"></canvas><div id="speed">0</div><div id="unit">KM/H</div><div id="gear">N</div></div>
-  <div id="hint">W/S gas and brake · A/D steer · SPACE handbrake · C camera · M map · R reset · ESC pause</div>
+  <div id="hint">W/S gas and brake · A/D steer · SPACE handbrake · C camera · E event · M map · R reset · ESC pause</div>
 </div>
 
 <!-- touch controls -->
@@ -93,7 +97,9 @@
       <button id="btnReset">RESET CAR</button>
       <button id="btnView">CHANGE VIEW</button>
     </div>
+    <button id="btnQuitEvent" class="hidden">QUIT EVENT</button>
     <div class="row">
+      <button id="btnEventsPause">EVENTS</button>
       <button id="btnMap">MAP</button>
       <button id="btnHowPause">HOW TO DRIFT</button>
     </div>
@@ -114,13 +120,17 @@
     <p id="gClass" class="small"></p>
     <div id="gStats"></div>
     <p id="gDesc" class="small"></p>
+    <div class="row gRow"><button id="gTune">TUNE</button><button id="gSell">Sell</button></div>
     <button id="gAction" class="buy">SELECT</button>
   </aside>
   <aside id="cPanel" class="hidden">
+    <h3>Tuning parts</h3><div id="cParts"></div>
     <h3>Paint</h3><div id="cPaint" class="swatches"></div>
+    <h3>Finish</h3><div id="cFinish" class="seg"><button data-v="gloss">GLOSS</button><button data-v="metal">METAL</button><button data-v="matte">MATTE</button></div>
     <h3>Rims</h3><div id="cRims" class="swatches"></div>
     <h3>Wing</h3><div id="cWing" class="seg"><button data-v="gt">GT WING</button><button data-v="duck">LIP</button><button data-v="none">NONE</button></div>
-    <p class="small">Changes are free and saved straight away.</p>
+    <h3>Under-car neon</h3><button id="cGlowBuy"></button><div id="cGlow" class="swatches"></div>
+    <p class="small">Paint, finish, rims and wings are free. Everything is saved straight away.</p>
   </aside>
   <div id="gStrip"></div>
 </div>
@@ -143,7 +153,7 @@
     </section>
     <section data-tab="controls" class="tab">
       <div class="cols">
-        <div><h3>Keyboard</h3><p><kbd>W</kbd> gas · <kbd>S</kbd> brake/reverse</p><p><kbd>A</kbd> <kbd>D</kbd> steer · <kbd>SPACE</kbd> handbrake</p><p><kbd>C</kbd> camera · <kbd>M</kbd> map · <kbd>R</kbd> reset · <kbd>ESC</kbd> pause</p></div>
+        <div><h3>Keyboard</h3><p><kbd>W</kbd> gas · <kbd>S</kbd> brake/reverse</p><p><kbd>A</kbd> <kbd>D</kbd> steer · <kbd>SPACE</kbd> handbrake</p><p><kbd>C</kbd> camera · <kbd>E</kbd> start event · <kbd>M</kbd> map · <kbd>R</kbd> reset · <kbd>ESC</kbd> pause</p></div>
         <div><h3>Touch</h3><p>◀ ▶ steer · pedals: gas and brake</p><p>(!) handbrake · top: pause, map, camera, reset</p><h3>Controller</h3><p>Triggers gas/brake · stick steer · A handbrake · Y camera</p></div>
       </div>
     </section>
@@ -156,7 +166,10 @@
       <label>Time of day
         <select id="setTime"><option value="night">Always night (neon)</option><option value="cycle">Day and night (24 min day)</option><option value="morning">Always morning</option><option value="noon">Always noon</option><option value="sunset">Always sunset</option></select>
       </label>
-      <label>Rain <input type="checkbox" id="setRain"></label>
+      <label>Weather
+        <select id="setWeather"><option value="auto">Changing</option><option value="clear">Always clear</option><option value="rain">Always rain</option><option value="storm">Always storm</option><option value="fog">Always fog</option></select>
+      </label>
+      <label>Traffic <input type="checkbox" id="setTraffic"></label>
       <label>Minimap <input type="checkbox" id="setMinimap"></label>
       <label>Start in view <select id="setView"><option value="chase">Chase (behind)</option><option value="cockpit">Cockpit (inside)</option></select></label>
     </section>
@@ -179,9 +192,27 @@
         <p>Points come from angle × speed. Link slides together and the multiplier climbs to ×5. When the chain ends you bank the points and earn 1 coin per 10 points. Hitting something loses the chain.</p>
         <h3>Drift Challenge</h3>
         <p>Bank one chain worth the target score to win a cash prize. The next target is bigger.</p>
+        <h3>In the rain</h3>
+        <p>A wet road grips 15% less: brake earlier. It is also easier to slide.</p>
       </div>
     </div>
     <button id="btnHowBack" class="primary">BACK</button>
+  </div>
+</div>
+
+<!-- events: the list, and the result of a run -->
+<div id="events" class="screen">
+  <div class="menu wide">
+    <header class="tabHead"><b>🏁 EVENTS <small id="eventCount"></small></b><button id="btnEventsBack" class="round" aria-label="Close">✕</button></header>
+    <div id="eventList"></div>
+  </div>
+</div>
+<div id="result" class="screen">
+  <div class="menu wide resultBox">
+    <div id="resMedal"></div>
+    <h2 id="resTitle"></h2>
+    <p id="resName"></p><p id="resValue"></p><p id="resCoins"></p><p id="resGoals" class="small"></p>
+    <div class="row"><button id="btnRetry">RETRY</button><button id="btnContinue" class="primary">CONTINUE</button></div>
   </div>
 </div>
 

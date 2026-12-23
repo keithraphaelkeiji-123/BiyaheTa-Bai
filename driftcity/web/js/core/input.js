@@ -5,10 +5,11 @@ export function createInput(onAction) {
   const keys = new Set();
   const touch = { left: false, right: false, gas: false, brake: false, hand: false };
   const KEYMAP = { KeyW: 'gas', ArrowUp: 'gas', KeyS: 'brake', ArrowDown: 'brake', KeyA: 'left', ArrowLeft: 'left', KeyD: 'right', ArrowRight: 'right', Space: 'hand' };
-  const ACTIONS = { KeyC: 'camera', KeyV: 'camera', KeyR: 'reset', Escape: 'pause', KeyP: 'pause', KeyM: 'map' };
+  const ACTIONS = { KeyC: 'camera', KeyV: 'camera', KeyR: 'reset', Escape: 'pause', KeyP: 'pause', KeyM: 'map', KeyE: 'use', Enter: 'use' };
   addEventListener('keydown', e => {
     if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT')) return;
     if (KEYMAP[e.code]) { keys.add(KEYMAP[e.code]); e.preventDefault(); }
+    if (e.code === 'Enter' && e.target && e.target.tagName === 'BUTTON') return;   // Enter on a button presses it
     if (ACTIONS[e.code] && !e.repeat) { onAction(ACTIONS[e.code]); e.preventDefault(); }
   });
   addEventListener('keyup', e => { if (KEYMAP[e.code]) keys.delete(KEYMAP[e.code]); });
@@ -40,7 +41,8 @@ export function createInput(onAction) {
         const rt = p.buttons[7] ? p.buttons[7].value : 0, lt = p.buttons[6] ? p.buttons[6].value : 0;
         throttle = Math.max(throttle, rt); brake = Math.max(brake, lt);
         if ((p.buttons[0] && p.buttons[0].pressed) || (p.buttons[2] && p.buttons[2].pressed)) handbrake = true;
-        const now = { cam: p.buttons[3] && p.buttons[3].pressed, pause: p.buttons[9] && p.buttons[9].pressed, reset: p.buttons[8] && p.buttons[8].pressed };
+        const now = { cam: p.buttons[3] && p.buttons[3].pressed, pause: p.buttons[9] && p.buttons[9].pressed, reset: p.buttons[8] && p.buttons[8].pressed, use: p.buttons[1] && p.buttons[1].pressed };
+        if (now.use && !padPrev.use) onAction('use');
         if (now.cam && !padPrev.cam) onAction('camera');
         if (now.pause && !padPrev.pause) onAction('pause');
         if (now.reset && !padPrev.reset) onAction('reset');

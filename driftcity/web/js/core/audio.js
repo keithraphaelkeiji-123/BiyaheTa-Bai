@@ -2,7 +2,7 @@
 // revs and gets louder and brighter with throttle, tyre squeal while sliding, wind at speed and a crunch on
 // impacts. Starts after the first tap/key (browsers only allow sound after the player does something).
 export function createAudio() {
-  let ctx = null, master = null, eng = null, squeal = null, wind = null, rainNode = null, rainOn = false, enabled = true, volume = 0.8;
+  let ctx = null, master = null, eng = null, squeal = null, wind = null, rainNode = null, rainOn = 0, enabled = true, volume = 0.8;
   function noiseBuffer(c, secs = 2) {
     const b = c.createBuffer(1, c.sampleRate * secs, c.sampleRate), d = b.getChannelData(0);
     for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
@@ -52,17 +52,39 @@ export function createAudio() {
     s.connect(lp); lp.connect(g); g.connect(master); s.start(); s.stop(t + 0.5);
   }
   let lastImpact = 0;
+  /** a short clean tone (countdown, checkpoints, medals) */
+  function beep(freq, len = 0.16) {
+    if (!ctx || !enabled) return;
+    const o = ctx.createOscillator(), g = ctx.createGain(), t = ctx.currentTime; o.type = 'triangle'; o.frequency.value = freq;
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.2, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + len);
+    o.connect(g); g.connect(master); o.start(); o.stop(t + len + 0.02);
+  }
+  /** another driver's horn: two notes together, quieter further away */
+  function horn(dist) {
+    if (!ctx || !enabled) return;
+    const v = 0.12 / (1 + dist / 12), t = ctx.currentTime, g = ctx.createGain(); g.gain.setValueAtTime(v, t); g.gain.setValueAtTime(v, t + 0.32); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.4); g.connect(master);
+    for (const f of [392, 494]) { const o = ctx.createOscillator(); o.type = 'sawtooth'; o.frequency.value = f; const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 1500; o.connect(lp); lp.connect(g); o.start(); o.stop(t + 0.42); }
+  }
+  /** thunder: a long low rumble that rolls away */
+  function thunder() {
+    if (!ctx || !enabled) return;
+    const s = ctx.createBufferSource(); s.buffer = noiseBuffer(ctx, 4); const lp = ctx.createBiquadFilter(); lp.type = 'lowpass';
+    const g = ctx.createGain(), t = ctx.currentTime; lp.frequency.setValueAtTime(420, t); lp.frequency.exponentialRampToValueAtTime(70, t + 3.4);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.7, t + 0.08); g.gain.setValueAtTime(0.35, t + 0.5); g.gain.linearRampToValueAtTime(0.5, t + 0.8); g.gain.exponentialRampToValueAtTime(0.0001, t + 3.8);
+    s.connect(lp); lp.connect(g); g.connect(master); s.start(); s.stop(t + 4);
+  }
   return {
-    start,
+    start, beep, horn, thunder,
     get enabled() { return enabled; },
     set enabled(v) { enabled = !!v; if (master) master.gain.value = enabled ? volume : 0; },
     set volume(v) { volume = v; if (master && enabled) master.gain.value = volume; },
-    set rain(v) { rainOn = !!v; },
+    /** how hard it rains, 0..1 */
+    set rain(v) { rainOn = Number(v) || 0; },
     /** call every frame with the car state; inside = cockpit view (engine louder, wind quieter) */
     update(c, paused, inside) {
       if (!ctx) return;
       const t = ctx.currentTime, sm = 0.05;
-      if (rainNode) rainNode.gain.setTargetAtTime(rainOn ? (inside ? 0.07 : 0.045) : 0, t, 0.3);
+      if (rainNode) rainNode.gain.setTargetAtTime(rainOn * (inside ? 0.09 : 0.065), t, 0.3);
       if (paused) { eng.g.gain.setTargetAtTime(0, t, 0.05); squeal.g.gain.setTargetAtTime(0, t, 0.05); wind.g.gain.setTargetAtTime(0, t, 0.05); return; }
       const f = c.rpm / 60 * 2;   // a four-cylinder fires twice per turn
       eng.o1.frequency.setTargetAtTime(f, t, sm); eng.o2.frequency.setTargetAtTime(f, t, sm); eng.o3.frequency.setTargetAtTime(f / 2, t, sm);

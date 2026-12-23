@@ -33,7 +33,7 @@ async function test(name, fn) {
   openContexts.clear();
 }
 
-/** Opens the game (low graphics and half resolution unless asked: fast in software 3D) and waits for the title screen. */
+/** Opens the game with empty streets and steady rain, so tests repeat exactly, unless asked otherwise (low graphics and half resolution unless asked: fast in software 3D) and waits for the title screen. */
 async function open(opts = {}) {
   const ctx = await browser.newContext({ viewport: opts.viewport || { width: 1024, height: 600 }, hasTouch: !!opts.touch, isMobile: !!opts.touch });
   openContexts.add(ctx);
@@ -43,7 +43,7 @@ async function open(opts = {}) {
   page.on('pageerror', e => page.errors.push(e.message));
   page.on('console', m => { if (m.type() === 'error') page.errors.push(m.text()); });
   page.on('request', r => page.requests.push(r.url()));
-  await page.addInitScript(s => { if (!localStorage.getItem('driftcity.settings')) localStorage.setItem('driftcity.settings', JSON.stringify(s)); }, { quality: 0, scale: 0.5, ...(opts.settings || {}) });
+  await page.addInitScript(s => { if (!localStorage.getItem('driftcity.settings')) localStorage.setItem('driftcity.settings', JSON.stringify(s)); }, { quality: 0, scale: 0.5, traffic: false, weather: 'rain', ...(opts.settings || {}) });
   await page.goto(URL);
   await page.waitForFunction(() => window.__DC && (window.__DC.state === 'title' || window.__DC.errors.length), null, { timeout: 180000 });
   return { ctx, page };
@@ -185,6 +185,10 @@ await test('phone in landscape: touch buttons drive the car and every menu fits 
   await page.tap('#tPause'); assert.ok(await fits('#pause'));
   await page.tap('#btnSettingsPause'); assert.ok(await fits('#settings'));
   await page.tap('#btnSettingsBack'); await page.tap('#btnHowPause'); assert.ok(await fits('#how'));
+  await page.tap('#btnHowBack'); await page.tap('#btnEventsPause'); assert.ok(await fits('#events'));
+  await page.tap('#eventList [data-id=lot]'); await until(page, () => window.__DC.events.run); assert.ok(await page.isVisible('#countdown'));
+  await page.evaluate(() => { const run = window.__DC.events.run; run.phase = 'run'; run.left = 0.01; run.score = 9000; });
+  await until(page, () => document.getElementById('result').classList.contains('show')); assert.ok(await fits('#result'));
   assert.deepStrictEqual(page.errors, []);
 });
 
@@ -213,7 +217,7 @@ await test('settings are saved: drift assist off reaches the physics, start view
 
 await test('medium and high graphics start without errors (shadows, reflections, camera effects)', async () => {
   for (const q of [1, 2]) {
-    const { ctx, page } = await open({ settings: { quality: q } });
+    const { ctx, page } = await open({ settings: { quality: q, traffic: true, weather: 'storm' } });
     await page.waitForTimeout(1500);
     const st = await page.evaluate(() => ({ q: window.__DC.quality, errors: window.__DC.errors, shadows: window.__DC.renderer.shadowMap.enabled }));
     assert.strictEqual(st.q, q); assert.deepStrictEqual(st.errors, []); assert.ok(st.shadows);
@@ -224,9 +228,9 @@ await test('medium and high graphics start without errors (shadows, reflections,
 
 // ---------------- stage 2 ----------------
 await test('night: the clock says night, windows and street lamps are lit, the headlights are on', async () => {
-  const { page } = await open({ settings: { quality: 0, time: 'night' } });
+  const { page } = await open({ settings: { quality: 0, time: 'night', weather: 'clear' } });
   await drive(page);
-  await until(page, () => document.getElementById('clock').textContent === '22:30');
+  await until(page, () => document.getElementById('clock').textContent.startsWith('22:30'));
   const st = await page.evaluate(() => {
     const G = window.__DC, wins = [];
     G.scene.traverse(o => { if (o.isMesh && o.material && o.material.emissiveMap && o.name.startsWith('buildings-')) wins.push(o.material.emissiveIntensity); });
@@ -236,7 +240,7 @@ await test('night: the clock says night, windows and street lamps are lit, the h
   assert.ok(st.beam > 100, 'headlights'); assert.strictEqual(st.stars, 1); assert.strictEqual(st.night, 1);
   // "always night" holds the clock at night; with the day cycle at noon, the lights are off
   await page.waitForTimeout(1500);
-  assert.strictEqual(await page.evaluate(() => document.getElementById('clock').textContent), '22:30', 'the fixed time holds');
+  assert.strictEqual(await page.evaluate(() => document.getElementById('clock').textContent.slice(0, 5)), '22:30', 'the fixed time holds');
   await page.evaluate(() => { window.__DC.settings.time = 'cycle'; window.__DC.hour = 12; });
   const day = await page.evaluate(() => ({ beam: window.__DC.model.beam.visible, stars: window.__DC.sky.uniforms.uStars.value }));
   assert.deepStrictEqual(day, { beam: false, stars: 0 });
@@ -370,14 +374,14 @@ await test('medium graphics: wet roads reflect the city (a mirror picture is dra
   assert.deepStrictEqual(page.errors, []);
 });
 
-await test('rain falls around the camera; the Rain switch turns it off; hitting a wall throws sparks', async () => {
+await test('rain falls around the camera; clear weather turns it off; hitting a wall throws sparks', async () => {
   const { page } = await open();
   await drive(page);
   assert.strictEqual(await page.evaluate(() => window.__DC.rain.on), true);
   await page.keyboard.press('Escape'); await page.click('#btnSettingsPause');
-  await page.click('.tabList [data-tab="gameplay"]'); await page.uncheck('#setRain');
+  await page.click('.tabList [data-tab="gameplay"]'); await page.selectOption('#setWeather', 'clear');
   assert.strictEqual(await page.evaluate(() => window.__DC.rain.on), false);
-  assert.strictEqual(await page.evaluate(() => JSON.parse(localStorage.getItem('driftcity.settings')).rain), false);
+  assert.strictEqual(await page.evaluate(() => JSON.parse(localStorage.getItem('driftcity.settings')).weather), 'clear');
   await page.click('#btnSettingsBack'); await page.click('#btnResume');
   await page.evaluate(() => { const G = window.__DC, b = G.city.buildings.find(k => k.x1 - k.x0 > 15 && Math.abs((k.x0 + k.x1) / 2) < 120); const c = G.car; c.x = (b.x0 + b.x1) / 2; c.z = b.z0 - 10; c.yaw = 0; c.vx = 0; c.vz = 25; c.gear = 4; window.__DC_INPUT = { throttle: 1 }; });
   await until(page, () => window.__DC.sparks.count > 5);
@@ -386,7 +390,7 @@ await test('rain falls around the camera; the Rain switch turns it off; hitting 
 });
 
 await test('rain: fast tyres on a wet road throw spray; High graphics: the car paint mirrors the live street', async () => {
-  const { page } = await open({ settings: { quality: 2, rain: true } });
+  const { page } = await open({ settings: { quality: 2 } });
   await drive(page);
   await page.evaluate(() => { const c = window.__DC.car; c.vz = 22; c.gear = 4; });
   await page.keyboard.down('KeyW');
@@ -396,6 +400,86 @@ await test('rain: fast tyres on a wet road throw spray; High graphics: the car p
   const lens = await page.evaluate(() => window.__DC.post && window.__DC.post.rainLens);
   assert.ok(lens > 0, `no drops on the lens: ${lens}`);
   assert.deepStrictEqual(await page.evaluate(() => window.__DC.errors), []);
+  assert.deepStrictEqual(page.errors, []);
+});
+
+await test('event: start from the list, countdown holds the car, checkpoints, finish with a medal and money, retry', async () => {
+  const { page } = await open();
+  await page.click('#btnEvents'); assert.strictEqual(await page.locator('.evCard').count(), 6);
+  await page.click('#eventList [data-id=downtown]');
+  await until(page, () => window.__DC.state === 'driving' && window.__DC.events.run);
+  await page.evaluate(() => { window.__DC_INPUT = { throttle: 1 }; });
+  assert.ok(await page.evaluate(() => window.__DC.events.run.phase !== 'countdown' || window.__DC.car.speed < 0.5), 'the car moved before GO');
+  await until(page, () => window.__DC.events.run.phase === 'run');
+  assert.ok(await page.isVisible('#eventHud') && await page.isHidden('#challenge'));
+  // put the car on each checkpoint in turn: the real rules count them
+  for (let k = 0; k < 8; k++) {
+    await page.evaluate(k => { const G = window.__DC, g = G.events.run.ev.gates[k]; Object.assign(G.car, { x: g.x, z: g.z, vx: 0, vz: 0 }); }, k);
+    if (k < 7) { await until(page, k => window.__DC.events.run.next === k + 1, k); assert.ok(await page.evaluate(() => window.__DC.events3d.gates[0].g.visible)); }
+  }
+  await until(page, () => document.getElementById('result').classList.contains('show'));
+  const save = await page.evaluate(() => JSON.parse(localStorage.getItem('driftcity.save')));
+  assert.strictEqual(save.events.downtown.medal, 0); assert.strictEqual(save.money, 3000);
+  assert.ok((await page.textContent('#resTitle')).includes('GOLD'));
+  await page.click('#btnRetry'); assert.strictEqual(await page.evaluate(() => window.__DC.events.run.next), 0);
+  await page.keyboard.press('Escape'); await page.click('#btnQuitEvent');
+  assert.ok(await page.evaluate(() => !window.__DC.events.run && window.__DC.state === 'driving'));
+  assert.deepStrictEqual(page.errors, []);
+});
+
+await test('event: stopping on a start marker shows the prompt and E starts it', async () => {
+  const { page } = await open();
+  await drive(page);
+  await page.evaluate(async () => { const { EVENTS } = await import('./js/core/events.js'); const s = EVENTS.find(e => e.id === 'midnight').start; Object.assign(window.__DC.car, { x: s.x, z: s.z, vx: 0, vz: 0 }); });
+  await until(page, () => !document.getElementById('eventPrompt').classList.contains('hidden'));
+  await page.keyboard.press('KeyE');
+  await until(page, () => window.__DC.events.run && window.__DC.events.run.ev.id === 'midnight');
+  assert.ok(await page.isHidden('#eventPrompt'));
+});
+
+await test('traffic: cars drive, a crash knocks one away and costs you speed; people walk; the Traffic switch works', async () => {
+  const { page } = await open({ settings: { traffic: true } });
+  await drive(page);
+  const at = () => page.evaluate(() => window.__DC.traffic.cars.map(c => [c.x, c.z]));
+  const a = await at(), walk = await page.evaluate(() => window.__DC.peds.list.map(p => p.x + p.z)); await page.waitForTimeout(2500); const b = await at();
+  assert.ok(a.filter((p, i) => Math.hypot(p[0] - b[i][0], p[1] - b[i][1]) > 1).length > 4, 'the traffic stands still');
+  assert.ok((await page.evaluate(() => window.__DC.peds.list.map(p => p.x + p.z))).some((v, i) => Math.abs(v - walk[i]) > 0.5), 'nobody walks');
+  // drive into the back of one
+  await page.evaluate(() => { const G = window.__DC, t = G.traffic.cars.find(c => c.mode === 'lane' && c.axis === 'z'); const f = t.dir; Object.assign(G.car, { x: t.x, z: t.z - f * 9, yaw: f > 0 ? 0 : Math.PI, vx: 0, vz: f * 28 }); window.__hit = t.id; });
+  await until(page, () => window.__DC.traffic.cars[window.__hit].mode === 'hit' || window.__DC.traffic.cars.some(c => c.mode === 'hit'));
+  assert.ok(await page.evaluate(() => window.__DC.car.speed < 26));
+  await page.keyboard.press('Escape'); await page.click('#btnSettingsPause'); await page.click('.tabList [data-tab="gameplay"]'); await page.uncheck('#setTraffic');
+  assert.ok(await page.evaluate(() => window.__DC.traffic.cars.every(c => c.mode === 'none')));
+  assert.deepStrictEqual(page.errors, []);
+});
+
+await test('tuning shop: buying parts changes the car you drive; neon fits under the car; selling pays out', async () => {
+  const { page } = await open();
+  await page.evaluate(() => localStorage.setItem('driftcity.save', JSON.stringify({ money: 20000, owned: ['rondo', 'kaze'], car: 'kaze' })));
+  await page.reload(); await page.waitForFunction(() => window.__DC && window.__DC.state === 'title', null, { timeout: 180000 });
+  const torque = () => page.evaluate(() => window.__DC.car.spec.engine.maxTorque), before = await torque();
+  await page.click('#btnCustom'); await page.click('#cParts [data-part=engine]');
+  assert.ok(await torque() > before * 1.05);
+  await page.click('#cGlowBuy'); assert.ok(await page.isVisible('#cGlow')); await page.click('#cFinish [data-v=matte]');
+  let save = await page.evaluate(() => JSON.parse(localStorage.getItem('driftcity.save')));
+  assert.strictEqual(save.upgrades.kaze.engine, 1); assert.deepStrictEqual(save.glow, ['kaze']); assert.strictEqual(save.custom.kaze.finish, 'matte'); assert.ok(save.money < 13000);
+  await page.click('#btnGarageBack'); await page.click('#btnGarage');
+  await page.click('#gSell'); assert.ok((await page.textContent('#gSell')).includes('again')); const m = save.money; await page.click('#gSell');
+  save = await page.evaluate(() => JSON.parse(localStorage.getItem('driftcity.save')));
+  assert.deepStrictEqual(save.owned, ['rondo']); assert.ok(save.money > m + 17000); assert.strictEqual(await page.evaluate(() => window.__DC.car.spec.id), 'rondo');
+  assert.deepStrictEqual(page.errors, []);
+});
+
+await test('weather: a storm soaks the road, cuts the grip and flashes; fog closes in; clear weather grips fully', async () => {
+  const { page } = await open({ settings: { weather: 'storm' } });
+  await drive(page);
+  assert.ok(await page.evaluate(() => window.__DC.weather.wet === 1 && window.__DC.rain.on));
+  await page.evaluate(() => { window.__DC.weather.bolt = 0; }); await until(page, () => window.__DC.weather.flash > 0);
+  const far = await page.evaluate(() => window.__DC.scene.fog.far);
+  await page.keyboard.press('Escape'); await page.click('#btnSettingsPause'); await page.click('.tabList [data-tab="gameplay"]'); await page.selectOption('#setWeather', 'fog');
+  assert.ok(await page.evaluate(() => window.__DC.scene.fog.far) < Math.min(180, far));
+  await page.click('#btnSettingsBack'); await page.click('#btnResume');
+  await until(page, () => document.getElementById('clock').textContent.includes('Fog'));
   assert.deepStrictEqual(page.errors, []);
 });
 

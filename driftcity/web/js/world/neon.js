@@ -82,7 +82,9 @@ export function planSigns(city, uvs) {
       if (rand() < 0.45 && bd.h > 20) {
         const k = Math.floor(rand() * uvs.blades.length), at = rand() < 0.5 ? s.a0 + 1.5 : s.a1 - 1.5;
         const y0 = CURB + 8 + rand() * 4, h = 7.5, w = h * 128 / 256;
-        quads.push(blade(s, at, y0, y0 + h, w, uvs.blades[k]));
+        // two one-sided faces, back to back, so the words read the right way round from both directions
+        const bl = blade(s, at, y0, y0 + h, w, uvs.blades[k]);
+        quads.push(bl, back(bl));
         streaks.push(streak(s, at, 2.2, uvs.blades[k][4]));
       }
     }
@@ -90,11 +92,14 @@ export function planSigns(city, uvs) {
     if (bd.h > 60 && rand() < 0.8) {
       const s = sides[0] || { n: [0, -1], z: bd.z0, a0: bd.x0, a1: bd.x1, axis: 'x' };
       const w = Math.min(s.a1 - s.a0 - 2, 22), h = w * 96 / 512, mid = (s.a0 + s.a1) / 2;
-      quads.push(face(s, mid - w / 2, mid + w / 2, CURB + bd.h + 1.5, CURB + bd.h + 1.5 + h, 0.3, uvs.signs[rand() < 0.5 ? 0 : Math.floor(rand() * uvs.signs.length)]));
+      const board = face(s, mid - w / 2, mid + w / 2, CURB + bd.h + 1.5, CURB + bd.h + 1.5 + h, 0.3, uvs.signs[rand() < 0.5 ? 0 : Math.floor(rand() * uvs.signs.length)]);
+      quads.push(board, back(board));
     }
   }
   return { quads, streaks };
 
+  /** the same sign seen from behind: left and right corners swapped */
+  function back(q) { const [a, b, c, d] = q.corners; return { ...q, corners: [b, a, d, c], back: true }; }
   function face(s, a0, a1, y0, y1, off, u) {
     // corners in the order bottom-left, bottom-right, top-right, top-left as seen from the street
     const [nx, nz] = s.n;
@@ -129,7 +134,7 @@ export function buildNeon(scene, city, quality) {
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
   g.computeBoundingSphere();
-  const signMat = new THREE.MeshBasicMaterial({ map: tex, side: THREE.DoubleSide, toneMapped: false });
+  const signMat = new THREE.MeshBasicMaterial({ map: tex, side: THREE.FrontSide, toneMapped: false });
   const signs = new THREE.Mesh(g, signMat); signs.name = 'neon'; scene.add(signs);
   // road streaks
   const sp = [], su = [], sc = [], col = new THREE.Color();

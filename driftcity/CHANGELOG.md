@@ -1,5 +1,53 @@
 # DRIFT CITY changelog (newest first)
 
+## 0.9 — Stages 3, 4, 5 and 6: events, traffic and people, tuning, weather
+
+**What changed**
+
+- **Game: events (Stage 3)**
+  - Six events: two time trials, two checkpoint rushes and two drift trials. Start them from EVENTS in the menu, or stop on a glowing marker in the city and press E (or tap START).
+  - A 3-2-1 countdown, glowing checkpoint gates, an arrow to the next one, and a result screen with a medal and prize money.
+  - Your best result and medal in each event are saved. Repeating a medal pays a quarter.
+  - The streets are closed to traffic during an event, so every run is fair.
+- **Game: traffic and people (Stage 4)**
+  - Coupes, sedans, taxis and vans drive the city and the ring road. They keep to their lane, stop at red lights, give way, turn corners, and hoot if you block them.
+  - Crashes are real: both cars are pushed and spun by their weight. A car you hit stops with its hazard lights on.
+  - Passing another car very closely at speed is a NEAR MISS: extra drift points, or $50.
+  - People walk on the sidewalks and carry umbrellas in the rain. They always jump clear: you can't hit them.
+  - Settings > Gameplay > Traffic turns the cars off.
+- **Game: tuning and economy (Stage 5)**
+  - Five parts with three levels each: engine, tyres, brakes, weight and drift kit. They change the real driving numbers, and the garage bars show it.
+  - Under-car neon in six colours, and gloss, metal or matte paint.
+  - You can sell a car for half of what you paid for it and its parts.
+- **Game: weather (Stage 6)**
+  - Clear, rain, storm (with lightning and thunder) and fog. It changes by itself, or you can fix one in Settings > Gameplay > Weather.
+  - A wet road grips 15% less, and dries in about two minutes after the rain stops.
+- **Game: cockpit rebuilt:** dials you can see through the steering wheel, a slimmer wheel, a proper dashboard with air vents and a radio screen.
+- **Docs:** README stages, controls, file map and limits brought up to date.
+
+**Bugs found and fixed**
+
+- Hanging neon signs read backwards from behind (CLUB, HOTEL). Fixed: they now have a proper face on each side.
+- Headlights on a wet road washed out the picture in a drift. Fixed.
+- Found while building this, before release:
+  - Traffic could jam for minutes, because cars waiting in the opposite lane were counted as blocking the way.
+  - At low frame rates a fast car could sink into another before the crash was noticed.
+  - The first traffic cars were far too detailed for phones.
+
+**Tests**
+
+- 58 logic tests pass. A computer driver drives every checkpoint route with the real physics: at least silver in the free car on a dry road, and a medal in the wet.
+- Four simulated minutes of traffic, three times over: no overlaps, no red lights run, nobody off the road, no jams.
+- 27 browser tests pass on this machine.
+- GitHub build: BUILDRESULT
+
+**Not done / not checked**
+
+- Not tried on a real phone, and the frame rate was not measured on a real graphics card. If it stutters, choose Low graphics or turn Traffic off.
+- The drift trial medal scores are my estimate; the computer driver can't drift a whole trial. Tell me if they're too easy or too hard.
+- Traffic doesn't use the link roads or the harbour. Cars you hit are pushed and spun but don't show dents (Stage 8).
+- Roads are still flat: hills need slope physics.
+
 ## 0.5 — Lens rain, tyre spray, live car reflections and a faster GitHub check
 
 **What changed**
@@ -63,7 +111,7 @@
 **Tests**
 
 - 43 logic tests pass. New: expressway pillars only on grass and clear of the link roads; rain settings.
-- 21 browser tests pass. New: rain on by default and the switch turning it off, sparks after a wall hit. GitHub build: the 0.4 run was still going after 15 minutes when 0.5 replaced it; the 0.5 run passed with all of the 0.4 tests in it.
+- 21 browser tests pass. New: rain on by default and the switch turning it off, sparks after a wall hit. GitHub build: passed (run 51270147668, about 17 minutes).
 
 **Not done / could not be checked**
 

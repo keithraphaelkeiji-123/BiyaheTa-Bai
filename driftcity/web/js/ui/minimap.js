@@ -58,7 +58,7 @@ export function createMinimap(canvas, world) {
   return {
     map,
     /** draws the turned piece around the car (every other frame is enough) */
-    draw(c, force) {
+    draw(c, force, marks = []) {
       if (!force && (frame++ & 1)) return;
       const dpr = Math.min(2, window.devicePixelRatio || 1), size = canvas.clientWidth || 150;
       if (canvas.width !== Math.round(size * dpr)) { canvas.width = canvas.height = Math.round(size * dpr); }
@@ -72,6 +72,15 @@ export function createMinimap(canvas, world) {
       g.translate(S / 2, S / 2 + S * 0.12); g.rotate(c.yaw); g.scale(zoom, zoom);
       g.drawImage(map, -px, -py);
       g.restore();
+      // marks: event starts, the next checkpoint (kept on the rim when it is further away) and other cars
+      const cx = S / 2, cy = S / 2 + S * 0.12, cs = Math.cos(c.yaw), sn = Math.sin(c.yaw);
+      for (const m of marks) {
+        const [mx, my] = toMap(m.x, m.z), dx = (mx - px) * zoom, dy = (my - py) * zoom;
+        let X = cx + dx * cs - dy * sn, Y = cy + dx * sn + dy * cs; const rx = X - S / 2, ry = Y - S / 2, r = Math.hypot(rx, ry), lim = S / 2 - S * 0.05;
+        if (r > lim) { if (!m.edge) continue; X = S / 2 + rx / r * lim; Y = S / 2 + ry / r * lim; }
+        g.beginPath(); g.arc(X, Y, m.big ? S * 0.032 : S * 0.013, 0, 7); g.fillStyle = m.colour; g.fill();
+        if (m.big) { g.lineWidth = S * 0.008; g.strokeStyle = '#0d0a1a'; g.stroke(); }
+      }
       arrow(g, S / 2, S / 2 + S * 0.12, 0, S * 0.06, '#ff7a2a');
       g.lineWidth = 2; g.strokeStyle = 'rgba(255,255,255,0.65)'; g.beginPath(); g.arc(S / 2, S / 2, S / 2 - 1.5, 0, Math.PI * 2); g.stroke();
       // N marker on the rim (where north is)
@@ -80,7 +89,7 @@ export function createMinimap(canvas, world) {
       g.fillStyle = '#ffffff'; g.font = `bold ${Math.round(S * 0.1)}px sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('N', nx, ny);
     },
     /** the full map into a bigger canvas: whole world, north up, place names, the car */
-    drawFull(big, c) {
+    drawFull(big, c, marks = []) {
       const dpr = Math.min(2, window.devicePixelRatio || 1);
       const cw = big.clientWidth, ch = big.clientHeight;
       big.width = Math.round(cw * dpr); big.height = Math.round(ch * dpr);
@@ -96,6 +105,7 @@ export function createMinimap(canvas, world) {
         G.lineWidth = 4 * dpr; G.strokeStyle = 'rgba(0,0,0,0.75)'; G.strokeText(p.name, ox + a * k, oy + b * k);
         G.fillStyle = '#ffffff'; G.fillText(p.name, ox + a * k, oy + b * k);
       }
+      for (const m of marks) if (m.big) { const [x, y] = toMap(m.x, m.z); G.beginPath(); G.arc(ox + x * k, oy + y * k, 6 * dpr, 0, 7); G.fillStyle = m.colour; G.fill(); G.lineWidth = 2 * dpr; G.strokeStyle = '#0d0a1a'; G.stroke(); }
       const [a, b] = toMap(c.x, c.z);
       // heading on the north-up map (x mirrored): forward (sin yaw, cos yaw) -> map (-sin yaw, -cos yaw)
       arrow(G, ox + a * k, oy + b * k, Math.atan2(-Math.sin(c.yaw), Math.cos(c.yaw)), 9 * dpr, '#ff7a2a');

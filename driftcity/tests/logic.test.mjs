@@ -12,6 +12,14 @@ import { wheelSlide } from '../web/js/world/tyre-fx.js';
 import { CAR_IDS, carStats, PAINTS } from '../web/js/core/cars.js';
 import { createDrift, updateDrift, challengeAt, MIN_SPEED, GRACE } from '../web/js/core/drift.js';
 import { cleanSave, buy, lookOf } from '../web/js/core/save.js';
+import { EVENTS, eventById, startEvent, updateEvent, recordEvent, eventSpot } from '../web/js/core/events.js';
+import { signalFor, hasSignal, CYCLE } from '../web/js/core/signals.js';
+import { createTraffic, collidePair } from '../web/js/core/traffic.js';
+import { createPeds } from '../web/js/core/peds.js';
+import { PART_IDS, buyPart, partPrice, levelsOf, tuned, sellCar, sellPrice, buyGlow } from '../web/js/core/upgrades.js';
+import { createWeather, updateWeather, weatherSky, wetGrip, WET_LOSS } from '../web/js/core/weather.js';
+import { rng } from '../web/js/core/rng.js';
+import { driveEvent } from './bot.mjs';
 
 let passed = 0, failed = 0;
 function test(name, fn) {
@@ -424,7 +432,7 @@ test('money and the garage: buy only with enough money, own each car once; saves
   assert.strictEqual(buy(s, 'kaze'), false, 'already owned');
   const bad = cleanSave({ money: -5, owned: ['nope', 'shiro'], car: 'raiden', custom: { shiro: { paint: 'red', rims: '#123456', wing: 'huge' } }, best: 'x' });
   assert.strictEqual(bad.money, 0); assert.deepStrictEqual(bad.owned, ['rondo', 'shiro']); assert.strictEqual(bad.car, 'rondo', 'cannot drive a car you do not own');
-  assert.deepStrictEqual(lookOf(bad, 'shiro'), { paint: CARS.shiro.paint, rims: '#123456', wing: CARS.shiro.look.wing, tails: CARS.shiro.look.tails });
+  assert.deepStrictEqual(lookOf(bad, 'shiro'), { paint: CARS.shiro.paint, rims: '#123456', wing: CARS.shiro.look.wing, tails: CARS.shiro.look.tails, finish: 'gloss', glow: '' });
   assert.ok(PAINTS.length >= 8);
 });
 
@@ -436,10 +444,168 @@ test('the elevated expressway: its pillars stand on grass, never on a road or th
   for (const i of LINKS) assert.ok(world.nearby(roadAt(i), V.z).every(k => k.kind !== 'pillar' || Math.abs(k.x - roadAt(i)) > 10));
 });
 
-test('rain is on by default (the wet neon look) and can be switched off', () => {
-  assert.strictEqual(DEFAULTS.rain, true);
-  assert.strictEqual(cleanSettings({ rain: false }).rain, false);
-  assert.strictEqual(cleanSettings({ rain: 'yes' }).rain, true);
+
+
+// ---------- version 0.6 to 0.9: events, traffic, people, upgrades, weather ----------
+const world7 = createWorld(7);
+test('events: every route can be driven cleanly by a careful driver in the free car: silver or better, dry', () => {
+  for (const ev of EVENTS) if (ev.gates.length) {
+    const r = driveEvent(ev, CARS.rondo, world7);
+    assert.ok(r.run.value !== null, `${ev.id}: ${r.run.reason}`);
+    assert.ok(r.run.medal === 0 || r.run.medal === 1, `${ev.id}: ${r.run.value} is medal ${r.run.medal}`);
+    // and gold is in reach: within about a tenth of what that careful driver does
+    const near = ev.kind === 'time' ? r.run.value / ev.medals[0] < 1.12 : r.run.value > ev.medals[0] * 0.85;
+    assert.ok(near, `${ev.id}: gold ${ev.medals[0]} is out of reach (${r.run.value})`);
+  }
+});
+test('events: on a wet road the same driver still finishes every route with a medal', () => {
+  for (const ev of EVENTS) if (ev.gates.length) { const r = driveEvent(ev, CARS.rondo, world7, 1 - WET_LOSS); assert.ok(r.run.medal >= 0, `${ev.id}: ${r.run.value} ${r.run.reason}`); }
+});
+test('events: start markers and checkpoints are on roads, clear of anything solid', () => {
+  for (const ev of EVENTS) for (const p of [ev.start, ...ev.gates]) {
+    assert.strictEqual(world7.gripAt(p.x, p.z), 1, `${ev.id} is on grass`);
+    assert.strictEqual(world7.heightAt(p.x, p.z), 0, `${ev.id} is on a sidewalk`);
+    for (const k of world7.nearby(p.x, p.z)) assert.ok(k.r !== undefined ? Math.hypot(p.x - k.x, p.z - k.z) > k.r + 1.5 : !(p.x > k.x0 - 1.5 && p.x < k.x1 + 1.5 && p.z > k.z0 - 1.5 && p.z < k.z1 + 1.5), `${ev.id} touches a ${k.kind}`);
+  }
+});
+test('events: countdown, checkpoints in order, running out of time, leaving a drift zone', () => {
+  const ev = eventById('zigzag'), run = startEvent(ev), at = p => ({ x: p.x, z: p.z });
+  const seen = []; for (let t = 0; t < 3.2; t += 0.1) { const e = updateEvent(run, at(ev.start), 0.1); if (e) seen.push(e); }
+  assert.deepStrictEqual(seen, ['tick', 'tick', 'go']);
+  assert.strictEqual(updateEvent(run, at(ev.gates[1]), 0.1), null, 'the second checkpoint does not count before the first');
+  const left = run.left; assert.strictEqual(updateEvent(run, at(ev.gates[0]), 0.1), 'gate'); assert.ok(run.left > left + ev.add - 0.2);
+  const spot = eventSpot(run); assert.strictEqual(spot.x, ev.gates[0].x);
+  let e = null; for (let t = 0; t < 60 && !e; t += 0.1) e = updateEvent(run, at(ev.start), 0.1);
+  assert.strictEqual(e, 'fail'); assert.strictEqual(run.medal, -1);
+  const d = startEvent(eventById('lot')); d.phase = 'run'; const z = d.ev.zone;
+  updateEvent(d, z, 0.1, 9000, 0); assert.strictEqual(d.score, 9000);
+  updateEvent(d, { x: z.x + 100, z: z.z }, 0.1, 9000, 0); assert.strictEqual(d.score, 9000, 'points from outside the zone do not count');
+  e = null; for (let t = 0; t < 6 && !e; t += 0.1) e = updateEvent(d, { x: z.x + 100, z: z.z }, 0.1);
+  assert.strictEqual(e, 'fail');
+});
+test('events: a drift chain still running at the bell counts; medals pay in full once, then a quarter', () => {
+  const save = cleanSave(null), go = score => { const r = startEvent(eventById('midnight')); r.phase = 'run'; r.left = 0.05; assert.strictEqual(updateEvent(r, { x: 0, z: 0 }, 0.1, 0, score), 'finish'); return recordEvent(save, r); };
+  assert.deepStrictEqual(go(9000), { coins: 1800, record: true, newMedal: true });
+  assert.deepStrictEqual(go(8500), { coins: 450, record: false, newMedal: false });
+  assert.strictEqual(go(50000).coins, 6000); assert.strictEqual(go(100).coins, 0);
+  assert.strictEqual(save.money, 8250); assert.deepStrictEqual(save.events.midnight, { best: 50000, medal: 0 });
+  assert.deepStrictEqual(cleanSave(JSON.parse(JSON.stringify(save))).events, save.events);
+  assert.deepStrictEqual(cleanSave({ events: { midnight: { best: 'x' }, nope: { best: 1 } } }).events, {});
+});
+
+test('traffic lights: never green both ways, and all red in between', () => {
+  for (let t = 0; t < CYCLE; t += 0.25) assert.ok(signalFor('z', t) === 'r' || signalFor('x', t) === 'r', `t ${t}`);
+  assert.strictEqual(signalFor('z', 12), 'r'); assert.strictEqual(signalFor('x', 12), 'r');
+});
+test('traffic: 4 minutes of 34 cars: they keep to the road, never overlap or touch anything, obey red lights, never jam', () => {
+  for (const seed of [11, 5, 8]) {
+    const T = createTraffic(world7, { count: 26, ring: 8, seed }); let turns = 0, still = 0;
+    for (let t = 0; t < 240; t += 1 / 30) {
+      const before = T.cars.map(c => c.mode);
+      T.update(1 / 30, t, null);
+      T.cars.forEach((c, i) => {
+        if (c.mode === 'none') return;
+        still = Math.max(still, c.still);
+        if (c.mode === 'turn' && before[i] === 'lane') { turns++; if (hasSignal(...c.node)) assert.strictEqual(signalFor(c.axis, t), 'g', 'ran a red light'); }
+        assert.ok(c.ring || roadIndex(c.x) >= 0 || roadIndex(c.z) >= 0, 'left the road');
+        for (const k of world7.nearby(c.x, c.z)) assert.ok(k.r !== undefined ? Math.hypot(c.x - k.x, c.z - k.z) > k.r + 0.8 : !(c.x > k.x0 - 0.8 && c.x < k.x1 + 0.8 && c.z > k.z0 - 0.8 && c.z < k.z1 + 0.8), `inside a ${k.kind}`);
+        for (let j = 0; j < i; j++) { const o = T.cars[j]; assert.ok(o.mode === 'none' || Math.hypot(o.x - c.x, o.z - c.z) > 2, 'two cars overlap'); }
+      });
+    }
+    assert.ok(turns > 200, `only ${turns} crossings`); assert.ok(still < 60, `a car stood still for ${still} s`);
+  }
+});
+test('traffic: a car stops behind you and hoots; closed roads for events clear it', () => {
+  const T = createTraffic(world7, { count: 1, ring: 0, seed: 3 }), c = T.cars[0];
+  Object.assign(c, { mode: 'lane', axis: 'z', dir: 1, i: 3, to: 3, x: roadAt(3) - 1.95, z: roadAt(2) + 12, yaw: 0, v: 9 });
+  const p = createVehicle(CARS.rondo, { x: roadAt(3) - 1.95, z: roadAt(2) + 40 });
+  let horn = 0; for (let t = 0; t < 12; t += 1 / 60) for (const e of T.update(1 / 60, 0, p)) if (e.type === 'horn') horn++;
+  assert.ok(c.v < 0.3 && p.z - c.z > 4.4 && p.z - c.z < 12, `gap ${p.z - c.z}`); assert.ok(horn >= 1 && horn <= 3, `${horn} hoots`);
+  T.setActive(false); assert.ok(T.cars.every(o => o.mode === 'none')); T.setActive(true, 0, 0); assert.ok(T.cars.some(o => o.mode !== 'none'));
+});
+test('traffic: hitting a car moves it, slows you and keeps the total momentum; a close pass is a near miss', () => {
+  const a = createVehicle(CARS.rondo, { x: 0, z: 0 }); a.vz = 20;
+  const b = { spec: { width: 1.9, length: 4.7, mass: 1500 }, inertia: 3200, x: 0.3, z: 4.2, yaw: 0, vx: 0, vz: 0, r: 0 };
+  const m0 = a.vz * a.spec.mass; const hit = collidePair(a, b);
+  assert.ok(hit > 15 && b.vz > 5 && a.vz < 15, `${hit} ${a.vz} ${b.vz}`); assert.ok(Math.abs(a.vz * a.spec.mass + b.vz * 1500 - m0) < 1);
+  // even at 10 frames a second a fast car never drives through another
+  for (const fps of [10, 30, 60]) {
+    const S = createTraffic(world7, { count: 1, ring: 0, seed: 3 }), o = S.cars[0];
+    Object.assign(o, { mode: 'lane', axis: 'z', dir: 1, i: 3, to: 3, turn: 'straight', x: roadAt(3) - 1.95, z: roadAt(2) + 22, yaw: 0, v: 9 });
+    const p = createVehicle(CARS.rondo, { x: o.x, z: roadAt(2) + 10 }); p.vz = 30; p.gear = 4;
+    for (let t = 0; t < 1.5; t += 1 / fps) { updateVehicle(p, {}, 1 / fps, { heightAt: () => 0, collide: q => S.collide(q) }); S.update(1 / fps, 0, p); }
+    assert.ok(o.mode === 'hit' && p.z < o.z - 2 && p.vz < 24, `${fps} fps: ${p.z} ${o.z} ${p.vz}`);
+  }
+  const T = createTraffic(world7, { count: 1, ring: 0, seed: 3 }), c = T.cars[0];
+  const pass = side => {
+    Object.assign(c, { mode: 'lane', axis: 'z', dir: -1, i: 3, to: 2, turn: 'straight', x: roadAt(3) + 1.95, z: roadAt(3) - 12, yaw: Math.PI, v: 9, near: 99, touched: false }); T.update(0, 0, null);
+    const p = createVehicle(CARS.rondo, { x: c.x - side, z: roadAt(2) + 14 }), got = []; p.vz = 25; p.speed = 25;
+    for (let t = 0; t < 2.4; t += 1 / 60) { p.z += 25 / 60; T.collide(p); got.push(...T.update(1 / 60, 0, p).map(e => e.type)); } return got.filter(e => e !== 'horn');
+  };
+  assert.deepStrictEqual(pass(2.6), ['near']); assert.deepStrictEqual(pass(4.5), []); assert.ok(pass(1).includes('hit'));
+});
+test('people: they walk on the sidewalks, jump clear of a car driven at them, and are never touched', () => {
+  const P = createPeds(world7, { count: 60, seed: 4 }), idle = createVehicle(CARS.rondo, { x: 0, z: 0 });
+  for (let t = 0; t < 60; t += 1 / 20) { P.update(1 / 20, idle); for (const p of P.list) if (p.on && Math.hypot(p.x, p.z) > 12) assert.ok(world7.heightAt(p.x, p.z) > 0, 'walked off the sidewalk'); }
+  // drive along a sidewalk at 70 km/h through everybody
+  const z = roadAt(3) + 8 + 2.9, c = createVehicle(CARS.rondo, { x: roadAt(2) + 9, z, yaw: Math.PI / 2 }); c.vx = 19; c.speed = 19; let jumped = 0;
+  P.list.forEach((p, k) => { p.b = world7.blocks.find(b => b.i === 2 && b.j === 3); p.s = k; p.on = true; });
+  for (let t = 0; t < 3; t += 1 / 60) {
+    c.x += 19 / 60; jumped += P.update(1 / 60, c);
+    for (const p of P.list) if (p.on) { const f = p.x - c.x, s = p.z - c.z; assert.ok(!(Math.abs(f) < c.spec.length / 2 - 0.1 && Math.abs(s) < c.spec.width / 2), `hit a person at ${f}, ${s}`); }
+  }
+  assert.ok(jumped > 5, `${jumped} jumped`);
+});
+
+test('upgrades really change the driving: quicker, shorter stops, more grip, more steering; prices rise', () => {
+  const save = cleanSave({ money: 1e6, owned: ['rondo', 'shiro'], car: 'shiro' });
+  for (const p of PART_IDS) for (let k = 0; k < 3; k++) assert.ok(buyPart(save, 'rondo', p));
+  assert.ok(!buyPart(save, 'rondo', 'engine'), 'already at the top'); assert.ok(!buyPart(save, 'raiden', 'engine'), 'not your car');
+  assert.ok(partPrice('rondo', 'engine', 1) > partPrice('rondo', 'engine', 0)); assert.ok(partPrice('raiden', 'engine', 0) > partPrice('rondo', 'engine', 0));
+  const up = tuned(CARS.rondo, levelsOf(save, 'rondo'));
+  const sprint = spec => { const c = createVehicle(spec); let t = 0; while (kmh(c) < 100 && t < 20) { updateVehicle(c, { throttle: 1 }, 1 / 60, flat); t += 1 / 60; } return t; };
+  const stop = spec => { const c = createVehicle(spec); c.vz = c.forward = 28; c.gear = 4; let t = 0; while (c.forward > 0.5 && t < 9) { updateVehicle(c, { brake: 1 }, 1 / 60, flat); t += 1 / 60; } return c.z; };
+  assert.ok(sprint(up) < sprint(CARS.rondo) - 0.8, `${sprint(up)} vs ${sprint(CARS.rondo)}`); assert.ok(stop(up) < stop(CARS.rondo) - 1.5);
+  assert.ok(up.maxSteer > CARS.rondo.maxSteer); assert.ok(carStats(up).acceleration > carStats(CARS.rondo).acceleration);
+  assert.deepStrictEqual(cleanSave(JSON.parse(JSON.stringify(save))).upgrades, save.upgrades);
+  assert.strictEqual(cleanSave({ upgrades: { rondo: { engine: 99, nope: 2 } } }).upgrades.rondo.engine, 3);
+});
+test('a fully upgraded car of every kind can still hold a drift for 4 s', () => {
+  for (const id of CAR_IDS) {
+    let best = 0; const up = tuned(CARS[id], { engine: 3, tyres: 3, brakes: 3, weight: 3, steering: 3 });
+    for (const ff of [-0.7, -0.4]) for (const t0 of [0.8, 1]) for (const kt of [-2, 0, 2]) {
+      let held = 0;
+      drive(car(55, 2, up), (t, k) => t < 0.4 ? { steer: 1, handbrake: true, throttle: 0.6 } : { steer: cl(ff + k.slip + 0.5), throttle: Math.max(0, Math.min(1, t0 + kt * (k.slip + 0.5))) }, 6, flat, (t, k) => { if (t > 1.5 && Math.abs(k.slip) > 0.3 && Math.abs(k.slip) < 0.85) held += dt; });
+      best = Math.max(best, held);
+    }
+    assert.ok(best > 4, `${id} held ${best}`);
+  }
+});
+test('selling a car pays half, keeps you in a car you own, and the starter cannot be sold; neon is bought once', () => {
+  const s = cleanSave({ money: 100000, owned: ['kaze'], car: 'kaze' }); buyPart(s, 'kaze', 'brakes'); const paid = partPrice('kaze', 'brakes', 0), m = s.money;
+  assert.strictEqual(sellPrice(s, 'kaze'), Math.round((35000 + paid) / 2)); assert.strictEqual(sellCar(s, 'kaze'), Math.round((35000 + paid) / 2));
+  assert.strictEqual(s.car, 'rondo'); assert.ok(s.money > m && !s.owned.includes('kaze') && !s.upgrades.kaze); assert.strictEqual(sellCar(s, 'rondo'), 0);
+  assert.ok(buyGlow(s, 'rondo')); assert.ok(!buyGlow(s, 'rondo')); assert.deepStrictEqual(cleanSave(JSON.parse(JSON.stringify(s))).glow, ['rondo']);
+});
+
+test('weather: changes by itself, the road gets wet in rain and dries after it, storms bring lightning then thunder', () => {
+  const rand = rng(5), w = createWeather('auto', rand), kinds = new Set(), got = [];
+  for (let t = 0; t < 3600 * 2; t += 0.1) { const e = updateWeather(w, 0.1, rand); kinds.add(w.kind); if (e && e !== 'changed') got.push(e); for (const k of ['rain', 'cloud', 'fog', 'wet']) assert.ok(w[k] >= 0 && w[k] <= 1); }
+  assert.strictEqual(kinds.size, 4); assert.ok(got.length > 10); assert.strictEqual(got[0], 'lightning'); assert.strictEqual(got[1], 'thunder');
+  const c = createWeather('clear', rand); assert.strictEqual(wetGrip(c), 1); c.kind = 'rain'; for (let t = 0; t < 60; t += 0.1) updateWeather(c, 0.1, rand); assert.strictEqual(c.wet, 1);
+  c.kind = 'clear'; for (let t = 0; t < 200; t += 0.1) updateWeather(c, 0.1, rand); assert.strictEqual(c.wet, 0); assert.strictEqual(c.rain, 0);
+});
+test('a wet road: longer stops and less cornering grip, but still drivable', () => {
+  const wet = { ...flat, wetGrip: 1 - WET_LOSS }, stop = w => { const c = createVehicle(CARS.rondo); c.vz = c.forward = 28; c.gear = 4; let t = 0; while (c.forward > 0.5 && t < 9) { updateVehicle(c, { brake: 1 }, 1 / 60, w); t += 1 / 60; } return c.z; };
+  const a = stop(flat), b = stop(wet); assert.ok(b > a * 1.08 && b < a * 1.35, `${a} -> ${b}`);
+});
+test('the sky under weather: clouds dim the sun, fog hides the stars, lightning brightens; settings carry over', () => {
+  const noon = skyAt(12), night = skyAt(23), st = createWeather('storm'), fg = createWeather('fog');
+  assert.ok(weatherSky(noon, st).sunIntensity < noon.sunIntensity * 0.4); assert.strictEqual(weatherSky(night, fg).stars, 0);
+  const dark = weatherSky(night, st).hemiIntensity; st.flash = 1; assert.ok(weatherSky(night, st).hemiIntensity > dark + 1);
+  assert.deepStrictEqual(weatherSky(night, createWeather('clear')).top, night.top);
+  assert.strictEqual(cleanSettings({}).weather, 'auto'); assert.strictEqual(cleanSettings({ rain: false }).weather, 'clear', 'rain switched off in an older version stays off');
+  assert.strictEqual(cleanSettings({ weather: 'fog' }).weather, 'fog'); assert.strictEqual(cleanSettings({ weather: 'lava' }).weather, 'auto');
 });
 
 console.log(`\n${passed} passed, ${failed} failed`);
