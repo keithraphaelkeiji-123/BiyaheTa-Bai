@@ -24,7 +24,7 @@ export function createVehicle(spec, at = {}) {
     pitch: 0, roll: 0, pitchV: 0, rollV: 0,
     speed: 0, forward: 0, slip: 0, rearSlide: 0, wheelSpin: 0, frontSpin: 0, rearSpin: 0,
     throttle: 0, braking: 0, handbrake: false, reversing: false,
-    impact: 0, acc: 0
+    impact: 0, acc: 0, surface: 1
   };
 }
 
@@ -55,6 +55,10 @@ function step(c, input, dt, world) {
   let u = c.vx * fx + c.vz * fz;                      // forward speed
   let w = c.vx * lx + c.vz * lz;                      // sideways speed (left +)
   const speed = Math.hypot(c.vx, c.vz);
+  // the ground under the car: grass and dirt grip less than asphalt and drag more
+  const surf = world && world.gripAt ? world.gripAt(c.x, c.z) : 1;
+  c.surface = surf;
+  const muF = t.muFront * surf, muR = t.muRear * surf;
 
   // ---- driver: S brakes while rolling forward and reverses once stopped; W brakes while rolling backwards ----
   const tIn = input.throttle || 0, bIn = input.brake || 0;
@@ -71,7 +75,7 @@ function step(c, input, dt, world) {
   // not plough or snap at 100 km/h), but you can always countersteer as far as the car is sliding ----
   c.steerIn += (Math.max(-1, Math.min(1, input.steer || 0)) - c.steerIn) * Math.min(1, dt * s.steerSpeed * 2.2);
   const au = Math.max(Math.abs(u), 1);
-  const grip = Math.min(s.maxSteer, Math.max(0.025, 1.25 * c.L * t.muFront * G / (au * au)));
+  const grip = Math.min(s.maxSteer, Math.max(0.025, 1.25 * c.L * muF * G / (au * au)));
   const drift = Math.atan2(w, Math.max(Math.abs(u), 2));
   let lock = grip;
   if (c.steerIn * drift > 0 && u > 2) lock = Math.min(s.maxSteer, grip + Math.abs(drift));
@@ -107,14 +111,14 @@ function step(c, input, dt, world) {
   const ua = Math.max(Math.abs(u), 2.5), dir = u < -0.3 ? -1 : 1;
   const slipF = Math.atan2(w + c.a * c.r, ua) - c.steer * dir;
   const slipR = Math.atan2(w - c.b * c.r, ua);
-  let Fyf = -t.muFront * Wf * tyre(slipF, t.B, t.C);
-  let Fyr = -t.muRear * Wr * tyre(slipR, t.B, t.C);
+  let Fyf = -muF * Wf * tyre(slipF, t.B, t.C);
+  let Fyr = -muR * Wr * tyre(slipR, t.B, t.C);
 
   // ---- longitudinal forces: drive at the rear; brakes 65 % front; the handbrake locks the rear ----
   const sgn = Math.abs(u) > 0.05 ? Math.sign(u) : 0;
   let Fxf = -sgn * s.brake * brake * 0.65;
   let Fxr = drive - sgn * s.brake * brake * 0.35;
-  const maxF = t.muFront * Wf, maxR = t.muRear * Wr;
+  const maxF = muF * Wf, maxR = muR * Wr;
   let rearSlide = 0;
   // throttle in a slide: spinning rear tyres give up side grip and push the car forwards instead. This is how
   // a drift is held with the throttle (a car this light needs a little help, so the push is slightly boosted)
@@ -141,7 +145,7 @@ function step(c, input, dt, world) {
 
   // ---- sum in the car's frame, plus drag and rolling resistance ----
   const cs = Math.cos(c.steer), sn = Math.sin(c.steer);
-  let Fx = Fxr + Fxf * cs - Fyf * sn - s.drag * u * Math.abs(u) - s.rolling * u;
+  let Fx = Fxr + Fxf * cs - Fyf * sn - s.drag * u * Math.abs(u) - s.rolling * u * (surf < 1 ? 6 : 1);
   let Fy = Fyr + Fyf * cs + Fxf * sn;
   const torque = c.a * (Fyf * cs + Fxf * sn) - c.b * Fyr;
 

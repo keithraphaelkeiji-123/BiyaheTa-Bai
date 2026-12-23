@@ -60,7 +60,7 @@ await test('loads to the title screen with the city and the car drawn, no errors
   assert.deepStrictEqual(info.errors, []);
   assert.strictEqual(info.q, 0);
   assert.ok(info.calls > 20 && info.tris > 20000, JSON.stringify(info));
-  assert.ok(info.calls < 200, `too many draw calls for phones: ${info.calls}`);
+  assert.ok(info.calls < 150, `too many draw calls for phones: ${info.calls}`);
   assert.ok(await page.isVisible('#btnDrive'));
   assert.ok(await page.isHidden('#hud'));
   const outside = page.requests.filter(u => !u.startsWith(URL) && !u.startsWith('blob:') && !u.startsWith('data:'));
@@ -215,6 +215,77 @@ await test('medium and high graphics start without errors (shadows, reflections,
     assert.deepStrictEqual(page.errors, []);
     await ctx.close(); openContexts.delete(ctx);
   }
+});
+
+// ---------------- stage 2 ----------------
+await test('night: the clock says night, windows and street lamps are lit, the headlights are on', async () => {
+  const { page } = await open({ settings: { quality: 0, time: 'night' } });
+  await drive(page);
+  await until(page, () => document.getElementById('clock').textContent === '22:30');
+  const st = await page.evaluate(() => {
+    const G = window.__DC, wins = [];
+    G.scene.traverse(o => { if (o.isMesh && o.material && o.material.emissiveMap && o.name.startsWith('buildings-')) wins.push(o.material.emissiveIntensity); });
+    return { wins, beam: G.model.beam.visible && G.model.beam.intensity, stars: G.sky.uniforms.uStars.value, night: G.sky.look.night };
+  });
+  assert.ok(st.wins.length >= 4 && st.wins.every(v => v > 1), JSON.stringify(st.wins));
+  assert.ok(st.beam > 100, 'headlights'); assert.strictEqual(st.stars, 1); assert.strictEqual(st.night, 1);
+  // "always night" holds the clock at night; with the day cycle at noon, the lights are off
+  await page.waitForTimeout(1500);
+  assert.strictEqual(await page.evaluate(() => document.getElementById('clock').textContent), '22:30', 'the fixed time holds');
+  await page.evaluate(() => { window.__DC.settings.time = 'cycle'; window.__DC.hour = 12; });
+  const day = await page.evaluate(() => ({ beam: window.__DC.model.beam.visible, stars: window.__DC.sky.uniforms.uStars.value }));
+  assert.deepStrictEqual(day, { beam: false, stars: 0 });
+  assert.deepStrictEqual(page.errors, []);
+});
+
+await test('day and night cycle: the clock moves while driving (one game hour per real minute)', async () => {
+  const { page } = await open();
+  await drive(page);
+  const h0 = await page.evaluate(() => window.__DC.hour);
+  await page.waitForTimeout(8000);
+  const h1 = await page.evaluate(() => window.__DC.hour);
+  assert.ok(h1 > h0 && h1 - h0 < 0.3, `${h0} -> ${h1}`);
+});
+
+await test('minimap is drawn while driving; M opens the full map (game paused) and closes it again', async () => {
+  const { page } = await open();
+  await drive(page);
+  await page.evaluate(() => { window.__DC.car.vz = 12; });
+  await until(page, () => { const c = document.getElementById('minimap'); const d = c.getContext('2d').getImageData(c.width / 2, c.height / 2 - 10, 1, 1).data; return c.width > 50 && d[3] > 0; });
+  await page.keyboard.press('KeyM');
+  await until(page, () => document.getElementById('mapScreen').classList.contains('show'));
+  const a = await car(page); await page.waitForTimeout(2000); const b = await car(page);
+  assert.strictEqual(a.z, b.z, 'paused while the map is open');
+  await page.keyboard.press('KeyM');
+  await until(page, () => !document.getElementById('mapScreen').classList.contains('show'));
+  await page.keyboard.press('Escape'); await page.click('#btnMap');
+  await until(page, () => document.getElementById('mapScreen').classList.contains('show'));
+  await page.click('#btnMapBack');
+  await until(page, () => !document.getElementById('mapScreen').classList.contains('show') && !document.getElementById('pause').classList.contains('show'));
+});
+
+await test('a handbrake slide leaves skid marks; R clears them', async () => {
+  const { page } = await open();
+  await drive(page);
+  await page.evaluate(() => { const c = window.__DC.car; c.vz = 16; c.gear = 2; window.__DC_INPUT = { throttle: 1, steer: 1, handbrake: true }; });
+  await until(page, () => window.__DC.tyres.markCount > 10);
+  await page.evaluate(() => { window.__DC_INPUT = null; });
+  await page.keyboard.press('KeyR');
+  await until(page, () => window.__DC.tyres.markCount === 0);
+});
+
+await test('out on the ring road: R puts the car in a ring lane facing along it, and it drives away', async () => {
+  const { page } = await open();
+  await drive(page);
+  await page.evaluate(() => { const c = window.__DC.car; c.x = 340; c.z = 10; c.yaw = 0.2; });
+  await page.keyboard.press('KeyR');
+  await page.waitForTimeout(300);
+  const r = await car(page);
+  assert.ok(Math.abs(r.x - 306) < 9 && Math.abs(r.yaw) < 0.3, JSON.stringify(r));
+  await page.keyboard.down('KeyW');
+  await until(page, () => window.__DC.car.speed > 6);
+  await page.keyboard.up('KeyW');
+  assert.strictEqual(await page.evaluate(() => window.__DC.car.surface), 1);
 });
 
 console.log(`\n${passed} passed, ${failed} failed`);

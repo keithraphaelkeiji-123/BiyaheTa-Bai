@@ -1,11 +1,11 @@
-// DRIFT CITY: controls. Keyboard (W/S/A/D or arrows, Space handbrake, C camera, R reset, Esc pause),
+// DRIFT CITY: controls. Keyboard (W/S/A/D or arrows, Space handbrake, C camera, R reset, M map, Esc pause),
 // on-screen touch buttons (phones and tablets, several fingers at once) and a game controller if one is
 // plugged in (right trigger gas, left trigger brake, stick to steer, A/X handbrake, Y camera, Start pause).
 export function createInput(onAction) {
   const keys = new Set();
   const touch = { left: false, right: false, gas: false, brake: false, hand: false };
   const KEYMAP = { KeyW: 'gas', ArrowUp: 'gas', KeyS: 'brake', ArrowDown: 'brake', KeyA: 'left', ArrowLeft: 'left', KeyD: 'right', ArrowRight: 'right', Space: 'hand' };
-  const ACTIONS = { KeyC: 'camera', KeyV: 'camera', KeyR: 'reset', Escape: 'pause', KeyP: 'pause' };
+  const ACTIONS = { KeyC: 'camera', KeyV: 'camera', KeyR: 'reset', Escape: 'pause', KeyP: 'pause', KeyM: 'map' };
   addEventListener('keydown', e => {
     if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT')) return;
     if (KEYMAP[e.code]) { keys.add(KEYMAP[e.code]); e.preventDefault(); }

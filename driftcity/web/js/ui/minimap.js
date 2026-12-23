@@ -1,0 +1,104 @@
+// DRIFT CITY: the minimap (top corner, turns with the car so "up" is always where you are heading) and the
+// full map (M key or the map button: the whole world, north up, with place names and where you are).
+// The world is drawn once into a picture (1 pixel = 1 metre); each frame only a turned piece of it is copied.
+// Note: seen from behind the car, +x is on the LEFT of the screen, so the map is drawn with x mirrored
+// (east on the left) to match what you see through the windscreen when heading north.
+import { BLOCK, ROAD, HALF, roadAt } from '../core/city.js';
+import { RING, RING_LENGTH, HARBOUR, ringPoint } from '../core/outskirts.js';
+
+const X_MAX = 345, Z_MAX = 345, Z_MIN = -500;     // the map covers x -345..345, z -500..345
+const W = 2 * X_MAX, H = Z_MAX - Z_MIN;
+export const toMap = (x, z) => [X_MAX - x, Z_MAX - z];   // mirrored x, north up
+
+export const PLACES = [
+  { name: 'DOWNTOWN', x: 0, z: 40 },
+  { name: 'DRIFT LOT', x: roadAt(3) + BLOCK / 2 + ROAD / 2, z: roadAt(1) + BLOCK / 2 + ROAD / 2 },
+  { name: 'PARK', x: roadAt(1) + BLOCK / 2 + ROAD / 2, z: roadAt(4) + BLOCK / 2 + ROAD / 2 },
+  { name: 'RING ROAD', x: 0, z: RING.R + 0.5 },
+  { name: 'HARBOUR', x: 0, z: -400 }
+];
+
+/** draws the whole world into a canvas (once) */
+export function drawWorldMap(world) {
+  const c = document.createElement('canvas'); c.width = W; c.height = H;
+  const g = c.getContext('2d');
+  const rect = (x0, z0, x1, z1, col) => { const [a, b] = toMap(x1, z1); g.fillStyle = col; g.fillRect(a, b, x1 - x0, z1 - z0); };
+  g.fillStyle = '#2e4029'; g.fillRect(0, 0, W, H);                                    // grass
+  rect(-X_MAX, Z_MIN, X_MAX, HARBOUR.z0, '#1c3b4f');                                  // sea
+  rect(HARBOUR.x0, HARBOUR.z0, HARBOUR.x1, HARBOUR.z1, '#6c6962');                    // harbour yard
+  rect(-HARBOUR.gate, HARBOUR.z1 - 1, HARBOUR.gate, HARBOUR.z1 + 4, '#6c6962');
+  rect(-HALF, -HALF, HALF, HALF, '#55585d');                                          // city streets
+  // the ring
+  g.strokeStyle = '#55585d'; g.lineWidth = RING.W; g.lineJoin = 'round'; g.beginPath();
+  for (let s = 0; s <= RING_LENGTH; s += 6) { const p = ringPoint(s); const [a, b] = toMap(p.x, p.z); if (s === 0) g.moveTo(a, b); else g.lineTo(a, b); }
+  g.closePath(); g.stroke();
+  for (const l of world.out.links) rect(l.x0, l.z0, l.x1, l.z1, '#55585d');
+  // blocks: sidewalks, park, lot, plaza
+  for (const b of world.blocks) rect(b.x0, b.z0, b.x1, b.z1, b.kind === 'park' ? '#3f6a35' : b.kind === 'lot' ? '#45484c' : b.kind === 'plaza' ? '#8f8778' : '#86837c');
+  for (const bd of world.buildings) rect(bd.x0, bd.z0, bd.x1, bd.z1, '#2b2f36');
+  for (const s of world.out.sheds) rect(s.x0, s.z0, s.x1, s.z1, '#3b4650');
+  for (const k of world.colliders) if (k.kind === 'container') rect(k.x0, k.z0, k.x1, k.z1, '#9a4a36');
+  // the ring's centre line
+  g.strokeStyle = '#d9b24a'; g.lineWidth = 0.8; g.setLineDash([]); g.beginPath();
+  for (let s = 0; s <= RING_LENGTH; s += 6) { const p = ringPoint(s); const [a, b] = toMap(p.x, p.z); if (s === 0) g.moveTo(a, b); else g.lineTo(a, b); }
+  g.closePath(); g.stroke();
+  return c;
+}
+
+function arrow(g, x, y, ang, size, fill) {
+  g.save(); g.translate(x, y); g.rotate(ang);
+  g.beginPath(); g.moveTo(0, -size); g.lineTo(size * 0.7, size * 0.75); g.lineTo(0, size * 0.35); g.lineTo(-size * 0.7, size * 0.75); g.closePath();
+  g.fillStyle = fill; g.fill(); g.lineWidth = 2; g.strokeStyle = '#111'; g.stroke(); g.restore();
+}
+
+export function createMinimap(canvas, world) {
+  const map = drawWorldMap(world);
+  const g = canvas.getContext('2d');
+  let frame = 0;
+  return {
+    map,
+    /** draws the turned piece around the car (every other frame is enough) */
+    draw(c, force) {
+      if (!force && (frame++ & 1)) return;
+      const dpr = Math.min(2, window.devicePixelRatio || 1), size = canvas.clientWidth || 150;
+      if (canvas.width !== Math.round(size * dpr)) { canvas.width = canvas.height = Math.round(size * dpr); }
+      const S = canvas.width, zoom = S / 300;     // about 300 m across
+      g.setTransform(1, 0, 0, 1, 0, 0);
+      g.clearRect(0, 0, S, S);
+      g.save();
+      g.beginPath(); g.arc(S / 2, S / 2, S / 2 - 1, 0, Math.PI * 2); g.clip();
+      g.fillStyle = '#2e4029'; g.fillRect(0, 0, S, S);
+      const [px, py] = toMap(c.x, c.z);
+      g.translate(S / 2, S / 2 + S * 0.12); g.rotate(c.yaw); g.scale(zoom, zoom);
+      g.drawImage(map, -px, -py);
+      g.restore();
+      arrow(g, S / 2, S / 2 + S * 0.12, 0, S * 0.06, '#ff7a2a');
+      g.lineWidth = 2; g.strokeStyle = 'rgba(255,255,255,0.65)'; g.beginPath(); g.arc(S / 2, S / 2, S / 2 - 1.5, 0, Math.PI * 2); g.stroke();
+      // N marker on the rim (where north is)
+      // north is "up" on the unturned map; turning the map clockwise by yaw moves it to (sin yaw, -cos yaw)
+      const r = S / 2 - S * 0.09, nx = S / 2 + Math.sin(c.yaw) * r, ny = S / 2 - Math.cos(c.yaw) * r;
+      g.fillStyle = '#ffffff'; g.font = `bold ${Math.round(S * 0.1)}px sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('N', nx, ny);
+    },
+    /** the full map into a bigger canvas: whole world, north up, place names, the car */
+    drawFull(big, c) {
+      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      const cw = big.clientWidth, ch = big.clientHeight;
+      big.width = Math.round(cw * dpr); big.height = Math.round(ch * dpr);
+      const G = big.getContext('2d');
+      const k = Math.min(big.width / W, big.height / H);
+      const ox = (big.width - W * k) / 2, oy = (big.height - H * k) / 2;
+      G.fillStyle = '#121418'; G.fillRect(0, 0, big.width, big.height);
+      G.drawImage(map, ox, oy, W * k, H * k);
+      G.textAlign = 'center'; G.textBaseline = 'middle';
+      for (const p of PLACES) {
+        const [a, b] = toMap(p.x, p.z);
+        G.font = `bold ${Math.round(12 * dpr)}px sans-serif`;
+        G.lineWidth = 4 * dpr; G.strokeStyle = 'rgba(0,0,0,0.75)'; G.strokeText(p.name, ox + a * k, oy + b * k);
+        G.fillStyle = '#ffffff'; G.fillText(p.name, ox + a * k, oy + b * k);
+      }
+      const [a, b] = toMap(c.x, c.z);
+      // heading on the north-up map (x mirrored): forward (sin yaw, cos yaw) -> map (-sin yaw, -cos yaw)
+      arrow(G, ox + a * k, oy + b * k, Math.atan2(-Math.sin(c.yaw), Math.cos(c.yaw)), 9 * dpr, '#ff7a2a');
+    }
+  };
+}

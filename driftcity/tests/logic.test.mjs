@@ -5,6 +5,10 @@ import { createVehicle, updateVehicle, collideCar, kmh } from '../web/js/core/ve
 import { CARS, STARTER } from '../web/js/core/cars.js';
 import { createCity, resetSpot, roadAt, roadIndex, HALF, N, CURB } from '../web/js/core/city.js';
 import { cleanSettings, pickQuality, DEFAULTS } from '../web/js/core/settings.js';
+import { advance, skyAt, clockText, sunDirection, MODES, START_HOUR } from '../web/js/core/time.js';
+import { ringPoint, ringNearest, RING, RING_LENGTH, RING_IN, RING_OUT, HARBOUR, GRASS_GRIP, LINKS } from '../web/js/core/outskirts.js';
+import { createWorld, resetSpot as worldSpot } from '../web/js/core/world.js';
+import { wheelSlide } from '../web/js/world/tyre-fx.js';
 
 let passed = 0, failed = 0;
 function test(name, fn) {
@@ -220,6 +224,116 @@ test('settings: bad values fall back to safe defaults; phones get low/medium gra
   assert.strictEqual(pickQuality({ coarse: true, cores: 4, memory: 3 }), 0);
   assert.strictEqual(pickQuality({ coarse: true, cores: 8, memory: 8 }), 1);
   assert.strictEqual(pickQuality({ coarse: false, cores: 8 }), 2);
+});
+
+// ---------------- stage 2 ----------------
+test('the clock: a day lasts 24 real minutes, wraps at midnight, fixed modes hold their hour', () => {
+  assert.ok(Math.abs(advance(10, 60) - 11) < 1e-9, 'one game hour per real minute');
+  assert.ok(Math.abs(advance(23.9, 12) - 0.1) < 1e-9);
+  assert.strictEqual(advance(10, 600, 'night'), MODES.night);
+  assert.strictEqual(advance(10, 600, 'sunset'), MODES.sunset);
+  assert.strictEqual(clockText(16.5), '16:30'); assert.strictEqual(clockText(7.05), '07:03');
+  assert.ok(START_HOUR > 12 && START_HOUR < 18);
+});
+
+test('the sky: the sun is up by day and down at night, lamps come on at dusk and go off in the morning', () => {
+  for (const h of [9, 12, 15]) { const s = skyAt(h); assert.ok(s.sunDir[1] > 0.3 && s.day === 1 && s.lamps === 0 && s.night === 0, String(h)); }
+  for (const h of [22, 0, 3]) { const s = skyAt(h); assert.ok(s.sunDir[1] < 0 && s.day === 0 && s.lamps === 1 && s.night === 1, String(h)); }
+  assert.ok(skyAt(18.3).golden > 0.5 && skyAt(6.3).golden > 0.5, 'golden light at sunrise and sunset');
+  // colours never jump: a minute later is always nearly the same
+  for (let h = 0; h < 24; h += 0.25) {
+    const a = skyAt(h), b = skyAt(h + 1 / 60);
+    for (const k of ['top', 'mid', 'horizon']) for (let i = 0; i < 3; i++) assert.ok(Math.abs(a[k][i] - b[k][i]) < 0.03, `${k} jumps at ${h}`);
+    assert.ok(Math.abs(Math.hypot(...sunDirection(h)) - 1) < 1e-9);
+  }
+});
+
+test('the ring road: a closed loop, the right length, the travel direction follows the road', () => {
+  const a = ringPoint(0), b = ringPoint(RING_LENGTH);
+  assert.ok(Math.hypot(a.x - b.x, a.z - b.z) < 1e-6);
+  let len = 0, prev = ringPoint(0);
+  for (let s = 0.5; s <= RING_LENGTH; s += 0.5) {
+    const p = ringPoint(s); len += Math.hypot(p.x - prev.x, p.z - prev.z);
+    assert.ok(Math.abs(ringNearest(p.x, p.z).d) < 1e-6, `off the centre line at ${s}`);
+    const dir = Math.atan2(p.x - prev.x, p.z - prev.z);
+    assert.ok(Math.abs(Math.atan2(Math.sin(dir - p.yaw), Math.cos(dir - p.yaw))) < 0.02, `direction at ${s}`);
+    prev = p;
+  }
+  assert.ok(Math.abs(len - RING_LENGTH) < 0.5, `${len} vs ${RING_LENGTH}`);
+  assert.ok(RING_LENGTH > 2000 && RING_IN > HALF + 40, 'a big loop well outside the city');
+  // a point offset outwards is further from the middle
+  const o = ringPoint(300, 5); assert.ok(Math.abs(ringNearest(o.x, o.z).d - 5) < 1e-6);
+});
+
+const world = createWorld(7);
+const wphys = { heightAt: world.heightAt, gripAt: world.gripAt, collide: k => collideCar(k, world.nearby) };
+test('the wider world: link roads, the ring and the harbour grip; the grass between them is slippery', () => {
+  assert.strictEqual(world.gripAt(0, 0), 1);
+  for (const i of LINKS) assert.strictEqual(world.gripAt(roadAt(i), HALF + 30), 1, 'link road ' + i);
+  const r = ringPoint(900); assert.strictEqual(world.gripAt(r.x, r.z), 1);
+  assert.strictEqual(world.gripAt(0, -400), 1, 'harbour yard');
+  assert.strictEqual(world.gripAt(HALF + 30, roadAt(2) + 30), GRASS_GRIP, 'grass belt');
+  assert.ok(world.out.containers.length > 50 && world.out.cranes.length === 4 && world.out.sheds.length === 2);
+  assert.ok(!world.colliders.some(k => k.kind === 'wall' && k.x0 === -HALF - 1.6), 'the old wall round downtown is gone');
+});
+
+test('on grass the car grips less and slows more than on asphalt', () => {
+  const road = createVehicle(spec, { x: 0, z: -30 }), grass = createVehicle(spec, { x: HALF + 30, z: roadAt(2) + 20 });
+  for (const c of [road, grass]) { c.vz = 15; c.gear = 2; }
+  let gx0 = grass.x;
+  drive(road, { throttle: 0 }, 2, wphys); drive(grass, { throttle: 0 }, 2, wphys);
+  assert.ok(grass.speed < road.speed - 1, `grass ${grass.speed}, road ${road.speed}`);
+  const a = createVehicle(spec, { x: 0, z: -30 }), b = createVehicle(spec, { x: HALF + 30, z: roadAt(2) + 20 });
+  for (const c of [a, b]) { c.vz = 14; c.gear = 3; }
+  let ma = 0, mb = 0;
+  drive(a, { throttle: 0.4, steer: 1 }, 1.5, wphys, (t, k) => { ma = Math.max(ma, Math.abs(k.slip)); });
+  drive(b, { throttle: 0.4, steer: 1 }, 1.5, wphys, (t, k) => { mb = Math.max(mb, Math.abs(k.slip)); });
+  assert.ok(mb > ma, `grass slide ${mb}, road ${ma}`);
+  assert.strictEqual(b.surface, GRASS_GRIP); void gx0;
+});
+
+test('the ring barrier holds the car in at 150 km/h on a curve (no flying out of the world)', () => {
+  const p = ringPoint(300, 4);
+  const c = createVehicle(spec, { x: p.x, z: p.z, yaw: p.yaw });
+  c.vx = Math.sin(p.yaw) * 42; c.vz = Math.cos(p.yaw) * 42; c.gear = 5;
+  let maxOut = -1e9;
+  drive(c, { throttle: 1 }, 4, wphys, (t, k) => { maxOut = Math.max(maxOut, ringNearest(k.x, k.z).d); });
+  assert.ok(maxOut < RING.W / 2 + 1.6, `went ${maxOut} m outside the centre line`);
+  assert.ok(finite(c));
+});
+
+test('R works everywhere: ring lanes facing along the ring, the harbour, the grass; always clear and drivable', () => {
+  // on the ring, heading round anticlockwise: the inner (right-hand) lanes, facing along the road
+  const p = ringPoint(700, 0), r = worldSpot(world, p.x + 2, p.z, p.yaw + 0.3);
+  assert.ok(Math.abs(Math.atan2(Math.sin(r.yaw - p.yaw), Math.cos(r.yaw - p.yaw))) < 0.1, 'facing along the ring');
+  assert.ok(ringNearest(r.x, r.z).d < 0, 'right-hand (inner) side');
+  const h = worldSpot(world, 0, -380, 3.0);
+  assert.ok(h.z < -RING_OUT && world.gripAt(h.x, h.z) === 1);
+  let n = 0;
+  for (let x = -330; x <= 330; x += 37) for (let z = -460; z <= 330; z += 41) {
+    const s = worldSpot(world, x, z, (x + z) * 0.01);
+    assert.strictEqual(world.gripAt(s.x, s.z), 1, `${x},${z} -> grass at ${s.x},${s.z}`);
+    const blocked = world.nearby(s.x, s.z).filter(k => k.r !== undefined ? Math.hypot(s.x - k.x, s.z - k.z) < k.r + 1 : (s.x > k.x0 - 1 && s.x < k.x1 + 1 && s.z > k.z0 - 2.2 && s.z < k.z1 + 2.2));
+    assert.deepStrictEqual(blocked.map(k => k.kind), [], `${x},${z}`);
+    n++;
+  }
+  assert.ok(n > 300);
+});
+
+test('skid marks and smoke: rolling leaves nothing; sliding, the handbrake and hard braking do', () => {
+  const base = { speed: 15, slip: 0, rearSlide: 0, throttle: 0.3, handbrake: false, braking: 0 };
+  assert.deepStrictEqual(wheelSlide(base), { front: 0, rear: 0 });
+  assert.ok(wheelSlide({ ...base, slip: 0.5 }).rear > 0.9);
+  assert.ok(wheelSlide({ ...base, handbrake: true }).rear === 1);
+  assert.ok(wheelSlide({ ...base, braking: 1, speed: 20 }).front > 0.15, 'front marks start at 0.15');
+  assert.deepStrictEqual(wheelSlide({ ...base, speed: 1, slip: 1 }), { front: 0, rear: 0 }, 'not when nearly stopped');
+});
+
+test('stage 2 settings: time of day and minimap are saved and checked', () => {
+  assert.strictEqual(DEFAULTS.time, 'cycle'); assert.strictEqual(DEFAULTS.minimap, true);
+  assert.strictEqual(cleanSettings({ time: 'night', minimap: false }).time, 'night');
+  assert.strictEqual(cleanSettings({ time: 'night', minimap: false }).minimap, false);
+  assert.strictEqual(cleanSettings({ time: 'midnight' }).time, 'cycle');
 });
 
 console.log(`\n${passed} passed, ${failed} failed`);

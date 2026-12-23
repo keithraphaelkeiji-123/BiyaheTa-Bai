@@ -1,14 +1,16 @@
 # DRIFT CITY
 
 A 3D open-world driving and drifting game for the browser (computers and phones, in landscape).
-It is built in stages. **Stage 1 (this version)** is the foundation:
+It is built in stages:
 
-- a downtown city to drive around
-- one detailed car (the Rondo S2)
-- real car physics
-- two camera views
+- **Stage 1** was the foundation: a downtown city, one detailed car (the Rondo S2), real car physics and two camera views.
+- **Stage 2 (this version)** adds:
+  - day and night, with lit windows, street lamps and headlights
+  - a ring highway with long curves, link roads across a grass belt, and a harbour district
+  - skid marks, tyre smoke and grass that grips less
+  - a minimap and a full map
 
-Later stages add more cars, the garage, money, events, traffic, weather and saving.
+Later stages add drift scoring and events, traffic, the garage and money, weather and saving.
 
 ## Play it
 
@@ -33,7 +35,8 @@ Later stages add more cars, the garage, money, events, traffic, weather and savi
 | Steer | A D or ← → | ◀ ▶ | left stick |
 | Handbrake | SPACE | HAND BRAKE | A or X |
 | Change camera | C (or V) | 🎥 | Y |
-| Reset car onto the road | R | ↺ | Back/Select |
+| Map | M | 🗺 | |
+| Reset car onto the nearest road (anywhere, including the ring) | R | ↺ | Back/Select |
 | Pause | ESC (or P) | ❚❚ | Start |
 
 How to drift: turn in, tap the handbrake, then hold the gas and steer the other way (countersteer) to hold
@@ -60,11 +63,20 @@ the rear out (power oversteer).
 
   Collisions use three circles along the car against boxes (buildings, parked cars, walls) and circles (posts,
   trees). The car bounces and spins, scrapes along walls and cannot pass through anything.
+- **Day and night** (`core/time.js`): one game hour per real minute, or a fixed time from Settings.
+  - The sun crosses the sky; colours blend through dawn, noon, sunset and night; stars and the moon come out.
+  - Office windows and shop fronts light up, and street lamps glow.
+  - The pools of light under the lamps are painted glow, not real lights: hundreds of real lights would be far too slow on a phone. The car's headlights are a real spotlight.
+- **The wider world** (`core/outskirts.js`, `core/world.js`):
+  - a 2.26 km ring highway (six lanes, four sweeping curves) with a concrete barrier and chevron boards
+  - link roads from downtown across a grass belt (grass has 55 % grip and more drag)
+  - the harbour south of the ring: container rows to weave through, four gantry cranes, warehouses, an open yard, the quay, the sea and a cargo ship
 - **Logic separated from graphics.** Everything in `core/` runs without a browser, so the physics and the city
   plan are tested in Node by actually driving the car in numbers.
 - **Built for phones too.** Everything of one kind is merged into one mesh: all roads, all sidewalks, all
   buildings of a style. Repeated objects (lamps, trees, traffic lights) are drawn as instances, and the parked
-  cars are merged into a few meshes. A frame is about 60–100 draw calls.
+  cars are merged into a few meshes, and the player car's ~140 parts are merged into about 35 meshes. A frame is
+  about 100 draw calls on Low (measured), about 165 on Medium including the shadow pass.
 
   There are three graphics levels, picked automatically (phones Low or Medium, computers High) or chosen in
   Settings:
@@ -90,6 +102,12 @@ driftcity/
     js/core/audio.js        engine, tyre squeal, wind and crash sounds made in code
     js/core/settings.js     settings saved in the browser; graphics level picker
     js/core/rng.js          seeded random numbers (the city is the same every time)
+    js/core/time.js         clock, sun direction, sky colours and light for every hour
+    js/core/outskirts.js    ring highway, link roads, grass belt, harbour (no graphics)
+    js/core/world.js        city + outskirts together; reset spot anywhere
+    js/world/outskirts3d.js builds the ring, harbour, sea, ship, hills in 3D
+    js/world/tyre-fx.js     skid marks and tyre smoke / grass dust
+    js/ui/minimap.js        minimap (turns with the car) and the full map
     js/world/city3d.js      builds the 3D city from the plan
     js/world/textures.js    asphalt, sidewalks, building fronts, shop fronts... painted in code
     js/world/sky.js         sky, sun, shadows, sky reflections
@@ -113,8 +131,9 @@ GitHub runs both on every change (`.github/workflows/driftcity.yml`).
 
 ## Known limitations (honest list)
 
-- There is no traffic or pedestrians yet: the streets are empty apart from parked cars (Stage 4 or later).
-- It is always a golden afternoon. Day/night and weather come in a later stage, and the lamps are not lit yet.
+- There is no traffic or pedestrians yet: the streets are empty apart from parked cars (Stage 4).
+- No weather yet (Stage 6). Night street light on the road is painted glow, not real light, so it does not light up the car body.
+- The far hills and skyline are scenery: you cannot drive there. The world ends at the ring barrier and the harbour walls.
 - One car. The garage, money, upgrades and paint shop are later stages. Nothing is saved except the settings.
 - Car damage is not shown, only bumps and sounds.
 - The car and city are made in code, not by a 3D artist. They look clean and detailed for a browser game, but
@@ -128,7 +147,8 @@ GitHub runs both on every change (`.github/workflows/driftcity.yml`).
 
 1. **Foundation (done):** city, one detailed car, physics, chase and cockpit cameras, controls, HUD, sound,
    settings.
-2. Driving feel and the world: day/night, street lights, more districts (highway, harbour, hills), minimap.
+2. **Driving feel and the world (done):** day/night, street lights, ring highway, harbour, skid marks and
+   smoke, grass grip, minimap and map. (Hills with real slopes need slope physics: moved to a later stage.)
 3. Drift scoring and events: drift points, combos, time trials, checkpoints.
 4. Traffic and life: AI cars that follow lanes and traffic lights, pedestrians on sidewalks.
 5. Garage and economy: money, more cars, upgrades, paint.

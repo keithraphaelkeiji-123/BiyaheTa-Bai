@@ -1,5 +1,88 @@
 # DRIFT CITY changelog (newest first)
 
+## 0.2 — Stage 2: driving feel and the world (day and night, ring road, harbour, skid marks, minimap)
+
+**What changed**
+
+- **Game: day and night.** A full day lasts 24 real minutes (one game hour per real minute). Settings can also hold the time at morning, noon, sunset or night.
+  - The sun rises and sets. The sky blends from dawn through blue day and orange sunset to a night sky with stars and the moon.
+  - At night, office windows and shop fronts light up, street lamps glow with a pool of light on the road, and the tail lights glow.
+  - Your car's headlights light the road ahead.
+  - A clock is shown under the view name.
+- **Game: a much bigger world.** The wall round downtown is gone:
+  - Six link roads lead out across a grass belt with trees to the **ring road**: a 2.26 km six-lane highway loop with four long sweeping curves for fast drifts. It has a concrete barrier, red-and-white chevron boards on the curves and lamp posts.
+  - Through a gate in the south is the **harbour**: rows of shipping containers to weave between, four big gantry cranes, two warehouses and an open yard with floodlights. Beyond the quay are the sea and a moored cargo ship.
+  - Far hills and a distant skyline give depth.
+- **Game: driving feel.**
+  - Tyres leave dark skid marks when sliding, braking hard or spinning. Sliding or spinning rear tyres puff smoke.
+  - On grass the car grips 45 % less and slows down more, and the wheels throw up dust instead of leaving marks.
+  - R now puts the car back on the nearest road anywhere: a ring lane facing the right way, the harbour yard, or a street. It also clears the skid marks.
+- **Game: maps.**
+  - A round **minimap** that turns with the car.
+  - **M** (or 🗺, or MAP in the pause menu) opens the **full map** with place names (Downtown, Drift Lot, Park, Ring Road, Harbour). The game pauses while it is open.
+- **Game: faster drawing.**
+  - The player car was ~140 separate pieces (every spoke and wheel nut); they are now merged into ~35, with no visible change.
+  - The four cranes are merged into three meshes.
+  - Tree leaves are lighter.
+  - Measured result on Low: ~100 draw calls and ~480 000 triangles, down from ~200 calls and ~590 000 triangles before these fixes.
+- **Web page:**
+  - New Settings: Time of day, Minimap on/off.
+  - On short landscape phones, Settings now uses two columns so BACK is always on screen.
+  - The controls help lists M.
+- **Docs:** `driftcity/README.md` updated: what Stage 2 adds, new files, honest limits, stage plan.
+
+**Bugs found and fixed**
+
+- Stage 1 already drew the car as ~140 separate pieces (a hidden cost on phones; my Stage 1 test allowed up to 200 draw calls, so I missed it). Fixed by merging; the test limit is now 150.
+- First try of the bigger world:
+  - The grass covered the sea, so the sea looked green.
+  - The tyre smoke was so thick it hid the whole screen.
+  - The lamp halos were 464 separate sprites (464 extra draws); they are now one.
+  - The light pools floated 17 cm above the road.
+  - The ring lamps' arms pointed the wrong way.
+- The first version of the ring-road shape code was muddled; it was rewritten and checked point by point (closed loop, exact length, travel direction).
+- A circular import between the city and the outskirts would have crashed the game at start. A small `world.js` now joins them instead.
+- My test hook for the clock copied the hour once instead of linking to it, so a "night" screenshot showed daytime. Fixed.
+- The clock showed 07:02 for 07:03 (rounding). Fixed.
+
+**Tests**
+
+- 33 logic tests pass (24 from Stage 1 + 9 new):
+  - the clock and fixed modes
+  - smooth sky colours and lamps on at dusk
+  - ring geometry
+  - grip on roads, ring, harbour and grass
+  - the car sliding more and slowing on grass
+  - the ring barrier holding the car at 150 km/h
+  - R everywhere in the world (300+ spots, always clear and on a road)
+  - skid and smoke triggers
+  - new settings
+- 15 browser tests pass (10 from Stage 1 + 5 new):
+  - night lights, headlights and stars, off again at noon
+  - the clock moving
+  - minimap drawn; M map opens, pauses and closes, also from the pause menu
+  - skid marks appear and R clears them
+  - reset onto the ring and driving away
+- The draw-call limit for phones is now under 150 (measured ~100).
+- The one-file artifact copy was started and driven with no errors.
+- GitHub build: see the entry below once checked.
+
+**Not done / could not be checked**
+
+- Not checked on a real phone: speed there is unmeasured (software 3D here is very slow). Sound is not heard, only started.
+- Painted glow, not real light: night street light on the road can't light the car body (hundreds of real lights are too slow on a phone). The headlights are real light.
+- Moved to a later stage: hills with real slopes need slope physics in the car model.
+- No traffic, weather, scoring or garage yet (later stages).
+- The live github.io page can't be opened from this environment; only GitHub's own deploy result can be checked.
+
+**What the user needs to do**
+
+- Play it and try:
+  - a night drive (Settings > Time of day > Always night)
+  - drifting the ring curves
+  - weaving through the harbour containers
+- Say how it feels, and which stage you want next: drift scoring and events (Stage 3) or traffic (Stage 4).
+
 ## 0.1 — Stage 1: the foundation (city, one car, real physics, two cameras)
 
 **What changed**

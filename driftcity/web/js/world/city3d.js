@@ -63,8 +63,10 @@ export function buildCity(scene, city, T, quality) {
   T.asphalt.repeat.set((2 * HALF + 12) / 8, (2 * HALF + 12) / 8); T.asphaltRough.repeat.copy(T.asphalt.repeat);
   const ground = add(new THREE.PlaneGeometry(2 * HALF + 12, 2 * HALF + 12).rotateX(-Math.PI / 2), asphalt);
   ground.name = 'road';
-  const outer = add(new THREE.RingGeometry(HALF + 5, 3000, 4, 1, Math.PI / 4).rotateX(-Math.PI / 2), std({ color: '#6f6a60', roughness: 1 }), false, false);
-  outer.position.y = -0.02; outer.updateMatrix();
+  if (!city.out) {   // (with the outskirts, their grass covers the ground beyond the city)
+    const outer = add(new THREE.RingGeometry(HALF + 5, 3000, 4, 1, Math.PI / 4).rotateX(-Math.PI / 2), std({ color: '#6f6a60', roughness: 1 }), false, false);
+    outer.position.y = -0.02; outer.updateMatrix();
+  }
 
   // ---- road markings: double yellow centre lines, dashed white lane lines, stop lines, zebra crossings ----
   const white = builder(), yellow = builder();
@@ -130,6 +132,7 @@ export function buildCity(scene, city, T, quality) {
   // ---- buildings ----
   const FLOORS_PER_TEX = 4, BAY = { glass: 3.6, office: 3.3, brick: 3.0, modern: 4.2, concrete: 3.4 };
   const SHOP_H = 4.4;
+  const windowMats = [];
   const fac = {}, shop = builder(), roof = builder(), trim = builder(), roofTop = builder();
   for (const k of Object.keys(BAY)) fac[k] = builder();
   const tintOf = (bd) => {
@@ -173,12 +176,11 @@ export function buildCity(scene, city, T, quality) {
       roofTop.box(ux, uz, ux + s * 1.4, uz + s, top, top + 0.9 + rand() * 0.6, 3, [0.78, 0.78, 0.76]);
     }
   }
-  // distant skyline beyond the walls (not reachable; gives the city depth)
-  const far = builder();
-  for (let k = 0; k < 70; k++) {
-    const a = (k / 70) * Math.PI * 2 + rand() * 0.05, r = HALF + 60 + rand() * 260;
-    const cx = Math.cos(a) * r, cz = Math.sin(a) * r, s = 14 + rand() * 22, hh = 15 + rand() * (r < HALF + 160 ? 70 : 120);
-    if (Math.abs(cx) < HALF + 20 && Math.abs(cz) < HALF + 20) continue;
+  // distant skyline beyond the ring (not reachable; gives the world depth), none out at sea in the south
+  for (let k = 0; k < 90; k++) {
+    const a = (k / 90) * Math.PI * 2 + rand() * 0.05, r = 440 + rand() * 380;
+    const cx = Math.cos(a) * r, cz = Math.sin(a) * r, s = 16 + rand() * 26, hh = 20 + rand() * (r < 600 ? 80 : 140);
+    if (cz < -380 || (Math.abs(cx) < 345 && Math.abs(cz) < 345)) continue;
     const style = ['glass', 'office', 'concrete', 'modern'][(rand() * 4) | 0];
     walls(fac[style], cx - s / 2, cz - s / 2, cx + s / 2, cz + s / 2, 0, hh, BAY[style] * 4, 3.6 * 4, [0.92, 0.92, 0.95], 0);
     roof.top(cx - s / 2, cz - s / 2, cx + s / 2, cz + s / 2, hh, 8, [1, 1, 1]);
@@ -186,28 +188,39 @@ export function buildCity(scene, city, T, quality) {
   for (const [style, b] of Object.entries(fac)) {
     if (b.empty) continue;
     const glass = style === 'glass';
-    const m = std({ map: T.facade[style], roughnessMap: T.facadeRough[style], metalnessMap: T.facadeRough[style], roughness: 1, metalness: 1, vertexColors: true, envMapIntensity: glass ? 1.2 : 0.9 });
+    const m = std({ map: T.facade[style], roughnessMap: T.facadeRough[style], metalnessMap: T.facadeRough[style], roughness: 1, metalness: 1, vertexColors: true, envMapIntensity: glass ? 1.2 : 0.9,
+      emissiveMap: T.facadeLit[style], emissive: '#ffffff', emissiveIntensity: 0 });
+    windowMats.push(m);
     add(b.geometry(), m, true, true).name = 'buildings-' + style;
   }
-  add(shop.geometry(), std({ map: T.shop, roughnessMap: T.shopRough, metalnessMap: T.shopRough, roughness: 1, metalness: 1 }), true, true);
+  const shopMat = std({ map: T.shop, roughnessMap: T.shopRough, metalnessMap: T.shopRough, roughness: 1, metalness: 1, emissiveMap: T.shopLit, emissive: '#ffffff', emissiveIntensity: 0 });
+  add(shop.geometry(), shopMat, true, true);
   add(roof.geometry(), std({ map: T.roof, roughness: 1 }), false, true);
   add(trim.geometry(), std({ map: T.concrete, roughness: 0.85, vertexColors: true }), true, true);
   add(roofTop.geometry(), std({ map: T.concrete, roughness: 0.7, metalness: 0.2, vertexColors: true }), true, true);
 
-  // ---- the edge of the city: concrete barriers with a fence ----
-  const edge = builder(), W = HALF + 0.6;
-  const t = 0.6;
-  edge.box(-W - t, -W - t, W + t, -W, 0, 1.1, 2, [0.95, 0.95, 0.92]); edge.box(-W - t, W, W + t, W + t, 0, 1.1, 2, [0.95, 0.95, 0.92]);
-  edge.box(-W - t, -W, -W, W, 0, 1.1, 2, [0.95, 0.95, 0.92]); edge.box(W, -W, W + t, W, 0, 1.1, 2, [0.95, 0.95, 0.92]);
-  add(edge.geometry(), std({ map: T.concrete, roughness: 0.9 }), true, true);
+  // ---- the edge of the city (only when there are no outskirts): concrete barriers ----
+  if (!city.out) {
+    const edge = builder(), W = HALF + 0.6;
+    const t = 0.6;
+    edge.box(-W - t, -W - t, W + t, -W, 0, 1.1, 2, [0.95, 0.95, 0.92]); edge.box(-W - t, W, W + t, W + t, 0, 1.1, 2, [0.95, 0.95, 0.92]);
+    edge.box(-W - t, -W, -W, W, 0, 1.1, 2, [0.95, 0.95, 0.92]); edge.box(W, -W, W + t, W, 0, 1.1, 2, [0.95, 0.95, 0.92]);
+    add(edge.geometry(), std({ map: T.concrete, roughness: 0.9 }), true, true);
+  }
 
   // ---- street furniture ----
-  const props = buildProps(group, city, quality, std);
-  return { group, ...props };
+  const props = buildProps(group, city, quality, std, T);
+  /** night (0..1): lit windows and shop fronts, street lamps and the pools of light under them */
+  function setNight(n) {
+    for (const m of windowMats) m.emissiveIntensity = n * 1.6;
+    shopMat.emissiveIntensity = n * 1.3;
+    props.setLamps(n);
+  }
+  return { group, updateSignals: props.updateSignals, setNight };
 }
 
 /** lamp posts, trees, traffic lights (with working colours), benches, fountain, sculpture, planters, bollards */
-function buildProps(group, city, quality, std) {
+function buildProps(group, city, quality, std, T) {
   const shadows = quality >= 1;
   const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), one = new THREE.Vector3(1, 1, 1);
   const place = (x, y, z, ry, s = 1) => m4.compose(new THREE.Vector3(x, y, z), q.setFromAxisAngle(up, ry), one.clone().setScalar(s));
@@ -229,13 +242,29 @@ function buildProps(group, city, quality, std) {
   inst(lampGeo, metal, city.lamps, p => place(p.x, 0, p.z, p.ry));
   const lens = std({ color: '#fff6e0', emissive: '#ffe9b5', emissiveIntensity: 0.15, roughness: 0.2 });
   inst(new THREE.BoxGeometry(0.34, 0.03, 0.7).translate(0, 7.86, -2.3), lens, city.lamps, p => place(p.x, 0, p.z, p.ry), false);
+  // night: a pool of warm light on the ground under each lamp head. These are painted light (a soft glow
+  // drawn on the road), not real lights: hundreds of real lights would be far too slow on a phone.
+  const poolMat = new THREE.MeshBasicMaterial({ map: T.glow, color: '#ffc98a', transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 });
+  const pools = inst(new THREE.PlaneGeometry(13, 13).rotateX(-Math.PI / 2).translate(0, 0.03, -2.6), poolMat, city.lamps, p => place(p.x, 0, p.z, p.ry), false);
+  pools.receiveShadow = false; pools.renderOrder = 2;
+  // and a soft halo round each lamp head: all of them in one point cloud (one draw call)
+  const hv = new THREE.Vector3(), hp = [];
+  for (const p of city.lamps) { hv.set(0, 7.8, -2.3).applyAxisAngle(up, p.ry); hp.push(p.x + hv.x, hv.y, p.z + hv.z); }
+  const haloGeo = new THREE.BufferGeometry(); haloGeo.setAttribute('position', new THREE.Float32BufferAttribute(hp, 3));
+  const haloMat = new THREE.PointsMaterial({ map: T.glow, color: '#ffdcaa', size: 2.6, sizeAttenuation: true, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending });
+  const halos = new THREE.Points(haloGeo, haloMat); halos.visible = false; group.add(halos);
+  function setLamps(n) {
+    lens.emissiveIntensity = 0.15 + n * 6;
+    poolMat.opacity = n * 0.55; pools.visible = n > 0.01;
+    haloMat.opacity = n * 0.8; halos.visible = n > 0.01;
+  }
 
   // trees: a trunk and a canopy of a few lumpy leaf balls (colours vary per tree)
   const trunk = mergeSimple([new THREE.CylinderGeometry(0.13, 0.2, 3.2, 7).translate(0, 1.6, 0), new THREE.CylinderGeometry(0.05, 0.08, 1.4, 5).rotateZ(0.7).translate(0.45, 2.9, 0)]);
   const leaves = [];
   const rl = rng(5);
   for (const [x, y, z, r] of [[0, 4.3, 0, 1.6], [0.9, 3.9, 0.4, 1.15], [-0.8, 4.0, -0.4, 1.2], [0.2, 5.1, -0.3, 1.1], [-0.3, 3.6, 0.9, 1.0]]) {
-    const g = new THREE.IcosahedronGeometry(r, 2); const p = g.attributes.position;
+    const g = new THREE.IcosahedronGeometry(r, 1); const p = g.attributes.position;   // (detail 1: 80 triangles a ball, light enough for phones)
     for (let i = 0; i < p.count; i++) { const k = 1 + (rl() - 0.5) * 0.28; p.setXYZ(i, p.getX(i) * k + x, p.getY(i) * k * 0.85 + y, p.getZ(i) * k + z); }
     g.computeVertexNormals(); leaves.push(g);
   }
@@ -243,7 +272,7 @@ function buildProps(group, city, quality, std) {
   const lp = canopy.attributes.position, lc = [];
   for (let i = 0; i < lp.count; i++) { const t = Math.min(1, Math.max(0, (lp.getY(i) - 2.8) / 3)); lc.push(0.55 + t * 0.45, 0.75 + t * 0.25, 0.5 + t * 0.2); }
   canopy.setAttribute('color', new THREE.Float32BufferAttribute(lc, 3));
-  const treeAt = t => place(t.x, t.kind === 'planter' ? 0.9 : 0.15, t.z, (t.x * 7.3 + t.z) % 6.28, t.s);
+  const treeAt = t => place(t.x, t.kind === 'planter' ? 0.9 : t.kind === 'belt' ? 0 : 0.15, t.z, (t.x * 7.3 + t.z) % 6.28, t.s);
   inst(trunk, std({ color: '#5a4636', roughness: 0.95 }), city.trees, treeAt);
   const leafMat = std({ color: '#5f8f3c', roughness: 0.85, vertexColors: true });
   const crowns = inst(canopy, leafMat, city.trees, treeAt);
@@ -323,7 +352,7 @@ function buildProps(group, city, quality, std) {
   const bollards = city.extras.filter(e => e.type === 'bollard');
   if (bollards.length) inst(new THREE.CylinderGeometry(0.3, 0.35, 0.8, 12).translate(0, 0.4, 0), std({ color: '#d8d2c4', roughness: 0.7 }), bollards, p => place(p.x, 0, p.z, 0));
 
-  return { updateSignals };
+  return { updateSignals, setLamps };
 }
 
 /** merges simple geometries (position + normal + uv only) */
