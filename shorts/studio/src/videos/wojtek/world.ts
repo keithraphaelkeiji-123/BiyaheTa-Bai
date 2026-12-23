@@ -19,7 +19,8 @@ const discTex = () => ctex("sunDisc2", 128, 128, (g) => {
 const STORM_SKY = ["#9aa2ac", "#8a939e", "#747e8a", "#626c78", "#545d68"];
 const STORM_CLOUD = { lit: "#9aa0aa", mid: "#7a8290", shade: "#5a6270" };
 
-const FIXED_SHADOW = new Set([1, 23, 27]);
+// every outdoor shot pins one shadow box (a box following the focus point popped the ground into shadow in shot 17)
+const FIXED_SHADOW = new Set([1, 2, 3, 4, 5, 6, 7, 9, 11, 12, 13, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27]);
 export class World {
   root = new THREE.Group();
   private pool = new Pool();

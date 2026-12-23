@@ -334,7 +334,8 @@ export function buildRooms(g: THREE.Group, refs: Refs, ROOM_X: number[]) {
 export function buildCass(g: THREE.Group, refs: Refs) {
   void refs;
   const b = new Batch(), crateM = lam("crateM", () => ({ map: crateTex() }));
-  b.add(quad(V(-1500, 0, 1500), V(1500, 0, 1500), V(1500, 0, -1500), V(-1500, 0, -1500), 300, 300), lam("mudGM", () => ({ map: rep(MUD()) })));
+  // the mud sits 2 cm down so the road (top 0.06) clears it by 8 cm: at 6 cm the near road flickered to mud (shot 17)
+  b.add(quad(V(-1500, -0.02, 1500), V(1500, -0.02, 1500), V(1500, -0.02, -1500), V(-1500, -0.02, -1500), 300, 300), lam("mudGM", () => ({ map: rep(MUD()) })));
   bx(b, lam("roadM", () => ({ map: rep(SAND()), color: "#b8a888" })), -3.2, -0.2, -200, 3.2, 0.06, 120, 4);
   // the trucks: the ammunition truck at the supply point (tail +z), a second by the stacks (its cab door gets the badge)
   { const M = new THREE.Matrix4().makeRotationY(Math.PI).setPosition(TRUCK[0], 0, TRUCK[2]); truckInto(b, M, "#5a6438", true); }

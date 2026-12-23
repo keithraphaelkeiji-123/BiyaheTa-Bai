@@ -557,7 +557,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       // the badge: a soldier paints it on the truck door; the bear stands by, proud
       const k = clamp01((t - (T_AFTER - 0.1)) / 1.9);
       card(out, `badge${q(k, 30)}`, 600, 600, badgeDraw(q(k, 30)), BADGE, 0.5, 0.5, { yaw: -Math.PI / 2 });
-      P({ i: 150, o: SOLD(0), key: "s0", at: Cs(6.0, 0, 19.0), fo: stand(ex<Expr>(t, [0, "neutral"], [T_BADGE, "grin"]), { prop: "brushUp", headTilt: -0.05 + 0.04 * Math.sin(t * 6) }) });
+      P({ i: 150, o: SOLD(0), key: "s0", at: Cs(6.3, 0, 18.6), fo: stand(ex<Expr>(t, [0, "neutral"], [T_BADGE, "grin"]), { prop: "brushUp", headTilt: -0.05 + 0.04 * Math.sin(t * 6) }) });
       bear(1, "w", Cs(5.4, 0, 16.3), { pose: "stand", face: ex<string>(t, [0, "curious"], [T_BADGE, "grin"]) as BearOpts["face"], look: 0.7 });
       front();
       break;

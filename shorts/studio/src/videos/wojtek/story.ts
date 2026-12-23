@@ -161,7 +161,7 @@ export const GUN: V3 = Cs(-7, 0, 34);
 // 1 hook: low beside the gun as it fires, then crane up and out to the mountain and its monastery
 const S1 = (f: number) => run([
   { f: 0, s: (g) => dolly(Cs(-3.6, 0.75, 29.8), Cs(-7.2, 1.5, 35.2), pushK(g, 0, 0.003), { fov: 50, roll: 0.05 }) },
-  { f: 26, dur: 74, s: () => ({ pos: Cs(-2.4, 4.0, 27.2), look: Cs(MOUNT.x * 0.4, 70, 400), fov: 46, roll: 0.02 }) }], f);
+  { f: 26, dur: 74, s: () => ({ pos: Cs(-2.4, 7.0, 26.0), look: Cs(MOUNT.x * 0.4, 70, 400), fov: 46, roll: 0.02 }) }], f);
 // 2 behind the carrier, low, following him up the road toward the mountain
 const S2 = (f: number) => { const p = carry2(T(f)); return { pos: add(p, 0.5, 1.05, -3.3), look: add(p, -0.5, 1.6, 6), fov: 48, roll: -0.03 } as Shot; };
 // 3 the reveal: in front of him, close, his grin over the crate
