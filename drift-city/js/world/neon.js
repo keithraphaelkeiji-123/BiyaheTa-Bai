@@ -171,14 +171,25 @@ export function buildNeon(scene, city, quality) {
   og.computeBoundingSphere();
   const outlineMat = new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false });
   const outlines = new THREE.Mesh(og, outlineMat); outlines.name = 'neon-outlines'; scene.add(outlines);
-  void quality;
+  // Low graphics has no camera glow: a soft coloured light is painted round every sign instead
+  let halo = null;
+  if (quality < 1) {
+    const hp = [], hu = [], hc = [];
+    for (const q of plan.quads) {
+      const [a, b, , d] = q.corners, m = [0, 1, 2].map(k => (b[k] + d[k]) / 2), u = [0, 1, 2].map(k => (b[k] - a[k]) / 2), v = [0, 1, 2].map(k => (d[k] - a[k]) / 2), l = Math.hypot(...u), h = Math.hypot(...v), su2 = 1 + 1.5 * Math.min(l, h) / l + 0.35, sv2 = 1 + 1.5 * Math.min(l, h) / h + 0.35;
+      const nn = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]], nl = Math.hypot(...nn) || 1; col.set(q.colour);
+      for (const [x, y] of [[-1, -1], [1, -1], [1, 1], [-1, -1], [1, 1], [-1, 1]]) { for (let k = 0; k < 3; k++) hp.push(m[k] + u[k] * x * su2 + v[k] * y * sv2 + nn[k] / nl * 0.12); hu.push((x + 1) / 2, (y + 1) / 2); hc.push(col.r, col.g, col.b); }
+    }
+    const hg = new THREE.BufferGeometry(); hg.setAttribute('position', new THREE.Float32BufferAttribute(hp, 3)); hg.setAttribute('uv', new THREE.Float32BufferAttribute(hu, 2)); hg.setAttribute('color', new THREE.Float32BufferAttribute(hc, 3)); hg.computeBoundingSphere();
+    halo = new THREE.Mesh(hg, new THREE.MeshBasicMaterial({ map: glow, vertexColors: true, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false })); halo.renderOrder = 3; halo.name = 'neon-halo'; scene.add(halo);
+  }
   return {
     count: plan.quads.length,
     /** night 0..1 */
     setNight(n) {
       signMat.color.setScalar(0.75 + n * 2.6);   // above 1 at night: the camera glow makes them bloom
       outlineMat.color.setScalar(0.35 + n * 2.8);
-      streakMat.opacity = n * 0.55; streaks.visible = n > 0.01;
+      streakMat.opacity = n * (quality ? 0.55 : 0.8); if (halo) { halo.material.opacity = n * 0.6; halo.visible = n > 0.01; } streaks.visible = n > 0.01;
     }
   };
 }

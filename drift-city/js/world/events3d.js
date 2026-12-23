@@ -13,7 +13,8 @@ function fade() {
   g.fillStyle = r; g.fillRect(0, 0, 4, 128); return new THREE.CanvasTexture(c);
 }
 
-export function createEvents3d(scene) {
+export function createEvents3d(scene, world) {
+  const high = (x, z) => world.heightAt(x, z);
   const group = new THREE.Group(); group.name = 'events'; scene.add(group);
   const tex = fade();
   const glow = (col, opacity) => new THREE.MeshBasicMaterial({ color: col, map: tex, transparent: true, opacity, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, toneMapped: false, fog: false });
@@ -29,7 +30,7 @@ export function createEvents3d(scene) {
     const list = EVENTS.filter(ev => ev.kind === k);
     for (const [geo, mat] of [[beamG, kinds[k].beam], [ringG, kinds[k].ring]]) {
       const m = new THREE.InstancedMesh(geo, mat, list.length);
-      list.forEach((ev, i) => m.setMatrixAt(i, m4.makeTranslation(ev.start.x, 0.05, ev.start.z)));
+      list.forEach((ev, i) => m.setMatrixAt(i, m4.makeTranslation(ev.start.x, high(ev.start.x, ev.start.z) + 0.05, ev.start.z)));
       m.computeBoundingSphere(); starts.add(m);
     }
   }
@@ -68,7 +69,7 @@ export function createEvents3d(scene) {
         // turned half way between the way in and the way out, so a corner gate is easy to read from both
         const inA = Math.atan2(p.x - a.x, p.z - a.z), outA = b === p ? inA : Math.atan2(b.x - p.x, b.z - p.z);
         const turn = Math.atan2(Math.sin(outA - inA), Math.cos(outA - inA));
-        q.g.position.set(p.x, 0, p.z); q.g.rotation.y = inA + turn / 2;
+        q.g.position.set(p.x, high(p.x, p.z), p.z); q.g.rotation.y = inA + turn / 2;
         const last = i === gs.length - 1;
         col.set(last ? '#ffcf3a' : KIND_COLOUR[run.ev.kind]);
         q.mat.color.copy(col).multiplyScalar(k ? 0.5 : 2.4 + 0.6 * Math.sin(time * 6)); q.veil.color.copy(col); q.veil.opacity = k ? 0.08 : 0.3;

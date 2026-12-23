@@ -7,6 +7,7 @@
 // The medal times are proven by a test in which a computer driver drives each route with the real physics.
 import { roadAt, LANE, BLOCK, ROAD } from './city.js';
 import { ringPoint, RING_LENGTH } from './outskirts.js';
+import { mountain, SUMMIT } from './mountain.js';
 
 export const GATE_R = 9;            // how close to a checkpoint's middle counts as through it (metres)
 export const COUNTDOWN = 3;
@@ -19,6 +20,10 @@ const lot = { x: X(3) + BLOCK / 2 + ROAD / 2, z: X(1) + BLOCK / 2 + ROAD / 2 };
 const laps = (first, lap, n) => [...first, ...Array.from({ length: n }, () => lap).flat()];
 const onRing = (f, off, back) => { const p = ringPoint(RING_LENGTH * f - back, -(LANE + 1.9) + off); return { x: p.x, z: p.z, yaw: p.yaw }; };
 const Z1 = X(1), Z0 = X(0), XL = X(2) - LANE / 2 - 0.2, X1 = X(1) - LANE / 2 - 0.2;
+
+// the mountain pass: s metres from the ring, driving up (dir 1) or down (-1) in the right-hand lane
+const M = mountain(), onPass = (s, dir, off = -2.6) => { const p = M.at(s, off * dir); return { x: p.x, z: p.z, yaw: dir > 0 ? p.yaw : p.yaw + Math.PI }; };
+const passGates = (from, to, n) => Array.from({ length: n }, (_, k) => { const p = M.at(from + (to - from) * (k + 1) / n); return { x: p.x, z: p.z }; });
 
 // gates: the route. Street corners are given by their grid roads, so every leg follows a real street.
 export const EVENTS = [
@@ -34,6 +39,12 @@ export const EVENTS = [
     start: { x: X1, z: Z0 + 11, yaw: 0 }, grid: [{ x: X1 + 3.6, z: Z0 + 17, yaw: 0 }],
     gates: [g(1, 2), g(3, 2), g(3, 4), g(5, 4), g(5, 5), g(2, 5), g(2, 3), g(1, 3), g(1, 1)], first: 0, lapLen: 9, laps: 1,
     rivals: [{ car: 'tsurugi', skill: 0.97, paint: '#1c1c1f' }], medals: [1, 0, 0], prize: [12000, 0, 0] },
+  { id: 'touge', name: 'Midnight Touge', kind: 'race', desc: 'Two cars, one mountain, downhill. First to the bottom wins.', gateR: 9, road: 'pass', dir: -1,
+    start: onPass(M.LENGTH - 24, -1), grid: [onPass(M.LENGTH - 34, -1, 2.4)], gates: passGates(M.LENGTH - 40, 60, 12), first: 0, lapLen: 12, laps: 1,
+    rivals: [{ car: 'shiro', skill: 0.86, top: 27, paint: '#f2f2ee' }], medals: [1, 0, 0], prize: [9000, 0, 0] },
+  { id: 'climb', name: 'Mountain Climb', kind: 'time', desc: 'From the gate to the summit. Every hairpin counts, and the hill eats your speed.', gateR: 9, road: 'pass', dir: 1,
+    start: onPass(46, 1), gates: [...passGates(60, M.LENGTH - 30, 11), { x: SUMMIT.x, z: SUMMIT.z }],
+    medals: [80, 90, 115], prize: [5000, 3000, 1400] },
   { id: 'downtown', name: 'Downtown Loop', kind: 'time', desc: 'One lap round the towers. Brake for the corners, or slide through them.',
     start: { x: X(2) - LANE / 2 - 0.2, z: X(1) + 24, yaw: 0 }, gates: [g(2, 2), g(2, 4), g(3, 4), g(4, 4), g(4, 3), g(4, 2), g(3, 2), g(2, 2)],
     medals: [35, 40, 52], prize: [3000, 1800, 900] },
@@ -48,6 +59,8 @@ export const EVENTS = [
     time: 20, add: 5, medals: [28, 20, 7], prize: [4500, 2700, 1300] },
   { id: 'lot', name: 'Drift Lot Showdown', kind: 'drift', desc: 'Sixty seconds in the drift lot. Stay inside the marked zone.',
     start: { x: lot.x, z: lot.z - 20, yaw: 0 }, zone: { x: lot.x, z: lot.z, r: 46 }, gates: [], time: 60, medals: [15000, 8000, 3000], prize: [4000, 2400, 1200] },
+  { id: 'slide', name: 'Downhill Slide', kind: 'drift', desc: 'Two minutes from the summit down. Let the hill push you, and link the hairpins.',
+    start: onPass(M.LENGTH - 60, -1), gates: [], time: 120, medals: [40000, 18000, 7000], prize: [6500, 3800, 1800] },
   { id: 'midnight', name: 'Midnight Drift', kind: 'drift', desc: 'Ninety seconds, anywhere you like. Link the corners and keep the chain alive.',
     start: { x: X(4) - LANE / 2 - 0.2, z: X(2) + 24, yaw: 0 }, gates: [], time: 90, medals: [40000, 20000, 8000], prize: [6000, 3600, 1800] }
 ];

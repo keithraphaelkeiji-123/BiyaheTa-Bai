@@ -2,13 +2,18 @@
 // harbour; outskirts.js). Gives the physics one place to ask about the ground (height, grip) and colliders,
 // and finds where to put the car back on a road (R key) anywhere in the world.
 import { createCity, resetSpot as gridSpot, HALF, LANE } from './city.js';
+import { mountain, PASS } from './mountain.js';
 import { createOutskirts, ringPoint, ringNearest, RING, RING_LENGTH, HARBOUR, RING_OUT } from './outskirts.js';
 
 export function createWorld(seed = 7) {
-  const out = createOutskirts(seed + 1);
-  const city = createCity(seed, { extra: out.colliders, walls: false });
+  const out = createOutskirts(seed + 1), pass = mountain();
+  const city = createCity(seed, { extra: [...out.colliders, ...pass.colliders], walls: false });
   // lamps and trees of the whole world in one list each (drawn as instances)
-  return { ...city, lamps: [...city.lamps, ...out.lamps], trees: [...city.trees, ...out.trees], out, gripAt: out.gripAt };
+  return { ...city, lamps: [...city.lamps, ...out.lamps], trees: [...city.trees, ...out.trees], out, pass, parked: [...city.parked, ...pass.parked],
+    heightAt: (x, z) => x > PASS.x0 && pass.inside(x, z) ? pass.heightAt(x, z) : city.heightAt(x, z),
+    /** the slope under a point, or null where it is flat (everywhere but the mountain) */
+    gradAt: (x, z) => x > PASS.x0 && pass.inside(x, z) ? pass.gradAt(x, z) : null,
+    gripAt: (x, z) => x > PASS.x0 && pass.inside(x, z) && pass.gripAt(x, z) ? 1 : out.gripAt(x, z) };
 }
 
 const clear = (world, x, z) => world.nearby(x, z).every(c => c.r !== undefined
@@ -38,6 +43,11 @@ export function resetSpot(world, x, z, yaw) {
   if (z < -RING_OUT - 4 && z > HARBOUR.z0 + 6 && x > HARBOUR.x0 + 4 && x < HARBOUR.x1 - 4) {
     const ry = Math.round(yaw / (Math.PI / 2)) * (Math.PI / 2);
     cands.push({ x, z, yaw: norm(ry), score: 0, harbour: true });
+  }
+  // the mountain pass: the right-hand lane, facing the way you were going
+  if (world.pass && x > PASS.x0 + 1 && world.pass.inside(x, z)) {
+    const n = world.pass.nearest(x, z, true), up = angle(yaw, world.pass.at(n.s).yaw) < Math.PI / 2, p = world.pass.at(Math.min(n.s, world.pass.LENGTH - 6), up ? -2.7 : 2.7);
+    return { x: p.x, z: p.z, yaw: norm(up ? p.yaw : p.yaw + Math.PI) };
   }
   cands.sort((a, b) => a.score - b.score);
   const best = cands[0];

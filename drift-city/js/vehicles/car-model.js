@@ -45,6 +45,21 @@ function flatten(group, skip = []) {
   }
 }
 
+/** joins all meshes directly in a group into one, with the material colours written into its corners */
+let plainMat = null;
+function oneColour(group, M, skip = []) {
+  const list = group.children.filter(o => o.isMesh && !skip.includes(o)); if (list.length < 2) return;
+  const pos = [], nor = [], col = [], c = new THREE.Color();
+  for (const o of list) {
+    c.copy(o.material === M.tyre ? c.set('#1a1b1d') : o.material.color); const p = o.geometry.attributes.position.array, n = o.geometry.attributes.normal.array;
+    for (let i = 0; i < p.length; i += 3) { pos.push(p[i], p[i + 1], p[i + 2]); nor.push(n[i], n[i + 1], n[i + 2]); col.push(c.r, c.g, c.b); }
+    group.remove(o); o.geometry.dispose();
+  }
+  const g = new THREE.BufferGeometry(); for (const [k, a] of [['position', pos], ['normal', nor], ['color', col]]) g.setAttribute(k, new THREE.Float32BufferAttribute(a, 3)); g.computeBoundingSphere();
+  if (!plainMat) plainMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.42, metalness: 0.35 });
+  group.add(new THREE.Mesh(g, plainMat));
+}
+
 /** frees the shapes and pictures of a car that is no longer shown (or every colour change would fill the memory) */
 export function disposeCar(model) {
   model.root.traverse(o => {
@@ -352,6 +367,7 @@ export function buildCar(spec, opts = {}) {
     w.front = front; w.side = s;
     w.pivot.traverse(m => { if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; } });
     flatten(w.hub); flatten(w.pivot, [w.hub]);
+    if (quality < 1) { oneColour(w.hub, M); oneColour(w.pivot, M, [w.hub]); }   // Low: each wheel is two draws instead of five or six
     wheels.push(w);
   }
 
@@ -571,7 +587,7 @@ I(new THREE.BoxGeometry(0.37, 0.012, 0.09), M.trim, 0.37, 0.905, 0.195, 0.12, 0,
     /** moves the 3D car to match the physics state */
     update(c, dt) {
       root.position.set(c.x, c.y, c.z);
-      root.rotation.y = c.yaw;
+      root.rotation.set(-(c.climb || 0), c.yaw, c.bank || 0, 'YXZ');   // on a slope the whole car tilts with the road
       body.rotation.set(c.pitch, 0, -c.roll * 0.9);
       body.position.y = -Math.abs(c.pitch) * 0.2;
       for (const w of wheels) {
@@ -623,7 +639,7 @@ export function buildParked(scene, spec, list, quality) {
   const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), one = new THREE.Vector3(1, 1, 1), at = new THREE.Vector3(), col = new THREE.Color();
   for (const [mat, geos] of buckets) {
     const im = new THREE.InstancedMesh(mergeAll(geos), mat, list.length);
-    list.forEach((p, n) => { im.setMatrixAt(n, m4.compose(at.set(p.x, 0, p.z), q.setFromAxisAngle(up, p.yaw), one)); if (mat === M.paint) im.setColorAt(n, col.set(PAINTS[Math.floor(p.paint * PAINTS.length)])); });
+    list.forEach((p, n) => { im.setMatrixAt(n, m4.compose(at.set(p.x, p.y || 0, p.z), q.setFromAxisAngle(up, p.yaw), one)); if (mat === M.paint) im.setColorAt(n, col.set(PAINTS[Math.floor(p.paint * PAINTS.length)])); });
     im.castShadow = quality >= 1; im.receiveShadow = quality >= 1; group.add(im);
   }
   scene.add(group);

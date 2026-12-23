@@ -62,6 +62,7 @@ float wetNoise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0
     get wet() { return uniforms.uWet.value; },
     /** draws the mirrored scene (call before drawing the frame) */
     render() {
+      if (camera.position.x > 345) { if (!uniforms.uWet.value) return; uniforms.uWet.value = 0; return; }   // (up on the mountain no wet road is near)
       renderer.getDrawingBufferSize(size);
       const w = Math.max(2, Math.round(size.x * scale)), h = Math.max(2, Math.round(size.y * scale));
       if (rt.width !== w || rt.height !== h) rt.setSize(w, h);

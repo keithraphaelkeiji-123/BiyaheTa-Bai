@@ -4,10 +4,11 @@
 // Note: seen from behind the car, +x is on the LEFT of the screen, so the map is drawn with x mirrored
 // (east on the left) to match what you see through the windscreen when heading north.
 import { BLOCK, ROAD, HALF, roadAt } from '../core/city.js';
+import { mountain, SUMMIT, PASS } from '../core/mountain.js';
 import { RING, RING_LENGTH, HARBOUR, ringPoint } from '../core/outskirts.js';
 
-const X_MAX = 345, Z_MAX = 345, Z_MIN = -500;     // the map covers x -345..345, z -500..345
-const W = 2 * X_MAX, H = Z_MAX - Z_MIN;
+const X_MAX = 1010, X_MIN = -345, Z_MAX = 345, Z_MIN = -500;     // the map covers x -345..1010 (the mountain is in the east), z -500..345
+const W = X_MAX - X_MIN, H = Z_MAX - Z_MIN;
 export const toMap = (x, z) => [X_MAX - x, Z_MAX - z];   // mirrored x, north up
 
 /** pic: its picture; to: where fast travel puts you (x, z, heading) */
@@ -15,6 +16,7 @@ export const PLACES = [
   { name: 'DOWNTOWN', x: 0, z: 40, pic: 'downtown', to: [0, 40, 0], desc: 'The heart of Drift City: neon signs, lantern streets and tight corners.' },
   { name: 'DRIFT LOT', x: roadAt(3) + BLOCK / 2 + ROAD / 2, z: roadAt(1) + BLOCK / 2 + ROAD / 2, pic: 'lot', lot: true, desc: 'An open yard with nothing to hit in the middle. The place to practise.' },
   { name: 'PARK', x: roadAt(1) + BLOCK / 2 + ROAD / 2, z: roadAt(4) + BLOCK / 2 + ROAD / 2, pic: 'park', to: [roadAt(1), roadAt(4) + 38, 0], desc: 'Trees, quiet streets and long straights around the green.' },
+  { name: 'MOUNTAIN', x: SUMMIT.x, z: SUMMIT.z, pic: 'mountain', summit: true, desc: 'The pass: hairpins through red maples, up to the car meet at the summit.' },
   { name: 'RING ROAD', x: 0, z: RING.R + 0.5, pic: 'ring', to: [0, RING.R, -Math.PI / 2], desc: 'Six lanes round the whole city. Long fast curves, top speed.' },
   { name: 'HARBOUR', x: 0, z: -400, pic: 'harbour', to: [0, -345, Math.PI], desc: 'Container alleys, cranes and the Ferris wheel by the sea.' }
 ];
@@ -25,7 +27,7 @@ export function drawWorldMap(world) {
   const g = c.getContext('2d');
   const rect = (x0, z0, x1, z1, col) => { const [a, b] = toMap(x1, z1); g.fillStyle = col; g.fillRect(a, b, x1 - x0, z1 - z0); };
   g.fillStyle = '#2e4029'; g.fillRect(0, 0, W, H);                                    // grass
-  rect(-X_MAX, Z_MIN, X_MAX, HARBOUR.z0, '#1c3b4f');                                  // sea
+  rect(X_MIN, Z_MIN, X_MAX, HARBOUR.z0, '#1c3b4f');                                  // sea
   rect(HARBOUR.x0, HARBOUR.z0, HARBOUR.x1, HARBOUR.z1, '#6c6962');                    // harbour yard
   rect(-HARBOUR.gate, HARBOUR.z1 - 1, HARBOUR.gate, HARBOUR.z1 + 4, '#6c6962');
   rect(-HALF, -HALF, HALF, HALF, '#55585d');                                          // city streets
@@ -39,6 +41,11 @@ export function drawWorldMap(world) {
   for (const bd of world.buildings) rect(bd.x0, bd.z0, bd.x1, bd.z1, '#2b2f36');
   for (const s of world.out.sheds) rect(s.x0, s.z0, s.x1, s.z1, '#3b4650');
   for (const k of world.colliders) if (k.kind === 'container') rect(k.x0, k.z0, k.x1, k.z1, '#9a4a36');
+  // the mountain: lighter the higher it is, with the pass winding up
+  { const M = mountain(), { data, nx, nz, G } = M.field;
+    for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) { const h = data[j * nx + i] / PASS.H; if (h < 0.03) continue; const x = PASS.x0 + i * G, z = -PASS.z + j * G, k = Math.min(1, h); rect(x - G / 2, z - G / 2, x + G / 2 + 1, z + G / 2 + 1, `rgb(${70 + 90 * k | 0},${78 + 34 * k | 0},${42 + 16 * k | 0})`); }
+    g.strokeStyle = '#d8d2c6'; g.lineWidth = PASS.W + 3; g.beginPath(); M.pts.forEach((p, i) => { const [a, b] = toMap(p.x, p.z); if (i) g.lineTo(a, b); else g.moveTo(a, b); }); g.stroke(); g.strokeStyle = '#5b5560'; g.lineWidth = PASS.W; g.stroke();
+    const [a, b] = toMap(SUMMIT.x, SUMMIT.z); g.fillStyle = '#5b5560'; g.beginPath(); g.arc(a, b, SUMMIT.r, 0, 7); g.fill(); }
   // the ring's centre line
   g.strokeStyle = '#d9b24a'; g.lineWidth = 0.8; g.setLineDash([]); g.beginPath();
   for (let s = 0; s <= RING_LENGTH; s += 6) { const p = ringPoint(s); const [a, b] = toMap(p.x, p.z); if (s === 0) g.moveTo(a, b); else g.lineTo(a, b); }

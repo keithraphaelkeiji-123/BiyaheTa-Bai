@@ -39,11 +39,14 @@ export function createCameras(camera, model, city, opts = {}) {
         const want = dist * ({ near: 0.82, far: 1.3 }[opts.distance] || 1);
         const free = city ? city.blocked(c.x, c.z, c.x - fx * want, c.z - fz * want, c.y + h) : 1;
         const d = Math.max(1.6, want * free);
-        tmp.set(c.x - fx * d, c.y + h + (1 - free) * 1.2, c.z - fz * d);
+        // on a hill the camera swings with the slope, and never dips into the ground
+        const tilt = Math.tan(c.climb || 0) * (fx * Math.sin(c.yaw) + fz * Math.cos(c.yaw));
+        tmp.set(c.x - fx * d, c.y + h + (1 - free) * 1.2 - tilt * d * 0.75, c.z - fz * d);
+        if (city) tmp.y = Math.max(tmp.y, city.heightAt(tmp.x, tmp.z) + 0.8);
         if (init) pos.copy(tmp); else pos.lerp(tmp, 1 - Math.pow(0.0005, dt));
         // never inside the car itself
         camera.position.copy(pos);
-        look.set(c.x + fx * 2.2, c.y + 0.85, c.z + fz * 2.2);
+        look.set(c.x + fx * 2.2, c.y + 0.85 + tilt * 2.2, c.z + fz * 2.2);
         camera.lookAt(look);
         fov += (60 + vk * 14 - fov) * Math.min(1, dt * 3);
         camera.near = 0.1;
@@ -56,7 +59,7 @@ export function createCameras(camera, model, city, opts = {}) {
         tmp.copy(model.eye); tmp.x += headX; tmp.z += headZ;
         camera.position.copy(tmp.applyMatrix4(model.body.matrixWorld));
         const ly = c.yaw + THREE.MathUtils.clamp(headLook, -0.6, 0.6);
-        look.set(camera.position.x + Math.sin(ly) * 10, camera.position.y - 0.75 + c.pitch * 4, camera.position.z + Math.cos(ly) * 10);
+        look.set(camera.position.x + Math.sin(ly) * 10, camera.position.y - 0.75 + c.pitch * 4 + Math.tan(c.climb || 0) * 10, camera.position.z + Math.cos(ly) * 10);
         camera.lookAt(look);
         camera.rotateZ(-c.roll * 0.6);
         fov += (76 + vk * 6 - fov) * Math.min(1, dt * 3);

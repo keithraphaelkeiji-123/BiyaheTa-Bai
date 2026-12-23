@@ -4,6 +4,7 @@
 // and floors have the same size on every building.
 import * as THREE from '../../vendor/three.module.js';
 import { BLOCK, ROAD, WALK, N, HALF, CURB, LANE, PITCH, roadAt } from '../core/city.js';
+import { surface, nightRoad } from './materials.js';
 import { signalPhase, signalFor } from '../core/signals.js';
 import { rng } from '../core/rng.js';
 import { shopInteriors, roomInteriors, SHOP_W, SHOP_H, SHOP_COUNT } from './shops.js';
@@ -58,7 +59,7 @@ export function buildCity(scene, city, T, quality) {
   const add = (geo, mat, cast = false, receive = true) => {
     const m = new THREE.Mesh(geo, mat); m.castShadow = cast && shadows; m.receiveShadow = receive && shadows; m.matrixAutoUpdate = false; group.add(m); return m;
   };
-  const std = o => new THREE.MeshStandardMaterial(o);
+  const std = o => surface(quality, o);
 
   // ---- the ground: asphalt for the whole city, plain ground beyond the walls ----
   const asphalt = std({ map: T.asphalt, roughnessMap: T.asphaltRough, roughness: 1, color: '#ffffff' });
@@ -203,7 +204,7 @@ export function buildCity(scene, city, T, quality) {
   for (let k = 0; k < 90; k++) {
     const a = (k / 90) * Math.PI * 2 + rand() * 0.05, r = 440 + rand() * 380;
     const cx = Math.cos(a) * r, cz = Math.sin(a) * r, s = 16 + rand() * 26, hh = 20 + rand() * (r < 600 ? 80 : 140);
-    if (cz < -380 || (Math.abs(cx) < 345 && Math.abs(cz) < 345)) continue;
+    if (cz < -380 || (cx > 300 && Math.abs(cz) < 380) || (Math.abs(cx) < 345 && Math.abs(cz) < 345)) continue;
     const style = ['glass', 'office', 'concrete', 'modern'][(rand() * 4) | 0];
     walls(fac[style], cx - s / 2, cz - s / 2, cx + s / 2, cz + s / 2, 0, hh, BAY[style] * 4, 3.6 * 4, [0.92, 0.92, 0.95], 0);
     roof.top(cx - s / 2, cz - s / 2, cx + s / 2, cz + s / 2, hh, 8, [1, 1, 1]);
@@ -237,7 +238,7 @@ export function buildCity(scene, city, T, quality) {
   const props = buildProps(group, city, quality, std, T);
   /** night (0..1): lit windows and shop fronts, street lamps and the pools of light under them */
   function setNight(n) {
-    uGlow.value = n;
+    uGlow.value = n; nightRoad(quality, asphalt, n);
     for (const m of windowMats) m.emissiveIntensity = n * 1.6;
     shopMat.emissiveIntensity = n * 1.1;
     props.setLamps(n);

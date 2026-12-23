@@ -66,7 +66,7 @@ export function createSparks(scene) {
         for (let k = 0; k < n; k++) {
           const p = parts[next]; next = (next + 1) % N;
           p.life = 0; p.max = 0.35 + Math.random() * 0.45;
-          p.x = hx + (Math.random() - 0.5) * 1.6; p.y = 0.35 + Math.random() * 0.3; p.z = hz + (Math.random() - 0.5) * 1.6;
+          p.x = hx + (Math.random() - 0.5) * 1.6; p.floor = (c.y || 0) + 0.02; p.y = p.floor + 0.33 + Math.random() * 0.3; p.z = hz + (Math.random() - 0.5) * 1.6;
           p.vx = c.vx / sp * 3 + (Math.random() - 0.5) * 7; p.vy = 1 + Math.random() * 4; p.vz = c.vz / sp * 3 + (Math.random() - 0.5) * 7;
         }
       }
@@ -74,7 +74,7 @@ export function createSparks(scene) {
       for (let i = 0; i < N; i++) {
         const p = parts[i];
         if (p.life >= p.max) { pos[i * 3 + 1] = -50; continue; }
-        p.life += dt; p.vy -= 12 * dt; p.x += p.vx * dt; p.y = Math.max(0.02, p.y + p.vy * dt); p.z += p.vz * dt;
+        p.life += dt; p.vy -= 12 * dt; p.x += p.vx * dt; p.y = Math.max(p.floor || 0.02, p.y + p.vy * dt); p.z += p.vz * dt;
         pos[i * 3] = p.x; pos[i * 3 + 1] = p.y; pos[i * 3 + 2] = p.z;
         const k = 1 - p.life / p.max;
         col[i * 3] = 4 * k; col[i * 3 + 1] = 1.8 * k * k; col[i * 3 + 2] = 0.3 * k * k * k;
@@ -122,7 +122,7 @@ export function createSpray(scene, quality) {
           const p = parts[next]; next = (next + 1) % N;
           const side = Math.random() < 0.5 ? -0.85 : 0.85, rear = Math.random() < 0.75 ? -1.3 : 1.35;
           p.life = 0; p.max = 0.5 + Math.random() * 0.7;
-          p.x = c.x + fx * rear + sx * side; p.y = 0.15; p.z = c.z + fz * rear + sz * side;
+          p.x = c.x + fx * rear + sx * side; p.floor = (c.y || 0) + 0.05; p.y = p.floor + 0.1; p.z = c.z + fz * rear + sz * side;
           // thrown up and back, and left behind as the car drives on (keeps only part of the car's speed)
           const keep = 0.35 + Math.random() * 0.25;
           p.vx = c.vx * keep + sx * side * (0.6 + Math.random()) + (Math.random() - 0.5) * 1.5;
@@ -137,7 +137,7 @@ export function createSpray(scene, quality) {
         if (p.life >= p.max) { pos[i * 3 + 1] = -50; continue; }
         p.life += dt; p.vy -= 3 * dt;
         const drag = Math.exp(-2.2 * dt); p.vx *= drag; p.vz *= drag;
-        p.x += p.vx * dt; p.y = Math.max(0.05, p.y + p.vy * dt); p.z += p.vz * dt;
+        p.x += p.vx * dt; p.y = Math.max(p.floor || 0.05, p.y + p.vy * dt); p.z += p.vz * dt;
         pos[i * 3] = p.x; pos[i * 3 + 1] = p.y; pos[i * 3 + 2] = p.z;
         const t = p.life / p.max, k = Math.sin(Math.PI * Math.min(1, t * 1.4)) * (1 - t);   // fades in fast, out slowly
         col[i * 3] = r * k * (1 + night * 1.2 * (1 - t)); col[i * 3 + 1] = g * k; col[i * 3 + 2] = b * k;

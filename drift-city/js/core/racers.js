@@ -7,16 +7,22 @@ import { createVehicle, updateVehicle, collideCar } from './vehicle.js';
 import { collidePair } from './traffic.js';
 import { ringNearest, ringPoint } from './outskirts.js';
 import { eventSpot, GATE_R } from './events.js';
+import { mountain } from './mountain.js';
 
 const cl = (v, a, b) => Math.max(a, Math.min(b, v)), wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
 
 /** the pedals and wheel for car c on its way to checkpoint `next`; lane: metres to the left of the ideal line */
 export function driverInput(c, ev, next, opts = {}) {
   const { skill = 1, lane = 0, wet = 1, top = 70 } = opts, mu = c.spec.tire.muFront * wet * skill;
-  let tx, tz, vt;
+  let tx, tz, vt, turn = 0;   // turn: steering the bend itself needs, before correcting
   if (ev.road === 'ring') {
     const n = ringNearest(c.x, c.z), p = ringPoint(n.s + 12 + c.speed * 0.7, -5.4 + lane), q = ringPoint(n.s + 30 + c.speed * 2.2, 0);
     tx = p.x; tz = p.z; vt = Math.abs(wrap(q.yaw - ringPoint(n.s).yaw)) > 0.05 ? Math.sqrt(0.72 * mu * 9.81 * 104) : 70;
+  } else if (ev.road === 'pass') {
+    // the mountain: aim at a point further along the lane, and brake in time for every bend in the next 120 m
+    const M = mountain(), dir = ev.dir || 1, n = M.nearest(c.x, c.z, true), right = -2.4 * dir + lane, p = M.at(n.s + dir * (5 + c.speed * 0.36), right);
+    tx = p.x; tz = p.z; vt = 60; turn = M.at(n.s + dir * c.speed * 0.22).bend * dir * c.speed * c.speed / (1.25 * 9.81 * c.spec.tire.muFront * wet);
+    for (let k = 0; k <= 120; k += 6) { const q = M.at(n.s + dir * k), v = Math.sqrt(0.62 * mu * 9.81 / Math.max(0.002, Math.abs(q.bend))); vt = Math.min(vt, Math.sqrt(v * v + 2 * (4.6 + 9.81 * q.grade * dir) * wet * Math.max(0, k - 6))); }
   } else {
     const a = ev.gates[next], b = ev.gates[next + 1], prev = next ? ev.gates[next - 1] : ev.start;
     const d = Math.hypot(a.x - c.x, a.z - c.z), turn = b ? wrap(Math.atan2(b.x - a.x, b.z - a.z) - Math.atan2(a.x - prev.x, a.z - prev.z)) : 0;
@@ -35,7 +41,7 @@ export function driverInput(c, ev, next, opts = {}) {
   // smooth on the gas while turning or sliding (a strong car spins its rear wheels otherwise), and steer into a slide
   const slide = Math.max(0, Math.abs(c.slip) - 0.05), strong = c.spec.engine.maxTorque * c.spec.final / c.spec.mass / 0.75;
   const gas = Math.max(0, 1 - slide * 5) * (Math.abs(e) > 0.25 ? 0.45 : 1) / Math.max(1, 1 + (strong - 1) * Math.min(1, Math.abs(c.steer) * 8 + slide * 8));
-  return { throttle: c.speed < vt ? gas : 0, brake: c.speed > vt + 1 ? (slide > 0.15 ? 0.3 : 0.8) : 0, steer: cl(e * (2.4 + fast * 1.6) - c.r * fast * 0.5 + (c.forward > 4 && Math.abs(c.slip) > 0.08 ? (c.slip - Math.sign(c.slip) * 0.08) * 1.8 : 0), -1, 1) };
+  return { throttle: c.speed < vt ? gas : 0, brake: c.speed > vt + 1 ? (slide > 0.15 ? 0.3 : 0.8) : 0, steer: cl(turn + e * (2.4 + fast * 1.6) - c.r * fast * 0.5 + (c.forward > 4 && Math.abs(c.slip) > 0.08 ? (c.slip - Math.sign(c.slip) * 0.08) * 1.8 : 0), -1, 1) };
 }
 
 /** the rivals of a race, standing on the grid. world: { heightAt, gripAt, nearby, wetGrip } */
@@ -45,7 +51,7 @@ export function createRacers(ev, world) {
   }));
   let me = null;
   const phys = cars.map((c, k) => ({
-    heightAt: world.heightAt, gripAt: world.gripAt, get wetGrip() { return world.wetGrip || 1; },
+    heightAt: world.heightAt, gripAt: world.gripAt, gradAt: world.gradAt, get wetGrip() { return world.wetGrip || 1; },
     collide(p) { collideCar(p, world.nearby); for (let j = 0; j < cars.length; j++) if (j !== k) hit(p, cars[j]); if (me) hit(p, me); }
   }));
   const hit = (a, b) => { if (Math.abs(a.x - b.x) < 6 && Math.abs(a.z - b.z) < 6) collidePair(a, b); };

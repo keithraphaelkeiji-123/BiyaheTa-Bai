@@ -29,7 +29,7 @@ export function createTyreFx(scene, T, quality) {
   const markMat = new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 });
   const marks = new THREE.Mesh(geo, markMat); marks.frustumCulled = false; marks.renderOrder = 1; marks.name = 'skidmarks';
   scene.add(marks);
-  let next = 0, count = 0;
+  let next = 0, count = 0, smoking = true; const fresh = [];   // fresh: marks added since the last upload
   const last = [null, null, null, null];
 
   // ---- smoke ----
@@ -59,12 +59,13 @@ export function createTyreFx(scene, T, quality) {
     const along = i < 2 ? c.a : -c.b, side = (i % 2 === 0 ? 1 : -1) * c.spec.track / 2;
     return [c.x + fx * along + lx * side, c.z + fz * along + lz * side];
   };
-  function addMark(ax, az, bx, bz, y, strength) {
+  function addMark(ax, az, bx, bz, y, strength, ya = y) {
     const dx = bx - ax, dz = bz - az, l = Math.hypot(dx, dz) || 1, w = 0.12;
     const nx = -dz / l * w, nz = dx / l * w;
     const b = next * 4, p = b * 3, q = b * 4;
-    pos.set([ax + nx, y, az + nz, ax - nx, y, az - nz, bx + nx, y, bz + nz, bx - nx, y, bz - nz], p);
+    pos.set([ax + nx, ya, az + nz, ax - nx, ya, az - nz, bx + nx, y, bz + nz, bx - nx, y, bz - nz], p);
     const a = 0.25 + strength * 0.5;
+    fresh.push(next);
     for (let k = 0; k < 4; k++) col.set([0.04, 0.04, 0.045, a], q + k * 4);
     next = (next + 1) % MAX_MARKS; count = Math.min(MAX_MARKS, count + 1);
   }
@@ -95,11 +96,14 @@ export function createTyreFx(scene, T, quality) {
         const [x, z] = wheelPos(c, i);
         if (s > 0.15 && !grass) {
           const y = (world && world.heightAt ? world.heightAt(x, z) : 0) + 0.012;
-          if (last[i] && Math.hypot(x - last[i][0], z - last[i][1]) > 0.3) { if (Math.hypot(x - last[i][0], z - last[i][1]) < 3) addMark(last[i][0], last[i][1], x, z, y, s); last[i] = [x, z]; }
-          else if (!last[i]) last[i] = [x, z];
+          if (last[i] && Math.hypot(x - last[i][0], z - last[i][1]) > 0.3) { if (Math.hypot(x - last[i][0], z - last[i][1]) < 3) addMark(last[i][0], last[i][1], x, z, y, s, last[i][2]); last[i] = [x, z, y]; }
+          else if (!last[i]) last[i] = [x, z, y];
         } else last[i] = null;
       }
-      geo.attributes.position.needsUpdate = true; geo.attributes.color.needsUpdate = true;
+      if (fresh.length) {
+        for (const [a, size] of [[geo.attributes.position, 12], [geo.attributes.color, 16]]) { a.clearUpdateRanges(); for (const k of fresh) a.addUpdateRange(k * size, size); a.needsUpdate = true; }
+        fresh.length = 0;
+      }
       // smoke (or dust on grass) from the rear wheels, more when sliding harder and faster
       const rate = (grass ? Math.min(1, c.speed / 12) * 14 : sl.rear > 0.3 ? sl.rear * Math.min(1, c.speed / 8) * (quality >= 1 ? 40 : 22) : 0);
       emitAcc += rate * dt;
@@ -115,8 +119,10 @@ export function createTyreFx(scene, T, quality) {
         pAlpha[i] = p.a * Math.min(1, t * 6) * (1 - t);
         if (p.dust) { pTint[i * 3] = 0.62; pTint[i * 3 + 1] = 0.52; pTint[i * 3 + 2] = 0.38; } else { pTint[i * 3] = 0.86 * p.dark; pTint[i * 3 + 1] = 0.86 * p.dark; pTint[i * 3 + 2] = 0.88 * p.dark; }
       }
-      for (const k of ['position', 'size', 'alpha', 'tint']) pGeo.attributes[k].needsUpdate = true;
+      const any = puffs.some(p => p.life < p.max); smoke.visible = any;
+      if (any || smoking) for (const k of ['position', 'size', 'alpha', 'tint']) pGeo.attributes[k].needsUpdate = true;
+      smoking = any;
     },
-    clear() { col.fill(0); count = 0; next = 0; last.fill(null); for (const p of puffs) p.life = p.max; geo.attributes.color.needsUpdate = true; }
+    clear() { col.fill(0); count = 0; next = 0; last.fill(null); for (const p of puffs) p.life = p.max; fresh.length = 0; geo.attributes.color.clearUpdateRanges(); geo.attributes.color.needsUpdate = true; }
   };
 }

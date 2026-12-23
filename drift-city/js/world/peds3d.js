@@ -1,6 +1,7 @@
 // DRIFT CITY: draws the people. Each body part (body, head, hair, legs, arms, umbrella) is one shape drawn for
 // everybody at once; the walk is made by swinging the legs and arms. In the rain they carry umbrellas.
 import * as THREE from '../../vendor/three.module.js';
+import { surface } from './materials.js';
 import { mergeSimple } from './city3d.js';
 
 const SKIN = ['#f0c8a4', '#dba57c', '#b87a4e', '#8a5534', '#5e3a24'], TOP = ['#c8324a', '#2f6bd0', '#e8e4da', '#24262c', '#3f9a6a', '#e0a02e', '#8a4ac0', '#d86a9a', '#6a7078'];
@@ -9,7 +10,7 @@ const pick = (list, r) => list[Math.floor(r * list.length) % list.length];
 
 export function createPeds3d(scene, peds, quality) {
   const n = peds.list.length, group = new THREE.Group(); group.name = 'people'; scene.add(group);
-  const mat = new THREE.MeshStandardMaterial({ roughness: 0.85 });
+  const mat = surface(quality, { roughness: 0.85 });
   const seg = quality >= 1 ? 10 : 6;
   const part = (geo, count, material = mat) => { const m = new THREE.InstancedMesh(geo, material, count); m.frustumCulled = false; m.castShadow = quality >= 2; m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); group.add(m); return m; };
   const torso = part(mergeSimple([new THREE.CapsuleGeometry(0.17, 0.36, 4, seg).scale(1.12, 1, 0.72).translate(0, 1.18, 0), new THREE.CapsuleGeometry(0.15, 0.1, 3, seg).scale(1.05, 1, 0.75).translate(0, 0.9, 0)]), n);

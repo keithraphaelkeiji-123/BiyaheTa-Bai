@@ -5,6 +5,7 @@ import * as THREE from '../../vendor/three.module.js';
 import { ROAD, LANE } from '../core/city.js';
 import { RING, RING_LENGTH, RING_OUT, HARBOUR, ringPoint } from '../core/outskirts.js';
 import { rng } from '../core/rng.js';
+import { surface, nightRoad } from './materials.js';
 import { mergeSimple } from './city3d.js';
 
 /** a flat strip that follows the ring between two sideways offsets (off0 < off1), from s0 to s1 */
@@ -41,7 +42,7 @@ export function buildOutskirts(scene, world, T, quality) {
   const out = world.out, rand = rng(17);
   const group = new THREE.Group(); group.name = 'outskirts'; scene.add(group);
   const shadows = quality >= 1;
-  const std = o => new THREE.MeshStandardMaterial(o);
+  const std = o => surface(quality, o);
   const add = (geo, mat, cast = false, receive = true) => { const m = new THREE.Mesh(geo, mat); m.castShadow = cast && shadows; m.receiveShadow = receive && shadows; m.matrixAutoUpdate = false; m.updateMatrix(); group.add(m); return m; };
   const tex = (t, rx, ry) => { const c = t.clone(); c.repeat.set(rx, ry); c.needsUpdate = true; return c; };
 
@@ -293,6 +294,7 @@ export function buildOutskirts(scene, world, T, quality) {
     for (let k = 0; k < 26; k++) {
       const a = Math.PI * 0.08 + (k / 26) * Math.PI * 0.84 + rand() * 0.05;   // north half only (the sea is south)
       const r = 900 + rand() * 300, s = 160 + rand() * 180, h = 60 + rand() * 120;
+      if (Math.cos(a) * r - s < 1100 && Math.sin(a) * r - s < 400) continue;   // (the mountain pass stands here)
       const hill = new THREE.SphereGeometry(1, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2);
       hill.scale(s, h, s * 0.8); hill.translate(Math.cos(a) * r, -5, Math.sin(a) * r);
       g2.push(hill);
@@ -326,7 +328,7 @@ export function buildOutskirts(scene, world, T, quality) {
     },
     setNight(n) {
       traffic.tm.opacity = 0.25 + n * 0.75; traffic.strip.material.color.set('#ff9a5a').multiplyScalar(0.4 + n * 2.2);
-      wheelNight = n; wheel.userData.gond.material.emissiveIntensity = 0.05 + n * 0.9;
+      nightRoad(quality, asphalt, n); wheelNight = n; wheel.userData.gond.material.emissiveIntensity = 0.05 + n * 0.9;
       lampMat.emissiveIntensity = 0.1 + n * 6;
       poolMat.opacity = n * 0.5; pools.visible = n > 0.01;
       chevrons.emissiveIntensity = 0.05 + n * 0.35;

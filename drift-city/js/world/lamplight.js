@@ -38,7 +38,8 @@ export function createGroundShadows(scene, traffic) {
   const geo = new THREE.PlaneGeometry(1.55, 1.24).rotateX(-Math.PI / 2), im = new THREE.InstancedMesh(geo, mat, traffic.cars.length + 1);
   im.frustumCulled = false; im.renderOrder = 1; im.name = 'ground-shadows'; scene.add(im);
   const m = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), p = new THREE.Vector3(), s = new THREE.Vector3();
-  const set = (i, o, y) => { p.set(o.x, y, o.z); q.setFromAxisAngle(up, o.yaw); s.set(o.spec.width, 1, o.spec.length); im.setMatrixAt(i, m.compose(p, q, s)); };
+  const tilt = new THREE.Euler();
+  const set = (i, o, y) => { p.set(o.x, y, o.z); q.setFromEuler(tilt.set(-(o.climb || 0), o.yaw, o.bank || 0, 'YXZ')); s.set(o.spec.width, 1, o.spec.length); im.setMatrixAt(i, m.compose(p, q, s)); };
   return {
     mesh: im,
     update(car, on) {
