@@ -1,0 +1,138 @@
+# DRIFT CITY
+
+A 3D open-world driving and drifting game for the browser (computers and phones, in landscape).
+It is built in stages. **Stage 1 (this version)** is the foundation:
+
+- a downtown city to drive around
+- one detailed car (the Rondo S2)
+- real car physics
+- two camera views
+
+Later stages add more cars, the garage, money, events, traffic, weather and saving.
+
+## Play it
+
+- Online: https://keithraphaelkeiji-123.github.io/BiyaheTa-Bai/drift-city/
+- On your computer: the game uses JavaScript modules, so it must be served by a small web server (opening
+  `index.html` straight from disk will not work). From the repository root:
+
+  ```
+  cd driftcity/web
+  python3 -m http.server 8000
+  ```
+
+  Then open http://localhost:8000 in Chrome, Edge, Firefox or Safari.
+- One-file copy (opens straight from disk, no server): `python3 driftcity/tools/single-file.py drift-city.html`
+
+## Controls
+
+| Action | Keyboard | Touch (phone/tablet) | Game controller |
+|---|---|---|---|
+| Gas | W or ↑ | GAS | right trigger |
+| Brake / reverse (hold when stopped) | S or ↓ | BRAKE | left trigger |
+| Steer | A D or ← → | ◀ ▶ | left stick |
+| Handbrake | SPACE | HAND BRAKE | A or X |
+| Change camera | C (or V) | 🎥 | Y |
+| Reset car onto the road | R | ↺ | Back/Select |
+| Pause | ESC (or P) | ❚❚ | Start |
+
+How to drift: turn in, tap the handbrake, then hold the gas and steer the other way (countersteer) to hold
+the slide. Lift off and straighten up to grip again. Full throttle with full lock from a slow speed also kicks
+the rear out (power oversteer).
+
+## How it is built (architecture)
+
+- **No build step, no game engine.** Plain JavaScript modules plus **three.js 0.187** (the 3D library, a copy
+  in `web/vendor/`, about 940 KB). Nothing is downloaded from the internet while playing.
+- **Own car physics instead of a general physics engine.** General engines (Rapier, Cannon, Ammo) give
+  "a box on springs". Making those drift well needs a lot of hidden tuning and adds a 1–2 MB download. Racing
+  games use a dedicated vehicle model instead, and that is what this is (`core/vehicle.js`):
+  - a "bicycle" model: front and rear axle
+  - tyre grip curves (simplified Pacejka "magic formula"): grip rises with slip angle, then falls off as the tyre slides
+  - weight transfer when braking and accelerating
+  - rear-wheel drive with a friction circle: throttle uses up rear grip, which gives power oversteer
+  - a handbrake that locks the rear wheels
+  - an engine torque curve and automatic gears (up-shifts wait during a slide)
+  - drag and rolling resistance
+  - speed-sensitive steering that still lets you countersteer as far as the car slides
+  - an optional drift assist that slows the spin past about 30° (it can be turned off in Settings)
+  - a fixed step of 1/120 s, so it behaves the same at 20 or 144 frames per second
+
+  Collisions use three circles along the car against boxes (buildings, parked cars, walls) and circles (posts,
+  trees). The car bounces and spins, scrapes along walls and cannot pass through anything.
+- **Logic separated from graphics.** Everything in `core/` runs without a browser, so the physics and the city
+  plan are tested in Node by actually driving the car in numbers.
+- **Built for phones too.** Everything of one kind is merged into one mesh: all roads, all sidewalks, all
+  buildings of a style. Repeated objects (lamps, trees, traffic lights) are drawn as instances, and the parked
+  cars are merged into a few meshes. A frame is about 60–100 draw calls.
+
+  There are three graphics levels, picked automatically (phones Low or Medium, computers High) or chosen in
+  Settings:
+
+  | Level | Shadows | Reflections | Glow and colour grading |
+  |---|---|---|---|
+  | Low | no | yes | no |
+  | Medium | yes | clear-coat paint | yes |
+  | High | sharper | yes | yes, plus sun rays |
+
+## Files
+
+```
+driftcity/
+  web/                      the game (this folder is what gets published)
+    index.html              screens: loading, title, HUD, touch buttons, pause, settings, controls, rotate
+    css/style.css           layout (landscape phones down to about 844 x 390)
+    js/main.js              starts everything and runs the loop
+    js/core/vehicle.js      car physics (no graphics)
+    js/core/cars.js         car data (the Rondo S2: mass, engine, gears, tyres...)
+    js/core/city.js         the city plan: blocks, roads, buildings, props, colliders, ground height, reset spots
+    js/core/input.js        keyboard, touch and game controller
+    js/core/audio.js        engine, tyre squeal, wind and crash sounds made in code
+    js/core/settings.js     settings saved in the browser; graphics level picker
+    js/core/rng.js          seeded random numbers (the city is the same every time)
+    js/world/city3d.js      builds the 3D city from the plan
+    js/world/textures.js    asphalt, sidewalks, building fronts, shop fronts... painted in code
+    js/world/sky.js         sky, sun, shadows, sky reflections
+    js/world/post.js        camera effects (bloom, colour grading, sun rays), shared with LOST ISLAND
+    js/vehicles/car-model.js the 3D car with its cockpit; parked cars
+    js/camera/cameras.js    chase and cockpit cameras
+    vendor/                 three.js
+  tests/logic.test.mjs      physics and city tests (Node, no packages)
+  tests/e2e.test.mjs        browser tests: drive the real game in a hidden Chrome
+  tools/single-file.py      packs the game into one HTML file (also used for the Claude artifact)
+```
+
+## Tests
+
+```
+node driftcity/tests/logic.test.mjs
+NODE_PATH=$(npm root -g) node driftcity/tests/e2e.test.mjs     # needs Playwright; takes several minutes
+```
+
+GitHub runs both on every change (`.github/workflows/driftcity.yml`).
+
+## Known limitations (honest list)
+
+- There is no traffic or pedestrians yet: the streets are empty apart from parked cars (Stage 4 or later).
+- It is always a golden afternoon. Day/night and weather come in a later stage, and the lamps are not lit yet.
+- One car. The garage, money, upgrades and paint shop are later stages. Nothing is saved except the settings.
+- Car damage is not shown, only bumps and sounds.
+- The car and city are made in code, not by a 3D artist. They look clean and detailed for a browser game, but
+  not like a big studio game such as Forza or GTA.
+- The engine sound is synthesised, not recorded from a real car.
+- Performance was tested in software 3D on a server (very slow). It has not been measured on a real phone
+  yet. If it stutters, choose Low graphics in Settings.
+- Driving onto sidewalks is allowed (a curb bump). The city edge is a concrete wall.
+
+## Stages
+
+1. **Foundation (done):** city, one detailed car, physics, chase and cockpit cameras, controls, HUD, sound,
+   settings.
+2. Driving feel and the world: day/night, street lights, more districts (highway, harbour, hills), minimap.
+3. Drift scoring and events: drift points, combos, time trials, checkpoints.
+4. Traffic and life: AI cars that follow lanes and traffic lights, pedestrians on sidewalks.
+5. Garage and economy: money, more cars, upgrades, paint.
+6. Weather: rain (wet grip), fog.
+7. Save system, progression and missions.
+8. Polish: damage, better sound, menus, performance on phones.
+9. Release: game websites, Android app.

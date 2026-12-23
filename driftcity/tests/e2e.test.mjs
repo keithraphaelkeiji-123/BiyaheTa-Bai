@@ -193,6 +193,12 @@ await test('settings are saved: drift assist off reaches the physics, start view
   const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('driftcity.settings')));
   assert.strictEqual(saved.assist, false); assert.strictEqual(saved.view, 'cockpit');
   assert.strictEqual(await page.evaluate(() => window.__DC.car.spec.assist), 0);
+  // changing the graphics shows a reload button (no pop-up box: the Claude artifact page blocks those)
+  assert.ok(await page.isHidden('#btnReload'));
+  await page.selectOption('#setQuality', '2');
+  assert.ok(await page.isVisible('#btnReload'));
+  assert.strictEqual(await page.evaluate(() => JSON.parse(localStorage.getItem('driftcity.settings')).quality), 2);
+  await page.selectOption('#setQuality', '0');
   const p2 = await ctx.newPage();
   await p2.goto(URL);
   await p2.waitForFunction(() => window.__DC && window.__DC.state === 'title', null, { timeout: 180000 });

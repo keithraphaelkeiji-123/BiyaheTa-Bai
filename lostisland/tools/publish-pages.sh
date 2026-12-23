@@ -2,9 +2,10 @@
 # Publishes a game to GitHub Pages (branch gh-pages) without touching the other game.
 #   COLOR PANIC  -> the site root            (from the docs/ folder of branch claude/color-panic)
 #   LOST ISLAND  -> the lost-island/ folder  (from lostisland/web/)
-# Usage (from the repository root):  bash lostisland/tools/publish-pages.sh lostisland|colorpanic
+#   DRIFT CITY   -> the drift-city/ folder   (from driftcity/web/)
+# Usage (from the repository root):  bash lostisland/tools/publish-pages.sh lostisland|colorpanic|driftcity
 set -euo pipefail
-GAME="${1:?say which game: lostisland or colorpanic}"
+GAME="${1:?say which game: lostisland, colorpanic or driftcity}"
 ROOT="$(git rev-parse --show-toplevel)"
 WT="$(mktemp -d)/gh-pages"
 git -C "$ROOT" fetch -q origin gh-pages
@@ -16,10 +17,14 @@ case "$GAME" in
     rm -rf "$WT/lost-island" && mkdir -p "$WT/lost-island"
     cp -R "$ROOT/lostisland/web/." "$WT/lost-island/"
     MSG="Publish LOST ISLAND (lost-island/)";;
+  driftcity)
+    rm -rf "$WT/drift-city" && mkdir -p "$WT/drift-city"
+    cp -R "$ROOT/driftcity/web/." "$WT/drift-city/"
+    MSG="Publish DRIFT CITY (drift-city/)";;
   colorpanic)
     SRC="$ROOT/docs"; [ -f "$SRC/index.html" ] || { echo "run: node colorpanic/tools/build-web.js first"; exit 1; }
     # replace everything at the root except the other game's folder
-    find "$WT" -mindepth 1 -maxdepth 1 ! -name '.git' ! -name 'lost-island' -exec rm -rf {} +
+    find "$WT" -mindepth 1 -maxdepth 1 ! -name '.git' ! -name 'lost-island' ! -name 'drift-city' -exec rm -rf {} +
     cp -R "$SRC/." "$WT/"
     rm -rf "$WT/.surge" "$WT/CNAME"
     MSG="Publish COLOR PANIC (site root)";;

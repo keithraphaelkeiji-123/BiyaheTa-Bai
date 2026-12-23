@@ -16,6 +16,8 @@ Every time a game is updated or uploaded anywhere, ALSO update its Claude artifa
 - LOST ISLAND artifact: https://claude.ai/artifact/7uyxMH7dVvqy87BtFYvydd
   Build it with `python3 lostisland/tools/single-file.py <scratchpad>/artifact/lost-island.html --artifact`, then publish that file with the Artifact tool, passing the URL above as `url` (from a new conversation, read it first) so the link stays the same.
 - COLOR PANIC artifact: not made yet; make one at its next update and write its URL here.
+- DRIFT CITY artifact: https://claude.ai/artifact/Pkvb2U62CaHAGuvDY44bmZ
+  Build it with `python3 driftcity/tools/single-file.py <scratchpad>/artifact/drift-city.html --artifact`, then republish that file to the same artifact.
 
 ## Other preferences
 - Put text the user may want to copy (store texts, commands, messages to send) in code blocks.
@@ -41,3 +43,12 @@ Every time a game is updated or uploaded anywhere, ALSO update its Claude artifa
 - The castaway is a realistic model (`lostisland/web/assets/castaway.glb`, made with the ara3d tool from MakeHuman CC0 data + CMU motion capture; recipe in `assets/castaway-recipe.json`).
 - Tests: `node lostisland/tests/logic.test.mjs` and `NODE_PATH=$(npm root -g) node lostisland/tests/e2e.test.mjs` (software 3D, about 1 frame per second, takes minutes; run in the background). GitHub workflow: `.github/workflows/lostisland.yml`.
 - Publish: also update the LOST ISLAND artifact (see "Always upload to the artifact"). `bash lostisland/tools/publish-pages.sh lostisland` puts it at https://keithraphaelkeiji-123.github.io/BiyaheTa-Bai/lost-island/ and keeps COLOR PANIC at the site root. Also send a zip of `lostisland/web/` for game websites.
+
+## DRIFT CITY: current state (3D open-world driving/drift game, the user's newest project)
+- Code: `driftcity/` on branch `claude/drift-city` (made from `claude/lost-island`; three.js 0.187 in `driftcity/web/vendor/`, no build step). History in `driftcity/CHANGELOG.md`, architecture, file map, controls and stage plan in `driftcity/README.md`.
+- The user gave a long master brief (27 sections, stages 1-9, strict rules: no fake features, no placeholder cubes as cars, honest limits, phones supported) and asked to build it step by step: "a beautiful 3D city, one detailed playable car, proper physics, and two working camera perspectives... Don't accept a broken game just because it looks impressive in screenshots."
+- Stage 1 is done (version 0.1): own car physics in `core/vehicle.js` (bicycle model, tyre curves, RWD, handbrake, auto gears, countersteer room, drift assist; tuned by driving tests in `tests/logic.test.mjs`), city plan `core/city.js` + 3D `world/city3d.js`, procedural car with cockpit `vehicles/car-model.js`, chase/cockpit cameras `camera/cameras.js` (C), keyboard/touch/controller input, HUD, synthesised sound, settings (quality, effects, drift assist, sound, start view).
+- Always landscape on phones (same rules as LOST ISLAND, about 844 x 390).
+- Tests: `node driftcity/tests/logic.test.mjs` and `NODE_PATH=$(npm root -g) node driftcity/tests/e2e.test.mjs` (software 3D, run in the background). Workflow `.github/workflows/driftcity.yml`. Test hooks: `window.__DC` (state, car, cams, city, action) and `window.__DC_INPUT` (overrides the controls).
+- Publish: `bash lostisland/tools/publish-pages.sh driftcity` -> https://keithraphaelkeiji-123.github.io/BiyaheTa-Bai/drift-city/ (keeps COLOR PANIC at the root and LOST ISLAND), and update the DRIFT CITY artifact.
+- Next stage (2): day/night with street lights, more districts, minimap; then drift scoring/events, traffic, garage/economy, weather, saving.

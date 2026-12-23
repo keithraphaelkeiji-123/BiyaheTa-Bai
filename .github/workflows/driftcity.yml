@@ -1,0 +1,36 @@
+name: DRIFT CITY
+
+on:
+  push:
+    paths:
+      - 'driftcity/**'
+      - '.github/workflows/driftcity.yml'
+  workflow_dispatch:
+
+# Least privilege: the job only reads the code.
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: driftcity
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: '24'
+      - name: Logic tests (car physics: acceleration, braking, grip, drifts, crashes)
+        run: node tests/logic.test.mjs
+      - name: Install exact dev tools from the lockfile and audit them
+        run: |
+          npm ci --ignore-scripts
+          npm audit --audit-level=high
+          npx playwright install --with-deps chromium
+      - name: Browser tests (drives the real 3D game with software rendering)
+        run: node tests/e2e.test.mjs

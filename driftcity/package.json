@@ -1,0 +1,14 @@
+{
+  "name": "drift-city",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "DRIFT CITY: 3D open-world driving game (three.js). Dev tools only; the game itself needs no packages.",
+  "scripts": {
+    "test": "node tests/logic.test.mjs",
+    "test:browser": "node tests/e2e.test.mjs"
+  },
+  "devDependencies": {
+    "playwright": "1.66.0"
+  }
+}

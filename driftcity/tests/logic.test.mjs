@@ -3,6 +3,8 @@
 import assert from 'node:assert';
 import { createVehicle, updateVehicle, collideCar, kmh } from '../web/js/core/vehicle.js';
 import { CARS, STARTER } from '../web/js/core/cars.js';
+import { createCity, resetSpot, roadAt, roadIndex, HALF, N, CURB } from '../web/js/core/city.js';
+import { cleanSettings, pickQuality, DEFAULTS } from '../web/js/core/settings.js';
 
 let passed = 0, failed = 0;
 function test(name, fn) {
@@ -157,6 +159,67 @@ test('a huge frame (tab was hidden) does not explode the physics', () => {
   const c = car(80, 3);
   updateVehicle(c, { throttle: 1, steer: 1 }, 5, flat);
   assert.ok(finite(c) && c.speed < 40);
+});
+
+const city = createCity(7);
+test('the city: the same every time, 472 m across, with buildings, a drift lot and a park', () => {
+  const again = createCity(7);
+  assert.deepStrictEqual(again.buildings.map(b => b.h), city.buildings.map(b => b.h));
+  assert.ok(HALF * 2 > 400 && city.buildings.length > 60);
+  assert.ok(city.blocks.some(b => b.kind === 'lot') && city.blocks.some(b => b.kind === 'park'));
+  for (const s of ['glass', 'office', 'brick', 'modern', 'concrete']) assert.ok(city.buildings.some(b => b.style === s), s);
+  // the middle is taller than the edge
+  const mid = city.buildings.filter(b => Math.hypot((b.x0 + b.x1) / 2, (b.z0 + b.z1) / 2) < 120), edge = city.buildings.filter(b => Math.hypot((b.x0 + b.x1) / 2, (b.z0 + b.z1) / 2) > 200);
+  const avg = l => l.reduce((a, b) => a + b.h, 0) / l.length;
+  assert.ok(avg(mid) > avg(edge) * 1.4, `${avg(mid)} vs ${avg(edge)}`);
+});
+
+test('roads are flat, sidewalks are a curb higher, the drift lot is level with the road', () => {
+  assert.strictEqual(city.heightAt(roadAt(2), roadAt(4) + 30), 0);
+  const b = city.blocks.find(k => k.kind === 'build'), lot = city.blocks.find(k => k.kind === 'lot');
+  assert.strictEqual(city.heightAt(b.x0 + 1, b.z0 + 1), CURB);
+  assert.strictEqual(city.heightAt((lot.x0 + lot.x1) / 2, (lot.z0 + lot.z1) / 2), 0);
+  assert.strictEqual(roadIndex(roadAt(3)), 3); assert.strictEqual(roadIndex(roadAt(3) + 30), -1);
+});
+
+test('the spawn is on an empty road, and every building is in the collider grid', () => {
+  const s = city.spawn;
+  assert.strictEqual(city.heightAt(s.x, s.z), 0);
+  for (const k of city.nearby(s.x, s.z)) assert.ok(k.r !== undefined ? Math.hypot(s.x - k.x, s.z - k.z) > k.r + 2 : (s.x < k.x0 - 1 || s.x > k.x1 + 1 || s.z < k.z0 - 2.5 || s.z > k.z1 + 2.5), k.kind);
+  for (const b of city.buildings) { const cx = (b.x0 + b.x1) / 2, cz = (b.z0 + b.z1) / 2; assert.ok(city.nearby(cx, b.z0 - 1).some(k => k.kind === 'building' && k.x0 === b.x0 && k.z0 === b.z0)); void cx; void cz; }
+});
+
+test('R (reset) always puts the car in a lane, on the road, clear of obstacles, facing along the road', () => {
+  let n = 0;
+  for (let x = -HALF + 5; x < HALF - 5; x += 23) for (let z = -HALF + 5; z < HALF - 5; z += 29) for (const yaw of [0.3, 2, -1.2]) {
+    const r = resetSpot(city, x, z, yaw);
+    assert.strictEqual(city.heightAt(r.x, r.z), 0, `${x},${z} -> ${r.x},${r.z}`);
+    assert.ok(Math.abs(r.x) < HALF && Math.abs(r.z) < HALF);
+    assert.ok([0, Math.PI, Math.PI / 2, -Math.PI / 2].includes(r.yaw));
+    const near = city.nearby(r.x, r.z).filter(k => k.r !== undefined ? Math.hypot(r.x - k.x, r.z - k.z) < k.r + 1 : (r.x > k.x0 - 1 && r.x < k.x1 + 1 && r.z > k.z0 - 2.2 && r.z < k.z1 + 2.2));
+    assert.deepStrictEqual(near.map(k => k.kind), [], `${x},${z}`);
+    n++;
+  }
+  assert.ok(n > 300);
+});
+
+test('driving up the real street for 40 s until the city wall stops it: never inside anything, stays in the city', () => {
+  const world = { heightAt: city.heightAt, collide: k => collideCar(k, city.nearby) };
+  const c = createVehicle(spec, city.spawn);
+  for (let t = 0; t < 40; t += dt) {
+    updateVehicle(c, { throttle: kmh(c) < 50 ? 0.7 : 0.1, steer: 0 }, dt, world);
+    for (const k of city.nearby(c.x, c.z)) if (k.kind === 'building') assert.ok(!(c.x > k.x0 && c.x < k.x1 && c.z > k.z0 && c.z < k.z1), 'inside a building');
+  }
+  assert.ok(finite(c) && c.z < HALF && c.z > HALF - 10, `ended at z ${c.z}`);
+});
+
+test('settings: bad values fall back to safe defaults; phones get low/medium graphics, computers high', () => {
+  assert.deepStrictEqual(cleanSettings(null), DEFAULTS);
+  assert.deepStrictEqual(cleanSettings({ quality: 9, view: 'roof', sound: 'yes', volume: 4 }), DEFAULTS);
+  assert.strictEqual(cleanSettings({ quality: 2, view: 'cockpit', assist: false }).view, 'cockpit');
+  assert.strictEqual(pickQuality({ coarse: true, cores: 4, memory: 3 }), 0);
+  assert.strictEqual(pickQuality({ coarse: true, cores: 8, memory: 8 }), 1);
+  assert.strictEqual(pickQuality({ coarse: false, cores: 8 }), 2);
 });
 
 console.log(`\n${passed} passed, ${failed} failed`);

@@ -127,8 +127,10 @@ async function boot() {
     $('qualityNote').textContent = `Now running: ${QUALITY_NAMES[quality]} graphics${post ? ' with camera effects' : ''}. Graphics and effects changes apply after the page reloads.`;
   }
   const save = () => saveSettings(settings);
-  $('setQuality').onchange = e => { const v = e.target.value; settings.quality = v === 'auto' ? 'auto' : Number(v); save(); if (confirm('Reload now to change the graphics?')) location.reload(); };
-  $('setEffects').onchange = e => { settings.effects = e.target.checked; save(); if (post) post.enabled = settings.effects; else if (settings.effects && quality >= 1) toast('Applies after reload'); };
+  // (no pop-up: some pages, like the Claude artifact, block confirm boxes) a button in the panel reloads instead
+  $('setQuality').onchange = e => { const v = e.target.value; settings.quality = v === 'auto' ? 'auto' : Number(v); save(); $('btnReload').classList.remove('hidden'); };
+  $('btnReload').onclick = () => location.reload();
+  $('setEffects').onchange = e => { settings.effects = e.target.checked; save(); if (post) post.enabled = settings.effects; else if (settings.effects && quality >= 1) $('btnReload').classList.remove('hidden'); };
   $('setAssist').onchange = e => { settings.assist = e.target.checked; spec.assist = settings.assist ? 1 : 0; save(); };
   $('setSound').onchange = e => { settings.sound = e.target.checked; audio.enabled = settings.sound; save(); };
   $('setVolume').oninput = e => { settings.volume = Number(e.target.value); audio.volume = settings.volume; save(); };
