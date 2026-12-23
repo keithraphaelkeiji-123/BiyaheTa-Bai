@@ -52,6 +52,7 @@ export function createSparks(scene) {
   pts.frustumCulled = false; pts.name = 'sparks'; scene.add(pts);
   let next = 0, lastHit = 0;
   return {
+    points: pts,
     get count() { return parts.filter(p => p.life < p.max).length; },
     /** call every frame with the car: a hard hit or scrape throws sparks from the side that touched */
     update(c, dt, now) {
@@ -74,6 +75,68 @@ export function createSparks(scene) {
         pos[i * 3] = p.x; pos[i * 3 + 1] = p.y; pos[i * 3 + 2] = p.z;
         const k = 1 - p.life / p.max;
         col[i * 3] = 4 * k; col[i * 3 + 1] = 1.8 * k * k; col[i * 3 + 2] = 0.3 * k * k * k;
+      }
+      geo.attributes.position.needsUpdate = true; geo.attributes.color.needsUpdate = true;
+    }
+  };
+}
+
+/** a soft round dot, used for spray mist */
+function softDot() {
+  const c = document.createElement('canvas'); c.width = c.height = 64;
+  const g = c.getContext('2d'), r = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+  r.addColorStop(0, 'rgba(255,255,255,1)'); r.addColorStop(0.4, 'rgba(255,255,255,0.45)'); r.addColorStop(1, 'rgba(255,255,255,0)');
+  g.fillStyle = r; g.fillRect(0, 0, 64, 64);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+
+/**
+ * Tyre spray: on a wet road the tyres throw up a fine mist of water behind the car. The faster you
+ * go, the more spray; a slide throws extra. At night the mist picks up the red of the tail lights.
+ */
+export function createSpray(scene, quality) {
+  const N = [160, 280, 400][quality] || 200;
+  const pos = new Float32Array(N * 3), col = new Float32Array(N * 3), parts = [];
+  for (let i = 0; i < N; i++) { parts.push({ life: 1, max: 1, x: 0, y: -50, z: 0, vx: 0, vy: 0, vz: 0 }); pos[i * 3 + 1] = -50; }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3).setUsage(THREE.DynamicDrawUsage));
+  geo.setAttribute('color', new THREE.BufferAttribute(col, 3).setUsage(THREE.DynamicDrawUsage));
+  geo.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 1e5);
+  const pts = new THREE.Points(geo, new THREE.PointsMaterial({ size: 0.9, map: softDot(), vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
+  pts.frustumCulled = false; pts.name = 'spray'; scene.add(pts);
+  let next = 0, carry = 0;
+  return {
+    on: true, points: pts,
+    get count() { return parts.filter(p => p.life < p.max).length; },
+    /** car, dt, night 0..1, wet: is the car on a wet road (not grass) */
+    update(c, dt, night, wet) {
+      const sp = Math.hypot(c.vx, c.vz);
+      if (this.on && wet && sp > 5) {
+        carry += dt * Math.min(140, (sp - 5) * 4 + Math.abs(c.slip || 0) * 120);
+        const fx = Math.sin(c.yaw), fz = Math.cos(c.yaw), sx = fz, sz = -fx;
+        while (carry >= 1) {
+          carry -= 1;
+          const p = parts[next]; next = (next + 1) % N;
+          const side = Math.random() < 0.5 ? -0.85 : 0.85, rear = Math.random() < 0.75 ? -1.3 : 1.35;
+          p.life = 0; p.max = 0.5 + Math.random() * 0.7;
+          p.x = c.x + fx * rear + sx * side; p.y = 0.15; p.z = c.z + fz * rear + sz * side;
+          // thrown up and back, and left behind as the car drives on (keeps only part of the car's speed)
+          const keep = 0.35 + Math.random() * 0.25;
+          p.vx = c.vx * keep + sx * side * (0.6 + Math.random()) + (Math.random() - 0.5) * 1.5;
+          p.vy = 0.8 + Math.random() * 1.6;
+          p.vz = c.vz * keep + sz * side * (0.6 + Math.random()) + (Math.random() - 0.5) * 1.5;
+        }
+      } else carry = 0;
+      const r = 0.07 + night * 0.05, g = 0.075 + night * 0.02, b = 0.085 + night * 0.04;
+      for (let i = 0; i < N; i++) {
+        const p = parts[i];
+        if (p.life >= p.max) { pos[i * 3 + 1] = -50; continue; }
+        p.life += dt; p.vy -= 3 * dt;
+        const drag = Math.exp(-2.2 * dt); p.vx *= drag; p.vz *= drag;
+        p.x += p.vx * dt; p.y = Math.max(0.05, p.y + p.vy * dt); p.z += p.vz * dt;
+        pos[i * 3] = p.x; pos[i * 3 + 1] = p.y; pos[i * 3 + 2] = p.z;
+        const t = p.life / p.max, k = Math.sin(Math.PI * Math.min(1, t * 1.4)) * (1 - t);   // fades in fast, out slowly
+        col[i * 3] = r * k * (1 + night * 1.2 * (1 - t)); col[i * 3 + 1] = g * k; col[i * 3 + 2] = b * k;
       }
       geo.attributes.position.needsUpdate = true; geo.attributes.color.needsUpdate = true;
     }

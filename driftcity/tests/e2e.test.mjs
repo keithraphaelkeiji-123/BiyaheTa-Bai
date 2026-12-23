@@ -21,16 +21,19 @@ await new Promise(r => server.listen(0, '127.0.0.1', r));
 const URL = `http://127.0.0.1:${server.address().port}/`;
 const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 
-let passed = 0, failed = 0;
+let passed = 0, failed = 0, index = 0;
 const openContexts = new Set();
+// SHARDS=3 SHARD=1 runs every third test, so GitHub can run the slow suite on 3 machines at once.
+const SHARDS = Number(process.env.SHARDS) || 1, SHARD = Number(process.env.SHARD) || 0;
 async function test(name, fn) {
+  if (index++ % SHARDS !== SHARD) return;
   if (process.env.ONLY && !name.includes(process.env.ONLY)) return;
   try { await fn(); passed++; console.log('  ok   ' + name); } catch (e) { failed++; console.log('  FAIL ' + name + '\n       ' + (e.stack || e.message).split('\n').slice(0, 14).join('\n       ')); }
   for (const c of openContexts) await c.close().catch(() => {});
   openContexts.clear();
 }
 
-/** Opens the game (low graphics unless asked: fast in software 3D) and waits for the title screen. */
+/** Opens the game (low graphics and half resolution unless asked: fast in software 3D) and waits for the title screen. */
 async function open(opts = {}) {
   const ctx = await browser.newContext({ viewport: opts.viewport || { width: 1024, height: 600 }, hasTouch: !!opts.touch, isMobile: !!opts.touch });
   openContexts.add(ctx);
@@ -40,7 +43,7 @@ async function open(opts = {}) {
   page.on('pageerror', e => page.errors.push(e.message));
   page.on('console', m => { if (m.type() === 'error') page.errors.push(m.text()); });
   page.on('request', r => page.requests.push(r.url()));
-  await page.addInitScript(s => { if (!localStorage.getItem('driftcity.settings')) localStorage.setItem('driftcity.settings', JSON.stringify(s)); }, { quality: 0, ...(opts.settings || {}) });
+  await page.addInitScript(s => { if (!localStorage.getItem('driftcity.settings')) localStorage.setItem('driftcity.settings', JSON.stringify(s)); }, { quality: 0, scale: 0.5, ...(opts.settings || {}) });
   await page.goto(URL);
   await page.waitForFunction(() => window.__DC && (window.__DC.state === 'title' || window.__DC.errors.length), null, { timeout: 180000 });
   return { ctx, page };
@@ -379,6 +382,20 @@ await test('rain falls around the camera; the Rain switch turns it off; hitting 
   await page.evaluate(() => { const G = window.__DC, b = G.city.buildings.find(k => k.x1 - k.x0 > 15 && Math.abs((k.x0 + k.x1) / 2) < 120); const c = G.car; c.x = (b.x0 + b.x1) / 2; c.z = b.z0 - 10; c.yaw = 0; c.vx = 0; c.vz = 25; c.gear = 4; window.__DC_INPUT = { throttle: 1 }; });
   await until(page, () => window.__DC.sparks.count > 5);
   await page.evaluate(() => { window.__DC_INPUT = null; });
+  assert.deepStrictEqual(page.errors, []);
+});
+
+await test('rain: fast tyres on a wet road throw spray; High graphics: the car paint mirrors the live street', async () => {
+  const { page } = await open({ settings: { quality: 2, rain: true } });
+  await drive(page);
+  await page.evaluate(() => { const c = window.__DC.car; c.vz = 22; c.gear = 4; });
+  await page.keyboard.down('KeyW');
+  await until(page, () => window.__DC.spray.count > 5);
+  await page.keyboard.up('KeyW');
+  await until(page, () => window.__DC.model.materials.paint.envMap === window.__DC.reflect.texture);
+  const lens = await page.evaluate(() => window.__DC.post && window.__DC.post.rainLens);
+  assert.ok(lens > 0, `no drops on the lens: ${lens}`);
+  assert.deepStrictEqual(await page.evaluate(() => window.__DC.errors), []);
   assert.deepStrictEqual(page.errors, []);
 });
 

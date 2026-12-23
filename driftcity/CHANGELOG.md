@@ -1,5 +1,36 @@
 # DRIFT CITY changelog (newest first)
 
+## 0.5 — Lens rain, tyre spray, live car reflections and a faster GitHub check
+
+**What changed**
+
+- **Game: graphics**
+  - **Live reflections on the car (High graphics):** a small camera inside the car takes a picture of the street around it, one side per frame. The paint, glass and rims now mirror the real neon signs, lamps and buildings you drive past, instead of a fixed made-up picture.
+  - **Rain on the camera lens:** in the rain, in chase view, drops land on the lens, bend the picture like tiny lenses, slide down and dry up. The cockpit view has none, because you are behind the windscreen. This needs Medium or High graphics.
+  - **Tyre spray:** on a wet road the tyres throw up a mist of water behind the car. The faster you go or the more you slide, the more spray you get. At night it glows red from the tail lights.
+  - **Neon light streaks:** at night, bright neon and lamps throw thin sideways streaks, like a film camera lens.
+  - **Colour split at speed:** at high speed the colours split very slightly at the edges of the screen, on top of the speed blur.
+- **Build/CI: the GitHub check is much faster**
+  - The slow browser tests now run on 3 GitHub machines at the same time, each doing a third of the tests.
+  - The tests draw the game at half resolution. They still check the same things, but software 3D draws a quarter of the pixels, so each frame is much quicker.
+  - On this machine all the browser tests now take about 3 minutes in a row. The 0.4 run on GitHub was still going after 20 minutes.
+
+**Bugs found and fixed**
+
+- The first lens drops were too many, too big and had dark edges, which made the screen look dirty. They are now fewer, smaller and gentler.
+- Drawing the reflection pictures would have redrawn the shadows for every small picture (slow). The shadows are now reused for that frame.
+
+**Tests**
+
+- 43 logic tests pass.
+- 22 browser tests pass (all run in one go on this machine). New: fast tyres on a wet road throw spray, the lens gets drops, and on High graphics the car paint uses the live street picture.
+- GitHub build: see the summary in the chat (checked after pushing).
+
+**Not done / not checked**
+
+- Live reflections are only on High graphics: they cost one extra small drawing of the city per frame, too much for most phones.
+- No real phone was tested. Speed on High was not measured on a real graphics card; the test machine draws in software.
+
 ## 0.4 — Rain, light and atmosphere
 
 **What changed**

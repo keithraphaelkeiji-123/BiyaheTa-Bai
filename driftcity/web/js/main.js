@@ -21,7 +21,8 @@ import { createSky } from './world/sky.js';
 import { createPost } from './world/post.js';
 import { createGarage } from './world/garage.js';
 import { createWetRoads } from './world/wet.js';
-import { createRain, createSparks } from './world/rain.js';
+import { createCarReflect } from './world/car-reflect.js';
+import { createRain, createSparks, createSpray } from './world/rain.js';
 import { buildCar, buildParked } from './vehicles/car-model.js';
 import { createCameras } from './camera/cameras.js';
 import { createMinimap } from './ui/minimap.js';
@@ -79,6 +80,10 @@ async function boot() {
   const world = { heightAt: city.heightAt, gripAt: city.gripAt, collide: c => collideCar(c, city.nearby) };
   const tyres = createTyreFx(scene, T, quality);
   const rain = createRain(scene, quality); rain.on = settings.rain;
+  const spray = createSpray(scene, quality);
+  // High graphics: the car mirrors the real street around it
+  const reflect = quality >= 2 ? createCarReflect(renderer, scene) : null;
+  if (reflect) reflect.attach(model);
   const sparks = createSparks(scene);
   const minimap = createMinimap($('minimap'), city);
   let cams = createCameras(camera, model, city);
@@ -112,7 +117,7 @@ async function boot() {
   progress(0.95, 'Warming up the engine…'); await frame();
   renderer.compile(scene, camera);
   model.update(car, 0);
-  Object.assign(G, { city, scene, camera, world3d, tyres, sky, neon, garage, rain, sparks });
+  Object.assign(G, { city, scene, camera, world3d, tyres, sky, neon, garage, rain, sparks, spray, reflect, post });
   G.wet = wet;
   Object.defineProperty(G, 'car', { get: () => car });
   Object.defineProperty(G, 'model', { get: () => model });
@@ -129,6 +134,7 @@ async function boot() {
     car = createVehicle(spec, at);
     const view = cams.view; cams = createCameras(camera, model, city); cams.view = view;
     model.setNight(lampsNow); model.update(car, 0);
+    if (reflect) reflect.attach(model);
   }
 
   // ---- sound, controls ----
@@ -407,6 +413,7 @@ async function boot() {
       tyres.update(car, dt, world, skyNow.day, renderer.domElement.height);
       driftEvents(updateDrift(drift, car, dt));
       sparks.update(car, dt, time);
+      spray.update(car, dt, skyNow.night, rain.on && world.gripAt(car.x, car.z) > 0.8);
       hour = advance(hour, dt, settings.time);
       skyT -= dt; if (skyT <= 0) { skyT = 0.25; skyNow = applySky(); }
       if (settings.minimap) minimap.draw(car);
@@ -426,8 +433,11 @@ async function boot() {
     audio.update(car, !running, cams.view === 'cockpit');
     if (G.state === 'garage') { garage.scene.environment = scene.environment; garage.update(dt, innerWidth, innerHeight); renderer.setRenderTarget(null); renderer.render(garage.scene, garage.camera); }
     else {
+      if (reflect) reflect.update([model.root, rain.lines, spray.points, sparks.points]);
       if (wet) { wet.wet = 0.35 + 0.55 * skyNow.night; wet.render(); }
       sky.look.speed = G.state === 'driving' && !paused ? car.speed : 0;
+      sky.look.lens = rain.on && G.state === 'driving' && G.cams.view !== 'cockpit';
+      sky.look.dt = dt;
       if (post && post.enabled) post.render(time, sky.look); else renderer.render(scene, camera);
     }
   }

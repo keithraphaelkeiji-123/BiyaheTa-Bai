@@ -123,11 +123,12 @@ driftcity/
     js/world/neon.js        neon signs and their light streaks on the road
     js/world/wet.js         wet mirror roads (a mirror camera drawn each frame)
     js/world/garage.js      the garage showroom and the car pictures
-    js/world/rain.js        rain streaks round the camera, and sparks from crashes
+    js/world/rain.js        rain streaks round the camera, sparks from crashes, tyre spray on wet roads
+    js/world/car-reflect.js live street reflections on the car (High graphics)
     js/world/city3d.js      builds the 3D city from the plan
     js/world/textures.js    asphalt, sidewalks, building fronts, shop fronts... painted in code
     js/world/sky.js         sky, sun, shadows, sky reflections
-    js/world/post.js        camera effects (bloom, colour grading, sun rays), shared with LOST ISLAND
+    js/world/post.js        camera effects (bloom, colour grading, sun rays, neon streaks, lens rain drops)
     js/vehicles/car-model.js the 3D car with its cockpit; parked cars
     js/camera/cameras.js    chase and cockpit cameras
     vendor/                 three.js

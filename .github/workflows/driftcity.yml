@@ -13,8 +13,14 @@ permissions:
 
 jobs:
   test:
+    name: tests (part ${{ matrix.shard }} of 3)
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    # The slow browser tests are split over 3 machines that run at the same time.
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3]
     defaults:
       run:
         working-directory: driftcity
@@ -33,4 +39,7 @@ jobs:
           npm audit --audit-level=high
           npx playwright install --with-deps chromium
       - name: Browser tests (drives the real 3D game with software rendering)
-        run: node tests/e2e.test.mjs
+        env:
+          SHARDS: '3'
+          SHARD_NUMBER: ${{ matrix.shard }}
+        run: SHARD=$((SHARD_NUMBER - 1)) node tests/e2e.test.mjs
