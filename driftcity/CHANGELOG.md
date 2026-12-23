@@ -39,7 +39,7 @@
 - 58 logic tests pass. A computer driver drives every checkpoint route with the real physics: at least silver in the free car on a dry road, and a medal in the wet.
 - Four simulated minutes of traffic, three times over: no overlaps, no red lights run, nobody off the road, no jams.
 - 27 browser tests pass on this machine.
-- GitHub build: BUILDRESULT
+- GitHub build: passed (run 51281332061), after two failed tries: the event countdown appeared one frame late (fixed in the game), and the traffic test waited a fixed time that was too short on a slow machine (fixed in the test).
 
 **Not done / not checked**
 
