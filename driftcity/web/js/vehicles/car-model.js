@@ -44,6 +44,14 @@ function flatten(group, skip = []) {
   }
 }
 
+/** frees the shapes and pictures of a car that is no longer shown (or every colour change would fill the memory) */
+export function disposeCar(model) {
+  model.root.traverse(o => {
+    if (o.geometry) o.geometry.dispose();
+    for (const m of o.material ? [].concat(o.material) : []) for (const k in m) if (k !== 'envMap' && m[k] && m[k].isTexture) m[k].dispose();
+  });
+}
+
 function canvasTex(w, h, draw, srgb = true) {
   const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'); draw(g, w, h);
   const t = new THREE.CanvasTexture(c); if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t;

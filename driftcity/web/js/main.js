@@ -11,6 +11,7 @@ import { advance, skyAt, clockText, START_HOUR, MODES } from './core/time.js';
 import { loadSettings, saveSettings, pickQuality, QUALITY_NAMES } from './core/settings.js';
 import { loadSave, writeSave, lookOf, buy } from './core/save.js';
 import { createDrift, updateDrift, challengeAt } from './core/drift.js';
+import { createSmooth } from './core/smooth.js';
 import { createInput } from './core/input.js';
 import { createAudio } from './core/audio.js';
 import { makeTextures, loadPhotos } from './world/textures.js';
@@ -35,7 +36,7 @@ import { createEvents3d, KIND_COLOUR } from './world/events3d.js';
 import { createTraffic3d } from './world/traffic3d.js';
 import { createPeds3d } from './world/peds3d.js';
 import { createEventsUi } from './ui/events-ui.js';
-import { buildCar, buildParked } from './vehicles/car-model.js';
+import { buildCar, buildParked, disposeCar } from './vehicles/car-model.js';
 import { createCameras } from './camera/cameras.js';
 import { createMinimap } from './ui/minimap.js';
 
@@ -53,14 +54,15 @@ addEventListener('error', e => G.errors.push(String(e.message || e)));
 function progress(p, text) { $('loadBar').style.width = Math.round(p * 100) + '%'; if (text) $('loadText').textContent = text; }
 const frame = () => new Promise(r => requestAnimationFrame(() => setTimeout(r, 0)));
 const TITLE_HOUR = 21.5;                       // the title screen is always at night, in the neon
+const TITLE_STREET = { axis: 'z', i: 3, k: 3 };   // no traffic drives through the title picture
 const TITLE_SPOT = { x: 0.6, z: 14, yaw: 0.62 };  // sideways across the lantern street, as if caught in a slide
 
 async function boot() {
   // ---- renderer ----
   const canvas = $('view');
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: quality >= 1, powerPreference: 'high-performance' });
-  let autoScale = 1;   // with Auto graphics the picture gets a little softer instead of slower (see the loop)
-  const pixelRatio = () => Math.min(devicePixelRatio || 1, [1, 1.5, 2][quality]) * settings.scale * autoScale;
+  const smooth = createSmooth();   // with Auto graphics the picture gets a little softer instead of slower (see the loop)
+  const pixelRatio = () => Math.min(devicePixelRatio || 1, [1, 1.5, 2][quality]) * settings.scale * smooth.scale;
   renderer.setPixelRatio(pixelRatio());
   renderer.setSize(innerWidth, innerHeight, false);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -108,6 +110,7 @@ async function boot() {
   cams.view = settings.view;
   // traffic and people: fewer on Low graphics
   const traffic = createTraffic(city, { count: [10, 18, 26][quality], ring: [4, 6, 8][quality] });
+  traffic.close(TITLE_STREET); traffic.reset(TITLE_SPOT.x, TITLE_SPOT.z);
   if (!settings.traffic) traffic.setActive(false);
   const traffic3d = createTraffic3d(scene, traffic, quality);
   const peds = createPeds(city, { count: [20, 44, 80][quality] }), peds3d = createPeds3d(scene, peds, quality);
@@ -152,7 +155,7 @@ async function boot() {
 
   function useCar(id) {
     const at = { x: car.x, z: car.z, yaw: car.yaw };
-    scene.remove(model.root);
+    scene.remove(model.root); const old = model;
     spec = specOf(id);
     model = buildCar(spec, { quality, headlights: true, look: lookOf(save, id) });
     scene.add(model.root);
@@ -160,11 +163,12 @@ async function boot() {
     const view = cams.view; cams = createCameras(camera, model, city); cams.view = view;
     model.setNight(lampsNow); model.update(car, 0);
     if (reflect) reflect.attach(model);
+    disposeCar(old);
   }
 
   // ---- sound, controls ----
   const audio = createAudio(name => { toast('♪ ' + name); }); audio.musicOn = settings.music; audio.musicVolume = settings.musicVolume; audio.enabled = settings.sound; audio.volume = settings.volume; audio.rain = weather.rain;
-  const input = createInput(action);
+  const input = createInput(action, () => G.state === 'driving' && !paused);
   input.bindHold($('tLeft'), 'left'); input.bindHold($('tRight'), 'right');
   input.bindHold($('tGas'), 'gas'); input.bindHold($('tBrake'), 'brake'); input.bindHold($('tHand'), 'hand');
   input.bindTap($('tCam'), 'camera'); input.bindTap($('tReset'), 'reset'); input.bindTap($('tPause'), 'pause'); input.bindTap($('tMap'), 'map');
@@ -176,12 +180,12 @@ async function boot() {
   function setViewLabel() { $('viewName').textContent = cams.view === 'chase' ? 'CHASE VIEW' : 'COCKPIT VIEW'; }
   function resetCar() {
     if (events.run && events.run.phase === 'countdown') return;
-    placeCar(events.run && events.run.ev.gates.length ? eventSpot(events.run) : resetSpot(city, car.x, car.z, car.yaw));
+    placeCar(events.run && (events.run.ev.gates.length || events.run.ev.zone) ? eventSpot(events.run) : resetSpot(city, car.x, car.z, car.yaw));
     toast('Car reset');
   }
   function placeCar(s) {
-    tyres.clear();
-    Object.assign(car, { x: s.x, z: s.z, yaw: s.yaw, vx: 0, vz: 0, r: 0, steer: 0, steerIn: 0, gear: 1, reversing: false, pitch: 0, roll: 0, pitchV: 0, rollV: 0, rearSlide: 0, acc: 0 });
+    tyres.clear(); traffic.makeRoom(s.x, s.z);
+    Object.assign(car, { x: s.x, z: s.z, yaw: s.yaw, vx: 0, vz: 0, r: 0, steer: 0, steerIn: 0, gear: 1, reversing: false, pitch: 0, roll: 0, pitchV: 0, rollV: 0, rearSlide: 0 });
     car.y = city.heightAt(s.x, s.z);
     Object.assign(drift, createDrift());
     cams.snap();
@@ -193,9 +197,9 @@ async function boot() {
     show('pause', p); show('settings', false); show('how', false); show('mapScreen', false); show('events', false);
   }
   function openMap() {
-    if (G.state !== 'driving') return;
+    if (G.state !== 'driving' || $('result').classList.contains('show')) return;
     paused = true; input.clear();
-    show('pause', false); show('mapScreen', true);
+    show('pause', false); show('settings', false); show('how', false); show('events', false); show('mapScreen', true);
     minimap.drawFull($('mapBig'), car, mapMarks());
   }
   function action(a) {
@@ -233,7 +237,7 @@ async function boot() {
     show('title', false); $('hud').classList.remove('hidden');
     if (coarse) $('touch').classList.remove('hidden');
     hour = MODES[settings.time] ?? START_HOUR; skyNow = applySky();
-    if (settings.traffic) traffic.reset(car.x, car.z);
+    traffic.close(null); if (settings.traffic) traffic.reset(car.x, car.z);
     peds.reset(car.x, car.z);
     G.state = 'driving'; paused = false; cams.snap(); setViewLabel();
     hudMoney(); hudChallenge();
@@ -259,7 +263,9 @@ async function boot() {
   $('btnEventsBack').onclick = closePanel;
   $('btnQuitEvent').onclick = () => { quitEvent(); setPaused(false); };
   $('btnQuitToMenu').onclick = () => {
-    quitEvent(); paused = false; show('pause', false); $('hud').classList.add('hidden'); $('touch').classList.add('hidden');
+    traffic.close(TITLE_STREET); quitEvent(); if (settings.traffic) traffic.reset(TITLE_SPOT.x, TITLE_SPOT.z);
+    Object.assign(car, { vx: 0, vz: 0, r: 0 });   // parked: PLAY must not start at full speed
+    paused = false; show('pause', false); $('hud').classList.add('hidden'); $('touch').classList.add('hidden');
     G.state = 'title'; hour = TITLE_HOUR; skyNow = applySky(); titleInfo(); show('title', true);
   };
   $('btnResume').onclick = () => setPaused(false);
@@ -276,7 +282,7 @@ async function boot() {
   let gIndex = CAR_IDS.indexOf(save.car), gMode = 'garage';
   const thumbs = {};
   function openGarage(mode) {
-    gMode = mode; G.state = 'garage';
+    gMode = mode; G.state = 'garage'; audio.start();
     show('title', false); show('garage', true);
     $('gTitleText').textContent = mode === 'custom' ? 'CUSTOMIZE' : 'GARAGE';
     $('gPanel').classList.toggle('hidden', mode === 'custom'); $('cPanel').classList.toggle('hidden', mode !== 'custom');
@@ -403,7 +409,7 @@ async function boot() {
   $('btnSong').onclick = () => audio.nextSong();
   $('setView').onchange = e => { settings.view = e.target.value; saveSet(); };
   $('setTime').onchange = e => { settings.time = e.target.value; saveSet(); if (G.state === 'driving' && MODES[settings.time] != null) { hour = MODES[settings.time]; skyNow = applySky(); } };
-  $('setWeather').onchange = e => { settings.weather = e.target.value; saveSet(); setWeather(weather, settings.weather); showWeather(); if (G.state === 'driving') skyNow = applySky(); };
+  $('setWeather').onchange = e => { settings.weather = e.target.value; saveSet(); setWeather(weather, settings.weather); showWeather(); skyNow = applySky(); };
   $('setTraffic').onchange = e => { settings.traffic = e.target.checked; saveSet(); if (!events.run) traffic.setActive(settings.traffic, car.x, car.z); };
   /** passes the weather on to the rain you see and hear */
   function showWeather() { rain.amount = weather.rain; audio.rain = weather.rain; }
@@ -414,8 +420,10 @@ async function boot() {
   $('fps').classList.toggle('hidden', !settings.showFps);
   $('minimap').classList.toggle('hidden', !settings.minimap);
 
-  addEventListener('blur', () => setPaused(true));
-  document.addEventListener('visibilitychange', () => { if (document.hidden) setPaused(true); });
+  // (only when driving: an open settings panel stays open)
+  addEventListener('blur', () => { if (!paused) setPaused(true); });
+  document.addEventListener('visibilitychange', () => { audio.away = document.hidden; if (document.hidden && !paused) setPaused(true); });
+  addEventListener('pointerdown', () => { if (audio.state !== 'off') audio.start(); });   // phones may stop the sound after a call
   function resize() {
     renderer.setSize(innerWidth, innerHeight, false);
     camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
@@ -506,27 +514,20 @@ async function boot() {
   }
 
   // ---- the loop ----
-  let slowT = 0, slowN = 0, wasRunning = false;
-  /** Auto graphics: if two seconds in a row run below 42 frames a second, draw fewer pixels (down to 55 %) */
-  function keepSmooth(raw, running) {
-    if (settings.quality !== 'auto' || settings.fps === 30 || autoScale <= 0.55 || !running || !wasRunning) { slowT = slowN = 0; wasRunning = running; return; }
-    slowT += Math.min(raw, 0.5); slowN++;   // (one long hiccup does not count as slow; hiccup after hiccup does)
-    if (slowT < 2) return;
-    if (slowN / slowT < 42) { autoScale = Math.max(0.55, autoScale * 0.87); renderer.setPixelRatio(pixelRatio()); resize(); }
-    slowT = slowN = 0;
-  }
-  G.autoScale = () => autoScale;
-  let last = performance.now(), time = 0, lightClock = 0, fpsN = 0, fpsT = 0, skyT = 0, budget = 0;
+  G.autoScale = () => smooth.scale;
+  let last = performance.now(), time = 0, lightClock = 0, fpsN = 0, fpsT = 0, skyT = 0, budget = 0, since = 0;
   G.fps = 0;
   function loop(now) {
     requestAnimationFrame(loop);
     let dt = Math.max(0, (now - last) / 1000);
     last = now;
     // optional FPS limit: skip frames until enough time has passed
-    if (settings.fps) { budget += dt; if (budget < 1 / settings.fps - 0.002) return; dt = budget; budget = 0; }
-    keepSmooth(dt, G.state === 'driving' && !paused);
-    dt = Math.min(0.1, dt);
+    // (what is left over counts towards the next frame, so 60 really is 60 on a 75 or 144 Hz screen)
+    if (settings.fps) { const each = 1 / settings.fps; budget += dt; since += dt; if (budget < each - 0.002) return; budget = Math.max(0, Math.min(each, budget - each)); dt = since; since = 0; }
+    if (smooth.feed(dt, settings.quality === 'auto' && settings.fps !== 30 && G.state === 'driving' && !paused)) { renderer.setPixelRatio(pixelRatio()); resize(); }
+    input.poll();
     fpsN++; fpsT += dt; if (fpsT > 1) { G.fps = fpsN / fpsT; fpsN = 0; fpsT = 0; if (settings.showFps) $('fps').textContent = Math.round(G.fps) + ' FPS'; }
+    dt = Math.min(0.1, dt);
     time += dt;
     const running = G.state === 'driving' && !paused;
     if (running) {

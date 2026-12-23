@@ -48,7 +48,7 @@ export function sellPrice(save, id) {
 export function sellCar(save, id) {
   const v = sellPrice(save, id); if (v === null) return 0;
   save.money += v; save.owned = save.owned.filter(o => o !== id);
-  delete save.upgrades[id]; delete save.custom[id];
+  delete save.upgrades[id]; delete save.custom[id]; save.glow = save.glow.filter(o => o !== id);   // the neon goes with the car
   if (save.car === id) save.car = STARTER;
   return v;
 }

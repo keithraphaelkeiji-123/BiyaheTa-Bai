@@ -108,7 +108,7 @@ export function recordEvent(save, run) {
   return { coins, record, newMedal };
 }
 
-/** after R in an event: back to the last checkpoint passed (or the start), facing the next one */
+/** after R in an event with a route or a zone: back to the last checkpoint passed (or the start), facing the next one */
 export function eventSpot(run) {
   const ev = run.ev, a = run.next > 0 ? ev.gates[run.next - 1] : ev.start, b = ev.gates[run.next];
   if (!run.next || !b) return { ...ev.start };
@@ -117,7 +117,8 @@ export function eventSpot(run) {
 
 /** 1:23.45 */
 export function timeText(t) {
-  const m = Math.floor(t / 60), s = t - m * 60;
+  t = Math.round(t * 100) / 100;   // round first, or 59.996 reads 0:60.00
+  const m = Math.floor(t / 60), s = Math.max(0, t - m * 60);
   return `${m}:${s < 10 ? '0' : ''}${s.toFixed(2)}`;
 }
 /** a result or medal target in words */

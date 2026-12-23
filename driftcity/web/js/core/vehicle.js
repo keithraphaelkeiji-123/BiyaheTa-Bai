@@ -9,7 +9,7 @@
 // No graphics here: it is tested in Node. Yaw 0 = facing +z; positive yaw and steer = to the left.
 
 const G = 9.81;
-export const STEP = 1 / 120;   // fixed physics step
+export const STEP = 1 / 120;   // the longest physics step
 
 export function createVehicle(spec, at = {}) {
   const L = spec.wheelbase, a = spec.frontToCg, b = L - a;
@@ -24,7 +24,7 @@ export function createVehicle(spec, at = {}) {
     pitch: 0, roll: 0, pitchV: 0, rollV: 0,
     speed: 0, forward: 0, slip: 0, rearSlide: 0, wheelSpin: 0, frontSpin: 0, rearSpin: 0,
     throttle: 0, braking: 0, handbrake: false, reversing: false,
-    impact: 0, acc: 0, surface: 1
+    impact: 0, surface: 1
   };
 }
 
@@ -39,13 +39,15 @@ function torqueAt(rpm, e) {
 }
 
 /**
- * Advances the car by dt seconds (in fixed steps). input = { throttle 0..1, brake 0..1, steer -1 (right)..1 (left),
+ * Advances the car by dt seconds, in equal steps of at most STEP. (Every frame moves the car by exactly its own
+ * time: with fixed steps, screens faster than 60 Hz showed some frames with no movement at all, which stutters.) input = { throttle 0..1, brake 0..1, steer -1 (right)..1 (left),
  * handbrake: bool }. world = { heightAt(x, z), collide(car) }.
  */
 export function updateVehicle(c, input, dt, world) {
-  c.acc += Math.min(dt, 0.1);
+  dt = Math.min(dt, 0.1);
   c.impact = 0;
-  while (c.acc >= STEP) { step(c, input, STEP, world); c.acc -= STEP; }
+  const n = Math.ceil(dt / STEP - 1e-6);
+  for (let k = 0; k < n; k++) step(c, input, dt / n, world);
 }
 
 function step(c, input, dt, world) {

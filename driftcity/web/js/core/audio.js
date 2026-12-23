@@ -11,7 +11,7 @@ export function createAudio(onSong) {
     return b;
   }
   function start() {
-    if (ctx) { if (ctx.state === 'suspended') ctx.resume(); return; }
+    if (ctx) { if (ctx.state !== 'running') ctx.resume(); return; }
     const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
     ctx = new AC();
     master = ctx.createGain(); master.gain.value = enabled ? volume : 0; master.connect(ctx.destination);
@@ -87,6 +87,9 @@ export function createAudio(onSong) {
   }
   return {
     start, beep, shift,
+    /** the page went to the background (or came back): all sound stops, the music too */
+    set away(v) { if (ctx) { if (v) ctx.suspend(); else ctx.resume(); } },
+    get state() { return ctx ? ctx.state : 'off'; },
     get music() { return music; },
     set musicOn(v) { musicOn = !!v; if (music) { if (musicOn) music.play(); else music.stop(); } },
     set musicVolume(v) { musicVol = v; if (music) music.volume = v; },
