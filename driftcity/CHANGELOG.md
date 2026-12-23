@@ -28,7 +28,7 @@
 **Tests**
 
 - 59 logic tests and 29 browser tests pass on this machine. New: street furniture stands clear of lamps and trees, lamp light, lanterns, car shadows, room sizes, automatic smoothness.
-- GitHub build: BUILDRESULT
+- GitHub build: passed (run 51297159992).
 
 **Not done / not checked**
 
