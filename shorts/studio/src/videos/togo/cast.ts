@@ -315,7 +315,7 @@ const bottleDraw = (ex2: number) => (p: Pen) => {
   label(p, "DIPHTHERIA", 200, 276, 34, "#2a2430", "sans-serif", 184); label(p, "ANTITOXIN", 200, 316, 34, "#2a2430", "sans-serif", 184); p.stroke([[116, 344], [284, 344]], 4, "#9a9080");
   label(p, "EXPIRES 1924", 200, 384, 29, "#2a2430", "sans-serif", 184); if (ex2 > 0) { const g = p.g; g.save(); g.translate(200, 384); g.rotate(-0.09); g.scale(1.5 - 0.5 * ex2, 1.5 - 0.5 * ex2); g.strokeStyle = `rgba(210,30,40,${ex2})`; g.lineWidth = 9; g.beginPath(); g.ellipse(0, 0, 98, 32, 0, 0, 7); g.stroke(); g.restore(); }
   // the hand round the foot of it: sleeve, palm, fingers
-  p.line([[200, 720], [200, 600]], "#f0f2f4", 120); p.ell(200, 566, 92, 62, SK[1], 11); for (let i = 0; i < 4; i++) p.ell(134 + i * 42, 508, 24, 34, SK[1], 9); p.line([[300, 580], [318, 500]], SK[1], 36);
+  p.line([[230, 1040], [200, 600]], "#f0f2f4", 120); p.ell(200, 566, 92, 62, SK[1], 11); for (let i = 0; i < 4; i++) p.ell(134 + i * 42, 508, 24, 34, SK[1], 9); p.line([[300, 580], [318, 500]], SK[1], 36);
 };
 /** Alaska, with the relay's red line growing west (1000 x 700) */
 const mapDraw = (k: number) => (p: Pen) => {
@@ -340,6 +340,10 @@ const vialsDraw = (n: number) => (p: Pen) => {
 };
 /** two bare hands clawing (r = 0..1 the stroke), red with cold (800 x 420) */
 const handDraw = (p: Pen) => { const c = "#f2a890"; p.line([[150, 20], [150, 140]], "#8a5c38", 120); p.ell(150, 54, 78, 26, "#d8c3a0", 9); p.ell(150, 170, 74, 66, c, 11); for (let i = 0; i < 4; i++) p.line([[102 + i * 32, 214], [94 + i * 37, 276 - 6 * Math.abs(i - 1.5)]], c, 27); p.line([[214, 160], [250, 214]], c, 28); for (let i = 0; i < 4; i++) p.ell(94 + i * 37, 278 - 6 * Math.abs(i - 1.5), 8, 9, "#ffd8cc", 0); p.stroke([[110, 180], [186, 180]], 4, "#c87864"); };
+/** Kaasen's arms digging: sleeves from the shoulders to bare red hands, one up, one down (800 x 700) */
+const digArms = (w: number) => (p: Pen) => { for (const s2 of [-1, 1]) { const y = 470 - 95 * w * s2, x = 400 + s2 * (150 + 12 * w * s2), sx = 400 + s2 * 128; p.line([[sx, 268], [400 + s2 * 222, 372 - 40 * w * s2], [x + s2 * 14, y - 66]], "#8a5c38", 62); p.ell(x + s2 * 10, y - 52, 48, 22, "#e6d8bc", 8); p.ell(x, y, 42, 40, "#f2a890", 9); for (let i = 0; i < 4; i++) p.line([[x - 29 + i * 19, y + 22], [x - 33 + i * 22, y + 62]], "#f2a890", 17); } };
+/** two sleeves and hands folded round the puppy (600 x 260) */
+const armsDraw = (p: Pen) => { p.line([[60, 40], [120, 176], [300, 200]], "#b8584a", 58); p.line([[540, 40], [480, 176], [330, 206]], "#b8584a", 58); p.ell(322, 200, 34, 28, SK[1], 8); p.ell(276, 206, 34, 28, SK[1], 8); };
 const moundDraw = (p: Pen) => { p.poly([[10, 290], [60, 190], [150, 130], [240, 150], [330, 96], [440, 134], [530, 200], [592, 292]], "#eaf1fa", 0); p.stroke([[10, 290], [60, 190], [150, 130], [240, 150], [330, 96], [440, 134], [530, 200], [592, 292]], 8, "#8aa0c4"); p.stroke([[120, 230], [220, 206], [300, 226]], 7, "#c4d2e8"); p.stroke([[360, 190], [450, 210]], 7, "#c4d2e8"); };
 const crackDraw = (k: number) => (p: Pen) => { const P0: [number, number][] = [[10, 130], [110, 90], [190, 150], [300, 96], [400, 160], [520, 104], [640, 150], [760, 90], [890, 134]], n = Math.max(2, Math.ceil(k * P0.length)), q2 = P0.slice(0, n); p.stroke(q2, 26, "#eef6fc"); p.stroke(q2, 15, "#163c5c"); if (n > 4) p.stroke([P0[3], [350, 30], [430, 14]], 9, "#163c5c"); if (n > 6) p.stroke([P0[5], [590, 200], [680, 236]], 9, "#163c5c"); };
 /** a tarpaulin sliding off the statue: s 0 = draped .. 1 = gone (700 x 700) */
@@ -400,7 +404,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
   const gale = (k: number, dir = -1) => {
     for (let i = 0; i < 56 * k; i++) { const d = 1.7 + 11 * hh(i, 51), W2 = d * 1.6 + 2, sp = 11 + 8 * hh(i, 52), x = ((((hh(i, 53) * W2 + t * sp) % W2) + W2) % W2) - W2 / 2, y = (hh(i, 54) - 0.45) * d * 1.05, a = q(0.35 + 0.5 * hh(i, 55), 4);
       card(out, `st${a}`, 256, 32, streak(a), [cam.pos.x + FW.x * d + cam.right.x * x * dir, cam.pos.y + y - 0.12 * x, cam.pos.z + FW.z * d + cam.right.z * x * dir], 0.35 + 0.1 * d, 0.02 + 0.006 * d, { soft: true, rot: dir * 0.12 }); }
-    for (let i = 0; i < 9 * k; i++) { const d = 3.5 + 2.2 * i, W2 = 16 + d, x = ((((hh(i, 57) * W2 + t * (7 + 4 * hh(i, 58))) % W2) + W2) % W2) - W2 / 2, e = Math.min(1, (W2 / 2 - Math.abs(x)) / 3); if (e < 0.05) continue; card(out, `vl${i % 4}`, 800, 200, veilDraw(i % 4), [cam.pos.x + FW.x * d + cam.right.x * x * dir, s.set === "trail" || s.set === "ice" || s.set === "shore" ? 0.45 : 0.5, cam.pos.z + FW.z * d + cam.right.z * x * dir], 7, 1.1 * e, { soft: true }); }
+    for (let i = 0; i < 9 * k; i++) { const d = 7 + 2.2 * i, W2 = 16 + d, x = ((((hh(i, 57) * W2 + t * (7 + 4 * hh(i, 58))) % W2) + W2) % W2) - W2 / 2, e = Math.min(1, (W2 / 2 - Math.abs(x)) / 3); if (e < 0.05) continue; card(out, `vl${i % 4}`, 800, 200, veilDraw(i % 4), [cam.pos.x + FW.x * d + cam.right.x * x * dir, s.set === "trail" || s.set === "ice" || s.set === "shore" ? 0.45 : 0.5, cam.pos.z + FW.z * d + cam.right.z * x * dir], 7, 1.1 * e, { soft: true }); }
   };
   if (s.snow) snowfall(Math.round(70 * s.snow));
   if (s.gale) gale(s.gale);
@@ -417,8 +421,8 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     case 3: {
       // the bronze in Central Park, children round it
       bronze(Pk(0.05, ROCK - 0.02, 0.05), {}, 1.25);
-      P({ i: 20, o: WKID(0), key: "wk0", at: Pk(-1.45, 0.05, 2.5), fo: stand("laugh", { wave: 0.6 + 0.4 * Math.sin(t * 7) }) }); P({ i: 21, o: WKID(1), key: "wk1", at: Pk(1.55, 0.05, 2.3), fo: stand(ex<Expr>(t, [0, "smile"], [T_ANOTHER + 0.6, "grin"]), { prop: "point", headTilt: -0.12 }) });
-      P({ i: 22, o: TOWN(1), key: "tw1", at: Pk(2.7, 0.05, 1.9), fo: stand("smile", { prop: "hold" }) }); P({ i: 23, o: TOWN(4), key: "tw4", at: Pk(-2.7, 0.05, 1.8), fo: stand("proud", { prop: "cane" }) });
+      P({ i: 20, o: WKID(0), key: "wk0", at: Pk(-0.98, 0.05, 1.75), fo: stand("laugh", { wave: 0.6 + 0.4 * Math.sin(t * 7) }) }); P({ i: 21, o: WKID(1), key: "wk1", at: Pk(1.2, 0.05, 1.6), fo: stand(ex<Expr>(t, [0, "smile"], [T_ANOTHER + 0.6, "grin"]), { prop: "point", headTilt: -0.12 }) });
+     
       break;
     }
     case 4: {
@@ -433,40 +437,40 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       const cough = t > T_CHILD ? Math.max(0, Math.sin(t * 13)) * (Math.sin(t * 2.6) > -0.2 ? 1 : 0) : 0;
       P({ i: 40, o: KID(1), key: "k1", at: Rm(0, 0.05, 0.5 - 0.02 * cough, -2.75), blob: false, fo: { mode: "sit", expr: ex<Expr>(t, [0, "tired"], [T_CHILD, "pained"], [9.6, "sad"]), tilt: 4 * cough, headTilt: 0.12 + 0.05 * cough } });
       P({ i: 41, o: KID(0), key: "k0", at: Rm(0, -2.5, 0.5, -2.8), blob: false, fo: { mode: "sit", expr: "sleep", blink: 1, headTilt: 0.26 } }); P({ i: 42, o: KID(2), key: "k2", at: Rm(0, 2.6, 0.5, -2.8), blob: false, fo: { mode: "sit", expr: "sad", headTilt: -0.2 } });
-      P({ i: 43, o: NURSE, key: "nr", at: Rm(0, 1.15, 0, -1.75), fo: stand(ex<Expr>(t, [0, "sad"], [T_CHILD + 0.6, "nervous"]), { prop: "cup", tilt: -4, headTilt: -0.14 }) }); P({ i: 44, o: LADY, key: "ld", at: Rm(0, -1.05, 0, -1.9), fo: stand(ex<Expr>(t, [0, "sad"], [9.2, "teary"]), { prop: "hold", headTilt: 0.18 }) });
+      P({ i: 43, o: NURSE, key: "nr", at: Rm(0, 0.86, 0, -1.8), fo: stand(ex<Expr>(t, [0, "sad"], [T_CHILD + 0.6, "nervous"]), { prop: "cup", tilt: -4, headTilt: -0.14 }) }); P({ i: 44, o: LADY, key: "ld", at: Rm(0, -0.68, 0, -2.0), fo: stand(ex<Expr>(t, [0, "sad"], [9.2, "teary"]), { prop: "hold", headTilt: 0.18 }) });
       card(out, "glw", 400, 400, glowDraw, Rm(0, -1.25, 2.3, -1.45), 2.0, 2.0, { soft: true });
       break;
     }
     case 6: {
       // the doctor holds up his only serum: expired
       const up = smooth((t - (T_MEDICINE - 0.35)) / 0.4), e2 = q(smooth((t - (T_EXPIRED - 0.05)) / 0.22), 6);
-      P({ i: 45, o: DOC, key: "doc", at: Rm(1, -0.42, 0, -1.25), fo: stand(ex<Expr>(t, [0, "stern"], [T_EXPIRED, "sad"]), { headTilt: t > T_EXPIRED ? 0.1 : 0, prop: "hold" }) });
-      card(out, `bt${e2}`, 400, 700, bottleDraw(e2), Rm(1, 0.3, lerp(1.0, 1.34, up), 0.35), 0.34, 0.595);
+      P({ i: 45, o: DOC, key: "doc", at: Rm(1, -0.2, 0, -1.25), fo: stand(ex<Expr>(t, [0, "stern"], [T_EXPIRED, "sad"]), { headTilt: t > T_EXPIRED ? 0.1 : 0, prop: "hold" }) });
+      card(out, `bt${e2}`, 400, 1000, bottleDraw(e2), Rm(1, 0.17, lerp(0.87, 1.19, up), 0.35), 0.3, 0.75);
       card(out, "glw", 400, 400, glowDraw, Rm(1, -0.75, 2.25, -1.15), 1.9, 1.9, { soft: true });
       break;
     }
     case 7: {
       // the harbour: a seal hunter looks out at the steamer frozen in; his dog sits by him
-      P({ i: 46, o: { ...MUSH(0), back: true }, key: "m0b", at: Nm(-3.5, 0.02, -66.6), fo: stand("neutral", { prop: t > T_SHUT ? undefined : "salute", tilt: 1.5 * Math.sin(t * 2) }) }); dog(47, "t1b", Nm(-2.3, 0.02, -67.0), TEAM[1], { pose: "sitB" });
+      P({ i: 46, o: { ...MUSH(0), back: true }, key: "m0b", at: Nm(-3.8, 0.02, -66.6), fo: stand("neutral", { prop: t > T_SHUT ? undefined : "salute", tilt: 1.5 * Math.sin(t * 2) }) }); dog(47, "t1b", Nm(-2.85, 0.02, -67.0), TEAM[1], { pose: "sitB" });
       smoke("ship", Nm(2.2, 12.6, -93), 3, 5, 2.6, 4, 5, 0, "150,150,160", 0.5); flyers(Nm(6, 0, 0)[0], 13, Nm(0, 0, -88)[2], 4, 10, "#f4f6fa", 1.1);
       break;
     }
     case 8: {
       // the biplane: its frozen pilot shivers in the open cockpit, the mechanic shakes his head
       const sh = 0.02 * Math.sin(t * 60), M = -0.62, L = (x: number, y: number, z: number): V3 => Nm(PLANE[0] + x * Math.cos(M) + z * Math.sin(M), y, PLANE[2] - x * Math.sin(M) + z * Math.cos(M));
-      P({ i: 48, o: { ...PILOT, frost: 0 }, key: "pl", at: L(sh, 1.28, 0.02), blob: false, scale: 0.92, fo: { mode: "sit", expr: ex<Expr>(t, [0, "nervous"], [T_RISKY, "pained"]), headTilt: 0.05 * Math.sin(t * 40) } });
-      P({ i: 49, o: MECH, key: "mc", at: L(1.7, 0, 3.0), fo: stand(ex<Expr>(t, [0, "stern"], [T_RISKY, "sad"]), { prop: "wrench", headTilt: 0.16 * Math.sin(t * 7) * (t > T_PLANES + 0.4 ? 1 : 0.2) }) });
-      breath(L(0.1, 2.3, 0.4), 0.2, 0.5); breath(L(1.85, 1.6, 3.1), 0.6, 0.4);
+      P({ i: 48, o: { ...PILOT, frost: 0 }, key: "pl", at: L(sh, 1.42, 0.02), blob: false, scale: 0.92, fo: { mode: "sit", expr: ex<Expr>(t, [0, "nervous"], [T_RISKY, "pained"]), headTilt: 0.05 * Math.sin(t * 40) } });
+      P({ i: 49, o: MECH, key: "mc", at: L(0.6, 0, 2.95), fo: stand(ex<Expr>(t, [0, "stern"], [T_RISKY, "sad"]), { prop: "wrench", headTilt: 0.16 * Math.sin(t * 7) * (t > T_PLANES + 0.4 ? 1 : 0.2) }) });
+      breath(L(0.25, 2.2, 0.3), 0.2, 0.35); breath(L(0.88, 1.3, 3.05), 0.6, 0.3);
       break;
     }
     case 9: {
       // the railhead at night: the conductor hands down the package; the first musher takes it to his heart
-      const k = smooth((t - (T_CURE - 0.15)) / 0.5); veh("loco", "", Tr(RAILX + 0.6, 0.12, -4.5), 0); veh("carriage", "#5a3a2a", Tr(RAILX - 9.9, 0.12, -4.5), 0);
-      smoke("lc", Tr(RAILX + 5.5, 4.6, -4.5), 5, 2.6, 2.4, 4, -2.5, 0, "214,220,236", 0.75); smoke("ls", Tr(RAILX + 1.0, 0.5, -3.0), 3, 1.6, 1.2, 0.8, 1.4, 1.0, "220,226,240", 0.6);
+      const k = smooth((t - (T_CURE - 0.15)) / 0.5); veh("loco", "", Tr(RAILX + 9.7, 0.12, -4.5), 0); veh("carriage", "#5a3a2a", Tr(RAILX - 0.8, 0.12, -4.5), 0);
+      smoke("lc", Tr(RAILX + 13, 4.6, -4.5), 5, 2.6, 2.4, 4, -2.5, 0, "214,220,236", 0.75); smoke("ls", Tr(RAILX + 1.6, 0.4, -3.0), 3, 1.6, 1.2, 0.8, 1.4, 1.0, "220,226,240", 0.6);
       P({ i: 50, o: COND, key: "cd", at: Tr(RAILX - 0.72, 0, -1.1), fo: stand(ex<Expr>(t, [0, "stern"], [T_CURE + 0.4, "relief"]), { prop: k < 0.5 ? "hug" : "salute" }) });
       P({ i: 51, o: MUSH(0), key: "m0", at: Tr(RAILX + 0.62, 0, -0.75), fo: stand(ex<Expr>(t, [0, "neutral"], [T_CURE, "stern"], [T_CURE + 0.6, "proud"]), { prop: "hug", headTilt: -0.05 }) });
       card(out, "pkg", 400, 300, pkgDraw, Tr(RAILX + lerp(-0.6, 0.62, k), 1.12 + 0.18 * Math.sin(Math.PI * k), lerp(-0.82, -0.42, k)), 0.62, 0.465);
-      breath(Tr(RAILX - 0.6, 1.55, -0.9), 0.1); breath(Tr(RAILX + 0.75, 1.55, -0.55), 0.5);
+      breath(Tr(RAILX - 0.45, 1.36, -0.9), 0.1); breath(Tr(RAILX + 0.95, 1.42, -0.55), 0.5);
       break;
     }
     case 10: { const p = relay10(t); team(p, 1, 0, TEAM[3], "t3l", [52, MUSH(2), "m2"], { rate: 2.8, spray: 1.2, expr: "angry" }); break; }
@@ -480,30 +484,30 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       P({ i: 1, o: SEPP, key: "sepp", at: Tr(HOME + 0.42, 0, -5.55), fo: { mode: "sit", expr: ex<Expr>(t, [0, "smile"], [T_SEPP, "grin"], [T_TOGO, "proud"]), headTilt: t > T_TOGO ? 0.14 : 0.04 * Math.sin(t * 2), prop: t < T_SEPP + 0.5 ? "salute" : undefined } });
       dog(3, "togo", Tr(HOME - 0.42, 0, -5.2), TOGO, { pose: "sit", grey: 1, mood: ex<string>(t, [0, "calm"], [T_TOGO, "happy"]) as DogOpts["mood"], tongue: t > T_TOGO, panting: q(0.5 + 0.5 * Math.sin(t * 9), 3), tilt: q(0.08 * Math.sin(t * 1.8), 20), look: t < T_TOGO ? 0.7 : 0 });
       for (let i = 0; i < 3; i++) dog(60 + i, `t${i}`, Tr(HOME + 5.2 + i * 2.3, 0, -7.1), TEAM[i], { pose: i === 1 ? "sit" : "stand", tongue: i !== 1, mood: "calm" }, 0.95, true);
-      dog(63, "t3", Tr(HOME - 3.2, 0, -7.2), TEAM[3], { pose: "sit", mood: "calm" }, 0.95); smoke("hc", Tr(HOME + 3.6, 5.9, -13.5), 4, 4, 1.6, 4, 2, 0, "210,212,222", 0.6);
-      breath(Tr(HOME - 0.2, 0.85, -5.0), 0.3, 0.26);
+      dog(63, "t3", Tr(HOME - 4.6, 0, -7.4), TEAM[3], { pose: "sit", mood: "calm" }, 0.95); smoke("hc", Tr(HOME + 3.6, 5.9, -13.5), 4, 4, 1.6, 4, 2, 0, "210,212,222", 0.6);
       break;
     }
     case 13: {
       // Togo's face: grey on the muzzle, a head tilt, a steady look
       dog(3, "togo", Tr(HOME - 0.62, 0, -5.1), TOGO, { pose: "sit", grey: 1, mood: ex<string>(t, [0, "calm"], [T_TWELVE, "brave"]) as DogOpts["mood"], tilt: q(lerp(0.0, -0.13, smooth((t - (T_TWELVE - 0.2)) / 0.35)), 40), look: q(lerp(0.6, 0, smooth((t - 26.0) / 0.4)), 10) });
-      P({ i: 1, o: SEPP, key: "sepp", at: Tr(HOME + 0.55, 0, -6.4), fo: { mode: "sit", expr: "soft", headTilt: 0.1 } }); breath(Tr(HOME - 0.5, 0.8, -4.7), 0.0, 0.24);
+      breath(Tr(HOME - 0.42, 0.72, -4.7), 0.0, 0.2);
       break;
     }
     case 14: {
       // the puppy, a red ribbon on, handed to the neighbour; he is not pleased
       const w = Math.sin(t * 11);
-      P({ i: 64, o: LADY, key: "ld", at: Tr(NEIGH + 0.05, 0, -7.0), fo: stand(ex<Expr>(t, [0, "smile"], [T_AWAY, "grin"], [30.0, "nervous"]), { prop: "hug", headTilt: 0.08 }) });
+      P({ i: 64, o: LADY, key: "ld", at: Tr(NEIGH + 0.05, 0, -7.0), fo: stand(ex<Expr>(t, [0, "smile"], [T_AWAY, "grin"], [30.0, "nervous"]), { prop: "hold", headTilt: 0.08 }) });
       dog(4, "pup", Tr(NEIGH + 0.05, 0.86, -6.72), TOGO, { pose: "sit", headK: 1.35, mood: t < T_AWAY ? "calm" : "sad", tilt: q(0.1 * w * (t > T_AWAY + 0.4 ? 1 : 0.2), 20), look: q(Math.sin(t * 2.4), 6) }, 0.42, false, false);
-      P({ i: 65, o: KID(0), key: "k0w", at: Tr(NEIGH - 0.85, 0, -6.6), fo: stand("laugh", { wave: 0.5 + 0.5 * w }) }); P({ i: 1, o: SEPP, key: "sepp", at: Tr(NEIGH + 1.05, 0, -7.8), fo: stand(ex<Expr>(t, [0, "smile"], [T_PUPPY + 0.3, "smile_closed"], [T_AWAY + 0.3, "nervous"]), { wave: 0.6 + 0.4 * Math.sin(t * 6) }) });
+      card(out, "arms", 600, 260, armsDraw, Tr(NEIGH + 0.05, 0.98, -6.66), 0.78, 0.338);
+      P({ i: 65, o: KID(0), key: "k0w", at: Tr(NEIGH - 0.6, 0, -6.2), fo: stand("laugh", { wave: 0.5 + 0.5 * w }) }); P({ i: 1, o: SEPP, key: "sepp", at: Tr(NEIGH + 0.92, 0, -8.0), fo: stand(ex<Expr>(t, [0, "smile"], [T_PUPPY + 0.3, "smile_closed"], [T_AWAY + 0.3, "nervous"]), { wave: 0.6 + 0.4 * Math.sin(t * 6) }) });
       break;
     }
     case 15: {
       // through the window, over the lens
       const t0 = T_WINDOW - 0.6, k = (t - (t0 - 0.12)) / 0.95, X = NEIGH - 3.35;
-      if (t > T_JUMPED - 0.2 && k < 1.02) { const u = clamp01(k); dog(4, "pupr", Tr(X - 0.3 * u, Math.max(0, 1.0 + 1.5 * u - 2.45 * u * u - 0.05), lerp(-10.7, -6.2, u)), TOGO, { pose: "runF", ph: q(0.08 + 0.35 * u, 12), headK: 1.35, mood: "brave", tongue: true }, 0.52, false, false); }
+      if (t > T_JUMPED - 0.2 && k < 1.02) { const u = clamp01(k); dog(4, "pupr", Tr(X - 0.72 * u, Math.max(0, 1.0 + 1.5 * u - 2.45 * u * u - 0.05), lerp(-10.7, -6.2, u)), TOGO, { pose: "runF", ph: q(0.08 + 0.35 * u, 12), headK: 1.35, mood: "brave", tongue: true }, 0.52, false, false); }
       for (let i = 0; i < 16; i++) { const u = t - t0; if (u < 0 || u > 0.95) continue; const a = i * 2.4, v = 1.0 + 1.6 * hh(i, 61), y = 1.5 + (hh(i, 62) - 0.2) * 1.7 * u - 4.4 * u * u; if (y < 0.03) continue; card(out, `sd${i % 2}`, 100, 100, shard(i), Tr(X + Math.cos(a) * v * u * 0.8, y, -9.8 + (1.2 + 2.6 * hh(i, 63)) * u), 0.14 + 0.1 * hh(i, 64), 0.14 + 0.1 * hh(i, 64), { rot: a + u * 9 }); }
-      if (t > t0) { puffAt("g", Tr(X, 1.3, -9.7), (t - t0) / 0.5, 1.1); puffAt("l", Tr(X - 0.3, 0, -6.2), (t - (t0 + 0.8)) / 0.5, 1.0); }
+      if (t > t0) { puffAt("g", Tr(X, 1.3, -9.7), (t - t0) / 0.5, 1.1); puffAt("l", Tr(X - 0.7, 0, -6.2), (t - (t0 + 0.8)) / 0.5, 1.0); }
       P({ i: 64, o: LADY, key: "ld", at: Tr(NEIGH - 1.95, 0, -9.0), fo: stand(ex<Expr>(t, [0, "neutral"], [t0, "shock"]), { wave: t > t0 ? 1 : undefined, tilt: t > t0 ? 5 : 0 }) });
       break;
     }
@@ -512,7 +516,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       const p = pup16(t), near = p[0] > Tr(HOME - 0.85, 0, 0)[0];
       if (near) dog(4, "pup", add(p, 0, 0.16, 0.1), TOGO, { pose: "sit", headK: 1.35, mood: "happy", tongue: true, tilt: q(0.12 * Math.sin(t * 14), 20) }, 0.5, false, true); else { runner(4, "pup", p, TOGO, 1, 0, 3.4, { headK: 1.3, mood: "happy" }, 0.55); for (let k = 0; k < 4; k++) { const age = (t * 3 + k / 4) % 1; puffAt("p", add(p, -0.3 - 0.9 * age, 0, 0.1), age, 0.45); } }
       P({ i: 1, o: SEPP, key: "sepp", at: Tr(HOME + 0.1, 0, -5.8), fo: { mode: "sit", expr: "laugh", prop: "hug", headTilt: -0.1 } });
-      dog(60, "t0", Tr(HOME - 2.0, 0, -7.4), TEAM[0], { pose: "sit", mood: "happy" }, 0.95);
+      dog(60, "t0", Tr(HOME - 3.4, 0, -7.6), TEAM[0], { pose: "sit", mood: "happy" }, 0.95);
       break;
     }
     case 17: { const p = ice17(t); team(p, 1, 0, TOGO, "togo", [1, SEPPF, "seppf"], { rate: 2.5, frost: 1, spray: 1.1, expr: "stern" }); break; }
@@ -520,14 +524,13 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       // his face, white with frost, behind the handlebar; the sled and wheel dogs ahead
       const p = ice17(t); veh("sled", "", p, Math.PI / 2);
       P({ i: 1, o: SEPPF, key: "seppf", at: add(p, -1.72, 0.04 + 0.02 * Math.abs(Math.sin(t * 8)), 0), blob: false, fo: stand(ex<Expr>(t, [0, "stern"], [T_WIND, "pained"], [T_85, "angry"]), { prop: "hold", headTilt: 0.05 * Math.sin(t * 5), tilt: 2 * Math.sin(t * 3) }) });
-      breath(add(p, -1.5, 1.52, 0.3), 0.2, 0.4);
+      breath(add(p, -1.45, 1.28, 0.4), 0.2, 0.26);
       break;
     }
     case 19: { const p = land19(t); team(p, 0, -1, TOGO, "togo", [1, SEPPF, "seppf"], { rate: 2.4, frost: 1, spray: 1.1, expr: ex<Expr>(t, [0, "stern"], [T_HOURS, "relief"]) }); break; }
     case 20: {
       // hours later: from the beach they watch the sea ice tear apart
       const u = t - T_BROKE; P({ i: 1, o: SEPPB, key: "seppb", at: Sh(0.95, 0.03, -4.2), fo: stand("neutral", { tilt: u > 0 ? -3 : 0, wave: undefined }) }); dog(3, "togob", Sh(-0.15, 0.03, -4.0), TOGO, { pose: "sitB", tilt: u > 0 ? 0.1 : 0 });
-      dog(12, "t2", Sh(2.6, 0.03, -3.4), TEAM[2], { pose: "sitB" }, 0.95); dog(13, "t1", Sh(-1.9, 0.03, -3.2), TEAM[1], { pose: "sitB" }, 0.95);
       for (let i = 0; i < 16; i++) { const x = -13 + 26 * hh(i, 71), z = 1.5 + 22 * hh(i, 72), d = Math.hypot(x - 2.5, (z - 9) * 0.8), age = (t - breakAt(d) - 0.35 * hh(i, 73)) / 1.1; if (age > 0 && age < 1) { const k = q(age, 8), S2 = 2.6 + 2.6 * hh(i, 74); card(out, `sp${k}`, 300, 300, snowPuff(k), Sh(x, 0.2 + S2 * (0.9 * age - 0.7 * age * age), z), S2 * (0.6 + 0.5 * age), S2 * (0.8 + 0.6 * age), { soft: true }); } }
       flyers(0, 9, 3030, 5, 14, "#3a3440", 1.3);
       break;
@@ -537,8 +540,8 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       // the roadhouse: a relay musher, done after his thirty miles, thaws over a mug; his dogs are already asleep
       P({ i: 70, o: MUSH(1), key: "m1", at: Tr(ROADH - 0.1, 0.36, -7.6), blob: false, fo: { mode: "sit", expr: ex<Expr>(t, [0, "tired"], [T_THIRTY - 0.3, "smile_closed"]), prop: "cup", headTilt: 0.08 + 0.04 * Math.sin(t * 1.5) } });
       smoke("mug", Tr(ROADH + 0.3, 1.15, -7.3), 3, 1.6, 0.28, 0.4, 0.05, 0, "250,250,255", 0.6);
-      dog(71, "t2l", Tr(ROADH - 0.75, 0, -6.2), TEAM[2], { pose: "lie", mood: "tired" }); dog(72, "t0l", Tr(ROADH + 0.95, 0, -6.5), TEAM[0], { pose: "lie", mood: "tired" }, 1, true); dog(73, "t3l", Tr(ROADH + 1.9, 0, -8.0), TEAM[3], { pose: "lie", mood: "tired" }, 1, true);
-      veh("sled", "", Tr(ROADH - 2.7, 0, -7.6), 0.5); smoke("rc", Tr(ROADH + 4.4, 6.1, -14), 4, 4, 1.6, 4, 2, 0, "214,206,206", 0.6);
+      dog(71, "t2l", Tr(ROADH - 0.3, 0, -6.1), TEAM[2], { pose: "lie", mood: "tired" }); dog(72, "t0l", Tr(ROADH + 0.62, 0, -5.6), TEAM[0], { pose: "lie", mood: "tired" }, 0.9, true);
+      smoke("rc", Tr(ROADH + 4.4, 6.1, -14), 4, 4, 1.6, 4, 2, 0, "214,206,206", 0.6);
       break;
     }
     case 23: { const p = balto23(t); team(p, 1, 0, BALTO, "balto", [2, KAASF, "kaasf"], { rate: 2.6, frost: 0.0, spray: 1.1, expr: "stern" }); const L = add(p, 2.0, 1.0, 0.9); card(out, "glw", 400, 400, glowDraw, L, 2.6, 2.6, { soft: true }); break; }
@@ -547,8 +550,8 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       const p = sled24(t), u = t - T_FLIP, k = smooth(u / 0.45), roll = 1.5 * k + 0.12 * Math.exp(-Math.max(0, u - 0.45) * 6) * Math.sin(Math.max(0, u - 0.45) * 22);
       veh("sled", "", [p[0], 0.3 * k, p[2]], Math.PI / 2, { roll: -roll });
       if (u < 0) { const bob = 0.02; out.places.push(person(cam, { i: 2, o: KAASF, okey: "kaasf" }, p[0] - 1.72, 0.04 + bob, p[2], { side: true, mirror: false }, {}, { mode: "push", pose: 0.8 + 0.2 * Math.sin(t * 9), expr: "pained" })); }
-      else { const v = clamp01(u / 0.65); P({ i: 2, o: KAASF, key: "kaasf", at: [p[0] - 1.7 - 0.5 * v, Math.max(0, 1.0 * Math.sin(Math.PI * v)), p[2] + 1.0 * v], roll: q(0.9 * Math.sin(Math.PI * v * 0.9), 40), blob: v >= 1, fo: v < 1 ? { mode: "fall", expr: "shock" } : { mode: "sit", expr: ex<Expr>(t, [0, "shock"], [T_THREW + 0.3, "nervous"]), headTilt: 0.1 } }); puffAt("k", [p[0] - 2.2, 0, p[2] + 1.0], (u - 0.6) / 0.6, 1.6); }
-      for (let r = 0; r < 2; r++) for (const sd of [-0.42, 0.42]) { const i = 10 + r * 2 + (sd > 0 ? 1 : 0); if (u < 0.1) runner(i, `t${i % 4}`, [p[0] + 2.25 + 1.4 * r, 0, p[2] + sd], TEAM[i % 4], 1, 0, 2.4, { mood: "calm" }); else dog(i, `t${i % 4}`, [p[0] + 2.25 + 1.4 * r, 0, p[2] + sd], TEAM[i % 4], { pose: "stand", mood: "sad", tilt: 0.1 }, 1, (i + r) % 2 === 0); }
+      else { const v = clamp01(u / 0.65); P({ i: 2, o: KAASF, key: "kaasf", at: [p[0] - 1.7 + 0.35 * v, Math.max(0, 1.0 * Math.sin(Math.PI * v)), p[2] + 1.0 * v], roll: q(0.9 * Math.sin(Math.PI * v * 0.9), 40), blob: v >= 1, fo: v < 1 ? { mode: "fall", expr: "shock" } : { mode: "sit", expr: ex<Expr>(t, [0, "shock"], [T_THREW + 0.3, "nervous"]), headTilt: 0.1 } }); puffAt("k", [p[0] - 1.35, 0, p[2] + 1.0], (u - 0.6) / 0.6, 1.6); }
+      for (let r = 0; r < 1; r++) for (const sd of [-0.42, 0.42]) { const i = 10 + r * 2 + (sd > 0 ? 1 : 0); if (u < 0.1) runner(i, `t${i % 4}`, [p[0] + 2.25 + 1.4 * r, 0, p[2] + sd], TEAM[i % 4], 1, 0, 2.4, { mood: "calm" }); else dog(i, `t${i % 4}`, [p[0] + 2.25 + 1.4 * r, 0, p[2] + sd], TEAM[i % 4], { pose: "stand", mood: "sad", tilt: 0.1 }, 1, (i + r) % 2 === 0); }
       if (u > 0) { const w = clamp01((t - (T_FLIP + 0.12)) / 1.0), q0: V3 = [p[0], 0.75, p[2]], q1 = add(DIG, 0, 0.1, 0.4); if (w < 1) card(out, "pkg", 400, 300, pkgDraw, [lerp(q0[0], q1[0], w), lerp(q0[1], q1[1], w) + 2.5 * w * (1 - w) * 1.6, lerp(q0[2], q1[2], w)], 0.62, 0.465, { rot: q(w * 7, 30) }); puffAt("d", q1, (t - (T_FLIP + 1.1)) / 0.7, 1.7); for (let j = 0; j < 4; j++) puffAt("r", [p[0] - 1 + j * 0.8, 0, p[2] + 0.5], (u - 0.25 - 0.05 * j) / 0.7, 1.5); }
       if (t > T_FLIP + 1.1) card(out, "mound", 600, 300, moundDraw, add(DIG, 0, 0.17, 0.42), 1.15, 0.5);
       break;
@@ -556,11 +559,11 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     case 25: {
       // he digs on his knees, snow flying; the sled on its side behind, Balto looks on
       const w = Math.sin(t * 13);
-      P({ i: 2, o: KAASF, key: "kaasf", at: add(DIG, 0, 0.0, 0), fo: { mode: "sit", expr: ex<Expr>(t, [0, "nervous"], [T_SNOW2 + 0.3, "angry"]), tilt: 5 * w, headTilt: 0.05 * w } });
+      P({ i: 2, o: KAASF, key: "kaasf", at: add(DIG, 0, 0.0, 0), fo: { mode: "sit", expr: ex<Expr>(t, [0, "nervous"], [T_SNOW2 + 0.3, "angry"]), tilt: 5 * w, headTilt: 0.05 * w, noArms: true } });
       card(out, "mound", 600, 300, moundDraw, add(DIG, 0, 0.17, 0.42), 1.3, 0.56);
-      for (const s2 of [-1, 1]) card(out, "hnd", 300, 320, handDraw, add(DIG, 0.27 * s2, 0.5 + 0.14 * w * s2, 0.46), 0.33 * s2, 0.352, { rot: 0 });
+      card(out, `dg${q(w, 5)}`, 800, 700, digArms(q(w, 5)), add(DIG, 0, 0.56, 0.46), 1.2, 1.05);
       for (let k = 0; k < 7; k++) { const age = (t * 2.3 + k / 7) % 1, a = k % 2 ? 1 : -1; puffAt("d", add(DIG, a * (0.25 + 0.9 * age), 0.35 + 0.9 * age - 1.1 * age * age, 0.5), age, 0.6); }
-      veh("sled", "", Tr(BLIZ + 15.0, 0.3, -0.5), Math.PI / 2, { roll: -1.5 }); dog(3, "balto", add(DIG, -1.15, 0, -1.3), BALTO, { pose: "sit", mood: "brave", look: 0.9, tilt: 0.06 });
+      veh("sled", "", Tr(BLIZ + 15.0, 0.3, -0.9), Math.PI / 2, { roll: -1.5 }); dog(3, "balto", add(DIG, -0.8, 0, -1.5), BALTO, { pose: "sit", mood: "brave", look: 0.9, tilt: 0.06 });
       break;
     }
     case 26: {
@@ -575,50 +578,48 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     case 27: {
       // five-thirty in the morning: Balto staggers in down Front Street; people run out with lanterns
       const p = nome27(t), dn = clamp01((t - 58.6) / 1.2); team([p[0], 0.08, p[2]], 0, -1, BALTO, "balto", [2, KAASF, "kaasf"], { pairs: 1, rate: lerp(2.0, 0.9, dn), spray: 0.7 * (1 - dn), expr: ex<Expr>(t, [0, "tired"], [T_REACHED, "relief"]), mood: "tired" });
-      const cheer = t > T_REACHED - 0.1; for (const [i, x, z, v] of [[80, -2.5, 9.6, 1], [81, 2.5, 10.4, 2], [82, 2.9, 7.4, 4], [83, -3.1, 13.0, 0]] as const) { P({ i, o: TOWN(v), key: `tw${v}`, at: Nm(x, 0.03, z), fo: stand(cheer ? "laugh" : i % 2 ? "shock" : "nervous", cheer ? { wave: 0.6 + 0.4 * Math.sin(t * 9 + i) } : { prop: "hold" }) }); }
-      for (const [x, z] of [[-2.0, 9.8], [2.05, 10.6]] as const) { card(out, "lant", 120, 180, (pp) => { pp.arc(60, 40, 26, 26, 180, 360, 8); pp.poly([[30, 50], [90, 50], [96, 150], [24, 150]], "#ffd87a", 9); pp.poly([[22, 146], [98, 146], [98, 168], [22, 168]], "#3a3a42", 6); pp.ell(60, 104, 14, 24, "#fff6d0", 0); }, Nm(x, 0.72, z - 0.2), 0.22, 0.33); card(out, "glw", 400, 400, glowDraw, Nm(x, 0.75, z - 0.25), 2.0, 2.0, { soft: true }); }
+      const cheer = t > T_REACHED - 0.1; for (const [i, x, z, v] of [[80, -1.12, 10.7, 1], [81, 1.12, 10.3, 2], [82, 1.8, 15.2, 4], [83, -1.8, 15.6, 0]] as const) { P({ i, o: TOWN(v), key: `tw${v}`, at: Nm(x, 0.03, z), fo: stand(cheer ? "laugh" : i % 2 ? "shock" : "nervous", cheer ? { wave: 0.6 + 0.4 * Math.sin(t * 9 + i) } : { prop: "hold" }) }); }
+      for (const [x, z] of [[-1.42, 10.55], [1.44, 10.15]] as const) { card(out, "lant", 120, 180, (pp) => { pp.arc(60, 40, 26, 26, 180, 360, 8); pp.poly([[30, 50], [90, 50], [96, 150], [24, 150]], "#ffd87a", 9); pp.poly([[22, 146], [98, 146], [98, 168], [22, 168]], "#3a3a42", 6); pp.ell(60, 104, 14, 24, "#fff6d0", 0); }, Nm(x, 0.72, z - 0.2), 0.22, 0.33); card(out, "glw", 400, 400, glowDraw, Nm(x, 0.75, z - 0.25), 2.0, 2.0, { soft: true }); }
       card(out, "glw", 400, 400, glowDraw, Nm(4.6, 3.6, 17.6), 2.6, 2.6, { soft: true }); breath(Nm(0, 0.8, p[2] - 4.2), 0.1, 0.4);
       break;
     }
     case 28: {
       // the crate is opened: every vial whole; the doctor's face lights up
       const n = Math.min(12, Math.max(0, Math.floor((t - 59.95) / 0.07)));
-      card(out, `vi${n}`, 900, 640, vialsDraw(n), Rm(1, 0, 0.98, -0.2), 0.78, 0.555, { rot: 0 }); P({ i: 45, o: DOC, key: "doc", at: Rm(1, 0.0, -0.12, -1.35), fo: stand(ex<Expr>(t, [0, "nervous"], [T_VIAL, "relief"], [T_VIAL + 0.4, "laugh"]), { prop: "hold", headTilt: 0.06 }) });
-      card(out, "glw", 400, 400, glowDraw, Rm(1, 0, 1.0, -0.1), 1.6, 1.3, { soft: true });
+      card(out, `vi${n}`, 900, 640, vialsDraw(n), Rm(1, 0, 1.085, -0.2), 0.78, 0.555, { rot: 0 }); P({ i: 45, o: DOC, key: "doc", at: Rm(1, 0.0, 0.04, -1.35), fo: stand(ex<Expr>(t, [0, "nervous"], [T_VIAL, "relief"], [T_VIAL + 0.4, "laugh"]), { prop: "hold", headTilt: 0.06 }) });
       break;
     }
     case 29: {
       // the unveiling: the sheet flies off the bronze; Balto and Kaasen stand by; hats go up
       const u = t - (T_STAT2 - 0.35), k = clamp01(u / 0.75); bronze(Pk(0.05, ROCK - 0.02, 0.05), {}, 1.25);
       if (k < 1) card(out, "sheet", 700, 700, sheetDraw, Pk(0.05 + 2.9 * k * k, ROCK + 0.62 + 1.0 * Math.sin(k * 2.2) - 1.2 * k * k, 0.4), 1.75 * (1 - 0.25 * k), 1.6 * (1 - 0.35 * k), { rot: -1.1 * k });
-      const ch = u > 0.15; P({ i: 2, o: { ...KAAS, hat: "fedora", cap: "#5a3a22" }, key: "kaast", at: Pk(-1.75, 0.05, 2.0), fo: stand(ex<Expr>(t, [0, "smile"], [T_STAT2, "proud"]), { prop: ch ? "salute" : "hold" }) }); dog(3, "balto", Pk(-0.75, 0.05, 2.3), BALTO, { pose: "sit", tongue: true, mood: ch ? "happy" : "calm", look: ch ? 0 : 0.6 });
-      for (const [i, x, z, v] of [[84, 1.7, 2.2, 4], [85, 2.55, 2.7, 1], [86, -2.8, 2.7, 2]] as const) P({ i, o: TOWN(v), key: `tw${v}`, at: Pk(x, 0.05, z), fo: stand(ch ? (i % 2 ? "laugh" : "grin") : "neutral", ch ? { wave: 0.6 + 0.4 * Math.sin(t * 9 + i) } : { prop: "hold", headTilt: 0.05 }) }); P({ i: 87, o: WKID(2), key: "wk2", at: Pk(0.85, 0.05, 2.6), fo: ch ? ({ mode: "dance", phase: q((t * 2.2) % 1, 12), expr: "laugh", wave: 1 } as FrontOpts) : stand("smile", { prop: "point" }) });
+      const ch = u > 0.15; P({ i: 2, o: { ...KAAS, hat: "fedora", cap: "#5a3a22" }, key: "kaast", at: Pk(-1.28, 0.05, 1.9), fo: stand(ex<Expr>(t, [0, "smile"], [T_STAT2, "proud"]), { prop: ch ? "salute" : "hold" }) }); dog(3, "balto", Pk(-0.72, 0.05, 2.1), BALTO, { pose: "sit", tongue: true, mood: ch ? "happy" : "calm", look: ch ? 0 : 0.6 });
+      for (const [i, x, z, v] of [[84, 1.3, 1.8, 4]] as const) P({ i, o: TOWN(v), key: `tw${v}`, at: Pk(x, 0.05, z), fo: stand(ch ? (i % 2 ? "laugh" : "grin") : "neutral", ch ? { wave: 0.6 + 0.4 * Math.sin(t * 9 + i) } : { prop: "hold", headTilt: 0.05 }) }); P({ i: 87, o: WKID(2), key: "wk2", at: Pk(0.72, 0.05, 2.4), fo: ch ? ({ mode: "dance", phase: q((t * 2.2) % 1, 12), expr: "laugh", wave: 1 } as FrontOpts) : stand("smile", { prop: "point" }) });
       if (ch) for (let i = 0; i < 26; i++) { const a = (t * 0.35 + hh(i, 81)) % 1; card(out, `cf${i % 4}`, 40, 40, (pp) => pp.poly([[4, 8], [36, 4], [32, 34], [8, 30]], ["#e0a030", "#d2343a", "#3a7ac0", "#ffffff"][i % 4], 0), Pk(-3 + 6 * hh(i, 82) + 0.2 * Math.sin(t * 4 + i), 4.6 - 4.4 * a, -0.4 + 3 * hh(i, 83)), 0.07, 0.07, { rot: t * 5 + i }); }
       break;
     }
     case 30: {
       // the hero: low angle; a newsboy waves the front page, a girl reaches up to the bronze
       bronze(Pk(0.05, ROCK - 0.02, 0.05), {}, 1.25);
-      P({ i: 88, o: { ...WKID(3), hat: "cap", cap: "#6a5a4a", jacket: "#7a5a3a" }, key: "nb", at: Pk(1.35, 0.05, 1.55), fo: stand(ex<Expr>(t, [0, "grin"], [T_HERO, "laugh"]), { prop: "paperUp", headTilt: -0.06 }) }); card(out, "news", 400, 520, paperDraw, Pk(1.88, 1.42 + 0.03 * Math.sin(t * 8), 1.72), 0.46, 0.6, { rot: 0.08 * Math.sin(t * 6) });
-      P({ i: 89, o: WKID(1), key: "wk1", at: Pk(-0.55, 0.05, 1.75), fo: stand("grin", { wave: 0.9 + 0.1 * Math.sin(t * 6), headTilt: 0.12 }) });
+      P({ i: 88, o: { ...WKID(3), hat: "cap", cap: "#6a5a4a", jacket: "#7a5a3a" }, key: "nb", at: Pk(0.78, 0.05, 1.75), fo: stand(ex<Expr>(t, [0, "grin"], [T_HERO, "laugh"]), { prop: "paperUp", headTilt: -0.06 }) }); card(out, "news", 400, 520, paperDraw, Pk(1.12, 1.3 + 0.03 * Math.sin(t * 8), 1.85), 0.42, 0.55, { rot: 0.08 * Math.sin(t * 6) });
       break;
     }
     case 31: {
       // 2001: a small park, a small bronze; children who had not heard of him yet
       const run = t < 69.3; bronze(Pk(SEW + 0.0, PED - 0.02, 0.05), {}, 1.0);
-      const rx = lerp(2.9, 1.25, clamp01((t - 67.7) / 1.5)); if (run) walker(90, MOD(0), "mo0", Pk(SEW + rx, 0.05, 1.15), -1, 0, "grin", 2.4); else P({ i: 90, o: MOD(0), key: "mo0", at: Pk(SEW + 1.25, 0.05, 1.15), fo: stand(ex<Expr>(t, [0, "grin"], [T_2001 - 0.2, "laugh"]), { prop: "point", headTilt: -0.1 }) });
-      P({ i: 91, o: MOD(1), key: "mo1", at: Pk(SEW - 1.3, 0.05, 1.1), fo: stand(ex<Expr>(t, [0, "smile"], [T_STAT3, "grin"]), { wave: 0.5 + 0.5 * Math.sin(t * 6) }) }); P({ i: 92, o: MOD(5), key: "mo5", at: Pk(SEW - 2.5, 0.05, 0.3), fo: stand("smile_closed", { prop: "phoneUp" }) });
+      const rx = lerp(2.9, 1.08, clamp01((t - 67.7) / 1.5)); if (run) walker(90, MOD(0), "mo0", Pk(SEW + rx, 0.05, 1.15), -1, 0, "grin", 2.4); else P({ i: 90, o: MOD(0), key: "mo0", at: Pk(SEW + 1.08, 0.05, 1.15), fo: stand(ex<Expr>(t, [0, "grin"], [T_2001 - 0.2, "laugh"]), { prop: "point", headTilt: -0.1 }) });
+      P({ i: 91, o: MOD(1), key: "mo1", at: Pk(SEW - 0.98, 0.05, 1.2), fo: stand(ex<Expr>(t, [0, "smile"], [T_STAT3, "grin"]), { wave: 0.5 + 0.5 * Math.sin(t * 6) }) });
       for (let i = 0; i < 12; i++) { const a = (t * 0.22 + hh(i, 91)) % 1; card(out, `lf${i % 3}`, 40, 40, (pp) => pp.ell(20, 20, 16, 9, ["#d8742c", "#c8502a", "#e0a03a"][i % 3], 3), Pk(SEW - 4 + 8 * hh(i, 92) + 0.5 * Math.sin(t * 2 + i), 4.5 - 4.4 * a, -1.5 + 4 * hh(i, 93)), 0.1, 0.1, { rot: t * 2 + i }); }
       break;
     }
     case 32: {
       // the final image: the girl's hand on the bronze; behind him, in the low sun, his team runs across the sky
       bronze(Pk(SEW + 0.0, PED - 0.02, 0.05), {}, 1.0);
-      P({ i: 91, o: MOD(1), key: "mo1", at: Pk(SEW - 0.82, 0.05, 0.85), fo: stand(ex<Expr>(t, [0, "smile"], [T_76, "soft"]), { wave: 0.35, headTilt: 0.12 }) });
-      const u = clamp01((t - 71.0) / 1.0), a0 = smooth(u); if (a0 > 0) { const lead = lerp(-5, 3.3, 1 - (1 - clamp01((t - 71.0) / 3.4)) ** 1.7), al = q(0.72 * a0, 12);
-        for (let i = 0; i < 7; i++) { const row = Math.ceil(i / 2), x = lead - row * 2.05 - (i && i % 2 === 0 ? 0.35 : 0), y = 5.0 + 0.42 * (i && i % 2 === 0 ? 1 : 0) + 0.16 * Math.sin(t * 3 + i) - 0.12 * row, ph = q((((t * 1.7 + 0.31 * i) % 1) + 1) % 1, 12);
-          card(out, `gh${al}|${ph}|${i ? 1 : 0}`, 600, 1000, (pp) => { pp.g.globalAlpha = al; drawDog({ pose: "run", ph, tongue: false, mood: "brave" }, GHOST)(pp); }, Pk(SEW + x, y + 1.3, -13), 2.6, 4.33, { soft: true, yaw: 0 }); }
-        for (let i = 0; i < 16; i++) { const g2 = (t * 0.9 + hh(i, 95)) % 1; card(out, `gs${q(0.8 * a0 * (1 - g2), 8)}`, 32, 32, (pp) => pp.ell(16, 16, 12, 12, `rgba(255,250,235,${q(0.8 * a0 * (1 - g2), 8)})`, 0), Pk(SEW + lead - 14 * hh(i, 96) - 1.5 * g2, 4.9 - 0.8 * g2 + 1.4 * hh(i, 97), -12.8), 0.14, 0.14, { soft: true }); } }
+      P({ i: 91, o: MOD(1), key: "mo1", at: Pk(SEW - 0.6, 0.05, 0.85), fo: stand(ex<Expr>(t, [0, "smile"], [T_76, "soft"]), { wave: 0.35, headTilt: 0.12 }) });
+      const u = clamp01((t - 71.0) / 1.0), a0 = smooth(u); if (a0 > 0) { const lead = lerp(-4.2, 1.15, 1 - (1 - clamp01((t - 71.0) / 3.4)) ** 1.7), al = q(0.72 * a0, 12);
+        for (let i = 0; i < 7; i++) { const row = Math.ceil(i / 2), x = lead - row * 1.42 - (i && i % 2 === 0 ? 0.2 : 0), y = 4.2 + 0.62 * (i && i % 2 === 0 ? 1 : 0) + 0.1 * Math.sin(t * 3 + i) - 0.07 * row, ph = q((((t * 1.7 + 0.31 * i) % 1) + 1) % 1, 12);
+          card(out, `gh${al}|${ph}|${i ? 1 : 0}`, 600, 1000, (pp) => { pp.g.globalAlpha = al; drawDog({ pose: "run", ph, tongue: false, mood: "brave" }, GHOST)(pp); }, Pk(SEW + x, y + 0.75, -3), 1.55, 2.58, { soft: true, yaw: 0 }); }
+        for (let i = 0; i < 16; i++) { const g2 = (t * 0.9 + hh(i, 95)) % 1; card(out, `gs${q(0.8 * a0 * (1 - g2), 8)}`, 32, 32, (pp) => pp.ell(16, 16, 12, 12, `rgba(255,250,235,${q(0.8 * a0 * (1 - g2), 8)})`, 0), Pk(SEW + lead - 5 * hh(i, 96) - 0.8 * g2, 4.1 - 0.5 * g2 + 0.9 * hh(i, 97), -2.9), 0.08, 0.08, { soft: true }); } }
       void T_LATE; break;
     }
   }

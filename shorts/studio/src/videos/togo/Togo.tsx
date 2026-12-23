@@ -114,7 +114,8 @@ const Captions: React.FC<{ f: number }> = ({ f }) => {
   );
 };
 export const TogoShort: React.FC = () => {
-  const f = remapF(useCurrentFrame());
+  const f0 = useCurrentFrame(), pick = (getInputProps() as { frames?: number[] }).frames; // test clips only: play a list of frames
+  const f = remapF(pick ? pick[f0] ?? 0 : f0);
   const kit = useKit();
   if (!kit) return null;
   const flash = f >= FLASH_AT && f < FLASH_AT + 4 ? [1, 0.75, 0.45, 0.2][Math.floor(f - FLASH_AT)] : 0;

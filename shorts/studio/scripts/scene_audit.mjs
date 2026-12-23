@@ -118,9 +118,9 @@ export async function run(o) {
     for (const k of [...faceSpan.keys()]) if (!seenF.has(k)) flushFace(k, f - o.step);
   }
   for (const k of [...faceSpan.keys()]) flushFace(k, N - 1);
-  // ---------- per set: z-fighting ----------
+  // ---------- per shot: z-fighting (only what that shot really shows: sets hide far zones, vehicles come and go) ----------
   const bySet = new Map();
-  for (const s of SH) { const k = s.set ?? "main"; if (!bySet.has(k)) bySet.set(k, []); bySet.get(k).push(s); }
+  for (const s of SH) { const k = "shot" + s.id; if (!bySet.has(k)) bySet.set(k, []); bySet.get(k).push(s); }
   let tris = 0;
   for (const [setName, shots] of bySet) {
     const s0 = shots[0]; pose(s0.id, Math.floor((s0.a + s0.b) / 2));

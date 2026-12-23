@@ -34,7 +34,7 @@ export class World {
   private cloudMaps: Record<LName | "storm", THREE.Texture[]>;
   private clouds: THREE.Mesh[] = []; private stormClouds: THREE.Mesh[] = [];
   private sets: Record<string, THREE.Group> = Object.fromEntries(["ice", "shore", "trail", "nome", "rooms", "park"].map((k) => [k, new THREE.Group()]));
-  private refs: Refs = { nightGlows: [], water: [], waterTex: [], floes: [], glass: [], broken: [], veil: [] };
+  private refs: Refs = { nightGlows: [], water: [], waterTex: [], floes: [], glass: [], broken: [], veil: [], zones: [] };
   private cars = new Map<string, { g: THREE.Group; lights: THREE.Mesh[] }[]>();
   private frustum = new THREE.Frustum();
   private m4 = new THREE.Matrix4(); private v = new THREE.Vector3(); private sph = new THREE.Sphere();
@@ -167,7 +167,7 @@ export class World {
     if (!inside) { this.fog.near = 90; this.fog.far = 900; }
     // snow is bright: pull the key down so it keeps its painted texture
     if (!inside && s.light === "day") TONE.uLitCol.value.set(1.2, 1.16, 1.1);
-    if (!inside && s.light === "golden") { TONE.uLitCol.value.set(1.28, 0.8, 0.5); TONE.uShadeCol.value.set(0.24, 0.27, 0.46); TONE.uShadeLift.value.set(0.05, 0.07, 0.16); }
+    if (!inside && s.light === "golden") { if (s.set === "park") { TONE.uLitCol.value.set(1.25, 0.95, 0.72); TONE.uShadeCol.value.set(0.56, 0.42, 0.42); TONE.uShadeLift.value.set(0.06, 0.05, 0.07); } else { TONE.uLitCol.value.set(1.2, 0.95, 0.82); TONE.uShadeCol.value.set(0.3, 0.34, 0.52); TONE.uShadeLift.value.set(0.05, 0.07, 0.15); } }
     if (inside) { this.fog.near = 30; this.fog.far = 200; }
     if (warm) { CHAR.uCharTint.value.set(1.0, 0.86, 0.7); TONE.uLitCol.value.set(0.95, 0.76, 0.58); TONE.uShadeCol.value.set(0.34, 0.27, 0.32); this.fog.near = 7; this.fog.far = 30; this.fog.color.setRGB(0.07, 0.04, 0.05); }
     if (nightOut) {
@@ -209,6 +209,7 @@ export class World {
     for (const g2 of this.refs.nightGlows) g2.visible = s.light === "lamp" || s.light === "night" || s.set === "nome";
     const smashed = s.set === "trail" && t >= T_WINDOW - 0.6; // the puppy goes through the window
     for (const g2 of this.refs.glass) g2.visible = !smashed; for (const g2 of this.refs.broken) g2.visible = smashed;
+    if (s.set === "trail") for (const z of this.refs.zones) z.g.visible = id !== 21 && Math.abs(cam.position.x - TRAIL[0] - z.x) < 75;
     if (s.set === "shore") for (const fl of this.refs.floes) {
       // the sheet tears from the first crack outward: each plate shrinks from its neighbours, drops, rocks and drifts off
       const u = id === 20 ? Math.max(0, t - breakAt(fl.d)) : 0, k = smooth(u / 0.9), a = fl.s * 2.4, heave = Math.exp(-u * 1.1) * (u > 0 ? 1 : 0);

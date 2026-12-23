@@ -150,7 +150,6 @@ const frontDog = (p: Pen, o: DogOpts, c: DogPal, back: boolean) => {
     return;
   }
   // the tail over the back, the back, then the chest
-  p.line([[330, 640 + bob], [398 - 2 * sw, 590 + bob], [420 - 2 * sw, 640 + bob]], c.fur, 42);
   p.ell(300 + sw, 712 + bob, 118, 112, c.dark, 11);
   const ch = sm([[300 + sw, 612 + bob], [396 + sw, 668 + bob], [404 + sw, 760 + bob], [350 + sw, 836 + bob], [300 + sw, 850 + bob], [250 + sw, 836 + bob], [196 + sw, 760 + bob], [204 + sw, 668 + bob]] as P2[]);
   p.poly(ch, c.fur, 11); p.clip(ch, () => p.ell(300 + sw, 766 + bob, 80, 112, c.light, 0));

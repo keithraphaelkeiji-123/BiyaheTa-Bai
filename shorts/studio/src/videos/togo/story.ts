@@ -116,7 +116,7 @@ export const balto23 = (t: number): V3 => Tr(BLIZ - 14 + 4.6 * (t - 47.4), 0, 0)
 /** shots 24-26: the sled, blown over at T_FLIP */
 export const SLED24: V3 = Tr(BLIZ + 14, 0, 0);
 export const sled24 = (t: number): V3 => { const u = clamp01((t - 50.0) / (T_FLIP - 50.0)); return [SLED24[0] + lerp(-6.2, 0, u) + 1.0 * smooth((t - T_FLIP) / 0.7), 0, SLED24[2] - 0.5 * smooth((t - T_FLIP) / 0.6)]; };
-export const DIG: V3 = Tr(BLIZ + 13.6, 0, 3.2);
+export const DIG: V3 = Tr(BLIZ + 15.1, 0, 3.2);
 export const nome27 = (t: number): V3 => Nm(0, 0, lerp(34, 13.4, 1 - (1 - clamp01((t - 57.0) / 3.0)) ** 1.6));
 /** shot 16: the puppy runs home */
 export const pup16 = (t: number): V3 => Tr(lerp(HOME - 5.0, HOME - 0.75, clamp01((t - 31.55) / 0.95)), 0, -5.6);
@@ -152,78 +152,81 @@ const crane = (f: number, f0: number, n: number, p0: V3, l0: V3, p1: V3, l1: V3,
 export const add = (a: V3, x: number, y: number, z: number): V3 => [a[0] + x, a[1] + y, a[2] + z];
 const shake = (f: number, k: number) => k * (Math.sin(f * 1.7) * 0.6 + Math.sin(f * 2.9 + 1) * 0.4);
 
+/** a point in the plane's own frame (nose +z) */
+export const PLYAW = -0.62;
+export const PL = (x: number, y: number, z: number): V3 => Nm(PLANE[0] + x * Math.cos(PLYAW) + z * Math.sin(PLYAW), y, PLANE[2] - x * Math.sin(PLYAW) + z * Math.cos(PLYAW));
 // 1 the hook: just ahead of Togo, low, he closes on the lens
 const S1 = (f: number) => { const L = add(ice1(T(f)), LEAD, 0, 0), u = glide(f / 70); return { pos: add(L, lerp(3.9, 2.0, u), lerp(0.62, 0.72, u) + shake(f, 0.012), lerp(1.3, 0.62, u)), look: add(L, -1.0, lerp(0.95, 0.72, u), -0.1), fov: 50, roll: lerp(0.08, -0.03, u) } as Shot; };
 // 2 low side track, sliding back from the lead dogs to Seppala on the runners
-const S2 = (f: number) => { const p = ice1(T(f)), u = smooth((f - 60) / 58), x = lerp(5.6, -1.0, u); return { pos: add(p, x + 0.4, 0.75 + shake(f, 0.012), 4.4), look: add(p, x, lerp(0.75, 1.0, u), 0), fov: 46, roll: -0.03 } as Shot; };
+const S2 = (f: number) => { const p = ice1(T(f)), u = glide((f - 70) / 26), x = lerp(6.3, -1.25, u); return { pos: add(p, x + lerp(1.2, 0.5, u), 0.85 + shake(f, 0.012), lerp(4.6, 3.9, u) * pushK(f, 96, 0.004)), look: add(p, x, lerp(0.75, 1.05, u), 0), fov: 46, roll: -0.03 } as Shot; };
 // 3 the bronze: close on the head, crane back to the children around it
-const S3 = (f: number) => crane(f, 118, 59, Pk(1.3, ROCK + 0.9, 3.0), Pk(0.35, ROCK + 0.95, 0), Pk(2.2, 1.9, 7.4), Pk(0.0, ROCK + 0.1, 0), 40, 48, 0.02);
+const S3 = (f: number) => crane(f, 118, 59, Pk(1.0, ROCK + 0.9, 3.4), Pk(0.35, ROCK + 0.95, 0), Pk(1.4, 1.9, 8.6), Pk(0.05, ROCK + 0.0, 0), 40, 48, 0.02);
 // 4 Nome: high over the roofs, down to the street
-const S4 = (f: number) => crane(f, 177, 72, Nm(-3.5, 11, -20), Nm(0, 3, 40), Nm(1.6, 3.0, -4), Nm(0, 3.4, 40), 50, 48, 0.0);
+const S4 = (f: number) => crane(f, 177, 72, Nm(-3.5, 11, -20), Nm(0, 3, 40), Nm(1.0, 2.1, 0.5), Nm(0, 2.6, 30), 50, 48, 0.0);
 // 5 the ward: push in on the sick child
-const S5 = (f: number) => dolly(Rm(0, 1.0, 1.75, 1.7), Rm(0, 0.05, 1.05, -2.5), pushK(f, 247, 0.004), { fov: 48, roll: -0.02 });
+const S5 = (f: number) => dolly(Rm(0, 0.8, 1.75, 3.6), Rm(0, 0.08, 1.05, -2.5), pushK(f, 247, 0.0022), { fov: 48, roll: -0.02 });
 // 6 the bottle, held up between us and the doctor
-const S6 = (f: number) => dolly(Rm(1, 0.0, 1.5, 1.75), Rm(1, 0.1, 1.42, -0.6), pushK(f, 316, 0.0045), { fov: 44, roll: 0.03 });
+const S6 = (f: number) => dolly(Rm(1, 0.0, 1.5, 1.85), Rm(1, -0.02, 1.44, -0.6), pushK(f, 316, 0.0025), { fov: 45, roll: 0.03 });
 // 7 the ship locked in the ice: over a hunter's shoulder, craning up
 const S7 = (f: number) => crane(f, 376, 62, Nm(-5.5, 1.5, -62), Nm(5, 4.2, -96), Nm(-4.2, 5.4, -61), Nm(6, 4.0, -96), 50, 50, -0.02);
 // 8 the plane: three-quarter front, pushing to the open cockpit
 const S8 = (f: number) => run([
-  { f: 436, s: (g) => dolly(Nm(PLANE[0] + 5.4, 1.5, PLANE[2] + 7.6), Nm(PLANE[0] + 0.4, 1.75, PLANE[2]), pushK(g, 436, 0.002), { fov: 48, roll: 0.03 }) },
-  { f: 464, dur: 30, s: (g) => dolly(Nm(PLANE[0] + 2.6, 2.3, PLANE[2] + 4.4), Nm(PLANE[0] - 0.3, 2.05, PLANE[2]), pushK(g, 464, 0.002), { fov: 44, roll: -0.02 }) }], f);
+  { f: 436, s: (g) => dolly(PL(-0.4, 1.45, 8.2), PL(0.0, 1.7, 0), pushK(g, 436, 0.002), { fov: 48, roll: 0.03 }) },
+  { f: 464, dur: 30, s: (g) => dolly(PL(-1.9, 2.42, 2.7), PL(0.0, 2.25, 0), pushK(g, 464, 0.002), { fov: 44, roll: -0.02 }) }], f);
 // 9 the railhead: the conductor hands the package to the first musher
-const S9 = (f: number) => dolly(Tr(RAILX + 1.7, 1.45, 3.4), Tr(RAILX - 0.05, 1.3, -0.6), pushK(f, 508, 0.004), { fov: 46, roll: -0.03 });
+const S9 = (f: number) => dolly(Tr(RAILX + 0.9, 1.4, 4.7), Tr(RAILX - 0.02, 1.3, -0.7), pushK(f, 508, 0.003), { fov: 46, roll: -0.03 });
 // 10 the relay: ground level by the trail, the team bursts past
 const S10 = (f: number) => { const p = relay10(T(f)); return { pos: Tr(5.2, 0.5, 2.7), look: [lerp(p[0] + 5, p[0] + 2.4, smooth((f - 560) / 44)), 0.95, 0], fov: 50, roll: 0.05 } as Shot; };
 // 11 the map: top-down, drifting along the red line
-const S11 = (f: number) => crane(f, 608, 50, Rm(1, 0.22, 1.86, 0.3), Rm(1, 0.16, 0.8, -0.12), Rm(1, -0.08, 1.7, 0.26), Rm(1, -0.12, 0.8, -0.12), 42, 40, 0.03);
+const S11 = (f: number) => crane(f, 608, 47, Rm(1, 0.34, 2.02, 0.16), Rm(1, 0.3, 0.83, -0.12), Rm(1, -0.36, 2.0, 0.16), Rm(1, -0.32, 0.83, -0.12), 44, 43, 0.03);
 // 12 the kennel yard: Seppala with his arm round Togo
 const S12 = (f: number) => run([
   { f: 655, s: (g) => dolly(Tr(HOME + 3.0, 1.7, 1.2), Tr(HOME, 1.35, -5.4), pushK(g, 655, 0.002), { fov: 50, roll: 0.02 }) },
-  { f: 700, dur: 44, s: (g) => dolly(Tr(HOME + 1.0, 1.0, -2.3), Tr(HOME + 0.1, 0.82, -5.4), pushK(g, 700, 0.002), { fov: 42, roll: -0.02 }) }], f);
+  { f: 700, dur: 44, s: (g) => dolly(Tr(HOME + 0.5, 1.0, -1.5), Tr(HOME + 0.0, 0.86, -5.4), pushK(g, 700, 0.0015), { fov: 44, roll: -0.02 }) }], f);
 // 13 Togo's face
-const S13 = (f: number) => dolly(Tr(HOME - 1.0, 0.95, -3.35), Tr(HOME - 0.62, 0.78, -5.1), pushK(f, 758, 0.004), { fov: 42, roll: 0.03 });
+const S13 = (f: number) => dolly(Tr(HOME - 0.75, 0.95, -2.45), Tr(HOME - 0.58, 0.8, -5.1), pushK(f, 758, 0.0035), { fov: 42, roll: 0.03 });
 // 14 the puppy in the neighbour's arms
-const S14 = (f: number) => dolly(Tr(NEIGH + 1.9, 1.45, -3.6), Tr(NEIGH + 0.05, 1.3, -7.0), pushK(f, 843, 0.004), { fov: 44, roll: -0.03 });
+const S14 = (f: number) => dolly(Tr(NEIGH + 0.9, 1.35, -1.6), Tr(NEIGH + 0.08, 1.15, -7.0), pushK(f, 843, 0.0022), { fov: 45, roll: -0.03 });
 // 15 the window: low in front of it, he comes over the lens
 const S15 = (f: number) => dolly(Tr(NEIGH - 4.6, 1.0, -4.4), Tr(NEIGH - 3.35, 1.4, -10), pushK(f, 906, 0.004), { fov: 46, roll: 0.05 });
 // 16 home: tracking the puppy into Seppala's arms
-const S16 = (f: number) => { const p = pup16(T(f)); return { pos: [lerp(p[0], Tr(HOME, 0, 0)[0], 0.55) + 0.2, 0.85, -2.1] as V3, look: [lerp(p[0], Tr(HOME, 0, 0)[0], 0.55), 0.72, -5.6] as V3, fov: 46, roll: 0.03 } as Shot; };
+const S16 = (f: number) => { const p = pup16(T(f)), x = p[0] + 0.45; return { pos: [x + 0.2, 0.8, -1.2] as V3, look: [x, 0.78, -5.6] as V3, fov: 46, roll: 0.03 } as Shot; };
 // 17 the gale: wide and high, small against the ice, sweeping down beside them
 const S17 = (f: number) => { const p = ice17(T(f)), u = glide((f - 984) / 104); return { pos: add(p, lerp(17, 11.6, u), lerp(5.2, 0.8, u) + shake(f, 0.02), lerp(8.5, 2.5, u)), look: add(p, lerp(3.2, 5.0, u), lerp(0.6, 0.8, u), 0), fov: 48, roll: lerp(-0.06, 0.05, u) } as Shot; };
 // 18 Seppala's face behind the handlebar, white with frost
 const S18 = (f: number) => { const p = ice17(T(f)), k = pushK(f, 1088, 0.004); return { pos: add(p, -1.72 + 2.5 * k, 1.62 + shake(f, 0.012), 1.05 * k), look: add(p, -1.72, 1.56, 0), fov: 44, roll: -0.05 } as Shot; };
 // 19 the beach: they come up off the ice
-const S19 = (f: number) => { const p = land19(T(f)); return { pos: Sh(1.35, 0.95, p[2] - LEAD - lerp(4.6, 2.9, (f - 1166) / 40)), look: Sh(0.0, 0.9, p[2] - LEAD + 1.5), fov: 50, roll: 0.03 } as Shot; };
+const S19 = (f: number) => { const L = add(land19(T(f)), 0, 0, -LEAD); return { pos: add(L, 1.2, 0.85, -lerp(4.8, 2.9, (f - 1166) / 40)), look: add(L, 0.0, 0.85, 1.2), fov: 50, roll: 0.03 } as Shot; };
 // 20 behind Seppala and Togo: the sea ice tears apart; crane up
-const S20 = (f: number) => crane(f, 1206, 60, Sh(-0.9, 1.6, -7.6), Sh(0.4, 1.3, 6), Sh(-1.5, 4.4, -9.4), Sh(0.8, -0.6, 10), 48, 54, -0.03);
+const S20 = (f: number) => crane(f, 1206, 60, Sh(0.2, 1.6, -8.4), Sh(0.45, 1.35, 6), Sh(0.1, 4.2, -10.6), Sh(0.5, -0.6, 10), 48, 54, -0.03);
 // 21 the ridge: tiny under a huge sky, tracking
-const S21 = (f: number) => { const p = ridge21(T(f)), u = glide((f - 1265) / 80); return { pos: [p[0] + lerp(5.0, 2.6, u), RIDGE_Y + lerp(-0.4, 0.25, u), RIDGE_Z + lerp(17, 11.5, u)] as V3, look: [p[0] + 2.8, RIDGE_Y + lerp(3.0, 1.9, u), RIDGE_Z] as V3, fov: 50, roll: 0.03 } as Shot; };
+const S21 = (f: number) => { const p = ridge21(T(f)), u = glide((f - 1265) / 80); return { pos: [p[0] + lerp(4.2, 2.6, u), RIDGE_Y + lerp(-0.2, 0.3, u), RIDGE_Z + lerp(21, 17.5, u)] as V3, look: [p[0] + 2.45, RIDGE_Y + lerp(3.6, 2.7, u), RIDGE_Z] as V3, fov: 50, roll: 0.03 } as Shot; };
 // 22 the roadhouse: a done musher, a done team
-const S22 = (f: number) => dolly(Tr(ROADH + 2.2, 1.25, -2.6), Tr(ROADH - 0.05, 0.92, -7.4), pushK(f, 1346, 0.0025), { fov: 48, roll: -0.03 });
+const S22 = (f: number) => dolly(Tr(ROADH + 0.8, 1.25, -1.5), Tr(ROADH - 0.02, 1.0, -7.4), pushK(f, 1346, 0.0022), { fov: 48, roll: -0.03 });
 // 23 Balto out of the dark
 const S23 = (f: number) => { const L = add(balto23(T(f)), LEAD, 0, 0), u = glide((f - 1424) / 76); return { pos: add(L, lerp(4.6, 2.05, u), lerp(1.0, 0.66, u) + shake(f, 0.014), lerp(1.9, 0.7, u)), look: add(L, -0.9, 0.76, -0.1), fov: 48, roll: lerp(-0.06, 0.03, u) } as Shot; };
 // 24 the gust: the sled goes over, the package flies toward us
-const S24 = (f: number) => { const u = smooth((f - 1504) / 40); return { pos: Tr(BLIZ + 15.6, lerp(1.3, 1.0, u) + shake(f, f > T_FLIP * FPS && f < T_FLIP * FPS + 24 ? 0.05 : 0.012), 6.9), look: Tr(BLIZ + lerp(12.4, 13.9, u), 1.0, 0.6), fov: 50, roll: lerp(0.02, 0.07, u) } as Shot; };
+const S24 = (f: number) => { const x = sled24(T(f))[0] + 0.2; return { pos: [x + 0.9, lerp(1.3, 1.1, smooth((f - 1504) / 40)) + shake(f, f > T_FLIP * FPS && f < T_FLIP * FPS + 24 ? 0.05 : 0.012), 10.2] as V3, look: [x, 1.05, 0.6] as V3, fov: 50, roll: lerp(0.02, 0.07, smooth((f - 1504) / 40)) } as Shot; };
 // 25 he digs, facing us, snow flying
 const S25 = (f: number) => dolly(add(DIG, 0.8, 1.15, 3.1), add(DIG, 0.0, 0.8, 0), pushK(f, 1590, 0.004), { fov: 44, roll: -0.04 });
 // 26 macro: bare hands in the snow
-const S26 = (f: number) => dolly(add(DIG, 0.0, 1.05, 1.55), add(DIG, 0.0, 0.16, 0.75), pushK(f, 1650, 0.004), { fov: 40, roll: 0.03 });
+const S26 = (f: number) => dolly(add(DIG, 0.0, 1.3, 2.35), add(DIG, 0.0, 0.24, 0.7), pushK(f, 1650, 0.003), { fov: 42, roll: 0.03 });
 // 27 Front Street before dawn: Balto leads them in
 const S27 = (f: number) => run([
-  { f: 1714, s: () => crane(f, 1714, 50, Nm(-2.6, 4.6, 0.6), Nm(0, 2.0, 24), Nm(-1.7, 1.2, 1.9), Nm(0, 1.1, 12), 50, 48, 0.02) },
-  { f: 1756, dur: 36, s: (g) => dolly(Nm(-1.1, 0.95, 3.4), Nm(0.0, 0.85, 7.4), pushK(g, 1756, 0.004), { fov: 46, roll: -0.02 }) }], f);
+  { f: 1714, s: () => crane(f, 1714, 50, Nm(-2.6, 4.6, -0.6), Nm(0, 2.0, 24), Nm(-1.7, 1.4, 2.6), Nm(0, 1.1, 13), 50, 48, 0.02) },
+  { f: 1756, dur: 36, s: (g) => dolly(Nm(-1.0, 1.05, 4.2), Nm(0.0, 0.95, 9.5), pushK(g, 1756, 0.003), { fov: 47, roll: -0.02 }) }], f);
 // 28 macro: the open box of vials
-const S28 = (f: number) => dolly(Rm(1, 0.12, 1.38, 0.62), Rm(1, 0.0, 0.92, -0.2), pushK(f, 1798, 0.006), { fov: 40, roll: -0.03 });
+const S28 = (f: number) => dolly(Rm(1, 0.12, 1.68, 1.55), Rm(1, 0.0, 1.26, -0.2), pushK(f, 1798, 0.0035), { fov: 47, roll: -0.03 });
 // 29 the unveiling
-const S29 = (f: number) => crane(f, 1852, 98, Pk(-3.4, 1.5, 9.6), Pk(0.1, 1.7, 0), Pk(-1.2, 2.5, 6.6), Pk(0.1, ROCK + 0.35, 0), 48, 46, 0.02);
+const S29 = (f: number) => crane(f, 1852, 98, Pk(-2.2, 1.5, 11.6), Pk(0.0, 1.7, 0), Pk(-0.5, 2.2, 8.8), Pk(0.0, ROCK + 0.15, 0), 48, 48, 0.02);
 // 30 the hero: low, against the sky
-const S30 = (f: number) => dolly(Pk(2.5, 0.95, 3.5), Pk(0.15, ROCK + 0.75, 0), pushK(f, 1950, 0.0035), { fov: 48, roll: -0.05 });
+const S30 = (f: number) => dolly(Pk(0.9, 0.8, 5.8), Pk(0.36, ROCK + 0.45, 0), pushK(f, 1950, 0.0018), { fov: 50, roll: -0.05 });
 // 31 2001: the little park
-const S31 = (f: number) => crane(f, 2024, 76, Pk(SEW - 3.6, 3.4, 9.6), Pk(SEW + 0.1, 1.5, 0), Pk(SEW - 1.6, 1.5, 4.9), Pk(SEW + 0.1, PED + 0.35, 0), 48, 46, 0.02);
+const S31 = (f: number) => crane(f, 2024, 76, Pk(SEW - 3.0, 3.2, 10.6), Pk(SEW + 0.0, 1.5, 0), Pk(SEW - 0.4, 1.45, 7.2), Pk(SEW + 0.04, PED + 0.4, 0), 48, 46, 0.02);
 // 32 the final image: low beside the bronze; tilt up to the sky and settle
 const S32 = (f: number) => run([
-  { f: 2100, s: (g) => dolly(Pk(SEW + 1.2, 1.15, 3.7), Pk(SEW + 0.05, PED + 0.55, 0), pushK(g, 2100, 0.003), { fov: 44, roll: 0.03 }) },
-  { f: 2134, dur: 70, s: (g) => dolly(Pk(SEW + 0.9, 0.7, 5.4), Pk(SEW + 0.05, PED + 1.5, 0), pushK(g, 2134, 0.0012), { fov: 50, roll: 0 }) }], f);
+  { f: 2100, s: (g) => dolly(Pk(SEW + 0.0, 1.1, 5.5), Pk(SEW - 0.02, PED + 0.55, 0), pushK(g, 2100, 0.002), { fov: 46, roll: 0.03 }) },
+  { f: 2134, dur: 70, s: (g) => dolly(Pk(SEW + 0.2, 0.7, 5.8), Pk(SEW + 0.02, PED + 1.5, 0), pushK(g, 2134, 0.001), { fov: 50, roll: 0 }) }], f);
 
 const CAMS: Record<number, Key[]> = Object.fromEntries([S1, S2, S3, S4, S5, S6, S7, S8, S9, S10, S11, S12, S13, S14, S15, S16, S17, S18, S19, S20, S21, S22, S23, S24, S25, S26, S27, S28, S29, S30, S31, S32].map((S, i) => [i + 1, [{ f: SHOTS[i].a, s: S }]]));
 const KICKS: [number, number][] = [[1.0, 0.5], [T_WINDOW - 0.55, 0.7], [T_BROKE, 0.9], [T_BROKE + 0.5, 0.6], [T_FLIP, 0.9], [T_THREW + 0.5, 0.4]];
