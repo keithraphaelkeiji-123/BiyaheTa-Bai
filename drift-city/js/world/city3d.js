@@ -324,7 +324,7 @@ function buildProps(group, city, quality, std, T) {
   const bulb = new THREE.CircleGeometry(0.11, 12);
   for (const [k, dy] of [[0, 0.32], [1, 0], [2, -0.32]]) {
     const geo = mergeSimple([bulb.clone().translate(-3.2, 5.2 + dy, 0.16), bulb.clone().translate(-6.0, 5.2 + dy, 0.16)]);
-    const im = inst(geo, new THREE.MeshBasicMaterial({ color: '#ffffff', toneMapped: false }), city.signals, p => place(p.x, 0, p.z, p.ry), false);
+    const im = inst(geo, new THREE.MeshBasicMaterial({ color: '#ffffff', toneMapped: false }), city.signals, p => place(p.x, 0, p.z, p.ry), false); im.userData.live = true;
     lampsOf.push(im);
   }
   const OFF = new THREE.Color('#1d1d1d'), RED = new THREE.Color(3.2, 0.25, 0.15), AMBER = new THREE.Color(3.0, 1.6, 0.1), GREEN = new THREE.Color(0.2, 2.8, 1.2);

@@ -140,7 +140,7 @@ export function createSky(scene, renderer, quality, shadowSize = 0) {
       const sunUp = Math.max(0, Math.min(1, sky.sunDir[1] / 0.06));
       if (sunUp > 0.02) { lightDir.fromArray(sky.sunDir); sun.color.fromArray(sky.sunColor); sun.intensity = sky.sunIntensity * sunUp; }
       else { lightDir.fromArray(sky.moonDir).normalize(); sun.color.set('#9fb6ff'); sun.intensity = 0.35 * sky.night; }
-      hemi.color.fromArray(sky.hemiSky); hemi.groundColor.fromArray(sky.hemiGround); hemi.intensity = sky.hemiIntensity * (quality ? 1 : 1 + 0.9 * sky.night);   // (Low has no real lamp light: a little more from the sky)
+      hemi.color.fromArray(sky.hemiSky); hemi.groundColor.fromArray(sky.hemiGround); hemi.intensity = sky.hemiIntensity * (quality ? 1 : 1 + 2.2 * sky.night);   // (Low has no real lamp light: a little more from the sky)
       scene.fog.color.fromArray(sky.horizon).multiplyScalar(0.95);
       // night haze: the glow of the city hangs in the air, closer in
       scene.fog.near = 160 - 100 * sky.night; scene.fog.far = fogFar - 330 * sky.night;

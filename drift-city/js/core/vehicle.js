@@ -24,7 +24,7 @@ export function createVehicle(spec, at = {}) {
     pitch: 0, roll: 0, pitchV: 0, rollV: 0,
     speed: 0, forward: 0, slip: 0, rearSlide: 0, wheelSpin: 0, frontSpin: 0, rearSpin: 0,
     throttle: 0, braking: 0, handbrake: false, reversing: false,
-    impact: 0, surface: 1, nos: 1, boosting: false   // the nitro bottle, 0..1
+    impact: 0, hit: null, power: 1, surface: 1, nos: 1, boosting: false   // the nitro bottle, 0..1
   };
 }
 
@@ -45,7 +45,7 @@ function torqueAt(rpm, e) {
  */
 export function updateVehicle(c, input, dt, world) {
   dt = Math.min(dt, 0.1);
-  c.impact = 0;
+  c.impact = 0; c.hit = null;
   const n = Math.ceil(dt / STEP - 1e-6);
   for (let k = 0; k < n; k++) step(c, input, dt / n, world);
 }
@@ -102,7 +102,7 @@ function step(c, input, dt, world) {
   const targetRpm = Math.max(s.engine.idle + throttle * 600, Math.min(s.engine.redline * 1.01, freeRpm + spinRpm));
   c.rpm += (targetRpm - c.rpm) * Math.min(1, dt * 12);
   const shifting = c.shiftT > 0.05;
-  const engineTorque = shifting ? 0 : s.engine.maxTorque * torqueAt(Math.max(c.rpm, s.engine.idle), s.engine) * throttle;
+  const engineTorque = shifting ? 0 : s.engine.maxTorque * torqueAt(Math.max(c.rpm, s.engine.idle), s.engine) * throttle * (c.power ?? 1);
   let drive = engineTorque * ratio * s.final * s.efficiency / s.wheelRadius;   // newtons at the rear wheels
   if (c.reversing) drive = -drive;
 
@@ -200,6 +200,13 @@ function step(c, input, dt, world) {
 /** km/h for the speedometer */
 export const kmh = c => Math.abs(c.forward) * 3.6;
 
+/** remembers the hardest hit of this frame in the car's own frame (x to the left, z forward; n points into the car) */
+export function noteHit(c, wx, wz, nx, nz, v) {
+  if (c.hit && c.hit.v >= v) return;
+  const s = Math.sin(c.yaw), k = Math.cos(c.yaw), dx = wx - c.x, dz = wz - c.z;
+  c.hit = { x: dx * k - dz * s, z: dx * s + dz * k, nx: nx * k - nz * s, nz: nx * s + nz * k, v };
+}
+
 /**
  * Collisions of a car (three circles along its length) with boxes and circles. Pushes the car out, bounces it
  * (restitution e) and makes it spin if it is hit off-centre. Returns the hardest impact speed (m/s).
@@ -239,6 +246,7 @@ export function collideCar(c, nearby, e = 0.25) {
       const jt = Math.max(-Math.abs(j) * 0.3, Math.min(Math.abs(j) * 0.3, -vt * c.spec.mass * 0.2));
       c.vx += jt * tx / c.spec.mass; c.vz += jt * tz / c.spec.mass;
       hardest = Math.max(hardest, -vn);
+      noteHit(c, px - nx * rad, pz - nz * rad, nx, nz, -vn);
     }
   }
   c.impact = Math.max(c.impact, hardest);

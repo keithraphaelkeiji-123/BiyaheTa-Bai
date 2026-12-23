@@ -102,7 +102,7 @@ export function createTraffic3d(scene, traffic, quality) {
     const list = traffic.cars.filter(c => c.type === t), n = Math.max(1, list.length);
     const make = geo => { const m = new THREE.InstancedMesh(geo, mat, n); m.count = list.length; m.frustumCulled = false; m.castShadow = quality >= 1; m.receiveShadow = quality >= 1; m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); group.add(m); return m; };
     const mesh = make(g);
-    list.forEach((c, i) => mesh.setColorAt(i, C.set(t === 2 ? '#f2b81f' : PAINTS[Math.floor(c.paint * PAINTS.length)])));
+    list.forEach((c, i) => mesh.setColorAt(i, (c.colour = new THREE.Color()).set(t === 2 ? '#f2b81f' : PAINTS[Math.floor(c.paint * PAINTS.length)])));
     return { list, mesh };
   });
   // lights: two white in front, two red behind
@@ -115,13 +115,15 @@ export function createTraffic3d(scene, traffic, quality) {
   return {
     group, lights,
     /** moves the 3D cars to where the traffic is; night 0..1 */
-    update(time, night) {
+    update(time, night, near = null) {
       group.visible = traffic.active; if (!traffic.active) return;
       for (const s of sets) {
-        s.list.forEach((c, i) => {
-          P.set(c.x, c.mode === 'none' ? -50 : 0, c.z); Q.setFromAxisAngle(UP, c.yaw); M.compose(P, Q, ONE);
-          s.mesh.setMatrixAt(i, M);
-        });
+        let k = 0;
+        for (const c of s.list) {
+          if (c.mode === 'none' || (near && !near.sees(c.x, c.z, 4))) continue;
+          P.set(c.x, 0, c.z); Q.setFromAxisAngle(UP, c.yaw); s.mesh.setMatrixAt(k, M.compose(P, Q, ONE)); s.mesh.setColorAt(k++, c.colour);
+        }
+        s.mesh.count = k; if (s.mesh.instanceColor) s.mesh.instanceColor.needsUpdate = true;
         s.mesh.instanceMatrix.needsUpdate = true;
       }
       const blink = (time * 1.6) % 1 < 0.5;

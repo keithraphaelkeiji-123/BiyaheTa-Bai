@@ -41,6 +41,11 @@ import { createCameras } from './camera/cameras.js';
 import { rankAt, totalStars, RANKS } from './core/progress.js';
 import { TINTS } from './core/save.js';
 import { fireworks } from './ui/fireworks.js';
+import { createNear } from './world/near.js';
+import { createMirrors } from './world/mirrors.js';
+import { createRepairs3d } from './world/repairs3d.js';
+import { createDamage, takeHit, lampBroken, powerLeft, repair, atRepair, REPAIRS } from './core/damage.js';
+import { createPhoto } from './ui/photo.js';
 import { createMinimap, PLACES } from './ui/minimap.js';
 
 const $ = id => document.getElementById(id);
@@ -94,13 +99,15 @@ async function boot() {
   const outskirts3d = buildOutskirts(scene, city, T, quality);
   const streetlife = buildStreetLife(scene, city, quality);
   progress(0.72, 'Parking the cars…'); await frame();
-  buildParked(scene, CARS.rondo, city.parked, quality);
+  const parked3d = buildParked(scene, CARS.rondo, city.parked, quality);
   progress(0.82, 'Preparing your car…'); await frame();
 
   // ---- your car (swapped when you choose another in the garage) ----
   const specOf = id => ({ ...tuned(CARS[id], levelsOf(save, id)), assist: settings.assist ? 1 : 0 });   // with its tuning parts
   let spec = specOf(save.car);
-  let model = buildCar(spec, { quality, headlights: true, look: lookOf(save, save.car) });
+  const mirrors = quality >= 1 ? createMirrors(renderer, scene, quality) : null;   // working mirrors in the cockpit
+  const carOpts = id => ({ quality, headlights: true, look: lookOf(save, id), mirror: mirrors && mirrors.texture });
+  let model = buildCar(spec, carOpts(save.car));
   scene.add(model.root);
   let car = createVehicle(spec, TITLE_SPOT);
   const weather = createWeather(settings.weather);
@@ -112,6 +119,13 @@ async function boot() {
     rivalCars = race ? race.cars.map(c => { const m = buildCar(c.spec, { quality: Math.min(1, quality), interior: false, simpleWheels: true, look: { paint: c.rival.paint, rims: c.spec.look.rims, wing: c.spec.look.wing, tails: c.spec.look.tails } }); m.setNight(lampsNow); m.update(c, 0); scene.add(m.root); return { car: c, model: m }; }) : [];
   }
   const tyres = createTyreFx(scene, T, quality);
+  /** a crash: dents, scrapes, a broken headlight, less power */
+  function crash(hit) {
+    const d = takeHit(damage, hit, settings.damage); if (!d) return;
+    model.dent(d); if (model.breakLamps(lampBroken(damage, 0), lampBroken(damage, 1))) model.setNight(lampsNow);
+    car.power = powerLeft(damage, settings.damage);
+  }
+  function mend() { if (!damage.total) return false; repair(damage); model.mend(); model.setNight(lampsNow); car.power = 1; return true; }
   const rain = createRain(scene, quality); rain.amount = weather.rain;
   const spray = createSpray(scene, quality);
   // High graphics: the car mirrors the real street around it
@@ -130,6 +144,9 @@ async function boot() {
   const events3d = createEvents3d(scene);
   const lampLights = createLampLights(scene, city, quality), groundShadows = createGroundShadows(scene, traffic);
   const garage = createGarage(renderer, quality);
+  const damage = createDamage(), repairs3d = createRepairs3d(scene);
+  // draw only what can be seen: everything that stands still in the city
+  const near = createNear(quality); for (const g of [world3d.group, streetlife.group, parked3d, scene.getObjectByName('outskirts')]) if (g) near.addAll(g);
 
   let hour = TITLE_HOUR, lampsNow = 0;
   const applySky = () => {
@@ -170,7 +187,7 @@ async function boot() {
     const at = { x: car.x, z: car.z, yaw: car.yaw };
     scene.remove(model.root); const old = model;
     spec = specOf(id);
-    model = buildCar(spec, { quality, headlights: true, look: lookOf(save, id) });
+    model = buildCar(spec, carOpts(id)); repair(damage);
     scene.add(model.root);
     car = createVehicle(spec, at);
     const view = cams.view; cams = createCameras(camera, model, city, settings); cams.view = view;
@@ -210,7 +227,7 @@ async function boot() {
     show('pause', p); show('settings', false); show('how', false); show('mapScreen', false); show('events', false);
   }
   function openMap() {
-    if (G.state !== 'driving' || $('result').classList.contains('show')) return;
+    if (G.state !== 'driving' || photo.on || $('result').classList.contains('show')) return;
     paused = true; input.clear();
     show('pause', false); show('settings', false); show('how', false); show('events', false); show('mapScreen', true);
     pickPlace(PLACES.reduce((a, b) => Math.hypot(b.x - car.x, b.z - car.z) < Math.hypot(a.x - car.x, a.z - car.z) ? b : a)); wallet();
@@ -233,6 +250,7 @@ async function boot() {
     if (a === 'map') { if ($('mapScreen').classList.contains('show')) setPaused(false); else openMap(); return; }
     if (a === 'pause') {
       if ($('mapScreen').classList.contains('show')) { setPaused(false); return; }
+      if (photo.on) { photo.close(); return; }
       if ($('result').classList.contains('show')) { closeResult(); return; }
       if ($('congrats').classList.contains('show')) { closeCongrats(); return; }
       if (['settings', 'how', 'credits', 'events', 'play'].some(id => $(id).classList.contains('show'))) { closePanel(); return; }
@@ -285,7 +303,7 @@ async function boot() {
   // ---- events ----
   const events = createEventsUi({
     save, world, car: () => car, rivals: setRivals, picture, writeSave: s => writeSave(s), beep: f => audio.beep(f), flash: t => note(t, 'good'), moneyChanged: () => hudMoney(),
-    place(at) { placeCar(at); traffic.setActive(false); },     // events run on closed roads
+    place(at) { mend(); placeCar(at); traffic.setActive(false); },     // events run on closed roads
     openResult() { paused = true; input.clear(); show('result', true); if (settings.traffic) traffic.setActive(true, car.x, car.z); },
     closeResult
   });
@@ -454,7 +472,7 @@ async function boot() {
     $('setTime').value = settings.time; $('setMinimap').checked = settings.minimap; $('setWeather').value = settings.weather; $('setTraffic').checked = settings.traffic;
     $('setScale').value = settings.scale; $('scaleVal').textContent = Math.round(settings.scale * 100) + '%';
     for (const [id, k] of [['setShadows', 'shadows'], ['setDistance', 'distance']]) for (const b of $(id).children) b.classList.toggle('on', b.dataset.v === settings[k]);
-    $('setShake').checked = settings.shake;
+    $('setShake').checked = settings.shake; $('setDamage').value = settings.damage;
     $('setFps').value = String(settings.fps); $('setShowFps').checked = settings.showFps;
     $('qualityNote').textContent = `Now running: ${QUALITY_NAMES[wantQ]} graphics${post ? ' with camera effects' : ''}. Quality and shadows change after a reload. Browsers always use V-Sync.`;
   }
@@ -490,6 +508,7 @@ async function boot() {
   function showWeather() { rain.amount = weather.rain; audio.rain = weather.rain; }
   $('setMinimap').onchange = e => { settings.minimap = e.target.checked; saveSet(); $('minimap').classList.toggle('hidden', !settings.minimap); };
   $('setScale').oninput = e => { settings.scale = Number(e.target.value); $('scaleVal').textContent = Math.round(settings.scale * 100) + '%'; saveSet(); renderer.setPixelRatio(pixelRatio()); resize(); };
+  $('setDamage').onchange = e => { settings.damage = e.target.value; saveSet(); if (settings.damage === 'off') mend(); car.power = powerLeft(damage, settings.damage); };
   $('setFps').onchange = e => { settings.fps = Number(e.target.value); saveSet(); };
   $('setShowFps').onchange = e => { settings.showFps = e.target.checked; saveSet(); $('fps').classList.toggle('hidden', !settings.showFps); };
   $('fps').classList.toggle('hidden', !settings.showFps);
@@ -587,10 +606,27 @@ async function boot() {
     const run = events.run, m = [];
     if (run) { const g = run.ev.gates[run.next]; if (g) m.push({ x: g.x, z: g.z, colour: '#ffcf3a', big: true, edge: true }); }
     else for (const ev of EVENTS) m.push({ x: ev.start.x, z: ev.start.z, colour: KIND_COLOUR[ev.kind], big: true });
+    if (!run && settings.damage !== 'off') for (const r of REPAIRS) m.push({ x: r.x, z: r.z, colour: '#2be07a', big: true });
     if (events.race) for (const c of events.race.cars) m.push({ x: c.x, z: c.z, colour: '#ff4a5a', big: true });
     if (traffic.active) for (const c of traffic.cars) if (c.mode !== 'none') m.push({ x: c.x, z: c.z, colour: '#ffffff' });
     return m;
   }
+
+  /** the nearest car that moves: you hear its engine pass by */
+  function hearOthers() {
+    let best = null, bd = 45;
+    for (const list of [traffic.active ? traffic.cars : [], events.race ? events.race.cars : []]) for (const o of list) {
+      if (o.mode === 'none' || o.mode === 'hit') continue; const d = Math.hypot(o.x - car.x, o.z - car.z); if (d < bd) { bd = d; best = o; }
+    }
+    if (!best) { audio.pass(null); return; }
+    const dx = (best.x - car.x) / (bd || 1), dz = (best.z - car.z) / (bd || 1);
+    audio.pass({ d: bd, side: -(dx * Math.cos(car.yaw) - dz * Math.sin(car.yaw)), v: Math.hypot(best.vx, best.vz), closing: (car.vx - best.vx) * dx + (car.vz - best.vz) * dz });
+  }
+
+  // ---- photo mode ----
+  let afterFrame = null;
+  const photo = createPhoto({ canvas, camera, city, car: () => car, grab: fn => { afterFrame = fn; }, close: () => { $('hud').classList.remove('hidden'); if (coarse) $('touch').classList.remove('hidden'); cams.view = cams.view; show('pause', true); } });
+  $('btnPhoto').onclick = () => { show('pause', false); $('hud').classList.add('hidden'); $('touch').classList.add('hidden'); if (model.interior) model.interior.visible = false; photo.open(); };
 
   // ---- the loop ----
   G.autoScale = () => smooth.scale;
@@ -621,6 +657,11 @@ async function boot() {
       const wx = updateWeather(weather, dt); showWeather();
       if (wx === 'lightning') skyT = 0; if (wx === 'thunder') audio.thunder();
       if (weather.flash > 0) skyT = 0;
+      if (car.hit) crash(car.hit);
+      if (damage.total > 0.45 && settings.damage === 'full') tyres.engineSmoke(car, dt, (damage.total - 0.45) / 0.55);
+      if (damage.total > 0 && atRepair(car) && mend()) { note('REPAIRED', 'good'); audio.beep(660); setTimeout(() => audio.beep(990), 120); }
+      repairs3d.update(car, time);
+      hearOthers();
       model.update(car, dt);
       for (const r of rivalCars) r.model.update(r.car, dt);
       if (car.boosting) model.flame();
@@ -644,10 +685,11 @@ async function boot() {
       model.update({ ...car, x: X, z: Z, yaw: TITLE_SPOT.yaw, y: 0, steer: -0.42, spec: car.spec }, 0);
       lightClock += dt; traffic.update(dt, lightClock, null);
     }
+    if (photo.on) photo.update();
     sky.uniforms.uTime.value = time;
     lampLights.update(car, lampsNow); groundShadows.update(car, G.state !== 'garage');
     world3d.updateSignals(lightClock);
-    if (G.state !== 'garage') { traffic3d.update(time, skyNow.night); peds3d.group.visible = events3d.group.visible = G.state === 'driving'; if (G.state === 'driving') { peds3d.update(weather.rain); events3d.update(events.run, time); } }
+    if (G.state !== 'garage') { const inCar = mirrors && G.state === 'driving' && cams.view === 'cockpit' && !photo.on; near.update(camera, inCar ? 120 : 60); traffic3d.update(time, skyNow.night, near); repairs3d.group.visible = G.state === 'driving' && !events.run; if (inCar) mirrors.render(model, [model.root, rain.lines, spray.points, sparks.points]); peds3d.group.visible = events3d.group.visible = G.state === 'driving'; if (G.state === 'driving') { peds3d.update(weather.rain); events3d.update(events.run, time); } }
     outskirts3d.update(time, dt);
     if (G.state !== 'garage') rain.update(dt, camera.position, G.state === 'driving' ? car.vx : 0, G.state === 'driving' ? car.vz : 0, skyNow.night);
     sky.follow(model.root.position);
@@ -662,6 +704,7 @@ async function boot() {
       sky.look.dt = dt;
       sky.linear = !!(post && post.enabled);
       if (post && post.enabled) post.render(time, sky.look); else renderer.render(scene, camera);
+      if (afterFrame) { const f = afterFrame; afterFrame = null; f(); }
     }
   }
   progress(1, 'Ready');
@@ -670,7 +713,7 @@ async function boot() {
   G.state = 'title';
   requestAnimationFrame(loop);
   // test hooks
-  G.rivals = () => rivalCars; G.events = events; G.audio = audio; G.lightClock = () => lightClock;
+  Object.assign(G, { damage, crash, mend, near, photo, mirrors, repairs3d }); G.rivals = () => rivalCars; G.events = events; G.audio = audio; G.lightClock = () => lightClock;
   G.action = action; G.resetCar = resetCar; G.setPaused = setPaused; G.minimap = minimap; G.drift = drift; G.useCar = useCar;
 }
 

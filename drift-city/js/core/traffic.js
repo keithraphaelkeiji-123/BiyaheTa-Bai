@@ -6,7 +6,7 @@
 import { roadAt, N, ROAD, LANE } from './city.js';
 import { ringPoint, RING_LENGTH } from './outskirts.js';
 import { signalFor, hasSignal } from './signals.js';
-import { collideCar } from './vehicle.js';
+import { collideCar, noteHit } from './vehicle.js';
 import { rng } from './rng.js';
 
 const OFF = LANE / 2 + 0.2;                    // lane middle, from the road's centre line
@@ -268,6 +268,7 @@ export function collidePair(a, b, e = 0.2) {
     a.vx += j * nx / ma; a.vz += j * nz / ma; a.r += ka * j / a.inertia;
     b.vx -= j * nx / mb; b.vz -= j * nz / mb; b.r -= kb * j / b.inertia;
     hard = Math.max(hard, -vn);
+    noteHit(a, cx, cz, nx, nz, -vn); noteHit(b, cx, cz, -nx, -nz, -vn);
   }
   if (hard > 0.01) { a.impact = Math.max(a.impact || 0, hard); b.impact = Math.max(b.impact || 0, hard); }
   return hard;

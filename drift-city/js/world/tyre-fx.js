@@ -52,7 +52,7 @@ export function createTyreFx(scene, T, quality) {
   });
   const smoke = new THREE.Points(pGeo, smokeMat); smoke.frustumCulled = false; smoke.renderOrder = 3; smoke.name = 'smoke';
   scene.add(smoke);
-  let pNext = 0, emitAcc = 0;
+  let pNext = 0, emitAcc = 0, engAcc = 0;
 
   const wheelPos = (c, i) => {   // 0 front-left, 1 front-right, 2 rear-left, 3 rear-right (world x, z)
     const fx = Math.sin(c.yaw), fz = Math.cos(c.yaw), lx = Math.cos(c.yaw), lz = -Math.sin(c.yaw);
@@ -70,7 +70,7 @@ export function createTyreFx(scene, T, quality) {
   }
   function puff(x, y, z, c, dust) {
     const p = puffs[pNext]; pNext = (pNext + 1) % MAX_PUFFS;
-    p.life = 0; p.max = dust ? 1.4 : 1.8 + Math.random() * 0.9;
+    p.dark = 1; p.life = 0; p.max = dust ? 1.4 : 1.8 + Math.random() * 0.9;
     p.x = x + (Math.random() - 0.5) * 0.4; p.y = y + 0.25; p.z = z + (Math.random() - 0.5) * 0.4;
     p.vx = c.vx * 0.15 + (Math.random() - 0.5) * 1.2; p.vy = 0.5 + Math.random() * 0.7; p.vz = c.vz * 0.15 + (Math.random() - 0.5) * 1.2;
     p.s0 = 0.5 + Math.random() * 0.3; p.s1 = (dust ? 1.8 : 3.4) + Math.random() * 1.6; p.a = dust ? 0.24 : 0.62; p.dust = dust;
@@ -78,6 +78,10 @@ export function createTyreFx(scene, T, quality) {
 
   return {
     marks, smoke,
+    /** dark smoke from under the bonnet of a badly damaged car; k 0..1 */
+    engineSmoke(c, dt, k) {
+      engAcc += dt * (3 + 13 * k); while (engAcc >= 1) { engAcc -= 1; puff(c.x + Math.sin(c.yaw) * (c.a + 0.25), c.y + 0.55, c.z + Math.cos(c.yaw) * (c.a + 0.25), c, false); const p = puffs[(pNext + MAX_PUFFS - 1) % MAX_PUFFS]; p.dark = 1 - 0.75 * k; p.s1 = 1.6; p.a = 0.3 + 0.3 * k; p.vx = c.vx * 0.55; p.vz = c.vz * 0.55; p.vy = 1.3; }
+    },
     get markCount() { return count; },
     /** light: 0 (night) .. 1 (day) for the smoke colour; viewport height in pixels for point sizes */
     update(c, dt, world, light, viewH) {
@@ -109,7 +113,7 @@ export function createTyreFx(scene, T, quality) {
         pPos[i * 3] = p.x; pPos[i * 3 + 1] = p.y; pPos[i * 3 + 2] = p.z;
         pSize[i] = p.s0 + (p.s1 - p.s0) * Math.sqrt(t);
         pAlpha[i] = p.a * Math.min(1, t * 6) * (1 - t);
-        if (p.dust) { pTint[i * 3] = 0.62; pTint[i * 3 + 1] = 0.52; pTint[i * 3 + 2] = 0.38; } else { pTint[i * 3] = 0.86; pTint[i * 3 + 1] = 0.86; pTint[i * 3 + 2] = 0.88; }
+        if (p.dust) { pTint[i * 3] = 0.62; pTint[i * 3 + 1] = 0.52; pTint[i * 3 + 2] = 0.38; } else { pTint[i * 3] = 0.86 * p.dark; pTint[i * 3 + 1] = 0.86 * p.dark; pTint[i * 3 + 2] = 0.88 * p.dark; }
       }
       for (const k of ['position', 'size', 'alpha', 'tint']) pGeo.attributes[k].needsUpdate = true;
     },
