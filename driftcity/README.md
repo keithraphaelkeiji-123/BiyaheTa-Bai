@@ -21,9 +21,10 @@ It is built in stages:
 - **0.4** adds rain, headlight beams, a lit elevated expressway, hands on the wheel and crash sparks.
 
 - **0.5** adds rain on the camera lens, tyre spray, neon light streaks and live car reflections.
-- **Stages 3 to 6 (0.9, this version)** add six events with medals, traffic and people, tuning parts and selling cars, and changing weather with wet grip.
+- **Stage 7 (0.10, this version)** adds races against computer rivals, nine missions with stars, ranks, nitro, a shop, fast travel, body kits and a new design for every screen.
+- **Stages 3 to 6 (0.9)** added six events with medals, traffic and people, tuning parts and selling cars, and changing weather with wet grip.
 
-Later stages add missions, car damage, hills and an Android app.
+Later stages add car damage, hills and an Android app.
 
 ## Play it
 
@@ -128,11 +129,14 @@ driftcity/
     js/world/neon.js        neon signs and their light streaks on the road
     js/world/wet.js         wet mirror roads (a mirror camera drawn each frame)
     js/world/garage.js      the garage showroom and the car pictures
-    js/core/events.js       the six events: routes, rules, medals, prizes
+    js/core/events.js       the nine missions: routes, rules, medals, prizes
+    js/core/racers.js       the race rivals and their computer driver
+    js/core/progress.js     stars, ranks and bonuses
+    js/core/smooth.js       Auto graphics: fewer pixels on slow devices
     js/core/signals.js      the traffic light timetable
     js/core/traffic.js      computer cars: lanes, lights, right of way, crashes, near misses
     js/core/peds.js         people walking and jumping clear
-    js/core/upgrades.js     tuning parts, neon, selling
+    js/core/upgrades.js     tuning parts, nitro, neon, selling
     js/core/weather.js      clear, rain, storm, fog; how wet the road is
     js/ui/events-ui.js      event list, countdown, timer, arrow, result
     js/world/events3d.js    start markers and checkpoint gates

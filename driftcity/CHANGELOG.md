@@ -1,5 +1,54 @@
 # DRIFT CITY changelog (newest first)
 
+## 0.10 — Races, missions with stars, shop, nitro, and a new look for every screen
+
+Built from the user's picture of all the game's screens, together with a bug hunt.
+
+**What changed**
+
+- **Game: real races**
+  - Three races against computer rivals: Downtown Grand Prix (2 laps), Highway Sprint and Crosstown Duel. The rivals drive real cars with the same physics as yours. They brake, go round you and can be bumped. They get no secret speed help.
+  - On screen: lap, place, time and best lap.
+- **Game: missions and career**
+  - The events are now nine missions in four groups: Races, Drift, Time Trial, Checkpoints. Each pays up to three stars.
+  - Stars raise your rank from Rookie to Legendary Driver. Each new rank pays a bonus, and the top one has a congratulations screen with fireworks.
+- **Game: nitro**, a new part with three levels. Hold Shift (or the flame button). Drifting refills it.
+- **Game: customize** has tabs: paint, wheels (four designs), body kit (stock, street, race), spoiler, window tint and neon, with RESET.
+- **Game: shop** with cars, upgrades and parts. **Map** with fast travel to five places.
+- **Game: every screen has a new design** (dark navy, blue and pink, a new racing font), with real in-game pictures: Play, Missions, Settings, Controls, Pause, Results, Map. The title is now at dusk and shows the back of your car.
+- **Game: Play screen** lets you choose Sunny, Rainy, Night or Sunset.
+- **Game: settings** gained Ultra graphics, Shadows, Camera distance, Camera shake and RESET.
+- **Graphics:** richer sky colours by day and at sunset, and thick tyre smoke.
+- **Docs and tools:** `tools/make-pics.cjs` takes the menu pictures inside the game.
+
+**Bugs found and fixed**
+
+- The car stuttered on screens faster than 60 Hz (many phones): some frames did not move it at all.
+- Tyre smoke was so thin that you could hardly see it.
+- On Medium and High the day sky was washed out and grey.
+- Traffic drove straight through your car on the title screen.
+- Every colour change left old car pictures in memory.
+- A controller could pause the game but not un-pause it.
+- Escape did nothing after touching a slider or a switch. Space and the arrow keys did not work in menus. Ctrl+R reset the car instead of reloading the page.
+- Opening the map over a result left the map stuck.
+- The game kept making sound in the background.
+- The 60 FPS limit gave less than 60 on some screens. Auto graphics made phones in battery saver blurry for nothing.
+- Restarting in the Drift Lot mission could put you outside the zone.
+- MAIN MENU at full speed, then PLAY, started you at full speed. R could put you inside another car.
+- Car shadows had hard edges in Safari (iPhone).
+- A time of 59.996 s read "0:60.00". Selling a car and buying it back kept its neon for free.
+
+**Tests**
+
+- 69 logic tests and 34 browser tests pass on this machine. New: races, places and laps, ranks, nitro, every bug above that can be tested in numbers, fast travel, customizing, and the finale.
+- GitHub build: see below once it has run.
+
+**Not done / not checked**
+
+- From the picture: QUIT (a web page may not close itself), a V-Sync switch and a choice of anti-aliasing (the browser decides), the Skyline name (a real brand), a mountain, and an island-shaped map.
+- Not tried on a real phone or a real graphics card. How hard the races feel was judged with a computer driver, not a person.
+- The roads are still flat, and cars do not dent.
+
 ## 0.9.6 — Real cars, real surfaces, real music
 
 **What changed**

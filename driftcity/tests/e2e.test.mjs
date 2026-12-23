@@ -10,7 +10,7 @@ import { fileURLToPath } from 'node:url';
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../web');
-const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.txt': 'text/plain', '.webp': 'image/webp' };
+const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.txt': 'text/plain', '.webp': 'image/webp', '.woff2': 'font/woff2' };
 const server = http.createServer((req, res) => {
   const p = path.join(ROOT, decodeURIComponent(req.url.split('?')[0]).replace(/\/$/, '/index.html'));
   if (!p.startsWith(ROOT) || !fs.existsSync(p)) { res.writeHead(404); res.end(); return; }
@@ -49,7 +49,7 @@ async function open(opts = {}) {
   return { ctx, page };
 }
 const car = page => page.evaluate(() => { const c = window.__DC.car; return { x: c.x, z: c.z, yaw: c.yaw, speed: c.speed, forward: c.forward, slip: c.slip, gear: c.gear, handbrake: c.handbrake, reversing: c.reversing }; });
-const drive = page => page.click('#btnDrive');
+const drive = async page => { await page.click('#btnDrive'); await page.click('#playGo'); };   // PLAY > free roam
 /** holds a key for ms (the game runs about 1 frame per second in software 3D, so holds are long) */
 async function hold(page, key, ms) { await page.keyboard.down(key); await page.waitForTimeout(ms); await page.keyboard.up(key); }
 const until = (page, fn, arg, timeout = 60000) => page.waitForFunction(fn, arg, { timeout });
@@ -173,20 +173,20 @@ await test('driving into a building at speed: the car bounces off and never ends
 await test('phone in landscape: touch buttons drive the car and every menu fits the screen', async () => {
   const { page } = await open({ viewport: { width: 844, height: 390 }, touch: true, settings: { quality: 'auto' } });
   assert.strictEqual(await page.evaluate(() => window.__DC.quality), 0, 'phones pick low or medium graphics');
-  await page.tap('#btnDrive');
+  const fits = async (sel, box = '.menu') => { const b = await page.locator(sel + ' ' + box).boundingBox(); return b && b.y >= 0 && b.y + b.height <= 390 && b.x >= 0 && b.x + b.width <= 844; };
+  await page.tap('#btnDrive'); assert.ok(await fits('#play', '.page')); await page.tap('#playGo');
   assert.ok(await page.isVisible('#tGas') && await page.isVisible('#tLeft') && await page.isVisible('#tHand'));
   await page.dispatchEvent('#tGas', 'pointerdown', { pointerId: 3, pointerType: 'touch' });
   await page.dispatchEvent('#tLeft', 'pointerdown', { pointerId: 4, pointerType: 'touch' });
   await until(page, () => window.__DC.car.speed > 5 && window.__DC.car.yaw > 0.05);
   await page.dispatchEvent('#tGas', 'pointerup', { pointerId: 3, pointerType: 'touch' });
   await page.dispatchEvent('#tLeft', 'pointerup', { pointerId: 4, pointerType: 'touch' });
-  const fits = async sel => { const b = await page.locator(sel + ' .menu').boundingBox(); return b && b.y >= 0 && b.y + b.height <= 390 && b.x >= 0 && b.x + b.width <= 844; };
   await page.tap('#tCam'); assert.strictEqual(await page.evaluate(() => window.__DC.cams.view), 'cockpit');
   await page.tap('#tPause'); assert.ok(await fits('#pause'));
   await page.tap('#btnSettingsPause'); assert.ok(await fits('#settings'));
-  await page.tap('#btnSettingsBack'); await page.tap('#btnHowPause'); assert.ok(await fits('#how'));
+  await page.tap('#btnSettingsBack'); await page.tap('#btnMap'); assert.ok(await fits('#mapScreen', '.page')); await page.tap('#btnMapBack'); await page.tap('#tPause'); await page.tap('#btnHowPause'); assert.ok(await fits('#how'));
   await page.tap('#btnHowBack'); await page.tap('#btnEventsPause'); assert.ok(await fits('#events'));
-  await page.tap('#eventList [data-id=lot]'); await until(page, () => window.__DC.events.run); assert.ok(await page.isVisible('#countdown'));
+  await page.tap('#missionTabs [data-k=drift]'); await page.tap('#eventList [data-id=lot]'); await page.tap('#missionStart'); await until(page, () => window.__DC.events.run); assert.ok(await page.isVisible('#countdown'));
   await page.evaluate(() => { const run = window.__DC.events.run; run.phase = 'run'; run.left = 0.01; run.score = 9000; });
   await until(page, () => document.getElementById('result').classList.contains('show')); assert.ok(await fits('#result'));
   assert.deepStrictEqual(page.errors, []);
@@ -197,7 +197,7 @@ await test('settings are saved: drift assist off reaches the physics, start view
   await page.click('#btnSettingsTitle');
   await page.click('.tabList [data-tab="gameplay"]');
   await page.uncheck('#setAssist');
-  await page.selectOption('#setView', 'cockpit');
+  await page.click('.tabList [data-tab="camera"]'); await page.selectOption('#setView', 'cockpit'); await page.click('#setDistance [data-v=far]');
   const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('driftcity.settings')));
   assert.strictEqual(saved.assist, false); assert.strictEqual(saved.view, 'cockpit');
   assert.strictEqual(await page.evaluate(() => window.__DC.car.spec.assist), 0);
@@ -300,7 +300,7 @@ await test('out on the ring road: R puts the car in a ring lane facing along it,
 // ---------------- the neon update ----------------
 await test('title screen: logo, menu (play, garage, customize, settings, credits); credits open and close', async () => {
   const { page } = await open();
-  for (const id of ['btnDrive', 'btnGarage', 'btnCustom', 'btnSettingsTitle', 'btnCredits']) assert.ok(await page.isVisible('#' + id), id);
+  for (const id of ['btnDrive', 'btnEvents', 'btnShop', 'btnGarage', 'btnCustom', 'btnSettingsTitle', 'btnCredits']) assert.ok(await page.isVisible('#' + id), id);
   assert.ok(await page.isVisible('#title .logo.big'));
   await page.click('#btnCredits'); assert.ok(await page.isVisible('#credits .menu'));
   await page.click('#btnCreditsBack'); assert.ok(await page.isVisible('#btnDrive'));
@@ -405,8 +405,8 @@ await test('rain: fast tyres on a wet road throw spray; High graphics: the car p
 
 await test('event: start from the list, countdown holds the car, checkpoints, finish with a medal and money, retry', async () => {
   const { page } = await open();
-  await page.click('#btnEvents'); assert.strictEqual(await page.locator('.evCard').count(), 6);
-  await page.click('#eventList [data-id=downtown]');
+  await page.click('#btnEvents'); assert.strictEqual(await page.locator('.mRow').count(), 3);
+  await page.click('#missionTabs [data-k=time]'); await page.click('#eventList [data-id=downtown]'); await page.click('#missionStart');
   await until(page, () => window.__DC.state === 'driving' && window.__DC.events.run);
   await page.evaluate(() => { window.__DC_INPUT = { throttle: 1 }; });
   assert.ok(await page.evaluate(() => window.__DC.events.run.phase !== 'countdown' || window.__DC.car.speed < 0.5), 'the car moved before GO');
@@ -420,7 +420,7 @@ await test('event: start from the list, countdown holds the car, checkpoints, fi
   await until(page, () => document.getElementById('result').classList.contains('show'));
   const save = await page.evaluate(() => JSON.parse(localStorage.getItem('driftcity.save')));
   assert.strictEqual(save.events.downtown.medal, 0); assert.strictEqual(save.money, 3000);
-  assert.ok((await page.textContent('#resTitle')).includes('GOLD'));
+  assert.ok((await page.textContent('#resTitle')).includes('GOLD') && (await page.textContent('#resTable')).includes('3,000'));
   await page.click('#btnRetry'); assert.strictEqual(await page.evaluate(() => window.__DC.events.run.next), 0);
   await page.keyboard.press('Escape'); await page.click('#btnQuitEvent');
   assert.ok(await page.evaluate(() => !window.__DC.events.run && window.__DC.state === 'driving'));
@@ -458,9 +458,9 @@ await test('tuning shop: buying parts changes the car you drive; neon fits under
   await page.evaluate(() => localStorage.setItem('driftcity.save', JSON.stringify({ money: 20000, owned: ['rondo', 'kaze'], car: 'kaze' })));
   await page.reload(); await page.waitForFunction(() => window.__DC && window.__DC.state === 'title', null, { timeout: 180000 });
   const torque = () => page.evaluate(() => window.__DC.car.spec.engine.maxTorque), before = await torque();
-  await page.click('#btnCustom'); await page.click('#cParts [data-part=engine]');
+  await page.click('#btnShop'); await page.click('[data-g=upgrades]'); await page.click('#cParts [data-part=engine]');
   assert.ok(await torque() > before * 1.05);
-  await page.click('#cGlowBuy'); assert.ok(await page.isVisible('#cGlow')); await page.click('#cFinish [data-v=matte]');
+  await page.click('#btnGarageBack'); await page.click('#btnCustom'); await page.click('[data-g=neon]'); await page.click('#cGlowBuy'); assert.ok(await page.isVisible('#cGlow')); await page.click('[data-g=paint]'); await page.click('#cFinish [data-v=matte]');
   let save = await page.evaluate(() => JSON.parse(localStorage.getItem('driftcity.save')));
   assert.strictEqual(save.upgrades.kaze.engine, 1); assert.deepStrictEqual(save.glow, ['kaze']); assert.strictEqual(save.custom.kaze.finish, 'matte'); assert.ok(save.money < 13000);
   await page.click('#btnGarageBack'); await page.click('#btnGarage');
@@ -532,6 +532,49 @@ await test('radio and exhaust: music starts with the game, N changes the song, t
   await page.evaluate(() => { window.__DC_INPUT = null; });
   await page.keyboard.press('Escape'); await page.click('#btnSettingsPause'); await page.click('.tabList [data-tab="audio"]'); await page.uncheck('#setMusic');
   assert.strictEqual(await page.evaluate(() => window.__DC.audio.music.playing), false);
+  assert.deepStrictEqual(page.errors, []);
+});
+
+await test('race: from PLAY to the grid with three rivals, laps and places on screen, rivals drive off, results; nitro boosts', async () => {
+  const { page } = await open();
+  await page.evaluate(() => localStorage.setItem('driftcity.save', JSON.stringify({ money: 20000 })));
+  await page.reload(); await page.waitForFunction(() => window.__DC && window.__DC.state === 'title', null, { timeout: 180000 });
+  await page.click('#btnShop'); await page.click('[data-g=parts]'); await page.click('#cParts [data-part=nitro]'); await page.click('#btnGarageBack');
+  await page.click('#btnDrive'); await page.click('#modeCards [data-mode=race]'); await page.click('#skyCards [data-sky=sunset]'); await page.click('#playGo'); await page.click('#missionStart');
+  await until(page, () => window.__DC.events.race);
+  assert.strictEqual(await page.textContent('#rhPos'), '4'); assert.ok(await page.isVisible('#raceHud') && await page.isVisible('#nos'));
+  assert.strictEqual(await page.evaluate(() => window.__DC.rivals().length), 3);
+  await until(page, () => window.__DC.events.race && window.__DC.events.race.cars.every(c => c.speed > 3));
+  await page.evaluate(() => { window.__DC.car.vz = 8; }); await page.keyboard.down('KeyW'); await page.keyboard.down('ShiftLeft');
+  await until(page, () => window.__DC.car.nos < 0.9); await page.keyboard.up('KeyW'); await page.keyboard.up('ShiftLeft');
+  await page.evaluate(() => { const r = window.__DC.events.run, g = r.ev.gates[14]; r.next = 14; Object.assign(window.__DC.car, { x: g.x, z: g.z, vx: 0, vz: 0 }); });
+  await until(page, () => document.getElementById('result').classList.contains('show'));
+  assert.strictEqual(await page.textContent('#resTitle'), 'YOU WIN!'); assert.strictEqual(await page.evaluate(() => window.__DC.rivals().length), 0);
+  assert.deepStrictEqual(page.errors, []);
+});
+
+await test('map: fast travel moves the car; customize: body kit, rims and tint are saved and RESET undoes them', async () => {
+  const { page } = await open();
+  await page.click('#btnCustom'); await page.click('[data-g=kit]'); await page.click('#cKit [data-v=race]'); await page.click('[data-g=wheels]'); await page.click('#cRim [data-v=mesh]'); await page.click('[data-g=tint]'); await page.click('#cTint [data-v=blue]');
+  const look = () => page.evaluate(() => JSON.parse(localStorage.getItem('driftcity.save')).custom.rondo);
+  const l = await look(); assert.deepStrictEqual([l.kit, l.rim, l.tint], ['race', 'mesh', 'blue']);
+  await page.click('#cReset'); assert.strictEqual(await look(), undefined); await page.click('#btnGarageBack');
+  await drive(page); await page.keyboard.press('KeyM');
+  const at = await page.evaluate(() => { const m = document.getElementById('mapBig'), w = m.clientWidth, h = m.clientHeight, k = Math.min(w / 690, h / 845); return [(w - 690 * k) / 2 + 345 * k, (h - 845 * k) / 2 + 745 * k]; });
+  await page.click('#mapBig', { position: { x: at[0], y: at[1] } }); assert.strictEqual(await page.textContent('#mapName'), 'Harbour');
+  await page.click('#btnTravel'); const c = await car(page); assert.ok(c.z < -320 && await page.isHidden('#mapScreen'));
+  assert.deepStrictEqual(page.errors, []);
+});
+
+await test('menus: Escape closes settings even from a slider; M cannot cover a result; the top rank shows the congratulations', async () => {
+  const { page } = await open();
+  await page.click('#btnSettingsTitle'); await page.focus('#setScale'); await page.keyboard.press('Escape'); assert.ok(await page.isHidden('#settings') && await page.isVisible('#btnDrive'));
+  await drive(page);
+  await page.evaluate(async () => { const { EVENTS } = await import('./js/core/events.js'); const G = window.__DC; for (const e of EVENTS) if (e.id !== 'midnight') G.save.events[e.id] = { best: 1, medal: 0 }; G.events.begin('midnight'); const r = G.events.run; r.phase = 'run'; r.left = 0.01; r.score = 50000; });
+  await until(page, () => document.getElementById('result').classList.contains('show'));
+  await page.keyboard.press('KeyM'); assert.ok(await page.isHidden('#mapScreen'));
+  await page.click('#btnContinue'); assert.ok(await page.isVisible('#congrats')); assert.ok((await page.textContent('#conMoney')).includes('$'));
+  await page.click('#btnCongrats'); assert.ok(await page.isHidden('#congrats'));
   assert.deepStrictEqual(page.errors, []);
 });
 

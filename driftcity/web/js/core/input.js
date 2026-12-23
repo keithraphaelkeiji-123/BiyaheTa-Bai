@@ -4,8 +4,8 @@
 // While a menu is open the keys belong to the menu (Space presses a button, arrows move a slider).
 export function createInput(onAction, driving = () => true) {
   const keys = new Set();
-  const touch = { left: false, right: false, gas: false, brake: false, hand: false };
-  const KEYMAP = { KeyW: 'gas', ArrowUp: 'gas', KeyS: 'brake', ArrowDown: 'brake', KeyA: 'left', ArrowLeft: 'left', KeyD: 'right', ArrowRight: 'right', Space: 'hand' };
+  const touch = { left: false, right: false, gas: false, brake: false, hand: false, nitro: false };
+  const KEYMAP = { KeyW: 'gas', ArrowUp: 'gas', KeyS: 'brake', ArrowDown: 'brake', KeyA: 'left', ArrowLeft: 'left', KeyD: 'right', ArrowRight: 'right', Space: 'hand', ShiftLeft: 'nitro', ShiftRight: 'nitro' };
   const ACTIONS = { KeyC: 'camera', KeyV: 'camera', KeyR: 'reset', Escape: 'pause', KeyP: 'pause', KeyM: 'map', KeyE: 'use', KeyN: 'song', Enter: 'use' };
   addEventListener('keydown', e => {
     if (e.ctrlKey || e.metaKey || e.altKey) return;    // browser shortcuts such as Ctrl+R
@@ -45,6 +45,7 @@ export function createInput(onAction, driving = () => true) {
       let brake = (keys.has('brake') || touch.brake) ? 1 : 0;
       let steer = ((keys.has('left') || touch.left) ? 1 : 0) - ((keys.has('right') || touch.right) ? 1 : 0);
       let handbrake = keys.has('hand') || touch.hand;
+      let nitro = keys.has('nitro') || touch.nitro;
       const pads = navigator.getGamepads ? navigator.getGamepads() : [];
       for (const p of pads) {
         if (!p || !p.connected) continue;
@@ -53,9 +54,10 @@ export function createInput(onAction, driving = () => true) {
         const rt = p.buttons[7] ? p.buttons[7].value : 0, lt = p.buttons[6] ? p.buttons[6].value : 0;
         throttle = Math.max(throttle, rt); brake = Math.max(brake, lt);
         if ((p.buttons[0] && p.buttons[0].pressed) || (p.buttons[2] && p.buttons[2].pressed)) handbrake = true;
+        if (p.buttons[5] && p.buttons[5].pressed) nitro = true;
         break;
       }
-      return { throttle, brake, steer, handbrake };
+      return { throttle, brake, steer, handbrake, nitro };
     },
     clear() { keys.clear(); for (const k in touch) touch[k] = false; }
   };

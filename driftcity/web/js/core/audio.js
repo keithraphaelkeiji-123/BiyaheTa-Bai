@@ -105,7 +105,7 @@ export function createAudio(onSong) {
       const t = ctx.currentTime, sm = 0.05;
       if (rainNode) rainNode.gain.setTargetAtTime(rainOn * (inside ? 0.09 : 0.065), t, 0.3);
       if (music) music.low = paused;
-      if (turbo) { const red = c.spec.engine.redline, want = paused ? 0 : c.throttle * Math.max(0, c.rpm / red - 0.35); turbo.boost += (want - turbo.boost) * 0.08; turbo.g.gain.setTargetAtTime(turbo.boost * 0.075, t, 0.05); turbo.b.frequency.setTargetAtTime(2200 + turbo.boost * 5200, t, 0.05); }
+      if (turbo) { const red = c.spec.engine.redline, want = paused ? 0 : c.boosting ? 2.6 : c.throttle * Math.max(0, c.rpm / red - 0.35); turbo.boost += (want - turbo.boost) * 0.08; turbo.g.gain.setTargetAtTime(turbo.boost * 0.075, t, 0.05); turbo.b.frequency.setTargetAtTime(2200 + turbo.boost * 5200, t, 0.05); }
       if (paused) { eng.g.gain.setTargetAtTime(0, t, 0.05); squeal.g.gain.setTargetAtTime(0, t, 0.05); wind.g.gain.setTargetAtTime(0, t, 0.05); return; }
       const f = c.rpm / 60 * 2;   // a four-cylinder fires twice per turn
       eng.o1.frequency.setTargetAtTime(f, t, sm); eng.o2.frequency.setTargetAtTime(f, t, sm); eng.o3.frequency.setTargetAtTime(f / 2, t, sm);

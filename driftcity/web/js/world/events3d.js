@@ -4,7 +4,7 @@
 import * as THREE from '../../vendor/three.module.js';
 import { EVENTS } from '../core/events.js';
 
-export const KIND_COLOUR = { time: '#20d8ff', rush: '#ff9a1f', drift: '#ff3fa4' };
+export const KIND_COLOUR = { race: '#ff4a5a', time: '#20d8ff', rush: '#ff9a1f', drift: '#ff3fa4' };
 
 /** a texture that is solid at the bottom and fades out upwards */
 function fade() {

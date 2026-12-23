@@ -7,7 +7,8 @@ import * as THREE from '../../vendor/three.module.js';
 
 export const VIEWS = ['chase', 'cockpit'];
 
-export function createCameras(camera, model, city) {
+/** opts (read live): distance 'near' | 'normal' | 'far', shake: true | false */
+export function createCameras(camera, model, city, opts = {}) {
   let view = 'chase';
   const pos = new THREE.Vector3(), look = new THREE.Vector3(), tmp = new THREE.Vector3();
   let camYaw = 0, dist = 6, fov = 62, init = true, shake = 0, headX = 0, headZ = 0, headLook = 0;
@@ -35,7 +36,7 @@ export function createCameras(camera, model, city) {
         const h = 1.75 + vk * 0.35;
         const fx = Math.sin(camYaw), fz = Math.cos(camYaw);
         // keep the view clear of buildings: shorten the boom if a wall is between the car and the camera
-        const want = dist;
+        const want = dist * ({ near: 0.82, far: 1.3 }[opts.distance] || 1);
         const free = city ? city.blocked(c.x, c.z, c.x - fx * want, c.z - fz * want, c.y + h) : 1;
         const d = Math.max(1.6, want * free);
         tmp.set(c.x - fx * d, c.y + h + (1 - free) * 1.2, c.z - fz * d);
@@ -61,7 +62,7 @@ export function createCameras(camera, model, city) {
         fov += (76 + vk * 6 - fov) * Math.min(1, dt * 3);
         camera.near = 0.04;
       }
-      if (shake > 0.01) {
+      if (shake > 0.01 && opts.shake !== false) {
         camera.position.x += (Math.random() - 0.5) * shake * 0.15; camera.position.y += (Math.random() - 0.5) * shake * 0.12;
       }
       if (Math.abs(camera.fov - fov) > 0.01 || init) { camera.fov = fov; camera.updateProjectionMatrix(); }

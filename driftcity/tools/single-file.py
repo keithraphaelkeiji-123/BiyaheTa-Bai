@@ -22,11 +22,16 @@ html = html.replace('<link rel="stylesheet" href="css/style.css">', '<style>\n' 
 # the photo textures go inside the file too
 T = os.path.join(W, 'assets', 'textures')
 photos = {f[:-5]: 'data:image/webp;base64,' + base64.b64encode(open(os.path.join(T, f), 'rb').read()).decode() for f in sorted(os.listdir(T)) if f.endswith('.webp')}
-html = html.replace('<script type="module" src="js/main.js"></script>', '<script>window.__DC_PHOTOS = ' + json.dumps(photos) + ';</script>\n<script>\n' + js + '\n</script>')
+P = os.path.join(W, 'assets', 'pics')
+pics = {f[:-5]: 'data:image/webp;base64,' + base64.b64encode(open(os.path.join(P, f), 'rb').read()).decode() for f in sorted(os.listdir(P)) if f.endswith('.webp')}
+F = os.path.join(W, 'assets', 'fonts')
+html = re.sub(r"url\('\.\./assets/fonts/([\w-]+\.woff2)'\)", lambda m: "url('data:font/woff2;base64," + base64.b64encode(open(os.path.join(F, m[1]), 'rb').read()).decode() + "')", html)
+html = html.replace('<script type="module" src="js/main.js"></script>', '<script>window.__DC_PHOTOS = ' + json.dumps(photos) + ';window.__DC_PICS = ' + json.dumps(pics) + ';</script>\n<script>\n' + js + '\n</script>')
 if artifact:
     html, n = re.subn(r'<meta http-equiv="Content-Security-Policy"[^>]*>\n', '', html)
     assert n == 1, 'security line changed: update this tool'
     html = html.replace('<title>DRIFT CITY</title>', '<title>DRIFT CITY</title>\n<meta name="claude:search" content="A 3D open-world driving and drifting game played in the browser, in landscape. Drive a rear-wheel-drive sports coupe through a downtown city with realistic car physics, handbrake drifts, a chase camera and a cockpit view.">', 1)
+assert 'assets/fonts' not in html, 'the letters are not inside the file'
 assert 'js/main.js' not in html and 'css/style.css' not in html, 'page layout changed: update this tool'
 open(out, 'w').write(html)
 print('wrote', out, os.path.getsize(out) // 1024, 'KB')

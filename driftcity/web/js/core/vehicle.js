@@ -24,7 +24,7 @@ export function createVehicle(spec, at = {}) {
     pitch: 0, roll: 0, pitchV: 0, rollV: 0,
     speed: 0, forward: 0, slip: 0, rearSlide: 0, wheelSpin: 0, frontSpin: 0, rearSpin: 0,
     throttle: 0, braking: 0, handbrake: false, reversing: false,
-    impact: 0, surface: 1
+    impact: 0, surface: 1, nos: 1, boosting: false   // the nitro bottle, 0..1
   };
 }
 
@@ -152,6 +152,12 @@ function step(c, input, dt, world) {
   let Fx = Fxr + Fxf * cs - Fyf * sn - s.drag * u * Math.abs(u) - s.rolling * u * (surf < 1 ? 6 : 1);
   let Fy = Fyr + Fyf * cs + Fxf * sn;
   const torque = c.a * (Fyf * cs + Fxf * sn) - c.b * Fyr;
+
+  // nitro (if fitted): a push from behind while the bottle lasts; it refills slowly, and quickly while drifting
+  const lvN = s.nitro || 0;
+  c.boosting = lvN > 0 && !!input.nitro && throttle > 0.1 && !c.reversing && c.nos > 0 && u > 1;
+  if (c.boosting) { Fx += m * (2.6 + 0.9 * lvN) * surf; c.nos = Math.max(0, c.nos - dt / (1.6 + 0.6 * lvN)); }
+  else if (lvN && !input.nitro) c.nos = Math.min(1, c.nos + dt * (speed > 6 && Math.abs(drift) > 0.21 ? 0.16 : 0.025));
 
   // a stopped car with no pedals pressed stays put (no creeping)
   if (speed < 0.25 && throttle < 0.05 && Math.abs(c.r) < 0.05) { c.vx = 0; c.vz = 0; c.r = 0; Fx = 0; Fy = 0; }

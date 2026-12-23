@@ -7,7 +7,7 @@ import * as THREE from '../../vendor/three.module.js';
 
 const SKY_VERT = `varying vec3 vDir; void main() { vDir = normalize(position); vec4 p = modelViewMatrix * vec4(position, 1.0); gl_Position = projectionMatrix * p; gl_Position.z = gl_Position.w; }`;
 const SKY_FRAG = `
-uniform vec3 uSun, uMoon, uTop, uMid, uHorizon, uSunCol; uniform float uSunSize, uStars, uDay, uCloud, uTime; uniform vec3 uCityGlow; uniform sampler2D tCloud;
+uniform vec3 uSun, uMoon, uTop, uMid, uHorizon, uSunCol; uniform float uLinear, uSunSize, uStars, uDay, uCloud, uTime; uniform vec3 uCityGlow; uniform sampler2D tCloud;
 varying vec3 vDir;
 float hash(vec3 p) { p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
 void main() {
@@ -43,6 +43,9 @@ void main() {
   }
   // below the horizon: city haze
   c = mix(c, uHorizon * 0.92, smoothstep(0.0, -0.08, h));
+  // with camera effects on, the picture is worked out in light, not in screen colours: without this the day sky
+  // came out washed-out and grey
+  c = mix(c, pow(max(c, 0.0), vec3(1.9)) * 1.12, uLinear * smoothstep(0.0, 0.5, max(uDay, up * 0.7)));
   gl_FragColor = vec4(c, 1.0);
 }`;
 
@@ -58,14 +61,15 @@ function cloudNoise() {
 
 export const SUN_DIR = new THREE.Vector3(-0.62, 0.36, 0.7).normalize();
 
-export function createSky(scene, renderer, quality) {
+export function createSky(scene, renderer, quality, shadowSize = 0) {
   const uniforms = {
     uSun: { value: SUN_DIR.clone() }, uMoon: { value: new THREE.Vector3(0.5, 0.6, -0.4).normalize() },
     uTop: { value: new THREE.Color('#3f6fb0') }, uMid: { value: new THREE.Color('#86aed4') },
     uHorizon: { value: new THREE.Color('#f1cfa4') }, uSunCol: { value: new THREE.Color('#ffd49a') },
     uSunSize: { value: 0.99965 }, uCloud: { value: 0.35 }, uTime: { value: 0 }, uCityGlow: { value: new THREE.Color('#3b2350') }, tCloud: { value: cloudNoise() }, uStars: { value: 0 }, uDay: { value: 1 }
   };
-  const dome = new THREE.Mesh(new THREE.SphereGeometry(1, 32, 16), new THREE.ShaderMaterial({ vertexShader: SKY_VERT, fragmentShader: SKY_FRAG, uniforms, side: THREE.BackSide, depthWrite: false }));
+  const linear = { value: 0 }; uniforms.uLinear = { value: 0 };   // (the reflections keep the plain colours)
+  const dome = new THREE.Mesh(new THREE.SphereGeometry(1, 32, 16), new THREE.ShaderMaterial({ vertexShader: SKY_VERT, fragmentShader: SKY_FRAG, uniforms: { ...uniforms, uLinear: linear }, side: THREE.BackSide, depthWrite: false }));
   dome.scale.setScalar(2500); dome.frustumCulled = false; dome.renderOrder = -1;
   scene.add(dome);
   const fogFar = quality >= 2 ? 1300 : 900;
@@ -77,7 +81,7 @@ export function createSky(scene, renderer, quality) {
   scene.add(sun, sun.target);
   if (quality >= 1) {
     sun.castShadow = true;
-    const S = quality >= 2 ? 2048 : 1024, R = quality >= 2 ? 70 : 50;
+    const S = shadowSize || (quality >= 2 ? 2048 : 1024), R = quality >= 2 ? 70 : 50;
     sun.shadow.mapSize.set(S, S);
     Object.assign(sun.shadow.camera, { left: -R, right: R, top: R, bottom: -R, near: 1, far: 500 });
     sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.04;
@@ -121,6 +125,8 @@ export function createSky(scene, renderer, quality) {
   let bakedAt = -99, look = { day: 1, night: 0, golden: 0.45, exposure: 1.12, sunDir: SUN_DIR.clone(), lamps: 0 };
   const api = {
     sun, hemi, dome, uniforms, look,
+    /** true while the camera effects (post.js) draw the picture */
+    set linear(v) { linear.value = v ? 1 : 0; },
     get env() { return scene.environment; },
     /** applies the sky for a time of day (the result of skyAt) */
     set(sky) {

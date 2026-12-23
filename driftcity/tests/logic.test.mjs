@@ -20,6 +20,10 @@ import { PART_IDS, buyPart, partPrice, levelsOf, tuned, sellCar, sellPrice, buyG
 import { createWeather, updateWeather, weatherSky, wetGrip, WET_LOSS } from '../web/js/core/weather.js';
 import { SONGS, BARS, songAt } from '../web/js/core/music.js';
 import { loftBody } from '../web/js/vehicles/car-shape.js';
+import { createRacers } from '../web/js/core/racers.js';
+import { RANKS, MAX_STARS, totalStars, rankAt, checkRank } from '../web/js/core/progress.js';
+import { createSmooth } from '../web/js/core/smooth.js';
+import { timeText } from '../web/js/core/events.js';
 import { rng } from '../web/js/core/rng.js';
 import { driveEvent } from './bot.mjs';
 
@@ -434,7 +438,7 @@ test('money and the garage: buy only with enough money, own each car once; saves
   assert.strictEqual(buy(s, 'kaze'), false, 'already owned');
   const bad = cleanSave({ money: -5, owned: ['nope', 'shiro'], car: 'raiden', custom: { shiro: { paint: 'red', rims: '#123456', wing: 'huge' } }, best: 'x' });
   assert.strictEqual(bad.money, 0); assert.deepStrictEqual(bad.owned, ['rondo', 'shiro']); assert.strictEqual(bad.car, 'rondo', 'cannot drive a car you do not own');
-  assert.deepStrictEqual(lookOf(bad, 'shiro'), { paint: CARS.shiro.paint, rims: '#123456', wing: CARS.shiro.look.wing, tails: CARS.shiro.look.tails, finish: 'gloss', glow: '' });
+  assert.deepStrictEqual(lookOf(bad, 'shiro'), { paint: CARS.shiro.paint, rims: '#123456', wing: CARS.shiro.look.wing, tails: CARS.shiro.look.tails, finish: 'gloss', glow: '', rim: 'mesh', kit: 'stock', tint: 'dark' });
   assert.ok(PAINTS.length >= 8);
 });
 
@@ -451,7 +455,7 @@ test('the elevated expressway: its pillars stand on grass, never on a road or th
 // ---------- version 0.6 to 0.9: events, traffic, people, upgrades, weather ----------
 const world7 = createWorld(7);
 test('events: every route can be driven cleanly by a careful driver in the free car: silver or better, dry', () => {
-  for (const ev of EVENTS) if (ev.gates.length) {
+  for (const ev of EVENTS) if (ev.gates.length && ev.kind !== 'race') {
     const r = driveEvent(ev, CARS.rondo, world7);
     assert.ok(r.run.value !== null, `${ev.id}: ${r.run.reason}`);
     assert.ok(r.run.medal === 0 || r.run.medal === 1, `${ev.id}: ${r.run.value} is medal ${r.run.medal}`);
@@ -461,10 +465,10 @@ test('events: every route can be driven cleanly by a careful driver in the free 
   }
 });
 test('events: on a wet road the same driver still finishes every route with a medal', () => {
-  for (const ev of EVENTS) if (ev.gates.length) { const r = driveEvent(ev, CARS.rondo, world7, 1 - WET_LOSS); assert.ok(r.run.medal >= 0, `${ev.id}: ${r.run.value} ${r.run.reason}`); }
+  for (const ev of EVENTS) if (ev.gates.length && ev.kind !== 'race') { const r = driveEvent(ev, CARS.rondo, world7, 1 - WET_LOSS); assert.ok(r.run.medal >= 0, `${ev.id}: ${r.run.value} ${r.run.reason}`); }
 });
 test('events: start markers and checkpoints are on roads, clear of anything solid', () => {
-  for (const ev of EVENTS) for (const p of [ev.start, ...ev.gates]) {
+  for (const ev of EVENTS) for (const p of [ev.start, ...(ev.grid || []), ...ev.gates]) {
     assert.strictEqual(world7.gripAt(p.x, p.z), 1, `${ev.id} is on grass`);
     assert.strictEqual(world7.heightAt(p.x, p.z), 0, `${ev.id} is on a sidewalk`);
     for (const k of world7.nearby(p.x, p.z)) assert.ok(k.r !== undefined ? Math.hypot(p.x - k.x, p.z - k.z) > k.r + 1.5 : !(p.x > k.x0 - 1.5 && p.x < k.x1 + 1.5 && p.z > k.z0 - 1.5 && p.z < k.z1 + 1.5), `${ev.id} touches a ${k.kind}`);
@@ -641,6 +645,66 @@ test('car bodies: five different shapes, closed at both ends, the right way out,
     assert.ok(out / all > 0.9, `${id}: ${Math.round(out / all * 100)} % faces outward`); assert.ok(P.roof(-0.3) > 1.2);
   }
   assert.strictEqual(seen.size, 5);
+});
+
+// ---------- version 0.10: races, ranks, nitro, and the bugs fixed with them ----------
+test('races: the rivals finish cleanly, dry and wet; the free car can reach the podium, a better car can win', () => {
+  for (const ev of EVENTS.filter(e => e.kind === 'race')) {
+    for (const wetGrip of [1, 1 - WET_LOSS]) {
+      const rc = createRacers(ev, { heightAt: world7.heightAt, gripAt: world7.gripAt, nearby: world7.nearby, wetGrip }); let t = 0;
+      while (t < 200 && rc.cars.some(c => !c.done)) { rc.update(1 / 60, t, null); t += 1 / 60; }
+      assert.ok(rc.cars.every(c => c.done), `${ev.id} at grip ${wetGrip}: a rival did not finish`);
+      if (wetGrip === 1) for (let k = 1; k < rc.cars.length; k++) assert.ok(rc.cars[k].done > rc.cars[k - 1].done + 3, `${ev.id}: rivals too close together`);
+    }
+    const free = driveEvent(ev, CARS.rondo, world7, 1, true), fast = driveEvent(ev, CARS.tsurugi, world7, 1, true);
+    assert.ok(free.run.value <= 2, `${ev.id}: the free car came ${free.run.value}`); assert.strictEqual(fast.run.value, 1, `${ev.id}: the Tsurugi came ${fast.run.value}`);
+    assert.ok(free.run.bestLap > 20 && free.run.lap === ev.laps);
+  }
+});
+test('races: your place counts checkpoints first, then distance; money, stars and best lap are kept', () => {
+  const ev = eventById('grandprix'), rc = createRacers(ev, { heightAt: world7.heightAt, gripAt: world7.gripAt, nearby: world7.nearby, wetGrip: 1 });
+  assert.strictEqual(rc.place(0, ev.start.x, ev.start.z), 4, 'you start last');
+  assert.strictEqual(rc.place(1, ev.gates[0].x, ev.gates[0].z), 1);
+  const run = startEvent(ev); run.phase = 'run'; let laps = 0;
+  for (const g of ev.gates) { const e = updateEvent(run, g, 1, 0, 0, 2); if (e === 'lap') laps++; }
+  assert.strictEqual(laps, 1); assert.strictEqual(run.value, 2); assert.strictEqual(run.medal, 1);
+  const save = cleanSave(null), r = recordEvent(save, run); assert.strictEqual(r.coins, 3500); assert.strictEqual(save.earned, 3500);
+  assert.deepStrictEqual(cleanSave(JSON.parse(JSON.stringify(save))).events.grandprix, { best: 2, medal: 1, lap: 7 });
+});
+test('career: stars raise the rank, each rank pays once, and the top rank can be reached', () => {
+  const save = cleanSave(null); assert.strictEqual(checkRank(save), null);
+  for (const ev of EVENTS.slice(0, 2)) save.events[ev.id] = { best: 1, medal: 0 };
+  assert.strictEqual(totalStars(save), 6); const r = checkRank(save); assert.strictEqual(r.rank.name, RANKS[1].name); assert.strictEqual(save.money, RANKS[1].bonus); assert.strictEqual(checkRank(save), null);
+  for (const ev of EVENTS) save.events[ev.id] = { best: 1, medal: 0 };
+  const top = checkRank(save); assert.ok(top.legend); assert.strictEqual(save.money, RANKS.reduce((n, k) => n + k.bonus, 0)); assert.strictEqual(rankAt(MAX_STARS), RANKS.length - 1);
+});
+test('nitro: only with the part, quicker while it lasts, the bottle empties and drifting refills it', () => {
+  const go = (spec, nitro) => { const c = createVehicle({ ...spec, assist: 1 }); for (let i = 0; i < 300; i++) updateVehicle(c, { throttle: 1, nitro }, 1 / 60, {}); return c; };
+  const lv = levelsOf({}, 'rondo'), fitted = tuned(CARS.rondo, { ...lv, nitro: 2 });
+  assert.ok(Math.abs(go(CARS.rondo, true).speed - go(CARS.rondo, false).speed) < 1e-9, 'no part, no boost');
+  const c = go(fitted, true); assert.ok(c.speed > go(fitted, false).speed + 4); assert.strictEqual(c.nos, 0);
+  for (let i = 0; i < 120; i++) updateVehicle(c, { throttle: 0.5 }, 1 / 60, {}); assert.ok(c.nos > 0.04 && c.nos < 0.1);
+});
+test('fixed: the car moves in every frame at any screen speed (60, 90, 144, 240 Hz)', () => {
+  for (const hz of [30, 60, 75, 90, 120, 144, 165, 240]) {
+    const c = createVehicle({ ...CARS.rondo, assist: 1 }); c.vz = 20;
+    for (let i = 0; i < 60; i++) { const z = c.z; updateVehicle(c, { throttle: 0.5 }, 1 / hz, {}); const v = (c.z - z) * hz; assert.ok(v > 19.5 && v < 26, `${hz} Hz: ${v} m/s in one frame`); }
+  }
+});
+test('fixed: no traffic drives through the title picture; the closed street opens again', () => {
+  const t = createTraffic(world7, { count: 26, ring: 8 }); t.close({ axis: 'z', i: 3, k: 3 }); t.reset(0.6, 14);
+  for (let k = 0; k < 60 * 120; k++) { t.update(1 / 60, k / 60, null); assert.ok(!t.cars.some(c => c.mode !== 'none' && Math.abs(c.x) < 6 && c.z > 10 && c.z < 60), 'a car is in the closed street'); }
+  t.close(null); t.reset(0, 0); let seen = false; for (let k = 0; k < 60 * 200 && !seen; k++) { t.update(1 / 60, k / 60, null); seen = t.cars.some(c => Math.abs(c.x) < 6 && c.z > 10 && c.z < 60); } assert.ok(seen);
+});
+test('fixed: R in the drift lot goes back to its start, inside the zone; times never read 0:60; sold cars lose their neon', () => {
+  const run = startEvent(eventById('lot')), s = eventSpot(run), z = run.ev.zone; assert.ok(Math.hypot(s.x - z.x, s.z - z.z) < z.r - 10);
+  assert.strictEqual(timeText(59.996), '1:00.00'); assert.strictEqual(timeText(59.99), '0:59.99');
+  const save = cleanSave({ owned: ['kaze'], glow: ['kaze'], money: 90000 }); sellCar(save, 'kaze'); assert.deepStrictEqual(save.glow, []);
+});
+test('auto graphics: a slow device gets fewer pixels; one held at 30 by battery saver gets its sharp picture back', () => {
+  const run = (s, fps, secs) => { for (let i = 0; i < fps * secs; i++) s.feed(1 / fps, true); return s.scale; };
+  assert.strictEqual(run(createSmooth(), 60, 10), 1); assert.ok(run(createSmooth(), 20, 30) <= 0.56);
+  assert.strictEqual(run(createSmooth(), 30, 30), 1);
 });
 
 console.log(`\n${passed} passed, ${failed} failed`);
