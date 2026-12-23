@@ -120,7 +120,7 @@ const planter = (b: Batch) => {
   const L = 44, B = 9, wht = col("#ece4d0"), trim = col("#b8452e"), tim = col("#8a5a34"), drk = col(DARK), glass = col("#3a4a66");
   hull(b, { L, B, deck: DK, keel: -1.6, top: "#26222c", wale: "#d8c8a0", wood: "#3a3038", bottom: "#7a2e26", stern: lam("sternP", () => ({ color: "#26222c", side: THREE.DoubleSide })) });
   // the main deckhouse, its windows and doors, the upper deck and its rail
-  bx(b, wht, -3.2, DK, -16, 3.2, UD - 0.2, 8); bx(b, col("#d8c8a8"), -4.2, UD - 0.2, -17, 4.2, UD, 9); bx(b, drk, -4.1, UD - 0.3, -16.9, 4.1, UD - 0.2, 8.9);
+  bx(b, wht, -3.2, DK, -16, 3.2, UD - 0.2, 8); bx(b, col("#d8c8a8"), -4.2, UD - 0.2, -17, 4.2, UD, 9); bx(b, drk, -3.93, UD - 0.3, -16.7, 3.93, UD - 0.2, 8.7);
   for (let z = -14.5; z < 7; z += 2.4) for (const s of [-1, 1]) { bx(b, glass, s * 3.2 - 0.12, DK + 0.9, z, s * 3.2 + 0.12, DK + 1.9, z + 1.0); }
   for (const x of [-2.1, 2.1]) bx(b, glass, x - 0.5, DK + 0.9, 7.9, x + 0.5, DK + 1.9, 8.12); bx(b, tim, -0.6, DK, 7.9, 0.6, DK + 2.1, 8.12);
   for (const x of [-4.05, 4.05]) for (let z = -16.8; z <= 8.9; z += 2.57) line(b, tim, V(x, DK, z), V(x, UD - 0.2, z), 0.07, 6);

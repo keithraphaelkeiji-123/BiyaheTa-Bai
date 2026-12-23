@@ -369,7 +369,8 @@ export function buildNome(g: THREE.Group, refs: Refs) {
   z = 3; for (let i = 0; i < 12; i++) { const w = 6.2 + 2 * hash(i, 5), hh = 4.6 + 2.2 * hash(i, 6); frontShop(b, g, -6.4, z, -1, w, hh, cols[(i + 3) % 6], signs[(i + 6) % 12], i % 3 !== 1, i + 1); z += w + 0.7; if (z > 82) break; }
   // the hospital closes the street, facing us
   bx(b, col("#e4e8ea"), -7, 0, 90, 7, 6.2, 100); bx(b, col("#e4e8ea"), -3, 6.2, 90, 3, 8.6, 94); snowRoof(b, -7, 7, 90, 100, 6.2, 2.0);
-  for (const x of [-5.2, -3.2, 3.2, 5.2]) for (const y of [1.2, 3.9]) win(b, x, y, 90, 1.1, 1.4, -1, true); bx(b, col("#7a2c24"), -0.8, 0, 89.85, 0.8, 2.5, 90);
+  const farWin = lam("farWin", () => { const m = ctex("farWinT", 260, 320, (c) => { c.fillStyle = "#2a1c28"; c.fillRect(0, 0, 260, 320); c.fillStyle = "#e8e0cc"; c.fillRect(9, 9, 242, 302); c.fillStyle = "#ffd27a"; for (const x of [28, 137]) for (const y of [28, 167]) c.fillRect(x, y, 95, 118); c.fillStyle = "#ffffff"; c.fillRect(20, 286, 220, 16); }); const e = ctex("farWinE", 260, 320, (c) => { c.fillStyle = "#000000"; c.fillRect(0, 0, 260, 320); c.fillStyle = "#d88a2a"; for (const x of [28, 137]) for (const y of [28, 167]) c.fillRect(x, y, 95, 118); }); return { map: m, emissiveMap: e, emissive: "#ffffff", emissiveIntensity: 0.75 }; });
+  for (const x of [-5.2, -3.2, 3.2, 5.2]) for (const y of [1.2, 3.9]) plane(g, 1.3, 1.6, farWin, x, y + 0.7, 89.85, Math.PI); // painted: thin 3D bars blinked at 90 m bx(b, col("#7a2c24"), -0.8, 0, 89.85, 0.8, 2.5, 90);
   bx(b, col("#d2343a"), -0.3, 6.5, 89.7, 0.3, 8.3, 89.95); bx(b, col("#d2343a"), -0.9, 7.1, 89.72, 0.9, 7.7, 89.93);
   plane(g, 5.4, 0.9, lam("hospS", () => ({ map: signTex("hospT", [["HOSPITAL|150", 0.54, "#2a3a5a"]], "#ffffff", 1024, 170, "#2a3a5a") })), 0, 3.3, 89.6, Math.PI);
   // poles and wires, lamps, drifts against the boardwalks, a barrel stove pipe here and there
