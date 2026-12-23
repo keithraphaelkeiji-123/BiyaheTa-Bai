@@ -13,7 +13,7 @@
 - **Build/CI: the GitHub check is much faster**
   - The slow browser tests now run on 3 GitHub machines at the same time, each doing a third of the tests.
   - The tests draw the game at half resolution. They still check the same things, but software 3D draws a quarter of the pixels, so each frame is much quicker.
-  - On this machine all the browser tests now take about 3 minutes in a row. The 0.4 run on GitHub was still going after 20 minutes.
+  - On GitHub the whole check now takes under 4 minutes. Before, the browser tests alone took 8 to 12 minutes, and the 0.4 run was still going after 15.
 
 **Bugs found and fixed**
 
@@ -23,12 +23,13 @@
 **Tests**
 
 - 43 logic tests pass.
-- 22 browser tests pass (all run in one go on this machine). New: fast tyres on a wet road throw spray, the lens gets drops, and on High graphics the car paint uses the live street picture.
-- GitHub build: see the summary in the chat (checked after pushing).
+- 22 browser tests pass on GitHub (7 + 8 + 7 on the 3 machines). New: fast tyres on a wet road throw spray, the lens gets drops, and on High graphics the car paint uses the live street picture.
+- GitHub build: passed (run 51271808301). The GitHub Pages update also succeeded.
 
 **Not done / not checked**
 
 - Live reflections are only on High graphics: they cost one extra small drawing of the city per frame, too much for most phones.
+- Seen in the pictures and not fixed yet: hanging neon signs read backwards from behind (CLUB, HOTEL), the headlight streak is too bright in a drift, and the cockpit looks plain.
 - No real phone was tested. Speed on High was not measured on a real graphics card; the test machine draws in software.
 
 ## 0.4 — Rain, light and atmosphere
@@ -62,7 +63,7 @@
 **Tests**
 
 - 43 logic tests pass. New: expressway pillars only on grass and clear of the link roads; rain settings.
-- 21 browser tests pass. New: rain on by default and the switch turning it off, sparks after a wall hit. GitHub build: see below once checked.
+- 21 browser tests pass. New: rain on by default and the switch turning it off, sparks after a wall hit. GitHub build: the 0.4 run was still going after 15 minutes when 0.5 replaced it; the 0.5 run passed with all of the 0.4 tests in it.
 
 **Not done / could not be checked**
 
