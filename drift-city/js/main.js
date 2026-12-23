@@ -268,7 +268,7 @@ async function boot() {
     traffic.close(null); if (settings.traffic) traffic.reset(car.x, car.z);
     peds.reset(car.x, car.z);
     G.state = 'driving'; paused = false; cams.snap(); setViewLabel();
-    hudMoney(); hudChallenge();
+    hudMoney(); hudChallenge(); hudT = 0; hud(0);   // everything on screen is right before the first frame
     setTimeout(() => $('hint').style.opacity = '0', 9000);
   };
   // ---- PLAY: how to drive, and under which sky ----
@@ -539,11 +539,12 @@ async function boot() {
   const elClock = $('clock'), elMoney = $('money'), elChT = $('chTarget'), elChC = $('chCurrent');
   function hudMoney() { elMoney.textContent = fmt(save.money); }
   function hudChallenge() { elChT.textContent = fmt(challengeAt(save.challenge).target); }
+  function hudNitro() { const has = !!spec.nitro, el = $('nos'); el.classList.toggle('hidden', !has); $('tNitro').classList.toggle('hidden', !has); if (has) { el.firstChild.style.transform = `scaleX(${car.nos.toFixed(3)})`; el.classList.toggle('on', car.boosting); } }
   let hudT = 0;
   function hud(dt) {
     drawGauge();
     hudT -= dt; if (hudT > 0) return; hudT = 0.05;
-    { const has = !!spec.nitro, el = $('nos'); el.classList.toggle('hidden', !has); $('tNitro').classList.toggle('hidden', !has); if (has) { el.firstChild.style.transform = `scaleX(${car.nos.toFixed(3)})`; el.classList.toggle('on', car.boosting); } }
+    hudNitro();
     elSpeed.textContent = Math.round(kmh(car));
     elGear.textContent = car.reversing ? 'R' : car.speed < 0.3 && car.throttle < 0.05 ? 'N' : String(car.gear);
     elDrift.classList.toggle('hidden', !drift.active);
