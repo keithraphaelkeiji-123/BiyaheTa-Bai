@@ -44,7 +44,7 @@ export async function run(o) {
   const actorSet = new Set(), skip = new Set();
   const isVis = (o3) => { for (let p = o3; p; p = p.parent) if (!p.visible) return false; return true; };
   // every material double-sided for the audit, so rays can tell inside (back face) from outside
-  scene.traverse((m) => { if (m.material) (Array.isArray(m.material) ? m.material : [m.material]).forEach((x) => (x.side = THREE.DoubleSide)); });
+  scene.traverse((m) => { if (m.material) (Array.isArray(m.material) ? m.material : [m.material]).forEach((x) => { if (x.userData.sheet === undefined) x.userData.sheet = x.side === THREE.DoubleSide; x.side = THREE.DoubleSide; }); });
   const pose = (id, f) => { const focus = world.update(id, f, cam, scene); scene.updateMatrixWorld(true); return focus; };
   // ---------- per frame: cards and camera ----------
   const ray = new THREE.Raycaster(); ray.near = 0; ray.far = 3;
@@ -106,7 +106,9 @@ export async function run(o) {
           const hit = ray.intersectObjects(solids, false).find((h) => h.object.visible && h.face);
           if (!hit) return;
           nW.copy(hit.face.normal).transformDirection(hit.object.matrixWorld);
-          if (nW.dot(dir) > 0.05) { back++; if (!what) what = label(hit); }
+          // a thin double-sided sheet (tent cloth) has no inside: its back only counts when it is within 1 m of the lens
+          const hm = Array.isArray(hit.object.material) ? hit.object.material[hit.face.materialIndex ?? 0] : hit.object.material;
+          if (nW.dot(dir) > 0.05 && !(hm?.userData.sheet && hit.distance > 1)) { back++; if (!what) what = label(hit); }
           if (i === 0) { ahead = hit.distance; if (hit.distance < 0.25) what = label(hit); }
         });
         if (back >= 4) issues.push({ sev: "FAIL", type: "camera-inside", shot, frames: [f, f], detail: back + "/6 rays hit back faces, inside " + what + ", camera [" + cam.position.toArray().map((x) => x.toFixed(2)) + "]" });

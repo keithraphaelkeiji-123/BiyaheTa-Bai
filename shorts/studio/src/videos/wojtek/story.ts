@@ -194,7 +194,7 @@ export const OFFICER13: V3 = Po(-11.2, QY, 1.0);
 export const BEAR13: V3 = Po(-13.0, QY, -0.4);
 const S13 = (f: number) => run([
   { f: 925, s: (g) => dolly(Po(-15.0, QY + 1.4, -3.4), Po(-11.6, QY + 1.5, 1.0), pushK(g, 925, 0.0025), { fov: 48, roll: 0.03 }) },
-  { f: 968, dur: 12, s: () => ({ pos: Po(-12.0, QY + 1.2, -2.9), look: Po(-13.0, QY + 1.2, -0.4), fov: 44, roll: -0.04 }) }], f);
+  { f: 968, dur: 12, s: (g) => dolly(Po(-12.0, QY + 1.2, -2.9), Po(-13.0, QY + 1.2, -0.4), pushK(g, 968, 0.0035), { fov: 44, roll: -0.04 }) }], f);
 // 14 the office tent: side two-shot across the desk
 const S14 = (f: number) => dolly(Rm(1, 1.5, 1.5, 3.3), Rm(1, -0.38, 0.9, -0.3), pushK(f, 1008, 0.0015), { fov: 54, roll: 0.02 });
 // 15 the pay book: top-down macro on the desk

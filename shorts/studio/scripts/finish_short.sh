@@ -5,7 +5,7 @@
 # <chunkdir>  local render chunks named c_<a>-<b>.mp4 (speed.mjs output)
 # helperdirs  chunks rendered on other machines; a helper chunk is copied in when newer
 # Steps: scene audit (fails fast, before any encode) -> chunk coverage/frame counts/staleness ->
-# concat -> lanczos 1080x1920, x264 CRF 18 slow, AAC 192k with a -1.5 dBFS limiter -> qa_check.
+# concat -> lanczos 1080x1920, x264 CRF 18 slow, AAC 192k with a true-peak limiter (oversampled 4x, about -1.4 dBTP) -> qa_check.
 # Only a PASS lands at <final.mp4>; otherwise the encode is kept as <final>_FAILED_QA.mp4, exit 1.
 # FORCE_STALE=1 accepts chunks older than the video's source (only when the change can't affect them).
 set -euo pipefail
@@ -55,7 +55,7 @@ TMP=${OUT%.mp4}_candidate.mp4
 ffmpeg -v error -y -f concat -safe 0 -i "$C/list.txt" -c copy "$QA/video_540.mp4"
 ffmpeg -v error -y -i "$QA/video_540.mp4" -i "$MIX" -map 0:v:0 -map 1:a:0 \
   -vf "setpts=N/(30*TB),scale=1080:1920:flags=lanczos" -r 30 -c:v libx264 -crf 18 -preset slow -pix_fmt yuv420p \
-  -af "alimiter=limit=0.84:level=disabled:attack=1:release=50" -c:a aac -b:a 192k -shortest "$TMP"
+  -af "aresample=192000,alimiter=limit=0.76:level=disabled:attack=1:release=50,aresample=48000" -c:a aac -b:a 192k -shortest "$TMP"
 # GitHub refuses files over 100 MB (the raw download link needs the file in git). Busy frames (thousands of
 # balloons, confetti) can push CRF 18 past that: then keep CRF 18 but cap the bitrate so it lands near 92 MB.
 SZ=$(stat -c %s "$TMP")
@@ -66,7 +66,7 @@ if [ "$SZ" -gt 95000000 ]; then
   ffmpeg -v error -y -i "$QA/video_540.mp4" -i "$MIX" -map 0:v:0 -map 1:a:0 \
     -vf "setpts=N/(30*TB),scale=1080:1920:flags=lanczos" -r 30 -c:v libx264 -crf 18 -maxrate ${KB}k -bufsize $((KB*2))k \
     -preset slow -pix_fmt yuv420p \
-    -af "alimiter=limit=0.84:level=disabled:attack=1:release=50" -c:a aac -b:a 192k -shortest "$TMP"
+    -af "aresample=192000,alimiter=limit=0.76:level=disabled:attack=1:release=50,aresample=48000" -c:a aac -b:a 192k -shortest "$TMP"
   echo "  now $(( $(stat -c %s "$TMP")/1000000 )) MB"
 fi
 
