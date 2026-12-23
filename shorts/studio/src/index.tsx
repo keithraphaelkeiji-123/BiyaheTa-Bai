@@ -33,6 +33,7 @@ import { ZanzibarShort, ZANZIBAR_FRAMES } from "./videos/zanzibar/Zanzibar";
 import { BalloonShort, BALLOON_FRAMES } from "./videos/balloon/Balloon";
 import { NortonShort, NORTON_FRAMES } from "./videos/norton/Norton";
 import { WojtekShort, WOJTEK_FRAMES } from "./videos/wojtek/Wojtek";
+import { TogoShort, TOGO_FRAMES } from "./videos/togo/Togo";
 import { SafariShort, SAFARI_FRAMES } from "./videos/safari/Safari";
 import { LaplandShort, LAPLAND_FRAMES } from "./videos/lapland/Lapland";
 import { PragueShort, PRAGUE_FRAMES } from "./videos/prague/Prague";
@@ -75,6 +76,7 @@ const Root: React.FC = () => (
       <Composition id="BalloonShort" component={BalloonShort} durationInFrames={BALLOON_FRAMES} fps={30} width={1080} height={1920} />
       <Composition id="NortonShort" component={NortonShort} durationInFrames={NORTON_FRAMES} fps={30} width={1080} height={1920} />
       <Composition id="WojtekShort" component={WojtekShort} durationInFrames={WOJTEK_FRAMES} fps={30} width={1080} height={1920} />
+      <Composition id="TogoShort" component={TogoShort} durationInFrames={TOGO_FRAMES} fps={30} width={1080} height={1920} />
       <Composition id="ZanzibarShort" component={ZanzibarShort} durationInFrames={ZANZIBAR_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="SafariShort" component={SafariShort} durationInFrames={SAFARI_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="LaplandShort" component={LaplandShort} durationInFrames={LAPLAND_FRAMES} fps={30} width={1080} height={1920} />
