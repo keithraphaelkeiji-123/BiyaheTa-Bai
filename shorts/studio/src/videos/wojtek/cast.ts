@@ -295,7 +295,7 @@ const blastDraw = (k: number) => (p: Pen) => {
   const g = p.g, r = 60 + 180 * Math.min(1, k * 2.5);
   const gr = g.createRadialGradient(250, 250, 10, 250, 250, r); gr.addColorStop(0, `rgba(255,250,220,${(1 - k).toFixed(3)})`); gr.addColorStop(0.4, `rgba(255,190,90,${(0.95 * (1 - k)).toFixed(3)})`); gr.addColorStop(1, "rgba(255,110,40,0)");
   g.fillStyle = gr; g.beginPath(); g.arc(250, 250, r, 0, 7); g.fill();
-  if (k < 0.5) fxBurst(p, k * 2, "#fff0b0", 9, 40, 240);
+  if (k > 0.05 && k < 0.5) fxBurst(p, k * 2, "#fff0b0", 9, 40, 240);
 };
 const flameDraw = (ph: number) => (p: Pen) => {
   const w = Math.sin(ph * 6.28);
@@ -342,7 +342,8 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
   };
   /** the bear: a card sized by distance like the people */
   const bear = (i: number, key: string, at: V3, o: BearOpts, sc = 1, withBlob = true) => {
-    const [x, y, z] = at;
+    // on the supply road he stands on its surface (top 0.06), not in it: his feet were cut flat
+    const x = at[0], z = at[2], y = s.set === "cass" && Math.abs(x - CASS[0]) < 3.2 ? Math.max(at[1], 0.075) : at[1];
     if (Math.hypot(cam.pos.x - x, cam.pos.z - z) < 1.0) return;
     const d = cam.pos.distanceTo(tmp.set(x, y + 1.2 * sc, z)) / sc, [w, h2, k] = tier(d);
     const oo: BearOpts = { blink: o.face === "sleep" ? 1 : lidAt(t, i), ...o };
@@ -616,9 +617,8 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     }
     case 27: {
       // the final image: on the knoll against the sun, he holds a shell like the badge; a soldier salutes
-      bear(1, "w", SUNSET_HILL, { pose: "shell", face: "smile", tilt: 0.04 * Math.sin(t * 1.5) });
-      P({ i: 1, o: PIOTR, key: "p", at: Cs(-5.3, 0, 42.0), fo: stand(ex<Expr>(t, [0, "proud"], [T_CORPORAL, "teary"]), { prop: t > T_CORPORAL - 0.4 ? "salute" : undefined, headTilt: -0.08 }) });
-      P({ i: 190, o: SOLD(2), key: "s2", at: Cs(-8.0, 0, 41.0), fo: stand("proud", { prop: t > T_WOJ3() - 0.2 ? "salute" : undefined, headTilt: -0.06 }) });
+      bear(1, "w", TT.add(SUNSET_HILL, 0, 0.04, 0), { pose: "shell", face: "smile", tilt: 0.04 * Math.sin(t * 1.5) });
+      P({ i: 1, o: PIOTR, key: "p", at: TT.add(SUNSET_HILL, 1.35, 0.03, 0.1), fo: stand(ex<Expr>(t, [0, "proud"], [T_CORPORAL, "teary"]), { prop: t > T_CORPORAL - 0.4 ? "salute" : undefined, headTilt: -0.08 }) });
       flyers(SUNSET_HILL[0] - 6, 14, SUNSET_HILL[2] + 40, 5, 12, "crow", 1.4);
       break;
     }

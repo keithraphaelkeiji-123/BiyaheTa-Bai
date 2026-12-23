@@ -101,7 +101,7 @@ export const SHOTS: ShotDef[] = [
   { id: 24, a: 1770, b: 1830, light: "day", set: "zoo", sunAz: 150, sunEl: 26, storm: 0.4 }, // over his shoulder: the old soldiers at the rail
   { id: 25, a: 1830, b: 1890, light: "day", set: "zoo", sunAz: 140, sunEl: 26, storm: 0.4 }, // he stands and answers them
   { id: 26, a: 1890, b: 1965, light: "night", set: "zoo", snow: 1 }, // 1963: snow on the empty enclosure, a beret on the rail
-  { id: 27, a: 1965, b: TOTAL, light: "golden", set: "cass", sunAz: 0, sunEl: 3 }, // the final image: his silhouette with a shell, a salute
+  { id: 27, a: 1965, b: TOTAL, light: "golden", set: "cass", sunAz: 0, sunEl: 11 }, // the final image: his silhouette with a shell, a salute
 ];
 export const XFADE: Record<number, number> = Object.fromEntries(SHOTS.slice(1).map((s) => [s.id, 6]));
 export const WHIP: number[] = SHOTS.slice(1).filter((s) => ![15, 25, 26, 27].includes(s.id)).map((s) => s.a);
@@ -188,13 +188,13 @@ const S10 = (f: number) => dolly(Rm(0, 0.7, 1.3, 1.4), Rm(0, 0.75, 0.45, -1.8), 
 // 11 "and grew": low, looking up at the soldier's hand on top of the bear's head
 const S11 = (f: number) => dolly(Cc(2.2, 0.55, 3.4), Cc(0.25, 1.45, 0), pushK(f, 750, 0.003), { fov: 50, roll: 0.04 });
 // 12 the troopship: high and wide over the quay, craning down along the gangway
-const S12 = (f: number) => crane(f, 807, 118, Po(-34, 16, -30), Po(-2, 5, 8), Po(-24, 5.0, -14), Po(-6, 4.0, 3), 54, 50, -0.02);
+const S12 = (f: number) => crane(f, 807, 118, Po(-34, 13, -23.5), Po(-4, 6, 8), Po(-24, 5.0, -14), Po(-6, 4.0, 3), 54, 50, -0.02);
 // 13 the gangway foot: the officer's palm; over the soldier's shoulder
 export const OFFICER13: V3 = Po(-11.2, QY, 1.0);
 export const BEAR13: V3 = Po(-13.0, QY, -0.4);
 const S13 = (f: number) => run([
   { f: 925, s: (g) => dolly(Po(-15.0, QY + 1.4, -3.4), Po(-11.6, QY + 1.5, 1.0), pushK(g, 925, 0.0025), { fov: 48, roll: 0.03 }) },
-  { f: 968, dur: 24, s: () => ({ pos: Po(-12.0, QY + 1.2, -2.9), look: Po(-13.0, QY + 1.2, -0.4), fov: 44, roll: -0.04 }) }], f);
+  { f: 968, dur: 12, s: () => ({ pos: Po(-12.0, QY + 1.2, -2.9), look: Po(-13.0, QY + 1.2, -0.4), fov: 44, roll: -0.04 }) }], f);
 // 14 the office tent: side two-shot across the desk
 const S14 = (f: number) => dolly(Rm(1, 1.5, 1.5, 3.3), Rm(1, -0.38, 0.9, -0.3), pushK(f, 1008, 0.0015), { fov: 54, roll: 0.02 });
 // 15 the pay book: top-down macro on the desk
@@ -228,7 +228,7 @@ const S25 = (f: number) => dolly(Zo(1.2, 1.8, 11.6), Zo(0.2, 1.2, 5.0), pushK(f,
 export const POSTZ: V3 = Zo(-1.6, 0, WALL_Z);
 const S26 = (f: number) => dolly(Zo(-0.4, 1.9, 10.8), add(POSTZ, 0, 1.45, 0), pushK(f, 1890, 0.003), { fov: 46, roll: 0.02 });
 // 27 the final image: low, a saluting soldier in the foreground, the bear on the knoll with a shell against the sun
-const S27 = (f: number) => crane(f, 1965, 165, add(SUNSET_HILL, 2.4, 0.7, -9), add(SUNSET_HILL, 0, 2.4, 0), add(SUNSET_HILL, 1.8, 0.9, -7.2), add(SUNSET_HILL, 0, 3.0, 0), 46, 44, 0.03);
+const S27 = (f: number) => crane(f, 1965, 165, add(SUNSET_HILL, 1.6, 1.0, -9.4), add(SUNSET_HILL, 0.6, 2.1, 0), add(SUNSET_HILL, 1.2, 1.1, -6.6), add(SUNSET_HILL, 0.6, 1.55, 0), 46, 44, 0.02);
 
 const CAMS: Record<number, Key[]> = Object.fromEntries([S1, S2, S3, S4, S5, S6, S7, S8, S9, S10, S11, S12, S13, S14, S15, S16, S17, S18, S19, S20, S21, S22, S23, S24, S25, S26, S27].map((S, i) => [i + 1, [{ f: SHOTS[i].a, s: S }]]));
 const KICKS: [number, number][] = [[0.15, 0.6], [1.85, 0.4], [T_BEAR, 0.4], [T_HIM, 0.5], [T_CRATES, 0.8], [T_PRIVATE - 0.4, 0.3]];
