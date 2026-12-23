@@ -24,7 +24,7 @@
 **Tests**
 
 - 61 logic tests and 31 browser tests pass on this machine. New: the songs, the five body shapes, the photos (and starting without them), the radio and the flames.
-- GitHub build: BUILDRESULT
+- GitHub build: passed (run 51307968449).
 
 **Not done / not checked**
 
