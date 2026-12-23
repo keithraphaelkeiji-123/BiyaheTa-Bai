@@ -1,0 +1,163 @@
+// DRIFT CITY logic tests. Run: node driftcity/tests/logic.test.mjs  (no packages needed)
+// These drive the car in numbers (no graphics) to prove the physics feels right, not just that it runs.
+import assert from 'node:assert';
+import { createVehicle, updateVehicle, collideCar, kmh } from '../web/js/core/vehicle.js';
+import { CARS, STARTER } from '../web/js/core/cars.js';
+
+let passed = 0, failed = 0;
+function test(name, fn) {
+  try { fn(); passed++; console.log('  ok   ' + name); } catch (e) { failed++; console.log('  FAIL ' + name + '\n       ' + e.message); }
+}
+console.log('DRIFT CITY logic tests');
+
+const spec = CARS[STARTER], dt = 1 / 60, flat = { heightAt: () => 0 };
+const cl = v => Math.max(-1, Math.min(1, v));
+/** drives a car for secs seconds; inp is an input object or a function (t, car) -> input */
+function drive(c, inp, secs, world = flat, each) {
+  for (let t = 0; t < secs; t += dt) {
+    updateVehicle(c, typeof inp === 'function' ? inp(t, c) : inp, dt, world);
+    if (each) each(t, c);
+  }
+  return c;
+}
+const car = (kmhStart = 0, gear = 1, s = spec) => { const c = createVehicle(s); c.vz = kmhStart / 3.6; c.gear = gear; return c; };
+const finite = c => [c.x, c.z, c.yaw, c.vx, c.vz, c.r, c.rpm, c.pitch, c.roll].every(Number.isFinite);
+
+test('the starter car exists and has sensible numbers', () => {
+  assert.ok(spec && spec.mass > 800 && spec.mass < 2000);
+  assert.ok(spec.wheelbase > 2 && spec.frontToCg < spec.wheelbase);
+  assert.strictEqual(spec.price, 0);
+});
+
+test('a parked car stays put (no creeping or twitching)', () => {
+  const c = drive(car(), {}, 5);
+  assert.ok(Math.hypot(c.x, c.z) < 0.01 && Math.abs(c.yaw) < 1e-4, `moved to ${c.x}, ${c.z}`);
+});
+
+test('0 to 100 km/h in 5.5 to 9 seconds (a light starter car)', () => {
+  let t100 = null;
+  drive(car(), { throttle: 1 }, 15, flat, (t, c) => { if (t100 === null && kmh(c) >= 100) t100 = t; });
+  assert.ok(t100 !== null && t100 > 5.5 && t100 < 9, `took ${t100}`);
+});
+
+test('top speed is 165 to 200 km/h and the gearbox reaches high gears', () => {
+  const c = drive(car(), { throttle: 1 }, 45);
+  assert.ok(kmh(c) > 165 && kmh(c) < 200, `${kmh(c)} km/h`);
+  assert.ok(c.gear >= 5, `gear ${c.gear}`);
+  assert.ok(c.rpm < spec.engine.redline * 1.02);
+});
+
+test('braking from 100 km/h stops in 30 to 45 metres and does not jump into reverse', () => {
+  let stop = null;
+  const c = drive(car(100, 4), { brake: 1 }, 3.0, flat, (t, k) => { if (stop === null && k.forward < 0.3) stop = k.z; });
+  assert.ok(stop !== null && stop > 30 && stop < 45, `stopped in ${stop} m`);
+  assert.ok(c.forward > -1, 'should not be reversing hard just after stopping');
+});
+
+test('holding S at a stop reverses; W brakes the reversing car', () => {
+  const c = drive(car(), { brake: 1 }, 3);
+  assert.ok(c.reversing && c.forward < -5, `forward ${c.forward}`);
+  drive(c, { throttle: 1 }, 1.2);
+  assert.ok(c.forward > -2, `still reversing at ${c.forward}`);
+});
+
+test('steering turns the right way: A (steer +1) turns left, D (steer -1) turns right', () => {
+  const l = drive(car(30, 2), { throttle: 0.3, steer: 1 }, 1);
+  const r = drive(car(30, 2), { throttle: 0.3, steer: -1 }, 1);
+  assert.ok(l.yaw > 0.2 && r.yaw < -0.2, `left ${l.yaw}, right ${r.yaw}`);
+  // forward is (sin yaw, cos yaw): seen from behind a car facing +z, +x is on the driver's left
+  assert.ok(l.x > 0 && r.x < 0);
+});
+
+test('normal corners grip: full steer at 50 and 100 km/h stays under 8 degrees of slide', () => {
+  for (const [v, g] of [[50, 3], [100, 4]]) {
+    let mx = 0;
+    const c = drive(car(v, g), (t, k) => ({ throttle: kmh(k) < v ? 0.6 : 0.3, steer: 1 }), 6, flat, (t, k) => { mx = Math.max(mx, Math.abs(k.slip)); });
+    assert.ok(mx < 8 / 57.3, `${v} km/h slid ${(mx * 57.3).toFixed(1)} deg`);
+    assert.ok(kmh(c) > v * 0.8, `${v} km/h corner bled speed to ${kmh(c)}`);
+    assert.ok(c.speed * Math.abs(c.r) / 9.81 > 0.6, 'should corner at over 0.6 g');
+  }
+});
+
+test('power oversteer: full throttle and full steer from 20 km/h kicks the rear out', () => {
+  let mx = 0;
+  drive(car(20, 1), { throttle: 1, steer: 1 }, 2.5, flat, (t, k) => { mx = Math.max(mx, Math.abs(k.slip)); });
+  assert.ok(mx > 25 / 57.3, `only ${(mx * 57.3).toFixed(0)} deg`);
+});
+
+test('handbrake + steer starts a drift that a player can hold for 4 seconds with throttle and countersteer', () => {
+  let held = 0, minK = 999;
+  const c = drive(car(55, 2), (t, k) => t < 0.4 ? { steer: 1, handbrake: true, throttle: 0.6 }
+    : { steer: cl(-0.7 + (k.slip + 0.5)), throttle: 1 }, 6, flat, (t, k) => {
+    if (t > 1.5) { if (Math.abs(k.slip) > 0.3 && Math.abs(k.slip) < 0.85) held += dt; minK = Math.min(minK, kmh(k)); }
+  });
+  assert.ok(held > 4, `held only ${held.toFixed(1)} s`);
+  assert.ok(minK > 35, `dropped to ${minK.toFixed(0)} km/h`);
+  assert.ok(finite(c));
+});
+
+test('the drift ends when the player straightens up and lifts', () => {
+  const c = drive(car(55, 2), (t, k) => t < 0.4 ? { steer: 1, handbrake: true, throttle: 0.6 }
+    : t < 3 ? { steer: cl(-0.7 + (k.slip + 0.5)), throttle: 1 } : { steer: cl(k.slip * 2), throttle: 0.2 }, 6);
+  assert.ok(Math.abs(c.slip) < 5 / 57.3, `still ${(c.slip * 57.3).toFixed(0)} deg sideways`);
+});
+
+test('overdoing it still loses the car (the drift assist helps, it does not cheat)', () => {
+  let mx = 0;
+  drive(car(60, 2), (t) => ({ steer: 1, handbrake: t < 0.6, throttle: 1 }), 4, flat, (t, k) => { mx = Math.max(mx, Math.abs(k.slip)); });
+  assert.ok(mx > 45 / 57.3, `only ${(mx * 57.3).toFixed(0)} deg`);
+  let mx0 = 0;
+  drive(car(60, 2, { ...spec, assist: 0 }), (t) => ({ steer: 1, handbrake: t < 0.6, throttle: 1 }), 4, flat, (t, k) => { mx0 = Math.max(mx0, Math.abs(k.slip)); });
+  assert.ok(mx0 > mx, 'without the assist it should spin further');
+});
+
+const wall = { x0: -50, x1: 50, z0: 30, z1: 32 };
+const walled = { heightAt: () => 0, collide: c => collideCar(c, () => [wall]) };
+test('crashing into a wall at 60 and 200 km/h: no passing through, a bounce, no broken numbers', () => {
+  for (const v of [60, 200]) {
+    let maxZ = -1e9, hit = 0;
+    const c = drive(car(v, v > 100 ? 6 : 3), { throttle: 1 }, 2.5, walled, (t, k) => { maxZ = Math.max(maxZ, k.z); hit = Math.max(hit, k.impact); });
+    assert.ok(maxZ < 30 - spec.width / 2 + 0.2, `${v}: centre reached ${maxZ}`);
+    assert.ok(hit > v / 3.6 * 0.5, `${v}: impact ${hit}`);
+    assert.ok(finite(c));
+  }
+});
+
+test('a glancing hit on a wall turns the car and keeps it moving along it', () => {
+  const side = { x0: 5, x1: 7, z0: -100, z1: 300 };
+  const c = createVehicle(spec, { yaw: 0.35 }); c.vx = Math.sin(0.35) * 22; c.vz = Math.cos(0.35) * 22; c.gear = 3;
+  drive(c, { throttle: 0.5 }, 3, { heightAt: () => 0, collide: k => collideCar(k, () => [side]) });
+  assert.ok(c.x < 5 - spec.width / 2 + 0.2, `x ${c.x}`);
+  assert.ok(c.vz > 8, `lost too much speed: ${c.vz}`);
+});
+
+test('round posts (lamp posts, trees) are solid too', () => {
+  const post = { x: 0, z: 20, r: 0.2 };
+  let minD = 1e9;
+  drive(car(50, 3), { throttle: 0.5 }, 3, { heightAt: () => 0, collide: k => collideCar(k, () => [post]) }, (t, k) => { minD = Math.min(minD, Math.hypot(k.x - post.x, k.z - post.z)); });
+  assert.ok(minD > spec.width / 2 + 0.1, `centre came within ${minD}`);
+});
+
+test('the car rides up a curb (height follows the ground)', () => {
+  const curb = { heightAt: (x, z) => (z > 10 ? 0.15 : 0) };
+  const c = drive(car(20, 2), { throttle: 0.2 }, 2, curb);
+  assert.ok(Math.abs(c.y - 0.15) < 0.02, `y ${c.y}`);
+});
+
+test('the body dips under braking and leans in corners (for the suspension look)', () => {
+  let minPitch = 0;
+  drive(car(80, 3), { brake: 1 }, 0.6, flat, (t, k) => { minPitch = Math.max(minPitch, k.pitch); });
+  let roll = 0;
+  drive(car(60, 3), { throttle: 0.4, steer: 1 }, 1.5, flat, (t, k) => { roll = Math.max(roll, Math.abs(k.roll)); });
+  assert.ok(minPitch > 0.005, `pitch ${minPitch}`);
+  assert.ok(roll > 0.005, `roll ${roll}`);
+});
+
+test('a huge frame (tab was hidden) does not explode the physics', () => {
+  const c = car(80, 3);
+  updateVehicle(c, { throttle: 1, steer: 1 }, 5, flat);
+  assert.ok(finite(c) && c.speed < 40);
+});
+
+console.log(`\n${passed} passed, ${failed} failed`);
+if (failed) process.exitCode = 1;
