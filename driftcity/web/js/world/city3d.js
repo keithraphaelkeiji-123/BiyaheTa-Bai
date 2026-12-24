@@ -239,7 +239,7 @@ export function buildCity(scene, city, T, quality) {
   /** night (0..1): lit windows and shop fronts, street lamps and the pools of light under them */
   function setNight(n) {
     uGlow.value = n; nightRoad(quality, asphalt, n);
-    for (const m of windowMats) m.emissiveIntensity = n * 1.6;
+    for (const m of windowMats) m.emissiveIntensity = n * (quality ? 1.6 : 1.25);
     shopMat.emissiveIntensity = n * 1.1;
     props.setLamps(n);
   }

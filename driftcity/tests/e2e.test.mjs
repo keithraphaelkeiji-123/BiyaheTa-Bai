@@ -43,6 +43,7 @@ async function open(opts = {}) {
   page.on('pageerror', e => page.errors.push(e.message));
   page.on('console', m => { if (m.type() === 'error') page.errors.push(m.text()); });
   page.on('request', r => page.requests.push(r.url()));
+  if (!opts.lesson) await page.addInitScript(() => { window.__DC_NO_LESSON = true; });
   await page.addInitScript(s => { if (!localStorage.getItem('driftcity.settings')) localStorage.setItem('driftcity.settings', JSON.stringify(s)); }, { quality: 0, scale: 0.5, traffic: false, weather: 'rain', ...(opts.settings || {}) });
   await page.goto(URL);
   await page.waitForFunction(() => window.__DC && (window.__DC.state === 'title' || window.__DC.errors.length), null, { timeout: 180000 });
@@ -175,12 +176,12 @@ await test('phone in landscape: touch buttons drive the car and every menu fits 
   assert.strictEqual(await page.evaluate(() => window.__DC.quality), 0, 'phones pick low or medium graphics');
   const fits = async (sel, box = '.menu') => { const b = await page.locator(sel + ' ' + box).boundingBox(); return b && b.y >= 0 && b.y + b.height <= 390 && b.x >= 0 && b.x + b.width <= 844; };
   await page.tap('#btnDrive'); assert.ok(await fits('#play', '.page')); await page.tap('#playGo');
-  assert.ok(await page.isVisible('#tGas') && await page.isVisible('#tLeft') && await page.isVisible('#tHand'));
+  assert.ok(await page.isVisible('#tGas') && await page.isVisible('#tPad') && await page.isHidden('#tLeft') && await page.isVisible('#tHand'));
   await page.dispatchEvent('#tGas', 'pointerdown', { pointerId: 3, pointerType: 'touch' });
-  await page.dispatchEvent('#tLeft', 'pointerdown', { pointerId: 4, pointerType: 'touch' });
+  await page.dispatchEvent('#tPad', 'pointerdown', { pointerId: 4, pointerType: 'touch', clientX: 150, clientY: 330 }); await page.dispatchEvent('#tPad', 'pointermove', { pointerId: 4, pointerType: 'touch', clientX: 90, clientY: 330 });
   await until(page, () => window.__DC.car.speed > 5 && window.__DC.car.yaw > 0.05);
   await page.dispatchEvent('#tGas', 'pointerup', { pointerId: 3, pointerType: 'touch' });
-  await page.dispatchEvent('#tLeft', 'pointerup', { pointerId: 4, pointerType: 'touch' });
+  await page.dispatchEvent('#tPad', 'pointerup', { pointerId: 4, pointerType: 'touch' }); assert.strictEqual(await page.evaluate(() => window.__DC.input.read().steer), 0, 'letting go straightens the wheels');
   await page.tap('#tCam'); assert.strictEqual(await page.evaluate(() => window.__DC.cams.view), 'cockpit');
   await page.tap('#tPause'); assert.ok(await fits('#pause'));
   await page.tap('#btnSettingsPause'); assert.ok(await fits('#settings'));
@@ -644,6 +645,23 @@ await test('mountain: fast travel to the summit, the car and camera stand on the
   await until(page, () => window.__DC.car.climb < -0.03 && window.__DC.model.root.rotation.x > 0.03);
   const y = await page.evaluate(() => window.__DC.car.y); await until(page, y => window.__DC.car.y < y - 1, y); assert.ok(await page.evaluate(() => { const D = window.__DC, p = D.camera.position; return p.y > D.city.heightAt(p.x, p.z) + 0.5; }));
   assert.ok(await page.evaluate(() => window.__DC.renderer.info.render.triangles) < 420000);
+  assert.deepStrictEqual(page.errors, []);
+});
+
+await test('phone: the first-drive lesson shows once and can be skipped; arrows, auto gas and tilt switch over', async () => {
+  const { ctx, page } = await open({ viewport: { width: 844, height: 390 }, touch: true, lesson: true });
+  await page.tap('#btnDrive'); await page.tap('#playGo'); assert.ok(await page.isVisible('#lesson')); assert.ok((await page.textContent('#lesText')).includes('tall pedal'));
+  const box = await page.locator('#lesson').boundingBox(); assert.ok(box.x > 0 && box.x + box.width < 844);
+  await page.evaluate(() => { window.__DC.car.vz = 13; }); await until(page, () => window.__DC.lesson.step === 1); assert.ok((await page.textContent('#lesText')).includes('thumb'));
+  await page.tap('#lesSkip'); assert.ok(await page.isHidden('#lesson')); assert.strictEqual(await page.evaluate(() => JSON.parse(localStorage.getItem('driftcity.save')).lesson), true);
+  await page.tap('#tPause'); await page.tap('#btnSettingsPause'); await page.tap('.tabList [data-tab=controls]'); await page.tap('#setSteering [data-v=buttons]'); await page.tap('#setAutoGas'); await page.tap('#btnSetDone'); await page.tap('#btnResume');
+  assert.ok(await page.isVisible('#tLeft') && await page.isHidden('#tPad')); assert.strictEqual(await page.evaluate(() => window.__DC.input.read().throttle), 1);
+  // tilting: not allowed here first, so it goes back to the slider; then allowed, and the phone reports how it is held
+  await page.tap('#tPause'); await page.tap('#btnSettingsPause'); await page.tap('.tabList [data-tab=controls]'); await page.tap('#setSteering [data-v=tilt]'); await until(page, () => window.__DC.settings.steering === 'slider');
+  await ctx.grantPermissions(['accelerometer', 'gyroscope', 'magnetometer']);
+  await page.evaluate(() => { window.__t = setInterval(() => dispatchEvent(new DeviceOrientationEvent('deviceorientation', { beta: 20, gamma: 0, alpha: 0 })), 50); });
+  await page.tap('#setSteering [data-v=tilt]');
+  await until(page, () => window.__DC.input.read().steer < -0.5); assert.ok(await page.evaluate(() => document.getElementById('tLeft').classList.contains('hidden')));
   assert.deepStrictEqual(page.errors, []);
 });
 

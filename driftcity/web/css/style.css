@@ -248,3 +248,20 @@ button.blue { background: linear-gradient(180deg, #2f7bff, #1553d8); border-colo
 
 /* phones: no blurred glass behind the menus (it is slow there) */
 body.touch .screen { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+
+/* thumb slider: touch down anywhere in the area, then slide left or right */
+#tPad { position: absolute; left: 0; bottom: 0; width: 42vw; height: 52vh; pointer-events: auto; touch-action: none; }
+#tPad .rail, #tKnob { position: absolute; left: var(--x, calc(max(4vw, env(safe-area-inset-left)) + 15vw)); bottom: 5vh; transform: translate(-50%, 0); border-radius: 60px; pointer-events: none; }
+#tPad .rail { width: calc(clamp(88px, 17vw, 190px) + 22vh); height: clamp(56px, 19vh, 86px); background: rgba(14, 12, 24, .42); border: 2px solid rgba(255, 255, 255, .35); }
+#tKnob { bottom: calc(5vh + clamp(56px, 19vh, 86px) / 2); width: clamp(56px, 19vh, 86px); height: clamp(56px, 19vh, 86px); transform: translate(-50%, -50%); margin-bottom: calc(clamp(56px, 19vh, 86px) * -1); background: linear-gradient(160deg, #ff5fb8, #7a5bff); border: 2px solid #fff; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 16px #ff3fa480; }
+#tKnob svg { width: 60%; } #tPad:not(.down) { opacity: .8; }
+body:not(.touch) .touchOnly { display: none; }
+/* the first-drive lesson */
+#lesson { position: absolute; left: 50%; top: 13vh; transform: translateX(-50%); display: flex; align-items: center; gap: 14px; padding: 8px 10px 8px 16px; border-radius: 10px; background: linear-gradient(100deg, #14183cf2, #2a1248f2); border: 1px solid #ff7ac8; box-shadow: 0 0 24px #ff3fa455; max-width: 62vw; pointer-events: auto; z-index: 3; }
+#lesson small { color: #ff8acb; font-weight: 800; font-size: 15px; } #lesson b { display: block; font-size: clamp(18px, 5.6vh, 26px); font-style: italic; line-height: 1; color: #ffe14a; } #lesson span { font-size: clamp(14px, 4vh, 18px); font-weight: 600; } #lesson button { padding: 6px 12px; font-size: 13px; background: #ffffff18; border-color: #ffffff40; }
+#lesson.pop { animation: lesPop .35s ease-out; } @keyframes lesPop { 0% { transform: translateX(-50%) scale(.8); opacity: 0; } 60% { transform: translateX(-50%) scale(1.05); } 100% { transform: translateX(-50%); opacity: 1; } }
+/* the drift word heats up */
+#drift.pop { animation: driftPop .3s ease-out; } @keyframes driftPop { 0% { transform: rotate(-6deg) scale(1.45); } 100% { transform: rotate(-6deg) scale(1); } }
+#drift[data-heat="1"] .word, #drift[data-heat="2"] .word { color: #ff9a2a; } #drift[data-heat="3"] .word { color: #ff5a3a; } #drift[data-heat="4"] .word { color: #ff3fa4; } #drift[data-heat="5"] .word { color: #7af0ff; text-shadow: 0 0 22px #20d8ff; }
+/* speed streaks at the edges (Low graphics; the other levels blur the picture for real) */
+#rush { position: fixed; inset: -8%; pointer-events: none; opacity: 0; z-index: 9; background: repeating-conic-gradient(from 0deg at 50% 46%, #ffffff00 0deg 2.1deg, #ffffff55 2.5deg 2.7deg, #ffffff00 3.1deg 5.3deg); -webkit-mask-image: radial-gradient(ellipse at 50% 46%, #0000 52%, #000 90%); mask-image: radial-gradient(ellipse at 50% 46%, #0000 52%, #000 90%); }

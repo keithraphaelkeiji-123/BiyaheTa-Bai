@@ -48,7 +48,7 @@ Later stages add an Android app.
 |---|---|---|---|
 | Gas | W or ↑ | GAS | right trigger |
 | Brake / reverse (hold when stopped) | S or ↓ | BRAKE | left trigger |
-| Steer | A D or ← → | ◀ ▶ | left stick |
+| Steer | A D or ← → | slide your left thumb (or arrows, or tilt) | left stick |
 | Handbrake | SPACE | HAND BRAKE | A or X |
 | Change camera | C (or V) | 🎥 | Y |
 | Start the event you stopped at | E or Enter | START | B |
@@ -117,6 +117,8 @@ driftcity/
     js/core/cars.js         car data (the Rondo S2: mass, engine, gears, tyres...)
     js/core/city.js         the city plan: blocks, roads, buildings, props, colliders, ground height, reset spots
     js/core/input.js        keyboard, touch and game controller
+    js/core/touch-steer.js  thumb slider and tilt steering (tested in Node)
+    js/core/lesson.js       the first-drive lesson
     js/core/audio.js        engine, tyre squeal, wind and crash sounds made in code
     js/core/settings.js     settings saved in the browser; graphics level picker
     js/core/rng.js          seeded random numbers (the city is the same every time)

@@ -29,6 +29,8 @@ import { engineLoop, blend, ENGINES, ANCHORS, CYCLES } from '../web/js/core/engi
 import { rangeOf } from '../web/js/world/near.js';
 import { applyLook } from '../web/js/ui/photo.js';
 import { mountain, PASS, SUMMIT } from '../web/js/core/mountain.js';
+import { createLesson, updateLesson, lessonText, STEPS } from '../web/js/core/lesson.js';
+import { sliderSteer, tiltSteer } from '../web/js/core/touch-steer.js';
 import { rng } from '../web/js/core/rng.js';
 import { driveEvent } from './bot.mjs';
 
@@ -789,6 +791,23 @@ test('mountain: rails hold a car at 100 km/h; R puts you back in your lane facin
   for (let s = 100; s < 1700; s += 80) for (const side of [-1, 1]) { const p = pass.at(s), c = createVehicle({ ...CARS.raiden, assist: 1 }, { x: p.x, z: p.z, yaw: p.yaw + side * 0.7 }); c.vx = Math.sin(c.yaw) * 28; c.vz = Math.cos(c.yaw) * 28; for (let i = 0; i < 90; i++) updateVehicle(c, { throttle: 1 }, 1 / 60, W); const n = pass.nearest(c.x, c.z, true); assert.ok(n.dist < PASS.W / 2 + 1.6 || pass.onSummit(c.x, c.z), `through the rail at ${s}`); }
   for (const s of [60, 700, 1500]) for (const dir of [1, -1]) { const p = pass.at(s, 4), yaw = dir > 0 ? p.yaw + 0.5 : p.yaw + Math.PI - 0.5, r = worldSpot(world7, p.x, p.z, yaw), n = pass.nearest(r.x, r.z); assert.ok(n.dist < 3 && Math.cos(r.yaw - (dir > 0 ? p.yaw : p.yaw + Math.PI)) > 0.9 && n.d * dir < 0); }
   for (const id of ['climb', 'touge']) assert.strictEqual(driveEvent(eventById(id), CARS.rondo, world7).hits, 0, id);
+});
+
+// ---------- version 0.13: steering by thumb and tilt, the first lesson ----------
+test('thumb slider: right is right, gentle in the middle, full at the end, never more', () => {
+  assert.strictEqual(sliderSteer(0, 70), 0); assert.ok(sliderSteer(35, 70) < -0.3 && sliderSteer(35, 70) > -0.5); assert.strictEqual(sliderSteer(70, 70), -1); assert.strictEqual(sliderSteer(-500, 70), 1);
+});
+test('tilt: right side down steers right, whichever way round the phone is held; a steady hand drives straight', () => {
+  assert.ok(tiltSteer(20, 0, 90) < -0.6 && tiltSteer(-20, 0, 90) > 0.6); assert.ok(tiltSteer(20, 0, 270) > 0.6 && tiltSteer(20, 0, -90) > 0.6); assert.strictEqual(tiltSteer(1, 0, 90), 0); assert.strictEqual(tiltSteer(80, 0, 90), -1);
+  assert.ok(Math.abs(tiltSteer(160, 0, 90) - tiltSteer(20, 0, 90)) < 1e-9, 'no jump when the phone is held upright'); assert.ok(tiltSteer(0, 20, 0) < -0.6 && tiltSteer(0, 20, 180) > 0.6, 'tablets');
+});
+test('the first lesson: each step needs the real thing, in order, and the texts fit how you steer', () => {
+  const l = createLesson(), quiet = { active: false, points: 0 }, car = { speed: 0, yaw: 0, slip: 0, handbrake: false };
+  const step = (c, d = quiet, banked = 0) => updateLesson(l, Object.assign(car, c), d, banked, 0.1);
+  assert.ok(!step({})); assert.ok(step({ speed: 12 })); step({ yaw: 0 }); assert.ok(!step({ yaw: 0.5 })); step({ yaw: 1 }); assert.ok(step({ yaw: 1.5 }));
+  assert.ok(!step({ slip: 0.4 }), 'without the handbrake it does not count'); let done = false; for (let i = 0; i < 4 && !done; i++) done = step({ handbrake: true }); assert.ok(done);
+  assert.ok(!step({}, { active: true, points: 900 }), 'points must be banked'); assert.ok(step({}, quiet, 320)); assert.ok(l.done && l.step === STEPS.length); assert.ok(!step({}));
+  assert.ok(lessonText(1, true, 'tilt')[1].includes('Tilt') && lessonText(1, true, 'buttons')[1].includes('arrows') && lessonText(1, false)[1].includes('A and D') && lessonText(0, true, 'slider', true)[1].includes('by itself'));
 });
 
 console.log(`\n${passed} passed, ${failed} failed`);

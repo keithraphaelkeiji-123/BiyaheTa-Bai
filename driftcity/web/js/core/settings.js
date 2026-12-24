@@ -1,6 +1,6 @@
 // DRIFT CITY: settings, kept in the browser (localStorage). Bad or missing values fall back to defaults.
 import { WEATHER_MODES } from './weather.js';
-export const DEFAULTS = { quality: 'auto', effects: true, sound: true, music: true, musicVolume: 0.5, volume: 0.8, view: 'chase', assist: true, time: 'night', minimap: true, scale: 1, fps: 0, showFps: false, weather: 'auto', traffic: true, shadows: 'auto', distance: 'normal', shake: true, damage: 'full' };
+export const DEFAULTS = { quality: 'auto', effects: true, sound: true, music: true, musicVolume: 0.5, volume: 0.8, view: 'chase', assist: true, time: 'night', minimap: true, scale: 1, fps: 0, showFps: false, weather: 'auto', traffic: true, shadows: 'auto', distance: 'normal', shake: true, damage: 'full', steering: 'slider', autoGas: false, vibrate: true };
 export const QUALITY_NAMES = ['Low', 'Medium', 'High', 'Ultra'];
 const KEY = 'driftcity.settings';
 
@@ -8,7 +8,7 @@ export function cleanSettings(s) {
   const o = { ...DEFAULTS };
   if (!s || typeof s !== 'object') return o;
   if (['auto', 0, 1, 2, 3].includes(s.quality)) o.quality = s.quality;
-  for (const k of ['effects', 'sound', 'music', 'assist', 'minimap', 'showFps', 'traffic', 'shake']) if (typeof s[k] === 'boolean') o[k] = s[k];
+  for (const k of ['effects', 'sound', 'music', 'assist', 'minimap', 'showFps', 'traffic', 'shake', 'autoGas', 'vibrate']) if (typeof s[k] === 'boolean') o[k] = s[k];
   if (typeof s.scale === 'number' && s.scale >= 0.5 && s.scale <= 1) o.scale = s.scale;
   if ([0, 30, 60].includes(s.fps)) o.fps = s.fps;
   if (['cycle', 'morning', 'noon', 'sunset', 'night'].includes(s.time)) o.time = s.time;
@@ -17,6 +17,7 @@ export function cleanSettings(s) {
   if (typeof s.musicVolume === 'number' && s.musicVolume >= 0 && s.musicVolume <= 1) o.musicVolume = s.musicVolume;
   if (typeof s.volume === 'number' && s.volume >= 0 && s.volume <= 1) o.volume = s.volume;
   if (['auto', 'off', 'low', 'high'].includes(s.shadows)) o.shadows = s.shadows;
+  if (['slider', 'buttons', 'tilt'].includes(s.steering)) o.steering = s.steering;
   if (['full', 'looks', 'off'].includes(s.damage)) o.damage = s.damage;
   if (['near', 'normal', 'far'].includes(s.distance)) o.distance = s.distance;
   if (['chase', 'cockpit'].includes(s.view)) o.view = s.view;

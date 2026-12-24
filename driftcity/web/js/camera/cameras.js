@@ -48,7 +48,8 @@ export function createCameras(camera, model, city, opts = {}) {
         camera.position.copy(pos);
         look.set(c.x + fx * 2.2, c.y + 0.85 + tilt * 2.2, c.z + fz * 2.2);
         camera.lookAt(look);
-        fov += (60 + vk * 14 - fov) * Math.min(1, dt * 3);
+        // a slide or the nitro opens the view a little: it feels faster
+        fov += (60 + vk * 14 + Math.min(5, Math.abs(c.slip) * 8) * Math.min(1, speed / 12) + (c.boosting ? 7 : 0) - fov) * Math.min(1, dt * 3);
         camera.near = 0.1;
       } else {
         // cockpit: eye point in the car, carried with the body's pitch and roll

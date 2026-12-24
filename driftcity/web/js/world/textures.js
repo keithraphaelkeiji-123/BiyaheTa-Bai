@@ -36,6 +36,22 @@ function lay(g, im, w, h, n, m = n, mode = 'source-over', alpha = 1) {
   g.restore(); return true;
 }
 
+/** a lit room seen through a window: a lamp's glow, curtains, and someone or something in it */
+function paintRoom(g, rand, x, y, w, h, warm, mull) {
+  g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip();
+  const [hi, mid, lo] = warm ? ['#ffd78a', '#c9833c', '#4a2614'] : ['#cfe6ff', '#6f93c4', '#22324e'], lx = x + w * (0.25 + rand() * 0.5), r = g.createRadialGradient(lx, y + h * 0.2, 0, lx, y + h * 0.2, Math.max(w, h) * 0.95);
+  r.addColorStop(0, hi); r.addColorStop(0.45, mid); r.addColorStop(1, lo); g.fillStyle = r; g.fillRect(x, y, w, h);
+  g.fillStyle = '#fff6df'; g.fillRect(lx - w * 0.05, y, w * 0.1, h * 0.09);                       // the lamp
+  const k = rand(), dark = warm ? '#2a140c' : '#101a2c'; g.fillStyle = dark;
+  if (k < 0.3) { const p = x + w * (0.25 + rand() * 0.5), s = h * 0.13; g.beginPath(); g.arc(p, y + h * 0.5, s, 0, 7); g.fill(); g.beginPath(); g.ellipse(p, y + h * 1.02, s * 2, h * 0.42, 0, 0, 7); g.fill(); }   // someone
+  else if (k < 0.55) { g.fillRect(x + w * 0.1, y + h * 0.42, w * 0.34, h); for (let q = 0; q < 3; q++) { g.fillStyle = ['#8a4a3a', '#3a6a7a', '#7a6a3a'][q]; g.fillRect(x + w * (0.13 + q * 0.1), y + h * 0.5, w * 0.07, h * 0.18); } }   // a shelf
+  else if (k < 0.75) { g.fillRect(x + w * 0.6, y + h * 0.72, w * 0.16, h); g.fillStyle = '#2c5a34'; g.beginPath(); g.ellipse(x + w * 0.68, y + h * 0.58, w * 0.17, h * 0.2, 0, 0, 7); g.fill(); }   // a plant
+  if (rand() < 0.6) { g.fillStyle = warm ? 'rgba(150,60,50,0.75)' : 'rgba(70,90,140,0.75)'; const c = w * (0.1 + rand() * 0.14); g.fillRect(x, y, c, h); g.fillRect(x + w - c, y, c, h); }   // curtains
+  else if (rand() < 0.5) { g.fillStyle = 'rgba(30,20,20,0.45)'; for (let q = 0; q < 7; q++) g.fillRect(x, y + h * q * 0.07, w, h * 0.03); }   // a blind, half down
+  g.fillStyle = 'rgba(10,8,12,0.9)'; for (let m = 1; m <= mull; m++) g.fillRect(x + w * m / (mull + 1) - 0.75, y, 1.5, h);
+  g.restore();
+}
+
 export function makeTextures(quality, P = {}) {
   const rand = rng(11), aniso = quality >= 2 ? 8 : quality >= 1 ? 4 : 1;
   const T = {};
@@ -118,7 +134,7 @@ export function makeTextures(quality, P = {}) {
   T.facade = {}; T.facadeRough = {}; T.facadeLit = {}; T.facadeBump = {};
   for (const [name, f] of Object.entries(FACADES)) {
     const S = quality >= 2 ? 512 : 256, bay = S / 4;
-    const K = quality >= 1 ? 2 : 1, [c, g] = canvas(S * K), [r, rg] = canvas(S), [lc, lg] = canvas(S);
+    const K = quality >= 1 ? 2 : 1, [c, g] = canvas(S * K), [r, rg] = canvas(S), [lc, lg] = canvas(quality ? S : S * 2); if (!quality) lg.scale(2, 2);
     g.scale(K, K);   // (the colour picture is twice as sharp as the others: bricks are small)
     g.fillStyle = f.wall; g.fillRect(0, 0, S, S);
     lg.fillStyle = '#000'; lg.fillRect(0, 0, S, S);   // night: which windows have their lights on
@@ -155,8 +171,8 @@ export function makeTextures(quality, P = {}) {
       if (rand() < (name === 'glass' ? 0.45 : 0.36)) {
         const warm = rand() < 0.75;
         lg.fillStyle = warm ? `rgb(255,${200 + (rand() * 30 | 0)},${120 + (rand() * 40 | 0)})` : 'rgb(190,215,255)';
-        lg.fillRect(wx + 1, wy + 1, ww - 2, wh - 2);
-        lg.fillStyle = 'rgba(0,0,0,0.35)'; lg.fillRect(wx + 1, wy + 1, ww - 2, wh * 0.25);   // a darker top: ceiling
+        if (!quality) paintRoom(lg, rand, wx + 1, wy + 1, ww - 2, wh - 2, warm, f.mull);   // Low has no 3D rooms: a small painted one instead
+        else { lg.fillRect(wx + 1, wy + 1, ww - 2, wh - 2); lg.fillStyle = 'rgba(0,0,0,0.35)'; lg.fillRect(wx + 1, wy + 1, ww - 2, wh * 0.25); }   // a darker top: ceiling
       }
     }
     T.facade[name] = tex(c, { aniso });

@@ -1,5 +1,29 @@
 # DRIFT CITY changelog (newest first)
 
+## 0.13 — Easier to steer, harder hits
+
+**What changed**
+
+- **Game: smooth steering on phones.** The two arrow buttons are replaced by a thumb slider: touch the left side of the screen and slide. A small slide is a small turn, so you can hold a drift. Settings > Controls also has the old arrows, and tilting the phone.
+- **Game: auto gas** (Settings > Controls, off at first): the car accelerates by itself, so you only steer, brake and drift.
+- **Game: a first-drive lesson** for new players: gas, turn, slide, bank your points. It pays $1,000 and can be skipped. It shows once.
+- **Game: drifts feel better.** The word over your score grows with the drift (DRIFT!, NICE!, GREAT!, AWESOME!, INSANE!, LEGENDARY!), it jumps with a sound when the multiplier goes up, and the view opens a little when you slide or use nitro.
+- **Game: crashes feel heavier.** Time slows for a blink in a big crash, and the phone buzzes (can be turned off; iPhones do not let web pages vibrate).
+- **Look, Low graphics:** lit windows show small painted rooms with lamps, curtains, shelves, plants and people, instead of flat yellow blocks. Speed streaks at the edges when you go really fast.
+
+**Bugs found and fixed**
+
+- Found while building this, before release: tilt steering would have jumped to the other side when the phone is held upright, and would not have worked on tablets that are sideways by nature. Switching steering quickly could have left tilting on.
+
+**Tests**
+
+- 82 logic tests pass on this machine; the full run of all 41 browser tests was still going when this was committed. New: slider, tilt, the lesson, auto gas, and falling back to the slider when tilting is not allowed.
+- GitHub build: see the end of this entry.
+
+**Not done or not checked**
+
+- Not tried on a real phone: how the slider and tilting feel, vibration, and speed. Tilting was tested with made-up sensor values.
+
 ## 0.12 — The mountain, and a sharp, smooth game on phones
 
 **What changed**

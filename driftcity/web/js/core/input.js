@@ -2,6 +2,7 @@
 // on-screen touch buttons (phones and tablets, several fingers at once) and a game controller if one is
 // plugged in (right trigger gas, left trigger brake, stick to steer, A/X handbrake, Y camera, Start pause).
 // While a menu is open the keys belong to the menu (Space presses a button, arrows move a slider).
+import { sliderSteer, tiltSteer } from './touch-steer.js';
 export function createInput(onAction, driving = () => true) {
   const keys = new Set();
   const touch = { left: false, right: false, gas: false, brake: false, hand: false, nitro: false };
@@ -26,9 +27,31 @@ export function createInput(onAction, driving = () => true) {
   }
   function bindTap(el, action) { el.addEventListener('pointerdown', e => { e.preventDefault(); onAction(action); }); }
 
+  // ---- smooth steering on phones: a thumb slider (touch down anywhere in the area, then slide) or tilting ----
+  let smooth = 0, tilt = null, tiltTry = 0;
+  const reach = () => Math.max(44, Math.min(95, innerWidth * 0.085));
+  function bindSlider(area, knob) {
+    let id = null, x0 = 0;
+    const move = e => { if (e.pointerId !== id) return; const dx = e.clientX - x0, r = reach(); smooth = sliderSteer(dx, r); knob.style.transform = `translate(calc(-50% + ${Math.max(-r, Math.min(r, dx))}px), -50%)`; };
+    const off = e => { if (e.pointerId !== id) return; id = null; smooth = 0; area.classList.remove('down'); knob.style.transform = ''; area.style.removeProperty('--x'); };
+    area.addEventListener('pointerdown', e => { e.preventDefault(); if (id !== null) return; id = e.pointerId; x0 = e.clientX; smooth = 0; area.classList.add('down'); area.style.setProperty('--x', e.clientX - area.getBoundingClientRect().left + 'px'); try { area.setPointerCapture(id); } catch (err) { /* ok */ } });
+    area.addEventListener('pointermove', move); for (const n of ['pointerup', 'pointercancel', 'lostpointercapture']) area.addEventListener(n, off); area.addEventListener('contextmenu', e => e.preventDefault());
+  }
+  const onTilt = e => { if (e.beta !== null) tilt = tiltSteer(e.beta, e.gamma || 0, screen.orientation ? screen.orientation.angle : window.orientation ?? 90); };
+  /** starts or stops tilt steering. Resolves false if this phone or page does not allow it (iPhones ask first) */
+  async function useTilt(on) {
+    const me = ++tiltTry; removeEventListener('deviceorientation', onTilt); tilt = null; if (!on) return true;
+    if (typeof DeviceOrientationEvent === 'undefined') return false;
+    try { if (DeviceOrientationEvent.requestPermission && await DeviceOrientationEvent.requestPermission() !== 'granted') return false; } catch (e) { return false; }
+    if (me !== tiltTry) return true;   // changed again meanwhile
+    addEventListener('deviceorientation', onTilt);
+    for (let i = 0; i < 20 && tilt === null; i++) { await new Promise(r => setTimeout(r, 100)); if (me !== tiltTry) return true; }
+    return tilt !== null;
+  }
+
   let padPrev = {};
   const api = {
-    touch, bindHold, bindTap,
+    touch, bindHold, bindTap, bindSlider, useTilt, autoGas: false,
     /** controller buttons that do something once (pause, camera ...): every frame, also in menus */
     poll() {
       for (const p of navigator.getGamepads ? navigator.getGamepads() : []) {
@@ -44,6 +67,8 @@ export function createInput(onAction, driving = () => true) {
       let throttle = (keys.has('gas') || touch.gas) ? 1 : 0;
       let brake = (keys.has('brake') || touch.brake) ? 1 : 0;
       let steer = ((keys.has('left') || touch.left) ? 1 : 0) - ((keys.has('right') || touch.right) ? 1 : 0);
+      if (!steer) steer = smooth || tilt || 0;
+      if (api.autoGas && !brake) throttle = 1;
       let handbrake = keys.has('hand') || touch.hand;
       let nitro = keys.has('nitro') || touch.nitro;
       const pads = navigator.getGamepads ? navigator.getGamepads() : [];
@@ -59,7 +84,7 @@ export function createInput(onAction, driving = () => true) {
       }
       return { throttle, brake, steer, handbrake, nitro };
     },
-    clear() { keys.clear(); for (const k in touch) touch[k] = false; }
+    clear() { smooth = 0; keys.clear(); for (const k in touch) touch[k] = false; }
   };
   return api;
 }
