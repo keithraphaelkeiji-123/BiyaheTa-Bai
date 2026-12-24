@@ -120,6 +120,8 @@
      same height make blinking dots; give doors and pieced wall joints a backing. Fading smoke must fade smoothly to zero. No near-black
      frames, even for a joke. Props must fit the year (a 1973 call needs a corded handset, not the toolkit's mobile). Hats sit on the
      head (check it in a close-up). Audio uses the per-shot `level` rider so no shot goes silent or drowns the voice.
+- YOUTUBE POSTING (user, Dec 24 2026): post only as YouTube SHORTS, never as a regular video (Buffer: youtube.type "short"). After posting,
+  check that youtube.com/shorts/<id> opens without redirecting. Post a video only when the user has approved that one.
 - Never repeat a topic. Done already: the Emu War and the Great Hanoi Rat Hunt (the user made them themselves), plus every title on the
   shelf (The Lake That Went Down the Drain, Strong, The Sweetest Disaster, Twice, Miss Unsinkable, The Bridge That
   Fell for a Song, The Dancing Plague, The Great Stink, Tarrare's Spy Mission, The Pig War, the Boston horse flu fire, the
