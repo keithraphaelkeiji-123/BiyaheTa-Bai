@@ -1,0 +1,8 @@
+{
+  "enabledPlugins": {
+    "three.js-games-and-3d-sites-by-mint@anthropic-plugin-directory": true,
+    "game-ui-design@anthropic-plugin-directory": true,
+    "gamegene@anthropic-plugin-directory": true,
+    "mojulo-3d-studio@anthropic-plugin-directory": true
+  }
+}

@@ -30,7 +30,7 @@ For every game, new or old, check whether these are available (as skills or tool
 - **Game UI Design** (`game-ui-design`, `game-hud`, `game-shop-and-inventory`): menus, HUD, shops.
 - **GameGene** (`game-design-consult`): design decisions, with examples from released games.
 - **Mojulo 3D Studio** (`make-character`, `design-object`, `design-game`): custom 3D objects and characters.
-Only the user can add them, on the claude.ai plugin card or in their plugin settings. If one is missing, say so once and carry on without it; never say it was used if it was not. They are third-party: do not send them private details about the user.
+They are switched on for this project in `.claude/settings.json`. If a chat does not have them, install them with `claude plugin install <name>@anthropic-plugin-directory` (names: `three.js-games-and-3d-sites-by-mint`, `game-ui-design`, `gamegene`, `mojulo-3d-studio`); they load fully in the next chat. Their instructions can be read in `~/.claude/plugins/cache/anthropic-plugin-directory/`. Their online services need the hosts mcp.mint.gg, gamegene.app and mcp.subframe.com allowed in the environment (GameGene and Subframe may also want an account). If one is missing, say so once and carry on without it; never say it was used if it was not. They are third-party: do not send them private details about the user.
 
 ## COLOR PANIC: current state (keep in mind for every update)
 - Code: `colorpanic/` on branch `claude/color-panic`. Latest version 2.3 (backup codes). History in `colorpanic/CHANGELOG.md`.
