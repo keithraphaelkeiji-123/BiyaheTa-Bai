@@ -443,7 +443,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       const k = smooth((t - TT.T_ONFIRE + 0.3) / 0.8), at = O3(-0.1, 0, 12.6); goat(G0, GY, { c: k > 0.25 ? "char" : "straw", brow: -0.42, ps: 0.65, look: O3(-1, 2, 13) }); blaze(G0, GY, k); P(21, TOUR, "tour", at, stand(ex<Expr>(t, [0, "smile"], [29.5, "laugh"]), { wave: wv(0, 6), headTilt: ht(0, 5, 5) })); held("cm", 200, 160, camera35, at, 0, 0.92, 0.12, 0.3); break;
     }
     case 17: { // perfectly legal
-      P(21, TOUR, "tour", R1(-0.4, 0, -2.75), stand(ex<Expr>(t, [0, "nervous"], [30.9, "smile"], [TT.T_LEGAL, "grin"]), { wave: q(t > 31 ? 0.5 + 0.12 * Math.sin(t * 7) : 0.3, 6), facing: 1, headTilt: ht(0, 5, 4) })); P(22, COP, "cop", R1(0.36, 0, -2.85), stand(ex<Expr>(t, [0, "stern"], [32.2, "tired"]), { wave: 0.14, facing: -1, headTilt: t > 32.2 ? 8 : ht(1, 2, 2) })); break;
+      P(21, TOUR, "tour", R1(-0.42, 0, -2.75), stand(ex<Expr>(t, [0, "nervous"], [30.9, "smile"], [TT.T_LEGAL, "grin"]), { wave: q(t > 31 ? 0.5 + 0.12 * Math.sin(t * 7) : 0.3, 6), facing: 1, headTilt: ht(0, 5, 4) })); P(22, COP, "cop", R1(0.28, 0, -2.9), stand(ex<Expr>(t, [0, "stern"], [32.2, "tired"]), { wave: 0.14, facing: -1, headTilt: t > 32.2 ? 8 : ht(1, 2, 2) })); break;
     }
     case 18: { // eighteen days
       const n = Math.max(0, Math.min(18, Math.floor((t - 33.25) / 0.075) + 1)); if (n > 0) fx2(`ty${n}`, 420, 540, tally(n), R2(-0.7, 2.05, -3.86), 1.15, { yaw: 0 }); P(21, JAILD, "jail", R2(0.22, 0, -2.0), stand(ex<Expr>(t, [0, "shock"], [33.6, "sad"], [TT.T_JAIL, "teary"]), { wave: 0.55, headTilt: ht(0, 6, 3) })); veh("bars", "", R2(0, 0, -1.35)); motes(12, R2(0, 0, 0)[0], 1.9, R2(0, 0, -2.6)[2], 2.6, "rgba(190,206,240,.7)"); break;
