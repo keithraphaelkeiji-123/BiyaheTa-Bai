@@ -24,6 +24,14 @@ Every time a game is updated or uploaded anywhere, ALSO update its Claude artifa
 - Never claim something is published, finished or verified unless it really is.
 - Never commit secrets or signing keys (`*.jks`, `keystore.properties`).
 
+## Game-making plugins (the user asked to use these for every game)
+For every game, new or old, check whether these are available (as skills or tools) and use the ones that fit the work:
+- **Three.js Games and 3D Sites by Mint** (`threejs-game`, `free-3d-models`): three.js starter kit and a search over free CC0 models. Before using a model, check its licence and note it in that game's credits; keep it light enough for phones.
+- **Game UI Design** (`game-ui-design`, `game-hud`, `game-shop-and-inventory`): menus, HUD, shops.
+- **GameGene** (`game-design-consult`): design decisions, with examples from released games.
+- **Mojulo 3D Studio** (`make-character`, `design-object`, `design-game`): custom 3D objects and characters.
+Only the user can add them, on the claude.ai plugin card or in their plugin settings. If one is missing, say so once and carry on without it; never say it was used if it was not. They are third-party: do not send them private details about the user.
+
 ## COLOR PANIC: current state (keep in mind for every update)
 - Code: `colorpanic/` on branch `claude/color-panic`. Latest version 2.3 (backup codes). History in `colorpanic/CHANGELOG.md`.
 - After ANY game change, also do all of these:
