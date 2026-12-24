@@ -10,7 +10,7 @@ const KEY = 'driftcity.save';
 const isColour = c => typeof c === 'string' && /^#[0-9a-f]{6}$/i.test(c);
 
 export function cleanSave(s) {
-  const o = { money: 0, owned: [STARTER], car: STARTER, custom: {}, best: 0, total: 0, challenge: 0, earned: 0, rank: 0, legend: false, events: {}, upgrades: {}, glow: [] };
+  const o = { money: 0, owned: [STARTER], car: STARTER, custom: {}, best: 0, total: 0, challenge: 0, earned: 0, rank: 0, legend: false, lesson: false, events: {}, upgrades: {}, glow: [] };
   if (!s || typeof s !== 'object') return o;
   if (Number.isFinite(s.money) && s.money >= 0) o.money = Math.floor(s.money);
   if (Array.isArray(s.owned)) o.owned = [...new Set([STARTER, ...s.owned.filter(id => CARS[id])])];
@@ -21,7 +21,7 @@ export function cleanSave(s) {
       finish: FINISHES.includes(c.finish) ? c.finish : 'gloss', glow: isColour(c.glow) ? c.glow : '', rim: RIM_KINDS.includes(c.rim) ? c.rim : CARS[id].rim, kit: KITS.includes(c.kit) ? c.kit : 'stock', tint: TINTS[c.tint] ? c.tint : 'dark' };
   }
   for (const k of ['best', 'total', 'challenge', 'earned']) if (Number.isFinite(s[k]) && s[k] >= 0) o[k] = Math.floor(s[k]);
-  o.rank = [0, 1, 2, 3, 4].includes(s.rank) ? s.rank : 0; o.legend = s.legend === true;
+  o.rank = [0, 1, 2, 3, 4].includes(s.rank) ? s.rank : 0; o.legend = s.legend === true; o.lesson = s.lesson === true;
   // events: the best result and best medal (0 gold, 1 silver, 2 bronze, -1 none) of each
   if (s.events && typeof s.events === 'object') for (const id of EVENT_IDS) {
     const e = s.events[id]; if (!e || !Number.isFinite(e.best) || e.best < 0) continue;

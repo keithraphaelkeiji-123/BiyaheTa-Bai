@@ -40,6 +40,7 @@ import { buildCar, buildParked, disposeCar } from './vehicles/car-model.js';
 import { createCameras } from './camera/cameras.js';
 import { rankAt, totalStars, RANKS } from './core/progress.js';
 import { TINTS } from './core/save.js';
+import { createLesson, updateLesson, lessonText, STEPS, REWARD } from './core/lesson.js';
 import { fireworks } from './ui/fireworks.js';
 import { buildMountain } from './world/mountain3d.js';
 import { SUMMIT } from './core/mountain.js';
@@ -127,10 +128,13 @@ async function boot() {
   const tyres = createTyreFx(scene, T, quality);
   /** a crash: dents, scrapes, a broken headlight, less power */
   function crash(hit) {
+    if (hit.v > 3) buzz(Math.min(160, hit.v * 9));
+    if (hit.v > 11) slow = 0.22;   // a big crash: time stretches for a blink
     const d = takeHit(damage, hit, settings.damage); if (!d) return;
     model.dent(d); if (model.breakLamps(lampBroken(damage, 0), lampBroken(damage, 1))) model.setNight(lampsNow);
     car.power = powerLeft(damage, settings.damage);
   }
+  let slow = 0;
   function mend() { if (!damage.total) return false; repair(damage); model.mend(); model.setNight(lampsNow); car.power = 1; return true; }
   const rain = createRain(scene, quality); rain.amount = weather.rain;
   const spray = createSpray(scene, quality);
@@ -205,7 +209,16 @@ async function boot() {
   // ---- sound, controls ----
   const audio = createAudio(name => { toast('♪ ' + name); }); audio.musicOn = settings.music; audio.musicVolume = settings.musicVolume; audio.enabled = settings.sound; audio.volume = settings.volume; audio.rain = weather.rain;
   const input = createInput(action, () => G.state === 'driving' && !paused);
-  input.bindHold($('tLeft'), 'left'); input.bindHold($('tRight'), 'right');
+  input.bindHold($('tLeft'), 'left'); input.bindHold($('tRight'), 'right'); input.bindSlider($('tPad'), $('tKnob'));
+  // how you steer on a phone: thumb slider, arrows or tilting
+  function useSteering() {
+    input.autoGas = coarse && settings.autoGas; const m = settings.steering;
+    $('tPad').classList.toggle('hidden', m !== 'slider'); for (const id of ['tLeft', 'tRight']) $(id).classList.toggle('hidden', m !== 'buttons');
+    if (coarse) input.useTilt(m === 'tilt').then(ok => { if (!ok && settings.steering === 'tilt') { settings.steering = 'slider'; saveSettings(settings); useSteering(); fillSettings(); toast('Tilting is not possible here: use the slider'); } });
+  }
+  /** a short buzz (phones that can) */
+  const buzz = ms => { if (coarse && settings.vibrate && navigator.vibrate) try { navigator.vibrate(ms); } catch (e) { /* not allowed */ } };
+  if (coarse && settings.steering !== 'tilt') useSteering();   // (tilting may only be switched on after a tap)
   input.bindHold($('tGas'), 'gas'); input.bindHold($('tBrake'), 'brake'); input.bindHold($('tHand'), 'hand'); input.bindHold($('tNitro'), 'nitro');
   input.bindTap($('tCam'), 'camera'); input.bindTap($('tReset'), 'reset'); input.bindTap($('tPause'), 'pause'); input.bindTap($('tMap'), 'map');
 
@@ -226,6 +239,11 @@ async function boot() {
     Object.assign(drift, createDrift());
     cams.snap();
   }
+  // ---- the first drive: a short lesson, once ----
+  let lesson = null;
+  function showLesson() { const el = $('lesson'); el.classList.toggle('hidden', !lesson); if (!lesson) return; const [t, d] = lessonText(lesson.step, coarse, settings.steering, input.autoGas); $('lesTitle').textContent = t; $('lesText').textContent = d; $('lesStep').textContent = `${lesson.step + 1}/${STEPS.length}`; el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); }
+  function endLesson(paid) { lesson = null; save.lesson = true; if (paid) { earn(REWARD); note(`YOU CAN DRIFT!  +$${fmt(REWARD)}`, 'gold'); hudMoney(); } writeSave(save); showLesson(); }
+  $('lesSkip').onclick = () => endLesson(false);
   function setPaused(p) {
     if (G.state !== 'driving') return;
     paused = p; input.clear();
@@ -284,6 +302,7 @@ async function boot() {
   titleInfo();
   let started = false;
   const startDriving = () => {
+    if (coarse && settings.steering === 'tilt') useSteering();   // first: iPhones only ask right after a tap
     goLandscape(); audio.start();
     if (!started) { started = true; Object.assign(car, { x: city.spawn.x, z: city.spawn.z, yaw: city.spawn.yaw }); }
     show('title', false); $('hud').classList.remove('hidden');
@@ -291,6 +310,7 @@ async function boot() {
     hour = MODES[settings.time] ?? START_HOUR; skyNow = applySky();
     traffic.close(null); if (settings.traffic) traffic.reset(car.x, car.z);
     peds.reset(car.x, car.z);
+    if (!save.lesson && save.total === 0 && !window.__DC_NO_LESSON) { lesson = createLesson(); showLesson(); }
     G.state = 'driving'; paused = false; cams.snap(); setViewLabel();
     hudMoney(); hudChallenge(); hudT = 0; hud(0);   // everything on screen is right before the first frame
     setTimeout(() => $('hint').style.opacity = '0', 9000);
@@ -322,7 +342,7 @@ async function boot() {
   function startEventFrom(id) {
     show('events', false); show('pause', false); show('title', false);
     if (G.state !== 'driving') startDriving();
-    paused = false; events.begin(id);
+    lesson = null; showLesson(); paused = false; events.begin(id);
   }
   function quitEvent() { if (!events.run) return; events.quit(); if (settings.traffic) traffic.setActive(true, car.x, car.z); }
   $('btnContinue').onclick = closeResult;
@@ -477,8 +497,8 @@ async function boot() {
     $('setSound').checked = settings.sound; $('setVolume').value = settings.volume; $('setMusic').checked = settings.music; $('setMusicVolume').value = settings.musicVolume; $('setView').value = settings.view;
     $('setTime').value = settings.time; $('setMinimap').checked = settings.minimap; $('setWeather').value = settings.weather; $('setTraffic').checked = settings.traffic;
     $('setScale').value = settings.scale; $('scaleVal').textContent = Math.round(settings.scale * 100) + '%';
-    for (const [id, k] of [['setShadows', 'shadows'], ['setDistance', 'distance']]) for (const b of $(id).children) b.classList.toggle('on', b.dataset.v === settings[k]);
-    $('setShake').checked = settings.shake; $('setDamage').value = settings.damage;
+    for (const [id, k] of [['setShadows', 'shadows'], ['setDistance', 'distance'], ['setSteering', 'steering']]) for (const b of $(id).children) b.classList.toggle('on', b.dataset.v === settings[k]);
+    $('setAutoGas').checked = settings.autoGas; $('setVibrate').checked = settings.vibrate; $('setShake').checked = settings.shake; $('setDamage').value = settings.damage;
     $('setFps').value = String(settings.fps); $('setShowFps').checked = settings.showFps;
     $('qualityNote').textContent = `Now running: ${QUALITY_NAMES[wantQ]} graphics${post ? ' with camera effects' : ''}. Quality and shadows change after a reload. Browsers always use V-Sync.`;
   }
@@ -489,10 +509,13 @@ async function boot() {
   };
   for (const b of $('setShadows').children) b.onclick = () => { settings.shadows = b.dataset.v; saveSet(); fillSettings(); $('btnReload').classList.remove('hidden'); };
   for (const b of $('setDistance').children) b.onclick = () => { settings.distance = b.dataset.v; saveSet(); fillSettings(); };
+  for (const b of $('setSteering').children) b.onclick = () => { settings.steering = b.dataset.v; saveSet(); fillSettings(); useSteering(); if (lesson) showLesson(); };
+  $('setAutoGas').onchange = e => { settings.autoGas = e.target.checked; saveSet(); useSteering(); if (lesson) showLesson(); };
+  $('setVibrate').onchange = e => { settings.vibrate = e.target.checked; saveSet(); buzz(60); };
   $('setShake').onchange = e => { settings.shake = e.target.checked; saveSet(); };
   /** makes every setting that works without a reload take effect (after RESET) */
   function applySettings() {
-    if (post) post.enabled = settings.effects; spec.assist = settings.assist ? 1 : 0;
+    useSteering(); if (post) post.enabled = settings.effects; spec.assist = settings.assist ? 1 : 0;
     audio.enabled = settings.sound; audio.volume = settings.volume; audio.musicOn = settings.music; audio.musicVolume = settings.musicVolume;
     setWeather(weather, settings.weather); showWeather(); if (G.state === 'driving' && MODES[settings.time] != null) hour = MODES[settings.time]; skyNow = applySky();
     if (!events.run) traffic.setActive(settings.traffic, car.x, car.z);
@@ -567,15 +590,24 @@ async function boot() {
   function hudMoney() { elMoney.textContent = fmt(save.money); }
   function hudChallenge() { elChT.textContent = fmt(challengeAt(save.challenge).target); }
   function hudNitro() { const has = !!spec.nitro, el = $('nos'); el.classList.toggle('hidden', !has); $('tNitro').classList.toggle('hidden', !has); if (has) { el.firstChild.style.transform = `scaleX(${car.nos.toFixed(3)})`; el.classList.toggle('on', car.boosting); } }
+  // the word over the score grows with the chain, and jumps when the multiplier goes up
+  const WORDS = [[30000, 'LEGENDARY!'], [15000, 'INSANE!'], [7000, 'AWESOME!'], [3000, 'GREAT!'], [1000, 'NICE!'], [0, 'DRIFT!']];
+  let wordNow = '', multNow = 1; const elWord = elDrift.firstElementChild;
+  function driftWord() {
+    const w = WORDS.find(([p]) => drift.points >= p)[1], up = drift.mult > multNow, bigger = w !== wordNow; multNow = drift.mult; if (!up && !bigger) return;
+    wordNow = w; elWord.textContent = w; elDrift.dataset.heat = WORDS.length - 1 - WORDS.findIndex(q => q[1] === w); elDrift.classList.remove('pop'); void elDrift.offsetWidth; elDrift.classList.add('pop');
+    if (up) { buzz(25); audio.beep(420 + drift.mult * 110, 0.1); }
+  }
   let hudT = 0;
   function hud(dt) {
     drawGauge();
     hudT -= dt; if (hudT > 0) return; hudT = 0.05;
     hudNitro();
+    $('rush').style.opacity = quality < 1 && settings.effects ? Math.min(0.55, Math.max(0, (car.speed - 28) / 40) + (car.boosting ? 0.3 : 0)).toFixed(2) : 0;
     elSpeed.textContent = Math.round(kmh(car));
     elGear.textContent = car.reversing ? 'R' : car.speed < 0.3 && car.throttle < 0.05 ? 'N' : String(car.gear);
     elDrift.classList.toggle('hidden', !drift.active);
-    if (drift.active) { elPts.textContent = '+' + fmt(drift.points); elMult.textContent = 'x' + drift.mult; }
+    if (drift.active) { driftWord(); elPts.textContent = '+' + fmt(drift.points); elMult.textContent = 'x' + drift.mult; }
     elChC.textContent = fmt(drift.points);
     elClock.textContent = `${clockText(hour)} · ${WEATHER_NAMES[weather.kind]}`;
   }
@@ -651,6 +683,7 @@ async function boot() {
     input.poll();
     fpsN++; fpsT += dt; if (fpsT > 1) { G.fps = fpsN / fpsT; fpsN = 0; fpsT = 0; if (settings.showFps) $('fps').textContent = `${Math.round(G.fps)} FPS · ${QUALITY_NAMES[wantQ]} · ${canvas.width}×${canvas.height} · ${gpuName}`; }
     dt = Math.min(0.1, dt);
+    if (slow > 0 && G.state === 'driving' && !paused) { slow -= dt; dt *= 0.35; }
     time += dt;
     const running = G.state === 'driving' && !paused;
     if (running) {
@@ -676,6 +709,7 @@ async function boot() {
       cams.update(car, dt);
       tyres.update(car, dt, world, skyNow.day, renderer.domElement.height);
       driftEvents(updateDrift(drift, car, dt));
+      if (lesson && !events.run && updateLesson(lesson, car, drift, bankedNow, dt)) { audio.beep(990); buzz(30); if (lesson.done) endLesson(true); else showLesson(); }
       events.update(car, dt, bankedNow, drift.active ? drift.points : 0);
       sparks.update(car, dt, time);
       spray.update(car, dt, skyNow.night, weather.wet > 0.4 && world.gripAt(car.x, car.z) > 0.8);
@@ -721,7 +755,7 @@ async function boot() {
   G.state = 'title';
   requestAnimationFrame(loop);
   // test hooks
-  Object.assign(G, { damage, crash, mend, near, photo, mirrors, repairs3d }); G.rivals = () => rivalCars; G.events = events; G.audio = audio; G.lightClock = () => lightClock;
+  Object.assign(G, { damage, crash, mend, near, photo, mirrors, repairs3d }); G.rivals = () => rivalCars; Object.defineProperty(G, 'lesson', { get: () => lesson }); G.input = input; G.events = events; G.audio = audio; G.lightClock = () => lightClock;
   G.action = action; G.resetCar = resetCar; G.setPaused = setPaused; G.minimap = minimap; G.drift = drift; G.useCar = useCar;
 }
 

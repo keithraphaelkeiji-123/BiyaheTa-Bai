@@ -56,6 +56,9 @@
   </nav>
 </div>
 
+<!-- light effects for Low graphics: soft dark corners, and streaks at high speed -->
+<div id="rush" aria-hidden="true"></div>
+
 <!-- HUD -->
 <div id="hud" class="hidden">
   <canvas id="minimap" aria-label="Minimap"></canvas>
@@ -69,6 +72,7 @@
   <div id="drift" class="hidden"><div class="word">DRIFT!</div><div class="pts"><span id="driftPts">+0</span><span id="driftMult" class="mult">x1</span></div></div>
   <div id="raceHud" class="hidden"><div class="lap"><b id="rhLap">1/2</b> LAP<span class="pos"><b id="rhPos">1</b><i id="rhOf">/4</i></span></div><div>TIME <em id="rhTime">0:00.00</em></div><div>BEST <em id="rhBest">--</em></div></div>
   <div id="driftNote" class="hidden"></div>
+  <div id="lesson" class="hidden"><small id="lesStep">1/4</small><div><b id="lesTitle"></b><span id="lesText"></span></div><button id="lesSkip">SKIP</button></div>
   <button id="eventPrompt" class="hidden"></button>
   <div id="eventHud" class="hidden"><svg id="evArrow" viewBox="0 0 24 24"><path d="M4 9 L12 2 L20 9 M4 15.5 L12 8.5 L20 15.5 M4 22 L12 15 L20 22" fill="none" stroke="#ffcf3a" stroke-width="3.2"/></svg><div><div id="evTime">0:00.00</div><div id="evInfo"></div></div><div id="evWarn" class="hidden">BACK TO THE ZONE!</div></div>
   <div id="countdown" class="hidden"></div>
@@ -83,6 +87,7 @@
 
 <!-- touch controls -->
 <div id="touch" class="hidden">
+  <div id="tPad" aria-label="Slide to steer"><i class="rail"></i><i id="tKnob"><svg viewBox="0 0 24 24"><path d="M9 6 L4 12 L9 18 M15 6 L20 12 L15 18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></i></div>
   <button id="tLeft" class="round arrow" aria-label="Steer left"><svg viewBox="0 0 24 24"><path d="M15 5 L7 12 L15 19 Z" fill="currentColor"/></svg></button>
   <button id="tRight" class="round arrow" aria-label="Steer right"><svg viewBox="0 0 24 24"><path d="M9 5 L17 12 L9 19 Z" fill="currentColor"/></svg></button>
   <button id="tHand" class="round" aria-label="Handbrake"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M5 6 a9 9 0 0 0 0 12 M19 6 a9 9 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2"/><rect x="11" y="8" width="2" height="5" fill="currentColor"/><rect x="11" y="14.5" width="2" height="2" fill="currentColor"/></svg></button>
@@ -163,7 +168,7 @@
       <label>Show FPS <input type="checkbox" id="setShowFps"></label>
       <p class="small" id="qualityNote"></p>
     </section>
-    <section data-tab="controls" class="tab"><div class="keys"><p>Accelerate<kbd>W / ↑</kbd></p><p>Brake / reverse<kbd>S / ↓</kbd></p><p>Steer left<kbd>A / ←</kbd></p><p>Steer right<kbd>D / →</kbd></p><p>Handbrake<kbd>Space</kbd></p><p>Nitro<kbd>Shift</kbd></p><p>Switch camera<kbd>C</kbd></p><p>Reset car<kbd>R</kbd></p><p>Start mission<kbd>E</kbd></p><p>Map<kbd>M</kbd></p><p>Next song<kbd>N</kbd></p><p>Pause menu<kbd>Esc</kbd></p></div></section>
+    <section data-tab="controls" class="tab"><div class="touchOnly"><label>Steering <span id="setSteering" class="seg"><button data-v="slider">Slider</button><button data-v="buttons">Arrows</button><button data-v="tilt">Tilt phone</button></span></label><label>Auto gas (you only steer, brake and drift) <input type="checkbox" id="setAutoGas"></label><label>Vibration <input type="checkbox" id="setVibrate"></label></div><div class="keys"><p>Accelerate<kbd>W / ↑</kbd></p><p>Brake / reverse<kbd>S / ↓</kbd></p><p>Steer left<kbd>A / ←</kbd></p><p>Steer right<kbd>D / →</kbd></p><p>Handbrake<kbd>Space</kbd></p><p>Nitro<kbd>Shift</kbd></p><p>Switch camera<kbd>C</kbd></p><p>Reset car<kbd>R</kbd></p><p>Start mission<kbd>E</kbd></p><p>Map<kbd>M</kbd></p><p>Next song<kbd>N</kbd></p><p>Pause menu<kbd>Esc</kbd></p></div></section>
     <section data-tab="audio" class="tab">
       <label>Sound <input type="checkbox" id="setSound"></label>
       <label>Music <input type="checkbox" id="setMusic"></label>
@@ -197,7 +202,7 @@
   <div class="page menu">
     <header class="pHead"><svg viewBox="0 0 24 24"><path d="M6 8 h12 a4 4 0 0 1 3 9 l-4 -3 H7 l-4 3 a4 4 0 0 1 3 -9 Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><b>CONTROLS</b><button id="btnHowX" class="round x" aria-label="Back">✕</button></header>
     <nav class="pills" id="howTabs"><button data-h="keys" class="on">Keyboard</button><button data-h="touch">Mobile</button><button data-h="pad">Controller</button><button data-h="drift">How to drift</button></nav>
-    <section data-h="keys" class="hTab on"><div class="keys"><p>Accelerate<kbd>W / ↑</kbd></p><p>Brake / reverse<kbd>S / ↓</kbd></p><p>Steer left<kbd>A / ←</kbd></p><p>Steer right<kbd>D / →</kbd></p><p>Handbrake<kbd>Space</kbd></p><p>Nitro<kbd>Shift</kbd></p><p>Switch camera<kbd>C</kbd></p><p>Reset car<kbd>R</kbd></p><p>Start mission<kbd>E</kbd></p><p>Map<kbd>M</kbd></p><p>Next song<kbd>N</kbd></p><p>Pause menu<kbd>Esc</kbd></p></div></section><section data-h="touch" class="hTab"><div class="keys"><p>Steer<kbd>◀ ▶ arrows</kbd></p><p>Gas and brake<kbd>The two pedals</kbd></p><p>Handbrake<kbd>(!) button</kbd></p><p>Nitro<kbd>Flame button</kbd></p><p>Map, camera, reset<kbd>Under the minimap</kbd></p><p>Pause<kbd>Top right</kbd></p></div></section><section data-h="pad" class="hTab"><div class="keys"><p>Gas<kbd>Right trigger</kbd></p><p>Brake / reverse<kbd>Left trigger</kbd></p><p>Steer<kbd>Left stick</kbd></p><p>Handbrake<kbd>A or X</kbd></p><p>Nitro<kbd>Right bumper</kbd></p><p>Start mission<kbd>B</kbd></p><p>Switch camera<kbd>Y</kbd></p><p>Reset car<kbd>Back / Share</kbd></p><p>Pause menu<kbd>Start</kbd></p></div></section>
+    <section data-h="keys" class="hTab on"><div class="keys"><p>Accelerate<kbd>W / ↑</kbd></p><p>Brake / reverse<kbd>S / ↓</kbd></p><p>Steer left<kbd>A / ←</kbd></p><p>Steer right<kbd>D / →</kbd></p><p>Handbrake<kbd>Space</kbd></p><p>Nitro<kbd>Shift</kbd></p><p>Switch camera<kbd>C</kbd></p><p>Reset car<kbd>R</kbd></p><p>Start mission<kbd>E</kbd></p><p>Map<kbd>M</kbd></p><p>Next song<kbd>N</kbd></p><p>Pause menu<kbd>Esc</kbd></p></div></section><section data-h="touch" class="hTab"><div class="keys"><p>Steer (slider, arrows or tilt)<kbd>Left thumb</kbd></p><p>Gas and brake<kbd>The two pedals</kbd></p><p>Handbrake<kbd>(!) button</kbd></p><p>Nitro<kbd>Flame button</kbd></p><p>Map, camera, reset<kbd>Under the minimap</kbd></p><p>Pause<kbd>Top right</kbd></p></div></section><section data-h="pad" class="hTab"><div class="keys"><p>Gas<kbd>Right trigger</kbd></p><p>Brake / reverse<kbd>Left trigger</kbd></p><p>Steer<kbd>Left stick</kbd></p><p>Handbrake<kbd>A or X</kbd></p><p>Nitro<kbd>Right bumper</kbd></p><p>Start mission<kbd>B</kbd></p><p>Switch camera<kbd>Y</kbd></p><p>Reset car<kbd>Back / Share</kbd></p><p>Pause menu<kbd>Start</kbd></p></div></section>
     <section data-h="drift" class="hTab">
     <div class="cols">
       <div>
