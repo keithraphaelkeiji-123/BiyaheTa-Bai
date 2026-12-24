@@ -17,8 +17,8 @@
 
 **Tests**
 
-- 82 logic tests pass on this machine; the full run of all 41 browser tests was still going when this was committed. New: slider, tilt, the lesson, auto gas, and falling back to the slider when tilting is not allowed.
-- GitHub build: see the end of this entry.
+- 82 logic tests and 41 browser tests pass on this machine. New: slider, tilt, the lesson, auto gas, and falling back to the slider when tilting is not allowed.
+- GitHub build: passed (run 51469767330, all 10 machines).
 
 **Not done or not checked**
 
