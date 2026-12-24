@@ -92,7 +92,7 @@ export function createEventsUi(game) {
     legend = !!(rank && rank.legend);
     $('btnRetry').onclick = () => { game.closeResult(); begin(ev.id); };
     game.openResult();
-    if (r.medal >= 0) { game.beep(660); setTimeout(() => game.beep(990), 160); }
+    if (r.medal >= 0) { game.goal('star', 1); game.beep(660); setTimeout(() => game.beep(990), 160); }
   }
   /** the missions screen: one tab per kind, the list with your stars, and the chosen mission on the right */
   function setTab(kind) { tab = kind; chosen = EVENTS.find(e => e.kind === kind).id; }

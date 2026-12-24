@@ -2,6 +2,8 @@
 // the car you drive, your best drift, total score and the Drift Challenge level. Bad values are repaired.
 import { CARS, STARTER, PAINTS, RIMS } from './cars.js';
 import { EVENT_IDS } from './events.js';
+import { cleanStreets } from './streets.js';
+import { cleanDaily } from './daily.js';
 import { PART_IDS, MAX_LEVEL } from './upgrades.js';
 export const FINISHES = ['gloss', 'metal', 'matte'], RIM_KINDS = ['five', 'six', 'eight', 'mesh'], KITS = ['stock', 'street', 'race'];
 /** window tints: the colour of the glass */
@@ -10,7 +12,7 @@ const KEY = 'driftcity.save';
 const isColour = c => typeof c === 'string' && /^#[0-9a-f]{6}$/i.test(c);
 
 export function cleanSave(s) {
-  const o = { money: 0, owned: [STARTER], car: STARTER, custom: {}, best: 0, total: 0, challenge: 0, earned: 0, rank: 0, legend: false, lesson: false, events: {}, upgrades: {}, glow: [] };
+  const o = { money: 0, owned: [STARTER], car: STARTER, custom: {}, best: 0, total: 0, challenge: 0, earned: 0, rank: 0, legend: false, lesson: false, events: {}, upgrades: {}, glow: [], spots: {}, cats: [], daily: cleanDaily(null) };
   if (!s || typeof s !== 'object') return o;
   if (Number.isFinite(s.money) && s.money >= 0) o.money = Math.floor(s.money);
   if (Array.isArray(s.owned)) o.owned = [...new Set([STARTER, ...s.owned.filter(id => CARS[id])])];
@@ -28,6 +30,7 @@ export function cleanSave(s) {
     o.events[id] = { best: e.best, medal: [0, 1, 2].includes(e.medal) ? e.medal : -1 };
     if (Number.isFinite(e.lap) && e.lap > 0) o.events[id].lap = e.lap;
   }
+  cleanStreets(s, o); o.daily = cleanDaily(s.daily);   // drift zones, speed cameras, lucky cats, today's goals
   // tuning parts (levels 0..3) and under-car neon
   if (s.upgrades && typeof s.upgrades === 'object') for (const id of o.owned) {
     const u = s.upgrades[id]; if (!u || typeof u !== 'object') continue;

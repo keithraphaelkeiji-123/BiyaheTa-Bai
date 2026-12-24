@@ -3,11 +3,12 @@
 // and finds where to put the car back on a road (R key) anywhere in the world.
 import { createCity, resetSpot as gridSpot, HALF, LANE } from './city.js';
 import { mountain, PASS } from './mountain.js';
+import { POLES } from './streets.js';
 import { createOutskirts, ringPoint, ringNearest, RING, RING_LENGTH, HARBOUR, RING_OUT } from './outskirts.js';
 
 export function createWorld(seed = 7) {
   const out = createOutskirts(seed + 1), pass = mountain();
-  const city = createCity(seed, { extra: [...out.colliders, ...pass.colliders], walls: false });
+  const city = createCity(seed, { extra: [...out.colliders, ...pass.colliders, ...POLES.map(p => ({ ...p, r: 0.14, kind: 'pole' }))], walls: false });
   // lamps and trees of the whole world in one list each (drawn as instances)
   return { ...city, lamps: [...city.lamps, ...out.lamps], trees: [...city.trees, ...out.trees], out, pass, parked: [...city.parked, ...pass.parked],
     heightAt: (x, z) => x > PASS.x0 && pass.inside(x, z) ? pass.heightAt(x, z) : city.heightAt(x, z),

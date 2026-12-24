@@ -86,7 +86,7 @@ export function createMinimap(canvas, world) {
         const [mx, my] = toMap(m.x, m.z), dx = (mx - px) * zoom, dy = (my - py) * zoom;
         let X = cx + dx * cs - dy * sn, Y = cy + dx * sn + dy * cs; const rx = X - S / 2, ry = Y - S / 2, r = Math.hypot(rx, ry), lim = S / 2 - S * 0.05;
         if (r > lim) { if (!m.edge) continue; X = S / 2 + rx / r * lim; Y = S / 2 + ry / r * lim; }
-        g.beginPath(); g.arc(X, Y, m.big ? S * 0.032 : S * 0.013, 0, 7); g.fillStyle = m.colour; g.fill();
+        g.beginPath(); g.arc(X, Y, m.big ? S * 0.032 : m.near ? S * 0.022 : S * 0.013, 0, 7); g.fillStyle = m.colour; g.fill();
         if (m.big) { g.lineWidth = S * 0.008; g.strokeStyle = '#0d0a1a'; g.stroke(); }
       }
       arrow(g, S / 2, S / 2 + S * 0.12, 0, S * 0.06, '#ff7a2a');
@@ -114,6 +114,7 @@ export function createMinimap(canvas, world) {
       G.fillStyle = '#121418'; G.fillRect(0, 0, big.width, big.height);
       G.drawImage(map, ox, oy, W * k, H * k);
       G.textAlign = 'center'; G.textBaseline = 'middle';
+      for (const m of marks) if (m.big) { const [x, y] = toMap(m.x, m.z); G.beginPath(); G.arc(ox + x * k, oy + y * k, 6 * dpr, 0, 7); G.fillStyle = m.colour; G.fill(); G.lineWidth = 2 * dpr; G.strokeStyle = '#0d0a1a'; G.stroke(); }
       for (const p of PLACES) {
         const [a, b] = toMap(p.x, p.z);
         G.font = `bold ${Math.round(12 * dpr)}px sans-serif`;
@@ -121,7 +122,6 @@ export function createMinimap(canvas, world) {
         G.fillStyle = p === chosen ? '#ffe14a' : '#ffffff'; G.fillText(p.name, ox + a * k, oy + b * k);
         const r = (p === chosen ? 8 : 5.5) * dpr; G.beginPath(); G.arc(ox + a * k, oy + b * k + 15 * dpr, r, 0, 7); G.fillStyle = '#4a8cff'; G.fill(); G.lineWidth = 2 * dpr; G.strokeStyle = '#fff'; G.stroke();
       }
-      for (const m of marks) if (m.big) { const [x, y] = toMap(m.x, m.z); G.beginPath(); G.arc(ox + x * k, oy + y * k, 6 * dpr, 0, 7); G.fillStyle = m.colour; G.fill(); G.lineWidth = 2 * dpr; G.strokeStyle = '#0d0a1a'; G.stroke(); }
       const [a, b] = toMap(c.x, c.z);
       // heading on the north-up map (x mirrored): forward (sin yaw, cos yaw) -> map (-sin yaw, -cos yaw)
       arrow(G, ox + a * k, oy + b * k, Math.atan2(-Math.sin(c.yaw), Math.cos(c.yaw)), 9 * dpr, '#ff7a2a');

@@ -43,6 +43,7 @@
   <div class="titleLeft">
     <svg class="logo big" viewBox="0 0 520 230" role="img" aria-label="DRIFT CITY"><use href="#logoArt"/></svg>
     <p class="slogan">DRIVE. DRIFT. EXPLORE. <b>DOMINATE.</b></p>
+    <button id="btnGoals"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/></svg><span>TODAY'S GOALS</span><em id="goalCount">0/3</em></button>
   </div>
   <nav class="mainMenu">
     <button id="btnDrive" class="hot"><svg viewBox="0 0 24 24"><path d="M4 18 L4 8 L9 5 L20 9 L20 18 Z M7 12 h8" fill="none" stroke="currentColor" stroke-width="2"/></svg>PLAY<span class="chev">›</span></button>
@@ -56,6 +57,7 @@
   </nav>
 </div>
 
+<div id="snap" aria-hidden="true"></div>
 <!-- light effects for Low graphics: soft dark corners, and streaks at high speed -->
 <div id="rush" aria-hidden="true"></div>
 
@@ -68,7 +70,9 @@
     <div class="money"><i class="cash"></i><span id="money">0</span></div>
     <button id="tPause" class="round" aria-label="Pause"><svg viewBox="0 0 24 24"><rect x="6" y="5" width="4" height="14" rx="1" fill="currentColor"/><rect x="14" y="5" width="4" height="14" rx="1" fill="currentColor"/></svg></button>
   </div>
-  <div id="challenge"><b>🏆 Drift Challenge</b><span>Score: <em id="chTarget">25,000</em></span><span>Current: <em id="chCurrent">0</em></span></div>
+  <div id="challenge"><b>🏆 Drift Challenge</b><span>Score: <em id="chTarget">25,000</em></span><span>Current: <em id="chCurrent">0</em></span><span class="today">Today's goals <em id="goalCount2">0/3</em> ›</span></div>
+  <div id="spotCard" class="hidden"><b id="spName"></b><span id="spStars" class="stars"></span><em id="spValue"></em><small id="spRight"></small></div>
+  <div id="news" class="hidden"></div>
   <div id="drift" class="hidden"><div class="word">DRIFT!</div><div class="pts"><span id="driftPts">+0</span><span id="driftMult" class="mult">x1</span></div></div>
   <div id="raceHud" class="hidden"><div class="lap"><b id="rhLap">1/2</b> LAP<span class="pos"><b id="rhPos">1</b><i id="rhOf">/4</i></span></div><div>TIME <em id="rhTime">0:00.00</em></div><div>BEST <em id="rhBest">--</em></div></div>
   <div id="driftNote" class="hidden"></div>
@@ -105,7 +109,7 @@
     <button id="btnQuitEvent" class="hidden"><svg viewBox="0 0 24 24"><path d="M5 3 v18 M5 4 h14 l-3 4 3 4 H5" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>Quit Mission</button>
     <button id="btnSettingsPause"><svg viewBox="0 0 24 24"><path d="M12 8 a4 4 0 1 0 .01 0 M12 2 v3 M12 19 v3 M2 12 h3 M19 12 h3 M5 5 l2 2 M17 17 l2 2 M19 5 l-2 2 M7 17 l-2 2" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>Settings</button>
     <button id="btnHowPause"><svg viewBox="0 0 24 24"><path d="M6 8 h12 a4 4 0 0 1 3 9 l-4 -3 H7 l-4 3 a4 4 0 0 1 3 -9 Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>Controls</button>
-    <div class="row"><button id="btnEventsPause"><svg viewBox="0 0 24 24"><path d="M5 3 v18 M5 4 h14 l-3 4 3 4 H5" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>Missions</button><button id="btnMap"><svg viewBox="0 0 24 24"><path d="M3 6 l6-2 6 2 6-2 v14 l-6 2 -6-2 -6 2 Z M9 4 v14 M15 6 v14" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>Map</button><button id="btnPhoto"><svg viewBox="0 0 24 24"><path d="M3 7 h4 l2 -3 h6 l2 3 h4 v12 H3 Z M12 10 a3.5 3.5 0 1 0 .01 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>Photo</button></div>
+    <div class="row"><button id="btnGoalsPause"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/></svg>Goals</button><button id="btnEventsPause"><svg viewBox="0 0 24 24"><path d="M5 3 v18 M5 4 h14 l-3 4 3 4 H5" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>Missions</button><button id="btnMap"><svg viewBox="0 0 24 24"><path d="M3 6 l6-2 6 2 6-2 v14 l-6 2 -6-2 -6 2 Z M9 4 v14 M15 6 v14" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>Map</button><button id="btnPhoto"><svg viewBox="0 0 24 24"><path d="M3 7 h4 l2 -3 h6 l2 3 h4 v12 H3 Z M12 10 a3.5 3.5 0 1 0 .01 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>Photo</button></div>
     <button id="btnGaragePause"><svg viewBox="0 0 24 24"><path d="M3 11 L12 4 L21 11 V20 H15 V14 H9 V20 H3 Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>Return to Garage</button>
     <button id="btnQuitToMenu"><svg viewBox="0 0 24 24"><path d="M3 11 L12 4 L21 11 V20 H15 V14 H9 V20 H3 Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>Main Menu</button>
   </div>
@@ -235,6 +239,14 @@
     <footer><p id="mPrize"></p><button id="missionStart" class="primary">START ▸</button></footer>
   </div>
 </div>
+<!-- today's goals, drift zones, speed cameras and lucky cats -->
+<div id="goals" class="screen panel">
+  <div class="page menu">
+    <header class="pHead"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/></svg><b>GOALS</b><small id="goalStars"></small><span class="cashText">$<i class="wallet">0</i></span><button id="btnGoalsX" class="round x" aria-label="Back">✕</button></header>
+    <div class="split goalsRow"><div><h3>Today</h3><div id="goalList"></div><p id="goalBonus" class="small"></p></div><div id="spotList"></div></div>
+    <footer><p id="goalCats"></p><button id="btnGoalsBack">BACK</button></footer>
+  </div>
+</div>
 <div id="result" class="screen">
   <div class="page menu resultBox">
     <h2 id="resTitle"></h2><p id="resName"></p>
@@ -266,7 +278,7 @@
   <div class="page mapPage">
     <header class="pHead"><svg viewBox="0 0 24 24"><path d="M3 6 l6-2 6 2 6-2 v14 l-6 2 -6-2 -6 2 Z M9 4 v14 M15 6 v14" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><b>MAP</b><span class="cashText">$<i class="wallet">0</i></span><button id="btnMapX" class="round x" aria-label="Back">✕</button></header>
     <div class="mapRow">
-      <ul id="mapLegend"><li><i style="--c:#ff7a2a"></i>You</li><li><i style="--c:#ff4a5a"></i>Race</li><li><i style="--c:#ff3fa4"></i>Drift trial</li><li><i style="--c:#20d8ff"></i>Time trial</li><li><i style="--c:#ff9a1f"></i>Checkpoints</li><li><i style="--c:#2be07a"></i>Repair</li><li><i style="--c:#4a8cff"></i>Fast travel</li></ul>
+      <ul id="mapLegend"><li><i style="--c:#ff7a2a"></i>You</li><li><i style="--c:#ff4a5a"></i>Race</li><li><i style="--c:#ff3fa4"></i>Drift trial</li><li><i style="--c:#20d8ff"></i>Time trial</li><li><i style="--c:#ff9a1f"></i>Checkpoints</li><li><i style="--c:#2be07a"></i>Repair</li><li><i style="--c:#b46bff"></i>Drift zone</li><li><i style="--c:#ffe85a"></i>Speed camera</li><li><i style="--c:#4a8cff"></i>Fast travel</li></ul>
       <canvas id="mapBig" aria-label="Map of the city"></canvas>
       <aside id="mapCard"><b id="mapName"></b><img id="mapPic" alt=""><p id="mapDesc"></p></aside>
     </div>
