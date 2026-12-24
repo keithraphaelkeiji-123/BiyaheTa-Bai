@@ -119,6 +119,9 @@ driftcity/
     js/core/input.js        keyboard, touch and game controller
     js/core/touch-steer.js  thumb slider and tilt steering (tested in Node)
     js/core/lesson.js       the first-drive lesson
+    js/core/streets.js      drift zones, speed cameras, lucky cats, near-miss combo
+    js/core/daily.js        three goals a day, days in a row
+    js/world/streets3d.js   their arrows, signs, poles and the golden cat
     js/core/audio.js        engine, tyre squeal, wind and crash sounds made in code
     js/core/settings.js     settings saved in the browser; graphics level picker
     js/core/rng.js          seeded random numbers (the city is the same every time)

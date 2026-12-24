@@ -10,7 +10,7 @@ import { createWorld, resetSpot } from './core/world.js';
 import { advance, skyAt, clockText, START_HOUR, MODES } from './core/time.js';
 import { DEFAULTS, loadSettings, saveSettings, pickQuality, QUALITY_NAMES } from './core/settings.js';
 import { loadSave, writeSave, lookOf, buy } from './core/save.js';
-import { createDrift, updateDrift, challengeAt } from './core/drift.js';
+import { createDrift, updateDrift, challengeAt, CRASH } from './core/drift.js';
 import { createSmooth } from './core/smooth.js';
 import { createInput } from './core/input.js';
 import { createAudio } from './core/audio.js';
@@ -41,6 +41,9 @@ import { createCameras } from './camera/cameras.js';
 import { rankAt, totalStars, RANKS } from './core/progress.js';
 import { TINTS } from './core/save.js';
 import { createLesson, updateLesson, lessonText, STEPS, REWARD } from './core/lesson.js';
+import { createStreets, updateStreets, leaveZone, nearMiss, recordSpot, takeCat, spotStars, streetStars, STREET_STARS, ZONES, CAMS, CATS } from './core/streets.js';
+import { openDay, dayOf, progressDay, goalsFor, goalText, GOAL_PAY, allPay } from './core/daily.js';
+import { createStreets3d, ZONE_COLOUR, CAM_COLOUR, CAT_COLOUR } from './world/streets3d.js';
 import { fireworks } from './ui/fireworks.js';
 import { buildMountain } from './world/mountain3d.js';
 import { SUMMIT } from './core/mountain.js';
@@ -154,7 +157,7 @@ async function boot() {
   const events3d = createEvents3d(scene, city);
   const lampLights = createLampLights(scene, city, quality), groundShadows = createGroundShadows(scene, traffic);
   const garage = createGarage(renderer, quality);
-  const damage = createDamage(), repairs3d = createRepairs3d(scene);
+  const damage = createDamage(), repairs3d = createRepairs3d(scene), streets = createStreets(), streets3d = createStreets3d(scene, city);
   // draw only what can be seen: everything that stands still in the city
   const near = createNear(quality); for (const g of [world3d.group, streetlife.group, parked3d, scene.getObjectByName('outskirts'), mountain3d.group]) if (g) near.addAll(g);
 
@@ -236,7 +239,7 @@ async function boot() {
     tyres.clear(); traffic.makeRoom(s.x, s.z);
     Object.assign(car, { x: s.x, z: s.z, yaw: s.yaw, vx: 0, vz: 0, r: 0, steer: 0, steerIn: 0, gear: 1, reversing: false, pitch: 0, roll: 0, pitchV: 0, rollV: 0, rearSlide: 0 });
     car.y = city.heightAt(s.x, s.z); { const g = city.gradAt(s.x, s.z), f = Math.sin(s.yaw), k = Math.cos(s.yaw); car.climb = g ? Math.atan(g[0] * f + g[1] * k) : 0; car.bank = g ? Math.atan(g[0] * k - g[1] * f) : 0; }
-    Object.assign(drift, createDrift());
+    Object.assign(drift, createDrift()); leaveZone(streets); showSpot(null);
     cams.snap();
   }
   // ---- the first drive: a short lesson, once ----
@@ -248,7 +251,7 @@ async function boot() {
     if (G.state !== 'driving') return;
     paused = p; input.clear();
     if ($('result').classList.contains('show')) return;
-    show('pause', p); show('settings', false); show('how', false); show('mapScreen', false); show('events', false);
+    show('pause', p); show('settings', false); show('how', false); show('mapScreen', false); show('events', false); show('goals', false);
   }
   function openMap() {
     if (G.state !== 'driving' || photo.on || $('result').classList.contains('show')) return;
@@ -277,7 +280,7 @@ async function boot() {
       if (photo.on) { photo.close(); return; }
       if ($('result').classList.contains('show')) { closeResult(); return; }
       if ($('congrats').classList.contains('show')) { closeCongrats(); return; }
-      if (['settings', 'how', 'credits', 'events', 'play'].some(id => $(id).classList.contains('show'))) { closePanel(); return; }
+      if (['settings', 'how', 'credits', 'events', 'play', 'goals'].some(id => $(id).classList.contains('show'))) { closePanel(); return; }
       if (G.state === 'garage') { closeGarage(); return; }
       if (G.state === 'driving') setPaused(!paused);
       return;
@@ -288,8 +291,8 @@ async function boot() {
     if (a === 'use') events.use();
     if (a === 'song') audio.nextSong();
   }
-  function openPanel(id, from) { menuFrom = from; show(from, false); show(id, true); if (id === 'settings') fillSettings(); if (id === 'events') { events.fillList(startEventFrom); wallet(); } if (id === 'play') fillPlay(); }
-  function closePanel() { for (const id of ['settings', 'how', 'credits', 'events', 'play']) show(id, false); show(menuFrom || 'title', true); }
+  function openPanel(id, from) { menuFrom = from; show(from, false); show(id, true); if (id === 'settings') fillSettings(); if (id === 'events') { events.fillList(startEventFrom); wallet(); } if (id === 'play') fillPlay(); if (id === 'goals') { fillGoals(); wallet(); } }
+  function closePanel() { for (const id of ['settings', 'how', 'credits', 'events', 'play', 'goals']) show(id, false); show(menuFrom || 'title', true); }
 
   // ---- title ----
   function goLandscape() {
@@ -298,7 +301,7 @@ async function boot() {
     try { const req = el.requestFullscreen || el.webkitRequestFullscreen; if (req && !document.fullscreenElement) { const p = req.call(el, { navigationUI: 'hide' }); if (p && p.then) p.then(lock, () => {}); else lock(); } else lock(); } catch (e) { /* not allowed */ }
     function lock() { try { if (screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(() => {}); } catch (e) { /* not supported */ } }
   }
-  function titleInfo() { $('titleMoney').textContent = `${RANKS[rankAt(totalStars(save))].name} · ${CARS[save.car].name} · $${fmt(save.money)}`; }
+  function titleInfo() { goalCount(); $('titleMoney').textContent = `${RANKS[rankAt(totalStars(save))].name} · ${CARS[save.car].name} · $${fmt(save.money)}`; }
   titleInfo();
   let started = false;
   const startDriving = () => {
@@ -328,7 +331,7 @@ async function boot() {
   $('playGo').onclick = () => { show('play', false); if (mode === 'roam') { startDriving(); return; } events.setTab(mode); openPanel('events', 'title'); };
   // ---- events ----
   const events = createEventsUi({
-    save, world, car: () => car, rivals: setRivals, picture, writeSave: s => writeSave(s), beep: f => audio.beep(f), flash: t => note(t, 'good'), moneyChanged: () => hudMoney(),
+    save, world, car: () => car, rivals: setRivals, picture, writeSave: s => writeSave(s), goal, beep: f => audio.beep(f), flash: t => note(t, 'good'), moneyChanged: () => hudMoney(),
     place(at) { mend(); placeCar(at); traffic.setActive(false); },     // events run on closed roads
     openResult() { paused = true; input.clear(); show('result', true); if (settings.traffic) traffic.setActive(true, car.x, car.z); },
     closeResult
@@ -342,7 +345,7 @@ async function boot() {
   function startEventFrom(id) {
     show('events', false); show('pause', false); show('title', false);
     if (G.state !== 'driving') startDriving();
-    lesson = null; showLesson(); paused = false; events.begin(id);
+    lesson = null; showLesson(); leaveZone(streets); showSpot(null); paused = false; events.begin(id);
   }
   function quitEvent() { if (!events.run) return; events.quit(); if (settings.traffic) traffic.setActive(true, car.x, car.z); }
   $('btnContinue').onclick = closeResult;
@@ -359,6 +362,8 @@ async function boot() {
   $('btnResume').onclick = () => setPaused(false);
   $('btnMap').onclick = openMap; $('btnMapBack').onclick = $('btnMapX').onclick = () => setPaused(false);
   $('btnReset').onclick = () => { setPaused(false); resetCar(); };
+  $('btnGoalsPause').onclick = () => openPanel('goals', 'pause'); $('btnGoals').onclick = () => openPanel('goals', 'title'); $('btnGoalsBack').onclick = $('btnGoalsX').onclick = closePanel;
+  $('challenge').onclick = () => { if (G.state === 'driving' && !paused) { setPaused(true); openPanel('goals', 'pause'); } };
   $('btnHowPause').onclick = () => openPanel('how', 'pause');
   $('btnSettingsTitle').onclick = () => openPanel('settings', 'title');
   $('btnSettingsPause').onclick = () => openPanel('settings', 'pause');
@@ -622,6 +627,7 @@ async function boot() {
     if (ev.type === 'crashed' && ev.points > 50) note(`CRASHED  −${fmt(ev.points)}`, 'bad');
     if (ev.type === 'banked' && ev.points > 0) {
       bankedNow = ev.points;
+      goal('points', ev.points); goal('chain', ev.points);
       earn(ev.coins); save.total += ev.points; save.best = Math.max(save.best, ev.points);
       const ch = challengeAt(save.challenge);
       if (ev.points >= ch.target) { earn(ch.reward); save.challenge++; note(`CHALLENGE COMPLETE  +$${fmt(ch.reward)}`, 'gold'); hudChallenge(); }
@@ -631,13 +637,66 @@ async function boot() {
   }
 
   // ---- traffic: horns, crashes and near misses ----
+  /** a daily goal moves on: goal('near', 1), goal('speed', 142) ... */
+  function goal(id, n) {
+    const list = progressDay(save, id, n); if (!list.length) return;
+    for (const r of list) { feed(`GOAL DONE: ${goalText(r.goal)}  +$${fmt(r.coins)}`); if (r.bonus) feed(`ALL 3 GOALS TODAY!  +$${fmt(r.bonus)}` + (r.streak > 1 ? `  ·  ${r.streak} days in a row` : '')); }
+    writeSave(save); hudMoney(); goalCount(); audio.beep(880); setTimeout(() => audio.beep(1175), 130); setTimeout(() => audio.beep(1568), 260); buzz(40);
+  }
+  function goalCount() { openDay(save, dayOf(new Date())); const n = goalsFor(save.daily.day).filter((q, k) => save.daily.n[k] >= q.target).length; $('goalCount').textContent = $('goalCount2').textContent = `${n}/3`; }
+  // bigger news waits its turn, so two messages never cover each other
+  const news = []; let newsOn = false;
+  function feed(t) { news.push(t); if (!newsOn) nextNews(); }
+  function nextNews() { const t = news.shift(), el = $('news'); newsOn = !!t; el.classList.toggle('hidden', !t); if (!t) return; el.textContent = t; el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); setTimeout(nextNews, 2600); }
+
+  // ---- drift zones, speed cameras and lucky cats ----
+  let spotHold = 0, spotKey = '', kmRun = 0, topRun = 0;
+  const starText = n => '★'.repeat(n) + `<s>${'★'.repeat(3 - n)}</s>`;
+  function showSpot(spot, value, right, cls = '') {
+    const el = $('spotCard'); el.classList.toggle('hidden', !spot); $('viewName').classList.toggle('hidden', !!spot); if (!spot) { spotKey = ''; return; }
+    const v = Math.round(value), key = spot.id + v + right + cls; if (key === spotKey) return; spotKey = key;
+    el.className = spot.kind + ' ' + cls; $('spName').textContent = spot.name; $('spStars').innerHTML = starText(spotStars(spot, v)); $('spValue').textContent = spot.kind === 'cam' ? `${v} km/h` : fmt(v); $('spRight').textContent = right;
+  }
+  const unit = (spot, v) => spot.kind === 'cam' ? `${v} km/h` : fmt(v);
+  function spotDone(spot, value) {
+    const r = recordSpot(save, spot, value), next = spot.stars[r.stars]; spotHold = 3.2;
+    showSpot(spot, value, r.coins ? `+$${fmt(r.coins)}` : r.best ? 'NEW BEST' : next ? `★ at ${unit(spot, next)}` : `Best ${unit(spot, save.spots[spot.id])}`, 'done');
+    if (r.fresh) { audio.beep(660); setTimeout(() => audio.beep(990), 120); buzz(35); }
+    if (r.stars) goal(spot.kind, 1); writeSave(save); hudMoney();
+  }
+  function streetEvents(dt) {
+    spotHold = Math.max(0, spotHold - dt);
+    for (const e of updateStreets(streets, car, drift, car.impact > CRASH, save.cats, dt)) {
+      if (e.type === 'enter') { spotHold = 0; audio.beep(520, 0.09); }
+      if (e.type === 'lost') note('ZONE SCORE LOST', 'bad');
+      if (e.type === 'zone') { if (e.value >= 50) spotDone(e.spot, e.value); else showSpot(null); }
+      if (e.type === 'cam') { $('snap').classList.remove('on'); void $('snap').offsetWidth; $('snap').classList.add('on'); audio.beep(1900, 0.05); spotDone(e.spot, e.value); }
+      if (e.type === 'cat') { const r = takeCat(save, e.id); if (r) { feed(r.all ? `ALL ${CATS.length} LUCKY CATS!  +$${fmt(r.coins)}` : `LUCKY CAT ${r.found}/${CATS.length}  +$${fmt(r.coins)}`); writeSave(save); hudMoney(); buzz(30); for (const [k, f] of [1047, 1319, 1568].entries()) setTimeout(() => audio.beep(f, 0.12), k * 90); } }
+    }
+    const z = streets.zone;
+    if (z && !lesson) { const next = z.stars.find(s => s > streets.points); showSpot(z, streets.points, (z.limit ? `${Math.ceil(z.limit - streets.time)} s  ·  ` : '') + (next ? `★ at ${fmt(next)}` : 'MAX')); }
+    else if (spotHold === 0 && spotKey) showSpot(null);
+  }
+  /** driving itself counts for the daily goals: distance and top speed, looked at now and then */
+  function driveGoals(dt) { kmRun += car.speed * dt / 1000; topRun = Math.max(topRun, Math.floor(kmh(car))); if (kmRun < 0.1) return; goal('km', kmRun); goal('speed', topRun); kmRun = topRun = 0; }
+  function fillGoals() {
+    goalCount(); const d = save.daily, qs = goalsFor(d.day), streak = d.streak;
+    $('goalList').innerHTML = qs.map((q, k) => { const n = Math.min(d.n[k], q.target), done = n >= q.target; return `<div class="goal${done ? ' done' : ''}"><b>${goalText(q)}</b><em>${done ? 'DONE' : `$${fmt(GOAL_PAY)}`}</em><i><u style="width:${(100 * n / q.target).toFixed(1)}%"></u></i><small>${fmt(Math.floor(n))} / ${fmt(q.target)}${q.id === 'near' && !settings.traffic ? ' · turn Traffic on in Settings' : ''}</small></div>`; }).join('');
+    const all = qs.every((q, k) => d.n[k] >= q.target);
+    $('goalBonus').textContent = all ? `All done! New goals tomorrow. ${streak} day${streak === 1 ? '' : 's'} in a row.` : `All three today: +$${fmt(allPay(streak + 1))} bonus` + (streak ? ` · ${streak} day${streak === 1 ? '' : 's'} in a row` : '');
+    const row = s => `<div class="spot ${s.kind}"><b>${s.name}</b><span class="stars">${starText(spotStars(s, save.spots[s.id]))}</span><small>${save.spots[s.id] ? 'Best ' + unit(s, save.spots[s.id]) : 'Not tried yet'}</small></div>`;
+    $('spotList').innerHTML = `<h3>Drift zones</h3>${ZONES.map(row).join('')}<h3>Speed cameras</h3>${CAMS.map(row).join('')}`;
+    $('goalStars').textContent = `★ ${streetStars(save)}/${STREET_STARS}`; $('goalCats').textContent = `Lucky cats ${save.cats.length}/${CATS.length}`;
+  }
+
   const NEAR_COINS = 50, NEAR_POINTS = 400;
   function trafficEvents(list) {
     for (const e of list) {
       if (e.type === 'horn') audio.horn(Math.hypot(e.x - car.x, e.z - car.z));
       if (e.type === 'near') {
-        if (drift.active) { drift.points += NEAR_POINTS * drift.mult; note(`NEAR MISS  +${fmt(NEAR_POINTS * drift.mult)}`, 'good'); }
-        else { earn(NEAR_COINS); writeSave(save); hudMoney(); note(`NEAR MISS  +$${NEAR_COINS}`, 'good'); }
+        const k = nearMiss(streets), x = k > 1 ? ` x${k}` : ''; if (k > 1) audio.beep(500 + k * 120, 0.08); goal('near', 1);
+        if (drift.active) { drift.points += NEAR_POINTS * drift.mult * k; note(`NEAR MISS${x}  +${fmt(NEAR_POINTS * drift.mult * k)}`, 'good'); }
+        else { earn(NEAR_COINS * k); writeSave(save); hudMoney(); note(`NEAR MISS${x}  +$${NEAR_COINS * k}`, 'good'); }
       }
     }
   }
@@ -645,7 +704,12 @@ async function boot() {
   function mapMarks() {
     const run = events.run, m = [];
     if (run) { const g = run.ev.gates[run.next]; if (g) m.push({ x: g.x, z: g.z, colour: '#ffcf3a', big: true, edge: true }); }
-    else for (const ev of EVENTS) m.push({ x: ev.start.x, z: ev.start.z, colour: KIND_COLOUR[ev.kind], big: true });
+    else {
+      for (const z of ZONES) { const p = z.pts[z.pts.length >> 1]; m.push({ x: p.x, z: p.z, colour: ZONE_COLOUR, big: true }); }
+      for (const c of CAMS) m.push({ x: c.x, z: c.z, colour: CAM_COLOUR, big: true });
+      for (const c of CATS) if (!save.cats.includes(c.id) && Math.hypot(c.x - car.x, c.z - car.z) < 90) m.push({ x: c.x, z: c.z, colour: CAT_COLOUR, near: true });
+      for (const ev of EVENTS) m.push({ x: ev.start.x, z: ev.start.z, colour: KIND_COLOUR[ev.kind], big: true });
+    }
     if (!run && settings.damage !== 'off') for (const r of REPAIRS) m.push({ x: r.x, z: r.z, colour: '#2be07a', big: true });
     if (events.race) for (const c of events.race.cars) m.push({ x: c.x, z: c.z, colour: '#ff4a5a', big: true });
     if (traffic.active) for (const c of traffic.cars) if (c.mode !== 'none') m.push({ x: c.x, z: c.z, colour: '#ffffff' });
@@ -710,6 +774,7 @@ async function boot() {
       tyres.update(car, dt, world, skyNow.day, renderer.domElement.height);
       driftEvents(updateDrift(drift, car, dt));
       if (lesson && !events.run && updateLesson(lesson, car, drift, bankedNow, dt)) { audio.beep(990); buzz(30); if (lesson.done) endLesson(true); else showLesson(); }
+      if (!events.run) streetEvents(dt); driveGoals(dt); streets3d.update(car, save.cats, time, skyNow.day);
       events.update(car, dt, bankedNow, drift.active ? drift.points : 0);
       sparks.update(car, dt, time);
       spray.update(car, dt, skyNow.night, weather.wet > 0.4 && world.gripAt(car.x, car.z) > 0.8);
@@ -731,7 +796,7 @@ async function boot() {
     sky.uniforms.uTime.value = time;
     lampLights.update(car, lampsNow); groundShadows.update(car, G.state !== 'garage');
     world3d.updateSignals(lightClock);
-    if (G.state !== 'garage') { const inCar = mirrors && G.state === 'driving' && cams.view === 'cockpit' && !photo.on; near.update(camera, inCar ? 120 : 60); mountain3d.update(camera); traffic3d.update(time, skyNow.night, near); repairs3d.group.visible = G.state === 'driving' && !events.run; if (inCar) mirrors.render(model, [model.root, rain.lines, spray.points, sparks.points]); peds3d.group.visible = events3d.group.visible = G.state === 'driving'; if (G.state === 'driving') { peds3d.update(weather.rain); events3d.update(events.run, time); } }
+    if (G.state !== 'garage') { const inCar = mirrors && G.state === 'driving' && cams.view === 'cockpit' && !photo.on; near.update(camera, inCar ? 120 : 60); mountain3d.update(camera); traffic3d.update(time, skyNow.night, near); streets3d.group.visible = repairs3d.group.visible = G.state === 'driving' && !events.run; if (inCar) mirrors.render(model, [model.root, rain.lines, spray.points, sparks.points]); peds3d.group.visible = events3d.group.visible = G.state === 'driving'; if (G.state === 'driving') { peds3d.update(weather.rain); events3d.update(events.run, time); } }
     outskirts3d.update(time, dt);
     if (G.state !== 'garage') rain.update(dt, camera.position, G.state === 'driving' ? car.vx : 0, G.state === 'driving' ? car.vz : 0, skyNow.night);
     sky.follow(model.root.position);
@@ -755,7 +820,7 @@ async function boot() {
   G.state = 'title';
   requestAnimationFrame(loop);
   // test hooks
-  Object.assign(G, { damage, crash, mend, near, photo, mirrors, repairs3d }); G.rivals = () => rivalCars; Object.defineProperty(G, 'lesson', { get: () => lesson }); G.input = input; G.events = events; G.audio = audio; G.lightClock = () => lightClock;
+  Object.assign(G, { streets, streets3d, goal, damage, crash, mend, near, photo, mirrors, repairs3d }); G.rivals = () => rivalCars; Object.defineProperty(G, 'lesson', { get: () => lesson }); G.input = input; G.events = events; G.audio = audio; G.lightClock = () => lightClock;
   G.action = action; G.resetCar = resetCar; G.setPaused = setPaused; G.minimap = minimap; G.drift = drift; G.useCar = useCar;
 }
 

@@ -665,6 +665,30 @@ await test('phone: the first-drive lesson shows once and can be skipped; arrows,
   assert.deepStrictEqual(page.errors, []);
 });
 
+await test('street spots: a drift zone scores and pays, a speed camera flashes, a lucky cat is kept, all saved', async () => {
+  const { page } = await open(); await drive(page);
+  const put = (x, z, yaw, v) => page.evaluate(([x, z, yaw, v]) => { Object.assign(window.__DC.car, { x, z, yaw, vx: Math.sin(yaw) * v, vz: Math.cos(yaw) * v, r: 0 }); window.__DC.cams.snap(); }, [x, z, yaw, v]);
+  const D = await page.evaluate(async () => { const s = await import('./js/core/streets.js'); return { z: s.ZONES[0].pts[1], cam: s.CAMS[2], cat: s.CATS[0] }; }), saved = () => page.evaluate(() => JSON.parse(localStorage.getItem('driftcity.save')) || {});
+  await page.evaluate(() => { window.__DC_INPUT = { throttle: 0.4, brake: 0, steer: 0, handbrake: false }; });
+  await put(D.z.x, D.z.z, 0, 8); await until(page, () => window.__DC.streets.zone); await until(page, () => !document.getElementById('spotCard').classList.contains('hidden')); assert.strictEqual(await page.textContent('#spName'), 'Lantern Corner');
+  assert.ok(await page.evaluate(() => window.__DC.streets3d.group.children.some(g => g.visible)));
+  await page.evaluate(() => { window.__DC.streets.points = 700; }); await put(0, 60, 0, 8); await until(page, () => window.__DC.save.spots.lantern >= 700); assert.strictEqual((await saved()).money >= 1500, true);
+  await put(D.cam.x, D.cam.z - 6, 0, 33); await until(page, () => window.__DC.save.spots['cam-main'] > 90); assert.ok(await page.evaluate(() => document.getElementById('snap').classList.contains('on')));
+  await put(D.cat.x, D.cat.z - 9, 0, 6); await until(page, () => window.__DC.save.cats.includes(0)); assert.ok((await page.textContent('#news')).length > 5); assert.deepStrictEqual((await saved()).cats, [0]);
+  assert.deepStrictEqual(page.errors, []);
+});
+await test('goals: the screen opens from the title, the pause menu and the drive on a phone; a goal pays and shows as done', async () => {
+  const { page } = await open({ viewport: { width: 844, height: 390 }, touch: true });
+  await page.tap('#btnGoals'); assert.strictEqual(await page.locator('#goalList .goal').count(), 3); assert.strictEqual(await page.locator('#spotList .spot').count(), 15); await page.tap('#btnGoalsBack'); assert.ok(await page.isVisible('#btnDrive'));
+  await page.tap('#btnDrive'); await page.tap('#playGo');
+  const m = await page.evaluate(async () => { const D = window.__DC, d = await import('./js/core/daily.js'), q = d.goalsFor(D.save.daily.day)[0], was = D.save.money; D.goal(q.id, q.target); return D.save.money - was; }); assert.strictEqual(m, 1500); assert.strictEqual(await page.textContent('#goalCount2'), '1/3'); assert.ok((await page.textContent('#news')).startsWith('GOAL DONE'));
+  await page.tap('#challenge'); assert.ok(await page.isVisible('#goals')); assert.strictEqual(await page.locator('.goal.done').count(), 1); await page.tap('#btnGoalsBack'); assert.ok(await page.isVisible('#pause'));
+  const cut = await page.evaluate(() => [...document.querySelectorAll('.pauseBox .row button')].filter(b => b.scrollWidth > b.clientWidth + 1).map(b => b.textContent)); assert.deepStrictEqual(cut, []);
+  await page.tap('#btnGoalsPause'); assert.ok(await page.isVisible('#goals')); await page.tap('#btnGoalsX'); await page.tap('#btnResume');
+  const [a, b] = await page.evaluate(() => ['challenge', 'gauge'].map(i => document.getElementById(i).getBoundingClientRect()).map(r => [r.top, r.bottom])); assert.ok(a[1] <= b[0] + 6, `the box ends at ${a[1]}, the gauge starts at ${b[0]}`);
+  assert.deepStrictEqual(page.errors, []);
+});
+
 console.log(`\n${passed} passed, ${failed} failed`);
 await browser.close(); server.close();
 if (failed) process.exitCode = 1;

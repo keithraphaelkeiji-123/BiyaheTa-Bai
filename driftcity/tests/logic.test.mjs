@@ -31,6 +31,8 @@ import { applyLook } from '../web/js/ui/photo.js';
 import { mountain, PASS, SUMMIT } from '../web/js/core/mountain.js';
 import { createLesson, updateLesson, lessonText, STEPS } from '../web/js/core/lesson.js';
 import { sliderSteer, tiltSteer } from '../web/js/core/touch-steer.js';
+import * as ST from '../web/js/core/streets.js';
+import * as DAY from '../web/js/core/daily.js';
 import { rng } from '../web/js/core/rng.js';
 import { driveEvent } from './bot.mjs';
 
@@ -808,6 +810,58 @@ test('the first lesson: each step needs the real thing, in order, and the texts 
   assert.ok(!step({ slip: 0.4 }), 'without the handbrake it does not count'); let done = false; for (let i = 0; i < 4 && !done; i++) done = step({ handbrake: true }); assert.ok(done);
   assert.ok(!step({}, { active: true, points: 900 }), 'points must be banked'); assert.ok(step({}, quiet, 320)); assert.ok(l.done && l.step === STEPS.length); assert.ok(!step({}));
   assert.ok(lessonText(1, true, 'tilt')[1].includes('Tilt') && lessonText(1, true, 'buttons')[1].includes('arrows') && lessonText(1, false)[1].includes('A and D') && lessonText(0, true, 'slider', true)[1].includes('by itself'));
+});
+
+// ---------- version 0.14: drift zones, speed cameras, lucky cats, daily goals ----------
+const W14 = createWorld(7), gapAt = (x, z) => Math.min(99, ...W14.nearby(x, z).map(c => c.r !== undefined ? Math.hypot(x - c.x, z - c.z) - c.r : Math.hypot(Math.max(c.x0 - x, 0, x - c.x1), Math.max(c.z0 - z, 0, z - c.z1))));
+const calm = { active: false, points: 0 }, sit = (x, z, o = {}) => ({ x, z, speed: 15, impact: 0, ...o });
+test('lucky cats: 20, all on ground a car can reach, nothing solid within 2.5 m, spread over every area', () => {
+  assert.strictEqual(ST.CATS.length, 20); assert.deepStrictEqual(ST.CATS.map(c => c.id), [...Array(20).keys()]);
+  for (const c of ST.CATS) { assert.ok(gapAt(c.x, c.z) > 2.5, `cat ${c.id} is ${gapAt(c.x, c.z).toFixed(1)} m from something solid`); assert.ok(ST.CATS.every(o => o === c || Math.hypot(o.x - c.x, o.z - c.z) > 20)); }
+  assert.ok(ST.CATS.some(c => c.x > 400) && ST.CATS.some(c => c.z < -340) && ST.CATS.filter(c => Math.max(Math.abs(c.x), Math.abs(c.z)) < 236).length >= 7);
+  const s = cleanSave(null); let r; for (const c of ST.CATS) r = ST.takeCat(s, c.id); assert.ok(r.all); assert.strictEqual(s.money, 20 * ST.CAT_PAY + ST.ALL_CATS); assert.strictEqual(ST.takeCat(s, 3), null, 'each cat pays once');
+});
+test('speed cameras: on a road, poles clear of the road and of everything else, measured both ways, not when passing beside', () => {
+  ST.CAMS.forEach((c, k) => {
+    assert.strictEqual(W14.gripAt(c.x, c.z), 1); const p = ST.POLES[k]; assert.ok(Math.hypot(p.x - c.x, p.z - c.z) > c.w + 0.5); assert.strictEqual(W14.nearby(p.x, p.z).filter(q => q.r === undefined ? p.x > q.x0 && p.x < q.x1 && p.z > q.z0 && p.z < q.z1 : Math.hypot(q.x - p.x, q.z - p.z) < q.r).length, 1, c.id);
+    for (const dir of [1, -1]) for (const off of [0, c.w + 4]) {
+      const st = ST.createStreets(), got = []; for (let d = -20; d <= 20; d += 1.1) got.push(...ST.updateStreets(st, sit(c.x + Math.sin(c.yaw) * d * dir + Math.cos(c.yaw) * off, c.z + Math.cos(c.yaw) * d * dir - Math.sin(c.yaw) * off, { speed: 40 }), calm, false, ST.CATS.map(q => q.id), 0.03));
+      const cams = got.filter(e => e.type === 'cam' && e.spot === c); assert.strictEqual(cams.length, off ? 0 : 1, c.id); if (!off) assert.ok(Math.abs(cams[0].value - 144) < 0.1);
+    }
+  });
+});
+test('drift zones: only points made inside count, a crash loses them, leaving ends it, circles have a clock', () => {
+  const z = ST.ZONES[0], a = z.pts[2], st = ST.createStreets(), go = (car, d, crash = false) => ST.updateStreets(st, car, d, crash, [], 0.1);
+  go(sit(0, 0), { active: true, points: 5000 }); let e = go(sit(a.x, a.z), { active: true, points: 5000 }); assert.strictEqual(e[0].type, 'enter'); assert.strictEqual(st.points, 0, 'points from outside do not count');
+  go(sit(a.x, a.z), { active: true, points: 5700 }); assert.strictEqual(st.points, 700);
+  e = go(sit(a.x, a.z), calm, true); assert.deepStrictEqual([e[0].type, e[0].points, st.points], ['lost', 700, 0]);
+  go(sit(a.x, a.z), { active: true, points: 650 }); const got = []; for (let i = 0; i < 12; i++) got.push(...go(sit(0, 0), { active: true, points: 900 })); assert.deepStrictEqual(got.map(q => [q.type, q.value]), [['zone', 650]]);
+  const c = ST.ZONES.find(q => q.limit), t = ST.createStreets(), p = c.pts[0]; let ends = 0, starts = 0; for (let i = 0; i < 700; i++) for (const q of ST.updateStreets(t, sit(p.x + 15, p.z), calm, false, [], 0.1)) { if (q.type === 'zone') ends++; if (q.type === 'enter') starts++; } assert.deepStrictEqual([starts, ends], [1, 1], 'drive out before trying again');
+});
+test('zones do not overlap, and a computer drifter earns stars in the lot with the starter car', () => {
+  for (const a of ST.ZONES) for (const b of ST.ZONES) if (a !== b) assert.ok(a.pts.every(p => !ST.inZone(b, p.x, p.z)), a.id + b.id);
+  const z = ST.ZONES.find(q => q.id === 'circus'), p = z.pts[0], world = { heightAt: W14.heightAt, gripAt: W14.gripAt, gradAt: W14.gradAt, wetGrip: 1, collide: c => collideCar(c, W14.nearby) }, c = createVehicle({ ...CARS.rondo, assist: 1 }, { x: p.x, z: p.z - z.r + 4, yaw: Math.PI / 2 }), d = createDrift(), st = ST.createStreets(); c.vx = 11; let value = 0;
+  for (let t = 0; t < 32 && !value; t += 1 / 60) {
+    const a = Math.atan2(c.z - p.z, c.x - p.x) + 0.75, dir = Math.atan2(p.x + Math.cos(a) * 14 - c.x, p.z + Math.sin(a) * 14 - c.z) - c.yaw, e = Math.atan2(Math.sin(dir), Math.cos(dir));
+    updateVehicle(c, { throttle: Math.abs(c.slip) > 0.75 ? 0.5 : 1, brake: 0, steer: Math.max(-1, Math.min(1, e * 2)), handbrake: Math.abs(e) > 0.35 && Math.abs(c.slip) < 0.35 }, 1 / 60, world);
+    updateDrift(d, c, 1 / 60); for (const q of ST.updateStreets(st, c, d, c.impact > 4, [], 1 / 60)) if (q.type === 'zone') value = q.value;
+  }
+  assert.ok(ST.spotStars(z, value) >= 2, `scored ${value}`);
+});
+test('stars pay once, bests are kept, near misses in a row grow to x5', () => {
+  const s = cleanSave(null), z = ST.ZONES[0]; let r = ST.recordSpot(s, z, z.stars[1]); assert.deepStrictEqual([r.stars, r.fresh, r.coins], [2, 2, 1500]); r = ST.recordSpot(s, z, z.stars[0]); assert.deepStrictEqual([r.fresh, r.coins, r.best], [0, 0, false]); r = ST.recordSpot(s, z, z.stars[2]); assert.strictEqual(r.coins, 2000); assert.strictEqual(ST.streetStars(s), 3); assert.strictEqual(s.money, 3500);
+  const st = ST.createStreets(), k = []; for (let i = 0; i < 7; i++) k.push(ST.nearMiss(st)); assert.deepStrictEqual(k, [1, 2, 3, 4, 5, 5, 5]); ST.updateStreets(st, sit(0, 0), calm, false, [], 7); assert.strictEqual(ST.nearMiss(st), 1);
+});
+test('daily goals: the same for everyone on a day, three different kinds, every kind turns up', () => {
+  const seen = new Set(); let same = 0, was = '';
+  for (let i = 0; i < 400; i++) { const day = DAY.dayOf(new Date(2026, 0, 1 + i, 12)), a = DAY.goalsFor(day); assert.deepStrictEqual(a, DAY.goalsFor(day)); assert.strictEqual(new Set(a.map(q => DAY.GOALS.find(o => o.id === q.id).group)).size, 3); for (const q of a) { seen.add(q.id); assert.ok(DAY.goalText(q).length > 8); } const k = JSON.stringify(a); if (k === was) same++; was = k; }
+  assert.strictEqual(seen.size, DAY.GOALS.length); assert.ok(same < 12, `${same} days repeat the day before`);
+});
+test('daily goals: counting, paying once, the bonus for all three, days in a row, and a missed day', () => {
+  const s = cleanSave(null), all = day => { assert.ok(DAY.openDay(s, day)); assert.ok(!DAY.openDay(s, day)); let bonus = 0; for (const q of DAY.goalsFor(day)) { const r = DAY.progressDay(s, q.id, q.target); assert.strictEqual(r.length, 1); bonus += r[0].bonus; assert.strictEqual(DAY.progressDay(s, q.id, q.target).length, 0, 'pays once'); } return bonus; };
+  assert.strictEqual(all('2026-12-31'), DAY.ALL_PAY); assert.strictEqual(all('2027-01-01'), DAY.ALL_PAY + DAY.STREAK_PAY); assert.strictEqual(s.daily.streak, 2); assert.strictEqual(s.money, 6 * DAY.GOAL_PAY + 2 * DAY.ALL_PAY + DAY.STREAK_PAY); assert.strictEqual(all('2027-01-05'), DAY.ALL_PAY, 'a missed day starts again'); assert.strictEqual(DAY.allPay(50), DAY.allPay(DAY.MAX_STREAK));
+  const kept = cleanSave(JSON.parse(JSON.stringify(s))); assert.deepStrictEqual(JSON.parse(JSON.stringify(kept.daily)), JSON.parse(JSON.stringify(s.daily)));
+  const bad = cleanSave({ daily: { day: 'x', n: 'no' }, cats: [1, 1, 99, 'a'], spots: { lantern: 700, nope: 5, park: -2 } }); assert.deepStrictEqual([bad.daily.day, bad.cats, bad.spots], ['', [1], { lantern: 700 }]);
 });
 
 console.log(`\n${passed} passed, ${failed} failed`);

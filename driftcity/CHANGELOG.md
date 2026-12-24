@@ -1,5 +1,32 @@
 # DRIFT CITY changelog (newest first)
 
+## 0.14 — Things to do on every street
+
+**What changed**
+
+- **Game: 9 drift zones** in free roam: street corners, two mountain hairpins, a highway curve and three circles (drift lot, Ferris wheel, summit). Purple arrows on the road show where. Each gives up to three stars and remembers your best. A crash inside loses the zone's points.
+- **Game: 6 speed cameras**: cross the yellow line fast, either way, for up to three stars.
+- **Game: 20 lucky cats** hidden all over the map. $500 each, and $20,000 more for all of them. A cat shows on the small map when you are close.
+- **Game: three daily goals**, new every day (your own date). $1,500 each and a $3,000 bonus for all three, which grows for every day in a row, up to 7 days.
+- **Game: near misses in a row** pay more: x2, x3, up to x5, when they come within 6 seconds of each other.
+- **Screens:** a new Goals screen (from the title, the pause menu, or a tap on the box at the top right while driving), a score card at the top while you are in a zone, and drift zones and cameras on the map.
+
+**Bugs found and fixed**
+
+- On the full map, coloured dots covered the place names. The names are now on top.
+- Found while building this, before release: my first star targets for corners were two to three times too high. A computer driver tried thousands of ways through every corner, and the targets now sit below what the starter car really reached. A camera pole stood inside another object; it was moved.
+
+**Tests**
+
+- 89 logic tests and 43 browser tests pass on this machine. New: every cat can be reached, cameras measure both ways, zone scoring, stars pay once, daily goals and days in a row, broken saves, and the new screens on a phone.
+- GitHub build: still running when this was committed.
+
+**Not done or not checked**
+
+- Not tried on a real phone. The sounds were not listened to.
+- The computer driver is not a person: some targets may still feel too easy or too hard.
+- Daily goals use the date of the phone, so changing the phone's date gives new goals.
+
 ## 0.13 — Easier to steer, harder hits
 
 **What changed**
