@@ -63,7 +63,7 @@ const banner = (g: THREE.Object3D, k: string, x: number, y: number, z: number, w
 const torch = (b: Batch, g: THREE.Group, refs: Refs, x: number, y: number, z: number) => { line(b, col("#4a3a40"), V(x, y - 0.5, z - 0.1), V(x, y, z + 0.12), 0.05, 6); b.add(new THREE.CylinderGeometry(0.13, 0.08, 0.2, 10).translate(x, y + 0.05, z + 0.14), col("#3a3038")); refs.nightGlows.push(glow(g, x, y + 0.24, z + 0.14, 0.11, [7, 3.9, 1.3])); };
 const barrel = (b: Batch, x: number, y: number, z: number, r = 0.38, h = 0.95) => { b.add(new THREE.CylinderGeometry(r * 0.88, r * 0.88, h, 16).translate(x, y + h / 2, z), col("#a8703c")); b.add(new THREE.CylinderGeometry(r, r, h * 0.5, 16).translate(x, y + h / 2, z), col("#b87c44")); for (const k of [0.2, 0.74]) b.add(new THREE.CylinderGeometry(r * 1.01, r * 1.01, 0.07, 16).translate(x, y + h * k, z), col("#4a4450")); };
 /** the jagged stub of a broken floor along a side wall: teeth from the wall toward the hole */
-const stub = (b: Batch, y: number, sd: number, sdn: number) => { for (let k = 0; k < 12; k++) { const L = 0.85 + 0.42 * hash(k, sdn), z0 = -5 + 0.5 * k; const x0 = sd * 6, x1 = sd * (6 - L), xa = Math.min(x0, x1), xb = Math.max(x0, x1); b.add(boxGeo(V(xa, y - 0.16, z0 + 0.01), V(xb, y, z0 + 0.49), 0, true), col(k % 3 === 1 ? "#a87a50" : k % 3 ? "#9a6c46" : "#b48458")); } };
+const stub = (b: Batch, y: number, sd: number, sdn: number) => { for (let k = 0; k < 12; k++) { const L = 0.85 + 0.42 * hash(k, sdn), z0 = -5 + 0.5 * k; const x0 = sd * 6, x1 = sd * (6 - L), xa = Math.min(x0, x1), xb = Math.max(x0, x1); b.add(boxGeo(V(xa, y - 0.16, z0), V(xb, y, z0 + 0.5), 0, true), col(k % 3 === 1 ? "#a87a50" : k % 3 ? "#9a6c46" : "#b48458")); } };
 /** the cutaway house: a hall on a ground floor on a cesspit; x -6..6, z -5..1, open toward the lens */
 export function buildHall(g: THREE.Group, refs: Refs) {
   const b = new Batch(), hw = stone("hall"), lw = stone("low"), pw = stone("pit"), cut = stone("cut"); NO_BOTTOM.add(b);
@@ -85,14 +85,14 @@ export function buildHall(g: THREE.Group, refs: Refs) {
   torch(b, g, refs, -5.2, 6.7, -4.85); torch(b, g, refs, 2.42, 6.7, -4.85); torch(b, g, refs, -3.4, 2.6, -4.85); torch(b, g, refs, 3.4, 2.6, -4.85); torch(b, g, refs, 0.9, -1.0, -4.85); torch(b, g, refs, -4.0, -1.0, -4.85);
   // the lower room: shelves of pots, sacks and barrels on the stubs
   for (const y of [1.5, 2.4]) { bx(b, col("#7a5238"), -1.9, y, -5, 1.9, y + 0.09, -4.55); for (let k = 0; k < 9; k++) { const x = -1.7 + 0.42 * k, h = 0.24 + 0.2 * hash(k, y * 3); b.add(new THREE.CylinderGeometry(0.11, 0.14, h, 10).translate(x, y + 0.09 + h / 2, -4.76), col(["#c2603e", "#d8a858", "#5a7a8c", "#a8483a"][(k * 3 + Math.floor(y)) % 4])); } }
-  barrel(b, -5.55, 0, -3.9); barrel(b, -5.55, 0, -2.8); barrel(b, 5.55, 0, -4.2); barrel(b, 5.5, 0.95, -4.2, 0.32, 0.8);
+  barrel(b, -5.5, 0, 0.2); barrel(b, -5.5, 0, -1.0);
   stub(b, 4.4, -1, 1); stub(b, 4.4, 1, 2); stub(b, 0, -1, 3); stub(b, 0, 1, 4);
   // the town and the ground on both sides
   for (const s of [-1, 1]) { const xa = s > 0 ? 6.7 : -90, xb = s > 0 ? 90 : -6.7; bx(b, soilM(), xa, -30, -60, xb, -0.3, 1.0, 5); bx(b, grass(), xa, -0.3, -60, xb, 0, 1.12, 6); } bx(b, soilM(), -6.7, -30, -60, 6.7, -5, 1.0, 5);
   for (const [x, z, k] of [[-13, -9, 0], [-20, -13, 1], [-27, -10, 2], [13.4, -10, 3], [20.5, -13, 1], [28, -9, 0]] as const) house(g, x, z, 0, k);
   b.build(g);
   // the two whole floors (each one box of old boards) and the beams that hold them
-  for (const [k, y] of [["fu", 4.4], ["fl", 0]] as const) { const z = new THREE.Group(), c = new Batch(); c.add(boxGeo(V(-5.0, y - 0.18, -5), V(5.0, y, 1.0), 4, true), oldPl()); for (let i = 0; i < 4; i++) c.add(boxGeo(V(-5.9, y - 0.5, -4.4 + 1.6 * i), V(5.9, y - 0.2, -4.1 + 1.6 * i), 0, true), col(k === "fu" ? "#7a5238" : "#6a4632")); c.build(z); g.add(z); refs.zones[k] = z; }
+  for (const [k, y] of [["fu", 4.4], ["fl", 0]] as const) { const z = new THREE.Group(), c = new Batch(); c.add(boxGeo(V(-5.15, y - 0.17, -5), V(5.15, y + 0.03, 1.0), 4, true), oldPl()); for (let i = 0; i < 4; i++) c.add(boxGeo(V(-5.9, y - 0.5, -4.4 + 1.6 * i), V(5.9, y - 0.2, -4.1 + 1.6 * i), 0, true), col(k === "fu" ? "#7a5238" : "#6a4632")); c.build(z); g.add(z); refs.zones[k] = z; }
 }
 // ---------------- the town: timber houses, the minster on its hill, the provost's house ----------------
 const HC: [string, string, string][] = [["#ecdcb8", "#6a4430", "#c0603c"], ["#e4c89c", "#5e3c30", "#a8553a"], ["#f0e4cc", "#744a34", "#b4683c"], ["#dcc8a8", "#644032", "#c27044"]];
@@ -106,13 +106,13 @@ function house(g: THREE.Object3D, x: number, z: number, yaw: number, k: number) 
 const tree = (b: Batch, x: number, z: number, s: number, y = 0) => { b.add(new THREE.CylinderGeometry(0.13 * s, 0.2 * s, 1.9 * s, 6).translate(x, y + 0.9 * s, z), col("#6a4632")); for (const [dx, dy, r] of [[0, 2.7, 1.15], [-0.75, 2.2, 0.8], [0.8, 2.25, 0.82]] as const) b.add(new THREE.SphereGeometry(r * s, 12, 9).translate(x + dx * s, y + dy * s, z), col(dx ? "#5e8e48" : "#6f9e52")); };
 const spire = (b: Batch, x: number, y: number, z: number, w: number, h: number, sh: number) => { bx(b, stone("cut"), x - w, y, z - w, x + w, y + h, z + w, 3); bx(b, col("#e4d2b0"), x - w - 0.15, y + h - 0.3, z - w - 0.15, x + w + 0.15, y + h, z + w + 0.15); b.add(new THREE.ConeGeometry(w * 1.55, sh, 4).rotateY(Math.PI / 4).translate(x, y + h + sh / 2, z), col("#4f6e86")); for (const k of [0.45, 0.72]) for (const s of [-0.4, 0.4]) bx(b, col("#4a4258"), x + s * w - 0.16 * w, y + h * k, z + w, x + s * w + 0.16 * w, y + h * (k + 0.13), z + w + 0.1); };
 export function buildTown(g: THREE.Group, _refs: Refs) {
-  const b = new Batch(); Gq(b, grass(), -300, -200, 300, 120, 0, 7); Gq(b, roadM(), -120, -3.4, 120, 3.6, 0.05, 6); Gq(b, roadM(), -3.2, -16, 3.2, -3.4, 0.04, 6);
+  const b = new Batch(); Gq(b, grass(), -300, -200, 300, 120, 0, 7); Gq(b, roadM(), -120, -3.4, 120, 8.4, 0.05, 6); Gq(b, roadM(), -3.2, -16, 3.2, -3.4, 0.04, 6);
   // the hill and the minster
   b.add(new THREE.SphereGeometry(1, 30, 12, 0, 6.2832, 0, Math.PI / 2).scale(34, 9, 20).translate(9, -0.5, -52), col("#8fae5a")); { const x = 9, z = -50, y = 7.6; spire(b, x - 4.6, y, z, 2.0, 13, 9); spire(b, x + 4.6, y, z, 2.0, 13, 9); bx(b, stone("cut"), x - 3, y, z - 14, x + 3, y + 8.6, z + 0.6, 3); b.add(tri(V(x - 3, y + 8.6, z + 0.6), V(x + 3, y + 8.6, z + 0.6), V(x, y + 11.6, z + 0.6)), stone("cut")); b.add(new THREE.CylinderGeometry(1.0, 1.0, 0.2, 20).rotateX(Math.PI / 2).translate(x, y + 6.2, z + 0.7), col("#3f5a8c")); bx(b, col("#6a4030"), x - 1.0, y, z + 0.6, x + 1.0, y + 3.2, z + 0.8); }
   // the provost's house at the end of the lane: the hall upstairs behind three windows
   { const z = -16; bx(b, stone("hall"), -6.6, 0, z - 8, 6.6, 9.4, z, 3); bx(b, stone("cut"), -6.8, 4.2, z, 6.8, 4.5, z + 0.16, 3); b.add(quad(V(-7.4, 9.1, z + 0.8), V(7.4, 9.1, z + 0.8), V(7.4, 13.6, z - 4), V(-7.4, 13.6, z - 4)), dbl("#b85c3c")); bx(b, col("#5e3e30"), -1.3, 0, z, 1.3, 3.1, z + 0.14); bx(b, col("#2c2230"), -1.05, 0, z + 0.14, 1.05, 2.85, z + 0.2); for (const x of [-4, 0, 4]) { bx(b, stone("cut"), x - 1.0, 5.2, z, x + 1.0, 8.2, z + 0.14, 3); bx(b, col("#3f4a68"), x - 0.75, 5.45, z + 0.14, x + 0.75, 7.95, z + 0.2); bx(b, col("#e4d2b0"), x - 0.07, 5.45, z + 0.2, x + 0.07, 7.95, z + 0.26); } banner(g, "d", -2.0, 6.6, z + 0.3, 1.1, 2.6, "#b83038", "#f4c84a", 1); banner(g, "e", 2.0, 6.6, z + 0.3, 1.1, 2.6, "#b83038", "#f4c84a", 1); }
   for (const [x, z, k] of [[-11.4, -9, 0], [-18.4, -8, 1], [-25.6, -9.5, 2], [-33, -8, 3], [11.4, -9, 2], [18.6, -8.2, 3], [25.8, -9.6, 0], [33, -8, 1], [-15, -22, 3], [-22, -24, 0], [18, -23, 1], [26, -25, 2]] as const) house(g, x, z, 0, k);
-  for (const [x, z, s] of [[-7.6, -6.6, 1.1], [7.8, -6.4, 1.2], [-40, -14, 1.8], [40, -14, 1.8], [-15, 9, 1.4], [17, 10, 1.5]] as const) tree(b, x, z, s); barrel(b, -6.4, 0, -4.6); barrel(b, -5.6, 0, -4.9); barrel(b, 6.2, 0, -4.7); for (const [x, z, r, h] of [[-90, -160, 90, 22], [70, -190, 120, 30]] as const) b.add(new THREE.SphereGeometry(1, 26, 10, 0, 6.2832, 0, Math.PI / 2).scale(r, h, 50).translate(x, -2, z), col("#9ebd74"));
+  for (const [x, z, s] of [[-7.6, -6.6, 1.1], [7.8, -6.4, 1.2], [-40, -14, 1.8], [40, -14, 1.8], [-15, 11, 1.4], [17, 12, 1.5]] as const) tree(b, x, z, s); barrel(b, -6.4, 0, -4.6); barrel(b, -5.6, 0, -4.9); barrel(b, 6.2, 0, -4.7); for (const [x, z, r, h] of [[-90, -160, 90, 22], [70, -190, 120, 30]] as const) b.add(new THREE.SphereGeometry(1, 26, 10, 0, 6.2832, 0, Math.PI / 2).scale(r, h, 50).translate(x, -2, z), col("#9ebd74"));
   b.build(g);
 }
 // ---------------- the land they fight over ----------------
@@ -133,13 +133,13 @@ export function buildRooms(g: THREE.Group, refs: Refs) {
   for (const x of [-1.35, 1.35]) { b.add(new THREE.CylinderGeometry(0.06, 0.07, 0.42, 10).translate(x, 1.11, -2.2), col("#f4ead0")); b.add(new THREE.CylinderGeometry(0.14, 0.16, 0.06, 12).translate(x, 0.93, -2.2), col("#c89a44")); refs.nightGlows.push(glow(g, x, 1.41, -2.2, 0.055, [7, 4.4, 1.6])); } b.build(g);
 }
 // ---------------- things that move ----------------
-export type Kind = "board" | "beam" | "ladder" | "crownP" | "mitreP";
+export type Kind = "board" | "beam" | "ladder" | "stool";
 export const vehicle = (kind: Kind, color: string) => {
   const g = new THREE.Group(), b = new Batch(), lights: THREE.Mesh[] = [], wd = col("#a8703c");
   if (kind === "board") { const k = Number(color || 0); for (let i = 0; i < 2; i++) { const L = 1.36 + 0.14 * hash(k, i); b.add(boxGeo(V(-0.49 + 0.5 * i, -0.09, -L), V(-0.03 + 0.5 * i, 0.09, L - 0.2 * hash(k, i + 4)), 0, true), col(["#a8784e", "#9a6c46", "#b48458", "#8e6240"][(k + i) % 4])); } }
   else if (kind === "beam") { b.add(boxGeo(V(-1.7, -0.15, -0.15), V(1.6, 0.15, 0.15), 0, true), col("#7a5238")); b.add(boxGeo(V(1.6, -0.15, -0.15), V(1.95, 0.02, 0.1), 0, true), col("#d8a870")); b.add(boxGeo(V(-2.0, -0.02, -0.1), V(-1.7, 0.15, 0.15), 0, true), col("#d8a870")); }
   else if (kind === "ladder") { for (const s of [-1, 1]) line(b, wd, V(s * 0.26, 0, 0), V(s * 0.26, 6.2, 0), 0.055, 6); for (let k = 1; k < 15; k++) line(b, wd, V(-0.26, 0.4 * k, 0), V(0.26, 0.4 * k, 0), 0.04, 5); }
-  else b.add(new THREE.SphereGeometry(0.2, 10, 8), wd);
+  else { b.add(boxGeo(V(-0.45, 0.78, -0.35), V(0.45, 0.9, 0.35), 0, true), wd); for (const x of [-0.36, 0.28]) for (const z of [-0.28, 0.2]) b.add(boxGeo(V(x, 0, z), V(x + 0.09, 0.78, z + 0.09), 0, true), col("#7a5238")); }
   b.build(g);
   return { g, lights };
 };
