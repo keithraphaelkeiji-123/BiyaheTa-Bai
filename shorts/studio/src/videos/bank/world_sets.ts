@@ -135,7 +135,7 @@ export function buildStreet(g: THREE.Group, refs: Refs) {
 // ---------------- the desert: the road runs along x at z = 0 ----------------
 export function buildDesert(g: THREE.Group, _refs: Refs) {
   const b = new Batch(); Gq(b, sandG(), -300, -300, 300, 60, 0, 9); Gq(b, dirt(), -300, -2.6, 300, 2.6, 0.05, 6); for (const [x, z, w, h, d] of [[-70, -120, 26, 24, 14], [-18, -150, 22, 34, 14], [34, -130, 30, 27, 14], [96, -120, 26, 20, 14], [-150, -110, 34, 26, 16], [160, -120, 40, 30, 16], [-120, -20, 18, 20, 12]] as const) mesa(b, x, z, w, h, d, Math.round(x + 200) % 3);
-  for (let i = 0; i < 46; i++) { const x = -100 + 200 * hash(i, 3), z = -9 - 60 * hash(i, 4); sage(b, x, z, 1.1 + 1.2 * hash(i, 5), i); } for (let i = 0; i < 12; i++) sage(b, -60 + 11 * i + 4 * hash(i, 9), 5.2 + 3 * hash(i, 8), 0.9, i); poles(b, -133, 133, -6.5); b.build(g);
+  for (let i = 0; i < 46; i++) { const x = -100 + 200 * hash(i, 3), z = -9 - 60 * hash(i, 4); sage(b, x, z, 1.1 + 1.2 * hash(i, 5), i); } for (let i = 0; i < 12; i++) if (i !== 5) sage(b, -60 + 11 * i + 4 * hash(i, 9), 5.2 + 3 * hash(i, 8), 0.9, i); poles(b, -133, 133, -6.5); b.build(g);
 }
 // ---------------- the railway into Colorado: the track runs along x at z = -8 ----------------
 const track = (b: Batch, x0: number, x1: number, y: number, z: number, g2: number) => { b.add(boxGeo(V(x0, y, z - g2 - 1.1), V(x1, y + 0.35, z + g2 + 1.1), 5, false), dirt()); for (let x = x0 + 0.6; x < x1; x += 1.5) b.add(boxGeo(V(x - 0.2, y + 0.35, z - g2 - 0.55), V(x + 0.2, y + 0.48, z + g2 + 0.55), 0, false), col("#6a4a34")); for (const s of [-1, 1]) b.add(boxGeo(V(x0, y + 0.5, z + s * g2 - 0.08), V(x1, y + 0.66, z + s * g2 + 0.08), 0, true), col("#6a6470")); };
