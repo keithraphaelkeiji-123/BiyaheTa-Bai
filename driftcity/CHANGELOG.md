@@ -19,7 +19,7 @@
 **Tests**
 
 - 89 logic tests and 43 browser tests pass on this machine. New: every cat can be reached, cameras measure both ways, zone scoring, stars pay once, daily goals and days in a row, broken saves, and the new screens on a phone.
-- GitHub build: still running when this was committed.
+- GitHub build: passed (run 51473493681, all 10 machines).
 
 **Not done or not checked**
 
