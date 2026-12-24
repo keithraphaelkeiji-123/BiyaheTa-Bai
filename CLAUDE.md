@@ -116,6 +116,10 @@
   18. BOXES WITH NO DOTS OR DASHES (beaver crates): overlapping or stepped boards make the ink pass sprinkle blinking dots and
      dashed lines. Build a prop seen up close as a shell of single quads: the outer faces share their edges with the painted front,
      the inner faces stop 0.06 m short of it. Check it zoomed in at scale 0.5 over 4 consecutive frames.
+  19. FRAMING AND LIGHT LESSONS (Dec 24 2026): signs and faces stay whole for the entire camera move, not just at its start. Two slabs at the
+     same height make blinking dots; give doors and pieced wall joints a backing. Fading smoke must fade smoothly to zero. No near-black
+     frames, even for a joke. Props must fit the year (a 1973 call needs a corded handset, not the toolkit's mobile). Hats sit on the
+     head (check it in a close-up). Audio uses the per-shot `level` rider so no shot goes silent or drowns the voice.
 - Never repeat a topic. Done already: the Emu War and the Great Hanoi Rat Hunt (the user made them themselves), plus every title on the
   shelf (The Lake That Went Down the Drain, Strong, The Sweetest Disaster, Twice, Miss Unsinkable, The Bridge That
   Fell for a Song, The Dancing Plague, The Great Stink, Tarrare's Spy Mission, The Pig War, the Boston horse flu fire, the
