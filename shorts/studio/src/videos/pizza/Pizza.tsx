@@ -1,4 +1,4 @@
-// "The Pizza That Took Over the White House" (Andrew Jackson, 1837): our original short in the flat-characters-in-a-3D-toon-world style.
+// "The Funeral for 30,000 Pizzas" (Mario Fabbrini, Michigan, 1973): our original short in the flat-characters-in-a-3D-toon-world style.
 // One three.js world (world.ts) posed per frame from the story timeline (story.ts). Post chain (look-match pass):
 //   InkPass (world ink lines, own pass) -> lens blur pre + main (thin-lens DOF per shot from dofAt) ->
 //   [bloom (emissive only) + NEUTRAL tone mapping + colour grade] (one merged EffectPass), MSAA 4.
