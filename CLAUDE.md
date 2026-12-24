@@ -31,6 +31,8 @@
 - CONTINUOUS MODE (user, Dec 2026): keep making videos one after another (1st, 2nd, 3rd, ...) and do not stop until
   the user says stop. After a video is delivered, start the next one right away without asking: pick a new real-history story yourself
   and use Normal Adam (Kokoro am_adam) unless the user says otherwise.
+  Never stop; when a usage limit cuts the work off, carry on from where it stopped as soon as the limit resets
+  (user, Dec 24 2026).
 - VISUAL STANDARD for every new short (user's request; keep the same look: flat 2D cartoon cards with ink outlines
   in the painted toon world, same character design, never full 3D characters, no clutter, clarity before effects):
   - Animation: nobody stands still for long; characters act out the narration (walk, point, march, react, use props),

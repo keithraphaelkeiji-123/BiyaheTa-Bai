@@ -437,7 +437,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     }
     case 6: { // two miles of it. then nothing
       const x = patrolX(t), end = 6.55; for (let k = -6; k < 60; k++) { const px = k * 0.62; if (px > end) break; if (Math.abs(px - x) < 6) pr(px, -1.75 + (k % 2 ? 0.27 : -0.27), -Math.PI / 2, 0.72, 0.7); } const stop = t > 13.95; const at = O3(x, 0, -3.0);
-      if (!stop) { walker(1, COPF(0), "cop0", at, 1, 0, "stern", 1.7); walker(2, COPF(1), "cop1", O3(x - 0.92, 0, -3.6), 1, 0, "nervous", 1.6); } else { P(1, COPF(0), "cop0", at, stand("shock", { look: Math.sin(t * 9) > 0 ? 1 : -1, headTilt: q(5 * Math.sin(t * 9), 4) })); P(2, COPF(1), "cop1", O3(x - 0.92, 0, -3.6), stand("nervous", { look: 1 })); popF("qm", 220, 230, mark("?"), O3(x + 0.05, 2.42, -2.95), 0.42, 14.05); } flyers(x + 1, 6.5, -18, 3, 6); break;
+      if (!stop) { walker(1, COPF(0), "cop0", at, 1, 0, "stern", 1.7); walker(2, COPF(1), "cop1", O3(x - 0.92, 0, -3.6), 1, 0, "nervous", 1.6); } else { P(1, COPF(0), "cop0", at, stand("shock", { look: Math.sin(t * 9) > 0 ? 1 : -1, headTilt: q(5 * Math.sin(t * 9), 4) })); P(2, COPF(1), "cop1", O3(x - 0.92, 0, -3.6), stand("nervous", { look: 1 })); } flyers(x + 1, 6.5, -18, 3, 6); break;
     }
     case 7: { // his doorstep, three mornings running
       const at = O3(30, 0, -3.1), n = t >= TT.T_AG2 ? 3 : t >= TT.T_AG1 ? 2 : t >= TT.T_BACK ? 1 : 0; for (let k = 0; k < n * 4; k++) { const c = Math.floor(k / 4), j = k % 4, t0 = [TT.T_BACK, TT.T_AG1, TT.T_AG2][c] + 0.06 * j; if (t > t0) { const x = 30 + [-0.55, 0.62, 0.02][c] + (j % 2 ? 0.17 : -0.17), z = -2.3 + 0.62 * j; pr(x, z, Math.PI, 0.5, 0.7); dust(`h${k}`, O3(x, 0, z), t0, 0.25, 0.35); } }
