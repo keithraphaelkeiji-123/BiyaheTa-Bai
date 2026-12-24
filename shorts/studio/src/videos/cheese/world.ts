@@ -210,7 +210,7 @@ export class World {
     // ---- sets ----
     for (const [k, g2] of Object.entries(this.sets)) g2.visible = k === s.set;
     for (const g2 of this.refs.nightGlows) g2.visible = s.light === "lamp" || s.light === "night";
-    { const Z = this.refs.zones, d = doorAt(id, t); for (const [k, sg] of [["hdL", 1], ["hdR", -1], ["odL", 1], ["odR", -1]] as const) Z[k].rotation.y = sg * 1.72 * d; Z.store.rotation.y = -1.9 * storeAt(id, t);
+    { const Z = this.refs.zones, d = doorAt(id, t); for (const [k, sg] of [["hdL", 1], ["hdR", -1], ["odL", 1], ["odR", -1]] as const) { Z[k].rotation.y = sg * 1.72 * d; Z[k].visible = d < 0.985; } Z.store.rotation.y = -1.9 * storeAt(id, t);
       Z.carpet.visible = id < 31 || id === 31; Z.curL.visible = id < 33; Z.curR.visible = id < 34; Z.outcarpet.visible = id !== 32; if (this.refs.hall) this.refs.hall.color.set(id >= 35 ? "#fbf8f0" : id === 34 ? "#e8c470" : "#e8c470"); }
     for (const wt of this.refs.waterTex) wt.offset.set((t * 0.004) % 1, (t * 0.0016) % 1);
     // ---- cast + effects + props ----
