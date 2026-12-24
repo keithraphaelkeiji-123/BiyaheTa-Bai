@@ -186,7 +186,7 @@ export class World {
       CHAR.uCharTint.value.lerp(new THREE.Vector3(0.86, 0.9, 0.98), k * 0.6);
       this.fog.color.lerp(untone("#8a939e"), Math.min(1, k * 1.2)); this.fog.near = lerp(this.fog.near, 30, k); this.fog.far = lerp(this.fog.far, 420, k);
     }
-    if (hall) { TONE.uLitCol.value.set(1.12, 0.94, 0.74); TONE.uShadeCol.value.set(0.4, 0.33, 0.4); this.fog.near = 60; this.fog.far = 260; }
+    if (hall) { TONE.uLitCol.value.set(1.3, 1.1, 0.86); TONE.uShadeCol.value.set(0.56, 0.46, 0.48); this.fog.near = 60; this.fog.far = 260; }
     if (deep) { // green-blue light from far above, everything fading into it
       TONE.uLitCol.value.set(0.5, 0.82, 0.8); TONE.uShadeCol.value.set(0.13, 0.27, 0.34); TONE.uShadeLift.value.set(0.01, 0.05, 0.07); CHAR.uCharTint.value.set(0.6, 0.9, 0.92); const c0 = new THREE.Color(0.03, 0.15, 0.2); for (let i = 0; i < 5; i++) su["c" + i].value.copy(c0).multiplyScalar(1 + 0.42 * i); this.fog.color.copy(c0); this.fog.near = 16; this.fog.far = 92; }
     if (s.fog) { this.fog.near = s.fog[0]; this.fog.far = s.fog[1]; }
