@@ -140,6 +140,18 @@
      - No long still holds: the frozen-picture check fails at 0.8 s (Boston's hole in the street), so the camera always creeps or dives.
      The kit itself is licensed to the user only (videos may be sold, the kit may not be shared) and THIS REPO IS PUBLIC: never commit its files,
      code or pictures here. It runs in the cloud with clang, libegl-dev, libopengl-dev, zlib1g-dev and EGL_PLATFORM=surfaceless.
+  21. TOON LOOK RULES (user, Dec 25 2026: "Do this on your future videos"). Worked example: shorts/studio/src/videos/speedcam/scene.ts.
+     - Lines: THICK on the outside of characters and key props, THIN on the inside (seams, folds, faces), thinnest in the background.
+       Outer line = hull() round the prop or a ~15 unit stroke on a card; inner = ~5 units; InkPass with creaseScale 0.6 and grow 1.
+     - Colour: pick a small CLOSED colour set (about 8) for each video before building, and use only those plus their shade tones.
+     - Light: ONE side for the whole scene, in 2-3 FLAT tones (toon shading: TONE.uFlat = 1; cards get one flat shade shape, no gradients).
+     - Ground: everything standing on the ground throws a clear shadow on it, away from that light.
+     - Hands: they really grip what they hold, in EVERY picture (fingers closed round the wheel, tool or rope, thumb on the other side).
+     - Fit: people fit inside what they sit in; a head never comes above the roof of a car.
+  22. MAX AND ACTING (user, Dec 25 2026): Max is drawn in shorts/studio/src/max.ts from SEPARATE pieces (eyebrows, eyes, mouth; keep them separate);
+     his six faces: neutral, happy, angry, scared, sad, suspicious. Acting engine + example: src/max_act.ts (`node scripts/max_clip.mjs <out.mp4> <frames dir>`).
+     He blinks every 3-4 seconds; the EYES move first, the HEAD follows about 7 frames later (after a small dip the other way), the body last;
+     exaggerate everything (squash and stretch, brows, mouth, hair, arms, jumps).
 - YOUTUBE POSTING (user, Dec 24 2026): post only as YouTube SHORTS, never as a regular video (Buffer: youtube.type "short"). After posting,
   check that youtube.com/shorts/<id> opens without redirecting. DAILY POST (user, Dec 25 2026): post 1 Short EVERY DAY
   at 10:00 pm PHILIPPINE TIME (ALWAYS Philippine time, UTC+8, write dueAt as T22:00:00+08:00; Buffer's own account time zone says Seoul,
