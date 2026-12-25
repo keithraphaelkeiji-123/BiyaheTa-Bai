@@ -468,7 +468,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     case 9: {
       // the orchard: Carvajal reaches up, picks an apple, bites it ... it's rotten
       const reach = t >= T_ORCH - 0.4 && t < T_ATE, bite = t >= T_ATE, ill = t >= T_ROTTEN;
-      P({ i: 6, o: CARV, key: "carv", at: Rd(169.6, 0, 6.3), fo: { mode: "stand", expr: ex<Expr>(t, [0, "smile"], [T_ORCH, "grin"], [T_ATE, "smile_closed"], [T_ROTTEN, "shock"], [29.1, "pained"]), prop: reach ? "paperUp" : bite ? "phone" : null, tilt: ill ? 0.08 * Math.sin(t * 7) : 0 } });
+      P({ i: 6, o: CARV, key: "carv", at: Rd(169.6, 0, 6.3), fo: { mode: "stand", expr: ex<Expr>(t, [0, "smile"], [T_ORCH, "grin"], [T_ATE, "smile_closed"], [T_ROTTEN, "shock"], [29.1, "pained"]), prop: reach ? "handUp" : bite ? "phone" : null, tilt: ill ? 0.08 * Math.sin(t * 7) : 0 } });
       if (reach) card(out, "apple", 120, 120, apple(false), Rd(169.25, 2.05, 6.25), 0.13, 0.13);
       if (bite) card(out, `ap${ill}`, 120, 120, ill ? apple(true) : bitten, Rd(169.3, 1.45, 6.2), 0.12, 0.12);
       if (ill) icon(`sk${fl(6) % 3}`, 300, 200, sick(fl(6) % 3), Rd(169.6, 2.15, 6.3), T_ROTTEN, 0.5, 0.33);
@@ -516,7 +516,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     case 14: {
       // the official points; Lorz shrugs and hands back the wreath; then Hicks staggers in
       P({ i: 20, o: SULL, key: "sull", at: St(1.2, 0, 0.6), fo: { mode: "stand", expr: "stern", prop: "point" } });
-      P({ i: 8, o: LORZ, key: "lorz", at: St(-0.05, 0, 0.8), fo: { mode: "stand", expr: ex<Expr>(t, [0, "nervous"], [T_GOLD, "sad"]), prop: t < T_GOLD ? "paperUp" : null, tilt: -0.06 } });
+      P({ i: 8, o: LORZ, key: "lorz", at: St(-0.05, 0, 0.8), fo: { mode: "stand", expr: ex<Expr>(t, [0, "nervous"], [T_GOLD, "sad"]), prop: t < T_GOLD ? "handUp" : null, tilt: -0.06 } });
       if (t < T_GOLD) card(out, "wreath", 300, 300, wreath, St(-0.27, 1.9, 0.75), 0.36, 0.36);
       else { const u = clamp01((t - T_GOLD) / 0.7); if (u < 1) card(out, "wreath", 300, 300, wreath, St(-0.27 - 2.6 * u, 1.9 + 0.4 * Math.sin(u * Math.PI) - 1.2 * u * u, 0.75 + 0.3 * u), 0.36, 0.36, { rot: u * 5 }); }
       { const x = -3.6 + 0.6 * (t - 44.4);
@@ -529,7 +529,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       P({ i: 1, o: HICKS, key: "hicks", at: Rd(x, 0, 0.3), fo: { mode: "stroll", phase: walk(0.8), expr: ex<Expr>(t, [0, "tired"], [T_STRYCH, "pained"], [T_GOING, "dazed"]), tilt: 0.06 * Math.sin(t * 2) } });
       P({ i: 2, o: LUCAS, key: "lucas", at: Rd(x + 0.85, 0, -0.5), fo: { mode: "stroll", phase: walk(0.8), expr: ex<Expr>(t, [0, "stern"], [T_EGG, "grin"]), prop: "point" } });
       card(out, "tincup", 160, 160, tinCup, Rd(x + 0.4, 1.06, -0.52), 0.24, 0.24);
-      P({ i: 3, o: MCG, key: "mcg", at: Rd(x + 0.2, 0, 0.9), fo: { mode: "stroll", phase: walk(0.8), expr: "nervous", prop: t >= T_BRANDY - 0.3 ? "paperUp" : null } });
+      P({ i: 3, o: MCG, key: "mcg", at: Rd(x + 0.2, 0, 0.9), fo: { mode: "stroll", phase: walk(0.8), expr: "nervous", prop: t >= T_BRANDY - 0.3 ? "handUp" : null } });
       if (t >= T_STRYCH - 0.2 && t < T_EGG) card(out, "bottle", 200, 360, bottle, Rd(x + 0.46, 1.36, -0.54), 0.22, 0.4, { rot: 2.4 });
       if (t >= T_EGG - 0.5 && t < T_BRANDY) { const u = clamp01((t - T_EGG + 0.1) / 0.4); card(out, `egg${u > 0}`, 140, 180, egg(u > 0), Rd(x + 0.4, 1.34 - 0.03 * u, -0.52), 0.2, 0.26); }
       if (t >= T_BRANDY - 0.3) { card(out, "flask", 200, 280, flask, Rd(x + 0.32, 1.5, -0.54), 0.2, 0.28, { rot: 2.2 }); if (t >= T_BRANDY) card(out, "pour", 60, 200, pour, Rd(x + 0.4, 1.24, -0.53), 0.05, 0.2); }

@@ -394,7 +394,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       // the mill-top lab: sun shafts, an assistant at the bench, Skinner strides in; on "idea" a bulb; holds up a bird
       rays([-4.25, 0, 4.25], Lb(0, 0, 5.4));
       const u = smooth((t - 9.7) / 1.6), x = lerp(-2.6, -0.3, u), z = lerp(-0.4, 0.9, u);
-      P({ i: 1, o: SKIN, key: "skin", at: Lb(x, 0, z), fo: t < 11.3 ? { mode: "stroll", phase: walk(1.2), expr: "stern" } : stand(ex<Expr>(t, [0, "neutral"], [T_IDEA, "grin"], [T_BIRD, "proud"]), { prop: t >= T_BIRD - 0.3 ? "paperUp" : "point" }) });
+      P({ i: 1, o: SKIN, key: "skin", at: Lb(x, 0, z), fo: t < 11.3 ? { mode: "stroll", phase: walk(1.2), expr: "stern" } : stand(ex<Expr>(t, [0, "neutral"], [T_IDEA, "grin"], [T_BIRD, "proud"]), { prop: t >= T_BIRD - 0.3 ? "handUp" : "point" }) });
       if (t >= T_BIRD - 0.3) bird("held", Lb(x + 0.22, 1.86, z - 0.05), 0.32, { pose: "up", c: 0 });
       icon("bulb", 300, 260, bulb, Lb(x, 2.55, z), T_IDEA, 0.5, 0.43);
       P({ i: 2, o: ASSIST, key: "asst", at: Lb(2.4, 0, 3.4), fo: { mode: "stand", expr: "neutral", prop: "paper" } });
@@ -428,7 +428,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       const ins = [27.3, 27.9, 28.5], zs = [-0.25, 0.1, 0.42];
       for (let k = 0; k < 3; k++) if (t >= ins[k]) { const lz = zs[k]; pecker(`c${k}`, Lb(2.6 + 0.05 * Math.cos(cy) + lz * Math.sin(cy), 1.34, 2.3 - 0.05 * Math.sin(cy) + lz * Math.cos(cy)), 0.26, t > T_PECKED ? 3 : 0, k, { jacket: true, c: k }); }
       const holding = t < 28.6;
-      P({ i: 1, o: SKIN, key: "skin", at: Lb(1.7, 0, 3.3), fo: stand(ex<Expr>(t, [0, "smile"], [T_PECKED, "grin"], [T_TURNED, "laugh"]), { prop: holding ? "paperUp" : "point" }) });
+      P({ i: 1, o: SKIN, key: "skin", at: Lb(1.7, 0, 3.3), fo: stand(ex<Expr>(t, [0, "smile"], [T_PECKED, "grin"], [T_TURNED, "laugh"]), { prop: holding ? "handUp" : "point" }) });
       if (holding) bird("hold", Lb(1.92, 1.82, 3.15), 0.28, { pose: "tilt", c: Math.max(0, Math.min(2, Math.floor((t - 26.7) / 0.6))) });
       rays([0.0, 4.25], Lb(0, 0, 5.4));
       break;

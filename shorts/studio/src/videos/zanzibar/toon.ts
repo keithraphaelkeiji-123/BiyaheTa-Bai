@@ -543,8 +543,8 @@ const hatOn = (p: Pen, o: Outfit, hp: P2[], H: Blob, cx: number, hc: number, lig
 export type Arms = [P2[], P2[]];
 /** held prop; for the hammer the number is the strike 0 (raised) .. 1 (struck) */
 export type Prop = null | "icecream" | "shako" | "rod" | ["hammer", number] | ["pick", number]
-  | "phone" | "phoneUp" | "wrenchUp" | "cup" | "brushUp" | "gavelUp" | "gavelDown" | "bomb" | "point" | "bag" | "basket" | "paper" | "paperUp" | "photo" | "ladle" | "wrench" | "sack" | "plate" | "hug" | "mirrorUp" | "coinUp" | "hold";
-const ONE_HAND = new Set(["phone", "phoneUp", "paper", "paperUp", "ladle", "wrench", "wrenchUp", "sack", "plate", "cup", "brushUp", "gavelUp", "gavelDown", "bomb", "point", "mirrorUp", "coinUp"]);
+  | "phone" | "phoneUp" | "wrenchUp" | "cup" | "brushUp" | "gavelUp" | "gavelDown" | "bomb" | "point" | "bag" | "basket" | "paper" | "paperUp" | "handUp" | "photo" | "ladle" | "wrench" | "sack" | "plate" | "hug" | "mirrorUp" | "coinUp" | "hold";
+const ONE_HAND = new Set(["handUp", "phone", "phoneUp", "paper", "paperUp", "ladle", "wrench", "wrenchUp", "sack", "plate", "cup", "brushUp", "gavelUp", "gavelDown", "bomb", "point", "mirrorUp", "coinUp"]);
 
 const BUILD: Record<Build, { a: number; torso: number; legs: number; tw: number }> = {
   adult: { a: 118, torso: 1.1, legs: 1.4, tw: 0.8 },
@@ -579,12 +579,12 @@ const PROP_DRAW: Record<string, PD> = {
   phone: (p, hx, hy, u) => { p.poly([[hx - 8 * u, hy - 16 * u], [hx + 8 * u, hy - 16 * u], [hx + 8 * u, hy + 10 * u], [hx - 8 * u, hy + 10 * u]], "#2b2f3a", 2 * u); p.dot(hx - 4 * u, hy - 11 * u, 1.6 * u, "#8fa0b8"); },
   phoneUp: (p, hx, hy, u) => { p.poly([[hx - 10 * u, hy - 30 * u], [hx + 10 * u, hy - 30 * u], [hx + 10 * u, hy + 4 * u], [hx - 10 * u, hy + 4 * u]], "#2b2f3a", 2 * u); p.dot(hx - 5 * u, hy - 24 * u, 2 * u, "#8fa0b8"); },
   paper: (p, hx, hy, u) => { p.poly([[hx - 20 * u, hy - 34 * u], [hx + 14 * u, hy - 34 * u], [hx + 14 * u, hy + 8 * u], [hx - 20 * u, hy + 8 * u]], "#fbf8ef", 2 * u); for (let i = 0; i < 4; i++) p.stroke([[hx - 14 * u, hy - 24 * u + i * 7 * u], [hx + 8 * u, hy - 24 * u + i * 7 * u]], 1.4 * u, "#9aa4b8"); },
+  handUp: () => {}, // empty raised hand
+  // a letter or newspaper held up: headline bar and lines (it used to be an award certificate)
   paperUp: (p, hx, hy, u) => {
-    p.poly([[hx - 30 * u, hy - 50 * u], [hx + 22 * u, hy - 50 * u], [hx + 22 * u, hy + 6 * u], [hx - 30 * u, hy + 6 * u]], "#fbf8ef", 2.2 * u);
-    p.poly([[hx - 25 * u, hy - 45 * u], [hx + 17 * u, hy - 45 * u], [hx + 17 * u, hy + 1 * u], [hx - 25 * u, hy + 1 * u]], null, 1.2 * u);
-    p.ell(hx - 4 * u, hy - 26 * u, 10 * u, 10 * u, "#f2c531", 1.6 * u);
-    p.poly([[hx - 9 * u, hy - 18 * u], [hx - 12 * u, hy - 6 * u], [hx - 6 * u, hy - 10 * u]], "#d2453c", 1 * u);
-    p.poly([[hx + 1 * u, hy - 18 * u], [hx + 4 * u, hy - 6 * u], [hx - 2 * u, hy - 10 * u]], "#d2453c", 1 * u);
+    p.poly([[hx - 30 * u, hy - 54 * u], [hx + 18 * u, hy - 57 * u], [hx + 22 * u, hy + 4 * u], [hx - 26 * u, hy + 7 * u]], "#fbf8ef", 2.2 * u);
+    p.stroke([[hx - 21 * u, hy - 45 * u], [hx + 10 * u, hy - 47 * u]], 4 * u, "#4a4456");
+    for (let i = 0; i < 4; i++) p.stroke([[hx - 20 * u + i * u, hy - 34 * u + i * 9 * u], [hx + (i === 3 ? 0 : 12) * u, hy - 36 * u + i * 9 * u]], 1.6 * u, "#8f98ac");
   },
   ladle: (p, hx, hy, u) => { p.band([[hx + 2 * u, hy + 6 * u], [hx + 30 * u, hy - 46 * u]], "#9aa1aa", 3.2 * u, 1.2 * u, "round"); p.ell(hx + 33 * u, hy - 50 * u, 9 * u, 6 * u, "#9aa1aa", 1.6 * u); },
   wrench: (p, hx, hy, u) => { p.band([[hx, hy + 8 * u], [hx + 18 * u, hy - 40 * u]], "#9aa1aa", 5 * u, 1.4 * u, "round"); p.ell(hx + 20 * u, hy - 44 * u, 8 * u, 8 * u, "#9aa1aa", 1.6 * u); p.dot(hx + 22 * u, hy - 49 * u, 3.4 * u, "#6a707a"); },
@@ -693,7 +693,7 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
     const S = sh(1);
     if (n === "phoneUp" || n === "mirrorUp" || n === "coinUp") return { pts: [S, [tcx + 1.25 * T.a + 16 * u, S[1] - 0.02 * HH], [tcx + 1.35 * T.a + 24 * u, S[1] - 0.42 * HH]], front: true };
     if (n === "point") return { pts: [S, [tcx + 1.4 * T.a + 22 * u, S[1] + 0.02 * HH], [tcx + 1.95 * T.a + 46 * u, S[1] - 0.04 * HH]], front: true };
-    if (n === "paperUp" || n === "wrenchUp" || n === "brushUp" || n === "gavelUp") return { pts: [S, [tcx + 1.15 * T.a + 12 * u, S[1] - 0.2 * HH], [tcx + 1.0 * T.a + 12 * u, S[1] - 0.72 * HH]], front: true };
+    if (n === "handUp" || n === "paperUp" || n === "wrenchUp" || n === "brushUp" || n === "gavelUp") return { pts: [S, [tcx + 1.15 * T.a + 12 * u, S[1] - 0.2 * HH], [tcx + 1.0 * T.a + 12 * u, S[1] - 0.72 * HH]], front: true };
     if (n === "sack") return { pts: [S, [tcx + 1.15 * T.a + 8 * u, S[1] - 0.02 * HH], [tcx + 0.95 * T.a + 4 * u, S[1] - 0.36 * HH]], front: true };
     return { pts: [S, [tcx + 1.05 * T.a + 4 * u, S[1] + 0.45 * HH], [tcx + 0.42 * T.a, S[1] + 0.38 * HH]], front: true };
   };

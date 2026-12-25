@@ -362,7 +362,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
   const ground = (cx: number, cz: number, r: number, n: number) => { for (let i = 0; i < n; i++) card(out, `ck${i % 3}`, 160, 120, chunk(i), [cx + (hsh(i, 5) - 0.5) * 2 * r, 0.03, cz + (hsh(i, 6) - 0.5) * 2 * r], 0.28, 0.21, { flat: true, rot: i }); };
   const kettleFx = () => { card(out, `kf${fl(10) % 4}`, 300, 300, fire(fl(10) % 4), Yd(0, 0.32, 0), 0.7, 0.55); card(out, `ks${fl(3) % 4}`, 300, 500, smoke2(fl(3) % 4), Yd(0.1, 2.2, 0.1), 1.0, 1.6, { soft: true }); };
   const vult = (key: string, at: V3, flip: boolean, w = 1.4, alarm = false, i = 0) => card(out, `${key}${(fl(4) + i) % 2}${flip}${alarm}`, 700, 420, vulture((fl(4) + i) % 2, flip, alarm), at, w, w * 0.6);
-  const two = (react: number, prop: "point" | "paperUp" | null, chew: number) => {
+  const two = (react: number, prop: "point" | "handUp" | null, chew: number) => {
     P({ i: 10, o: MAN_A, key: "manA", at: Yd(1.0, 0, -0.4), fo: { mode: "stand", expr: ex<Expr>(t, [0, "nervous"], [react, "shock"], [chew, "lick"]), prop, facing: 1, tilt: 0.05 * Math.sin(t * 5) } });
     P({ i: 11, o: MAN_B, key: "manB", at: Yd(2.0, 0, -0.1), fo: { mode: "stand", expr: ex<Expr>(t, [0, "neutral"], [react, "grin"], [chew, "smile_closed"]), prop, facing: -1, tilt: 0.05 * Math.sin(t * 6 + 1) } });
   };
@@ -370,7 +370,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     case 1: {
       // the hook: chunks tumble out of a blue sky; the two men catch one and taste it
       rain(Yd(1, 0, 0)[0], Yd(0, 0, 1)[2], 4, 40, -2, 10, 0.3, 0.45);
-      if (t >= 2.4) two(2.4, t >= 3.6 ? "paperUp" : "point", T_TASTE);
+      if (t >= 2.4) two(2.4, t >= 3.6 ? "handUp" : "point", T_TASTE);
       break;
     }
     case 2: {
@@ -410,19 +410,19 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     case 7: {
       // the two curious men pick up chunks, sniff, and one takes a bite
       ground(Yd(1.4, 0, 0)[0], Yd(0, 0, 0)[2] - 0.6, 2.2, 30);
-      two(23.5, t >= 24.6 ? "paperUp" : null, T_ATE);
+      two(23.5, t >= 24.6 ? "handUp" : null, T_ATE);
       break;
     }
     case 8: {
       // chewing: 'mutton?' (a sheep) ... 'or maybe venison' (a deer)
-      two(26.0, "paperUp", 26.0);
+      two(26.0, "handUp", 26.0);
       icon("sheep", 640, 560, thoughtPic(sheep), Yd(1.25, 2.45, -0.9), T_MUTTON - 0.1, 0.62, 0.54);
       icon("deer", 640, 560, thoughtPic(deer), Yd(1.97, 2.45, -0.9), T_VENISON - 0.1, 0.62, 0.54);
       break;
     }
     case 9: {
       // the scientist: a jar of the stuff; a bubble of algae; but outside the window, the sun
-      P({ i: 20, o: SCIENTIST, key: "sci", at: Of(-0.6, 0, 4.2), fo: { mode: "stand", expr: ex<Expr>(t, [0, "neutral"], [T_ALGAE - 0.4, "proud"], [T_RAINING, "nervous"]), prop: "paperUp", facing: -1 } });
+      P({ i: 20, o: SCIENTIST, key: "sci", at: Of(-0.6, 0, 4.2), fo: { mode: "stand", expr: ex<Expr>(t, [0, "neutral"], [T_ALGAE - 0.4, "proud"], [T_RAINING, "nervous"]), prop: "handUp", facing: -1 } });
       card(out, "jar", 300, 420, jar, Of(-0.25, 1.17, 3.2), 0.32, 0.45);
       icon("alg", 640, 560, thoughtPic(algae), Of(-0.4, 2.35, 3.6), T_ALGAE - 0.2, 0.9, 0.79);
       icon("sun", 640, 560, thoughtPic(sunPic), Of(2.2, 3.1, 5.7), T_RAINING - 0.3, 0.8, 0.7);
@@ -456,7 +456,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       // the whole flock at once: meat rains over the farm; Mrs Crouch shields herself with her pot lid
       for (let i = 0; i < 14; i++) { const a = t * 0.6 + i * 0.45, r = 2 + (i % 4) * 1.4; vult(`vf${i % 2}`, Yd(r * Math.cos(a), 9 + (i % 5) * 0.9, 7 + r * Math.sin(a)), Math.sin(a) > 0, 1.4, false, i); }
       rain(Yd(0, 0, 0)[0], Yd(0, 0, 0)[2] + 3, 4, 80, 48.3, 9, 0.45, 0.4);
-      P({ i: 1, o: CROUCH, key: "crouch", at: Yd(1.15, 0, 0.0), fo: { mode: "stand", expr: ex<Expr>(t, [0, "shock"], [T_RAINMEAT, "pained"]), prop: "paperUp", tilt: 0.06 * Math.sin(t * 9) } });
+      P({ i: 1, o: CROUCH, key: "crouch", at: Yd(1.15, 0, 0.0), fo: { mode: "stand", expr: ex<Expr>(t, [0, "shock"], [T_RAINMEAT, "pained"]), prop: "handUp", tilt: 0.06 * Math.sin(t * 9) } });
       break;
     }
     case 14: {

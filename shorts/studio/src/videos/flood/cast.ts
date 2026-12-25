@@ -337,7 +337,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       break;
     }
     case 2: {
-      P({ i: 10, o: KIDS[0], key: "kid0", at: [5.6, 0, 0.4], scale: KID_S, fo: { mode: "stand", expr: ex(t, [0, "shock"], [5.0, "grin"], [6.8, "proud"]), prop: "paperUp" } });
+      P({ i: 10, o: KIDS[0], key: "kid0", at: [5.6, 0, 0.4], scale: KID_S, fo: { mode: "stand", expr: ex(t, [0, "shock"], [5.0, "grin"], [6.8, "proud"]), prop: "handUp" } });
       card(out, "headline", 600, 440, headline, [5.15, 1.15, 0.0], 0.62, 0.45, { rot: -0.06 });
       for (let k = 0; k < 2; k++) P({ i: 30 + k, o: FOLK[k + 2], key: `folk${k + 2}`, at: [3.2 - 1.2 * k - 0.5 * (t - 5), 0, -2.6 + 1.2 * k], fo: { mode: "stroll", phase: q(((t * 1.5 + k * 0.4) % 1), 30), expr: k ? "neutral" : "smile", facing: -1 } });
       noLabel("date", "JANUARY 15, 1919", "", [5.6, 2.15, 0.2], 6.83, 1.3, "#f4ead0");

@@ -515,7 +515,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       // candle-lit: Joseph, furious, holds up the declaration of war, then points north; steam from his ears
       const at: V3 = Pa(0.1, 0, 1.45);
       const decl = t > TT.T_DECLARED - 0.15 && t < TT.T_NORTH - 0.1;
-      P({ i: 1, o: JOSEPH, key: "jo", at, fo: stand(ex<Expr>(t, [0, "stern"], [TT.T_FURIOUS - 0.1, "angry"], [TT.T_DECLARED, "angry"]), { prop: decl ? "paperUp" : t >= TT.T_NORTH - 0.1 ? "point" : null, headTilt: -0.05 }) });
+      P({ i: 1, o: JOSEPH, key: "jo", at, fo: stand(ex<Expr>(t, [0, "stern"], [TT.T_FURIOUS - 0.1, "angry"], [TT.T_DECLARED, "angry"]), { prop: decl ? "handUp" : t >= TT.T_NORTH - 0.1 ? "point" : null, headTilt: -0.05 }) });
       if (decl) { const k = pop(t, TT.T_DECLARED - 0.15); card(out, "decl", 400, 520, declaration, near(at, 1.85, 0.42, 0.25), 0.46 * k, 0.6 * k, { rot: -0.08 }); }
       if (t > TT.T_FURIOUS - 0.1) for (const sd of [-1, 1]) card(out, `ang${PH(t + sd, 2, 4)}`, 300, 300, anger(PH(t + sd, 2, 4)), near(at, 2.15, sd * 0.32, 0.05), 0.3, 0.3, { soft: true });
       P({ i: 2, o: GENERAL, key: "gen", at: Pa(-1.55, 0, 1.15), fo: stand(ex<Expr>(t, [0, "nervous"], [TT.T_DECLARED, "proud"]), { wave: t > TT.T_DECLARED + 0.3 ? 1 : undefined }) });

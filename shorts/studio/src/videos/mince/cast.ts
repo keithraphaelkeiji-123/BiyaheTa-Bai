@@ -417,7 +417,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       // the morgue: a body under a sheet; the planner reads the file, then the partner holds up the uniform
       const dressed = t >= ST.T_MAJOR;
       lying(20, dressed ? MAJOR : SHEET, dressed ? "maj" : "sheet", Lb(-0.95, 1.14, 2.6), 0.9);
-      P({ i: 10, o: PLANNER, key: "plan", at: Lb(-0.65, 0, 3.4), fo: { mode: "stand", expr: ex<Expr>(t, [0, "sad"], [ST.T_TURNED, "stern"], [ST.T_MAJOR, "smile"]), prop: "paperUp", facing: 1 } });
+      P({ i: 10, o: PLANNER, key: "plan", at: Lb(-0.65, 0, 3.4), fo: { mode: "stand", expr: ex<Expr>(t, [0, "sad"], [ST.T_TURNED, "stern"], [ST.T_MAJOR, "smile"]), prop: "handUp", facing: 1 } });
       P({ i: 11, o: PARTNER, key: "part", at: Lb(0.22, 0, 3.5), fo: { mode: "stand", expr: ex<Expr>(t, [0, "tired"], [ST.T_MAJOR, "grin"]), prop: t >= ST.T_TURNED && t < ST.T_MAJOR ? "sack" : null, facing: -1 } });
       icon("file", 500, 300, (p) => { p.poly([[20, 40], [180, 40], [200, 20], [480, 20], [480, 280], [20, 280]], "#d8b46a", 10); p.poly([[50, 70], [450, 70], [450, 250], [50, 250]], "#f4f0e4", 6); label(p, "GLYNDWR MICHAEL", 250, 130, 44, INKC, "serif", 380); label(p, "unclaimed", 250, 200, 34, "#6a6a70", "serif", 300); }, Lb(-0.08, 1.5, 2.3), ST.T_GLYN - 0.2, 0.5, 0.3, 0.06);
       break;
@@ -438,7 +438,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       lying(20, MAJOR, "maj", Lb(-0.95, 1.14, 2.6), 0.9);
       icon("case", 600, 440, briefcase, Lb(0.35, 1.28, 2.25), ST.T_CHAIN, 0.42, 0.31);
       const k = t >= ST.T_NOT ? 3 : t >= ST.T_SARD ? 2 : t >= ST.T_GREECE ? 1 : 0;
-      P({ i: 10, o: PLANNER, key: "plan", at: Lb(-0.6, 0, 3.4), fo: { mode: "stand", expr: ex<Expr>(t, [0, "stern"], [ST.T_FAKE, "smile"], [ST.T_NOT, "grin"]), prop: t >= ST.T_FAKE ? "paperUp" : "point", facing: 1 } });
+      P({ i: 10, o: PLANNER, key: "plan", at: Lb(-0.6, 0, 3.4), fo: { mode: "stand", expr: ex<Expr>(t, [0, "stern"], [ST.T_FAKE, "smile"], [ST.T_NOT, "grin"]), prop: t >= ST.T_FAKE ? "handUp" : "point", facing: 1 } });
       if (t >= ST.T_FAKE) { const kk = pop(t, ST.T_FAKE); card(out, `fake${k}`, 700, 520, fakeLetter(k), Lb(0.09, 1.72, 2.3), 0.45 * kk, 0.335 * kk, { rot: -0.04 }); }
       break;
     }
@@ -461,7 +461,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     }
     case 8: {
       // Spain: the officer opens the case on the desk, the spy photographs the letter; flash
-      P({ i: 40, o: SPANISH, key: "spn", at: Of(-0.6, 0, 4.4), fo: { mode: "stand", expr: ex<Expr>(t, [0, "neutral"], [ST.T_NEUTRAL, "smile"]), prop: "paperUp" } });
+      P({ i: 40, o: SPANISH, key: "spn", at: Of(-0.6, 0, 4.4), fo: { mode: "stand", expr: ex<Expr>(t, [0, "neutral"], [ST.T_NEUTRAL, "smile"]), prop: "handUp" } });
       P({ i: 41, o: SPY, key: "spy", at: Of(0.55, 0, 3.2), fo: { mode: "stand", expr: ex<Expr>(t, [0, "smile_closed"], [ST.T_SPIES, "grin"]), facing: -1 } });
       card(out, "camera", 300, 240, (p) => { p.poly([[30, 60], [270, 60], [270, 220], [30, 220]], "#2a2a32", 8); p.poly([[60, 30], [130, 30], [130, 60], [60, 60]], "#2a2a32", 6); p.ell(160, 140, 55, 55, "#5a6a7a", 8); p.ell(160, 140, 25, 25, "#9ab4c8", 4); p.ell(240, 40, 30, 22, "#d8d8d8", 5); }, Of(0.4, 1.45, 3.05), 0.32, 0.26);
       icon("case8", 600, 440, briefcase, Of(-0.1, 1.05, 3.1), 34.5, 0.6, 0.44);
@@ -483,7 +483,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     }
     case 11: {
       // London: the telegram, held up; the planner grins
-      P({ i: 10, o: PLANNER, key: "plan", at: Of(0.0, 0, 4.4), fo: { mode: "stand", expr: ex<Expr>(t, [0, "nervous"], [ST.T_MINCE, "grin"], [ST.T_WHOLE, "laugh"]), prop: "paperUp" } });
+      P({ i: 10, o: PLANNER, key: "plan", at: Of(0.0, 0, 4.4), fo: { mode: "stand", expr: ex<Expr>(t, [0, "nervous"], [ST.T_MINCE, "grin"], [ST.T_WHOLE, "laugh"]), prop: "handUp" } });
       icon("tele", 700, 420, telegram, Of(0.02, 1.01, 3.72), ST.T_MSG - 0.2, 0.5, 0.3, -0.05);
       break;
     }
@@ -495,7 +495,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     }
     case 13: {
       // night: the general sorts the clues, keeping the ones that agree
-      P({ i: 50, o: GENERAL, key: "gen", at: Of(0.0, 0, 4.4), fo: { mode: "stand", expr: ex<Expr>(t, [0, "neutral"], [ST.T_WHY, "nervous"], [ST.T_BIAS, "smile"], [ST.T_AGREE, "grin"]), prop: t >= ST.T_AGREE ? "paperUp" : null } });
+      P({ i: 50, o: GENERAL, key: "gen", at: Of(0.0, 0, 4.4), fo: { mode: "stand", expr: ex<Expr>(t, [0, "neutral"], [ST.T_WHY, "nervous"], [ST.T_BIAS, "smile"], [ST.T_AGREE, "grin"]), prop: t >= ST.T_AGREE ? "handUp" : null } });
       for (let k = 0; k < 4; k++) card(out, `ok${k}`, 300, 380, clue(true), Of(-0.4 + 0.15 * k, 0.88, 3.0 + 0.05 * k), 0.26, 0.33, { flat: true, rot: 0.1 * k - 0.15 });
       for (let k = 0; k < 4; k++) { const u = clamp01((t - 58.0 - 0.25 * k) / 0.6); card(out, `no${k}`, 300, 380, clue(false), Of(0.3 + 0.15 * k + 1.2 * u, 0.88 + 0.8 * Math.sin(Math.PI * u), 3.1 - 0.4 * u), 0.26, 0.33, { flat: u === 0, rot: 0.2 * k + 3 * u }); }
       icon("q", 300, 300, question, Of(0.55, 2.3, 4.0), ST.T_WHY, 0.45, 0.45);
