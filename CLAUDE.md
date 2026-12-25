@@ -152,6 +152,9 @@
      his six faces: neutral, happy, angry, scared, sad, suspicious. Acting engine + example: src/max_act.ts (`node scripts/max_clip.mjs <out.mp4> <frames dir>`).
      He blinks every 3-4 seconds; the EYES move first, the HEAD follows about 7 frames later (after a small dip the other way), the body last;
      exaggerate everything (squash and stretch, brows, mouth, hair, arms, jumps).
+     Keep him ALIVE between the beats (user: "make it move a bit and have some livelihood like looking at the window"): he bops, drums his
+     fingers, looks around at things that move (speedcam/act.ts). GRIP: the wrist comes from his body, fingers wrap over the far side of the
+     rim, thumb hooked over it, a cuff at the wrist, the wheel big enough to be seen, and no hand over his mouth.
 - YOUTUBE POSTING (user, Dec 24 2026): post only as YouTube SHORTS, never as a regular video (Buffer: youtube.type "short"). After posting,
   check that youtube.com/shorts/<id> opens without redirecting. DAILY POST (user, Dec 25 2026): post 1 Short EVERY DAY
   at 10:00 pm PHILIPPINE TIME (ALWAYS Philippine time, UTC+8, write dueAt as T22:00:00+08:00; Buffer's own account time zone says Seoul,
