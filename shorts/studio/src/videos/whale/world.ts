@@ -157,23 +157,23 @@ export class World {
           for (let i = 0; i < 2500; i++) { g.fillStyle = r() > 0.5 ? "rgba(200,170,120,0.5)" : "rgba(244,226,190,0.5)"; g.fillRect(r() * 1024, r() * 1024, 3, 3); }
           for (let i = 0; i < 60; i++) { g.strokeStyle = "rgba(190,160,110,0.35)"; g.lineWidth = 4; const y = r() * 1024; g.beginPath(); g.moveTo(0, y); g.bezierCurveTo(300, y - 20, 700, y + 20, 1024, y); g.stroke(); } });
         t.wrapS = t.wrapT = THREE.RepeatWrapping; return { map: t }; });
-      bb.add(quad(V(-400, 0, 14), V(400, 0, 14), V(400, 0, -16), V(-400, 0, -16), 80, 6), sand);
-      bb.add(quad(V(-400, 0.005, -12), V(400, 0.005, -12), V(400, 0.005, -17), V(-400, 0.005, -17), 80, 1), col("#b8a078"));
+      bb.add(quad(V(-400, 0, 14), V(400, 0, 14), V(400, 0, -14.9), V(-400, 0, -14.9), 80, 6), sand);
+      bb.add(quad(V(-400, 0.12, -12), V(400, 0.12, -12), V(400, 0.12, -17), V(-400, 0.12, -17), 80, 1), col("#b8a078"));
       bb.add(quad(V(-400, 0, 400), V(400, 0, 400), V(400, 0, 31), V(-400, 0, 31), 80, 40), sand);
       const water = lam("seaWater", () => { const t = ctex("seaTex", 1024, 1024, (g, r) => { g.fillStyle = "#3a7a9a"; g.fillRect(0, 0, 1024, 1024);
           for (let i = 0; i < 700; i++) { g.strokeStyle = r() > 0.4 ? "rgba(160,210,230,0.55)" : "rgba(30,70,100,0.5)"; g.lineWidth = 3 + r() * 4; const x = r() * 1024, y = r() * 1024, w = 20 + r() * 60; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + w / 2, y - 8, x + w, y); g.stroke(); } });
         t.wrapS = t.wrapT = THREE.RepeatWrapping; return { map: t }; });
       bb.add(quad(V(-900, 0.03, -15), V(900, 0.03, -15), V(900, 0.03, -900), V(-900, 0.03, -900), 200, 200), water);
-      for (const [z, w] of [[-15.3, 0.6], [-19, 0.4], [-24, 0.35]] as const) bx(bb, col("#f4f8fa"), -400, 0.03, z - w / 2, 400, 0.08, z + w / 2);
+      for (const [z, w] of [[-15.3, 0.6], [-19, 0.4], [-24, 0.35]] as const) bx(bb, col("#f4f8fa"), -230, 0.03, z - w / 2, 230, 0.34, z + w / 2);
       // the dunes: a displaced strip with grass tufts
       { const geo = new THREE.PlaneGeometry(240, 17, 120, 34).rotateX(-Math.PI / 2); const pos = geo.attributes.position;
         for (let i = 0; i < pos.count; i++) { const x = pos.getX(i), z = pos.getZ(i) + 22.5; pos.setZ(i, z); pos.setY(i, duneY(z) * (0.85 + 0.15 * Math.sin(x * 0.11)) + 0.25 * Math.sin(x * 0.37 + z) * Math.min(1, duneY(z))); }
         geo.computeVertexNormals(); bb.add(geo, sand); }
       for (let i = 0; i < 260; i++) { const u = Math.abs(Math.sin(i * 12.9898) * 43758.5453) % 1, v2 = Math.abs(Math.sin(i * 78.233) * 12345.678) % 1; const x = -110 + u * 220, z = 15 + v2 * 15;
         if (Math.abs(x) < 9 && z > 19 && z < 25) continue; const y = duneY(z) * (0.85 + 0.15 * Math.sin(x * 0.11)) - 0.05;
-        bb.add(new THREE.ConeGeometry(0.35, 0.8, 5).translate(x, y + 0.35, z), col(["#8a9a5a", "#a8a86a", "#7a8a4a"][i % 3])); }
+        bb.add(new THREE.ConeGeometry(0.35, 0.8 + 0.04 * (i % 7), 5).translate(x, y + 0.35, z), col(["#8a9a5a", "#a8a86a", "#7a8a4a"][i % 3])); }
       // the parking lot
-      bx(bb, col("#5a5a60"), -30, 0, 32, 30, 0.03, 48); for (let x = -27; x < 30; x += 3) bx(bb, col("#f4f0e4"), x - 0.05, 0.03, 34, x + 0.05, 0.035, 38);
+      bx(bb, col("#5a5a60"), -30, 0, 32, 30, 0.03, 48); for (let x = -27; x < 30; x += 3) bx(bb, col("#f4f0e4"), x - 0.05, 0.03, 34, x + 0.05, 0.06, 38);
       for (let x = -30; x < 30; x += 3.4) bx(bb, col("#7a5a3a"), x, 0, 31.6, x + 0.18, 0.35, 31.8); // log barrier posts
       bx(bb, col("#8a6a4a"), -30, 0.25, 31.6, 30, 0.35, 31.8);
       for (let i = 0; i < 18; i++) pine(bb, -60 + i * 7 + (i % 3) * 2, 56 + (i % 4) * 4, 2.4 + (i % 3) * 0.6);

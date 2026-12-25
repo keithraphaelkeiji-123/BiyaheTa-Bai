@@ -515,8 +515,8 @@ export const portrait = (p: Pen, x: number, y: number, u: number, s: number) => 
   p.arc(x, y + 3 * u * s, 3.5 * u * s, 2 * u * s, 20, 160, 1 * u * s);
 };
 const PROP_DRAW: Record<string, PD> = {
-  phone: (p, hx, hy, u) => { p.poly([[hx - 8 * u, hy - 16 * u], [hx + 8 * u, hy - 16 * u], [hx + 8 * u, hy + 10 * u], [hx - 8 * u, hy + 10 * u]], "#2b2f3a", 2 * u); p.dot(hx - 4 * u, hy - 11 * u, 1.6 * u, "#8fa0b8"); },
-  phoneUp: (p, hx, hy, u) => { p.poly([[hx - 10 * u, hy - 30 * u], [hx + 10 * u, hy - 30 * u], [hx + 10 * u, hy + 4 * u], [hx - 10 * u, hy + 4 * u]], "#2b2f3a", 2 * u); p.dot(hx - 5 * u, hy - 24 * u, 2 * u, "#8fa0b8"); },
+  phone: (p, hx, hy, u) => { p.poly([[hx - 5 * u, hy - 8 * u], [hx + 5 * u, hy - 8 * u], [hx + 3.5 * u, hy + 16 * u], [hx - 3.5 * u, hy + 16 * u]], "#2b2f3a", 2 * u); p.ell(hx, hy - 15 * u, 9 * u, 10 * u, "#8a8f9a", 2 * u); }, // a 1970 hand microphone
+  phoneUp: (p, hx, hy, u) => { p.stroke([[hx, hy + 6 * u], [hx + 9 * u, hy + 16 * u], [hx - 3 * u, hy + 24 * u], [hx + 9 * u, hy + 34 * u], [hx, hy + 46 * u]], 2.6 * u, "#241726"); p.poly([[hx - 5 * u, hy - 32 * u], [hx + 5 * u, hy - 32 * u], [hx + 5 * u, hy + 6 * u], [hx - 5 * u, hy + 6 * u]], "#2b2f3a", 2 * u); p.ell(hx - 4 * u, hy - 32 * u, 11 * u, 8 * u, "#2b2f3a", 2 * u); p.ell(hx - 4 * u, hy + 6 * u, 11 * u, 8 * u, "#2b2f3a", 2 * u); }, // a corded handset
   paper: (p, hx, hy, u) => { p.poly([[hx - 20 * u, hy - 34 * u], [hx + 14 * u, hy - 34 * u], [hx + 14 * u, hy + 8 * u], [hx - 20 * u, hy + 8 * u]], "#fbf8ef", 2 * u); for (let i = 0; i < 4; i++) p.stroke([[hx - 14 * u, hy - 24 * u + i * 7 * u], [hx + 8 * u, hy - 24 * u + i * 7 * u]], 1.4 * u, "#9aa4b8"); },
   paperUp: (p, hx, hy, u) => {
     p.poly([[hx - 30 * u, hy - 50 * u], [hx + 22 * u, hy - 50 * u], [hx + 22 * u, hy + 6 * u], [hx - 30 * u, hy + 6 * u]], "#fbf8ef", 2.2 * u);

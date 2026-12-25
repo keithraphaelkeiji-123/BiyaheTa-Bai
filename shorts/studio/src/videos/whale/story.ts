@@ -109,7 +109,7 @@ const S2 = (f: number) => crane(f, 87, 75, Bc(1.3, 0.5, -3.3), Bc(1.6, 0.4, -1.9
 // 3 wide: from high over the surf, crane down toward the dunes; the whale in the middle
 const S3 = (f: number) => crane(f, 162, 208, Bc(-16, 12, -24), Bc(0, 0.5, 2), Bc(-9, 2.6, -11), Bc(1, 1.8, 6), 54, 48);
 // 4 the office: push across the desk at Thornton
-const S4 = (f: number) => dolly(Of(1.2, 1.5, 0.6), Of(0, 1.35, 3.8), pushK(f, 370, 0.004), { fov: 48, roll: 0.02 });
+const S4 = (f: number) => dolly(Of(1.1, 1.6, -0.2), Of(0, 1.45, 3.8), pushK(f, 370, 0.004), { fov: 48, roll: 0.02 });
 // 5 the road: low and wide on the boulder
 const S5 = (f: number) => dolly(Rd(-7, 1.0, -6), Rd(0, 1.2, 0), pushK(f, 527, 0.003), { fov: 50, roll: -0.04 });
 // 6 at the whale: low over the sand, Thornton in front, gulls landing on the whale
@@ -119,26 +119,26 @@ const S7 = (f: number) => { const t = f / FPS, x = -7 + 1.1 * (t - 23.3); return
 // 8 high over the crowd on the dune, the whale small below
 const S8 = (f: number) => crane(f, 790, 65, Bc(-8, 7, 4), Bc(0, 3, 21), Bc(-6, 5.5, 8), Bc(0, 3.2, 21), 52, 50);
 // 9 over the TV camera's shoulder at the whale
-const S9 = (f: number) => dolly(Bc(-3.6, 4.3, 22.6), Bc(-1.0, 1.5, 0), pushK(f, 855, 0.003), { fov: 46 });
+const S9 = (f: number) => dolly(Bc(-3.0, 5.0, 26.2), Bc(-2.7, 2.6, 10), pushK(f, 855, 0.002), { fov: 46 });
 // 10 the plunger: low and close, push in
 const S10 = (f: number) => dolly(Bc(-8.1, 1.0, 12.0), Bc(-9, 0.95, 13.2), pushK(f, 905, 0.006), { fov: 48, roll: 0.05 });
 // 11 the blast: very wide from the dunes' end
 const S11 = (f: number) => crane(f, 933, 62, Bc(-30, 4, 26), Bc(0, 8, 0), Bc(-34, 5, 30), Bc(0, 12, 0), 58, 62);
 // 12 low on the crowd looking up
-const S12 = (f: number) => dolly(Bc(-2, 2.2, 25.5), Bc(0, 4.2, 21), pushK(f, 995, 0.006), { fov: 54, roll: -0.05 });
+const S12 = (f: number) => dolly(Bc(-0.9, 3.0, 29.0), Bc(0.1, 4.6, 21), pushK(f, 995, 0.0012), { fov: 62, roll: -0.04 });
 // 13 tracking with the running crowd along the dune crest
-const S13 = (f: number) => { const t = f / FPS, x = 8 - 2.2 * (t - 35); return { pos: Bc(x + 1.5, 3.4, 18.6), look: Bc(x - 2, 3.0, 23.5), fov: 52, roll: 0.06 * Math.sin(t * 9) } as Shot; };
+const S13 = (f: number) => { const t = f / FPS, x = 8 - 2.2 * (t - 35); return { pos: Bc(x + 1.5, 3.4, 18.6), look: Bc(x - 3.5, 3.2, 23.5), fov: 58, roll: 0.06 * Math.sin(t * 9) } as Shot; };
 // 14 the parking lot: the car, then the owner
-const S14 = (f: number) => run([{ f: 1150, s: (g) => dolly(Bc(4.5, 1.6, 36.0), Bc(1.0, 1.0, 40.0), pushK(g, 1150, 0.003), { fov: 50 }) },
-  { f: 1215, dur: 18, s: () => ({ pos: Bc(3.0, 1.55, 37.0), look: Bc(0.4, 1.45, 39.4), fov: 46 }) }], f);
+const S14 = (f: number) => run([{ f: 1150, s: (g) => dolly(Bc(4.6, 1.7, 34.6), Bc(1.5, 1.2, 39.5), pushK(g, 1150, 0.003), { fov: 50 }) },
+  { f: 1215, dur: 18, s: () => ({ pos: Bc(3.0, 1.6, 35.4), look: Bc(1.75, 1.6, 39.0), fov: 48 }) }], f);
 // 15 the smoke clears: side on the whale, Thornton small in front
 const S15 = (f: number) => crane(f, 1278, 80, Bc(-6, 2.0, -10), Bc(0, 1.2, 0), Bc(-8, 3.0, -13), Bc(0, 1.0, 0), 50, 50);
 // 16 night office: low across the desk
-const S16 = (f: number) => dolly(Of(0.8, 1.2, 1.2), Of(0, 1.2, 3.8), pushK(f, 1358, 0.002), { fov: 48, roll: 0.03 });
+const S16 = (f: number) => crane(f, 1358, 200, Of(1.2, 1.6, -0.9), Of(0.05, 1.45, 3.8), Of(-0.5, 1.45, 0.7), Of(0.0, 1.62, 3.8), 50, 48, 0.02);
 // 17 today: a bulldozer burying a whale (high side)
-const S17 = (f: number) => crane(f, 1575, 83, Bc(12, 6, -12), Bc(0, 0.8, 0), Bc(9, 4, -10), Bc(0, 1.0, 0), 50, 50);
+const S17 = (f: number) => crane(f, 1575, 83, Bc(13, 6, -15), Bc(0.3, 0.8, -4.0), Bc(10, 4, -13), Bc(0.2, 1.0, -3.4), 54, 52);
 // 18 the town hall: the ballot box on the table
-const S18 = (f: number) => dolly(Rm(1.8, 1.7, -0.6), Rm(0, 1.0, 3.3), pushK(f, 1658, 0.004), { fov: 50 });
+const S18 = (f: number) => dolly(Rm(1.0, 1.7, -2.4), Rm(0.05, 1.25, 3.3), pushK(f, 1658, 0.0012), { fov: 48 });
 // 19 the park: rise up to the sign, then push in as the gull lands
 const S19 = (f: number) => run([{ f: 1760, s: (g) => crane(g, 1760, 60, Pk(-2.5, 0.6, -9.5), Pk(0, 1.4, 0), Pk(-0.6, 1.3, -8.3), Pk(0, 1.9, 0), 52, 50) },
   { f: 1830, dur: 40, s: () => ({ pos: Pk(-0.15, 1.3, -8.0), look: Pk(0, 1.9, 0), fov: 50 }) }], f);

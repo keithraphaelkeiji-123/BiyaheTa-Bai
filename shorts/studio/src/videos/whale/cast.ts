@@ -311,6 +311,7 @@ const ballot = (p: Pen) => { p.poly([[10, 10], [190, 10], [190, 250], [10, 250]]
 const voteSign = (p: Pen) => { p.poly([[10, 10], [390, 10], [390, 150], [10, 150]], "#f4ead0", 8); label(p, "VOTE HERE", 200, 82, 64, "#2a3a6a", "sans-serif", 340); };
 const hardHat = (p: Pen) => { p.ell(150, 120, 110, 90, "#f4c43a", 9, 180, 360); p.poly([[20, 118], [280, 118], [280, 140], [20, 140]], "#e8b030", 8); p.stroke([[150, 32], [150, 118]], 10, "#e8b030"); };
 const spark = (k: number) => (p: Pen) => { p.stroke([[60, 200], [120, 160], [200, 180]], 8, "#3a2a1a"); fxBurst(p, k, "#ffe27a", 8, 10, 60); };
+const oneStick = (p: Pen) => { p.poly([[70, 230], [360, 170], [375, 240], [85, 300]], "#d8281a", 12); p.stroke([[368, 205], [420, 170], [440, 120]], 10, "#3a2a1a"); p.ell(445, 105, 26, 26, "#ffd23a", 8); void spark; };
 const bigBoom = (p: Pen) => { for (let i = 0; i < 9; i++) { const a = i * 0.7; p.ell(250 + 140 * Math.cos(a), 260 + 110 * Math.sin(a), 100, 85, i % 2 ? "#ffb040" : "#f86a30", 8); } p.ell(250, 260, 140, 120, "#ffe27a", 0); };
 const crack = (p: Pen) => { for (let i = 0; i < 6; i++) { const a = (i / 6) * Math.PI * 2; p.stroke([[150, 150], [150 + 120 * Math.cos(a), 150 + 120 * Math.sin(a) * 0.4]], 8, "#5a4a3a"); } };
 const motion = (p: Pen) => { for (let i = 0; i < 5; i++) p.stroke([[20 + 10 * (i % 2), 30 + i * 40], [260 - 30 * (i % 2), 30 + i * 40]], 8, "#f4f0e4"); };
@@ -384,7 +385,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     case 4: {
       // the Highway Division: Thornton at his desk takes the call; on 'plan' he jumps up and points
       const up = t > T_PLAN - 0.2;
-      P({ i: 1, o: THORN, key: "thorn", at: Of(0, up ? 0 : 0.05, 4.35), blob: false, fo: up ? stand(ex<Expr>(t, [0, "grin"], [T_BOULDER - 0.3, "proud"]), { prop: "point" }) : { mode: "sit", expr: ex<Expr>(t, [0, "neutral"], [T_HWY, "nervous"]), prop: "phoneUp" } });
+      P({ i: 1, o: THORN, key: "thorn", at: Of(0, up ? 0 : 0.5, 4.35), blob: false, fo: up ? stand(ex<Expr>(t, [0, "grin"], [T_BOULDER - 0.3, "proud"]), { prop: "point" }) : { mode: "sit", expr: ex<Expr>(t, [0, "neutral"], [T_HWY, "nervous"]), prop: "phoneUp" } });
       card(out, "hh", 300, 160, hardHat, Of(-0.75, 0.97, 3.1), 0.34, 0.18);
       break;
     }
@@ -425,7 +426,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     case 9: {
       // over the shoulder of the TV camera; the reporter talks to it, the whale far below
       veh("whale", "#5a6070", Bc(0, 0, 0));
-      card(out, "tvcam", 320, 500, tvCam, Bc(-3.75, duneY(21.6) + 0.95, 21.6), 0.9, 1.4, { yaw: Math.PI * 0.9 });
+      card(out, "tvcam", 320, 500, tvCam, Bc(-3.75, duneY(21.6) + 0.95, 21.6), 0.9, 1.4, { yaw: 0 });
       P({ i: 8, o: CAMMAN, key: "camman", at: Bc(-4.3, duneY(22.4) - 0.05, 22.4), fo: stand("neutral") });
       P({ i: 9, o: REPORTER, key: "rep", at: Bc(-3.15, duneY(18.9) - 0.05, 18.9), fo: stand(ex<Expr>(t, [0, "smile"], [T_ROLL, "grin"]), { prop: "phone" }) });
       crowdDune(5, 1, 6, () => "smile");
@@ -447,7 +448,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     }
     case 12: {
       // the crowd looks up... it's coming down. On everyone.
-      crowdDune(7, -3.2, 3.2, (k) => (t > T_ALL ? (k % 2 ? "shock" : "pained") : "shock"), () => ({ headTilt: -0.2 }));
+      crowdDune(5, -1.7, 1.9, (k) => (t > T_ALL ? (k % 2 ? "shock" : "pained") : "shock"), () => ({ headTilt: -0.2 }));
       rain(Bc(0, 0, 21.5), 4, 10, 0.9, 0.9);
       if (t > T_ALL) icon("splat", 300, 300, crack, Bc(0.6, duneY(20.4) + 0.05, 20.4), T_ALL, 1.2, 0.5, 0, { flat: true });
       break;
@@ -455,7 +456,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     case 13: {
       // running through the blubber snowstorm
       const x = 8 - 2.2 * (t - 35);
-      for (let k = 0; k < 6; k++) { const xx = x - 1.0 - 1.3 * k - 0.4 * (k % 2), z = 22 + 1.1 * ((k * 5) % 3) - 1;
+      for (let k = 0; k < 4; k++) { const xx = x - 1.0 - 1.3 * k - 0.4 * (k % 2), z = 22 + 1.1 * ((k * 5) % 3) - 1;
         runner(20 + k, LOCAL[k % 8], `loc${k % 8}`, Bc(xx - 0.3 * (t - 35), duneY(z) - 0.05, z), -1, 0, k % 2 ? "shock" : "pained", 3.2); }
       rain(Bc(x - 3, 0, 22), 6, t > T_SNOW ? 26 : 16, 1.3, 0.8);
       break;
@@ -467,7 +468,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       if (!crushed) { const u = clamp01((t - 38.3) / 0.47); card(out, "ck0", 200, 160, chunk(0), Bc(1.0, 14 - 12.4 * u * u, 39.8), 1.6, 1.3, { rot: t * 3 }); }
       else if (t < T_CRUSH + 0.4) card(out, `fl${Math.floor((t - T_CRUSH) * 20)}`, 500, 500, flash((t - T_CRUSH) / 0.4), Bc(1.0, 1.6, 39.8), 2.4, 2.4);
       P({ i: 30, o: OWNER, key: "owner", at: Bc(2.1, 0, 38.3), fo: stand(ex<Expr>(t, [0, "smile"], [T_CRUSH, "shock"], [T_LOT + 0.3, "sad"], [T_PAY, "relief_open"]), { prop: t > T_PAY ? "paperUp" : null }) });
-      if (t > T_PAY) icon("check", 500, 240, check, Bc(2.3, 2.15, 38.2), T_PAY, 0.55, 0.27);
+      if (t > T_PAY) icon("check", 500, 240, check, Bc(1.6, 2.4, 38.2), T_PAY, 0.55, 0.27);
       break;
     }
     case 15: {
@@ -480,9 +481,9 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     }
     case 16: {
       // night: Thornton alone at his desk; a little spark... becomes a much bigger boom
-      P({ i: 1, o: THORN, key: "thornNight", at: Of(0, 0.05, 4.35), blob: false, fo: { mode: "sit", expr: ex<Expr>(t, [0, "sad"], [T_FIX, "nervous"], [T_BIGGER, "shock"]), tilt: 0.04 } });
+      P({ i: 1, o: THORN, key: "thornNight", at: Of(0, 0.5, 4.35), blob: false, fo: { mode: "sit", expr: ex<Expr>(t, [0, "sad"], [46.6, "dazed"], [48.2, "sad"], [T_FIX, "nervous"], [T_BIGGER, "shock"]), tilt: 0.04 + 0.03 * Math.sin(t * 1.7), headTilt: 0.07 * Math.sin(t * 1.1) } });
       card(out, "hh", 300, 160, hardHat, Of(-0.75, 0.97, 3.1), 0.34, 0.18);
-      if (t > T_FIX - 0.2) icon("th", 500, 400, thought(t > T_BIGGER - 0.1 ? bigBoom : spark(((t * 3) % 1))), Of(-0.6, 2.15, 4.2), T_FIX - 0.2, 0.95, 0.76);
+      if (t > T_FIX - 0.2) icon(t > T_BIGGER - 0.1 ? "th2" : "th1", 500, 400, thought(t > T_BIGGER - 0.1 ? bigBoom : oneStick), Of(-0.25, 2.72, 4.2), T_FIX - 0.2, 1.15, 0.92);
       break;
     }
     case 17: {
@@ -496,8 +497,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     case 18: {
       // the town hall: people line up and drop their votes in the box
       card(out, "vote", 400, 160, voteSign, Rm(0, 1.55, 3.35), 0.7, 0.28);
-      for (let k = 0; k < 4; k++) { const z = 2.6 - 0.6 * k + Math.min(0.6, 0.6 * clamp01((t - T_VOTE) / 0.8)) * (k > 0 ? 1 : 0);
-        P({ i: 20 + k, o: LOCAL[(k + 2) % 8], key: `loc${(k + 2) % 8}`, at: Rm(0.1 + 0.15 * (k % 2), 0, k === 0 ? 2.6 : z), fo: stand(k === 0 ? ex<Expr>(t, [0, "smile"], [T_VOTE, "grin"]) : "smile", { prop: k === 0 && t < T_VOTE + 0.2 ? "paperUp" : "paper" }) }); }
+      for (let k = 0; k < 2; k++) {         P({ i: 20 + k, o: LOCAL[(k + 2) % 8], key: `loc${(k + 2) % 8}`, at: Rm(k === 0 ? 0.8 : 0.42 - 0.85 * k + Math.min(0.3, 0.3 * clamp01((t - T_VOTE) / 0.8)), 0, k === 0 ? 2.5 : 2.3), fo: stand(k === 0 ? ex<Expr>(t, [0, "smile"], [T_VOTE, "grin"]) : "smile", { prop: k === 0 && t < T_VOTE + 0.2 ? "paperUp" : "paper" }) }); }
       { const u = clamp01((t - T_VOTE) / 0.35); if (u < 1) card(out, "ballot", 200, 260, ballot, Rm(0.05, 1.75 - 0.4 * u, 3.25 + 0.15 * u), 0.16, 0.2); }
       for (let k = 0; k < 3; k++) P({ i: 40 + k, o: LOCAL[(k + 5) % 8], key: `loc${(k + 5) % 8}`, at: Rm(-2.2 + 2.2 * k, 0.1, 4.6), blob: false, fo: { mode: "sit", expr: "smile" } });
       break;
