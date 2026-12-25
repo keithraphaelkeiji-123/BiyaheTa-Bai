@@ -232,7 +232,7 @@ export class World {
     const tree = (s: number, seed: number) => {
       const g = new THREE.Group(), r = rng(seed);
       mesh(new THREE.CylinderGeometry(0.28 * s, 0.4 * s, 3.2 * s, 8).translate(0, 1.6 * s, 0), col("#8a5a3c"), g);
-      for (let k = 0; k < 3; k++) mesh(new THREE.IcosahedronGeometry((1.9 - k * 0.35) * s, 1).translate((r() - 0.5) * 1.2 * s, (3.6 + k * 1.3) * s, (r() - 0.5) * 1.2 * s), col(["#4f9a45", "#5aa84c", "#468a3e"][k]), g);
+      for (let k = 0; k < 3; k++) mesh(new THREE.IcosahedronGeometry((1.9 - k * 0.35) * s, 1).rotateX(k * 0.31).rotateY(k * 0.47).translate((r() - 0.5) * 1.2 * s, (3.6 + k * 1.3) * s, (r() - 0.5) * 1.2 * s), col(["#4f9a45", "#5aa84c", "#468a3e"][k]), g);
       return g;
     };
     const stat = new Batch();
@@ -256,7 +256,7 @@ export class World {
     for (const s of [-1, 1]) { stat.add(beamBetween(V(HEAD[0] - 3, hy, HEAD[2] + 2 * s), V(HEAD[0], hy + 14, HEAD[2] + 0.6 * s), 0.35), red); stat.add(beamBetween(V(HEAD[0] + 3, hy, HEAD[2] + 2 * s), V(HEAD[0], hy + 14, HEAD[2] + 0.6 * s), 0.35), red); }
     const wheel = new THREE.TorusGeometry(1.6, 0.18, 8, 24); wheel.translate(HEAD[0], hy + 14.3, HEAD[2]); stat.add(wheel, col("#2f3540"));
     stat.add(boxGeo(V(HEAD[0] - 4, hy, HEAD[2] - 1.2), V(HEAD[0] + 4, hy + 4.2, HEAD[2] + 6), 2), col("#d9c8a8"));
-    stat.add(boxGeo(V(HEAD[0] - 1.1, hy, HEAD[2] - 1.25), V(HEAD[0] + 1.1, hy + 2.6, HEAD[2] - 1.2)), col("#2a2230"));
+    stat.add(boxGeo(V(HEAD[0] - 1.1, hy, HEAD[2] - 1.36), V(HEAD[0] + 1.1, hy + 2.6, HEAD[2] - 1.2)), col("#2a2230"));
     stat.add(boxGeo(V(HEAD[0] - 4.4, hy + 4.2, HEAD[2] - 1.6), V(HEAD[0] + 4.4, hy + 4.6, HEAD[2] + 6.4)), rust);
     // porch with the tea table on the east shore
     const ty = TEA[1];

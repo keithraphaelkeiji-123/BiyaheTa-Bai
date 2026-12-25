@@ -145,6 +145,7 @@ export async function run(o) {
       }
     });
     tris += T.length;
+    for (const t of T) { t.mx = (t.a.x + t.b.x + t.c.x) / 3; t.my = (t.a.y + t.b.y + t.c.y) / 3; t.mz = (t.a.z + t.b.z + t.c.z) / 3; t.R = Math.sqrt(Math.max(...[t.a, t.b, t.c].map((q) => (q.x - t.mx) ** 2 + (q.y - t.my) ** 2 + (q.z - t.mz) ** 2))); }
     const key = (t, dd) => Math.round(t.n.x * 40) + "," + Math.round(t.n.y * 40) + "," + Math.round(t.n.z * 40) + "," + (Math.floor(t.d / 0.06) + dd);
     const H = new Map();
     T.forEach((t, i) => { const k = key(t, 0); if (!H.has(k)) H.set(k, []); H.get(k).push(i); });
@@ -156,6 +157,7 @@ export async function run(o) {
       for (const dd of [-1, 0, 1]) {
         for (const j of H.get(key(t, dd)) ?? []) {
           if (j <= i) continue; const u = T[j];
+          { const dx = t.mx - u.mx, dy = t.my - u.my, dz = t.mz - u.mz, R = t.R + u.R + 0.1; if (dx * dx + dy * dy + dz * dz > R * R) continue; } // too far apart to overlap (dense flat terrain ran out of memory without this)
           const self = u.src === t.src; if (t.n.dot(u.n) < 0.9995 || t.po || u.po || t.dw || u.dw) continue;
           if (Math.abs(t.d - u.d) > 0.5) continue;
           // overlap in the plane: clip triangle u against triangle t (both projected onto t's plane basis)

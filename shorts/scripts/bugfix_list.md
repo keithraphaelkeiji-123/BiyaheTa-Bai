@@ -8,7 +8,7 @@ Looked clean: togo, beaver, island, pizza, cheese, berners, smalls.
 - [x] norton: 0-5 shop sign cropped; 34.5-36 HOTEL sign cropped; 36.5 half face; 20-22 rice sign cropped and hidden; 55-56.5 Norton sinks out of frame
 - [x] wojtek: 59-60.5 brown blob (bear's back) in the corner
 - [ ] boston: 4.5-5 "ACHOO" cropped; 8-10.5 plain brown streetcar fills the frame; 12.5-15.5 map upside down; 16-20 streetcar back blocks the shot; 24-27 "500 MEN" cropped; 36-37 heads cut; 45.7-48 "770 BUILDINGS" cropped; 55-62 post in front, dominoes cropped
-- [ ] moon: 0-2.5 heads cut, still opening; 5.5-6 paper cropped; 8.5-10.5 bursts cropped; 17-17.5 "CAPE OF GOOD HOPE" cropped; 23.5; 50-53.7 bursts cropped; 58-60 lamp post over the paper; 64-66 labels cropped
+- [x] moon: 0-2.5 heads cut, still opening; 5.5-6 paper cropped; 8.5-10.5 bursts cropped; 17-17.5 "CAPE OF GOOD HOPE" cropped; 23.5; 50-53.7 bursts cropped; 58-60 lamp post over the paper; 64-66 labels cropped
 - [ ] whale: 28.5 camera body blocks the lens; 33.3-37.8 people cut at the edge and floating; 40.8-41.8 half face; 49.8-51.8 thought bubble cropped; 55-58 crowding
 - [ ] marathon: 0-2 face cut, spoon floating; 12-12.5 car in the lens; 23.5-24 half bodies float on the road; 29-31.5 sleeping body cut, then an empty shot; 40.7-43.7 double head; 49.7-51 face out of frame; 57.7-59 blank rule book; 59.2 head cut; 66.7 banner cropped
 - [ ] pigeon: 3.5-4.5 and 31-34 bars in front, birds cut; 19-23 long empty red wall; 39-40.7 Skinner missing; 47-48.7 folder cropped; 51-53 bubble cropped; 61-63 grey slab in front

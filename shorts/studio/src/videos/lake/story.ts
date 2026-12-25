@@ -131,7 +131,7 @@ const D = DECK;
 const bp = (f: number) => boatPos(T(f));
 
 // shot 1: crew drilling on the rig deck (low), then the turning drill pipe on "drilled one small hole"
-const S1a = (f: number) => dolly([-7.5, D + 1.6, -9.5], [-0.5, D + 2.4, 0.5], pushK(f, 0, 0.0025), { fov: 42, roll: -0.03 });
+const S1a = (f: number) => dolly([-7.5, D + 1.6, -9.5], [-0.35, D + 2.4, 0.4], pushK(f, 0, 0.0009), { fov: 42, roll: -0.03 });
 const S1b = (f: number) => dolly([-3.0, D + 1.7, -8.2], [-0.9, D + 1.3, -1.0], pushK(f, 70, 0.002, 0.003, 30), { fov: 38, roll: 0.04 });
 // shot 2: aerial over the whirlpool (flash-forward), pushing down into it on "drain"
 const S2a = (f: number) => dolly([30, 46, -52], [0, -2, 0], pushK(f, 128, 0.003, 0.007, 35), { fov: 44, roll: 0.05 });
@@ -180,7 +180,7 @@ const S15a = (f: number) => dolly([-70, 44, -90], [0, 0, 0], pushK(f, 1793, 0.00
 const S15b = (f: number) => dolly([-6, 2.2, -14], [10, 1.5, 4], pushK(f, 1870, 0.0025), { fov: 46, roll: -0.04 });
 // shot 16: the fisherman tastes the water; crane up and out to the deep blue middle on "deeper"
 const B16: V3 = [BOAT0[0] * 0.8, 0, BOAT0[2] * 0.8];
-const S16a = (f: number) => dolly([B16[0] - 3.4, 1.7, B16[2] - 3.8], [B16[0], 1.25, B16[2]], pushK(f, 1941, 0.003, 0.006, 30), { fov: 40 });
+const S16a = (f: number) => dolly([B16[0] - 3.4, 1.7, B16[2] - 3.8], [B16[0] - 0.18, 1.25, B16[2]], pushK(f, 1941, 0.0018, 0.002, 30), { fov: 40 });
 const S16b = (f: number): Shot => {
   const a = S16a(2000), s = glide((f - 2000) / 46);
   const top: V3 = [B16[0] - 40, 70, B16[2] - 50];
