@@ -1,0 +1,189 @@
+{
+ "video": "boston",
+ "frames": 2055,
+ "shots": 13,
+ "shotList": [
+  {
+   "id": 1,
+   "a": 0,
+   "b": 170,
+   "xfade": 0
+  },
+  {
+   "id": 2,
+   "a": 170,
+   "b": 330,
+   "xfade": 6
+  },
+  {
+   "id": 3,
+   "a": 330,
+   "b": 475,
+   "xfade": 6
+  },
+  {
+   "id": 4,
+   "a": 475,
+   "b": 625,
+   "xfade": 6
+  },
+  {
+   "id": 5,
+   "a": 625,
+   "b": 835,
+   "xfade": 6
+  },
+  {
+   "id": 6,
+   "a": 835,
+   "b": 930,
+   "xfade": 6
+  },
+  {
+   "id": 7,
+   "a": 930,
+   "b": 1080,
+   "xfade": 0
+  },
+  {
+   "id": 8,
+   "a": 1080,
+   "b": 1205,
+   "xfade": 0
+  },
+  {
+   "id": 9,
+   "a": 1205,
+   "b": 1340,
+   "xfade": 6
+  },
+  {
+   "id": 10,
+   "a": 1340,
+   "b": 1520,
+   "xfade": 6
+  },
+  {
+   "id": 11,
+   "a": 1520,
+   "b": 1660,
+   "xfade": 8
+  },
+  {
+   "id": 12,
+   "a": 1660,
+   "b": 1900,
+   "xfade": 0
+  },
+  {
+   "id": 13,
+   "a": 1900,
+   "b": 2055,
+   "xfade": 6
+  }
+ ],
+ "flash": -100,
+ "triangles": 54024,
+ "issues": [
+  {
+   "sev": "WARN",
+   "type": "face-at-edge",
+   "shot": 1,
+   "frames": [
+    21,
+    58
+   ],
+   "detail": "card 240x400|F|folk1|{\"blink\":0,\"mode\":\"stand\",\"expr\":\"shock\",\"light\":-0.7833333333333333,\"seed\":3} head cut by the left edge",
+   "n": 2
+  },
+  {
+   "sev": "WARN",
+   "type": "face-at-edge",
+   "shot": 1,
+   "frames": [
+    74,
+    93
+   ],
+   "detail": "card 240x400|F|folk3|{\"blink\":0,\"mode\":\"stand\",\"expr\":\"shock\",\"light\":-0.7833333333333333,\"seed\":6} head cut by the right edge",
+   "n": 1
+  },
+  {
+   "sev": "WARN",
+   "type": "face-at-edge",
+   "shot": 1,
+   "frames": [
+    112,
+    133
+   ],
+   "detail": "card 240x400|F|folk0|{\"blink\":0,\"mode\":\"stand\",\"expr\":\"nervous\",\"light\":-0.7833333333333333,\"seed\":5} head cut by the left edge",
+   "n": 1
+  },
+  {
+   "sev": "WARN",
+   "type": "same-plane-overlap",
+   "shot": 3,
+   "frames": [
+    330,
+    330
+   ],
+   "detail": "gap 0.000 m seen from 10 m (needs >= 0.000 m), 0.17 m2 at [-304.44,1.27,303.09] Buffer#7a5030 vs Buffer#7a5030",
+   "n": 1
+  },
+  {
+   "sev": "WARN",
+   "type": "same-plane-overlap",
+   "shot": 3,
+   "frames": [
+    340,
+    340
+   ],
+   "detail": "gap 0.000 m seen from 9 m (needs >= 0.000 m), 0.17 m2 at [-301.44,1.27,303.09] Buffer#7a5030 vs Buffer#7a5030",
+   "n": 1
+  },
+  {
+   "sev": "WARN",
+   "type": "same-plane-overlap",
+   "shot": 3,
+   "frames": [
+    340,
+    340
+   ],
+   "detail": "gap 0.000 m seen from 8 m (needs >= 0.000 m), 0.17 m2 at [-298.56,1.27,302.41] Buffer#7a5030 vs Buffer#7a5030",
+   "n": 1
+  },
+  {
+   "sev": "WARN",
+   "type": "same-plane-overlap",
+   "shot": 13,
+   "frames": [
+    1900,
+    1900
+   ],
+   "detail": "gap 0.000 m seen from 10 m (needs >= 0.000 m), 0.17 m2 at [-304.44,1.27,303.09] Buffer#7a5030 vs Buffer#7a5030",
+   "n": 1
+  },
+  {
+   "sev": "WARN",
+   "type": "same-plane-overlap",
+   "shot": 13,
+   "frames": [
+    1910,
+    1910
+   ],
+   "detail": "gap 0.000 m seen from 9 m (needs >= 0.000 m), 0.17 m2 at [-301.44,1.27,303.09] Buffer#7a5030 vs Buffer#7a5030",
+   "n": 1
+  },
+  {
+   "sev": "WARN",
+   "type": "same-plane-overlap",
+   "shot": 13,
+   "frames": [
+    1910,
+    1910
+   ],
+   "detail": "gap 0.000 m seen from 9 m (needs >= 0.000 m), 0.17 m2 at [-298.56,1.27,302.41] Buffer#7a5030 vs Buffer#7a5030",
+   "n": 1
+  }
+ ],
+ "verdict": "PASS"
+}
