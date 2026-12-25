@@ -1,5 +1,5 @@
 # Scene audit: norton
-PASS: 0 fail, 92 warn (2070 frames, 23 shots, 310646 triangles, 11 s)
+PASS: 0 fail, 91 warn (2070 frames, 23 shots, 310646 triangles, 14 s)
 
 - WARN coplanar shot 4 f409-409: gap 0.000 m seen from 23 m (needs >= 0.001 m), 0.36 m2 at [3010.08,2.4,44.58] Buffer#ffffff+tex vs Buffer#6a4428
 - WARN coplanar shot 4 f409-409: gap 0.000 m seen from 19 m (needs >= 0.001 m), 9.60 m2 at [3011.39,2.4,37.71] Buffer#ffffff+tex vs Buffer#5a3a22
@@ -15,7 +15,6 @@ PASS: 0 fail, 92 warn (2070 frames, 23 shots, 310646 triangles, 11 s)
 - WARN face-at-edge shot 14 f1225-1247: card 480x800|F|emp|{"blink":0,"mode":"sit","expr":"grin","prop":"cup","light":-0.7833333333333333,"seed":2} head cut by the left edge
 - WARN face-at-edge shot 17 f1470-1491: card 480x800|F|chief|{"blink":0,"mode":"stand","expr":"smile","wave":0.2,"headTilt":0.15833333333333333,"light":-0.7833333333333333,"seed":6} head cut by the right edge
 - WARN face-at-edge shot 22 f1812-1898: card 150x250|F|m11|{"blink":0,"mode":"stand","expr":"sad","headTilt":0.14166666666666666,"light":-0.7833333333333333,"seed":4} head cut by the right edge
-- WARN foreground-card shot 11 f1029-1031: 720x1200|F|c4|{"blink":0,"mode":"stand","expr":"smile_closed","prop":"basket","headTilt":0.2,"lift":-0.058333333333333334,"light":-0.7833333333333333,"seed":7} at 2.0 m, focus 5.7 m
 - WARN foreground-card shot 20 f1619-1674: 480x800|F|emp|{"blink":0,"mode":"stand","expr":"proud","prop":"point","headTilt":-0.05,"light":-2.3583333333333334,"seed":2} at 3.5 m, focus 20.0 m
 - WARN same-plane-overlap shot 23 f1909-1909: gap 0.000 m seen from 256 m (needs >= 0.156 m), 2.76 m2 at [3118,41.4,112] Buffer#7a7e88 vs Buffer#7a7e88
 - WARN same-plane-overlap shot 23 f1909-1909: gap 0.000 m seen from 270 m (needs >= 0.174 m), 2.76 m2 at [3126,41.4,124] Buffer#7a7e88 vs Buffer#7a7e88

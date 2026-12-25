@@ -9,7 +9,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import * as THREE from "three";
 import { AbsoluteFill, continueRender, delayRender, getInputProps, useCurrentFrame } from "remotion";
-import { ThreeCanvas } from "@remotion/three";
+import { StillCanvas } from "../../StillCanvas";
 import { useThree } from "@react-three/fiber";
 import { EffectComposer } from "@react-three/postprocessing";
 import { BlendFunction, BloomEffect, ToneMappingEffect, ToneMappingMode } from "postprocessing";
@@ -93,12 +93,12 @@ const Inner: React.FC<{ id: number; kit: Kit; f: number }> = ({ id, kit, f }) =>
 
 /** test stills only: inputProps `{ post: { dpr: 0.5 } }` forces the WebGL buffer size (R3F clamps dpr to >= 1 by default) */
 const dprOverride = () => (getInputProps() as { post?: { dpr?: number } }).post?.dpr;
-const ShotView: React.FC<{ id: number; kit: Kit; alpha: number; f: number }> = ({ id, kit, alpha, f }) => (
+const ShotView: React.FC<{ id: number; kit: Kit; alpha: number; f: number; k: string }> = ({ id, kit, alpha, f, k }) => (
   <AbsoluteFill style={{ opacity: alpha }}>
-    <ThreeCanvas width={1080} height={1920} {...(dprOverride() ? { dpr: dprOverride() } : {})} shadows gl={{ antialias: false, stencil: false, powerPreference: "high-performance", toneMappingExposure: 1.0 }}
+    <StillCanvas k={k} f={f} width={1080} height={1920} {...(dprOverride() ? { dpr: dprOverride() } : {})} shadows gl={{ antialias: false, stencil: false, powerPreference: "high-performance", toneMappingExposure: 1.0 }}
       camera={{ fov: 40, near: 0.2, far: 1500 }}>
       <Inner id={id} kit={kit} f={f} />
-    </ThreeCanvas>
+    </StillCanvas>
   </AbsoluteFill>
 );
 
@@ -114,14 +114,15 @@ const Captions: React.FC<{ f: number }> = ({ f }) => {
   );
 };
 export const FloodShort: React.FC = () => {
-  const f = remapF(useCurrentFrame());
+  const f0 = useCurrentFrame(), pick = (getInputProps() as { frames?: number[] }).frames; // test frames only
+  const f = remapF(pick ? pick[f0] ?? 0 : f0);
   const kit = useKit();
   if (!kit) return null;
   const flash = f >= FLASH_AT && f < FLASH_AT + 4 ? [1, 0.75, 0.45, 0.2][Math.floor(f - FLASH_AT)] : 0;
   return (
     <AbsoluteFill style={{ background: "#10162a" }}>
       <AbsoluteFill style={{ filter: whipAmount(f) > 0.05 ? `blur(${(14 * whipAmount(f)).toFixed(1)}px)` : undefined }}>
-        {layersAt(f).map((l, i) => <ShotView key={i ? "over" : "base"} id={l.id} kit={kit} alpha={l.alpha} f={f} />)}
+        {layersAt(f).map((l, i) => <ShotView key={i ? "over" : "base"} k={i ? "over" : "base"} id={l.id} kit={kit} alpha={l.alpha} f={f} />)}
         {flash > 0 && <AbsoluteFill style={{ background: "#ffffff", opacity: flash }} />}
       </AbsoluteFill>
       <Captions f={f} />

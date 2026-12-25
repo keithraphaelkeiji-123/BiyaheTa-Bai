@@ -134,7 +134,7 @@ const S1 = (f: number) => dolly(Pa(-0.7, 1.05, -1.75), Pa(0, 1.8, 1.3), pushK(f,
 const chase = (f: number): Shot => { const t = T(f), b = ballAt(2, t, HOOK_FIRE, HOOK_HIT), d = [b[0] - GUNPORT[0], 0, b[2] - GUNPORT[2]], n = Math.hypot(d[0], d[2]) || 1;
   return { pos: [b[0] - (d[0] / n) * 3.4 + 0.2, b[1] + 0.55, b[2] - (d[2] / n) * 3.4 + 1.1], look: add(b, [-(4 * d[0]) / n, -0.25, -(4 * d[2]) / n]), fov: 48, roll: -0.03 }; };
 const S2 = (f: number) => run([
-  { f: 62, s: (g) => dolly([GUNPORT[0] - 0.9, GUNPORT[1] + 0.55, GUNPORT[2] + 1.0], add(kettleAt(2, 5), [0, 1.0, -0.5]), pushK(g, 62, 0.0015), { fov: 34, roll: 0.02 }) },
+  { f: 62, s: (g) => dolly([GUNPORT[0] - 0.9, GUNPORT[1] + 0.55, GUNPORT[2] + 1.0], add(kettleAt(2, 5), [0, 1.0, -0.5]), pushK(g, 62, 0.0015), { fov: 46, roll: 0.02 }) },
   { f: Math.round(HOOK_FIRE * FPS) + 3, dur: 9, s: chase },
   { f: Math.round(HOOK_HIT * FPS) - 10, dur: 14, s: (g) => ({ pos: add(kettleAt(2, T(g)), [4.2, 1.45, 1.3]), look: add(kettleAt(2, T(g)), [-0.3, 0.55, -0.15]), fov: 44, roll: 0.03 }) }], f);
 // 3 aerial: high over Antwerp's spire, then glide down the river toward the sea
@@ -142,11 +142,11 @@ const S3 = (f: number) => crane(f, 198, 90, Rv(-168, 34, 40), Rv(-120, 6, -14), 
 // 4 the mouth: low over the water toward the boom, push in to the CLOSED board; the fort and the Dutch guard
 const S4 = (f: number) => run([
   { f: 288, s: (g) => crane(g, 288, 100, Rv(30, 3.2, 10), Rv(66, 2.2, -2), Rv(52, 1.7, 5.5), Rv(66, 1.4, 0), 52, 46, 0.02) },
-  { f: 388, dur: 40, s: () => ({ pos: Rv(60.5, 1.5, 2.6), look: Rv(66, 1.35, 0.3), fov: 40, roll: 0.02 }) }], f);
+  { f: 388, dur: 40, s: () => ({ pos: Rv(59.4, 1.5, 2.6), look: Rv(66, 1.35, 0.5), fov: 42, roll: 0.02 }) }], f);
 // 5 wide on the hall from the doors: crane down to Joseph at the window
 const S5 = (f: number) => crane(f, 446, 79, Pa(-4.6, 4.6, -7.6), Pa(1.5, 2.2, 3.5), Pa(-2.4, 2.1, -4.2), Pa(2.6, 1.7, 3.6), 54, 46);
 // 6 close: high over the map, Joseph's hand pushes the toy ship along the river and out
-const S6 = (f: number) => crane(f, 525, 75, Pa(-1.0, 2.6, -1.25), Pa(-0.1, 0.95, 0.15), Pa(-0.5, 2.25, -1.0), Pa(0.25, 0.95, 0.2), 42, 40, -0.03);
+const S6 = (f: number) => crane(f, 525, 75, Pa(-0.2, 2.6, -2.7), Pa(0.35, 1.15, 0.5), Pa(-0.4, 2.45, -2.6), Pa(-0.3, 1.15, 0.5), 54, 52, -0.03);
 // 7 tracking alongside Le Louis on the water, then craning up to the flag at the stern and her captain
 const S7 = (f: number) => { const t = T(f), x = louisX(7, t);
   const a: Shot = { pos: [x + 3.5, 0.7, LOUIS_Z + 13.5], look: [x - 1.0, 3.2, LOUIS_Z], fov: 54, roll: 0.02 };
@@ -159,16 +159,16 @@ const S8 = (f: number) => run([
 // 9 on deck, low behind the cook's shoulder: the ball grows out of the smoke, then the kettle bursts
 const S9 = (f: number) => { const k = kettleAt(9, 28); return run([
   { f: 815, s: (g) => dolly(add(k, [4.4, 1.55, 1.5]), add(k, [-0.5, 0.75, -0.3]), pushK(g, 815, 0.003), { fov: 44, roll: -0.03 }) },
-  { f: Math.round(HIT * FPS) - 14, dur: 12, s: () => ({ pos: add(k, [3.2, 1.3, 1.2]), look: add(k, [-0.4, 0.6, -0.2]), fov: 44, roll: 0.03 }) }], f); };
+  { f: Math.round(HIT * FPS) - 14, dur: 12, s: () => ({ pos: add(k, [4.2, 1.5, 1.3]), look: add(k, [-0.4, 0.75, -0.45]), fov: 44, roll: 0.03 }) }], f); };
 // 10 low on the deck, looking up the mainmast: the white flag goes up
 const S10 = (f: number) => { const st = LL(10, 31, 0, 1.4 + 3.0, -8.9); return crane(f, 910, 55, LL(10, 31, -1.7, 1.4 + 0.7, -3.4), add(st, [0.6, -1.2, 0]), LL(10, 31, -1.6, 1.4 + 0.55, -3.9), st, 50, 46, 0.05); };
 // 11 low key: close on Joseph by candlelight, a push as he signs and points
 const S11 = (f: number) => run([
-  { f: 965, s: (g) => dolly(Pa(-0.6, 1.95, -0.55), Pa(0.1, 1.85, 1.45), pushK(g, 965, 0.003), { fov: 44, roll: -0.04 }) },
-  { f: 1010, dur: 16, s: () => ({ pos: Pa(-1.4, 1.5, -1.6), look: Pa(0.2, 1.6, 1.3), fov: 46, roll: 0.03 }) }], f);
+  { f: 965, s: (g) => dolly(Pa(-0.6, 1.95, -0.75), Pa(0.1, 1.62, 1.45), pushK(g, 965, 0.003), { fov: 44, roll: -0.04 }) },
+  { f: 1010, dur: 16, s: () => ({ pos: Pa(-1.2, 1.6, -1.9), look: Pa(-0.1, 1.6, 1.3), fov: 46, roll: 0.03 }) }], f);
 // 12 tracking low with the marching column (they march +x)
 export const marchX = (t: number) => -10 + 1.5 * (t - 34.8);
-const S12 = (f: number) => { const x = marchX(T(f)); return { pos: Fd(x + 2.6, 0.45, -4.6), look: Fd(x - 0.5, 1.5, 0.2), fov: 50, roll: 0.04 } as Shot; };
+const S12 = (f: number) => { const x = marchX(T(f)); return { pos: Fd(x + 3.4, 0.8, -6.0), look: Fd(x - 0.4, 1.45, 0.2), fov: 50, roll: 0.04 } as Shot; };
 // 13 high over the fort: the Dutch army pours out of the gate (gate on the fort's west side at x 58)
 const S13 = (f: number) => crane(f, 1092, 58, Rv(46, 15, -12), Rv(60, 0, -29), Rv(48, 9.5, -16), Rv(59, 0.6, -29.5), 50, 46);
 // 14 wide between the armies: France walks in from the left
@@ -182,7 +182,7 @@ const S16 = (f: number) => run([
 // 17 high over the boom: the river stays shut, the ships wait in a row
 const S17 = (f: number) => crane(f, 1415, 45, Rv(48, 27, 25), Rv(63, 0, 0), Rv(50, 23, 19), Rv(63, 0, 0.5), 50, 48);
 // 18 the table from the Dutch side: the chest slides across to the emperor's envoy
-const S18 = (f: number) => dolly(Ha(-1.0, 2.45, -2.9), Ha(-0.05, 1.05, 0.6), pushK(f, 1460, 0.004), { fov: 46, roll: -0.03 });
+const S18 = (f: number) => dolly(Ha(-0.4, 2.1, -5.2), Ha(0.12, 1.2, 0.8), pushK(f, 1460, 0.0015), { fov: 50, roll: -0.03 });
 // 19 night over the camps: the campfires on the meadow, crane down to the soldiers by the fire
 const S19 = (f: number) => crane(f, 1530, 75, Fd(-6, 6.5, -16), Fd(0, 0.5, 0), Fd(-3.4, 1.6, -8.2), Fd(-1.4, 0.9, -3.6), 52, 46);
 // 20 by candle: over Joseph's shoulder into the hand mirror
@@ -192,11 +192,11 @@ const S21 = (f: number) => crane(f, 1680, 90, Ha(-6.3, 2.7, 2.7), Ha(1.0, 1.1, 1
 // 22 low on Joseph at his chest of gold
 const S22 = (f: number) => dolly(Pa(-2.2, 0.9, -1.0), Pa(-3.6, 1.5, 1.4), pushK(f, 1770, 0.004), { fov: 48, roll: -0.04 });
 // 23 close on the boom's padlock and the Dutch guard
-const S23 = (f: number) => dolly(Rv(62.8, 1.3, 3.7), Rv(65.6, 1.35, 3.9), pushK(f, 1830, 0.004), { fov: 44, roll: 0.03 });
+const S23 = (f: number) => dolly(Rv(62.6, 1.4, 3.6), Rv(65.8, 1.4, 3.55), pushK(f, 1830, 0.003), { fov: 46, roll: 0.03 });
 // 24 finale: macro on the dented kettle at sunset, a slow push; the cook behind it, cap in hand
 const S24 = (f: number) => { const k = kettleAt(24, 63); return run([
-  { f: 1870, s: (g) => dolly(add(k, [3.4, 1.3, 1.4]), add(k, [-0.6, 0.55, -0.2]), pushK(g, 1870, 0.0022), { fov: 44, roll: 0.02 }) },
-  { f: 1945, dur: 50, s: () => ({ pos: add(k, [2.3, 0.95, 1.0]), look: add(k, [-0.4, 0.5, -0.1]), fov: 40, roll: 0.0 }) }], f); };
+  { f: 1870, s: (g) => dolly(add(k, [4.2, 1.5, 1.3]), add(k, [-0.6, 0.8, -0.5]), pushK(g, 1870, 0.0015), { fov: 44, roll: 0.02 }) },
+  { f: 1945, dur: 50, s: () => ({ pos: add(k, [3.3, 1.2, 1.1]), look: add(k, [-0.5, 0.72, -0.4]), fov: 42, roll: 0.0 }) }], f); };
 
 const CAMS: Record<number, Key[]> = Object.fromEntries([S1, S2, S3, S4, S5, S6, S7, S8, S9, S10, S11, S12, S13, S14, S15, S16, S17, S18, S19, S20, S21, S22, S23, S24].map((S, i) => [i + 1, [{ f: SHOTS[i].a, s: S }]]));
 const KICKS: [number, number][] = [[T_WAR - 0.05, 0.8], [HOOK_FIRE, 0.5], [HOOK_HIT, 1.0], [T_CLOSED, 0.3], [T_OPEN, 0.4], [FIRE, 0.7], [HIT, 1.0], [T_SURR, 0.3],

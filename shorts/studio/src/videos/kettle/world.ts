@@ -268,15 +268,16 @@ const stepHouse = (b: Batch, x: number, z: number, w: number, d: number, h: numb
   const walls = ["#d8c4a0", "#c8643f", "#e8dcc4", "#b85a3a", "#d4b48a"], shut = ["#2a4a3a", "#3a2a2a", "#2a3a5a", "#5a3a2a"];
   const wall = walls[si % 5], brick = wall === "#c8643f" || wall === "#b85a3a";
   bx(b, col(brick ? "#c8643f" : wall), x - w / 2, 0, z - d, x + w / 2, h, z);
-  b.add(quad(V(x - w / 2, 0, z + 0.01), V(x + w / 2, 0, z + 0.01), V(x + w / 2, h, z + 0.01), V(x - w / 2, h, z + 0.01)), lam(`sh${si % 5}_${w}_${h}`, () => ({ map: facadeHD(`sh${si % 5}_${w}_${h}`, w, h, { wall, shutter: shut[si % 4], door: true, brick }) })));
+  b.add(quad(V(x - w / 2, 0, z + 0.12), V(x + w / 2, 0, z + 0.12), V(x + w / 2, h, z + 0.12), V(x - w / 2, h, z + 0.12)), lam(`sh${si % 5}_${w}_${h}`, () => ({ map: facadeHD(`sh${si % 5}_${w}_${h}`, w, h, { wall, shutter: shut[si % 4], door: true, brick }) })));
   // the stepped gable on the front and the roof behind it
   const rh = w * 0.75, steps = 4;
-  for (let k = 0; k < steps; k++) { const f = k / steps, hw = (w / 2) * (1 - f) - 0.05; bx(b, col(brick ? "#c8643f" : wall), x - hw, h + rh * f, z - 0.4, x + hw, h + rh * (f + 1 / steps), z + 0.01); }
+  for (let k = 0; k < steps; k++) { const f = k / steps, hw = (w / 2) * (1 - f) - 0.05; bx(b, col(brick ? "#c8643f" : wall), x - hw, h + rh * f, z - 0.4, x + hw, h + rh * (f + 1 / steps), z + 0.12); }
   b.add(new THREE.CylinderGeometry(rh * 0.8, rh * 0.8, d - 0.4, 3, 1).rotateX(Math.PI / 2).rotateZ(Math.PI).scale(w / (2 * rh * 0.8 * 0.866), 1, 1).translate(x, h + rh * 0.38, z - d / 2 - 0.2), lam("roofT" + (si % 2), () => ({ map: roofHD(si % 2 ? "#a8483a" : "#4a4a56", si % 2 === 0) })));
 };
 
 export class World {
   root = new THREE.Group();
+  private boom = new THREE.Group(); // hidden from far off: its thin planks would blink
   private pool = new Pool();
   private actors: Actor[] = [];
   private fxs: Fx[] = [];
@@ -326,7 +327,7 @@ export class World {
     const earth = col("#7a5a3a");
 
     // ---- the river (RIVER): water along x, banks at |z| 14, dikes, Antwerp, polders, mills, the fort, the boom, the sea ----
-    const Rg = this.river, rb = new Batch();
+    const Rg = this.river, rb = new Batch(), bb = new Batch();
     { const E = 420, X1 = 96, RW = 14;
       this.waterTex = water(); this.waterTex.wrapS = this.waterTex.wrapT = THREE.RepeatWrapping; this.waterTex.repeat.set(60, 60);
       const wm = lam("riverW", () => ({ map: this.waterTex }));
@@ -334,8 +335,9 @@ export class World {
       // the banks (ground at y 0) on both sides up to the mouth, and the earth faces down to the water
       for (const sd of [-1, 1]) {
         const z0 = sd * RW, z1 = sd * E;
-        rb.add(sd > 0 ? quad(V(-E, 0, z1), V(X1, 0, z1), V(X1, 0, z0), V(-E, 0, z0), 80, 60) : quad(V(-E, 0, z0), V(X1, 0, z0), V(X1, 0, z1), V(-E, 0, z1), 80, 60), grass);
-        bx(rb, earth, -E, WY - 0.6, sd > 0 ? RW - 0.01 : -RW - 0.6, X1, -0.06, sd > 0 ? RW + 0.6 : -RW + 0.01);
+        rb.add(sd > 0 ? quad(V(-E, 0, z1), V(X1, 0, z1), V(X1, 0, z0), V(-E, 0, z0), 80, 60) : quad(V(-E, 0, -22), V(X1, 0, -22), V(X1, 0, z1), V(-E, 0, z1), 80, 59), grass);
+        if (sd < 0) { rb.add(quad(V(-E, 0, z0), V(-175, 0, z0), V(-175, 0, -22), V(-E, 0, -22), 38, 1), grass); rb.add(quad(V(-92, 0, z0), V(X1, 0, z0), V(X1, 0, -22), V(-92, 0, -22), 29, 1), grass); }
+        for (const [ea, eb] of sd > 0 ? [[-E, X1]] : [[-E, -175], [-92, X1]]) rb.add(sd > 0 ? quad(V(eb, WY - 0.6, z0), V(ea, WY - 0.6, z0), V(ea, 0, z0), V(eb, 0, z0)) : quad(V(ea, WY - 0.6, z0), V(eb, WY - 0.6, z0), V(eb, 0, z0), V(ea, 0, z0)), earth);
         // the dikes, except along Antwerp's quay and the fort
         for (const [xa, xb] of sd < 0 ? [[-92, 54], [86, X1]] : [[-E, X1]]) { bx(rb, grass, xa, 0, sd > 0 ? 18 : -20, xb, 1.1, sd > 0 ? 20 : -18, 8); }
         // the sea-side end of the land: a sandy beach
@@ -353,7 +355,7 @@ export class World {
         bx(rb, st, cx - 3.8, 42, cz - 3.8, cx + 3.8, 52, cz + 3.8, 4);
         b8(rb, cx, cz, st2);
         rb.add(new THREE.ConeGeometry(2.6, 18, 8).translate(cx, 61, cz), col("#a8a090")); rb.add(new THREE.SphereGeometry(0.6, 8, 6).translate(cx, 70.5, cz), col("#e0b040"));
-        for (let k = 0; k < 4; k++) { const a = (k * Math.PI) / 2; bx(rb, col("#2a2a3a"), cx + 6.01 * Math.cos(a) - (Math.cos(a) ? 0.02 : 1.2), 20, cz + 6.01 * Math.sin(a) - (Math.sin(a) ? 0.02 : 1.2), cx + 6.01 * Math.cos(a) + (Math.cos(a) ? 0.02 : 1.2), 27, cz + 6.01 * Math.sin(a) + (Math.sin(a) ? 0.02 : 1.2)); }
+        for (let k = 0; k < 4; k++) { const a = (k * Math.PI) / 2; bx(rb, col("#2a2a3a"), cx + 6.1 * Math.cos(a) - (Math.cos(a) ? 0.1 : 1.2), 20, cz + 6.1 * Math.sin(a) - (Math.sin(a) ? 0.1 : 1.2), cx + 6.1 * Math.cos(a) + (Math.cos(a) ? 0.1 : 1.2), 27, cz + 6.1 * Math.sin(a) + (Math.sin(a) ? 0.1 : 1.2)); }
         bx(rb, col("#c8643f"), cx - 4, 0, cz - 40, cx + 4, 22, cz - 6); rb.add(new THREE.CylinderGeometry(4.6, 4.6, 32, 3).rotateZ(Math.PI / 2).rotateY(Math.PI / 2).scale(1, 0.55, 1).translate(cx, 24, cz - 23), col("#4a4a56")); }
       // polders: hedges, poplars along the dikes, round trees, farms
       for (let i = 0; i < 40; i++) { const x = -90 + i * 4.6; if (x > 50 && x < 90) continue; poplar(rb, x, 23 + (i % 2) * 1.2, 1.4 + (i % 3) * 0.2); }
@@ -366,7 +368,7 @@ export class World {
         bx(fb, col("#3a2a2a"), -0.5, 0, 2.49, 0.5, 2.0, 2.52); for (const wx of [-2, 2]) bx(fb, col("#2a3a5a"), wx - 0.4, 1.3, 2.49, wx + 0.4, 2.2, 2.52);
         const g2 = new THREE.Group(); fb.build(g2); g2.applyMatrix4(m); Rg.add(g2); }
       // the field (FIELD, around (20, 0, 80)): a dirt road along x, hedgerows
-      rb.add(quad(V(-60, 0.04, 81.6), V(100, 0.04, 81.6), V(100, 0.04, 78.4), V(-60, 0.04, 78.4), 40, 1), lam("dirtR", () => ({ map: ctex("dirtRT", 256, 256, (g, r) => { g.fillStyle = "#a88a5a"; g.fillRect(0, 0, 256, 256); for (let i = 0; i < 300; i++) { g.fillStyle = r() > 0.5 ? "rgba(120,90,60,.4)" : "rgba(200,180,140,.4)"; g.fillRect(r() * 256, r() * 256, 4, 3); } }) })));
+      rb.add(quad(V(-60, 0.04, 81.6), V(96, 0.04, 81.6), V(96, 0.04, 78.4), V(-60, 0.04, 78.4), 40, 1), lam("dirtR", () => ({ map: ctex("dirtRT", 256, 256, (g, r) => { g.fillStyle = "#a88a5a"; g.fillRect(0, 0, 256, 256); for (let i = 0; i < 300; i++) { g.fillStyle = r() > 0.5 ? "rgba(120,90,60,.4)" : "rgba(200,180,140,.4)"; g.fillRect(r() * 256, r() * 256, 4, 3); } }) })));
       for (let i = 0; i < 14; i++) tree(rb, -40 + i * 11, 100 + (i % 2) * 5, 1.7, ["#4f9a46", "#5aa84c", "#3f8a44"][i % 3]);
       for (let i = 0; i < 10; i++) tree(rb, -40 + i * 13, 58 + (i % 2) * 3, 1.4, "#5aa84c");
       // the Dutch fort (four bastions, brick walls) on the south bank, the gate on its west face at x 59
@@ -384,15 +386,15 @@ export class World {
         bx(rb, col("#6a4a2a"), fx - 3, 0.05, -21, fx - 1, 0.25, -12.5); for (let k = 0; k < 4; k++) for (const x of [fx - 3, fx - 1.1]) bx(rb, col("#4a3020"), x, WY - 0.5, -20 + k * 2.4, x + 0.12, 0.25, -19.88 + k * 2.4); }
       // the boom across the river at x 66: floating logs, chains, a raft in the middle with the CLOSED board and the lock post
       { const BX = 66, logM = col("#7a5232"), iron = col("#2e2a2a");
-        for (let z = -13.5; z < 13.5; z += 1.5) { if (z > -1.8 && z < 4.8) continue; rb.add(new THREE.CylinderGeometry(0.28, 0.28, 1.3, 10).rotateX(Math.PI / 2).translate(BX, WY + 0.1, z + 0.75), logM); line(rb, iron, V(BX, WY + 0.3, z + 1.38), V(BX, WY + 0.3, z + 1.62), 0.05); }
-        for (const z of [-14.2, 14.2]) bx(rb, col("#5a3e28"), BX - 0.3, WY - 0.6, z - 0.3, BX + 0.3, 1.6, z + 0.3);
-        for (let k = 0; k < 9; k++) rb.add(new THREE.CylinderGeometry(0.3, 0.3, 1.8, 10).rotateZ(Math.PI / 2).translate(BX, WY + 0.1, -1.6 + k * 0.72), logM);
-        bx(rb, col("#8a6a42"), BX - 0.9, 0.08, -1.8, BX + 0.9, 0.14, 4.6, 0);
-        for (const z of [-0.6, 1.4]) bx(rb, col("#5a3e28"), BX - 0.62, 0.1, z - 0.07, BX - 0.48, 1.95, z + 0.07);
-        bx(rb, col("#5a3e28"), BX - 0.15, 0.1, 3.85, BX + 0.15, 1.35, 4.15); rb.add(new THREE.SphereGeometry(0.2, 8, 6).translate(BX, 1.4, 4.0), col("#5a3e28"));
-        line(rb, iron, V(BX, 1.1, 4.0), V(BX, WY + 0.3, 5.2), 0.06); line(rb, iron, V(BX, 1.1, 4.0), V(BX - 0.1, 1.05, 4.18), 0.05); }
+        for (let z = -13.5; z < 13.5; z += 1.5) { if (z > -1.8 && z < 4.8) continue; bb.add(new THREE.CylinderGeometry(0.28, 0.28, 1.3, 10).rotateX(Math.PI / 2).translate(BX, WY + 0.1, z + 0.75), logM); line(bb, iron, V(BX, WY + 0.3, z + 1.38), V(BX, WY + 0.3, z + 1.62), 0.05); }
+        for (const z of [-14.2, 14.2]) bx(bb, col("#5a3e28"), BX - 0.3, WY - 0.6, z - 0.3, BX + 0.3, 1.6, z + 0.3);
+        for (let k = 0; k < 9; k++) bb.add(new THREE.CylinderGeometry(0.3, 0.3, 1.8, 10).rotateZ(Math.PI / 2).translate(BX, WY + 0.1, -1.6 + k * 0.72), logM);
+        bx(bb, col("#8a6a42"), BX - 0.9, 0.08, -1.8, BX + 0.9, 0.14, 4.6, 0);
+        for (const z of [-0.6, 1.4]) bx(bb, col("#5a3e28"), BX - 0.62, 0.1, z - 0.07, BX - 0.48, 1.95, z + 0.07);
+        bx(bb, col("#5a3e28"), BX - 0.15, 0.1, 3.85, BX + 0.15, 1.35, 4.15); bb.add(new THREE.SphereGeometry(0.2, 8, 6).translate(BX, 1.4, 4.0), col("#5a3e28"));
+        line(bb, iron, V(BX, 1.1, 4.0), V(BX, WY + 0.3, 5.2), 0.06); line(bb, iron, V(BX, 1.1, 4.0), V(BX - 0.1, 1.05, 4.18), 0.05); }
     }
-    rb.build(Rg);
+    rb.build(Rg); bb.build(this.boom); Rg.add(this.boom);
     plane(Rg, 2.3, 1.1, lam("closedSign", () => ({ map: signTexC("closedT", "CLOSED", "#f2e6c8", "#b8282e", 1024, 480, "serif", "BY ORDER · 1648") })), 66 - 0.57, 1.35, 0.4, -Math.PI / 2);
     // windmills along the dikes (sails turn in update)
     for (const [x, z, yaw] of [[-62, 26, 0.2], [-8, 30, -0.1], [26, 24, 0.15], [4, -28, Math.PI], [-46, -30, Math.PI + 0.2], [-110, 30, 0]] as const) {
@@ -566,6 +568,7 @@ export class World {
     for (const wm of this.dayWin) { const [r1, g1, b1] = s.light === "lamp" ? [0.12, 0.16, 0.36] : s.light === "golden" ? [2.6, 1.8, 1.0] : [1.9, 2.1, 2.5]; wm.color.setRGB(r1, g1, b1); }
     this.mills.forEach((m, i) => { m.rotation.z = -t * 0.7 - i * 0.9; });
     this.waterTex.offset.set((t * 0.004) % 1, (t * 0.0016) % 1);
+    this.boom.visible = Math.abs(cam.position.x - RIVER[0] - 66) < 150;
     // ---- cast + effects + props ----
     const right = V(0, 0, 0).setFromMatrixColumn(cam.matrixWorld, 0);
     const st = stage(id, t, { pos: cam.position, right, sun: sunDir });

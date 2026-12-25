@@ -464,7 +464,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     case 7: {
       // Le Louis sails down the Scheldt: the captain points ahead, the cook stirs, the big imperial flag streams
       const x = louis();
-      P({ i: 8, o: CAPT, key: "capt", at: LL(7, t, 0.4, 1.4, -6.4), fo: stand(ex<Expr>(t, [0, "grin"], [TT.T_DARING, "proud"]), { prop: t > 21.6 ? "point" : null, tilt: -0.05 }) });
+      P({ i: 8, o: CAPT, key: "capt", at: LL(7, t, 0.4, 1.4, -7.3), fo: stand(ex<Expr>(t, [0, "grin"], [TT.T_DARING, "proud"]), { prop: t > 21.6 ? "point" : null, tilt: -0.05 }) });
       const ck = kettleAt(7, t); kettle(false, ck); steamOn(ck);
       const cook: V3 = LL(7, t, -0.9, 1.4, -5.5);
       P({ i: 4, o: COOK, key: "cook", at: cook, fo: stand("whistle", { prop: "ladle", tilt: 0.04 * Math.sin(t * 7) }) }); ladleAt(cook, 0.22);
@@ -596,10 +596,10 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       // the Dutch envoy slides a chest of gold across the table to the emperor's man; France smiles
       const k = smooth((t - 48.9) / 1.0), at: V3 = Ha(1.0 - 1.9 * k, 0.8, 0.1);
       veh("chest", "#6a3a20", at, 0, { s: 0.8 });
-      P({ i: 101, o: IENVOY, key: "ien", at: Ha(-1.4, 0, 1.1), fo: stand(ex<Expr>(t, [0, "neutral"], [TT.T_PAID + 0.2, "grin"]), { prop: t > TT.T_PAID + 0.3 ? "hug" : null }) });
-      P({ i: 102, o: DENVOY, key: "den", at: Ha(1.75, 0, 0.95), fo: stand(ex<Expr>(t, [0, "stern"], [TT.T_PAID, "nervous"], [TT.T_DROP, "sad"]), { prop: t < 49.9 ? "point" : null, tilt: -0.08 * (1 - k) }) });
-      P({ i: 100, o: FRENCH, key: "fr", at: Ha(0.7, 0, 1.75), fo: stand("smile_closed") });
-      if (t > TT.T_PAID + 0.2) for (let j = 0; j < 3; j++) { const a = ((t * 1.2 + j / 3) % 1); card(out, `cs${Math.floor(a * 6)}`, 300, 300, (p) => fxStars(p, a), [at[0] + 0.2 * (j - 1), 1.5 + 0.3 * a, at[2]], 0.3, 0.3); }
+      P({ i: 101, o: IENVOY, key: "ien", at: Ha(-0.95, 0, 1.1), fo: stand(ex<Expr>(t, [0, "neutral"], [TT.T_PAID + 0.2, "grin"]), { prop: t > TT.T_PAID + 0.3 ? "hug" : null }) });
+      P({ i: 102, o: DENVOY, key: "den", at: Ha(1.1, 0, 1.0), fo: stand(ex<Expr>(t, [0, "stern"], [TT.T_PAID, "nervous"], [TT.T_DROP, "sad"]), { prop: t < 49.9 ? "point" : null, tilt: -0.08 * (1 - k) }) });
+      P({ i: 100, o: FRENCH, key: "fr", at: Ha(0.52, 0, 1.75), fo: stand("smile_closed") });
+      if (t > TT.T_PAID + 0.2) for (let j = 0; j < 3; j++) { const a = ((t * 1.2 + j / 3) % 1); card(out, `cs${Math.floor(a * 6)}`, 300, 300, (p) => fxStars(p, a), [at[0] + 0.2 * (j - 1), 1.2 + 0.2 * a, at[2]], 0.22, 0.22); }
       break;
     }
     case 19: {
@@ -636,7 +636,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       veh("chest", "#6a3a20", Pa(-3.2, 0, 0.9), 0.35);
       const at: V3 = Pa(-3.7, 0, 1.6);
       P({ i: 1, o: JOSEPH, key: "jo", at, fo: stand(ex<Expr>(t, [0, "grin"], [TT.T_MONEY, "laugh"]), { prop: "coinUp", headTilt: 0.05 }) });
-      for (let j = 0; j < 3; j++) { const a = ((t * 1.1 + j / 3) % 1); card(out, `cs${Math.floor(a * 6)}`, 300, 300, (p) => fxStars(p, a), Pa(-3.2 + 0.25 * (j - 1), 0.9 + 0.4 * a, 0.75), 0.3, 0.3); }
+      for (let j = 0; j < 3; j++) { const a = ((t * 1.1 + j / 3) % 1); card(out, `cs${Math.floor(a * 6)}`, 300, 300, (p) => fxStars(p, a), Pa(-3.2 + 0.25 * (j - 1), 0.6 + 0.3 * a, 0.75), 0.22, 0.22); }
       for (const [x, z] of [[-2.4, 0.3], [-4.4, 0.6]] as const) card(out, "cndl", 120, 320, candle, Pa(x, 0.0, z), 0.12, 0.33);
       break;
     }
@@ -644,7 +644,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       // close: the Dutch guard snaps the big padlock shut on the boom chain and grins
       const k = clamp01((t - TT.T_SHUT + 0.15) / 0.15);
       card(out, `lock${Math.round(k * 4)}`, 240, 300, padlock(k), Rv(65.82, 1.22, 4.0), 0.26, 0.32, { yaw: -Math.PI / 2 });
-      P({ i: 6, o: DUTCH_U, key: "duu", at: Rv(66.5, 0.14, 2.9), fo: stand(ex<Expr>(t, [0, "smile"], [TT.T_SHUT, "grin"]), { prop: "point", tilt: -0.06 }) });
+      P({ i: 6, o: DUTCH_U, key: "duu", at: Rv(66.5, 0.14, 3.15), fo: stand(ex<Expr>(t, [0, "smile"], [TT.T_SHUT, "grin"]), { prop: "point", tilt: -0.06 }) });
       if (t > TT.T_SHUT && t < TT.T_SHUT + 0.4) card(out, `lk${Math.round((t - TT.T_SHUT) * 30)}`, 500, 500, (p) => fxBurst(p, clamp01((t - TT.T_SHUT) / 0.4), "#fff3b0", 8, 30, 200), Rv(65.75, 1.3, 4.0), 0.6, 0.6);
       flagAt("nl", Rv(66.0, 3.2, 1.6), 1.0, "x", 1.0);
       card(out, "pole", 40, 400, (p) => p.stroke([[20, 0], [20, 400]], 12, "#6a4428"), Rv(66.0, 1.7, 1.6), 0.05, 3.2);

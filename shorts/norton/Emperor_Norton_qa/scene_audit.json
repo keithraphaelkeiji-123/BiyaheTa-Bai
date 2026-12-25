@@ -302,17 +302,6 @@
   {
    "sev": "WARN",
    "type": "foreground-card",
-   "shot": 11,
-   "frames": [
-    1029,
-    1031
-   ],
-   "detail": "720x1200|F|c4|{\"blink\":0,\"mode\":\"stand\",\"expr\":\"smile_closed\",\"prop\":\"basket\",\"headTilt\":0.2,\"lift\":-0.058333333333333334,\"light\":-0.7833333333333333,\"seed\":7} at 2.0 m, focus 5.7 m",
-   "n": 3
-  },
-  {
-   "sev": "WARN",
-   "type": "foreground-card",
    "shot": 20,
    "frames": [
     1619,
