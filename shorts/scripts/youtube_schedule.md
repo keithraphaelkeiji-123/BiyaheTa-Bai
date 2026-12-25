@@ -54,3 +54,4 @@ Their fixes are saved in shorts/studio/src and only need a render (about 45 min 
 ## Not for the daily list
 - Same story already on the channel: eiffel, vasa, atomic, unsinkable, molasses (same story as flood) and the others posted by the user.
 - Not history: safari and lapland (tour ads), seafarer, lighthouse.
+29. turk/The_Robot_That_Caught_Napoleon_Cheating.mp4 (new, first video with Max; checked and looked through Dec 25 2026)
