@@ -38,6 +38,8 @@
   PAUSED (user, Dec 25 2026: "Thats last one btw", after The Bank That Came in the Mail): do not start or finish more videos until the user
   asks. Parked: Crash at Crush (rendered, shorts/crush/*_UNCHECKED.mp4, still needs qa_check + the 6 fps review before delivery) and the
   Mechanical Turk (script, voice, sets and cast written, nothing rendered yet).
+  Dec 25 2026, after the Project Pigeon redo: "thats the last one, all we need is to keep uploading every day". No more remakes either; only the
+  nightly 10 pm posts go on.
 - VISUAL STANDARD for every new short (user's request; keep the same look: flat 2D cartoon cards with ink outlines
   in the painted toon world, same character design, never full 3D characters, no clutter, clarity before effects):
   - Animation: nobody stands still for long; characters act out the narration (walk, point, march, react, use props),

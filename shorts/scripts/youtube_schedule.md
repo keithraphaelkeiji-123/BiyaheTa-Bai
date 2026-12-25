@@ -22,29 +22,31 @@
 5. cheese/The_Cheese_That_Took_Over_the_White_House.mp4
 6. berners/Half_of_London_at_One_Front_Door.mp4
 7. smalls/Robert_Smalls_and_the_Straw_Hat.mp4
-8. wojtek/Wojtek_the_Soldier_Bear.mp4
-9. balloon/Balloonfest_86.mp4
-10. norton/Emperor_Norton.mp4
-11. whale/The_Exploding_Whale.mp4
-12. ghost/The_Ghost_Army.mp4
-13. pigeon/Project_Pigeon.mp4
-14. zanzibar/The_38_Minute_War.mp4
-15. monalisa/The_Mona_Lisa_Heist.mp4
-16. marathon/The_1904_Olympic_Marathon.mp4
-17. mincemeat/Operation_Mincemeat.mp4
-18. cornflakes/Operation_Cornflakes.mp4
-19. meat/The_Kentucky_Meat_Shower.mp4
-20. synod/The_Cadaver_Synod.mp4
-21. stork/The_Arrow_Stork.mp4
-22. kettle/The_Kettle_War.mp4
-23. toledo/The_Toledo_War.mp4
-24. boston/Boston_Horse_Flu_Fire.mp4
-25. flood/The_Great_Molasses_Flood.mp4
-26. lake-peigneur/The_Lake_That_Went_Down_the_Drain_v2.mp4
-27. moon/The_Great_Moon_Hoax.mp4
-28. giant/The_Cardiff_Giant.mp4 (fixed, checked and looked through on Dec 25 2026)
+8. pigeon/Project_Pigeon.mp4 (redone and looked through Dec 25 2026)
+9. marathon/The_1904_Olympic_Marathon.mp4 (redone and looked through Dec 25 2026)
+10. whale/The_Exploding_Whale.mp4 (redone and looked through Dec 25 2026)
+11. wojtek/Wojtek_the_Soldier_Bear.mp4 (redone and looked through Dec 25 2026)
+12. balloon/Balloonfest_86.mp4 (redone and looked through Dec 25 2026)
+13. norton/Emperor_Norton.mp4 (redone and looked through Dec 25 2026)
+14. boston/Boston_Horse_Flu_Fire.mp4 (redone and looked through Dec 25 2026)
+15. moon/The_Great_Moon_Hoax.mp4 (redone and looked through Dec 25 2026)
+16. giant/The_Cardiff_Giant.mp4 (fixed, checked and looked through on Dec 25 2026)
+17. ghost/The_Ghost_Army.mp4
+18. zanzibar/The_38_Minute_War.mp4
+19. monalisa/The_Mona_Lisa_Heist.mp4
+20. mincemeat/Operation_Mincemeat.mp4
+21. cornflakes/Operation_Cornflakes.mp4
+22. meat/The_Kentucky_Meat_Shower.mp4
+23. synod/The_Cadaver_Synod.mp4
+24. stork/The_Arrow_Stork.mp4
+25. kettle/The_Kettle_War.mp4
+26. toledo/The_Toledo_War.mp4
+27. flood/The_Great_Molasses_Flood.mp4
+28. lake-peigneur/The_Lake_That_Went_Down_the_Drain_v2.mp4
 
-Notes: moon has a still opening (first 1.3 s) and the user rated zanzibar 7/10 for glitches: look at both extra closely.
+Notes (Dec 25 2026): the user stopped the remakes ("thats the last one, all we need is to keep uploading every day"). Numbers 1-16 are clean or already
+fixed. Numbers 17-28 are still the ORIGINAL versions with the small glitches listed in bugfix_list.md: look at each one closely before scheduling.
+Their fixes are saved in shorts/studio/src and only need a render (about 45 min each) if the user asks for it.
 
 ## Held back
 - crush/*_UNCHECKED.mp4: final check not finished.
