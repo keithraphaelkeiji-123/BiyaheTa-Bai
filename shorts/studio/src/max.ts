@@ -21,7 +21,7 @@ const curve = (s: P2, segs: [number, number, number, number][]): P2[] => { const
 const drop = (p: Pen, x: number, y: number, s: number) => p.poly(curve([x, y - 2 * s], [[x + 1.05 * s, y - 0.2 * s, x + 0.8 * s, y + 0.55 * s], [x + 0.4 * s, y + 1.15 * s, x, y + 1.1 * s], [x - 0.4 * s, y + 1.15 * s, x - 0.8 * s, y + 0.55 * s], [x - 1.05 * s, y - 0.2 * s, x, y - 2 * s]]), MC.water, IN);
 const is34 = (v: MaxView) => v === "threeQuarter";
 /** the two eye places: the far one is narrower from 3/4. out = which way the outer corner points */
-const sockets = (v: MaxView) => is34(v) ? [{ x: HX - 74, k: 0.74, out: -1 }, { x: HX - 14, k: 1, out: 1 }] : [{ x: HX - 36, k: 1, out: -1 }, { x: HX + 36, k: 1, out: 1 }];
+const sockets = (v: MaxView) => is34(v) ? [{ x: HX - 58, k: 0.74, out: -1 }, { x: HX + 2, k: 1, out: 1 }] : [{ x: HX - 36, k: 1, out: -1 }, { x: HX + 36, k: 1, out: 1 }];
 
 // ---------------- piece: head + hair ----------------
 export const maxSkull = (p: Pen, v: MaxView, hairOf: MaxExpr | number = "neutral", light = 1) => {
@@ -48,7 +48,7 @@ export const maxBrows = (p: Pen, v: MaxView, e: MaxExpr) => sockets(v).forEach((
 export const maxEyes = (p: Pen, v: MaxView, e: MaxExpr, look: P2 = [0, 0], blink = 0, o: { abs?: boolean; size?: number; pupil?: number; cross?: number } = {}) => sockets(v).forEach((s, i) => {
   if (e === "happy") { p.stroke(bow([s.x - 25 * s.k, EY + 9], [s.x, EY - 34], [s.x + 25 * s.k, EY + 9]), 9); return; }
   const big = (e === "scared" ? 1.14 : 1) * (o.size ?? 1), rx = 28 * s.k * big, ry = 31 * big, ball = oval(s.x, EY, rx, ry), q = is34(v) ? -1 : 0;
-  const L: Record<MaxExpr, P2> = { neutral: [q * 3, 0], happy: [0, 0], angry: [q * 4, 6], scared: [q * 2, 0], sad: [q * 4, 9], suspicious: [is34(v) ? -13 : 13, 1] };
+  const L: Record<MaxExpr, P2> = { neutral: [q * 3, 0], happy: [0, 0], angry: [q * 4, 6], scared: [q * 2, 0], sad: [q * 4, 9], suspicious: [is34(v) ? -10 : 13, 1] };
   p.poly(ball, "#ffffff", 0); p.clip(ball, () => p.dot(s.x + ((o.abs ? 0 : L[e][0]) + look[0] - s.out * (o.cross ?? 0)) * s.k, EY + (o.abs ? 0 : L[e][1]) + look[1], (e === "scared" ? 5.5 : 9.5) * (o.pupil ?? 1)));
   // lids: [height at the inner corner, height at the outer corner] of the upper lid; the lower one only when he squints
   const U: Record<MaxExpr, P2 | null> = { neutral: null, happy: null, angry: [0, -20], scared: null, sad: [-21, 0], suspicious: i ? [-10, -10] : [-6, -10] };
@@ -61,7 +61,7 @@ export const maxEyes = (p: Pen, v: MaxView, e: MaxExpr, look: P2 = [0, 0], blink
 
 // ---------------- piece: mouth ----------------
 export const maxMouth = (p: Pen, v: MaxView, e: MaxExpr) => {
-  const mx = is34(v) ? HX - 42 : HX, k = is34(v) ? 0.82 : 1, M = (x: number, y: number): P2 => [mx + x * k, MY + y], C = (s: P2, g: [number, number, number, number][]) => curve(s, g).map(([x, y]) => M(x, y));
+  const mx = is34(v) ? HX - 22 : HX, k = is34(v) ? 0.82 : 1, y0 = MY - (is34(v) ? 5 : 0) + (e === "scared" ? 2 : 0), M = (x: number, y: number): P2 => [mx + x * k, y0 + y], C = (s: P2, g: [number, number, number, number][]) => curve(s, g).map(([x, y]) => M(x, y));
   if (e === "neutral") p.stroke(C([-20, 2], [[0, 5, 20, 1]]), 7);
   else if (e === "happy") {
     const m = C([-42, -16], [[0, -8, 42, -16], [36, 27, 0, 27], [-36, 27, -42, -16]]);
@@ -70,18 +70,18 @@ export const maxMouth = (p: Pen, v: MaxView, e: MaxExpr) => {
     const m = C([-35, 17], [[-37, -6, -24, -9], [0, -18, 24, -9], [37, -6, 35, 17], [0, 2, -35, 17]]);
     p.poly(m, "#ffffff", 0); p.clip(m, () => { p.stroke(C([-40, 6], [[0, -10, 40, 6]]), 4); for (const x of [-17, 0, 17]) p.stroke([M(x, -20), M(x, 20)], 3.5); }); p.poly(m, null, IN + 2);
   } else if (e === "scared") { // wobbly open mouth, teeth on edge
-    const m = C([-36, -8], [[-18, -20, 0, -11], [18, -20, 36, -8], [42, 10, 32, 24], [16, 14, 0, 23], [-16, 14, -32, 24], [-42, 10, -36, -8]]);
+    const m = C([-36, -8], [[-18, -20, 0, -11], [18, -20, 36, -8], [42, 7, 32, 18], [16, 10, 0, 18], [-16, 10, -32, 18], [-42, 7, -36, -8]]);
     p.poly(m, "#ffffff", 0); p.clip(m, () => { p.stroke(C([-44, 6], [[-20, -2, 0, 5], [20, 12, 44, 4]]), 4); for (const x of [-20, 0, 20]) p.stroke([M(x, -22), M(x, 26)], 3.5); }); p.poly(m, null, IN + 2);
   } else if (e === "sad") { p.stroke(C([-26, 13], [[0, -18, 26, 13]]), 7); p.stroke(C([-8, 20], [[0, 16, 8, 20]]), IN); }
-  else { const f = is34(v) ? -1 : 1; p.stroke(C([-20 * f, 5], [[2 * f, 8, 25 * f, -5]]), 7); p.stroke(C([24 * f, -13], [[31 * f, -6, 28 * f, 3]]), IN); }
+  else { const f = is34(v) ? -1 : 1; p.stroke(C([-20 * f, -5], [[2 * f, -8, 25 * f, 5]]), 7); p.stroke(C([24 * f, 13], [[31 * f, 6, 28 * f, -3]]), IN); } // one corner pulled DOWN: up reads as a smug smile
 };
 
 // ---------------- piece: extras (sweat, tears, anger mark) ----------------
 export const maxFx = (p: Pen, v: MaxView, e: MaxExpr) => {
   const q = is34(v), s = sockets(v);
-  if (e === "scared") { drop(p, q ? HX + 44 : HX + 88, HY + 6, 11); drop(p, q ? HX + 50 : HX - 88, HY + 48, 8); }
-  if (e === "sad") drop(p, s[1].x + 14, EY + 54, 11);
-  if (e === "angry") { const x = q ? HX + 44 : HX + 86, y = HY + 34; for (const [a, b] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) p.stroke(bow([x + a * 4, y + b * 15], [x + a * 4, y + b * 4], [x + a * 15, y + b * 4]), 5, MC.red); }
+  if (e === "scared") { drop(p, q ? HX + 53 : HX + 84, HY + 8, q ? 9 : 10); drop(p, q ? HX + 50 : HX - 75, HY + 54, 7); }
+  if (e === "sad") drop(p, s[1].x + (q ? 21 : 18), EY + 52, q ? 9 : 10);
+  if (e === "angry") { const x = q ? HX + 48 : HX + 62, y = HY + (q ? 48 : 57); for (const [a, b] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) p.stroke(bow([x + a * 4, y + b * 15], [x + a * 4, y + b * 4], [x + a * 15, y + b * 4]), 5, MC.red); }
 };
 export const maxHead = (p: Pen, v: MaxView, face: MaxExpr | MaxFace) => {
   const f = typeof face === "string" ? faceOf(face) : face;
@@ -107,9 +107,9 @@ export const maxBody = (p: Pen, v: MaxView, arms = true) => {
     p.poly(sh, MC.red, 0); p.clip(sh, () => { p.poly([[l.x - 90, Y(879)], [l.x + 90, Y(879)], [l.x + 90, 910], [l.x - 90, 910]], MC.cream, 0); p.stroke([[l.x - 90, Y(878)], [l.x + 90, Y(878)]], IN); }); p.poly(sh, null, 13);
   }
   // arms that go behind the jacket
-  const arm = (a: P2, b: P2, c: P2, lit: string, t: number) => { hand(p, c[0], c[1] + 20, t); limb(p, [...bow(a, b, c)], 38, lit); p.stroke([[c[0] - 19, c[1] + 8], [c[0] + 19, c[1] + 8]], 8, MC.cream); };
-  if (!arms) { /* the acting rig draws them itself */ } else if (q) arm([cx - 52, 452], [cx - 100, 530], [cx - 92, 612], MC.navy2, 1);
-  else { arm([cx - 56, 450], [cx - 112, 520], [cx - 106, 612], MC.navy2, 1); arm([cx + 56, 450], [cx + 112, 520], [cx + 106, 612], MC.navy, -1); }
+  const arm = (a: P2, b: P2, c: P2, lit: string, t: number) => { limb(p, [...bow(a, b, c)], 38, lit); hand(p, c[0], c[1] + 34, t); p.stroke([[c[0] - 19, c[1] + 15], [c[0] + 19, c[1] + 15]], 23, MC.ink); p.stroke([[c[0] - 19, c[1] + 15], [c[0] + 19, c[1] + 15]], 11, MC.cream); };
+  if (!arms) { /* the acting rig draws them itself */ } else if (q) arm([cx - 52, 452], [cx - 120, 520], [cx - 116, 604], MC.navy2, 1);
+  else { arm([cx - 56, 450], [cx - 128, 510], [cx - 126, 604], MC.navy2, 1); arm([cx + 56, 450], [cx + 128, 510], [cx + 126, 604], MC.navy, -1); }
   const L = q ? cx - 66 : cx - 74, R = q ? cx + 70 : cx + 74, c = q ? cx - 24 : cx; // c = middle line of the jacket: it turns with him
   const T = curve([L + 24, 408], [[L - 2, 420, L - 1, 480], [L - 2, 580, L - 7, 652], [L - 6, 668, L + 12, 668], [cx, 674, R - 12, 668], [R + 6, 668, R + 7, 652], [R + 2, 580, R + 1, 480], [R + 2, 420, R - 24, 408]]);
   p.poly(T, MC.navy, 0);
@@ -121,6 +121,6 @@ export const maxBody = (p: Pen, v: MaxView, arms = true) => {
     p.stroke([[c + (q ? 30 : 32), 600], [c + (q ? 62 : 62), 597]], IN); if (!q) p.stroke([[c - 30, 600], [c - 60, 597]], IN);
   });
   p.dot(c + 15, 584, 6.5); p.dot(c + 15, 622, 6.5); p.poly(T, null, OUT);
-  if (q && arms) arm([cx + 50, 462], [cx + 88, 530], [cx + 70, 612], MC.navy, 1);
+  if (q && arms) arm([cx + 50, 462], [cx + 96, 524], [cx + 82, 604], MC.navy, 1);
 };
 export const drawMaxFull = (p: Pen, v: MaxView, face: MaxExpr | MaxFace) => { maxBody(p, v); maxHead(p, v, face); };

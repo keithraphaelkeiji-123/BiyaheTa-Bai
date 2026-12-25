@@ -62,8 +62,8 @@ const fly = (p: Pen, x: number, y: number, s: number, f: number, mad = false) =>
 };
 
 const FACE: Record<MaxExpr, { by: number; bs: number; mx: number; my: number; mo: number; eye: number; hair: number }> = { // how far each piece is pushed
-  neutral: { by: 0, bs: 1, mx: 1, my: 1, mo: 0, eye: 1, hair: 0 }, suspicious: { by: -5, bs: 1.25, mx: 1.35, my: -1.3, mo: 4, eye: 1.08, hair: 0 }, angry: { by: 5, bs: 1.4, mx: 1.45, my: 1.08, mo: -2, eye: 1.05, hair: -10 },
-  happy: { by: -6, bs: 1.15, mx: 1.55, my: 1.25, mo: -6, eye: 1.15, hair: -8 }, scared: { by: -24, bs: 1.15, mx: 1.3, my: 1.05, mo: 6, eye: 1.2, hair: -62 }, sad: { by: 3, bs: 1.2, mx: 1.3, my: 1, mo: 3, eye: 1.04, hair: 22 } };
+  neutral: { by: 0, bs: 1, mx: 1, my: 1, mo: 0, eye: 1, hair: 0 }, suspicious: { by: -5, bs: 1.25, mx: 1.35, my: 1.3, mo: 4, eye: 1.08, hair: 0 }, angry: { by: 5, bs: 1.4, mx: 1.45, my: 1.08, mo: -2, eye: 1.05, hair: -10 },
+  happy: { by: -6, bs: 1.15, mx: 1.55, my: 1.25, mo: -6, eye: 1.15, hair: -8 }, scared: { by: -24, bs: 1.15, mx: 1.3, my: 1.05, mo: 3, eye: 1.2, hair: -62 }, sad: { by: 3, bs: 1.2, mx: 1.3, my: 1, mo: 3, eye: 1.04, hair: 22 } };
 let hairUp: number[] | null = null;
 const hairs = () => { if (hairUp) return hairUp; hairUp = []; let y = 0, v = 0; for (let f = 0; f < N; f++) { const g = FACE[exprAt(f).e].hair + (f >= 404 ? 10 : 0); v = v * 0.72 + (g - y) * 0.28; y += v; hairUp.push(y - Math.abs(A[f].head[0] - (A[f - 1]?.head[0] ?? 0)) * 60); } return hairUp; };
 
@@ -76,11 +76,11 @@ export const paintHead = (p: Pen, a: Acted, s: HeadState) => {
   const m = flip ? -1 : 1, slide = side ? 58 - 44 * Math.abs(t) : t * 44, fy = a.head[1] * 13 - 2;
   const part = (cx: number, cy: number, sx: number, sy: number, x: number, y: number, fn: () => void) => { g.save(); g.translate(cx + x, cy + y); g.scale(sx, sy); g.translate(-cx, -cy); fn(); g.restore(); };
   maxSkull(p, v, s.hair, m);
-  const c = side ? 262 : 300, grow = 1 + 0.35 * pop, in34 = side ? 0.82 : 1;
-  part(c, 314, F.eye * (1 + 0.16 * pop) * (side ? 0.95 : 1), F.eye * (1 + 0.22 * pop), slide + (side ? 7 : 0), fy, () => maxEyes(p, v, e, [clamp(a.eye[0] * m * 1.15 - a.head[0] * m * 0.35, -1, 1) * 15, clamp(a.eye[1] * 1.1, -1, 1) * (e === "suspicious" ? 4 : 16)], a.blink, { abs: true, cross: s.cross ?? 0, pupil: e === "scared" ? 0.8 : e === "sad" ? 1.15 : 1 }));
-  part(c, 364, mix(1, F.mx, in34) * grow * (side ? 0.86 : 1), mix(1, F.my, in34) * grow, slide + (side ? 11 : 0), fy + F.mo - (side ? 5 : 0), () => maxMouth(p, v, e));
-  part(c, 264, F.bs * (side ? 0.9 : 1), F.bs, slide + (side ? 8 : 0), fy * 1.2 + F.by * (1 + 0.5 * pop) + a.blink * 9, () => maxBrows(p, v, e));
-  if (e !== "scared" && age > 5) part(300, 300, 1, 1, e === "angry" ? 4 : 0, e === "sad" ? clamp((age - 5) / 30) * 14 : 0, () => maxFx(p, v, e));
+  const c = side ? 278 : 300, cm = side ? 282 : 300, grow = 1 + 0.35 * pop, in34 = side ? 0.82 : 1;
+  part(c, 314, F.eye * (1 + 0.16 * pop) * (side ? 0.95 : 1), F.eye * (1 + 0.22 * pop), slide - (side ? 9 : 0), fy, () => maxEyes(p, v, e, [clamp(a.eye[0] * m * 1.15 - a.head[0] * m * 0.35, -1, 1) * 15, clamp(a.eye[1] * 1.1, -1, 1) * (e === "suspicious" ? 4 : 16)], a.blink, { abs: true, cross: s.cross ?? 0, pupil: e === "scared" ? 0.8 : e === "sad" ? 1.15 : 1 }));
+  part(cm, side ? 359 : 364, mix(1, F.mx, in34) * grow * (side ? 0.86 : 1), mix(1, F.my, in34) * grow, slide - (side ? 9 : 0), fy + F.mo, () => maxMouth(p, v, e));
+  part(c, 264, F.bs * (side ? 0.9 : 1), F.bs, slide - (side ? 8 : 0), fy * 1.2 + F.by * (1 + 0.5 * pop) + a.blink * 9, () => maxBrows(p, v, e));
+  if (e !== "scared" && age > 5) part(300, 300, 1, 1, e === "angry" ? 4 : e === "sad" && side ? -16 : 0, e === "sad" ? clamp((age - 5) / 30) * 14 : 0, () => maxFx(p, v, e));
   g.restore();
 };
 

@@ -10,7 +10,7 @@ const page = (w: number, h: number, k = K) => { const c = document.createElement
   return { c, g, at, text, card }; };
 const W = window as unknown as Record<string, unknown>;
 W.turn = () => { const { c, g, at, text } = page(1080, 1920); g.fillStyle = BG.neutral; g.fillRect(0, 0, 1080, 1920); g.fillStyle = "#7a7098"; g.fillRect(0, 1420, 1080, 500); text("MAX", 540, 150, 130, MC.cream);
-  const s = 1.72; VIEWS.forEach((v, i) => { const cx = i ? 800 : 280, y0 = 1640 - 898 * s;
+  const s = 1.6; VIEWS.forEach((v, i) => { const cx = i ? 800 : 280, y0 = 1640 - 898 * s;
     g.fillStyle = "#4d4175"; g.beginPath(); g.moveTo(cx + 120, 1642); g.lineTo(cx - 110, 1642); g.lineTo(cx - 250, 1520); g.quadraticCurveTo(cx - 200, 1476, cx - 80, 1500); g.lineTo(cx + 100, 1580); g.fill();
     at(cx - 300 * s, y0, s, (p) => drawMaxFull(p, v, "neutral")); text(i ? "3/4 VIEW" : "FRONT", cx, 1770, 56, MC.cream); }); return c.toDataURL(); };
 W.faces = () => { const { c, g, at, text, card } = page(1080, 1920), w = 344, h = 446; g.fillStyle = MC.cream; g.fillRect(0, 0, 1080, 1920);
@@ -18,8 +18,8 @@ W.faces = () => { const { c, g, at, text, card } = page(1080, 1920), w = 344, h 
     at(x + w / 2 - (r ? 312 : 300) * s, y + 212 - 284 * s, s, (p) => maxHead(p, v, e)); text(e.toUpperCase(), x + w / 2, y + h - 46, 38, e === "happy" || e === "suspicious" ? MC.ink : MC.cream); })); return c.toDataURL(); };
 W.parts = () => { const { c, g, at, text, card } = page(1080, 1920); g.fillStyle = MC.cream; g.fillRect(0, 0, 1080, 1920);
   ["EYEBROWS", "EYES", "MOUTH", "TOGETHER"].forEach((t, i) => text(t, 142 + i * 265, 50, 32));
-  EXPRS.forEach((e, r) => { const y = 92 + r * 304; [maxBrows, maxEyes, maxMouth, maxHead].forEach((fn, i) => { const x = 14 + i * 265; card(x, y, 257, 292, i < 3 ? "#ffffff" : BG[e]); const s = i < 3 ? 1.3 : 0.84, cy = [262, 314, 368, 292][i];
-    at(x + 128 - 300 * s, y + 130 - cy * s, s, (p) => (fn as (p: Pen, v: MaxView, e: MaxExpr) => void)(p, "front", e)); text(e.toUpperCase(), x + 128, y + 264, 23, i < 3 || e === "happy" || e === "suspicious" ? MC.ink : MC.cream); }); }); return c.toDataURL(); };
+  EXPRS.forEach((e, r) => { const y = 92 + r * 304; [maxBrows, maxEyes, maxMouth, maxHead].forEach((fn, i) => { const x = 14 + i * 265; card(x, y, 257, 292, i < 3 ? "#ffffff" : BG[e]); const s = i < 3 ? 1.3 : 0.74, cy = [262, 314, 368, 292][i];
+    at(x + 128 - 300 * s, y + (i < 3 ? 130 : 142) - cy * s, s, (p) => (fn as (p: Pen, v: MaxView, e: MaxExpr) => void)(p, "front", e)); text(e.toUpperCase(), x + 128, y + 264, 23, i < 3 || e === "happy" || e === "suspicious" ? MC.ink : MC.cream); }); }); return c.toDataURL(); };
 /** every piece on its own see-through picture. All face pieces share one 960 x 960 frame, so they line up when stacked */
 W.pieces = () => { const o: Record<string, string> = {}, face = (n: string, fn: (p: Pen) => void) => { const q = page(480, 480); q.at(-70, -50, 1, fn); o[n] = q.c.toDataURL(); };
   for (const v of VIEWS) { const d = v === "front" ? "front" : "three_quarter"; for (const [n, e] of [["head", "neutral"], ["head_hair_up", "scared"], ["head_hair_down", "sad"]] as [string, MaxExpr][]) face(`${d}/${n}`, (p) => maxSkull(p, v, e));
