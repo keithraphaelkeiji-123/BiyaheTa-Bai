@@ -101,36 +101,36 @@ const No = (x: number, y: number, z: number) => h(NORTH, x, y, z);
 const Ce = (x: number, y: number, z: number) => h(CELL, x, y, z);
 
 // 1 hook: start on the dead pope's face, crane back and down to a low wide of the court
-const S1 = (f: number) => crane(f, 0, 115, Hl(0.3, 2.05, 3.0), Hl(0, 1.9, 4.75), Hl(0.7, 0.8, -0.7), Hl(-0.25, 1.5, 4.2), 44, 56);
+const S1 = (f: number) => crane(f, 0, 115, Hl(0.3, 2.05, 3.0), Hl(0, 1.9, 4.75), Hl(0.5, 1.0, -1.7), Hl(-0.25, 1.5, 4.2), 44, 56);
 // 2 the graveyard at night: track along the graves to the tomb
 const S2 = (f: number) => crane(f, 128, 104, [6.5, 1.6, -4.0], [12, 1.3, 5], [10.6, 1.3, 1.0], [12, 1.4, 5.2], 50, 46);
 // 3 Stephen: low hero angle, push in
-const S3 = (f: number) => dolly(Hl(0.45, 0.85, 1.2), Hl(0, 1.75, 3.2), pushK(f, 232, 0.0035), { fov: 46, roll: -0.03 });
+const S3 = (f: number) => dolly(Hl(0.3, 0.95, -0.2), Hl(0, 1.52, 3.2), pushK(f, 232, 0.0016), { fov: 46, roll: -0.03 });
 // 4 the dig: high angle down into the grave
-const S4 = (f: number) => dolly([8.6, 4.6, -1.6], [12, 0.5, 2.6], pushK(f, 335, 0.003), { fov: 50, roll: 0.03 });
+const S4 = (f: number) => dolly([8.6, 4.6, -1.6], [11.7, 0.7, 3.0], pushK(f, 335, 0.001), { fov: 56, roll: 0.03 });
 // 5 propped on the throne: side angle, slow orbit
-const S5 = (f: number) => { const a = lerp(0.55, 0.35, glide((f - 400) / 70)); return { pos: Hl(2.7 * Math.sin(a), 1.45, 4.8 - 2.7 * Math.cos(a)), look: Hl(0, 1.35, 4.8), fov: 48 } as Shot; };
+const S5 = (f: number) => { const a = lerp(0.55, 0.35, glide((f - 400) / 70)); return { pos: Hl(4.3 * Math.sin(a), 1.5, 4.8 - 4.3 * Math.cos(a)), look: Hl(0, 1.35, 4.8), fov: 48 } as Shot; };
 // 6 wide from the back of the nave: crane in over the clergy
 const S6 = (f: number) => crane(f, 470, 85, Hl(0.9, 3.6, -7.6), Hl(0, 1.3, 4.6), Hl(0.5, 2.2, -3.4), Hl(0, 1.4, 4.6), 52, 46);
 // 7 Stephen shouting: low and close, Dutch tilt
-const S7 = (f: number) => dolly(Hl(-0.55, 0.75, 1.55), Hl(-1.4, 1.8, 3.2), pushK(f, 555, 0.004), { fov: 44, roll: -0.07 });
+const S7 = (f: number) => dolly(Hl(-0.6, 0.8, 1.1), Hl(-1.4, 1.5, 3.2), pushK(f, 555, 0.002), { fov: 44, roll: -0.07 });
 // 8 over Stephen's shoulder to the throne; the deacon steps up
-const S8 = (f: number) => dolly(Hl(-2.15, 1.95, 1.25), Hl(0.15, 1.45, 4.8), pushK(f, 650, 0.0025), { fov: 42 });
+const S8 = (f: number) => dolly(Hl(-0.8, 1.9, -1.4), Hl(-0.12, 1.4, 4.8), pushK(f, 650, 0.0006), { fov: 48 });
 // 9 the verdict: high angle down on the court
-const S9 = (f: number) => crane(f, 785, 120, Hl(1.3, 2.6, -0.2), Hl(-0.3, 1.6, 4.0), Hl(0.6, 1.6, 0.6), Hl(-0.45, 2.0, 3.4), 56, 50);
+const S9 = (f: number) => crane(f, 785, 120, Hl(1.0, 2.5, -1.6), Hl(-0.12, 1.5, 4.0), Hl(0.5, 1.6, -0.6), Hl(-0.5, 1.85, 3.4), 56, 50);
 // 10 the brazier: his acts go into the fire
-const S10 = (f: number) => dolly(Hl(-0.5, 1.45, -1.4), Hl(1.35, 1.2, 1.0), pushK(f, 905, 0.003), { fov: 50, roll: 0.03 });
+const S10 = (f: number) => dolly(Hl(-0.5, 1.45, -1.4), Hl(1.7, 1.2, 1.0), pushK(f, 905, 0.0012), { fov: 50, roll: 0.03 });
 // 11 macro on the blessing hand
 const S11 = (f: number) => dolly(Hl(0.72, 1.42, 3.85), Hl(0.48, 1.28, 4.62), pushK(f, 995, 0.004), { fov: 40 });
 // 12 the Tiber: from the water up at the bridge, then down to the splash
 const S12 = (f: number) => run([{ f: 1075, s: () => ({ pos: No(2.6, 3.6, 8.6), look: No(0, 5.9, 13.8), fov: 50, roll: 0.04 }) },
   { f: 1112, dur: 24, s: () => ({ pos: No(2.6, 1.1, 6.6), look: No(0, 1.3, 12.5), fov: 52, roll: 0.02 }) }], f);
 // 13 the mob: tracking alongside the marchers across the piazza
-const S13 = (f: number) => { const u = (f - 1170) / 92; return { pos: [-6 + 3.2 * u, 1.3, -1.0], look: [-3.8 + 3.2 * u, 1.45, 3.4], fov: 50, roll: 0.02 } as Shot; };
+const S13 = (f: number) => { const u = (f - 1170) / 92; return { pos: [-6 + 3.2 * u, 1.3, -1.0], look: [-3.8 + 3.2 * u, 1.45, 3.4], fov: 57, roll: 0.02 } as Shot; };
 // 14 the cell: slow push through the bars
 const S14 = (f: number) => dolly(Ce(0.35, 1.35, -2.5), Ce(0, 1.0, 1.5), pushK(f, 1262, 0.003), { fov: 46 });
 // 15 the explanation: orbit the easel in the dark, foggy nave
-const S15 = (f: number) => { const a = lerp(-0.3, 0.25, glide((f - 1345) / 200)); return { pos: Hl(3.2 * Math.sin(a), 1.65, 3.4 - 3.2 * Math.cos(a)), look: Hl(0.15, 1.45, 3.4), fov: 50 } as Shot; };
+const S15 = (f: number) => { const a = lerp(-0.3, 0.02, glide((f - 1345) / 200)); return { pos: Hl(0.3 + 4.5 * Math.sin(a), 1.65, 3.4 - 4.5 * Math.cos(a)), look: Hl(0.36, 1.35, 3.4), fov: 50 } as Shot; };
 // 16 the procession into the basilica; push to the notice on the great door
 const S16 = (f: number) => run([{ f: 1545, s: (g) => crane(g, 1545, 90, [5.5, 1.7, -4.5], [0.5, 1.8, 8], [3.2, 1.6, -1.5], [0.2, 1.9, 8.5], 52, 48) },
   { f: 1640, dur: 40, s: () => ({ pos: [0.35, 2.0, 5.2], look: [0, 2.05, 8.9], fov: 44 }) }], f);

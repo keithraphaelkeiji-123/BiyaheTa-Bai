@@ -258,7 +258,7 @@ export class World {
         bx(pb, col("#c8b896"), x0, hgt - 0.5, z - 0.3, x1, hgt, z + 0.1);
       };
       front(-130, -12, 16, 30, "L"); front(12, 130, 16, 30, "R"); front(-12, 12, 21, 28, "C");
-      bx(pb, col("#3a3030"), -2.2, 0, 27.95, 2.2, 5.2, 28.05); bx(pb, col("#c8b896"), -2.8, 5.2, 27.9, 2.8, 5.8, 28.1);
+      bx(pb, col("#3a3030"), -2.2, 0, 27.84, 2.2, 5.2, 28.05); bx(pb, col("#c8b896"), -2.8, 5.2, 27.8, 2.8, 5.8, 28.1);
       for (const x of [-9, -5, 5, 9]) pb.add(new THREE.CylinderGeometry(0.45, 0.5, 12, 12).translate(x, 6, 27.6), col("#ece2c8"));
       for (const x of [-100, -70, -40, 40, 70, 100]) bx(pb, col("#8a6a5a"), x - 0.6, 20, 33, x + 0.6, 24, 35);
       // the railings with gilded tips, and the two gate leaves (turned per shot)

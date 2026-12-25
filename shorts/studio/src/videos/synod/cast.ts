@@ -356,7 +356,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     case 1: {
       // the hook: the dead pope enthroned; Stephen jabs at him; the gavel falls on "lost"
       corpse(t >= T_LOST ? 0.35 : 0);
-      for (let i = 0; i < 2; i++) P({ i: 24 + i, o: CARDINAL(i), key: `cd${i}`, at: Hl(i ? 1.25 : -2.0, 0, 3.9), fo: { mode: "stand", expr: ex<Expr>(t, [0, "nervous"], [T_LOST, "shock"]) } });
+      for (let i = 0; i < 2; i++) P({ i: 24 + i, o: CARDINAL(i), key: `cd${i}`, at: Hl(i ? 1.2 : -1.55, 0, 3.9), fo: { mode: "stand", expr: ex<Expr>(t, [0, "nervous"], [T_LOST, "shock"]) } });
       P({ i: 2, o: STEPHEN, key: "st", at: Hl(-0.85, 0, 2.9), fo: { mode: "stand", expr: ex<Expr>(t, [0, "stern"], [1.9, "pained"], [T_LOST, "grin"]), prop: t >= T_LOST ? "gavelDown" : t >= 1.9 ? "gavelUp" : "point", facing: 1 } });
             if (t >= T_LOST && t < T_LOST + 0.5) card(out, `stl${fl(12) % 2}`, 300, 200, stars(fl(12) % 2), Hl(-1.0, 2.3, 3.4), 0.9, 0.6);
       break;
@@ -370,7 +370,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     case 3: {
       // Stephen and his allies: cold, then furious on "hated"
       P({ i: 2, o: STEPHEN, key: "st", at: Hl(0, 0, 3.2), fo: { mode: "stand", expr: ex<Expr>(t, [0, "stern"], [T_HATED, "pained"]), prop: t >= T_HATED ? "point" : null, tilt: t >= T_HATED ? 0.05 * Math.sin(t * 14) : 0 } });
-      for (let i = 0; i < 2; i++) P({ i: 21 + i, o: CARDINAL(i + 1), key: `cd${i + 1}`, at: Hl(-1.1 + 2.2 * i, 0, 4.0), fo: { mode: "stand", expr: ex<Expr>(t, [0, "stern"], [T_HATED, "grin"]) } });
+      for (let i = 0; i < 2; i++) P({ i: 21 + i, o: CARDINAL(i + 1), key: `cd${i + 1}`, at: Hl(-0.72 + 1.44 * i, 0, 4.0), fo: { mode: "stand", expr: ex<Expr>(t, [0, "stern"], [T_HATED, "grin"]) } });
       break;
     }
     case 4: {
@@ -406,8 +406,8 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       // the corpse can't talk (he slumps); the deacon creeps up beside the throne and answers for him
       corpse(smooth((t - 22.2) / 0.5));
       const u = smooth((t - (T_DEACON - 0.4)) / 0.8);
-      P({ i: 3, o: DEACON, key: "dc", at: Hl(2.6 - 1.65 * u, u > 0.5 ? 0.5 : 0, 4.55), fo: u > 0 && u < 1 ? { mode: "march", phase: q(((t * 2.2) % 1), 30), lift: 40, expr: "nervous" } : { mode: "stand", expr: ex<Expr>(t, [0, "nervous"], [T_ANSW, "relief_open"], [25.6, "nervous"]), prop: t >= T_ANSW ? "point" : null, facing: -1 } });
-      P({ i: 2, o: STEPHEN, key: "st", at: Hl(-1.4, 0, 3.2), fo: { mode: "stand", expr: ex<Expr>(t, [0, "stern"], [T_TALK, "pained"], [T_ANSW, "stern"]), prop: "point", facing: 1 } });
+      P({ i: 3, o: DEACON, key: "dc", at: Hl(2.6 - 1.72 * u, u > 0.5 ? 0.5 : 0, 4.55), fo: u > 0 && u < 1 ? { mode: "march", phase: q(((t * 2.2) % 1), 30), lift: 40, expr: "nervous" } : { mode: "stand", expr: ex<Expr>(t, [0, "nervous"], [T_ANSW, "relief_open"], [25.6, "nervous"]), prop: t >= T_ANSW ? "point" : null, facing: -1 } });
+      P({ i: 2, o: STEPHEN, key: "st", at: Hl(-1.12, 0, 3.2), fo: { mode: "stand", expr: ex<Expr>(t, [0, "stern"], [T_TALK, "pained"], [T_ANSW, "stern"]), prop: "point", facing: 1 } });
       break;
     }
     case 9: {
@@ -415,7 +415,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       corpse(0.4);
       clergy(8, T_GUILTY);
       P({ i: 3, o: DEACON, key: "dc", at: Hl(0.95, 0.5, 4.55), fo: { mode: "stand", expr: ex<Expr>(t, [0, "nervous"], [T_GUILTY, "shock"]) } });
-      P({ i: 2, o: STEPHEN, key: "st", at: Hl(-1.2, 0, 3.4), fo: { mode: "stand", expr: ex<Expr>(t, [0, "stern"], [T_HELP, "grin"], [T_GUILTY, "laugh"]), prop: t >= T_GUILTY ? "paperUp" : t >= T_HELP ? "gavelUp" : "point", facing: 1 } });
+      P({ i: 2, o: STEPHEN, key: "st", at: Hl(-1.05, 0, 3.4), fo: { mode: "stand", expr: ex<Expr>(t, [0, "stern"], [T_HELP, "grin"], [T_GUILTY, "laugh"]), prop: t >= T_GUILTY ? "paperUp" : t >= T_HELP ? "gavelUp" : "point", facing: 1 } });
       if (t >= T_GUILTY - 0.05) { const k = pop(t, T_GUILTY - 0.05); card(out, "decree", 1000, 420, decree, Hl(-0.55, 2.6, 3.15), 1.2 * k, 0.5 * k); }
       dust("gv", Hl(-0.9, 0.9, 3.3), T_GUILTY, 0.5, 1.2);
       break;
@@ -425,7 +425,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       const big = t >= T_WIPED - 0.1 && t < T_WIPED + 0.8 ? 1.6 : 1;
       card(out, `fi${fl(10) % 4}`, 300, 300, fire(fl(10) % 4), Hl(1.35, 1.3 + 0.2 * (big - 1), 1.0), 0.65 * big, 0.65 * big);
       for (let k = 0; k < 5; k++) { const t0 = 30.4 + 0.45 * k, u = (t - t0) / 0.6; if (u >= 0 && u < 1) card(out, `pg`, 220, 280, page, Hl(2.2 - 0.8 * u, 1.9 + 0.5 * Math.sin(Math.PI * u) - 0.5 * u, 0.9 + 0.1 * u), 0.3, 0.38, { rot: 3 * u + k }); }
-      P({ i: 40, o: MONK, key: "monk", at: Hl(2.35, 0, 0.95), fo: { mode: "stand", expr: ex<Expr>(t, [0, "stern"], [T_WIPED, "grin"]), prop: "paperUp", facing: -1 } });
+      P({ i: 40, o: MONK, key: "monk", at: Hl(2.25, 0, 0.95), fo: { mode: "stand", expr: ex<Expr>(t, [0, "stern"], [T_WIPED, "grin"]), prop: "paperUp", facing: -1 } });
       P({ i: 2, o: STEPHEN, key: "st", at: Hl(0.55, 0, 2.4), fo: { mode: "stand", expr: "grin", prop: "point", facing: 1 } });
       break;
     }
@@ -471,8 +471,8 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       const u = clamp01((t - 51.5) / 3.6);
       if (u < 1) for (let i = 0; i < 4; i++) P({ i: 20 + i, o: CARDINAL(i), key: `cd${i}`, at: [2.4 - 2.4 * u + (i % 2) * 1.6, 0, 4.0 + 2.4 * u + (i >> 1) * 0.8], fo: { mode: "march", phase: q(((t * 1.6 + 0.25 * i) % 1), 30), lift: 40, expr: "soft" } });
       if (u < 1) card(out, "coffin", 760, 240, coffin, [3.2 - 2.4 * u, 1.95, 4.4 + 2.4 * u], 2.0, 0.63);
-      icon("notice", 700, 520, notice, [0, 2.15, 8.78], T_BANNED - 0.15, 1.35, 1.0, 0, { yaw: Math.PI });
-      if (t >= 56.4) { const v = smooth((t - 56.4) / 0.6); card(out, `bd${fl(8) % 2}`, 220, 180, bird(v < 1 ? fl(8) : 0), [-0.4 + 0.8 * (1 - v), 2.95 + 1.2 * (1 - v), 8.8], 0.32, 0.26); }
+      icon("notice", 700, 520, notice, [0, 2.15, 8.66], T_BANNED - 0.15, 1.35, 1.0, 0, { yaw: Math.PI });
+      if (t >= 56.4) { const v = smooth((t - 56.4) / 0.6); card(out, `bd${fl(8) % 2}`, 220, 180, bird(v < 1 ? fl(8) : 0), [-0.4 + 0.8 * (1 - v), 2.78 + 1.2 * (1 - v), 8.6], 0.32, 0.26); }
       break;
     }
   }

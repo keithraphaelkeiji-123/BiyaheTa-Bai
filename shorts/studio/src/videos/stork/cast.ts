@@ -406,9 +406,9 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     case 5: {
       // Aristotle at his desk: writes; a bubble of a bird tucked in a tree on 'hid'; a bird that changes colour on 'turned into'
       P({ i: 20, o: ARISTOTLE, key: "ari", at: Of(0, 0.15, 4.35), fo: { mode: "sit", expr: ex<Expr>(t, [0, "neutral"], [T_HID, "smile"], [T_TURNED, "proud"]), prop: "paperUp" } });
-      icon("hol", 640, 560, thoughtPic(hollow), Of(-0.9, 2.15, 3.6), T_HID - 0.1, 1.1, 0.96);
-      if (t >= T_TURNED - 0.1) { const red = t >= T_OTHER - 0.15; card(out, red ? "robin" : "redstart", 240, 200, red ? songbird("round", "#8a6a4a", "#e8703a") : songbird("round", "#7a7a84", "#d8803a"), Of(-0.9, 2.25, 3.4), 0.55, 0.46); }
-      dust("morph", Of(-0.9, 2.1, 3.35), T_OTHER - 0.2, 0.5, 1.0);
+      icon("hol", 640, 560, thoughtPic(hollow), Of(-0.32, 2.35, 3.6), T_HID - 0.1, 1.1, 0.96);
+      if (t >= T_TURNED - 0.1) { const red = t >= T_OTHER - 0.15; card(out, red ? "robin" : "redstart", 240, 200, red ? songbird("round", "#8a6a4a", "#e8703a") : songbird("round", "#7a7a84", "#d8803a"), Of(-0.32, 2.45, 3.4), 0.55, 0.46); }
+      dust("morph", Of(-0.32, 2.35, 3.35), T_OTHER - 0.2, 0.5, 1.0);
       break;
     }
     case 6: {
@@ -437,13 +437,13 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     }
     case 9: {
       // the stork in the grass with the spear; villagers lean in, shocked
-      st("sk", Dz(0.2, 0.3, -3.2), false, true, 1.3, false, 1.25);
-      for (let i = 0; i < 4; i++) P({ i: 10 + i, o: i === 0 ? FARMER : i === 3 ? HUNTER : VILLAGER(i), key: i === 0 ? "farmer" : i === 3 ? "hun" : `v${i}`, at: Dz(-1.2 + 0.85 * i, 0, -2.2 + 0.3 * (i % 2)), fo: { mode: "stand", expr: ex<Expr>(t, [0, "nervous"], [T_STUCK, "shock"], [T_GERMAN, i % 2 ? "dazed" : "shock"]), tilt: 0.12 * (i % 2 ? 1 : -1), prop: i === 0 && t >= 31.3 ? "point" : null } });
+      st("sk", Dz(0.2, 0.6, -3.2), false, true, 1.3, false, 1.25);
+      for (let i = 0; i < 4; i++) P({ i: 10 + i, o: i === 0 ? FARMER : i === 3 ? HUNTER : VILLAGER(i), key: i === 0 ? "farmer" : i === 3 ? "hun" : `v${i}`, at: Dz(-0.87 + 0.58 * i, 0, -2.2 + 0.3 * (i % 2)), fo: { mode: "stand", expr: ex<Expr>(t, [0, "nervous"], [T_STUCK, "shock"], [T_GERMAN, i % 2 ? "dazed" : "shock"]), tilt: 0.12 * (i % 2 ? 1 : -1), prop: i === 0 && t >= 31.3 ? "point" : null } });
       break;
     }
     case 10: {
       // Central Africa at sunset: a spear flies up out of the savanna at a passing stork
-      const sx = -24 + 2.2 * (t - 33.67);
+      const sx = -22.6 + 1.2 * (t - 33.67);
       st("sk", [sx + 4, 7.0 + 0.3 * Math.sin(t * 3), -14], true, t >= 34.75, 1.6);
       if (t >= 34.1 && t < 34.75) { const u = (t - 34.1) / 0.65; card(out, "spr", 700, 80, spearFly, [lerp(-16.5, sx + 4.2, u), lerp(1.2, 7.0, u), -13.8], 1.6, 0.18, { rot: 1.05 }); }
       break;
@@ -458,7 +458,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     case 12: {
       // the professor examines the stuffed stork on his desk with a magnifier; points at the spear on 'physical evidence'
       st("stuffed", Of(-0.2, 1.35, 3.15), false, true, 1.0);
-      P({ i: 60, o: PROF, key: "prof", at: Of(0.75, 0, 3.95), fo: { mode: "stand", expr: ex<Expr>(t, [0, "neutral"], [T_PHYS, "proud"]), prop: t >= T_PHYS ? "point" : null, facing: -1 } });
+      P({ i: 60, o: PROF, key: "prof", at: Of(0.62, 0, 3.95), fo: { mode: "stand", expr: ex<Expr>(t, [0, "neutral"], [T_PHYS, "proud"]), prop: t >= T_PHYS ? "point" : null, facing: -1 } });
       icon("mag", 260, 260, magnifier, Of(0.25, 1.55, 3.0), 41.4, 0.42, 0.42);
       break;
     }
@@ -472,15 +472,15 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     case 14: {
       // the museum: the stuffed stork in its case; visitors drift in, the kid points
       st("stuffed", La(0, 1.6, 2.6), false, true, 0.95);
-      for (let i = 0; i < 3; i++) { const u = clamp01((t - 49.2 - 0.5 * i) / 2.2), walk = u > 0 && u < 1; P({ i: 70 + i, o: VISITOR(i), key: `vis${i}`, at: La(-2.8 + 2.0 * u + 1.1 * i, 0, 1.0 + 0.5 * (i % 2)), fo: walk ? { mode: "stroll", phase: q(((t * 1.6 + 0.3 * i) % 1), 30), expr: "smile" } : { mode: "stand", expr: ex<Expr>(t, [0, "smile"], [T_ROSTOCK, i === 2 ? "laugh" : "shock"]), prop: i === 2 && t >= 51.4 ? "point" : null } }); }
+      for (let i = 0; i < 3; i++) { const u = clamp01((t - 49.2 - 0.5 * i) / 2.2), walk = u > 0 && u < 1; P({ i: 70 + i, o: VISITOR(i), key: `vis${i}`, at: La([-0.68, 0.66, -0.12][i] - 2.0 * (1 - u), 0, [1.5, 1.7, 1.2][i]), fo: walk ? { mode: "stroll", phase: q(((t * 1.6 + 0.3 * i) % 1), 30), expr: "smile" } : { mode: "stand", expr: ex<Expr>(t, [0, "smile"], [T_ROSTOCK, i === 2 ? "laugh" : "shock"]), prop: i === 2 && t >= 51.4 ? "point" : null } }); }
       break;
     }
     case 15: {
       // the plaque; then a live stork lands on the window sill, reads it, and leaves in a hurry
       st("stuffed", La(0, 1.6, 2.6), false, true, 0.95);
-      const land = smooth((t - 56.6) / 0.6), leave = clamp01((t - 60.2) / 1.2);
-      if (t >= 56.0) { const pos: V3 = leave > 0 ? La(3.0 + 3 * leave, 1.95 + 2.5 * leave, 5.85) : La(lerp(5.0, 3.0, land), lerp(3.6, 1.95, land), 5.85); st("live", pos, land < 1 || leave > 0, false, 1.0, true, 0, t >= T_WARNING - 0.1); }
-      if (t >= T_WARNING && t < 60.4) card(out, `exc`, 300, 300, question, La(2.7, 2.75, 5.8), 0.3, 0.3);
+      const land = smooth((t - 56.6) / 0.6), leave = clamp01((t - 61.2) / 2.4);
+      if (t >= 56.0) { const pos: V3 = leave > 0 ? La(2.78 + 3 * leave, 1.95 + 2.5 * leave, 5.65) : La(lerp(5.0, 2.78, land), lerp(3.6, 1.95, land), 5.65); st("live", pos, land < 1 || leave > 0, false, 1.0, true, 0, t >= T_WARNING - 0.1); }
+      if (t >= T_WARNING && t < 61.0) card(out, `exc`, 300, 300, question, La(2.7, 2.75, 5.8), 0.3, 0.3);
       void T_PFEIL;
       break;
     }

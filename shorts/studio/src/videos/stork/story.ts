@@ -111,32 +111,32 @@ const S2 = (f: number) => dolly(Dz(-1.0, 1.5, 1.6), Nz(0, -0.9, 0), pushK(f, 150
 // 3 autumn: high wide over the village as the flock leaves into the sunset
 const S3 = (f: number) => crane(f, 248, 92, Dz(10, 6, -22), Dz(0, 5, 10), Dz(6, 14, -26), Dz(0, 14, 20), 54, 56);
 // 4 the farmer at the empty nest: over-the-shoulder from behind him on the roof ladder
-const S4 = (f: number) => dolly(Dz(-1.9, 1.5, -1.6), Dz(-5.4, 4.0, 7.0), pushK(f, 340, 0.002), { fov: 56 });
+const S4 = (f: number) => dolly(Dz(-1.9, 1.5, -1.6), Dz(-5.1, 3.2, 7.0), pushK(f, 340, 0.002), { fov: 56 });
 // 5 Aristotle's study: push in to the scroll, then over to the bird pictures
-const S5 = (f: number) => run([{ f: 425, s: (g) => dolly(Of(0.9, 1.7, 1.2), Of(0, 1.5, 3.3), pushK(g, 425, 0.002), { fov: 46 }) },
-  { f: 520, dur: 18, s: () => ({ pos: Of(-0.6, 1.7, 1.6), look: Of(-0.9, 1.9, 3.6), fov: 44 }) }], f);
+const S5 = (f: number) => run([{ f: 425, s: (g) => dolly(Of(0.9, 1.7, 1.0), Of(0.35, 1.45, 3.3), pushK(g, 425, 0.0012), { fov: 46 }) },
+  { f: Math.round(T_HID * 30) - 12, dur: 18, s: () => ({ pos: Of(-0.1, 1.9, 0.6), look: Of(-0.25, 1.82, 3.6), fov: 44 }) }], f);
 // 6 night at the stream: low at the water, the fisherman hauls up the net
-const S6 = (f: number) => dolly(Dz(2.4, 0.8, 14.0), Dz(4.6, 1.1, 18.4), pushK(f, 600, 0.003), { fov: 48, roll: 0.03 });
+const S6 = (f: number) => dolly(Dz(2.4, 0.8, 14.0), Dz(4.35, 1.1, 18.4), pushK(f, 600, 0.003), { fov: 48, roll: 0.03 });
 // 7 the Moon: from behind the scholar's shoulder, tilt up to the moon with the birds flying at it
 const S7 = (f: number) => crane(f, 748, 66, Dz(1.2, 1.4, -4.0), Dz(-0.4, 1.8, 0.4), Dz(1.6, 1.2, -5.0), Dz(-8, 30, 80), 46, 54);
 // 8 Klutz: the hunter takes aim from a low angle; a snap on the shot
 const S8 = (f: number) => dolly(Dz(2.4, 0.8, -9.6), Dz(-0.4, 4.0, -3.0), pushK(f, 815, 0.002), { fov: 56, roll: 0.04 });
 // 9 the fallen stork: down in the grass, macro on the spear, then up at the faces
-const S9 = (f: number) => run([{ f: 905, s: (g) => dolly(Dz(1.7, 1.0, -5.6), Dz(0.1, 0.45, -3.2), pushK(g, 905, 0.002), { fov: 46 }) },
-  { f: 960, dur: 16, s: () => ({ pos: Dz(0.7, 0.4, -4.2), look: Dz(0.1, 1.7, -2.6), fov: 50 }) }], f);
+const S9 = (f: number) => run([{ f: 905, s: (g) => dolly(Dz(0.9, 1.3, -7.0), Dz(0.05, 0.95, -3.0), pushK(g, 905, 0.0012), { fov: 50 }) },
+  { f: 960, dur: 16, s: () => ({ pos: Dz(0.4, 1.0, -6.5), look: Dz(0.02, 1.0, -2.6), fov: 50 }) }], f);
 // 10 Central Africa: inland at sunset, acacias; tilt up as the spear flies at the stork
 const S10 = (f: number) => crane(f, 1010, 90, [-12, 1.2, -2], [-18, 3.0, -14], [-12.5, 1.6, -3], [-18.5, 7.2, -14], 50, 54);
 // 11 over the sea: tracking with the stork high above the water, then down onto a rock as it lands
 const S11 = (f: number) => run([{ f: 1100, s: (g) => { const x = -10 + 0.08 * (g - 1100); return { pos: [x + 3.2, 14.6, 16], look: [x, 14, 20], fov: 46, roll: 0.04 } as Shot; } },
   { f: 1190, dur: 20, s: () => ({ pos: [2, 1.4, 1.0], look: [-1.5, 1.2, 4.4], fov: 44 }) }], f);
 // 12 the study at night: the professor and the evidence; slow orbit
-const S12 = (f: number) => { const a = lerp(-0.25, 0.25, glide((f - 1230) / 160)); return { pos: Of(2.9 * Math.sin(a), 1.65, 3.2 - 2.9 * Math.cos(a)), look: Of(0, 1.35, 3.3), fov: 48 } as Shot; };
+const S12 = (f: number) => { const a = lerp(-0.25, 0.1, glide((f - 1230) / 160)); return { pos: Of(3.5 * Math.sin(a), 1.65, 3.2 - 3.5 * Math.cos(a)), look: Of(0.08, 1.35, 3.3), fov: 48 } as Shot; };
 // 13 the book pile: close and low as the spear lands on it and it topples
-const S13 = (f: number) => dolly(Of(-1.3, 1.55, 0.7), Of(-0.6, 1.4, 3.2), pushK(f, 1390, 0.002), { fov: 44, roll: -0.04 });
+const S13 = (f: number) => dolly(Of(-1.1, 1.6, -0.5), Of(-0.6, 1.4, 3.2), pushK(f, 1390, 0.0008), { fov: 44, roll: -0.04 });
 // 14 the museum: wide across the gallery to the case, crane in
-const S14 = (f: number) => crane(f, 1470, 170, La(-2.4, 2.4, -3.8), La(0, 1.5, 2.6), La(-0.9, 1.75, -0.4), La(0, 1.6, 2.6), 52, 46);
+const S14 = (f: number) => crane(f, 1470, 170, La(-2.4, 2.4, -3.8), La(0, 1.5, 2.6), La(-0.4, 1.75, -2.2), La(0, 1.4, 2.6), 52, 48);
 // 15 push to the plaque, then over to the window where a live stork lands
-const S15 = (f: number) => run([{ f: 1640, s: (g) => dolly(La(-0.25, 0.95, 0.35), La(0, 0.62, 2.13), pushK(g, 1640, 0.003), { fov: 50 }) },
+const S15 = (f: number) => run([{ f: 1640, s: (g) => dolly(La(-0.3, 1.25, -1.0), La(0, 1.12, 2.4), pushK(g, 1640, 0.0012), { fov: 50 }) },
   { f: 1700, dur: 24, s: () => ({ pos: La(2.3, 2.1, 4.0), look: La(3.0, 2.2, 5.9), fov: 46 }) }], f);
 
 const CAMS: Record<number, Key[]> = {
