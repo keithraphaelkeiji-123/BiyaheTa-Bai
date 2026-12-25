@@ -95,7 +95,7 @@ const vehicle = (kind: Kind, paint: string) => {
     for (const s2 of [-1, 1]) { bx(b, col("#1e2e24"), s2 * 1.41 - 0.02, 1.0, -0.8, s2 * 1.41 + 0.02, 2.9, 0.8); for (const z of [-4.5, -3.2, 3.2, 4.5]) bx(b, col("#d8c890"), s2 * 1.41 - 0.02, 2.4, z - 0.35, s2 * 1.41 + 0.02, 2.9, z + 0.35); }
     for (const z of [-4.4, -3.0, 3.0, 4.4]) for (const s2 of [-1, 1]) b.add(new THREE.CylinderGeometry(0.45, 0.45, 0.14, 14).rotateZ(Math.PI / 2).translate(s2 * 1.0, 0.45, z), col("#2a2a30"));
     const tex = signTex("rpSign", "DEUTSCHE REICHSPOST", "", "#f0d890", "#241726");
-    for (const s2 of [-1, 1]) { const m = new THREE.Mesh(new THREE.PlaneGeometry(4.4, 0.55), new THREE.MeshLambertMaterial({ map: tex })); m.rotation.y = s2 * Math.PI / 2; m.position.set(s2 * 1.43, 1.65, s2 > 0 ? -3.4 : 3.4); m.scale.x = 1; g.add(m); }
+    for (const s2 of [-1, 1]) { const m = new THREE.Mesh(new THREE.PlaneGeometry(3.3, 0.5), new THREE.MeshLambertMaterial({ map: tex })); m.rotation.y = s2 * Math.PI / 2; m.position.set(s2 * 1.43, 1.65, s2 > 0 ? -3.4 : 3.4); m.scale.x = 1; g.add(m); }
   }
   b.build(g);
   g.traverse((o) => { if ((o as THREE.Mesh).isMesh) { o.castShadow = true; o.receiveShadow = true; } });

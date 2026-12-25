@@ -152,7 +152,7 @@ const S11 = (f: number) => run([
 const S12 = (f: number) => crane(f, 900, 68, Pr(5.5, 6.5, -9), Pr(0, 2.0, 18), Pr(3.2, 4.4, -2), Pr(0, 2.4, 19), 54, 50);
 // 13 from the wall: the crowd stares at us; then high behind them to the empty wall
 const S13 = (f: number) => run([
-  { f: 968, s: (g) => dolly(Ga(0, 1.75, 6.65), Ga(0, 1.55, 2.6), pushK(g, 968, -0.002), { fov: 56, roll: 0.0 }) },
+  { f: 968, s: (g) => dolly(Ga(0, 1.75, 6.35), Ga(0, 1.55, 2.2), pushK(g, 968, -0.0008), { fov: 56, roll: 0.0 }) },
   { f: F(T_STARE) + 3, dur: 14, s: () => ({ pos: Ga(5.0, 2.3, 2.0), look: Ga(-0.6, 1.6, 6.2), fov: 50, roll: 0.03 }) }], f);
 // 14 twist: the lamp in the attic; low and close on the thief
 const S14 = (f: number) => dolly(Rm(1.0, 1.05, -1.35), Rm(-0.35, 1.35, 0.55), pushK(f, 1046, 0.005), { fov: 46, roll: -0.05 });

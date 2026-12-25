@@ -403,8 +403,8 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     }
     case 6: {
       // macro: a chunk on the fence rail beside a folding rule
-      card(out, "ck1", 160, 120, chunk(1), Dz(2.0, 1.05, 0.55), 0.12, 0.09, { yaw: -0.6 });
-      icon("rule", 600, 110, rule, Dz(2.02, 1.0, 0.46), T_INCHES - 0.4, 0.3, 0.055, 0, { yaw: -0.6 });
+      card(out, "ck1", 160, 120, chunk(1), Dz(2.0, 1.06, 0.55), 0.13, 0.0975);
+      icon("rule", 600, 110, rule, Dz(2.02, 1.0, 0.46), T_INCHES - 0.4, 0.2, 0.037);
       break;
     }
     case 7: {
@@ -416,8 +416,8 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     case 8: {
       // chewing: 'mutton?' (a sheep) ... 'or maybe venison' (a deer)
       two(26.0, "paperUp", 26.0);
-      icon("sheep", 640, 560, thoughtPic(sheep), Yd(1.1, 2.5, -0.9), T_MUTTON - 0.1, 0.8, 0.7);
-      icon("deer", 640, 560, thoughtPic(deer), Yd(2.0, 2.5, -0.7), T_VENISON - 0.1, 0.8, 0.7);
+      icon("sheep", 640, 560, thoughtPic(sheep), Yd(1.25, 2.45, -0.9), T_MUTTON - 0.1, 0.62, 0.54);
+      icon("deer", 640, 560, thoughtPic(deer), Yd(1.97, 2.45, -0.9), T_VENISON - 0.1, 0.62, 0.54);
       break;
     }
     case 9: {
@@ -432,37 +432,37 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       // under the microscope: lung, then muscle, then cartilage
       const k = t >= T_CART - 0.1 ? 2 : t >= T_MUSCLE - 0.1 ? 1 : 0;
       card(out, "mscope", 300, 420, microscope, Of(0.25, 1.2, 3.3), 0.4, 0.56);
-      if (t >= 35.6) { const kk = pop(t, 35.6); card(out, `mv${k}`, 600, 600, microView(k), Of(-0.3, 1.3, 3.05), 0.42 * kk, 0.42 * kk); }
-      P({ i: 20, o: SCIENTIST, key: "sci", at: Of(0.9, 0, 3.9), fo: { mode: "stand", expr: ex<Expr>(t, [0, "neutral"], [T_LUNG, "shock"]), prop: "point", facing: -1 } });
+      if (t >= 35.6) { const kk = pop(t, 35.6); card(out, `mv${k}`, 600, 600, microView(k), Of(-0.3, 1.1, 3.05), 0.42 * kk, 0.42 * kk); }
+      P({ i: 20, o: SCIENTIST, key: "sci", at: Of(-0.3, 0, 4.0), fo: { mode: "stand", expr: ex<Expr>(t, [0, "neutral"], [T_LUNG, "shock"]), prop: "point", facing: -1 } });
       break;
     }
     case 11: {
       // up from the yard: the vultures circling high above the farm
       ground(Yd(0, 0, 0)[0], Yd(0, 0, 0)[2], 4, 40);
-      P({ i: 1, o: CROUCH, key: "crouch", at: Yd(-0.4, 0, 0.6), fo: { mode: "stand", expr: ex<Expr>(t, [0, "nervous"], [T_VULTURES, "shock"]), prop: "point" } });
+      P({ i: 1, o: CROUCH, key: "crouch", at: Yd(0.72, 0, -1.0), fo: { mode: "stand", expr: ex<Expr>(t, [0, "nervous"], [T_VULTURES, "shock"]), prop: "point" } });
       for (let i = 0; i < 9; i++) { const a = t * 0.5 + i * 0.7, r = 3 + (i % 3) * 1.6; vult(`vc${i % 2}`, Yd(1 + r * Math.cos(a), 12 + (i % 4) * 1.2, 10 + r * Math.sin(a)), Math.sin(a) > 0, 1.6, false, i); }
       break;
     }
     case 12: {
       // among them: one is startled, throws up its last meal, and flaps away lighter
       const lead: V3 = t < T_AWAY ? Yd(0.5 - 0.3 * (t - 43.7), 16.4, 11.5) : Yd(0.5 - 0.3 * (t - 43.7) - 3 * (t - T_AWAY), 16.4 + 1.5 * (t - T_AWAY), 11.5);
-      vult("vl", lead, false, 1.8, t >= T_THREAT && t < T_AWAY + 0.4, 0);
-      for (let i = 1; i < 5; i++) vult(`vo${i % 2}`, Yd(-3 + 2.2 * i - 0.3 * (t - 43.7), 15.4 + (i % 2) * 2.4, 14 + i), i % 2 === 0, 1.5, false, i);
-      if (t >= T_THROW && t < T_THROW + 0.6) card(out, `sp${fl(10) % 2}`, 240, 200, splat(fl(10) % 2), [lead[0] + 0.9, lead[1] - 0.2, lead[2]], 0.6, 0.5);
-      if (t >= T_THROW) for (let i = 0; i < 6; i++) { const u = (t - T_THROW - 0.08 * i); if (u > 0 && u < 2.2) card(out, `ck${i % 3}`, 160, 120, chunk(i), [lead[0] + 0.9 + 0.2 * (i - 3), lead[1] - 0.3 - 3 * u * u, lead[2] + 0.1 * i], 0.32, 0.24, { rot: u * 6 + i }); }
+      vult("vl", lead, false, 2.2, t >= T_THREAT && t < T_AWAY + 0.4, 0);
+      for (let i = 1; i < 5; i++) vult(`vo${i % 2}`, Yd(-3 + 2.2 * i - 0.3 * (t - 43.7), 18.2 + (i % 2) * 1.5, 14 + i), i % 2 === 0, 1.5, false, i);
+      if (t >= T_THROW && t < T_THROW + 0.6) card(out, `sp${fl(10) % 2}`, 240, 200, splat(fl(10) % 2), [lead[0] - 1.0, lead[1] - 0.05, lead[2]], 0.6, 0.5);
+      if (t >= T_THROW) for (let i = 0; i < 6; i++) { const u = (t - T_THROW - 0.08 * i); if (u > 0 && u < 2.2) card(out, `ck${i % 3}`, 160, 120, chunk(i), [lead[0] - 1.0 - 0.12 * (i - 3), lead[1] - 0.2 - 3 * u * u, lead[2] + 0.1 * i], 0.32, 0.24, { rot: u * 6 + i }); }
       break;
     }
     case 13: {
       // the whole flock at once: meat rains over the farm; Mrs Crouch shields herself with her pot lid
       for (let i = 0; i < 14; i++) { const a = t * 0.6 + i * 0.45, r = 2 + (i % 4) * 1.4; vult(`vf${i % 2}`, Yd(r * Math.cos(a), 9 + (i % 5) * 0.9, 7 + r * Math.sin(a)), Math.sin(a) > 0, 1.4, false, i); }
       rain(Yd(0, 0, 0)[0], Yd(0, 0, 0)[2] + 3, 4, 80, 48.3, 9, 0.45, 0.4);
-      P({ i: 1, o: CROUCH, key: "crouch", at: Yd(-0.3, 0, 0.8), fo: { mode: "stand", expr: ex<Expr>(t, [0, "shock"], [T_RAINMEAT, "pained"]), prop: "paperUp", tilt: 0.06 * Math.sin(t * 9) } });
+      P({ i: 1, o: CROUCH, key: "crouch", at: Yd(1.15, 0, 0.0), fo: { mode: "stand", expr: ex<Expr>(t, [0, "shock"], [T_RAINMEAT, "pained"]), prop: "paperUp", tilt: 0.06 * Math.sin(t * 9) } });
       break;
     }
     case 14: {
       // the museum: the jar on its perch; visitors; the guard looks at the jar and puts his sandwich away
       card(out, "jar", 300, 420, jar, La(0, 1.2, 2.6), 0.34, 0.48);
-      P({ i: 30, o: KID, key: "kid", at: La(-1.0, 0, 1.6), fo: { mode: "stand", expr: ex<Expr>(t, [0, "grin"], [T_JAR, "laugh"]), prop: "point" } });
+      P({ i: 30, o: KID, key: "kid", at: La(-0.68, 0, 1.75), fo: { mode: "stand", expr: ex<Expr>(t, [0, "grin"], [T_JAR, "laugh"]), prop: "point" } });
       P({ i: 31, o: GUARD, key: "guard", at: La(-3.9, 0.45, 0.8), fo: { mode: "sit", expr: ex<Expr>(t, [0, "smile_closed"], [55.6, "nervous"], [T_LUNCH, "pained"]) } });
       if (t < T_LUNCH + 0.2) card(out, "sand", 260, 160, sandwich, La(-3.7, 1.25 - 0.4 * smooth((t - T_LUNCH) / 0.3), 0.6), 0.3, 0.18);
       break;

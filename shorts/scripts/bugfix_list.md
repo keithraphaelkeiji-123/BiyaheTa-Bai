@@ -4,7 +4,7 @@ Method: fix the shot, re-render only that shot (with its transitions), splice it
 
 Looked clean: togo, beaver, island, pizza, cheese, berners, smalls.
 
-- [ ] balloon: 8.5-10.4 banner cropped "BALLOO"; 25-28 empty static storm shot; 56.5-57 certificate cropped; 1.5-2 and 31 heads cut at the bottom edge; 48-51 fisherman slides out of frame, binoculars float on the hat
+- [x] balloon: 8.5-10.4 banner cropped "BALLOO"; 25-28 empty static storm shot; 56.5-57 certificate cropped; 1.5-2 and 31 heads cut at the bottom edge; 48-51 fisherman slides out of frame, binoculars float on the hat
 - [ ] norton: 0-5 shop sign cropped; 34.5-36 HOTEL sign cropped; 36.5 half face; 20-22 rice sign cropped and hidden; 55-56.5 Norton sinks out of frame
 - [ ] wojtek: 59-60.5 brown blob (bear's back) in the corner
 - [ ] boston: 4.5-5 "ACHOO" cropped; 8-10.5 plain brown streetcar fills the frame; 12.5-15.5 map upside down; 16-20 streetcar back blocks the shot; 24-27 "500 MEN" cropped; 36-37 heads cut; 45.7-48 "770 BUILDINGS" cropped; 55-62 post in front, dominoes cropped

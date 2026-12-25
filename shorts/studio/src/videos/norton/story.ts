@@ -177,7 +177,7 @@ const S9 = (f: number) => dolly(Rm(0, 2.3, 2.15, 3.2), Rm(0, 2.25, 1.0, 1.25), p
 // 10 the Capitol: low on the lawn, a slow push and tilt
 const S10 = (f: number) => crane(f, 936, 42, Ca(-14, 1.2, 70), Ca(0, 18, 0), Ca(-11, 1.6, 62), Ca(0, 22, 0), 50, 48, 0.02);
 // 11 San Francisco didn't: low beside a gentleman who bows as the Emperor passes
-const S11 = (f: number) => dolly(Ci(-3.6, 1.2, 25.0), Ci(-7.6, 1.95, 20.0), pushK(f, 978, 0.001), { fov: 56, roll: 0.03 });
+const S11 = (f: number) => dolly(Ci(-5.3, 1.25, 25.6), Ci(-7.5, 1.95, 20.0), pushK(f, 978, 0.001), { fov: 58, roll: 0.03 });
 // 12 the parade: side tracking from the street, then push in on the epaulettes
 const S12 = (f: number) => { const p = walk12(T(f)); const k = glide((f - 1070) / 28); return { pos: add(p, lerp(4.2, 2.5, k), lerp(1.3, 1.5, k), lerp(-0.6, 0.0, k)), look: add(p, 0, lerp(1.08, 1.6, k), 0.1), fov: lerp(42, 40, k), roll: 0.02 } as Shot; };
 // 13 inspecting: ground level on the planks by the shop fronts, the Emperor taps a plank with his cane; the horsecar

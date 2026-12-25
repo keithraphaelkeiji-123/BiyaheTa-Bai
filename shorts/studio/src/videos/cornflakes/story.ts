@@ -114,13 +114,13 @@ const S1 = (f: number) => run([{ f: 0, s: () => ({ pos: W(16, 1.0, -14), look: W
   { f: 4, dur: 44, s: () => ({ pos: W(16, 1.0, -14), look: W(0, 2.8, -0.5), fov: 50, roll: -0.03 }) },
   { f: 66, dur: 30, s: () => ({ pos: W(9, 1.5, -11), look: W(0, 2.0, 0), fov: 48, roll: 0 }) }], f);
 // 2 macro by the wreck: mail bags thump into the snow
-const S2 = (f: number) => dolly(W(-5.2, 0.9, -10.0), W(-2.6, 1.0, -3.6), pushK(f, 100, 0.002), { fov: 40, roll: -0.03 });
+const S2 = (f: number) => dolly(W(-5.2, 1.0, -10.8), W(-3.8, 1.3, -3.6), pushK(f, 100, 0.001), { fov: 50, roll: -0.03 });
 // 3 the OSS office: high wide, crane down as the agent walks to the desk
 const S3 = (f: number) => crane(f, 176, 114, Of(5.2, 4.2, -5.5), Of(0, 1.2, 2.6), Of(2.2, 1.8, 0.4), Of(0.2, 1.45, 3.8), 54, 46);
 // 4 close, low hero angle: the agent holds up a leaflet
 const S4 = (f: number) => dolly(Of(0.9, 1.05, 1.6), Of(-0.1, 1.85, 4.0), pushK(f, 290, 0.003), { fov: 46, roll: 0.03 });
 // 5 the mailbox: side angle, the letter shoots back out
-const S5 = (f: number) => dolly(Of(-2.2, 1.4, -0.6), Of(-4.6, 1.2, 1.9), pushK(f, 386, 0.003), { fov: 50 });
+const S5 = (f: number) => dolly(Of(-1.8, 1.4, -1.2), Of(-4.1, 1.25, 1.8), pushK(f, 386, 0.0012), { fov: 50 });
 // 6 Rome workshop: high corner wide, crane down
 const S6 = (f: number) => crane(f, 480, 90, La(5.5, 4.6, -6.5), La(-0.5, 1.2, 3.0), La(4.0, 2.6, -3.8), La(-0.5, 1.3, 3.0), 56, 50);
 // 7 track along the bench: envelopes, mail bags, phone books
@@ -128,25 +128,25 @@ const S7 = (f: number) => { const u = glide((f - 570) / 165); return { pos: [LAB
 // 8 the press: low angle; sheets of stamps slide out
 const S8 = (f: number) => dolly(La(0.3, 1.0, -1.8), La(2.5, 1.5, 3.0), pushK(f, 735, 0.003), { fov: 52, roll: -0.04 });
 // 9 macro: the stamp under the magnifier
-const S9 = (f: number) => dolly(La(-0.3, 1.32, 1.85), La(-0.3, 1.2, 2.6), pushK(f, 830, 0.004), { fov: 40 });
+const S9 = (f: number) => dolly(La(-0.3, 1.24, 1.7), La(-0.3, 1.18, 2.6), pushK(f, 830, 0.001), { fov: 40 });
 // 10 slide down the stamp to its lettering, then pull back to the laughing forgers
-const S10 = (f: number) => run([{ f: 915, s: () => ({ pos: La(-0.3, 1.22, 2.05), look: La(-0.3, 1.08, 2.6), fov: 40 }) },
-  { f: 1032, dur: 26, s: () => ({ pos: La(0.9, 1.75, -0.4), look: La(-0.4, 1.3, 2.6), fov: 50 }) }], f);
+const S10 = (f: number) => run([{ f: 915, s: () => ({ pos: La(-0.3, 1.2, 1.76), look: La(-0.3, 1.15, 2.6), fov: 40 }) },
+  { f: 1032, dur: 26, s: () => ({ pos: La(0.9, 1.9, -1.7), look: La(-0.45, 1.25, 2.6), fov: 50 }) }], f);
 // 11 aerial tracking beside the diving fighter, the Linz train ahead
 const S11 = (f: number) => { const t = f / FPS, x = WRECK_X - 8 * (T_HIT - t); return { pos: Dz(x - 22, 9 - 0.8 * (t - 36), -16), look: Dz(x + 4, 1.5, 0), fov: 50, roll: 0.06 } as Shot; };
 // 12 low hero angle at the wreck: bags fall out of the sky
-const S12 = (f: number) => dolly(W(-9, 0.5, -13), W(-1, 4.5, -1), pushK(f, 1195, 0.002), { fov: 58, roll: 0.04 });
+const S12 = (f: number) => dolly(W(-9, 0.5, -13), W(-2, 4.5, -1), pushK(f, 1195, 0.002), { fov: 58, roll: 0.04 });
 // 13 over the overturned car: the postmen gather the bags
-const S13 = (f: number) => dolly(W(4.2, 1.5, -7.8), W(-0.2, 1.0, -2.2), pushK(f, 1280, 0.003), { fov: 50 });
+const S13 = (f: number) => dolly(W(-2.0, 1.5, -8.6), W(0.85, 1.1, -2.4), pushK(f, 1280, 0.0015), { fov: 50 });
 // 14 the town in the morning: track beside the postman
-const S14 = (f: number) => { const t = f / FPS, z = -6 + 1.1 * (t - 45); return { pos: Tw(-1.8, 1.5, z - 2.2), look: Tw(3.2, 1.3, z + 0.6), fov: 50, roll: 0 } as Shot; };
+const S14 = (f: number) => { const t = f / FPS, z = -6 + 0.6 * (t - 45); return { pos: Tw(-1.8, 1.5, z - 2.2), look: Tw(3.2, 1.3, z + 0.6), fov: 50, roll: 0 } as Shot; };
 // 15 the kitchen, wide from the corner: the letter drops through the slot
 const S15 = (f: number) => run([{ f: 1430, s: (g) => dolly(Kt(4.6, 2.6, -3.2), Kt(-2.6, 1.0, 2.2), pushK(g, 1430, 0.002), { fov: 52 }) },
-  { f: 1500, dur: 22, s: () => ({ pos: Kt(2.4, 1.6, -0.4), look: Kt(-0.4, 1.1, 3.4), fov: 48 }) }], f);
+  { f: 1500, dur: 22, s: () => ({ pos: Kt(2.6, 1.7, -1.4), look: Kt(-0.6, 1.1, 3.0), fov: 50 }) }], f);
 // 16 close on the father reading
-const S16 = (f: number) => dolly(Kt(0.3, 1.2, 1.9), Kt(-0.3, 1.05, 4.0), pushK(f, 1555, 0.003), { fov: 44, roll: -0.03 });
+const S16 = (f: number) => dolly(Kt(0.3, 1.2, 1.8), Kt(-0.32, 1.02, 4.0), pushK(f, 1555, 0.001), { fov: 46, roll: -0.03 });
 // 17 the night office: low on the desk, the wooden horse, the agent behind it
-const S17 = (f: number) => dolly(Of(0.4, 1.5, 0.9), Of(-0.1, 1.45, 3.3), pushK(f, 1640, 0.003), { fov: 50, roll: 0.03 });
+const S17 = (f: number) => dolly(Of(0.4, 1.5, 0.9), Of(-0.1, 1.45, 3.3), pushK(f, 1640, 0.0012), { fov: 52, roll: 0.03 });
 // 18 the ruined town: crane up and over the broken street
 const S18 = (f: number) => crane(f, 1765, 115, Tw(1.5, 1.4, -10), Tw(0, 2.0, 6), Tw(3.5, 9.5, -16), Tw(0, 1.0, 10), 52, 56);
 // 19 the postman at a doorway with nothing behind it; pull back and up for the last image

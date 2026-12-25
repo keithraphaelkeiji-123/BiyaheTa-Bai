@@ -100,7 +100,7 @@ const Yd = (x: number, y: number, z: number) => Dz(YARD[0] + x, YARD[1] + y, YAR
 
 // 1 hook: worm's-eye up into a clear sky full of falling meat; down to the two men tasting it
 const S1 = (f: number) => run([{ f: 0, s: () => ({ pos: Yd(2.2, 0.5, -6.0), look: Yd(0.5, 8, 4), fov: 60, roll: 0.05 }) },
-  { f: 84, dur: 30, s: () => ({ pos: Yd(2.4, 1.5, -3.2), look: Yd(1.6, 1.6, -0.4), fov: 46, roll: 0.02 }) }], f);
+  { f: 84, dur: 30, s: () => ({ pos: Yd(2.4, 1.5, -4.0), look: Yd(1.5, 1.75, -0.4), fov: 50, roll: 0.02 }) }], f);
 // 2 the farm: high wide, crane down toward the yard
 const S2 = (f: number) => crane(f, 140, 95, Dz(10, 9, -18), Dz(-3, 2, 6), Dz(5, 5, -10), Dz(-4, 1.5, 5), 52, 48);
 // 3 Mrs Crouch at the kettle: side medium, then tilt up to the clear sky
@@ -113,23 +113,23 @@ const S5 = (f: number) => crane(f, 490, 150, Yd(5, 6, -8), Yd(0, 0, 0.5), Yd(7, 
 // 6 macro: a piece on the fence rail by a folding rule
 const S6 = (f: number) => dolly(Dz(1.62, 1.13, 0.1), Dz(2.0, 1.02, 0.5), pushK(f, 640, 0.003), { fov: 40 });
 // 7 the two curious men pick some up: angle across the yard
-const S7 = (f: number) => dolly(Yd(3.2, 1.5, -3.2), Yd(1.6, 1.4, -0.6), pushK(f, 700, 0.003), { fov: 48, roll: 0.03 });
+const S7 = (f: number) => dolly(Yd(2.9, 1.5, -4.0), Yd(1.75, 1.4, -0.6), pushK(f, 700, 0.001), { fov: 50, roll: 0.03 });
 // 8 chewing: close on their faces
 const S8 = (f: number) => dolly(Yd(2.7, 1.6, -3.6), Yd(1.5, 1.75, -0.3), pushK(f, 790, 0.002), { fov: 50 });
 // 9 the study: the scientist with a jar; over to the sunny window on 'wasn't raining'
 const S9 = (f: number) => run([{ f: 890, s: (g) => dolly(Of(0.9, 1.7, 0.4), Of(-0.2, 1.5, 3.6), pushK(g, 890, 0.002), { fov: 50 }) },
   { f: 1040, dur: 18, s: () => ({ pos: Of(1.2, 1.9, 2.2), look: Of(2.2, 3.0, 5.9), fov: 50 }) }], f);
 // 10 the microscope: POV into the eyepiece view
-const S10 = (f: number) => dolly(Of(-0.3, 1.32, 2.55), Of(-0.3, 1.3, 3.2), pushK(f, 1065, 0.002), { fov: 40 });
+const S10 = (f: number) => dolly(Of(-0.3, 1.42, 1.7), Of(-0.3, 1.4, 3.2), pushK(f, 1065, 0.0008), { fov: 40 });
 // 11 from the yard up into the sky: the vultures circling
 const S11 = (f: number) => crane(f, 1200, 100, Yd(1.5, 1.2, -4.5), Yd(0, 1.5, 0), Yd(1.6, 0.8, -5.0), Yd(1, 14, 10), 52, 58);
 // 12 up among the vultures: track one as it is startled, throws up and flaps away
-const S12 = (f: number) => { const u = (f - 1310) / 140; return { pos: Yd(2.6 - 1.0 * u, 15.0, 7.0), look: Yd(0.4 - 1.0 * u, 17.6, 11.5), fov: 50, roll: 0.04 } as Shot; };
+const S12 = (f: number) => { const u = (f - 1310) / 140; return { pos: Yd(2.6 - 1.0 * u, 15.0, 7.0), look: Yd(0.4 - 1.0 * u, 16.75, 11.5), fov: 50, roll: 0.04 } as Shot; };
 // 13 the whole flock: low hero angle from the yard as meat rains down
 const S13 = (f: number) => dolly(Yd(1.6, 0.7, -2.6), Yd(0, 7.5, 6), pushK(f, 1450, 0.002), { fov: 60, roll: -0.04 });
 // 14 the museum: crane in to the jar, the plaque, then the guard and his lunch
-const S14 = (f: number) => run([{ f: 1535, s: (g) => crane(g, 1535, 110, La(-2.4, 2.4, -3.8), La(0, 1.5, 2.6), La(-0.5, 1.6, 0.4), La(0, 1.45, 2.6), 52, 46) },
-  { f: 1648, dur: 18, s: () => ({ pos: La(-0.2, 1.05, -0.4), look: La(0, 0.7, 2.13), fov: 46 }) },
+const S14 = (f: number) => run([{ f: 1535, s: (g) => crane(g, 1535, 110, La(-2.4, 2.4, -3.8), La(0, 1.5, 2.6), La(-0.6, 1.6, -1.3), La(-0.1, 1.3, 2.6), 52, 48) },
+  { f: 1648, dur: 18, s: () => ({ pos: La(-0.5, 1.15, -1.0), look: La(-0.27, 0.95, 2.13), fov: 46 }) },
   { f: 1700, dur: 18, s: () => ({ pos: La(-2.4, 1.5, -1.2), look: La(-3.9, 1.2, 0.8), fov: 46 }) }], f);
 
 const CAMS: Record<number, Key[]> = {

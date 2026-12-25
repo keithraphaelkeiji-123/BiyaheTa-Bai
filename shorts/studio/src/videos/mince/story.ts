@@ -110,27 +110,27 @@ const S2a = (f: number) => dolly(Of(-1.4, 1.9, 0.6), Of(-1.8, 3.0, 5.8), pushK(f
 const S2b = (f: number) => dolly(Of(-0.9, 1.75, 2.9), Of(-0.45, 1.65, 4.6), pushK(f, 290, 0.003), { fov: 40, roll: -0.02 });
 // 3 the morgue: low angle up past the table, then close on the file and the uniform
 const S3a = (f: number) => crane(f, 340, 120, Lb(0.9, 0.75, -0.6), Lb(0, 1.45, 2.8), Lb(0.6, 1.25, 0.2), Lb(-0.1, 1.35, 2.8), 52, 48);
-const S3b = (f: number) => dolly(Lb(0.1, 1.7, 0.7), Lb(-0.1, 1.3, 2.7), pushK(f, 470, 0.0025), { fov: 46, roll: 0.03 });
+const S3b = (f: number) => dolly(Lb(0.1, 1.75, 0.1), Lb(-0.2, 1.35, 2.7), pushK(f, 470, 0.0012), { fov: 46, roll: 0.03 });
 // 4 top-down on the desk: the pocket litter lands piece by piece
-const S4 = (f: number) => { const u = glide((f - 540) / 180); return { pos: Of(0.1 - 0.2 * u, 3.0 - 0.4 * u, 2.6), look: Of(0, 0.86, 3.2), fov: 44, roll: 0.15 * (1 - u) } as Shot; };
+const S4 = (f: number) => { const u = glide((f - 540) / 180); return { pos: Of(0.1 - 0.2 * u, 3.25 - 0.2 * u, 2.6), look: Of(0, 0.86, 3.2), fov: 44, roll: 0.15 * (1 - u) } as Shot; };
 // 5 close on the chained briefcase; the fake letter rises into frame
-const S5 = (f: number) => dolly(Lb(0.6, 1.8, 0.5), Lb(0.0, 1.4, 2.6), pushK(f, 720, 0.002), { fov: 46 });
+const S5 = (f: number) => dolly(Lb(0.5, 1.8, 0.0), Lb(0.04, 1.12, 2.6), pushK(f, 720, 0.001), { fov: 48 });
 // 6 night, high and wide: the submarine, the splash, the lighthouse far off
-const S6 = (f: number) => crane(f, 900, 90, [SX - 9, 5.5, SZ - 10], [SX - 2, 0.8, SZ], [SX - 7.5, 3.5, SZ - 7], [SX - 3.5, 0.4, SZ - 1.5], 50, 46);
+const S6 = (f: number) => crane(f, 900, 90, [SX - 9, 5.5, SZ - 10], [SX - 1.6, 0.9, SZ - 0.8], [SX - 7.5, 3.5, SZ - 7.5], [SX - 1.9, 0.7, SZ - 2.0], 50, 46);
 // 7 dawn, at the waterline: the fisherman's boat and the body
-const S7 = (f: number) => dolly([0.0, 0.55, 5.4], [1.2, 0.7, 10.2], pushK(f, 990, 0.004), { fov: 46, roll: -0.03 });
+const S7 = (f: number) => dolly([0.2, 0.8, 4.6], [1.15, 1.0, 10.2], pushK(f, 990, 0.003), { fov: 50, roll: -0.03 });
 // 8 Spain: low angle across the desk as the spy photographs the letters
-const S8 = (f: number) => dolly(Of(1.6, 1.15, 1.0), Of(0.1, 1.35, 3.4), pushK(f, 1040, 0.002), { fov: 48 });
+const S8 = (f: number) => dolly(Of(1.6, 1.15, 0.5), Of(0.1, 1.35, 3.4), pushK(f, 1040, 0.0008), { fov: 50 });
 // 9 Berlin: low hero angle on the general at the wall map
 const S9 = (f: number) => dolly(Of(0.4, 0.9, 1.4), Of(-1.4, 2.6, 5.6), pushK(f, 1170, 0.002), { fov: 52, roll: 0.04 });
 // 10 Sicily: wide over the beach, landing craft and men wading in
 const S10 = (f: number) => crane(f, 1275, 80, [-5, 3.4, -3], [3, 0.9, 10], [-3.5, 1.8, -0.5], [2, 1.0, 8], 52, 48);
 // 11 London: close on the telegram in the planner's hand
-const S11 = (f: number) => dolly(Of(0.5, 1.7, 2.2), Of(0.0, 1.5, 4.0), pushK(f, 1355, 0.003), { fov: 44 });
+const S11 = (f: number) => dolly(Of(0.4, 1.6, 1.8), Of(0.0, 1.42, 4.0), pushK(f, 1355, 0.0015), { fov: 44 });
 // 12 the general, close: he believed what he expected
-const S12 = (f: number) => dolly(Of(-0.4, 1.7, 2.4), Of(-0.2, 1.65, 4.3), pushK(f, 1430, 0.0025), { fov: 40, roll: 0.02 });
+const S12 = (f: number) => dolly(Of(-0.4, 1.75, 2.0), Of(-0.2, 1.5, 4.3), pushK(f, 1430, 0.0016), { fov: 42, roll: 0.02 });
 // 13 night: over the desk, the clue cards sorted into "agrees" and "doesn't"
-const S13 = (f: number) => crane(f, 1590, 225, Of(0.9, 2.1, 1.6), Of(0, 1.1, 3.2), Of(0.5, 1.8, 1.9), Of(0, 1.4, 3.3), 48, 44);
+const S13 = (f: number) => crane(f, 1590, 225, Of(0.6, 2.15, 1.2), Of(0.08, 1.2, 3.2), Of(0.35, 1.85, 1.6), Of(0.05, 1.4, 3.3), 48, 44);
 // 14 the cemetery at sunset: low along the grave to the headstone, then crane up over the white wall
 const S14a = (f: number) => dolly([CEM[0] + 0.3, 0.6, CEM[2] + 4.2], [CEM[0], 0.75, CEM[2]], pushK(f, 1815, 0.003), { fov: 44 });
 const S14b = (f: number) => crane(f, 1990, 95, [CEM[0] + 0.3, 1.0, CEM[2] + 2.6], [CEM[0], 0.75, CEM[2]], [CEM[0] + 6, 9, CEM[2] + 16], [CEM[0] - 2, 0.5, CEM[2] - 4], 44, 54);

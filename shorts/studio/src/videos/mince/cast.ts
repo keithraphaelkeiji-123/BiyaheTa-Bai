@@ -369,7 +369,11 @@ const headstone = (k: number) => (p: Pen) => {
 /** a camera flash star, 300 x 300 */
 const flash = (p: Pen) => { const pts: [number, number][] = []; for (let i = 0; i < 16; i++) { const a = (i / 16) * Math.PI * 2, r = i % 2 ? 140 : 50; pts.push([150 + r * Math.cos(a), 150 + r * Math.sin(a)]); } p.poly(pts, "#fffbe0", 0); };
 /** a splash, 400 x 300; k frame */
-const splash = (k: number) => (p: Pen) => { for (let i = 0; i < 7; i++) { const a = Math.PI * (0.15 + 0.7 * i / 6), r = 60 + 60 * k; p.ell(200 + r * 1.4 * Math.cos(a), 260 - r * Math.sin(a), 18 - 2 * k, 26 - 3 * k, "#e8f4fa", 4); } p.ell(200, 270, 120 + 30 * k, 26, "#cfe8f4", 4); };
+const splash = (k: number) => (p: Pen) => { // a crown of water with loose drops
+  const h = 90 + 130 * Math.sin(Math.PI * Math.min(1, 0.25 + 0.75 * k)), w = 110 + 50 * k;
+  p.poly([[200 - w, 285], [200 - w * 1.05, 285 - h * 0.55], [200 - w * 0.62, 285 - h * 0.35], [200 - w * 0.45, 285 - h * 0.95], [200 - w * 0.12, 285 - h * 0.5], [200 + w * 0.12, 285 - h * 1.1], [200 + w * 0.35, 285 - h * 0.45], [200 + w * 0.68, 285 - h * 0.85], [200 + w * 0.72, 285 - h * 0.35], [200 + w * 1.05, 285 - h * 0.6], [200 + w, 285]], "#e8f4fa", 6);
+  for (const [dx, dy] of [[-0.8, 0.9], [-0.15, 1.12], [0.42, 1.08], [0.95, 0.88]]) p.ell(200 + w * dx, 285 - h * dy - 14 * k, 9, 12, "#cfe6f2", 4);
+};
 /** a thought bubble holding a drawing */
 const thinks = (draw: (p: Pen) => void) => (p: Pen) => {
   p.ell(250, 170, 230, 150, "#ffffff", 10); p.ell(90, 340, 30, 24, "#ffffff", 8); p.ell(50, 380, 16, 13, "#ffffff", 6);
@@ -394,11 +398,11 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     case 1: {
       // night: the submarine; two sailors on the casing lower the dead man over the side
       vessel("sub", "#6a7080", SX, SZ, Math.PI / 2, 0);
-      P({ i: 1, o: SAILOR[0], key: "sl0", at: [SX - 1.4, 0.75, SZ - 1.0], fo: { mode: "stand", expr: "stern", prop: "hug" }, blob: false });
-      P({ i: 2, o: SAILOR[1], key: "sl1", at: [SX - 0.2, 0.75, SZ - 1.2], fo: { mode: "stand", expr: ex<Expr>(t, [0, "nervous"], [ST.T_FOOLED, "stern"]), prop: "hug" }, blob: false });
+      P({ i: 1, o: SAILOR[0], key: "sl0", at: [SX - 1.4, 0.62, SZ - 1.5], fo: { mode: "stand", expr: "stern", prop: "hug" }, blob: false });
+      P({ i: 2, o: SAILOR[1], key: "sl1", at: [SX - 0.2, 0.62, SZ - 1.5], fo: { mode: "stand", expr: ex<Expr>(t, [0, "nervous"], [ST.T_FOOLED, "stern"]), prop: "hug" }, blob: false });
       const k = smooth((t - 2.0) / 2.5);
-      lying(3, MAJOR, "maj", [SX - 1.8 - 0.8 * k, 0.85 - 0.9 * k, SZ - 1.6 - 0.6 * k], 1.0);
-      if (t > 4.4 && t < 5.4) card(out, `spl${Math.floor((t - 4.4) * 6)}`, 400, 300, splash(Math.floor((t - 4.4) * 6) / 6), [SX - 2.6, 0.2, SZ - 2.2], 1.6, 1.2, { soft: true });
+      lying(3, MAJOR, "maj", [SX - 1.8 - 0.8 * k, 0.75 - 0.8 * k, SZ - 1.8 - 0.6 * k], 1.0);
+      if (t > 4.4 && t < 5.4) card(out, `spl${Math.floor((t - 4.4) * 6)}`, 400, 300, splash(Math.floor((t - 4.4) * 6) / 6), [SX - 1.7, 0.45, SZ - 2.6], 1.6, 1.2, { soft: true });
       break;
     }
     case 2: {
@@ -414,17 +418,19 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       const dressed = t >= ST.T_MAJOR;
       lying(20, dressed ? MAJOR : SHEET, dressed ? "maj" : "sheet", Lb(-0.95, 1.14, 2.6), 0.9);
       P({ i: 10, o: PLANNER, key: "plan", at: Lb(-0.65, 0, 3.4), fo: { mode: "stand", expr: ex<Expr>(t, [0, "sad"], [ST.T_TURNED, "stern"], [ST.T_MAJOR, "smile"]), prop: "paperUp", facing: 1 } });
-      P({ i: 11, o: PARTNER, key: "part", at: Lb(0.7, 0, 3.5), fo: { mode: "stand", expr: ex<Expr>(t, [0, "tired"], [ST.T_MAJOR, "grin"]), prop: t >= ST.T_TURNED && t < ST.T_MAJOR ? "sack" : null, facing: -1 } });
-      icon("file", 500, 300, (p) => { p.poly([[20, 40], [180, 40], [200, 20], [480, 20], [480, 280], [20, 280]], "#d8b46a", 10); p.poly([[50, 70], [450, 70], [450, 250], [50, 250]], "#f4f0e4", 6); label(p, "GLYNDWR MICHAEL", 250, 130, 44, INKC, "serif", 380); label(p, "unclaimed", 250, 200, 34, "#6a6a70", "serif", 300); }, Lb(-0.45, 1.5, 2.3), ST.T_GLYN - 0.2, 0.5, 0.3, 0.06);
+      P({ i: 11, o: PARTNER, key: "part", at: Lb(0.22, 0, 3.5), fo: { mode: "stand", expr: ex<Expr>(t, [0, "tired"], [ST.T_MAJOR, "grin"]), prop: t >= ST.T_TURNED && t < ST.T_MAJOR ? "sack" : null, facing: -1 } });
+      icon("file", 500, 300, (p) => { p.poly([[20, 40], [180, 40], [200, 20], [480, 20], [480, 280], [20, 280]], "#d8b46a", 10); p.poly([[50, 70], [450, 70], [450, 250], [50, 250]], "#f4f0e4", 6); label(p, "GLYNDWR MICHAEL", 250, 130, 44, INKC, "serif", 380); label(p, "unclaimed", 250, 200, 34, "#6a6a70", "serif", 300); }, Lb(-0.08, 1.5, 2.3), ST.T_GLYN - 0.2, 0.5, 0.3, 0.06);
       break;
     }
     case 4: {
       // top-down on the desk: blotter, lamp, then the pocket litter lands piece by piece
       const flat = { flat: true };
-      icon("id", 600, 380, idCard, Of(-0.22, 0.875, 3.05), ST.T_ID, 0.5, 0.32, Math.PI + 0.1, flat);
-      icon("love", 500, 360, loveLetter, Of(0.3, 0.88, 3.4), ST.T_LOVE, 0.45, 0.32, Math.PI - 0.12, flat);
+      card(out, "wallet", 500, 340, (p) => { p.poly([[20, 40], [480, 20], [470, 310], [30, 325]], "#6a3a22", 10); p.stroke([[250, 32], [250, 318]], 8); p.poly([[50, 70], [225, 62], [225, 180], [52, 188]], "#8a5230", 6); p.poly([[275, 60], [445, 52], [440, 290], [278, 296]], "#7c4628", 6); p.poly([[70, 48], [210, 40], [210, 66], [70, 74]], "#a8c89a", 5); }, Of(-0.2, 0.872, 3.42), 0.34, 0.23, { flat: true, rot: Math.PI - 0.08 });
+      card(out, "pen", 420, 60, (p) => { p.poly([[10, 18], [300, 14], [360, 22], [410, 30], [360, 38], [300, 46], [10, 42]], "#23232c", 6); p.poly([[180, 13], [200, 13], [200, 47], [180, 47]], "#d8a840", 4); }, Of(0.25, 0.872, 3.02), 0.3, 0.043, { flat: true, rot: Math.PI + 0.7 });
+      icon("id", 600, 380, idCard, Of(-0.15, 0.875, 3.05), ST.T_ID, 0.5, 0.32, Math.PI + 0.1, flat);
+      icon("love", 500, 360, loveLetter, Of(0.17, 0.88, 3.4), ST.T_LOVE, 0.45, 0.32, Math.PI - 0.12, flat);
       icon("tix", 500, 260, tickets, Of(0.0, 0.885, 2.85), ST.T_TICKET, 0.42, 0.22, Math.PI + 0.2, flat);
-      if (t >= ST.T_EXIST) { const k = pop(t, ST.T_EXIST); card(out, "nobody", 900, 300, stampMark("NO SUCH PERSON", "#6a5aa8"), Of(0.3, 0.9, 3.4), 0.4 * k, 0.13 * k, { flat: true, rot: Math.PI + 0.25 }); }
+      if (t >= ST.T_EXIST) { const k = pop(t, ST.T_EXIST); card(out, "nobody", 900, 300, stampMark("NO SUCH PERSON", "#6a5aa8"), Of(0.17, 0.9, 3.4), 0.4 * k, 0.13 * k, { flat: true, rot: Math.PI + 0.25 }); }
       break;
     }
     case 5: {
@@ -439,10 +445,10 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     case 6: {
       // night, wide: the submarine; the body slides into the sea
       vessel("sub", "#6a7080", SX, SZ, Math.PI / 2, 0);
-      for (let k = 0; k < 2; k++) P({ i: 1 + k, o: SAILOR[k], key: `sl${k}`, at: [SX - 1.4 + 1.2 * k, 0.75, SZ - 1.0 - 0.2 * k], fo: { mode: "stand", expr: "stern" }, blob: false });
+      for (let k = 0; k < 2; k++) P({ i: 1 + k, o: SAILOR[k], key: `sl${k}`, at: [SX - 1.4 + 1.2 * k, 0.62, SZ - 1.5], fo: { mode: "stand", expr: "stern" }, blob: false });
       const d = dropK(t);
-      lying(3, MAJOR, "maj", [SX - 2.0 - 1.2 * d, 0.85 - 0.95 * d, SZ - 1.6 - 0.8 * d], 1.0);
-      if (t > ST.T_SEA - 0.1 && t < ST.T_SEA + 0.9) { const u = Math.floor((t - ST.T_SEA + 0.1) * 6) / 6; card(out, `spl${u}`, 400, 300, splash(u), [SX - 3.4, 0.25, SZ - 2.6], 2.0, 1.5, { soft: true }); }
+      lying(3, MAJOR, "maj", [SX - 2.0 - 1.2 * d, 0.75 - 0.85 * d, SZ - 1.8 - 0.8 * d], 1.0);
+      if (t > ST.T_SEA - 0.1 && t < ST.T_SEA + 0.9) { const u = Math.floor((t - ST.T_SEA + 0.1) * 6) / 6; card(out, `spl${u}`, 400, 300, splash(u), [SX - 2.3, 0.6, SZ - 2.8], 2.0, 1.5, { soft: true }); }
       break;
     }
     case 7: {
@@ -450,7 +456,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       vessel("boat", "#3a7ab8", 1.4, 10.6, 0.35, 1);
       const k = smooth((t - ST.T_PULLED) / 0.8);
       P({ i: 30, o: FISHER, key: "fish", at: [1.2, 0.3, 10.3], fo: { mode: "stand", expr: ex<Expr>(t, [0, "nervous"], [ST.T_FISH, "shock"], [ST.T_PULLED, "pained"]), prop: "hug", tilt: -0.15 }, blob: false });
-      lying(3, MAJOR, "maj", [0.5 + 0.4 * k, -0.02 + 0.35 * k, 9.4 + 0.5 * k], 1.0);
+      lying(3, MAJOR, "maj", [-0.15, -0.2 + 0.85 * k, 7.95], 1.0);
       break;
     }
     case 8: {
@@ -466,7 +472,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     case 9: {
       // Berlin: the general moves the arrows to Greece and Sardinia
       card(out, `mapB${t >= ST.T_TROOPS ? 3 : 0}`, 1000, 700, medMap(t >= ST.T_TROOPS ? 3 : 0), Of(-1.8, 3.3, 5.88), 3.4, 2.38, { yaw: Math.PI });
-      P({ i: 50, o: GENERAL, key: "gen", at: Of(-0.3, 0, 4.5), fo: { mode: "stand", expr: ex<Expr>(t, [0, "stern"], [ST.T_HITLER, "proud"], [ST.T_TROOPS, "grin"]), prop: "point", facing: -1 } });
+      P({ i: 50, o: GENERAL, key: "gen", at: Of(-0.8, 0, 4.5), fo: { mode: "stand", expr: ex<Expr>(t, [0, "stern"], [ST.T_HITLER, "proud"], [ST.T_TROOPS, "grin"]), prop: "point", facing: -1 } });
       break;
     }
     case 10: {
@@ -478,7 +484,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     case 11: {
       // London: the telegram, held up; the planner grins
       P({ i: 10, o: PLANNER, key: "plan", at: Of(0.0, 0, 4.4), fo: { mode: "stand", expr: ex<Expr>(t, [0, "nervous"], [ST.T_MINCE, "grin"], [ST.T_WHOLE, "laugh"]), prop: "paperUp" } });
-      icon("tele", 700, 420, telegram, Of(0.2, 1.45, 3.8), ST.T_MSG - 0.2, 0.5, 0.3, -0.05);
+      icon("tele", 700, 420, telegram, Of(0.02, 1.01, 3.72), ST.T_MSG - 0.2, 0.5, 0.3, -0.05);
       break;
     }
     case 12: {
@@ -490,8 +496,8 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     case 13: {
       // night: the general sorts the clues, keeping the ones that agree
       P({ i: 50, o: GENERAL, key: "gen", at: Of(0.0, 0, 4.4), fo: { mode: "stand", expr: ex<Expr>(t, [0, "neutral"], [ST.T_WHY, "nervous"], [ST.T_BIAS, "smile"], [ST.T_AGREE, "grin"]), prop: t >= ST.T_AGREE ? "paperUp" : null } });
-      for (let k = 0; k < 4; k++) card(out, `ok${k}`, 300, 380, clue(true), Of(-0.7 + 0.18 * k, 0.88, 3.0 + 0.05 * k), 0.26, 0.33, { flat: true, rot: 0.1 * k - 0.15 });
-      for (let k = 0; k < 4; k++) { const u = clamp01((t - 58.0 - 0.25 * k) / 0.6); card(out, `no${k}`, 300, 380, clue(false), Of(0.5 + 0.2 * k + 1.2 * u, 0.88 + 0.8 * Math.sin(Math.PI * u), 3.1 - 0.4 * u), 0.26, 0.33, { flat: u === 0, rot: 0.2 * k + 3 * u }); }
+      for (let k = 0; k < 4; k++) card(out, `ok${k}`, 300, 380, clue(true), Of(-0.4 + 0.15 * k, 0.88, 3.0 + 0.05 * k), 0.26, 0.33, { flat: true, rot: 0.1 * k - 0.15 });
+      for (let k = 0; k < 4; k++) { const u = clamp01((t - 58.0 - 0.25 * k) / 0.6); card(out, `no${k}`, 300, 380, clue(false), Of(0.3 + 0.15 * k + 1.2 * u, 0.88 + 0.8 * Math.sin(Math.PI * u), 3.1 - 0.4 * u), 0.26, 0.33, { flat: u === 0, rot: 0.2 * k + 3 * u }); }
       icon("q", 300, 300, question, Of(0.55, 2.3, 4.0), ST.T_WHY, 0.45, 0.45);
       if (t >= ST.T_BIAS - 0.2) { const k = pop(t, ST.T_BIAS - 0.2); card(out, "bias", 1000, 420, scroll("CONFIRMATION", "BIAS"), Of(0, 2.55, 3.6), 1.4 * k, 0.59 * k); }
       break;

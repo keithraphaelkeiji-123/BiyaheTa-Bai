@@ -529,8 +529,8 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     case 11: {
       // San Francisco didn't: a gentleman bows low, a lady curtsies, a shopkeeper waves his broom as the Emperor passes
       walker(1, NORTON, "emp", walk11(t), 0, 1, ex<Expr>(t, [0, "proud"], [T_DIDNT, "grin"]), 1.5, "stroll", { prop: "cane" });
-      P({ i: 22, o: CIT(3), key: "c3", at: Ci(-8.0, SW, 22.6), fo: stand(ex<Expr>(t, [0, "smile"], [T_DIDNT - 0.3, "smile_closed"]), { prop: "cane", headTilt: t > T_DIDNT - 0.3 ? 0.26 : 0, tilt: t > T_DIDNT - 0.3 ? 0.08 : 0 }) });
-      P({ i: 23, o: CIT(4), key: "c4", at: Ci(-6.7, SW, 23.4), fo: stand(ex<Expr>(t, [0, "smile"], [T_DIDNT, "smile_closed"]), { prop: "basket", headTilt: t > T_DIDNT ? 0.2 : 0, lift: t > T_DIDNT ? -0.06 : 0 }) });
+      P({ i: 22, o: CIT(3), key: "c3", at: Ci(-8.3, SW, 21.0), fo: stand(ex<Expr>(t, [0, "smile"], [T_DIDNT - 0.3, "smile_closed"]), { prop: "cane", headTilt: t > T_DIDNT - 0.3 ? 0.26 : 0, tilt: t > T_DIDNT - 0.3 ? 0.08 : 0 }) });
+      P({ i: 23, o: CIT(4), key: "c4", at: Ci(-8.3, SW, 18.9), fo: stand(ex<Expr>(t, [0, "smile"], [T_DIDNT, "smile_closed"]), { prop: "basket", headTilt: t > T_DIDNT ? 0.2 : 0, lift: t > T_DIDNT ? -0.06 : 0 }) });
       P({ i: 24, o: { ...CLERK, jacket: "#f0e8d8", sash: "#f4f2ea" }, key: "shop", at: Ci(-8.1, SW, 15.4), fo: stand("grin", { prop: "brushUp", headTilt: 0.06 * Math.sin(t * 6) }) });
       break;
     }

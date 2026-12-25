@@ -180,7 +180,7 @@ export class World {
     lb.build(Lg);
     for (let i = 0; i < 8; i++) { const l = new THREE.Mesh(new THREE.SphereGeometry(0.06, 8, 6), glowM(i % 3 ? 4 : 0.8, i % 3 ? 2.6 : 3.4, 0.6)); l.position.set(3.7 + 0.35 * i, 1.9 - 0.3 * (i % 2), 5.18); l.layers.set(NOINK); Lg.add(l); }
     this.surgLamp = new THREE.Mesh(new THREE.CircleGeometry(0.34, 24).rotateX(Math.PI / 2), glowM(5, 4.8, 4.2)); this.surgLamp.position.set(0, 3.03, 2.6); this.surgLamp.layers.set(NOINK); Lg.add(this.surgLamp);
-    { const sg = new THREE.Mesh(new THREE.PlaneGeometry(3.6, 0.9), new THREE.MeshBasicMaterial({ map: signTex("topSecret", "TOP SECRET", "", "#2f4a3a", "#f4f0e4") })); sg.rotation.y = Math.PI; sg.position.set(-1.5, 4.1, 5.92); Lg.add(sg); }
+    { const sg = new THREE.Mesh(new THREE.PlaneGeometry(2.2, 0.55), new THREE.MeshBasicMaterial({ map: signTex("topSecret", "TOP SECRET", "", "#2f4a3a", "#f4f0e4") })); sg.rotation.y = Math.PI; sg.position.set(-0.9, 3.3, 5.88); Lg.add(sg); }
     { const l = new THREE.Mesh(new THREE.SphereGeometry(0.22, 10, 8), glowM(5, 5, 4.6)); l.position.set(-3, 5.6, 1.0); l.layers.set(NOINK); Lg.add(l); }
     Lg.position.set(...LAB); R.add(Lg);
 
@@ -188,7 +188,7 @@ export class World {
     const Og = this.office, ob = new Batch();
     room(ob, lam("offWall", () => ({ map: planksHD() })), col("#6a3a3a"), "#5a3a22");
     bx(ob, col("#5a3420"), -1.4, 0, 2.7, 1.4, 0.78, 3.7); bx(ob, col("#6a4428"), -1.5, 0.78, 2.6, 1.5, 0.86, 3.8); // desk
-    bx(ob, col("#2a4a3a"), -1.2, 0.86, 2.8, 1.2, 0.87, 3.6); // blotter
+    bx(ob, col("#2a4a3a"), -1.2, 0.86, 2.8, 1.2, 0.864, 3.6); // blotter
     bx(ob, col("#3a2a22"), -0.4, 0, 4.2, 0.4, 0.5, 4.8); bx(ob, col("#3a2a22"), -0.4, 0.5, 4.7, 0.4, 1.5, 4.85); // chair
     for (const x of [-5.6, -4.6, 4.0, 5.0]) { bx(ob, col("#7a8088"), x, 0, 5.2, x + 0.9, 1.9, 5.9); for (let j = 0; j < 3; j++) bx(ob, col("#d8d8d8"), x + 0.35, 0.4 + 0.55 * j, 5.18, x + 0.55, 0.46 + 0.55 * j, 5.2); }
     bx(ob, col("#5a3a22"), 0.8, 2.0, 5.92, 3.6, 4.4, 5.98); // window frame

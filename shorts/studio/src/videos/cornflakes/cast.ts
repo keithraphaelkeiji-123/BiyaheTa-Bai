@@ -441,8 +441,8 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       train(T_BOMBED); wreckFire();
       out.cars.push({ kind: "p38", color: "#b8bec6", x: Dz(WRECK_X - 30 + 40 * (t - 3.33), 0, 0)[0], y: 15, z: -3, yaw: Math.PI / 2, roll: 0.15 });
       bags(3.55, 13);
-      { const u = clamp01((t - (T_DELIVER - 0.9)) / 0.9); if (t >= T_DELIVER - 0.9) { card(out, "sack", 300, 360, sack, W(-3.6 - 1.5 * (1 - u), 0.36 + 8 * (1 - u * u), -6.8), 0.6, 0.72, { rot: (1 - u) * 5 });
-        if (u >= 1 && t < T_DELIVER + 0.5) card(out, "sp1", 300, 240, snowPuff(1), W(-3.6, 0.12, -6.4), 0.9 * smooth((t - T_DELIVER) / 0.12), 0.4); } }
+      { const u = clamp01((t - (T_DELIVER - 0.9)) / 0.9); if (t >= T_DELIVER - 0.9) { card(out, "sack", 300, 360, sack, W(-4.5 - 1.5 * (1 - u), 0.36 + 8 * (1 - u * u), -6.8), 0.6, 0.72, { rot: (1 - u) * 5 });
+        if (u >= 1 && t < T_DELIVER + 0.5) card(out, "sp1", 300, 240, snowPuff(1), W(-4.5, 0.12, -6.4), 0.9 * smooth((t - T_DELIVER) / 0.12), 0.4); } }
       break;
     }
     case 3: {
@@ -455,7 +455,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     case 4: {
       // close, low: the agent raises a leaflet; in his thoughts, a German family reading it
       P({ i: 1, o: AGENT, key: "agent", at: Of(-0.1, 0, 4.0), fo: { mode: "stand", expr: ex<Expr>(t, [0, "stern"], [T_READ, "grin"]), prop: "paperUp", tilt: 0.03 * Math.sin(t * 4) } });
-      icon("fam", 640, 560, thoughtPic(family), Of(0.55, 2.55, 4.1), T_READ - 0.3, 0.9, 0.79);
+      icon("fam", 640, 560, thoughtPic(family), Of(0.02, 2.5, 4.1), T_READ - 0.3, 0.8, 0.7);
       break;
     }
     case 5: {
@@ -476,7 +476,8 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     case 7: {
       // along the bench: the printer stamps envelopes, the clerk holds up a mail bag, then thumbs a phone book
       P({ i: 3, o: PRINTER, key: "printer", at: La(-3.3, 0, 1.3), fo: { mode: "stand", expr: ex<Expr>(t, [0, "neutral"], [T_ENV, "grin"]), prop: fl(4) % 2 ? "gavelUp" : "gavelDown" } });
-      P({ i: 4, o: CLERK2, key: "clerk2", at: La(-3.35, 0, t < T_ADDR ? 2.9 : 4.4), fo: { mode: "stand", expr: ex<Expr>(t, [0, "neutral"], [T_BAGS, "proud"], [T_PHONE, "grin"]), prop: t < T_ADDR ? (t >= T_BAGS - 0.2 ? "paperUp" : null) : "paper" } });
+      const cu = clamp01((t - 19) / 5.5), zc = Math.max(2.9, 1.3 + 3.0 * cu * cu * (3 - 2 * cu)), go = zc > 2.95 && zc < 4.2;
+      P({ i: 4, o: CLERK2, key: "clerk2", at: La(-3.35, 0, zc), fo: { mode: go ? "stroll" : "stand", ...(go ? { phase: walk(1.2) } : {}), expr: ex<Expr>(t, [0, "neutral"], [T_BAGS, "proud"], [T_PHONE, "grin"]), prop: t < T_ADDR ? (t >= T_BAGS - 0.2 ? "paperUp" : null) : "paper" } });
       for (let k = 0; k < 3; k++) card(out, "sack", 300, 360, sack, La(-6.85, 1.3, 2.5 + 0.7 * k), 0.55, 0.66, { yaw: Math.PI / 2 });
       for (let k = 0; k < 4; k++) card(out, "env", 300, 200, envelope, La(-4.7 + 0.1 * k, 0.95 + 0.02 * k, 1.5 + 0.12 * k), 0.24, 0.16, { flat: true, rot: 0.2 * k });
       break;
@@ -495,8 +496,8 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       card(out, `stamp${skull}${fut}`, 750, 900, stamp(skull, fut), La(-0.3, 1.2, 2.62), 0.3 * k, 0.36 * k, { yaw: Math.PI });
       if (id === 10) {
         P({ i: 3, o: PRINTER, key: "printer", at: La(-1.5, 0, 3.0), fo: { mode: "stand", expr: ex<Expr>(t, [0, "neutral"], [T_RUINED, "laugh"]), prop: "point" } });
-        P({ i: 4, o: CLERK2, key: "clerk2", at: La(-0.2, 0, 3.75), fo: { mode: "stand", expr: ex<Expr>(t, [0, "neutral"], [T_RUINED, "laugh"]), tilt: t > T_RUINED ? 0.06 * Math.sin(t * 12) : 0 } });
-        P({ i: 1, o: AGENT, key: "agent", at: La(0.55, 0, 2.3), fo: { mode: "stand", expr: ex<Expr>(t, [0, "grin"], [T_RUINED, "laugh"]), tilt: t > T_RUINED ? 0.06 * Math.sin(t * 11) : 0 } });
+        if (t > 34.3) P({ i: 4, o: CLERK2, key: "clerk2", at: La(-0.2, 0, 3.75), fo: { mode: "stand", expr: ex<Expr>(t, [0, "neutral"], [T_RUINED, "laugh"]), tilt: t > T_RUINED ? 0.06 * Math.sin(t * 12) : 0 } });
+        P({ i: 1, o: AGENT, key: "agent", at: La(0.42, 0, 2.3), fo: { mode: "stand", expr: ex<Expr>(t, [0, "grin"], [T_RUINED, "laugh"]), tilt: t > T_RUINED ? 0.06 * Math.sin(t * 11) : 0 } });
       }
       break;
     }
