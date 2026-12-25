@@ -245,10 +245,15 @@ const FAN: Outfit[] = [
   { jacket: "#4a6a4a", dress: "#4a6a4a", pants: "#3a3a46", boots: "#2a2020", hat: "long", hair: "#d8b060", skin: SK[0], sash: "#f4f0e6" },
 ];
 
-type Fig = { i: number; o: Outfit; key: string; at: V3; fo: FrontOpts; scale?: number; blob?: boolean; roll?: number };
+type Fig = { i: number; o: Outfit; key: string; at: V3; fo: FrontOpts; scale?: number; blob?: boolean; roll?: number; /** world points the hands hold (props stay in the hand) */ grab?: V3[] };
 const put = (cam: CamInfo, out: Stage, t: number, g: Fig) => {
   const [x, y, z] = g.at, sc = g.scale ?? 1;
   const fo: FrontOpts = { blink: lidAt(t, g.i), ...g.fo };
+  if (g.grab) fo.reach = g.grab.map((w): [number, number] => {
+    const r = cam.right, rl = Math.hypot(r.x, r.z) || 1, rx = r.x / rl, rz = r.z / rl, dep = (px: number, pz: number) => (px - cam.pos.x) * rz - (pz - cam.pos.z) * rx;
+    const k = dep(x, z) / (dep(w[0], w[2]) || 1), X = cam.pos.x + (w[0] - cam.pos.x) * k, Y = cam.pos.y + (w[1] - cam.pos.y) * k, Z = cam.pos.z + (w[2] - cam.pos.z) * k;
+    return [Math.round((300 + ((X - x) * rx + (Z - z) * rz) / (SU * sc)) / 3) * 3, Math.round((975 - (Y - y) / (SU * sc)) / 3) * 3];
+  });
   const pl = person(cam, { i: g.i, o: g.o, okey: g.key }, x, y, z, { side: false, mirror: false }, fo, {}, sc);
   if (g.roll !== undefined) pl.roll = g.roll;
   out.places.push(pl);
@@ -397,7 +402,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       // the hook: a trainer spoons from a skull bottle into the staggering runner's mouth; a car crawls behind in its dust
       const x = hicksX(t);
       P({ i: 1, o: HICKS, key: "hicks", at: Rd(x, 0, 0.3), fo: { mode: "stroll", phase: walk(0.9), expr: ex<Expr>(t, [0, "tired"], [T_RAT, "pained"], [3.6, "dazed"]), tilt: 0.06 * Math.sin(t * 2.2) } });
-      P({ i: 2, o: LUCAS, key: "lucas", at: Rd(x + 0.8, 0, 0.25), fo: { mode: "stroll", phase: walk(0.9), expr: ex<Expr>(t, [0, "stern"], [T_RAT, "grin"]), prop: "point" } });
+      P({ i: 2, o: LUCAS, key: "lucas", at: Rd(x + 0.8, 0, 0.25), fo: { mode: "stroll", phase: walk(0.9), expr: ex<Expr>(t, [0, "stern"], [T_RAT, "grin"]) }, grab: [Rd(x + 0.46, 1.22, -0.12), Rd(x + 0.5 - 0.24 * smooth((t - 1.6) / 1.0), 1.42 + 0.06 * smooth((t - 1.6) / 1.0), -0.05)].slice(0, t < 3.0 ? 2 : 1) });
       P({ i: 3, o: MCG, key: "mcg", at: Rd(x - 0.9, 0, 0.7), fo: { mode: "stroll", phase: walk(0.9), expr: "nervous", prop: "paper" } });
       card(out, "bottle", 200, 360, bottle, Rd(x + 0.42, 1.12 + 0.02 * Math.sin(t * 3), -0.12), 0.27, 0.48, { rot: 0.15 });
       { const u = smooth((t - 1.6) / 1.0); if (t < 3.0) card(out, "spoon", 200, 80, spoon, Rd(x + 0.42 - 0.24 * u, 1.42 + 0.06 * u, -0.05 + 0.1 * u), 0.2, 0.08, { rot: -0.2 + 0.25 * u }); }
@@ -407,7 +412,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     }
     case 2: {
       // the winner: Hicks holds up the cup, eyes spinning; the trainers prop him up; hats fly
-      P({ i: 1, o: HICKS, key: "hicks", at: St(0, 0, 1.2), fo: { mode: "dance", phase: 0.25, wave: 1, expr: ex<Expr>(t, [0, "dazed"], [T_WIN, "relief_open"]), tilt: 0.07 * Math.sin(t * 2.6) } });
+      P({ i: 1, o: HICKS, key: "hicks", at: St(0, 0, 1.2), fo: { mode: "dance", phase: 0.25, wave: 1, expr: ex<Expr>(t, [0, "dazed"], [T_WIN, "relief_open"]), tilt: 0.07 * Math.sin(t * 2.6) }, grab: [St(0.17, 2.08, 1.15), St(-0.17, 2.08, 1.15)] });
       card(out, "trophy", 300, 360, trophy, St(0, 2.1, 1.15), 0.4, 0.48, { rot: 0.07 * Math.sin(t * 2.6) });
       P({ i: 2, o: LUCAS, key: "lucas", at: St(-0.7, 0, 1.5), fo: { mode: "stand", expr: "laugh", prop: "point" } });
       P({ i: 3, o: MCG, key: "mcg", at: St(0.95, 0, 1.6), fo: { mode: "dance", phase: walk(1.5), wave: 1, expr: "laugh" } });
@@ -468,9 +473,9 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     case 9: {
       // the orchard: Carvajal reaches up, picks an apple, bites it ... it's rotten
       const reach = t >= T_ORCH - 0.4 && t < T_ATE, bite = t >= T_ATE, ill = t >= T_ROTTEN;
-      P({ i: 6, o: CARV, key: "carv", at: Rd(169.6, 0, 6.3), fo: { mode: "stand", expr: ex<Expr>(t, [0, "smile"], [T_ORCH, "grin"], [T_ATE, "smile_closed"], [T_ROTTEN, "shock"], [29.1, "pained"]), prop: reach ? "handUp" : bite ? "phone" : null, tilt: ill ? 0.08 * Math.sin(t * 7) : 0 } });
+      P({ i: 6, o: CARV, key: "carv", at: Rd(169.6, 0, 6.3), fo: { mode: "stand", expr: ex<Expr>(t, [0, "smile"], [T_ORCH, "grin"], [T_ATE, "smile_closed"], [T_ROTTEN, "shock"], [29.1, "pained"]), tilt: ill ? 0.08 * Math.sin(t * 7) : 0 }, grab: reach ? [Rd(169.25, 1.99, 6.25)] : bite ? [Rd(169.42, 1.44, 6.2)] : undefined });
       if (reach) card(out, "apple", 120, 120, apple(false), Rd(169.25, 2.05, 6.25), 0.13, 0.13);
-      if (bite) card(out, `ap${ill}`, 120, 120, ill ? apple(true) : bitten, Rd(169.3, 1.45, 6.2), 0.12, 0.12);
+      if (bite) card(out, `ap${ill}`, 120, 120, ill ? apple(true) : bitten, Rd(169.44, 1.5, 6.2), 0.13, 0.13);
       if (ill) icon(`sk${fl(6) % 3}`, 300, 200, sick(fl(6) % 3), Rd(169.6, 2.15, 6.3), T_ROTTEN, 0.5, 0.33);
       break;
     }
@@ -508,15 +513,15 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       const c = Rd(carX(t), 0, 0);
       car(c[0], 0, c[2]);
       P({ i: 8, o: LORZ, key: "lorz", at: [seat(c, 0.35, -0.5)[0], 0.78, seat(c, 0.35, -0.5)[2]], blob: false, fo: { mode: "sit", expr: ex<Expr>(t, [0, "smile_closed"], [T_RIDDEN, "grin"]), prop: t > 41.3 ? "point" : null } });
-      P({ i: 30, o: DRIVER, key: "drv", at: [seat(c, -0.2, 0.35)[0], 0.72, seat(c, -0.2, 0.35)[2]], blob: false, fo: sit("smile") });
+      P({ i: 30, o: DRIVER, key: "drv", at: [seat(c, -0.2, 0.2)[0], 0.72, seat(c, -0.2, 0.2)[2]], blob: false, fo: sit("smile"), grab: [[c[0] + 0.55, 1.36, c[2] + 0.3]] });
       for (let k = 0; k < 3; k++) runner(10 + k, RUN[k + 4], `run${k + 4}`, Rd(296 + 7 * k + 3 * (t - 40.5), 0, 1.6), 1, 0, k === 1 ? "shock" : "tired", 2.6);
       for (let i = 0; i < 6; i++) dust(Rd(carX(t) - 2.2, 0.3, 0.2 * (i % 3)), i, 1.6, 1.0);
       break;
     }
     case 14: {
       // the official points; Lorz shrugs and hands back the wreath; then Hicks staggers in
-      P({ i: 20, o: SULL, key: "sull", at: St(1.2, 0, 0.6), fo: { mode: "stand", expr: "stern", prop: "point" } });
-      P({ i: 8, o: LORZ, key: "lorz", at: St(-0.05, 0, 0.8), fo: { mode: "stand", expr: ex<Expr>(t, [0, "nervous"], [T_GOLD, "sad"]), prop: t < T_GOLD ? "handUp" : null, tilt: -0.06 } });
+      P({ i: 20, o: SULL, key: "sull", at: St(1.02, 0, 0.6), fo: { mode: "stand", expr: "stern", prop: "point" } });
+      P({ i: 8, o: LORZ, key: "lorz", at: St(-0.05, 0, 0.8), fo: { mode: "stand", expr: ex<Expr>(t, [0, "nervous"], [T_GOLD, "sad"]), tilt: -0.06 }, grab: t < T_GOLD ? [St(-0.27, 1.74, 0.75)] : undefined });
       if (t < T_GOLD) card(out, "wreath", 300, 300, wreath, St(-0.27, 1.9, 0.75), 0.36, 0.36);
       else { const u = clamp01((t - T_GOLD) / 0.7); if (u < 1) card(out, "wreath", 300, 300, wreath, St(-0.27 - 2.6 * u, 1.9 + 0.4 * Math.sin(u * Math.PI) - 1.2 * u * u, 0.75 + 0.3 * u), 0.36, 0.36, { rot: u * 5 }); }
       { const x = -3.6 + 0.6 * (t - 44.4);
@@ -527,9 +532,9 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       // the dose: Lucas holds the cup, McGrath cracks an egg in, then pours brandy; the skull bottle; Hicks goes glassy
       const x = hicksX(t);
       P({ i: 1, o: HICKS, key: "hicks", at: Rd(x, 0, 0.3), fo: { mode: "stroll", phase: walk(0.8), expr: ex<Expr>(t, [0, "tired"], [T_STRYCH, "pained"], [T_GOING, "dazed"]), tilt: 0.06 * Math.sin(t * 2) } });
-      P({ i: 2, o: LUCAS, key: "lucas", at: Rd(x + 0.85, 0, -0.5), fo: { mode: "stroll", phase: walk(0.8), expr: ex<Expr>(t, [0, "stern"], [T_EGG, "grin"]), prop: "point" } });
+      P({ i: 2, o: LUCAS, key: "lucas", at: Rd(x + 0.85, 0, -0.5), fo: { mode: "stroll", phase: walk(0.8), expr: ex<Expr>(t, [0, "stern"], [T_EGG, "grin"]) }, grab: [Rd(x + 0.5, 1.06, -0.52), ...(t >= T_BRANDY - 0.3 ? [Rd(x + 0.36, 1.52, -0.54)] : t >= T_EGG - 0.5 ? [Rd(x + 0.47, 1.36, -0.52)] : t >= T_STRYCH - 0.2 ? [Rd(x + 0.5, 1.42, -0.54)] : [])] });
       card(out, "tincup", 160, 160, tinCup, Rd(x + 0.4, 1.06, -0.52), 0.24, 0.24);
-      P({ i: 3, o: MCG, key: "mcg", at: Rd(x + 0.2, 0, 0.9), fo: { mode: "stroll", phase: walk(0.8), expr: "nervous", prop: t >= T_BRANDY - 0.3 ? "handUp" : null } });
+      P({ i: 3, o: MCG, key: "mcg", at: Rd(x + 0.2, 0, 0.9), fo: { mode: "stroll", phase: walk(0.8), expr: "nervous", prop: "paper" } });
       if (t >= T_STRYCH - 0.2 && t < T_EGG) card(out, "bottle", 200, 360, bottle, Rd(x + 0.46, 1.36, -0.54), 0.22, 0.4, { rot: 2.4 });
       if (t >= T_EGG - 0.5 && t < T_BRANDY) { const u = clamp01((t - T_EGG + 0.1) / 0.4); card(out, `egg${u > 0}`, 140, 180, egg(u > 0), Rd(x + 0.4, 1.34 - 0.03 * u, -0.52), 0.2, 0.26); }
       if (t >= T_BRANDY - 0.3) { card(out, "flask", 200, 280, flask, Rd(x + 0.32, 1.5, -0.54), 0.2, 0.28, { rot: 2.2 }); if (t >= T_BRANDY) card(out, "pour", 60, 200, pour, Rd(x + 0.4, 1.24, -0.53), 0.05, 0.2); }

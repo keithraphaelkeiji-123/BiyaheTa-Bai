@@ -500,6 +500,8 @@ const BUILD: Record<Build, { a: number; torso: number; legs: number; tw: number 
 export type FrontOpts = {
   phase?: number; expr?: Expr; mode?: "march" | "stroll" | "stand" | "sit" | "fall" | "dance"; look?: number; blink?: boolean | number; lift?: number;
   prop?: Prop; tilt?: number; headTilt?: number; wave?: number;
+  /** hands that really hold something: up to two points in card units (cast.ts works them out from Fig.grab) */
+  reach?: P2[];
   /** canvas angle the key light comes FROM (painted crescent + thick outline side) */
   light?: number; facing?: -1 | 0 | 1; seed?: number;
 };
@@ -522,7 +524,8 @@ export const portrait = (p: Pen, x: number, y: number, u: number, s: number) => 
 };
 const PROP_DRAW: Record<string, PD> = {
   phone: (p, hx, hy, u) => { p.poly([[hx - 8 * u, hy - 16 * u], [hx + 8 * u, hy - 16 * u], [hx + 8 * u, hy + 10 * u], [hx - 8 * u, hy + 10 * u]], "#2b2f3a", 2 * u); p.dot(hx - 4 * u, hy - 11 * u, 1.6 * u, "#8fa0b8"); },
-  phoneUp: (p, hx, hy, u) => { p.poly([[hx - 10 * u, hy - 30 * u], [hx + 10 * u, hy - 30 * u], [hx + 10 * u, hy + 4 * u], [hx - 10 * u, hy + 4 * u]], "#2b2f3a", 2 * u); p.dot(hx - 5 * u, hy - 24 * u, 2 * u, "#8fa0b8"); },
+  /** here: the starter's pistol, barrel to the sky */
+  phoneUp: (p, hx, hy, u) => { p.poly([[hx - 5 * u, hy + 4 * u], [hx - 4 * u, hy - 34 * u], [hx + 4 * u, hy - 34 * u], [hx + 6 * u, hy - 8 * u], [hx + 20 * u, hy - 2 * u], [hx + 17 * u, hy + 8 * u]], "#3a3e4a", 2 * u); },
   paper: (p, hx, hy, u) => { p.poly([[hx - 20 * u, hy - 34 * u], [hx + 14 * u, hy - 34 * u], [hx + 14 * u, hy + 8 * u], [hx - 20 * u, hy + 8 * u]], "#fbf8ef", 2 * u); for (let i = 0; i < 4; i++) p.stroke([[hx - 14 * u, hy - 24 * u + i * 7 * u], [hx + 8 * u, hy - 24 * u + i * 7 * u]], 1.4 * u, "#9aa4b8"); },
   handUp: () => {}, // empty raised hand
   // a letter or newspaper held up: headline bar and lines (it used to be an award certificate)
@@ -676,6 +679,13 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
       const Hd = lerp2([tcx + 1.15 * T.a + 14 * u, S[1] - 0.55 * HH], [tcx + 1.45 * T.a + 22 * u, S[1] + 0.35 * HH], k);
       arms.push({ pts: [S, E, Hd], front: true });
     } else arms.push({ pts: hang(1, sw), front: false });
+  }
+  let used = 0;
+  for (const g of opts.reach ?? []) {
+    const Q = A ? rotAbout(g, -rad(A), [300, hipY]) : g, side = used ? -used : Q[0] >= tcx ? 1 : -1, S = sh(side), dx = Q[0] - S[0], dy = Q[1] - S[1];
+    const L = Math.hypot(dx, dy), k = Math.min(1, (1.7 * HH) / Math.max(1, L)), H2: P2 = [S[0] + dx * k, S[1] + dy * k], bend = Math.max(0.08 * HH, 0.5 * (0.95 * HH - L));
+    arms[side > 0 ? 1 : 0] = { pts: [S, [(S[0] + H2[0]) / 2 + side * 0.4 * bend, (S[1] + H2[1]) / 2 + bend], H2], front: true };
+    used = side;
   }
   const drawArm = (a: Arm) => { p.stroke(curve(a.pts[0], a.pts[1], a.pts[2]), 5.2 * u, armCol); p.dot(a.pts[2][0], a.pts[2][1], 5.5 * u); };
   // behind the body: rifle, sword, arms

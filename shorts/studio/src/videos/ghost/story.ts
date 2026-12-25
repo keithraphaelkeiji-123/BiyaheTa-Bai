@@ -111,7 +111,7 @@ const crane = (f: number, f0: number, n: number, p0: V3, l0: V3, p1: V3, l1: V3,
 export const tankX = (t: number) => -1.3 * Math.max(0, t - 4.0);
 export const tankY = (t: number) => 0.55 * smooth((t - 2.6) / 0.6);
 // 1 hook: behind the Frenchmen, slow push at the four GIs lifting the tank
-const S1 = (f: number) => crane(f, 0, 122, Fd(-1.3, 1.5, -6.4), Fd(0, 1.6, 4), Fd(-1.0, 1.45, -4.7), Fd(0, 1.6, 4), 56, 52, -0.02);
+const S1 = (f: number) => crane(f, 0, 122, Fd(-1.3, 1.5, -6.4), Fd(0, 1.6, 4), Fd(-1.0, 1.45, -5.0), Fd(-0.35, 1.6, 4), 56, 56, -0.02);
 // 2 low tracking with the carriers along the lane
 const S2 = (f: number) => { const x = tankX(f / FPS); return { pos: Fd(x + 2.2, 0.45, -4.6), look: Fd(x - 0.6, 1.5, 4), fov: 52, roll: 0.04 } as Shot; };
 // 3 macro on the rubber flank, a finger poke
@@ -125,7 +125,7 @@ const S6 = (f: number) => dolly(Cp(0.4, 1.3, -13), Cp(0, 1.2, 2.5), pushK(f, 500
 // 7 hero low on the sound truck's horn; the rings fly at the lens
 const S7 = (f: number) => crane(f, 600, 135, Cp(1.2, 0.8, -8.0), Cp(7, 2.4, -1.8), Cp(2.6, 1.1, -6.6), Cp(7, 2.5, -1.8), 52, 48, -0.05);
 // 8 the radio desk in the tent, close
-const S8 = (f: number) => dolly(Of(-2.7, 1.75, -1.4), Of(-3.4, 1.15, 1.4), pushK(f, 735, 0.004), { fov: 46, roll: 0.03 });
+const S8 = (f: number) => dolly(Of(-2.1, 1.7, -1.1), Of(-2.95, 1.15, 1.6), pushK(f, 735, 0.004), { fov: 46, roll: 0.03 });
 // 9 over the painter's shoulder at the jeep's bumper
 const S9 = (f: number) => crane(f, 795, 110, Cp(-8.1, 1.6, -11.8), Cp(-8.5, 1.05, -6.3), Cp(-8.3, 1.45, -11.0), Cp(-8.6, 0.95, -6.3), 50, 48, 0.02);
 // 10 the cafe: along the bar to the whisper
@@ -141,7 +141,7 @@ const S14 = (f: number) => { const t = f / FPS, x = 10 - 2.0 * (t - 41.5); retur
 // 15 night: low behind the sound truck
 const S15 = (f: number) => dolly(Rh(-1.4, 1.4, -11.5), Rh(-6.0, 2.3, 1.0), pushK(f, 1335, 0.002), { fov: 52, roll: -0.04 });
 // 16 the east bank: behind the German officer
-const S16 = (f: number) => dolly(Rh(2.6, 1.7, 70.5), Rh(1.2, 1.5, 63), pushK(f, 1430, 0.004), { fov: 48 });
+const S16 = (f: number) => dolly(Rh(0.45, 1.45, 59.8), Rh(0.4, 1.5, 65), pushK(f, 1430, 0.002), { fov: 54 });
 // 17 high over the real crossing, far up the river
 const S17 = (f: number) => crane(f, 1495, 100, Rh(-128, 14, -6), Rh(-150, 0, 30), Rh(-136, 9, 2), Rh(-150, 0.5, 30), 52, 48);
 // 18 top-down onto the map table

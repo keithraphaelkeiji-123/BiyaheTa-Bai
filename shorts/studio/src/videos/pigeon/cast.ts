@@ -235,10 +235,15 @@ const SCI: Outfit[] = [
   { jacket: "#5a4a3a", pants: "#3a3a46", boots: "#141418", hat: "hair", hair: "#b8b0a0", moustache: "#b8b0a0", skin: SK[1], build: "stout" },
 ];
 
-type Fig = { i: number; o: Outfit; key: string; at: V3; fo: FrontOpts; scale?: number; blob?: boolean; roll?: number };
+type Fig = { i: number; o: Outfit; key: string; at: V3; fo: FrontOpts; scale?: number; blob?: boolean; roll?: number; /** world points the hands hold (props stay in the hand) */ grab?: V3[] };
 const put = (cam: CamInfo, out: Stage, t: number, g: Fig) => {
   const [x, y, z] = g.at, sc = g.scale ?? 1;
   const fo: FrontOpts = { blink: lidAt(t, g.i), ...g.fo };
+  if (g.grab) fo.reach = g.grab.map((w): [number, number] => {
+    const r = cam.right, rl = Math.hypot(r.x, r.z) || 1, rx = r.x / rl, rz = r.z / rl, dep = (px: number, pz: number) => (px - cam.pos.x) * rz - (pz - cam.pos.z) * rx;
+    const k = dep(x, z) / (dep(w[0], w[2]) || 1), X = cam.pos.x + (w[0] - cam.pos.x) * k, Y = cam.pos.y + (w[1] - cam.pos.y) * k, Z = cam.pos.z + (w[2] - cam.pos.z) * k;
+    return [Math.round((300 + ((X - x) * rx + (Z - z) * rz) / (SU * sc)) / 3) * 3, Math.round((975 - (Y - y) / (SU * sc)) / 3) * 3];
+  });
   const pl = person(cam, { i: g.i, o: g.o, okey: g.key }, x, y, z, { side: false, mirror: false }, fo, {}, sc);
   if (g.roll !== undefined) pl.roll = g.roll;
   out.places.push(pl);
@@ -271,11 +276,11 @@ const thought = (draw: (p: Pen) => void) => (p: Pen) => {
 /** THE PIGEON, side view facing right on a 400 x 320 canvas (feet at y 300).
  *  pose: stand | peck (head down at the front) | up (chest out) | tilt (head cocked); eye: open | wink | shock | angry | sad | half;
  *  jacket: the canvas harness Skinner strapped them in; pilot: leather cap + goggles; flap: wing lift 0..1 */
-type PigO = { pose?: "stand" | "peck" | "up" | "tilt"; eye?: "open" | "wink" | "shock" | "angry" | "sad" | "half"; jacket?: boolean; pilot?: boolean; flap?: number; c?: number };
+type PigO = { pose?: "stand" | "peck" | "jab" | "up" | "tilt"; eye?: "open" | "wink" | "shock" | "angry" | "sad" | "half"; jacket?: boolean; pilot?: boolean; flap?: number; c?: number };
 const PIGC = [["#9aa4b4", "#7a8496", "#5a6476"], ["#b8bcc8", "#9aa0b0", "#6a7080"], ["#8a8a98", "#6e6e7e", "#4e4e5e"], ["#e8e4dc", "#c8c2b8", "#9a948a"]];
 const pigeon = (o: PigO) => (p: Pen) => {
   const [body, wing, dark] = PIGC[o.c ?? 0], pose = o.pose ?? "stand";
-  const hx = pose === "peck" ? 318 : pose === "up" ? 262 : 270, hy = pose === "peck" ? 196 : pose === "up" ? 74 : 92;
+  const hx = pose === "peck" ? 318 : pose === "jab" ? 326 : pose === "up" ? 262 : 270, hy = pose === "peck" ? 196 : pose === "jab" ? 124 : pose === "up" ? 74 : 92;
   // legs + feet
   for (const x of [178, 206]) { p.stroke([[x, 240], [x + 4, 296]], 9, "#d86a7a"); p.stroke([[x - 14, 298], [x + 24, 298]], 8, "#d86a7a"); }
   // tail
@@ -360,6 +365,8 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
   };
   const peckAt = (rate: number, i = 0) => ((t * rate + hsh(i, 2)) % 1) < 0.45;
   const pecker = (key: string, at: V3, sz: number, rate: number, i: number, o: PigO = {}, mirror = false) => bird(key, at, sz, { ...o, pose: peckAt(rate, i) ? "peck" : (o.pose ?? "stand") }, mirror);
+  /** pecking at an upright picture: the head darts forward, level with the target */
+  const jabber = (key: string, at: V3, sz: number, rate: number, i: number, o: PigO = {}, mirror = false) => bird(key, at, sz, { ...o, pose: peckAt(rate, i) ? "jab" : (o.pose ?? "stand") }, mirror);
   const rays = (xs: number[], base: V3, h = 4.2) => { for (const x of xs) card(out, "ray", 256, 1000, ray, [base[0] + x, base[1] + h / 2, base[2]], 1.6, h, { soft: true, rot: 0.32 }); };
   const flock = (c: V3, n: number, r: number) => { for (let i = 0; i < n; i++) { const a = t * (0.5 + 0.2 * hsh(i, 1)) + i * 2.1; card(out, `fly${Math.floor(t * 8 + i) % 2}${i % 3}`, 300, 200, flyer(Math.floor(t * 8 + i), i % 3), [c[0] + r * Math.cos(a), c[1] + 2 * Math.sin(a * 1.7 + i), c[2] + r * 0.4 * Math.sin(a)], Math.sin(a) > 0 ? -0.9 : 0.9, 0.6); } };
 
@@ -394,8 +401,8 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       // the mill-top lab: sun shafts, an assistant at the bench, Skinner strides in; on "idea" a bulb; holds up a bird
       rays([-4.25, 0, 4.25], Lb(0, 0, 5.4));
       const u = smooth((t - 9.7) / 1.6), x = lerp(-2.6, -0.3, u), z = lerp(-0.4, 0.9, u);
-      P({ i: 1, o: SKIN, key: "skin", at: Lb(x, 0, z), fo: t < 11.3 ? { mode: "stroll", phase: walk(1.2), expr: "stern" } : stand(ex<Expr>(t, [0, "neutral"], [T_IDEA, "grin"], [T_BIRD, "proud"]), { prop: t >= T_BIRD - 0.3 ? "handUp" : "point" }) });
-      if (t >= T_BIRD - 0.3) bird("held", Lb(x + 0.22, 1.86, z - 0.05), 0.32, { pose: "up", c: 0 });
+      P({ i: 1, o: SKIN, key: "skin", at: Lb(x, 0, z), fo: t < 11.3 ? { mode: "stroll", phase: walk(1.2), expr: "stern" } : stand(ex<Expr>(t, [0, "neutral"], [T_IDEA, "grin"], [T_BIRD, "proud"]), { prop: t >= T_BIRD - 0.3 ? null : "point" }), grab: t >= T_BIRD - 0.3 ? [Lb(x - 0.32, 1.72, z - 0.05)] : undefined });
+      if (t >= T_BIRD - 0.3) bird("held", Lb(x - 0.32, 1.74, z - 0.05), 0.32, { pose: "up", c: 0 });
       icon("bulb", 300, 260, bulb, Lb(x, 2.55, z), T_IDEA, 0.5, 0.43);
       P({ i: 2, o: ASSIST, key: "asst", at: Lb(2.4, 0, 3.4), fo: { mode: "stand", expr: "neutral", prop: "paper" } });
       veh("cone", "#8a9098", Lb(2.6, 0.92, 2.3));
@@ -406,8 +413,8 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     case 5: {
       // close on the training box: the bird pecks the ship picture; each good peck drops grain into the tray
       const pecks = Math.max(0, Math.floor((t - 14.3) * 3));
-      card(out, `tpic${Math.min(12, pecks)}`, 500, 320, screenPic(0, Math.min(12, pecks)), Lb(0.12, 1.3, 2.235), 0.8, 0.5, { yaw: Math.PI });
-      pecker("tb", Lb(0.08, 0.92, 1.95), 0.34, 3, 4, { eye: t > T_GRAIN ? "open" : "half" }, true);
+      card(out, `tpic${Math.min(12, pecks)}`, 500, 320, screenPic(0, Math.min(12, pecks)), Lb(0.12, 1.23, 2.235), 0.8, 0.5, { yaw: Math.PI });
+      jabber("tb", Lb(-0.12, 0.92, 1.95), 0.38, 3, 4, { eye: t > T_GRAIN ? "open" : "half" }, true);
       if (t > T_GRAIN - 0.1) for (let i = 0; i < 6; i++) { const a = ((t - T_GRAIN) * 1.6 + i / 6) % 1; card(out, "grain", 160, 100, grain, Lb(0.88, 1.05 - 0.12 * a, 2.0), 0.12, 0.08, { rot: i }); }
       P({ i: 1, o: SKIN, key: "skin", at: Lb(-2.2, 0, 2.9), fo: stand(ex<Expr>(t, [0, "neutral"], [T_PECK, "grin"]), { prop: "paper" }) });
       break;
@@ -428,8 +435,8 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       const ins = [27.3, 27.9, 28.5], zs = [-0.25, 0.1, 0.42];
       for (let k = 0; k < 3; k++) if (t >= ins[k]) { const lz = zs[k]; pecker(`c${k}`, Lb(2.6 + 0.05 * Math.cos(cy) + lz * Math.sin(cy), 1.34, 2.3 - 0.05 * Math.sin(cy) + lz * Math.cos(cy)), 0.26, t > T_PECKED ? 3 : 0, k, { jacket: true, c: k }); }
       const holding = t < 28.6;
-      P({ i: 1, o: SKIN, key: "skin", at: Lb(1.7, 0, 3.3), fo: stand(ex<Expr>(t, [0, "smile"], [T_PECKED, "grin"], [T_TURNED, "laugh"]), { prop: holding ? "handUp" : "point" }) });
-      if (holding) bird("hold", Lb(1.92, 1.82, 3.15), 0.28, { pose: "tilt", c: Math.max(0, Math.min(2, Math.floor((t - 26.7) / 0.6))) });
+      P({ i: 1, o: SKIN, key: "skin", at: Lb(1.95, 0.78, 3.35), blob: false, fo: stand(ex<Expr>(t, [0, "smile"], [T_PECKED, "grin"], [T_TURNED, "laugh"]), { prop: holding ? null : "handUp" }), grab: holding ? [Lb(1.6, 2.42, 3.15)] : undefined });
+      if (holding) bird("hold", Lb(1.6, 2.44, 3.15), 0.28, { pose: "tilt", c: Math.max(0, Math.min(2, Math.floor((t - 26.7) / 0.6))) });
       rays([0.0, 4.25], Lb(0, 0, 5.4));
       break;
     }
@@ -457,14 +464,14 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       // Washington: five top scientists behind the long table; Skinner walks in carrying the box
       for (let k = 0; k < 5; k++) P({ i: 10 + k, o: SCI[k], key: `sci${k}`, at: Rm(-2.8 + 1.4 * k, 0.1, 4.6), blob: false, fo: { mode: "sit", expr: ex<Expr>(t, [0, k % 2 ? "neutral" : "stern"], [42.6, k === 2 ? "smile" : "stern"]) } });
       const u = smooth((t - 38.9) / 3.4), x = lerp(3.3, 0.95, u), z = lerp(-0.4, 1.4, u);
-      P({ i: 1, o: SKINS, key: "skinSuit", at: Rm(x, 0, z), fo: u < 1 ? { mode: "stroll", phase: walk(1.2), expr: "smile", prop: "plate" } : stand("proud", { prop: "point" }) });
-      if (u < 1) card(out, "box", 500, 360, boxCard, Rm(x, 1.3, z - 0.12), 0.5, 0.36); else { card(out, "box", 500, 360, boxCard, Rm(0, 1.13, 1.75), 0.5, 0.36); bird("rbx", Rm(0.05, 1.0, 1.7), 0.18, { c: 1 }); }
+      P({ i: 1, o: SKINS, key: "skinSuit", at: Rm(x, 0, z), fo: u < 1 ? { mode: "stroll", phase: walk(1.2), expr: "smile" } : stand("proud", { prop: "point" }), grab: u < 1 ? [Rm(x - 0.22, 0.86, z - 0.12), Rm(x + 0.22, 0.86, z - 0.12)] : undefined });
+      if (u < 1) card(out, "box", 500, 360, boxCard, Rm(x, 0.95, z - 0.12), 0.5, 0.36); else { card(out, "box", 500, 360, boxCard, Rm(0, 1.13, 1.75), 0.5, 0.36); bird("rbx", Rm(0.05, 1.0, 1.7), 0.18, { c: 1 }); }
       break;
     }
     case 11: {
       // close: the bird hits the target dead centre, peck after peck; then the scientists: smirks... and a laugh
-      card(out, `rpic${Math.min(10, Math.max(0, Math.floor((t - 44.2) * 4)))}`, 500, 320, screenPic(0, Math.min(10, Math.max(0, Math.floor((t - 44.2) * 4))), true), Rm(0.0, 1.3, 2.02), 0.62, 0.4, { yaw: Math.PI });
-      pecker("rbx", Rm(0.2, 0.95, 1.85), 0.3, 3.4, 5, { eye: t > T_PERF ? "open" : "half" }, true);
+      card(out, `rpic${Math.min(10, Math.max(0, Math.floor((t - 44.2) * 4)))}`, 500, 320, screenPic(0, Math.min(10, Math.max(0, Math.floor((t - 44.2) * 4))), true), Rm(0.0, 1.21, 2.02), 0.62, 0.4, { yaw: Math.PI });
+      jabber("rbx", Rm(-0.2, 0.95, 1.85), 0.32, 3.4, 5, { eye: t > T_PERF ? "open" : "half" }, true);
       for (let k = 0; k < 5; k++) P({ i: 10 + k, o: SCI[k], key: `sci${k}`, at: Rm(-2.8 + 1.4 * k, 0.1, 4.6), blob: false, fo: { mode: "sit", expr: ex<Expr>(t, [0, "neutral"], [45.6 + 0.1 * k, k % 2 ? "smile_closed" : "grin"], [T_SERIOUS, k === 1 ? "smile_closed" : "laugh"]), tilt: t > T_SERIOUS ? 0.06 * Math.sin(t * 14 + k) : 0 } });
       break;
     }
@@ -494,7 +501,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     }
     case 15: {
       // 1953: a blinking electronic box rolls in; the three pigeons on the table watch it go by, then droop
-      const u = smooth((t - 60.4) / 1.4), x = lerp(4.5, 1.25, u);
+      const u = smooth((t - 60.4) / 1.4), x = lerp(4.5, 0.95, u);
       veh("elec", "#8a929a", Lb(x, 0, 0.6), 0);
       for (let k = 0; k < 6; k++) if (((t * 3 + k * 0.37) % 1) < 0.55) card(out, `led${k % 3}`, 64, 64, glowDot(["#ff5a4a", "#6aff8a", "#ffd04a"][k % 3]), Lb(x - 0.3 + 0.12 * (k % 6), 1.62, 0.29), 0.09, 0.09, { soft: true });
       for (let k = 0; k < 3; k++) bird(`w${k}`, Lb(-0.7 + 0.5 * k, 0.92, 1.7), 0.32, { c: k, eye: ex<string>(t, [0, "open"], [T_ELEC, "shock"], [T_CAUGHT, "sad"]) as PigO["eye"], pose: t > T_CAUGHT ? "stand" : "up" }, k === 2);

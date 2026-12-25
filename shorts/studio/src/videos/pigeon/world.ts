@@ -203,7 +203,7 @@ export class World {
       bx(lb, wood, 6.5, 2.0, 3.8, 6.98, 2.06, 5.6); for (let k = 0; k < 5; k++) lb.add(new THREE.CylinderGeometry(0.11, 0.11, 0.3, 10).translate(6.75, 2.21, 4.0 + k * 0.36), col(k % 2 ? "#d8b860" : "#c89a48"));
       bx(lb, wood, 6.5, 1.2, 3.8, 6.98, 1.26, 5.6); for (let k = 0; k < 3; k++) bx(lb, col(["#8a2a2a", "#2a4a6a", "#5a6a2a"][k]), 6.6, 1.26, 4.1 + k * 0.5, 6.95, 1.7, 4.4 + k * 0.5);
       // a stool, a coat stand
-      lb.add(new THREE.CylinderGeometry(0.25, 0.25, 0.06, 14).translate(-0.4, 0.68, 0.8), wood); for (let k = 0; k < 3; k++) lb.add(new THREE.CylinderGeometry(0.025, 0.03, 0.68, 6).translate(-0.4 + 0.17 * Math.cos(k * 2.1), 0.34, 0.8 + 0.17 * Math.sin(k * 2.1)), woodD);
+      lb.add(new THREE.CylinderGeometry(0.25, 0.25, 0.06, 14).translate(-1.7, 0.68, 1.1), wood); for (let k = 0; k < 3; k++) lb.add(new THREE.CylinderGeometry(0.025, 0.03, 0.68, 6).translate(-1.7 + 0.17 * Math.cos(k * 2.1), 0.34, 1.1 + 0.17 * Math.sin(k * 2.1)), woodD);
       lb.add(new THREE.CylinderGeometry(0.04, 0.05, 1.9, 8).translate(6.2, 0.95, -5), woodD); lb.add(new THREE.SphereGeometry(0.3, 10, 8).scale(0.8, 1.4, 0.6).translate(6.2, 1.55, -5), col("#2a2a34"));
     }
     lw.build(Lg, false); lb.build(Lg);

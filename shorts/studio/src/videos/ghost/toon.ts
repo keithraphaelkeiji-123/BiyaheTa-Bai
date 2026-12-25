@@ -500,6 +500,8 @@ const BUILD: Record<Build, { a: number; torso: number; legs: number; tw: number 
 export type FrontOpts = {
   phase?: number; expr?: Expr; mode?: "march" | "stroll" | "stand" | "sit" | "fall" | "dance"; look?: number; blink?: boolean | number; lift?: number;
   prop?: Prop; tilt?: number; headTilt?: number; wave?: number;
+  /** hands that really hold something: up to two points in card units (cast.ts works them out from Fig.grab) */
+  reach?: P2[];
   /** canvas angle the key light comes FROM (painted crescent + thick outline side) */
   light?: number; facing?: -1 | 0 | 1; seed?: number;
 };
@@ -535,7 +537,8 @@ const PROP_DRAW: Record<string, PD> = {
   wrench: (p, hx, hy, u) => { p.band([[hx, hy + 8 * u], [hx + 18 * u, hy - 40 * u]], "#9aa1aa", 5 * u, 1.4 * u, "round"); p.ell(hx + 20 * u, hy - 44 * u, 8 * u, 8 * u, "#9aa1aa", 1.6 * u); p.dot(hx + 22 * u, hy - 49 * u, 3.4 * u, "#6a707a"); },
   wrenchUp: (p, hx, hy, u) => { p.band([[hx, hy + 8 * u], [hx + 10 * u, hy - 46 * u]], "#9aa1aa", 6 * u, 1.4 * u, "round"); p.ell(hx + 11 * u, hy - 52 * u, 10 * u, 10 * u, "#9aa1aa", 1.8 * u); p.dot(hx + 14 * u, hy - 58 * u, 4.4 * u, "#6a707a"); },
   cup: (p, hx, hy, u) => { p.poly([[hx - 10 * u, hy - 20 * u], [hx + 10 * u, hy - 20 * u], [hx + 8 * u, hy + 4 * u], [hx - 8 * u, hy + 4 * u]], "#b9c0c8", 1.8 * u); p.ell(hx, hy - 20 * u, 10 * u, 3.5 * u, "#5c2c10", 1.2 * u); },
-  brushUp: (p, hx, hy, u) => { p.band([[hx, hy + 8 * u], [hx + 6 * u, hy - 40 * u]], "#a8724a", 5 * u, 1.4 * u, "round"); p.poly([[hx - 6 * u, hy - 40 * u], [hx + 18 * u, hy - 43 * u], [hx + 20 * u, hy - 64 * u], [hx - 4 * u, hy - 62 * u]], "#6e3d1e", 1.8 * u); p.ell(hx + 14 * u, hy - 30 * u, 3 * u, 5 * u, "#6e3d1e", 1 * u); },
+  /** a painter's brush: slim handle, tin ferrule, wet bristles */
+  brushUp: (p, hx, hy, u) => { p.band([[hx + 5 * u, hy + 16 * u], [hx - 5 * u, hy - 20 * u]], "#c8803a", 4 * u, 1.4 * u, "round"); p.band([[hx - 5 * u, hy - 20 * u], [hx - 7.5 * u, hy - 28 * u]], "#c9ccd2", 5.5 * u, 1.4 * u, "round"); p.poly([[hx - 11.5 * u, hy - 27 * u], [hx - 4.5 * u, hy - 29 * u], [hx - 11 * u, hy - 43 * u]], "#f4f1ea", 1.6 * u); },
   gavelUp: (p, hx, hy, u) => { p.band([[hx, hy + 8 * u], [hx + 4 * u, hy - 40 * u]], "#7a4a2a", 5 * u, 1.4 * u, "round"); p.poly([[hx - 14 * u, hy - 40 * u], [hx + 22 * u, hy - 44 * u], [hx + 23 * u, hy - 58 * u], [hx - 13 * u, hy - 54 * u]], "#5a3420", 1.8 * u); },
   gavelDown: (p, hx, hy, u) => { p.band([[hx, hy], [hx + 34 * u, hy + 6 * u]], "#7a4a2a", 5 * u, 1.4 * u, "round"); p.poly([[hx + 30 * u, hy - 12 * u], [hx + 44 * u, hy - 12 * u], [hx + 44 * u, hy + 24 * u], [hx + 30 * u, hy + 24 * u]], "#5a3420", 1.8 * u); },
   bomb: (p, hx, hy, u) => { p.ell(hx + 4 * u, hy - 10 * u, 16 * u, 16 * u, "#1f2128", 2 * u); p.stroke([[hx + 14 * u, hy - 24 * u], [hx + 20 * u, hy - 36 * u], [hx + 26 * u, hy - 40 * u]], 2.4 * u, "#c9b48a"); p.ell(hx + 27 * u, hy - 42 * u, 5 * u, 5 * u, "#ffd24a", 1 * u); p.ell(hx - 2 * u, hy - 16 * u, 4 * u, 3 * u, "#5a5f6a", 0); },
@@ -677,6 +680,14 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
       arms.push({ pts: [S, E, Hd], front: true });
     } else arms.push({ pts: hang(1, sw), front: false });
   }
+  let used = 0;
+  for (const g of opts.reach ?? []) {
+    const Q = A ? rotAbout(g, -rad(A), [300, hipY]) : g, side = used ? -used : Q[0] >= tcx ? 1 : -1, S = sh(side), dx = Q[0] - S[0], dy = Q[1] - S[1];
+    const L = Math.hypot(dx, dy), k = Math.min(1, (1.7 * HH) / Math.max(1, L)), H2: P2 = [S[0] + dx * k, S[1] + dy * k], bend = Math.max(0.08 * HH, 0.5 * (0.95 * HH - L));
+    arms[side > 0 ? 1 : 0] = { pts: [S, [(S[0] + H2[0]) / 2 + side * 0.4 * bend, (S[1] + H2[1]) / 2 + bend], H2], front: true };
+    if (!used && opts.reach!.length === 1 && pn && ONE_HAND.has(pn) && side < 0) arms[1] = { pts: hang(1, 0), front: false }; // the prop moves over to the reaching hand
+    used = side;
+  }
   const drawArm = (a: Arm) => { p.stroke(curve(a.pts[0], a.pts[1], a.pts[2]), 5.2 * u, armCol); p.dot(a.pts[2][0], a.pts[2][1], 5.5 * u); };
   // behind the body: rifle, sword, arms
   if (rifle) {
@@ -767,6 +778,8 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
   hatOn(p, o, hp, H, 300, hc, light, seed, facing, false);
   const brim = !!o.hat && o.hat !== "hair" && o.hat !== "long" && o.hat !== "bonnet" && o.hat !== "cap";
   faceFront(p, 300, hc, W, expr, facing, look, lid, brim, skin, o.moustache, o.build === "stout");
+  // hands raised to the face go in front of it
+  if (opts.reach) { p.rot = A ? [rad(A), 300, hipY] : null; for (const a of arms) if (a.front && a.pts[2][1] < chin) { drawArm(a); if (pn && PROP_DRAW[pn]) PROP_DRAW[pn](p, a.pts[2][0], a.pts[2][1], u, W, HH, tcx); } }
   p.rot = null;
 };
 

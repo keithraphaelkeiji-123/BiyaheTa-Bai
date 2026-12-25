@@ -62,8 +62,8 @@ const vehicle = (kind: Kind, paint: string) => {
   bx(b, body, -0.65, 0.6, 0.9, 0.65, 1.0, 1.75); // the bonnet
   bx(b, brass, -0.55, 0.55, 1.75, 0.55, 1.25, 1.85); bx(b, col("#5a4a3a"), -0.45, 0.65, 1.86, 0.45, 1.15, 1.87); // radiator
   for (const z of [-0.95, 0.25]) { bx(b, leather, -0.68, 0.95, z - 0.4, 0.68, 1.05, z + 0.25); bx(b, leather, -0.68, 1.05, z - 0.45, 0.68, 1.6, z - 0.3); } // two benches
-  b.add(new THREE.CylinderGeometry(0.03, 0.03, 0.7, 6).rotateX(-0.6).translate(-0.35, 1.35, 0.75), dark); // steering column (right-hand drive)
-  b.add(new THREE.TorusGeometry(0.2, 0.025, 6, 18).rotateX(Math.PI / 2 - 0.6).translate(-0.35, 1.62, 0.58), dark);
+  b.add(new THREE.CylinderGeometry(0.03, 0.03, 0.7, 6).rotateX(-0.6).translate(-0.35, 1.1, 0.88), dark); // steering column (right-hand drive)
+  b.add(new THREE.TorusGeometry(0.2, 0.025, 6, 18).rotateX(Math.PI / 2 - 0.6).translate(-0.35, 1.37, 0.71), dark);
   for (const s2 of [-1, 1]) { b.add(new THREE.CylinderGeometry(0.1, 0.12, 0.2, 10).rotateX(Math.PI / 2).translate(s2 * 0.6, 1.2, 1.8), brass); bx(b, dark, s2 * 0.82 - 0.04, 0.6, -1.6, s2 * 0.82 + 0.04, 0.66, 1.4); } // lamps + running boards
   for (const z of [-1.15, 1.2]) for (const s2 of [-1, 1]) {
     b.add(new THREE.TorusGeometry(0.42, 0.06, 8, 24).rotateY(Math.PI / 2).translate(s2 * 0.82, 0.45, z), dark);
@@ -168,7 +168,8 @@ export class World {
       for (let k = 0; k < 10; k++) rb.add(new THREE.SphereGeometry(50 + 12 * (k % 3), 16, 10, 0, Math.PI * 2, 0, Math.PI / 2).scale(1.8, 0.35, 1).translate(-300 + k * 90, 0, (k % 2 ? 1 : -1) * (150 + (k % 3) * 30)), col(["#a8a45a", "#9aa05a", "#b4a862"][k % 3]));
       // the orchard (x 160..190, z 6..18): rows of apple trees with red apples
       for (let i = 0; i < 4; i++) for (let j = 0; j < 3; j++) { const x = 161 + i * 7.5 + (j % 2) * 2, z = 7.2 + j * 5; tree(rb, x, z, 1.0, "#5a8a34");
-        for (let k = 0; k < 9; k++) rb.add(new THREE.SphereGeometry(0.11, 8, 6).translate(x + 1.4 * Math.cos(k * 2.4), 2.4 + 0.9 * Math.sin(k * 1.7) + 0.2 * (k % 3), z - 0.9 + 0.5 * Math.sin(k * 1.3)), col(k % 3 ? "#c8302a" : "#a8b02a")); }
+        for (let k = 0; k < 12; k++) { const [bx0, by0, bz0, br] = [[0, 2.9, 0, 1.24], [0.8, 2.5, 0.2, 0.9], [-0.7, 2.6, -0.3, 0.85]][k % 3], a = Math.sin(k * 2.7) * 1.1, e = -0.35 + 0.5 * Math.sin(k * 1.9); // apples hang on the leaves
+          rb.add(new THREE.SphereGeometry(0.11, 8, 6).translate(x + bx0 + br * Math.sin(a) * Math.cos(e), by0 + br * Math.sin(e), z + bz0 - br * Math.cos(a) * Math.cos(e)), col(k % 4 ? "#c8302a" : "#a8b02a")); } }
       for (let k = 0; k < 7; k++) rb.add(new THREE.SphereGeometry(0.1, 8, 6).translate(169 + k * 0.5, 0.08, 7.8 - 0.4 * (k % 3)), col(k % 2 ? "#8a5a2a" : "#7a6a2a")); // rotten windfalls
       // the wheat field (x 200..330, z 5..32): low golden blocks striped like stalks, a track of trampled wheat at z 9
       const wheat = lam("wheat", () => { const t = ctex("wheatTex", 256, 128, (g, r) => { g.fillStyle = "#e0b850"; g.fillRect(0, 0, 256, 128); for (let i = 0; i < 400; i++) { g.strokeStyle = r() > 0.5 ? "#c8983a" : "#f4d878"; g.lineWidth = 2; const x = r() * 256; g.beginPath(); g.moveTo(x, 128); g.lineTo(x + (r() - 0.5) * 10, r() * 30); g.stroke(); } }); t.wrapS = t.wrapT = THREE.RepeatWrapping; return { map: t }; });
@@ -178,7 +179,7 @@ export class World {
       rb.add(new THREE.CylinderGeometry(0.75, 0.8, 0.9, 16, 1, true).translate(100, 0.45, -5.2), lam("wellStone", () => ({ map: stoneHD("wellStoneHD", ["#b8b0a0", "#a8a090", "#c8c0b0", "#9a9284"], "#8a8274"), side: THREE.DoubleSide })));
       rb.add(new THREE.CylinderGeometry(0.7, 0.7, 0.05, 16).translate(100, 0.75, -5.2), col("#3a5a7a"));
       for (const dx of [-0.75, 0.75]) bx(rb, woodD, 100 + dx - 0.06, 0.9, -5.26, 100 + dx + 0.06, 2.4, -5.14);
-      rb.add(quad(V(99.1, 2.3, -5.9), V(100.9, 2.3, -5.9), V(100.9, 2.8, -5.2), V(99.1, 2.8, -5.2)), col("#8a4a32")); rb.add(quad(V(100.9, 2.3, -4.5), V(99.1, 2.3, -4.5), V(99.1, 2.8, -5.2), V(100.9, 2.8, -5.2)), col("#8a4a32"));
+      rb.add(quad(V(99.1, 2.3, -5.9), V(100.9, 2.3, -5.9), V(100.9, 2.8, -5.2), V(99.1, 2.8, -5.2)), col("#8a4a32")); rb.add(quad(V(100.9, 2.3, -4.5), V(99.1, 2.3, -4.5), V(99.1, 2.8, -5.2), V(100.9, 2.8, -5.2)), col("#8a4a32")); rb.add(quad(V(100.9, 2.3, -5.9), V(99.1, 2.3, -5.9), V(99.1, 2.8, -5.2), V(100.9, 2.8, -5.2)), col("#7a4028")); rb.add(quad(V(99.1, 2.3, -4.5), V(100.9, 2.3, -4.5), V(100.9, 2.8, -5.2), V(99.1, 2.8, -5.2)), col("#7a4028")); // the roof seen from below
       rb.add(new THREE.CylinderGeometry(0.05, 0.05, 1.6, 8).rotateZ(Math.PI / 2).translate(100, 1.9, -5.2), woodD);
       rb.add(new THREE.CylinderGeometry(0.17, 0.14, 0.3, 10).translate(100.95, 1.05, -4.5), col("#7a7a82")); // bucket on the rim
       rb.add(new THREE.CylinderGeometry(0.38, 0.38, 1.0, 14).translate(101.7, 0.5, -3.9), col("#8a5a32")); for (const y of [0.2, 0.8]) rb.add(new THREE.TorusGeometry(0.385, 0.025, 6, 16).rotateX(Math.PI / 2).translate(101.7, y, -3.9), col("#3a3a42"));
@@ -294,7 +295,7 @@ export class World {
       bx(bb, col("#f8f8f4"), -0.08, 0.005, -3.6, 0.08, 0.02, 3.6);
     }
     bb.build(Bg);
-    { const m = new THREE.Mesh(new THREE.PlaneGeometry(3.6, 0.72), new THREE.MeshLambertMaterial({ map: signTex("bosSign", "BOSTON 1905", "", "#f4ead0", "#8a1e2e"), side: THREE.DoubleSide })); m.position.set(20, 4.4, 0); m.rotation.y = -Math.PI / 2; Bg.add(m); const rp = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.05, 10), new THREE.MeshLambertMaterial({ color: "#5a4a3a" })); rp.position.set(20.06, 4.74, 0); Bg.add(rp); }
+    { const m = new THREE.Mesh(new THREE.PlaneGeometry(3.6, 0.72), new THREE.MeshLambertMaterial({ map: signTex("bosSign", "BOSTON 1905", "", "#f4ead0", "#8a1e2e"), side: THREE.DoubleSide })); m.position.set(27, 4.6, -0.7); m.rotation.y = -Math.PI / 2; Bg.add(m); const rp = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.05, 10), new THREE.MeshLambertMaterial({ color: "#5a4a3a" })); rp.position.set(27.06, 4.94, 0); Bg.add(rp); }
     Bg.position.set(...BOSTON); R.add(Bg);
 
     // ---- night sky: stars ----

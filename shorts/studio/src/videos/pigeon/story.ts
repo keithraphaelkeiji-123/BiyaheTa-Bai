@@ -118,7 +118,7 @@ const S4 = (f: number) => crane(f, 290, 130, Lb(5.2, 4.4, -5.6), Lb(-0.5, 1.2, 1
 // 5 close and low on the training box: the pigeon pecks the ship picture
 const S5 = (f: number) => dolly(Lb(0.15, 1.4, -0.3), Lb(0.0, 1.3, 2.0), pushK(f, 420, 0.004), { fov: 50, roll: 0.03 });
 // 6 outside: from the riverbank, crane up the mill wall to the lit top-floor window
-const S6 = (f: number) => crane(f, 570, 220, Mi(-3, 3.0, -30), Mi(3, 13, 0), Mi(1.0, 17.8, -7), Mi(2, 18.6, 0), 62, 46);
+const S6 = (f: number) => crane(f, 570, 220, Mi(-3, 3.0, -34), Mi(10.5, 14, 0), Mi(1.0, 17.8, -7), Mi(2, 18.6, 0), 62, 46);
 // 7 the bench: the nose cone open; Skinner slots the birds in (over the shoulder of the cone)
 const S7 = (f: number) => dolly(Lb(4.4, 1.75, -0.6), Lb(2.5, 1.45, 2.4), pushK(f, 800, 0.003), { fov: 46, roll: -0.03 });
 // 8 the vote: track across the three pigeons
@@ -128,7 +128,7 @@ const S9 = (f: number) => dolly(Lb(-2.05, 1.05, -0.7), Lb(-2.42, 1.0, 1.9), push
 // 10 the committee room: high wide from the door, push toward the table
 const S10 = (f: number) => crane(f, 1175, 145, Rm(4.5, 3.6, -4.5), Rm(0, 1.2, 3.4), Rm(2.4, 2.2, -2.0), Rm(0, 1.3, 3.2), 54, 50);
 // 11 close: over the box at the scientists
-const S11 = (f: number) => run([{ f: 1320, s: () => ({ pos: Rm(0.5, 1.25, 0.4), look: Rm(0.0, 1.15, 1.7), fov: 44 }) },
+const S11 = (f: number) => run([{ f: 1320, s: () => ({ pos: Rm(0.5, 1.25, 0.4), look: Rm(0.0, 1.15, 1.7), fov: 50 }) },
   { f: 1368, dur: 16, s: () => ({ pos: Rm(0.4, 1.6, -0.6), look: Rm(-0.2, 1.2, 4.4), fov: 56 }) }], f);
 // 12 macro top-down: the folder and the stamp
 const S12 = (f: number) => dolly(Rm(0.08, 2.95, 2.75), Rm(0, 0.8, 3.42), pushK(f, 1410, 0.0012), { fov: 46 });

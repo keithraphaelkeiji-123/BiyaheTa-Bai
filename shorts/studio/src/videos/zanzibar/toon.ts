@@ -555,6 +555,8 @@ const BUILD: Record<Build, { a: number; torso: number; legs: number; tw: number 
 export type FrontOpts = {
   phase?: number; expr?: Expr; mode?: "march" | "stroll" | "stand" | "sit" | "fall" | "dance"; look?: number; blink?: boolean | number; lift?: number;
   prop?: Prop; tilt?: number; headTilt?: number; wave?: number;
+  /** hands that really hold something: up to two points in card units (cast.ts works them out from Fig.grab) */
+  reach?: P2[];
   /** canvas angle the key light comes FROM (painted crescent + thick outline side) */
   light?: number; facing?: -1 | 0 | 1; seed?: number;
 };
@@ -734,6 +736,14 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
       arms.push({ pts: [S, E, Hd], front: true });
     } else arms.push({ pts: hang(1, sw), front: false });
   }
+  let used = 0;
+  for (const g of opts.reach ?? []) {
+    const Q = A ? rotAbout(g, -rad(A), [300, hipY]) : g, side = used ? -used : Q[0] >= tcx ? 1 : -1, S = sh(side), dx = Q[0] - S[0], dy = Q[1] - S[1];
+    const L = Math.hypot(dx, dy), k = Math.min(1, (1.7 * HH) / Math.max(1, L)), H2: P2 = [S[0] + dx * k, S[1] + dy * k], bend = Math.max(0.08 * HH, 0.5 * (0.95 * HH - L));
+    arms[side > 0 ? 1 : 0] = { pts: [S, [(S[0] + H2[0]) / 2 + side * 0.4 * bend, (S[1] + H2[1]) / 2 + bend], H2], front: true };
+    if (!used && opts.reach!.length === 1 && pn && ONE_HAND.has(pn) && side < 0) arms[1] = { pts: hang(1, 0), front: false }; // the prop moves over to the reaching hand
+    used = side;
+  }
   const drawArm = (a: Arm) => { p.stroke(curve(a.pts[0], a.pts[1], a.pts[2]), 5.2 * u, armCol); p.dot(a.pts[2][0], a.pts[2][1], 5.5 * u); };
   // behind the body: rifle, sword, arms
   if (rifle) {
@@ -825,6 +835,8 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
   hatOn(p, o, hp, H, 300, hc, light, seed, facing, false);
   const brim = !!o.hat && o.hat !== "hair" && o.hat !== "long" && o.hat !== "bonnet" && o.hat !== "cap";
   faceFront(p, 300, hc, W, expr, facing, look, lid, brim, skin, o.moustache, o.build === "stout");
+  // hands raised to the face go in front of it
+  if (opts.reach) { p.rot = A ? [rad(A), 300, hipY] : null; for (const a of arms) if (a.front && a.pts[2][1] < chin) { drawArm(a); if (pn && PROP_DRAW[pn]) PROP_DRAW[pn](p, a.pts[2][0], a.pts[2][1], u, W, HH, tcx); } }
   p.rot = null;
 };
 

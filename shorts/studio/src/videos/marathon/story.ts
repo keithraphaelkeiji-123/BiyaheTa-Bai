@@ -160,7 +160,7 @@ const S16 = (f: number) => crane(f, 1560, 80, St(2.6, 0.5, -2.8), St(-0.6, 1.5, 
 // 17 the night office: low across the desk at Sullivan and the rule book
 const S17 = (f: number) => dolly(Of(0.4, 1.5, 0.9), Of(-0.12, 1.4, 3.8), pushK(f, 1640, 0.0012), { fov: 48, roll: 0.03 });
 // 18 top-down on the blank pages, then pull up to his shrug
-const S18 = (f: number) => run([{ f: 1735, s: () => ({ pos: Of(0.05, 2.15, 2.75), look: Of(0, 0.9, 3.2), fov: 44 }) },
+const S18 = (f: number) => run([{ f: 1735, s: () => ({ pos: Of(0.05, 2.15, 2.75), look: Of(0.03, 0.9, 3.12), fov: 49 }) },
   { f: 1775, cut: true, s: () => ({ pos: Of(-0.6, 1.5, 1.0), look: Of(0, 1.4, 3.8), fov: 48 }) }], f);
 // 19 golden porch: push in on Hicks in his rocking chair
 const S19 = (f: number) => dolly(Rd(-57.6, 1.25, 3.4), Rd(-60.0, 1.2, 8.6), pushK(f, 1835, 0.003), { fov: 46, roll: -0.02 });

@@ -230,10 +230,15 @@ const CITIZEN = (v: number): Outfit => v % 3 === 1 ? { jacket: ["#a85a3a", "#4a6
 const GUARD: Outfit = { cut: "tunic", jacket: "#5a4a3a", pants: "#3a3028", boots: "#2a2020", hat: "helm", skin: SK[3], belt: "#8a6a3a" };
 const MONK: Outfit = { cut: "plain", jacket: "#5a4a3a", dress: "#5a4a3a", pants: "#5a4a3a", boots: "#3a2a20", hat: "hair", hair: "#2a1a10", skin: SK[0] };
 
-type Fig = { i: number; o: Outfit; key: string; at: V3; fo: FrontOpts; scale?: number; blob?: boolean; roll?: number };
+type Fig = { i: number; o: Outfit; key: string; at: V3; fo: FrontOpts; scale?: number; blob?: boolean; roll?: number; /** world points the hands hold (props stay in the hand) */ grab?: V3[] };
 const put = (cam: CamInfo, out: Stage, t: number, g: Fig) => {
   const [x, y, z] = g.at, sc = g.scale ?? 1;
   const fo: FrontOpts = { blink: lidAt(t, g.i), ...g.fo };
+  if (g.grab) fo.reach = g.grab.map((w): [number, number] => {
+    const r = cam.right, rl = Math.hypot(r.x, r.z) || 1, rx = r.x / rl, rz = r.z / rl, dep = (px: number, pz: number) => (px - cam.pos.x) * rz - (pz - cam.pos.z) * rx;
+    const k = dep(x, z) / (dep(w[0], w[2]) || 1), X = cam.pos.x + (w[0] - cam.pos.x) * k, Y = cam.pos.y + (w[1] - cam.pos.y) * k, Z = cam.pos.z + (w[2] - cam.pos.z) * k;
+    return [Math.round((300 + ((X - x) * rx + (Z - z) * rz) / (SU * sc)) / 3) * 3, Math.round((975 - (Y - y) / (SU * sc)) / 3) * 3];
+  });
   const pl = person(cam, { i: g.i, o: g.o, okey: g.key }, x, y, z, { side: false, mirror: false }, fo, {}, sc);
   if (g.roll !== undefined) pl.roll = g.roll;
   out.places.push(pl);

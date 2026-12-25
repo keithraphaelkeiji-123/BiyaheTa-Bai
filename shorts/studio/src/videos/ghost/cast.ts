@@ -220,10 +220,15 @@ export type Kind = "tank" | "truck" | "cannon" | "sound" | "jeep" | "bike" | "bo
 export type CarPlace = { kind: Kind; color: string; x: number; y?: number; z: number; yaw: number; roll?: number; pitch?: number; s?: number; sy?: number };
 export type Stage = { places: Place[]; fx: FxPlace[]; cars: CarPlace[] };
 
-type Fig = { i: number; o: Outfit; key: string; at: V3; fo: FrontOpts; scale?: number; blob?: boolean; roll?: number };
+type Fig = { i: number; o: Outfit; key: string; at: V3; fo: FrontOpts; scale?: number; blob?: boolean; roll?: number; /** world points the hands hold (props stay in the hand) */ grab?: V3[] };
 const put = (cam: CamInfo, out: Stage, t: number, g: Fig) => {
   const [x, y, z] = g.at, sc = g.scale ?? 1;
   const fo: FrontOpts = { blink: lidAt(t, g.i), ...g.fo };
+  if (g.grab) fo.reach = g.grab.map((w): [number, number] => {
+    const r = cam.right, rl = Math.hypot(r.x, r.z) || 1, rx = r.x / rl, rz = r.z / rl, dep = (px: number, pz: number) => (px - cam.pos.x) * rz - (pz - cam.pos.z) * rx;
+    const k = dep(x, z) / (dep(w[0], w[2]) || 1), X = cam.pos.x + (w[0] - cam.pos.x) * k, Y = cam.pos.y + (w[1] - cam.pos.y) * k, Z = cam.pos.z + (w[2] - cam.pos.z) * k;
+    return [Math.round((300 + ((X - x) * rx + (Z - z) * rz) / (SU * sc)) / 3) * 3, Math.round((975 - (Y - y) / (SU * sc)) / 3) * 3];
+  });
   const pl = person(cam, { i: g.i, o: g.o, okey: g.key }, x, y, z, { side: false, mirror: false }, fo, {}, sc);
   if (g.roll !== undefined) pl.roll = g.roll;
   out.places.push(pl);
@@ -369,14 +374,14 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       campRow(); veh("sound", OLIVE, Cp(7, 0, -2), Math.PI); veh("jeep", OLIVE, Cp(-9.2, 0, -4.6), Math.PI);
       for (let k = 0; k < 6; k++) { const x = -10 + 4 * k + 1.2 * Math.sin(t * 0.5 + k), z = -1 + 2 * (k % 3); walker(30 + k, GI(k), `gi${k % 3}`, Cp(x, 0, z), k % 2 ? 1 : -1, 0, k % 2 ? "whistle" : "neutral", 1.3); }
       P({ i: 5, o: ART, key: "art", at: Cp(-3.0, 0, -3.0), fo: stand("grin", { prop: "brushUp" }) });
-      card(out, "paint", 400, 300, painting(clamp01((t - 9) / 6)), Cp(-2.3, 1.3, -2.68), 0.9, 0.68, { yaw: Math.PI });
+      card(out, "paint", 400, 300, painting(clamp01((t - 9) / 6)), Cp(-2.3, 1.3, -2.82), 0.9, 0.68, { yaw: Math.PI });
       break;
     }
     case 5: {
       // close on the artist: he finishes the painting and grins
       campRow();
-      P({ i: 5, o: ART, key: "art", at: Cp(-3.05, 0, -3.0), fo: stand(ex<Expr>(t, [0, "neutral"], [T_ARTISTS - 0.3, "proud"]), { prop: "brushUp", headTilt: 0.08 }) });
-      card(out, "paint", 400, 300, painting(clamp01(0.5 + (t - 15) / 1.2)), Cp(-2.3, 1.3, -2.68), 0.9, 0.68, { yaw: Math.PI });
+      P({ i: 5, o: ART, key: "art", at: Cp(-3.05, 0, -3.0), fo: stand(ex<Expr>(t, [0, "neutral"], [T_ARTISTS - 0.3, "proud"]), { prop: "brushUp", headTilt: 0.08 }), grab: [Cp(-2.52 + 0.08 * Math.sin(t * 7), 1.3 + 0.05 * Math.sin(t * 11), -2.95)] });
+      card(out, "paint", 400, 300, painting(clamp01(0.5 + (t - 15) / 1.2)), Cp(-2.3, 1.3, -2.82), 0.9, 0.68, { yaw: Math.PI });
       break;
     }
     case 6: {
@@ -401,7 +406,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     }
     case 8: {
       // the radio tent: an operator chatters into the handset
-      P({ i: 33, o: GI(0), key: "gi0", at: Of(-3.15, 0, 1.75), blob: false, fo: { mode: "sit", expr: ex<Expr>(t, [0, "neutral"], [T_RADIO - 0.2, "grin"]), prop: "phoneUp", headTilt: 0.06 * Math.sin(t * 5) } });
+      P({ i: 33, o: GI(0), key: "gi0", at: Of(-3.15, 0, 1.75), blob: false, fo: { mode: "sit", expr: ex<Expr>(t, [0, "neutral"], [T_RADIO - 0.2, "grin"]), prop: "phoneUp", headTilt: 0.06 * Math.sin(t * 5) }, grab: [Of(-2.86, 0.98, 1.65)] });
       card(out, `ch${Math.floor(t * 8) % 4}`, 300, 200, chatter(Math.floor(t * 8) % 4 / 4), Of(-2.75, 1.75, 1.3), 0.5, 0.33);
       break;
     }
@@ -409,7 +414,8 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       // over the painter's shoulder: a fake unit code goes onto the jeep's bumper
       campRow(); veh("jeep", OLIVE, Cp(-9.2, 0, -4.6), Math.PI);
       card(out, `bump${Math.round(clamp01((t - T_PAINT + 0.4) / 1.6) * 8)}`, 900, 260, bumper(clamp01((t - T_PAINT + 0.4) / 1.6)), Cp(-9.22, 0.43, -6.36), 1.1, 0.32, { yaw: Math.PI });
-      P({ i: 5, o: ART, key: "art", at: Cp(-7.95, 0, -7.45), fo: stand(ex<Expr>(t, [0, "neutral"], [T_MARK, "grin"]), { prop: "brushUp", tilt: -0.1 }) });
+      const wr = lerp(-8.85, -9.6, clamp01((t - T_PAINT + 0.4) / 1.6)), back = smooth((t - T_PAINT - 1.4) / 0.7); // he moves along with the letters, then steps back
+      P({ i: 5, o: ART, key: "art", at: Cp(lerp(wr + 0.52, -8.0, back), 0, -6.9), fo: stand(ex<Expr>(t, [0, "neutral"], [T_MARK, "grin"]), { prop: "brushUp", tilt: -0.06 }), grab: t < T_PAINT + 1.4 ? [Cp(wr, 0.5 + 0.03 * Math.sin(t * 16), -6.4)] : undefined });
       walker(34, GI(1), "gi1", Cp(-12 + 1.3 * (t - 26.5), 0, -3.0), 1, 0, "whistle", 1.3);
       break;
     }
@@ -448,7 +454,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       const x = 10 - 2.0 * (t - 41.5);
       for (let k = 0; k < 4; k++) { const xx = 8 - 4.2 * k; const ph = (t * 2.4 + k * 0.3) % 1, hdl = ph < 0.5 ? ph * 2 : 2 - ph * 2;
         card(out, `pump${Math.round(hdl * 6)}`, 200, 400, pump(hdl), Rh(xx - 0.6, 0.55, -0.9), 0.5, 1.0); P({ i: 30 + k, o: GI(k), key: `gi${k % 3}`, at: Rh(xx - 0.15, 0, -0.95), fo: stand(k % 2 ? "grin" : "neutral", { prop: "hug", tilt: 0.1 * Math.sin(t * 15 + k) }) }); }
-      P({ i: 5, o: ART, key: "art", at: Rh(x - 2.6, 0, -2.6), fo: stand(ex<Expr>(t, [0, "grin"], [T_RUB, "laugh"]), { prop: "point" }) });
+      P({ i: 5, o: ART, key: "art", at: Rh(x - 2.0, 0, -2.6), fo: stand(ex<Expr>(t, [0, "grin"], [T_RUB, "laugh"]), { prop: "point" }) });
       break;
     }
     case 15: {
@@ -461,8 +467,8 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     }
     case 16: {
       // the east bank: a German officer and a sentry stare through binoculars at the wrong spot
-      P({ i: 50, o: GER, key: "ger", at: Rh(1.2, 0, 64.6), fo: stand(ex<Expr>(t, [0, "stern"], [T_WRONG - 0.2, "nervous"]), { prop: "hug" }) });
-      card(out, "binos", 300, 160, binos, Rh(1.2, 1.6, 64.9), 0.34, 0.18, { yaw: 0 });
+      P({ i: 50, o: GER, key: "ger", at: Rh(1.2, 0, 64.6), fo: stand(ex<Expr>(t, [0, "stern"], [T_WRONG - 0.2, "nervous"])), grab: [Rh(1.38, 1.36, 64.35), Rh(1.02, 1.36, 64.35)] });
+      card(out, "binos", 300, 160, binos, Rh(1.2, 1.42, 64.4), 0.36, 0.19, { yaw: Math.PI });
       P({ i: 51, o: GER, key: "ger2", at: Rh(-0.6, 0, 65.6), fo: stand(ex<Expr>(t, [0, "stern"], [T_WRONG, "shock"]), { prop: "point" }) });
       rhineRows();
       break;
@@ -475,8 +481,8 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     }
     case 18: {
       // the map table at night: our artist shows the trick; a red arrow (the fake crossing) and the blue one (the real)
-      P({ i: 5, o: ART, key: "art", at: Of(0.5, 0, 1.25), blob: false, fo: stand(ex<Expr>(t, [0, "grin"], [T_CONF, "proud"]), { prop: "point", tilt: -0.12 }) });
-      P({ i: 34, o: GI(2), key: "gi2", at: Of(-0.85, 0, 1.15), blob: false, fo: stand(ex<Expr>(t, [0, "neutral"], [T_EXPECT, "laugh"])) });
+      P({ i: 5, o: ART, key: "art", at: Of(0.4, 0, 1.25), blob: false, fo: stand(ex<Expr>(t, [0, "grin"], [T_CONF, "proud"]), { tilt: -0.12 }), grab: [Of(0.02, 1.12, 0.95)] });
+      P({ i: 34, o: GI(2), key: "gi2", at: Of(-0.62, 0, 1.2), blob: false, fo: stand(ex<Expr>(t, [0, "neutral"], [T_EXPECT, "laugh"])) });
       { const k = smooth((t - T_CONF + 0.4) / 0.5); if (k > 0) card(out, "arR", 400, 140, arrow("#c8323a"), Of(-0.2, 0.89, -0.35), 0.7 * k, 0.25 * k, { flat: true, rot: 0.2 }); }
       { const k = smooth((t - T_EXPECT + 0.3) / 0.5); if (k > 0) card(out, "arB", 400, 140, arrow("#2a5aa8"), Of(-0.25, 0.895, 0.45), 0.7 * k, 0.25 * k, { flat: true, rot: 0.1 }); }
       break;

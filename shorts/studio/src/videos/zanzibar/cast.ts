@@ -221,10 +221,15 @@ export type Kind = "cruiser" | "gunboat" | "yacht" | "thrush" | "deckgun" | "cut
 export type CarPlace = { kind: Kind; color: string; x: number; y?: number; z: number; yaw: number; roll?: number; pitch?: number; s?: number; sy?: number };
 export type Stage = { places: Place[]; fx: FxPlace[]; cars: CarPlace[] };
 
-type Fig = { i: number; o: Outfit; key: string; at: V3; fo: FrontOpts; scale?: number; blob?: boolean; roll?: number };
+type Fig = { i: number; o: Outfit; key: string; at: V3; fo: FrontOpts; scale?: number; blob?: boolean; roll?: number; /** world points the hands hold (props stay in the hand) */ grab?: V3[] };
 const put = (cam: CamInfo, out: Stage, t: number, g: Fig) => {
   const [x, y, z] = g.at, sc = g.scale ?? 1;
   const fo: FrontOpts = { blink: lidAt(t, g.i), ...g.fo };
+  if (g.grab) fo.reach = g.grab.map((w): [number, number] => {
+    const r = cam.right, rl = Math.hypot(r.x, r.z) || 1, rx = r.x / rl, rz = r.z / rl, dep = (px: number, pz: number) => (px - cam.pos.x) * rz - (pz - cam.pos.z) * rx;
+    const k = dep(x, z) / (dep(w[0], w[2]) || 1), X = cam.pos.x + (w[0] - cam.pos.x) * k, Y = cam.pos.y + (w[1] - cam.pos.y) * k, Z = cam.pos.z + (w[2] - cam.pos.z) * k;
+    return [Math.round((300 + ((X - x) * rx + (Z - z) * rz) / (SU * sc)) / 3) * 3, Math.round((975 - (Y - y) / (SU * sc)) / 3) * 3];
+  });
   const pl = person(cam, { i: g.i, o: g.o, okey: g.key }, x, y, z, { side: false, mirror: false }, fo, {}, sc);
   if (g.roll !== undefined) pl.roll = g.roll;
   out.places.push(pl);
@@ -535,7 +540,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     }
     case 11: {
       // the admiral's cabin by lamplight: Rawson writes, the quill scratching; he stamps it with the seal on "message"
-      P({ i: 5, o: RAWSON, key: "raw", at: Cb(0, 0.32, 0.72), fo: sit(ex<Expr>(t, [0, "stern"], [T_SENDS, "proud"]), { prop: "paper", headTilt: -0.07 + 0.02 * Math.sin(t * 4) }) });
+      P({ i: 5, o: RAWSON, key: "raw", at: Cb(0, 0.32, 0.72), fo: sit(ex<Expr>(t, [0, "stern"], [T_SENDS, "proud"]), { headTilt: -0.07 + 0.02 * Math.sin(t * 4) }), grab: [Cb(0.24 + 0.03 * Math.sin(t * 14), 0.93, 0.3)] });
       card(out, "ultD", 600, 800, ultimatum, Cb(0.05, 0.815, 0.2), 0.36, 0.48, { flat: true, rot: Math.PI - 0.1 });
       card(out, "quill", 80, 360, quill, Cb(0.2 + 0.03 * Math.sin(t * 14), 1.0, 0.3), 0.06, 0.28, { rot: 0.6 + 0.12 * Math.sin(t * 14) });
       break;
@@ -615,7 +620,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       veh("cutter", "", Hb(x, WY + 0.05 + bob, bz), Math.PI / 2, { roll: 0.03 * Math.sin(t * 1.7) });
       const row = Math.sin(t * 4.2);
       for (let k = 0; k < 3; k++) { const ox = x - 1.6 + 1.2 * k;
-        P({ i: 150 + k, o: SAILOR(k), key: `sl${k % 2}`, at: Hb(ox, WY + 0.32 + bob, bz), fo: sit(ex<Expr>(t, [0, "stern"], [T_PULL, "smile"]), { tilt: 0.12 * row }) });
+        P({ i: 150 + k, o: SAILOR(k), key: `sl${k % 2}`, at: Hb(ox, WY + 0.32 + bob, bz), fo: sit(ex<Expr>(t, [0, "stern"], [T_PULL, "smile"]), { tilt: 0.12 * row }), grab: [Hb(ox + 0.25 * row, WY + 0.78 + bob, bz + 0.3), Hb(ox + 0.25 * row, WY + 0.78 + bob, bz - 0.3)] });
         for (const sd of [-1, 1]) card(out, "oar", 60, 600, oar, Hb(ox + 0.25 * row, WY + 0.3, bz + sd * 1.25), 0.12, 2.0, { rot: sd * (1.1 + 0.25 * row), yaw: Math.PI / 2 }); }
       const pull = clamp01((t - T_PULL) / 0.9);
       P({ i: 155, o: SAILOR(1), key: "sl1", at: Hb(x + 2.2, WY + 0.32 + bob, bz + 0.3), fo: stand(ex<Expr>(t, [0, "stern"], [T_PULL, "pained"], [T_WATER, "grin"]), { prop: "hold", tilt: -0.25 + 0.2 * pull }) });
@@ -654,7 +659,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       // the Thrush's deck: the one British sailor hurt, an arm in a sling; a mate with the medical bag
       fleet(false); glasgow(); poleAndFlag(); dhows(); fire(1, true);
       const at = SP(THRUSH, 54, -1.8, THRUSH.deck, 2.0);
-      P({ i: 36, o: SAILOR(1), key: "sl1", at, fo: stand(ex<Expr>(t, [0, "pained"], [T_HURT, "relief"]), { headTilt: -0.05 }) });
+      P({ i: 36, o: SAILOR(1), key: "sl1", at, fo: stand(ex<Expr>(t, [0, "pained"], [T_HURT, "relief"]), { headTilt: -0.05 }), grab: [near(at, 1.0, 0.1, 0.12)] });
       card(out, "sling", 300, 300, sling, near(at, 0.98, -0.02, 0.12), 0.4, 0.4);
       P({ i: 37, o: SAILOR(0), key: "sl0", at: SP(THRUSH, 54, -1.0, THRUSH.deck, 3.0), fo: stand("smile", { prop: "hold" }) });
       card(out, "med", 240, 200, medBag, near(SP(THRUSH, 54, -1.0, THRUSH.deck, 3.0), 0.25, 0.25, 0.1), 0.36, 0.3);
@@ -664,9 +669,9 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       // macro: an officer's pocket watch: 9:02 ... 9:40; the smoking palace soft behind
       fleet(false); glasgow(); poleAndFlag(); dhows(); fire(1, true);
       const at = SP(THRUSH, 57, -2.4, THRUSH.deck, 4.0);
-      P({ i: 38, o: OFFICER, key: "off", at, fo: stand(ex<Expr>(t, [0, "neutral"], [T_38, "proud"]), { prop: "hold", headTilt: -0.08 }) });
+      P({ i: 38, o: OFFICER, key: "off", at, fo: stand(ex<Expr>(t, [0, "neutral"], [T_38, "proud"]), { headTilt: -0.08 }), grab: [near(at, 1.05, 0.12, 0.42)] });
       const mm = Math.round(lerp(2, 40, smooth((t - 55.95) / 1.05)));
-      card(out, `watch${mm}`, 400, 520, watchDraw(9, mm), near(at, 1.34, 0.0, 0.42), 0.22, 0.29);
+      card(out, `watch${mm}`, 400, 520, watchDraw(9, mm), near(at, 1.13, 0.0, 0.42), 0.22, 0.29);
       break;
     }
     case 26: {

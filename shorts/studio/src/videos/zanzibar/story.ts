@@ -206,7 +206,7 @@ const S19 = (f: number) => run([
   { f: Math.round(GLAS_HIT * FPS) + 4, dur: 16, s: () => ({ pos: Hb(-29, 2.8, 18.5), look: Hb(-7, 1.8, 26), fov: 50, roll: -0.03 }) }], f);
 // 20 low on the water: the British cutter rows up and pulls a sailor out (the rowing moves +x toward the wreck)
 export const boatX = (t: number) => lerp(-26, -14.5, smooth((t - 43.8) / 2.0));
-const S20 = (f: number) => { const x = boatX(T(f)); return { pos: Hb(x - 4.2, 0.9, 34.5), look: Hb(x + 0.8, 0.7, 30.6), fov: 48, roll: 0.03 } as Shot; };
+const S20 = (f: number) => { const x = boatX(T(f)); return { pos: Hb(x - 4.2, 0.9, 34.5), look: Hb(x + 0.45, 0.7, 30.6), fov: 57, roll: 0.03 } as Shot; };
 // 21 wide from the water: the palace burning, smoke columns, the flag still up
 const S21 = (f: number) => crane(f, 1420, 80, Hb(16, 3.5, 42), Hb(-2, 8, -12), Hb(11, 5, 33), Hb(-3, 9, -12), 52, 48);
 // 22 low through the smoke in the empty courtyard: dropped rifles, a toppled cannon
@@ -218,7 +218,7 @@ const S23 = (f: number) => run([
 // 24 on the Thrush's deck: the one hurt sailor, his arm in a sling, a mate patching him up
 const S24 = (f: number) => { const s = SP(THRUSH, 54, -1.8, THRUSH.deck, 2.0); return dolly(add(s, [1.9, 1.35, 2.6]), add(s, [-0.3, 1.25, -0.3]), pushK(f, 1622, 0.004), { fov: 44, roll: 0.03 }); };
 // 25 macro: an officer's pocket watch held up, 9:02 -> 9:40; the burnt palace behind
-const S25 = (f: number) => { const s = SP(THRUSH, 57, -2.4, THRUSH.deck, 4.0); return dolly(add(s, [1.1, 1.62, 1.6]), add(s, [-0.2, 1.52, -0.1]), pushK(f, 1680, 0.003), { fov: 40, roll: -0.02 }); };
+const S25 = (f: number) => { const s = SP(THRUSH, 57, -2.4, THRUSH.deck, 4.0); return dolly(add(s, [1.1, 1.55, 1.6]), add(s, [-0.2, 1.38, -0.1]), pushK(f, 1680, 0.002), { fov: 44, roll: -0.02 }); };
 // 26 tracking low along the waterfront: Khalid hurries east, looking back (he moves +x)
 export const fleeX = (t: number) => 34 + 3.2 * (t - 58.2);
 const S26 = (f: number) => { const x = fleeX(T(f)); return { pos: Hb(x + 4.5, 1.0, 2.6), look: Hb(x - 0.6, 1.6, -2.4), fov: 50, roll: 0.03 } as Shot; };

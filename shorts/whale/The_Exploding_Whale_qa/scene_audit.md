@@ -1,5 +1,5 @@
 # Scene audit: whale
-PASS: 0 fail, 31 warn (1880 frames, 19 shots, 214616 triangles, 4 s)
+PASS: 0 fail, 31 warn (1880 frames, 19 shots, 214616 triangles, 3 s)
 
 - WARN coplanar shot 1 f0-0: gap 0.000 m seen from 43 m (needs >= 0.004 m), 0.45 m2 at [600.71,0.27,31.6] Buffer#7a5a3a vs Buffer#8a6a4a
 - WARN coplanar shot 1 f0-0: gap 0.000 m seen from 12 m (needs >= 0.000 m), 0.56 m2 at [601.8,0.26,-0.72] Buffer#5a6070 vs Buffer#9aa0aa
@@ -12,7 +12,7 @@ PASS: 0 fail, 31 warn (1880 frames, 19 shots, 214616 triangles, 4 s)
 - WARN coplanar shot 7 f700-700: gap 0.000 m seen from 37 m (needs >= 0.003 m), 0.65 m2 at [587.11,0.29,31.6] Buffer#7a5a3a vs Buffer#8a6a4a
 - WARN coplanar shot 8 f790-790: gap 0.000 m seen from 30 m (needs >= 0.002 m), 0.50 m2 at [583.71,0.29,31.6] Buffer#7a5a3a vs Buffer#8a6a4a
 - WARN coplanar shot 9 f865-865: gap 0.000 m seen from 27 m (needs >= 0.002 m), 0.56 m2 at [601.8,0.26,-0.72] Buffer#5a6070 vs Buffer#9aa0aa
-- WARN coplanar shot 10 f915-915: gap 0.000 m seen from 29 m (needs >= 0.002 m), 0.20 m2 at [570.08,0.31,31.6] Buffer#7a5a3a vs Buffer#8a6a4a
+- WARN coplanar shot 10 f915-915: gap 0.000 m seen from 30 m (needs >= 0.002 m), 0.22 m2 at [570.08,0.31,31.6] Buffer#7a5a3a vs Buffer#8a6a4a
 - WARN coplanar shot 11 f933-933: gap 0.000 m seen from 55 m (needs >= 0.007 m), 0.07 m2 at [624.5,0.3,31.6] Buffer#7a5a3a vs Buffer#8a6a4a
 - WARN coplanar shot 11 f943-943: gap 0.000 m seen from 42 m (needs >= 0.004 m), 0.56 m2 at [601.8,0.26,-0.72] Buffer#5a6070 vs Buffer#9aa0aa
 - WARN coplanar shot 13 f1050-1050: gap 0.000 m seen from 42 m (needs >= 0.004 m), 0.50 m2 at [570.08,0.31,31.6] Buffer#7a5a3a vs Buffer#8a6a4a
