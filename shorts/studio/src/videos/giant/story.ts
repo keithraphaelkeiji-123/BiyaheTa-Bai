@@ -160,7 +160,7 @@ const S20 = (f: number) => run([{ f: 1525, s: (g) => { const x = wagonX(g / FPS)
 const S21 = (f: number) => dolly(St(4.6, 1.6, -1.4), St(2.76, 1.5, 1.2), pushK(f, 1650, 0.0015), { fov: 44, roll: -0.03 });
 // 22 today: wide on the museum shed, then close on the giant's face as the phones flash
 const S22 = (f: number) => run([{ f: 1715, s: (g) => crane(g, 1715, 85, Md(-2.6, 4.6, -4.6), Md(-0.12, 0.1, 0.9), Md(-1.2, 4.1, -3.9), Md(-0.2, 0.0, 0.8), 58, 56) },
-  { f: 1800, dur: 30, s: () => ({ pos: Md(0.15, 1.15, -1.0), look: Md(1.25, -0.5, 0.12), fov: 46, roll: 0.03 }) }], f);
+  { f: 1800, dur: 30, s: (g) => dolly(Md(0.15, 1.15, -1.0), Md(1.25, -0.5, 0.12), pushK(g, 1800, 0.006), { fov: 46, roll: 0.03 }) }], f);
 
 const CAMS: Record<number, Key[]> = Object.fromEntries([S1, S2, S3, S4, S5, S6, S7, S8, S9, S10, S11, S12, S13, S14, S15, S16, S17, S18, S19, S20, S21, S22].map((S, i) => [i + 1, [{ f: SHOTS[i].a, s: S }]]));
 const KICKS: [number, number][] = [[T_HIT + 0.45, 0.9], [T_FOOT, 0.5], [T_MAN, 0.4], [T_FAKE, 0.5], [T_GYPSUM, 0.3], [T_NO, 0.4], [T_COPY, 0.4], [T_SUED, 0.4], [T_FINE + 0.1, 0.7], [T_REAL, 0.3], [T_BAND, 0.4], [T_CONF, 0.3]];

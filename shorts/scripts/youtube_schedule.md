@@ -42,11 +42,11 @@
 25. flood/The_Great_Molasses_Flood.mp4
 26. lake-peigneur/The_Lake_That_Went_Down_the_Drain_v2.mp4
 27. moon/The_Great_Moon_Hoax.mp4
+28. giant/The_Cardiff_Giant.mp4 (fixed, checked and looked through on Dec 25 2026)
 
 Notes: moon has a still opening (first 1.3 s) and the user rated zanzibar 7/10 for glitches: look at both extra closely.
 
 ## Held back
-- giant/The_Cardiff_Giant.mp4: a character walks into the lens at 0:30 and fills the screen. Fix before posting.
 - crush/*_UNCHECKED.mp4: final check not finished.
 
 ## Not for the daily list
