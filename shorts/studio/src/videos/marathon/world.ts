@@ -155,7 +155,7 @@ export class World {
       const wood = col("#8a6a48"), woodD = col("#6a4a30");
       for (const z of [-4.5, 4.5]) for (let x = -130; x < 340; x += 2.5) {
         if (z < 0 && x > 94 && x < 106) continue; if (z > 0 && ((x > 164 && x < 176) || (x > -66 && x < -54))) continue;
-        bx(rb, woodD, x - 0.06, 0, z - 0.06, x + 0.06, 1.15, z + 0.06);
+        bx(rb, woodD, x - 0.06, 0, z - 0.08, x + 0.06, 1.15, z + 0.08);
         for (const y of [0.5, 0.95]) bx(rb, wood, x, y, z - 0.03, x + 2.5, y + 0.08, z + 0.03);
       }
       for (let x = -120; x < 340; x += 30) { bx(rb, woodD, x - 0.1, 0, -6.1, x + 0.1, 7, -5.9); bx(rb, woodD, x - 0.9, 6.4, -6.05, x + 0.9, 6.55, -5.95); } // telegraph poles
@@ -192,7 +192,7 @@ export class World {
       for (const x of [-64.8, -60.8, -59.2, -55.2]) bx(rb, col("#f4f0e4"), x - 0.08, 0.3, 8.15, x + 0.08, 3.0, 8.3); // posts
       rb.add(quad(V(-65.2, 3.0, 7.9), V(-54.8, 3.0, 7.9), V(-54.8, 3.5, 9.6), V(-65.2, 3.5, 9.6)), col("#7a4a32"));
       bx(rb, col("#5a3a22"), -60.6, 0.3, 9.55, -59.4, 2.5, 9.62); // door
-      for (const x of [-63.2, -56.8]) { bx(rb, col("#f4f0e4"), x - 0.75, 1.1, 9.55, x + 0.75, 2.5, 9.61); bx(rb, col("#4a6a8a"), x - 0.62, 1.22, 9.54, x + 0.62, 2.38, 9.55); }
+      for (const x of [-63.2, -56.8]) { bx(rb, col("#f4f0e4"), x - 0.75, 1.1, 9.55, x + 0.75, 2.5, 9.61); bx(rb, col("#4a6a8a"), x - 0.62, 1.22, 9.54, x + 0.62, 2.38, 9.5); }
       for (let k = 0; k < 5; k++) bx(rb, col("#f4f0e4"), -65 + k * 0.3, 0.3, 8.15, -64.92 + k * 0.3, 1.1, 8.22); bx(rb, col("#f4f0e4"), -65, 1.05, 8.12, -63.6, 1.12, 8.25); // a bit of rail
       // the rocking chair (x -60, z 8.7) and a milk churn
       { const rc = col("#7a4a2a"); bx(rb, rc, -60.35, 0.72, 8.45, -59.65, 0.8, 9.0); bx(rb, rc, -60.35, 0.8, 8.95, -59.65, 1.75, 9.02);
@@ -221,7 +221,7 @@ export class World {
       bx(sb, lam("infield", () => ({ map: grassHD() })), -300, -0.05, -300, 300, -0.01, 300, 6);
       const cinder = lam("cinder", () => { const t = ctex("cinderTex", 512, 512, (g, r) => { g.fillStyle = "#b8704a"; g.fillRect(0, 0, 512, 512); for (let i = 0; i < 2500; i++) { g.fillStyle = r() > 0.5 ? "rgba(140,80,52,0.6)" : "rgba(210,150,110,0.6)"; g.fillRect(r() * 512, r() * 512, 3, 3); } }); t.wrapS = t.wrapT = THREE.RepeatWrapping; return { map: t }; });
       bx(sb, cinder, -70, -0.01, -2.6, 70, 0.02, 2.6, 4);
-      for (const z of [-2.6, 2.6]) bx(sb, col("#f4f0e4"), -70, 0.02, z - 0.05, 70, 0.03, z + 0.05);
+      for (const z of [-2.6, 2.6]) bx(sb, col("#f4f0e4"), -70, 0.02, z - 0.05, 70, 0.05, z + 0.05);
       bx(sb, col("#f8f8f4"), -0.08, 0.02, -2.6, 0.08, 0.035, 2.6); // the finish line
       for (const z of [-2.75, 2.75]) bx(sb, col("#f4f0e4"), -0.06, 0, z - 0.06, 0.06, 1.6, z + 0.06); // tape posts
       for (let x = -60; x < 60; x += 2) { bx(sb, col("#f4f0e4"), x, 0, -3.05, x + 0.06, 0.9, -2.99); bx(sb, col("#f4f0e4"), x, 0.85, -3.05, x + 2, 0.92, -2.99); } // inner rail
@@ -284,7 +284,7 @@ export class World {
         const sideM = col(["#9a6a50", "#8a5a46", "#a8745a"][k % 3]);
         if (side > 0) bb.add(quad(V(x1, 0, z0), V(x0, 0, z0), V(x0, ht, z0), V(x1, ht, z0)), front);
         else bb.add(quad(V(x0, 0, z0), V(x1, 0, z0), V(x1, ht, z0), V(x0, ht, z0)), front);
-        bx(bb, sideM, x0, 0, Math.min(z0, z1) + (side > 0 ? 0.01 : 0), x1, ht, Math.max(z0, z1) - (side < 0 ? 0.01 : 0));
+        bx(bb, sideM, x0, 0, Math.min(z0, z1) + (side > 0 ? 0.04 : 0), x1, ht, Math.max(z0, z1) - (side < 0 ? 0.04 : 0));
         bx(bb, col("#d8cbb4"), x0, ht, side > 0 ? z0 : z0 - 0.3, x1, ht + 0.4, side > 0 ? z0 + 0.3 : z0); // cornice
         x += w + 0.02;
       }
@@ -294,7 +294,7 @@ export class World {
       bx(bb, col("#f8f8f4"), -0.08, 0.005, -3.6, 0.08, 0.02, 3.6);
     }
     bb.build(Bg);
-    { const m = new THREE.Mesh(new THREE.PlaneGeometry(7.4, 1.2), new THREE.MeshLambertMaterial({ map: signTex("bosSign", "BOSTON 1905", "", "#f4ead0", "#8a1e2e"), side: THREE.DoubleSide })); m.position.set(12, 4.4, 0); m.rotation.y = -Math.PI / 2; Bg.add(m); }
+    { const m = new THREE.Mesh(new THREE.PlaneGeometry(3.6, 0.72), new THREE.MeshLambertMaterial({ map: signTex("bosSign", "BOSTON 1905", "", "#f4ead0", "#8a1e2e"), side: THREE.DoubleSide })); m.position.set(20, 4.4, 0); m.rotation.y = -Math.PI / 2; Bg.add(m); const rp = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.05, 10), new THREE.MeshLambertMaterial({ color: "#5a4a3a" })); rp.position.set(20.06, 4.74, 0); Bg.add(rp); }
     Bg.position.set(...BOSTON); R.add(Bg);
 
     // ---- night sky: stars ----

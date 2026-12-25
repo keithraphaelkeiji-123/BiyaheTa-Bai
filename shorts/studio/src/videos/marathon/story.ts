@@ -118,7 +118,7 @@ const crane = (f: number, f0: number, n: number, p0: V3, l0: V3, p1: V3, l1: V3,
 
 // 1 hook: macro on the skull bottle and the spoon at the runner's lips; pull back low to reveal him and the dusty road
 const S1 = (f: number) => { const t = f / FPS, x = hicksX(t);
-  return run([{ f: 0, s: () => ({ pos: Rd(x + 0.3, 1.36, -0.85), look: Rd(x + 0.45, 1.38, -0.1), fov: 40, roll: 0.03 }) },
+  return run([{ f: 0, s: () => ({ pos: Rd(x + 0.42, 1.4, -2.75), look: Rd(x + 0.42, 1.5, 0.2), fov: 46, roll: 0.03 }) },
     { f: 60, dur: 50, s: () => ({ pos: Rd(x + 2.6, 0.75, -3.6), look: Rd(x + 0.1, 1.55, 0.3), fov: 48, roll: -0.03 }) }], f); };
 // 2 the stadium: low hero angle on the dazed winner holding up the cup
 const S2 = (f: number) => dolly(St(1.2, 0.95, -2.7), St(0, 1.65, 1.2), pushK(f, 132, 0.004), { fov: 50, roll: 0.04 });
@@ -126,7 +126,7 @@ const S2 = (f: number) => dolly(St(1.2, 0.95, -2.7), St(0, 1.65, 1.2), pushK(f, 
 const S3 = (f: number) => { const t = f / FPS, x = packX(t);
   return crane(f, 200, 130, Rd(x - 18, 16, -20), Rd(x - 4, 0, 2), Rd(x - 8, 4.2, -8.5), Rd(x - 2, 0.8, 0.5), 54, 50); };
 // 4 low side track at hip height; a car roars through the foreground and the dust swallows the runners
-const S4 = (f: number) => { const t = f / FPS, x = packX(t); return { pos: Rd(x + 1.6, 0.8, -3.8), look: Rd(x + 0.2, 1.15, 0.9), fov: 52, roll: 0.02 } as Shot; };
+const S4 = (f: number) => { const t = f / FPS, x = packX(t); return { pos: Rd(x + 1.6, 2.7, -6.6), look: Rd(x + 0.2, 1.25, 0.9), fov: 46, roll: 0.02 } as Shot; };
 // 5 Sullivan by the road: low angle, push in to his face
 const S5 = (f: number) => dolly(Rd(61.0, 1.15, -4.2), Rd(60.0, 1.6, -2.4), pushK(f, 428, 0.004), { fov: 46, roll: -0.03 });
 // 6 the water station: close on the runner drinking, then crane up and back down the long empty road
@@ -135,33 +135,33 @@ const S6 = (f: number) => run([{ f: 540, s: (g) => dolly(Rd(101.3, 1.4, -0.9), R
 // 7 the start: high angle over the line
 const S7 = (f: number) => dolly(St(-4, 12, -11), St(-13, 0, 0.5), pushK(f, 650, 0.003), { fov: 50 });
 // 8 ground level beside the dropouts
-const S8 = (f: number) => dolly(Rd(143.4, 0.6, -3.4), Rd(139.8, 0.5, -0.8), pushK(f, 700, 0.004), { fov: 50, roll: 0.05 });
+const S8 = (f: number) => dolly(Rd(140.6, 1.5, -5.2), Rd(140.0, 0.8, 0), pushK(f, 700, 0.002), { fov: 56, roll: 0.03 });
 // 9 the orchard: from the road, push in on Carvajal under the tree
 const S9 = (f: number) => run([{ f: 745, s: (g) => dolly(Rd(173.2, 1.6, 1.0), Rd(169.6, 1.5, 6.6), pushK(g, 745, 0.002), { fov: 52 }) },
   { f: 808, dur: 26, s: () => ({ pos: Rd(171.5, 1.5, 3.7), look: Rd(169.6, 1.6, 6.3), fov: 48 }) }], f);
 // 10 top-down on the nap; he jumps up and dashes off
-const S10 = (f: number) => dolly(Rd(168.3, 2.9, 3.5), Rd(169.0, 0.55, 6.7), pushK(f, 870, 0.003), { fov: 48, roll: 0.06 });
+const S10 = (f: number) => { const go = 3.0 * smooth((f / FPS - 30.45) / 0.5) * Math.max(0, f / FPS - 30.45); return dolly(Rd(168.6 + go, 2.5, 2.4), Rd(169.3 + go, 0.75, 6.6 - 0.25 * go), pushK(f, 870, 0.001), { fov: 48, roll: 0.03 }); };
 // 11 fast low track through the wheat beside Taunyane and the dogs
 const S11 = (f: number) => { const t = f / FPS, x = lenX(t); return { pos: Rd(x - 2.4, 1.0, 4.6), look: Rd(x - 0.7, 0.75, 9), fov: 52, roll: 0.05 * Math.sin(t * 9) } as Shot; };
 // 12 low hero beyond the line: Lorz breaks the tape, the stand behind him
 const S12 = (f: number) => dolly(St(-3.2, 0.5, -1.6), St(0.4, 1.5, 0.4), pushK(f, 1120, 0.002), { fov: 54, roll: -0.03 });
 // 13 tracking alongside the car: Lorz in the passenger seat, waving at the runners he passes
-const S13 = (f: number) => { const t = f / FPS, x = carX(t); return { pos: Rd(x + 1.0, 2.1, -3.1), look: Rd(x - 0.1, 1.2, 0.1), fov: 48, roll: -0.02 } as Shot; };
+const S13 = (f: number) => { const t = f / FPS, x = carX(t); return { pos: Rd(x + 0.7, 2.0, -4.0), look: Rd(x - 0.12, 1.35, 0.1), fov: 50, roll: -0.02 } as Shot; };
 // 14 over the official's shoulder onto Lorz; then swing to Hicks
-const S14 = (f: number) => run([{ f: 1330, s: () => ({ pos: St(0.5, 1.45, -3.3), look: St(0.5, 1.35, 0.7), fov: 50 }) },
+const S14 = (f: number) => run([{ f: 1330, s: () => ({ pos: St(0.58, 1.45, -2.4), look: St(0.58, 1.4, 0.7), fov: 60 }) },
   { f: 1360, dur: 18, s: () => ({ pos: St(-0.7, 1.5, -2.0), look: St(-2.8, 1.4, 1.4), fov: 46 }) }], f);
 // 15 the trainers dose Hicks: side track, push into the cup, then up to his face
 const S15 = (f: number) => { const t = f / FPS, x = hicksX(t);
   return run([{ f: 1395, s: () => ({ pos: Rd(x - 1.0, 1.3, -3.4), look: Rd(x + 0.4, 1.35, 0), fov: 48 }) },
-    { f: 1478, dur: 20, s: () => ({ pos: Rd(x + 0.05, 1.32, -1.15), look: Rd(x + 0.55, 1.2, -0.35), fov: 40 }) },
+    { f: 1478, dur: 20, s: () => ({ pos: Rd(x + 0.45, 1.4, -3.1), look: Rd(x + 0.42, 1.45, -0.1), fov: 46 }) },
     { f: 1538, dur: 14, s: () => ({ pos: Rd(x - 0.3, 1.55, -1.5), look: Rd(x, 1.65, 0.3), fov: 42, roll: 0.06 }) }], f); };
 // 16 the big finish: low wide, crane up as Hicks is carried over the line
-const S16 = (f: number) => crane(f, 1560, 80, St(2.6, 0.5, -2.8), St(-0.6, 1.5, 0.5), St(3.4, 1.7, -4.0), St(-0.2, 1.3, 0.6), 56, 52);
+const S16 = (f: number) => crane(f, 1560, 80, St(2.6, 0.5, -2.8), St(-0.6, 1.5, 0.5), St(3.2, 1.6, -2.5), St(-0.2, 1.4, 0.6), 56, 58);
 // 17 the night office: low across the desk at Sullivan and the rule book
-const S17 = (f: number) => dolly(Of(0.7, 1.25, 1.2), Of(-0.15, 1.25, 3.8), pushK(f, 1640, 0.004), { fov: 48, roll: 0.03 });
+const S17 = (f: number) => dolly(Of(0.4, 1.5, 0.9), Of(-0.12, 1.4, 3.8), pushK(f, 1640, 0.0012), { fov: 48, roll: 0.03 });
 // 18 top-down on the blank pages, then pull up to his shrug
 const S18 = (f: number) => run([{ f: 1735, s: () => ({ pos: Of(0.05, 2.15, 2.75), look: Of(0, 0.9, 3.2), fov: 44 }) },
-  { f: 1772, dur: 28, s: () => ({ pos: Of(-0.6, 1.5, 1.0), look: Of(0, 1.4, 3.8), fov: 48 }) }], f);
+  { f: 1775, cut: true, s: () => ({ pos: Of(-0.6, 1.5, 1.0), look: Of(0, 1.4, 3.8), fov: 48 }) }], f);
 // 19 golden porch: push in on Hicks in his rocking chair
 const S19 = (f: number) => dolly(Rd(-57.6, 1.25, 3.4), Rd(-60.0, 1.2, 8.6), pushK(f, 1835, 0.003), { fov: 46, roll: -0.02 });
 // 20 Boston: backing up ahead of Lorz as he runs past the car; then let him come to us

@@ -65,7 +65,7 @@ const vehicle = (kind: Kind, paint: string) => {
     bx(b, red, -2.3, -0.6, -13, 2.3, 0.2, 10); bx(b, body, -2.5, 0.2, -13.4, 2.5, 2.2, 10);
     b.add(new THREE.BoxGeometry(3.5, 2.6, 3.5).rotateY(Math.PI / 4).scale(1, 1, 1.4).translate(0, 0.9, 10), body);
     bx(b, deck, -2.45, 2.2, -13.3, 2.45, 2.3, 10);
-    bx(b, body, -1.6, 2.3, -3, 1.6, 4.6, 3); bx(b, body, -1.2, 4.6, 0, 1.2, 6.2, 2.6); bx(b, col("#2a3a4a"), -1.21, 5.4, 2.0, 1.21, 5.8, 2.61); // bridge
+    bx(b, body, -1.6, 2.3, -3, 1.6, 4.6, 3); bx(b, body, -1.2, 4.6, 0, 1.2, 6.2, 2.6); bx(b, col("#2a3a4a"), -1.25, 5.4, 2.0, 1.25, 5.8, 2.65); // bridge
     b.add(new THREE.CylinderGeometry(0.75, 0.85, 3.6, 14).translate(0, 5.6, -2), body); bx(b, dark, -0.8, 7.3, -2.8, 0.8, 7.5, -1.2);
     b.add(new THREE.CylinderGeometry(0.1, 0.12, 8, 6).translate(0, 9.5, 1.4), dark); bx(b, dark, -1.6, 11.5, 1.35, 1.6, 11.6, 1.45);
     for (const z of [6.5, -8.5]) { b.add(new THREE.CylinderGeometry(1.1, 1.2, 0.9, 14).translate(0, 2.75, z), body); for (const dx of [-0.3, 0.3]) b.add(new THREE.CylinderGeometry(0.1, 0.1, 3.2, 8).rotateX(Math.PI / 2).translate(dx, 2.9, z + (z > 0 ? 1.8 : -1.8)), dark); }
@@ -244,7 +244,7 @@ export class World {
       const cob = cobbleHD(); cob.wrapS = cob.wrapT = THREE.RepeatWrapping;
       mb.add(quad(V(-40, 0.01, 0), V(40, 0.01, 0), V(40, 0.01, -16), V(-40, 0.01, -16), 30, 6), lam("millCob", () => ({ map: cob })));
       const front = lam("millFront", () => ({ map: facadeHD("millF", 20, 21, { wall: "#b8644a", shutter: "#2f3f4a", door: true, brick: true }) }));
-      mb.add(quad(V(-10, 0, 0), V(10, 0, 0), V(10, 21, 0), V(-10, 21, 0)), front);
+      mb.add(quad(V(10, 0, -0.1), V(-10, 0, -0.1), V(-10, 21, -0.1), V(10, 21, -0.1)), front);
       bx(mb, col("#9a5038"), -10, 0, 0.01, 10, 21, 14); bx(mb, col("#d8c0a0"), -10.3, 21, -0.3, 10.3, 21.6, 14.3); // cornice
       bx(mb, col("#6a3a2a"), -6, 21.6, 4, -3, 24, 8); // the roof house
       mb.add(new THREE.CylinderGeometry(0.7, 0.9, 12, 14).translate(-8, 27, 10), col("#8a4a32")); // chimney
@@ -258,7 +258,7 @@ export class World {
       for (let k = 0; k < 8; k++) { const x = -60 + k * 16; bx(mb, col(["#9a6a50", "#a8745a", "#8a5a46"][k % 3]), x, 0, 30, x + 12, 8 + (k % 3) * 4, 44); }
     }
     mb.build(Mg);
-    { const w = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 1.9), new THREE.MeshBasicMaterial({ color: new THREE.Color(3.0, 2.2, 1.1) })); w.rotation.y = Math.PI; w.position.set(2, 18.6, -0.03); Mg.add(w);
+    { const w = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 1.9), new THREE.MeshBasicMaterial({ color: new THREE.Color(3.0, 2.2, 1.1) })); w.rotation.y = Math.PI; w.position.set(2, 18.6, -0.2); Mg.add(w);
       const s = new THREE.Mesh(new THREE.PlaneGeometry(12.4, 2.6), new THREE.MeshLambertMaterial({ map: signTex("millSign", "FLOUR MILLS", "", "#f4ead0", "#8a1e2e") })); s.rotation.y = Math.PI; s.position.set(17.4, 26, -0.05); Mg.add(s); }
     Mg.position.set(...MILL); R.add(Mg);
 
@@ -280,7 +280,7 @@ export class World {
       cb.add(new THREE.CylinderGeometry(2.4, 2.4, 6, 24, 1, true).rotateZ(Math.PI / 2).translate(0, 1.2, 1.8), steel);
       bx(cb, col("#3a3e48"), -3, -0.2, -0.6, 3, 0.3, 4.2);
       for (const x of [-2.4, -1.35, -0.45, 0.45, 1.35, 2.4]) cb.add(new THREE.TorusGeometry(2.38, 0.06, 6, 30).rotateY(Math.PI / 2).translate(x, 1.2, 1.8), col("#3e4450"));
-      for (const x of [-0.9, 0, 0.9]) { bx(cb, col("#6a4a2a"), x - 0.3, 0.3, 1.9, x + 0.3, 0.45, 2.3); bx(cb, col("#2e2e36"), x - 0.42, 0.3, 2.5, x - 0.38, 1.5, 2.9); } // perches + partitions
+      for (const x of [-0.9, 0, 0.9]) { bx(cb, col("#6a4a2a"), x - 0.3, 0.3, 1.9, x + 0.3, 0.45, 2.3); bx(cb, col("#2e2e36"), x + 0.08, 0.3, 2.62, x + 0.12, 1.5, 2.9); } // perches + partitions
       for (let k = 0; k < 5; k++) cb.add(new THREE.CylinderGeometry(0.02, 0.02, 1.4, 5).rotateX(Math.PI / 2).translate(-1.6 + k * 0.8, 2.6, 2.0), col("#c8a040")); // wires
     }
     cb.build(Cg, false);

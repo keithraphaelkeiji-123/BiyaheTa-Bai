@@ -127,9 +127,9 @@ const S7 = (f: number) => crane(f, 600, 135, Cp(1.2, 0.8, -8.0), Cp(7, 2.4, -1.8
 // 8 the radio desk in the tent, close
 const S8 = (f: number) => dolly(Of(-2.7, 1.75, -1.4), Of(-3.4, 1.15, 1.4), pushK(f, 735, 0.004), { fov: 46, roll: 0.03 });
 // 9 over the painter's shoulder at the jeep's bumper
-const S9 = (f: number) => crane(f, 795, 110, Cp(-6.8, 1.6, -10.0), Cp(-8.9, 0.75, -6.3), Cp(-7.1, 1.4, -9.4), Cp(-9.0, 0.7, -6.3), 48, 44, 0.02);
+const S9 = (f: number) => crane(f, 795, 110, Cp(-8.1, 1.6, -11.8), Cp(-8.5, 1.05, -6.3), Cp(-8.3, 1.45, -11.0), Cp(-8.6, 0.95, -6.3), 50, 48, 0.02);
 // 10 the cafe: along the bar to the whisper
-const S10 = (f: number) => crane(f, 905, 85, Cf(2.4, 1.6, -2.2), Cf(0, 1.4, 3), Cf(1.1, 1.55, -0.9), Cf(0, 1.45, 3), 50, 46);
+const S10 = (f: number) => crane(f, 905, 85, Cf(2.4, 1.6, -2.2), Cf(0, 1.4, 3), Cf(1.0, 1.6, -1.7), Cf(0, 1.6, 3), 50, 47);
 // 11 close on the Frenchmen
 const S11 = (f: number) => dolly(Fd(-1.0, 1.6, -4.7), Fd(-1.0, 1.9, -0.8), pushK(f, 990, 0.003), { fov: 44, roll: -0.02 });
 // 12 low hero on the strong man
@@ -145,14 +145,14 @@ const S16 = (f: number) => dolly(Rh(2.6, 1.7, 70.5), Rh(1.2, 1.5, 63), pushK(f, 
 // 17 high over the real crossing, far up the river
 const S17 = (f: number) => crane(f, 1495, 100, Rh(-128, 14, -6), Rh(-150, 0, 30), Rh(-136, 9, 2), Rh(-150, 0.5, 30), 52, 48);
 // 18 top-down onto the map table
-const S18 = (f: number) => crane(f, 1595, 105, Of(0.2, 4.2, -1.6), Of(0, 0.8, 0.2), Of(0.9, 3.0, -2.2), Of(0, 0.9, 0.3), 50, 48);
+const S18 = (f: number) => crane(f, 1595, 105, Of(-0.7, 2.9, -2.5), Of(-0.1, 0.95, 0.3), Of(0.5, 2.7, -2.3), Of(-0.1, 0.95, 0.3), 54, 52);
 // 19 binocular POV across the river at the rubber tanks
 const S19 = (f: number) => dolly(Rh(0.5, 2.2, 64), Rh(-1.0, 1.0, 2), pushK(f, 1700, 0.0006), { fov: 14 });
 // 20 macro on the TOP SECRET drawer
-const S20 = (f: number) => dolly(Of(2.9, 1.3, 1.1), Of(3.5, 1.0, 3.0), pushK(f, 1785, 0.003), { fov: 46, roll: 0.02 });
+const S20 = (f: number) => dolly(Of(2.7, 1.7, 0.0), Of(3.5, 1.3, 3.0), pushK(f, 1785, 0.001), { fov: 46, roll: 0.02 });
 // 21 the hall: wide, then close on the medal and the toy tank
 const S21 = (f: number) => run([{ f: 1870, s: (g) => crane(g, 1870, 90, Hl(-2.5, 1.8, -6), Hl(0, 1.5, 3.5), Hl(-0.9, 1.6, -0.8), Hl(-0.2, 1.4, 3.2), 50, 46) },
-  { f: 1985, dur: 20, s: () => ({ pos: Hl(-0.5, 1.45, 0.9), look: Hl(-0.15, 1.3, 3.2), fov: 44 }) }], f);
+  { f: 1985, dur: 20, s: () => ({ pos: Hl(-0.5, 1.45, 0.9), look: Hl(0.0, 1.3, 3.2), fov: 46 }) }], f);
 
 const CAMS: Record<number, Key[]> = Object.fromEntries([S1, S2, S3, S4, S5, S6, S7, S8, S9, S10, S11, S12, S13, S14, S15, S16, S17, S18, S19, S20, S21].map((S, i) => [i + 1, [{ f: SHOTS[i].a, s: S }]]));
 const KICKS: [number, number][] = [[2.9, 0.4], [T_RUBBER, 0.3], [T_BLAST, 0.9], [T_ENGINES, 0.6], [T_FLY, 0.6], [T_STRONG, 0.5], [T_RUB, 0.4], [T_NOISE, 0.7], [T_FRADIO, 0.4], [T_WRONG, 0.3], [T_GOLD, 0.3], [T_NOTRUB, 0.3]];

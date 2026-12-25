@@ -7,7 +7,7 @@ import { NOINK } from "./ink";
 import { CARD_K } from "./cardshade";
 import { Actor, Fx, Pool, stage, CarPlace, Kind } from "./cast";
 import { FPS, SHOTS, GALLERY, PARIS, ROOM, POLICE, FLORENCE, MONA, FW, FH, camAt, ShotDef, smooth, T_REOPENED } from "./story";
-import { drawMona, drawFramed } from "./mona";
+import { drawMona, drawFramed } from "./monart";
 
 export const loadKit = () => Promise.resolve({} as Kit);
 

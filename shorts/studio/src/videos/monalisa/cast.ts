@@ -9,7 +9,7 @@ import * as TT from "./story";
 import { FPS, SHOTS, V3, clamp01, smooth, lerp, Ga, Pr, Rm, Po, Fl, MONA, FW, FH, PARIS, peruX, outP,
   T_STOLE, T_MONA, T_NOTICE, T_DAY, T_FAMOUS, T_CLOSED, T_WORKER, T_LIFTED, T_SMOCK, T_HID, T_WALKED, T_FOUND, T_HOOKS, T_ARRESTED, T_POET, T_PICASSO,
   T_REOPENED, T_STARE, T_TWIST, T_PERUGGIA, T_BUILD, T_GLASS, T_TRUNK, T_YEARS, T_OFFERED, T_FLORENCE, T_ARREST2, T_DISAPP, T_STORY, T_CELEB, T_1914 } from "./story";
-import { drawMona, drawFramed } from "./mona";
+import { drawMona, drawFramed } from "./monart";
 import { NOINK } from "./ink";
 import { cardShade, blobMaterial, CARD_K } from "./cardshade";
 
@@ -459,7 +459,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       P({ i: 70, o: PICASSO, key: "pic", at: Po(0, 0, -0.32), fo: sit(ex<Expr>(t, [0, "nervous"], [27.6, "shock"], [28.4, "nervous"], [T_PICASSO, "shock"])) });
       if (t > 27.4) card(out, `sw${PH(t, 1.5, 3)}`, 120, 120, sweat, near(Po(0, 0, -0.32), 1.78 - 0.1 * PH(t, 1.5, 3), 0.18, 0.15), 0.07, 0.07);
       P({ i: 64, o: DETECT, key: "det", at: Po(0.8, 0, -0.25), fo: stand(ex<Expr>(t, [0, "stern"], [27.4, "angry"]), { prop: "point", tilt: -0.06 - 0.04 * Math.abs(Math.sin(t * 5)), facing: -1 }) });
-      P({ i: 60, o: GEND, key: "gend", at: Po(-1.2, 0, 0.6), fo: stand("stern") });
+      P({ i: 60, o: GEND, key: "gend", at: Po(-0.95, 0, 0.6), fo: stand("stern") });
       break;
     }
     case 12: {
@@ -521,7 +521,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     }
     case 18: {
       // Florence, December 1913: he props her on the dealer's counter; the dealer's eyes go wide
-      P({ i: 1, o: PERU_T, key: "perut", at: Fl(-1.3, 0, 0.55), fo: stand(ex<Expr>(t, [0, "grin"], [T_OFFERED, "proud"]), { prop: "point", tilt: 0.06 }) });
+      P({ i: 1, o: PERU_T, key: "perut", at: Fl(-0.9, 0, 0.75), fo: stand(ex<Expr>(t, [0, "grin"], [T_OFFERED, "proud"]), { prop: "point", tilt: 0.06 }) });
       card(out, "monaUp", 300, 436, monaP, Fl(-0.15, 1.42, 1.22), 0.53, 0.77);
       P({ i: 120, o: DEALER, key: "dealer", at: Fl(0.5, 0, 2.0), fo: stand(ex<Expr>(t, [0, "neutral"], [T_OFFERED + 0.3, "shock"], [T_FLORENCE, "nervous"])) });
       break;

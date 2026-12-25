@@ -691,15 +691,15 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     case 28: {
       // golden in the hall: Hamud on the throne; two British officers salute; courtiers bow
       P({ i: 3, o: HAMUD, key: "ham", at: Th(0, 0.62, 4.12), fo: sit(ex<Expr>(t, [0, "smile_closed"], [T_AFTER, "smile"]), { headTilt: 0.03 * Math.sin(t * 2) }) });
-      for (let k = 0; k < 2; k++) P({ i: 170 + k, o: OFFICER, key: "off", at: Th(-1.05 + 2.1 * k, 0.0, 2.7), fo: stand("proud", { wave: 0.95, headTilt: 0.02 }) });
-      for (let k = 0; k < 2; k++) P({ i: 175 + k, o: COURT(k), key: `c${k}`, at: Th(-1.35 + 2.7 * k, 0, 0.9), fo: stand("smile", { headTilt: -0.12, tilt: 0.1 }) });
+      for (let k = 0; k < 2; k++) P({ i: 170 + k, o: OFFICER, key: "off", at: Th(-0.92 + 1.84 * k, 0.0, 2.9), fo: stand("proud", { wave: 0.95, headTilt: 0.02 }) });
+      for (let k = 0; k < 2; k++) P({ i: 175 + k, o: COURT(k), key: `c${k}`, at: Th(-3.2 + 6.4 * k, 0, 1.4), fo: stand("smile", { headTilt: -0.12, tilt: 0.1 }) });
       break;
     }
     case 29: {
       // finale: the clerk unrolls the bill for the shells in front of Khalid's men; a pile of spent shells on the desk
       const k = smooth((t - T_BILL + 0.4) / 1.4);
       P({ i: 7, o: CLERK, key: "clk", at: Of(0, 0, 1.0), fo: sit(ex<Expr>(t, [0, "smile_closed"], [T_BILL, "smile"]), { prop: "point", headTilt: 0.04 }) });
-      for (let j = 0; j < 2; j++) P({ i: 180 + j, o: MAN(j, false), key: `mu${j}`, at: Of(j ? -0.4 : 1.0, 0, j ? -0.85 : -0.7), fo: stand(ex<Expr>(t, [0, "nervous"], [T_SUPP, "stern"], [T_SHELLS - 0.2, "shock"]), { tilt: t > T_SHELLS ? -0.1 : 0 }) });
+      for (let j = 0; j < 2; j++) P({ i: 180 + j, o: MAN(j, false), key: `mu${j}`, at: Of(j ? -0.72 : 0.95, 0, 1.5), fo: stand(ex<Expr>(t, [0, "nervous"], [T_SUPP, "stern"], [T_SHELLS - 0.2, "shock"]), { tilt: t > T_SHELLS ? -0.1 : 0 }) });
       card(out, `bill${Math.round(k * 20)}`, 600, 1200, billDraw(k), Of(0.05, 0.816, 0.2 - 0.32 * k), 0.42, 0.84, { flat: true, rot: Math.PI });
       veh("shells", "", Of(0.5, 0.81, -0.22), 0.3);
       if (t > T_SHELLS) card(out, `spk${PH(t, 3, 4)}`, 300, 300, sparkle(PH(t, 3, 4)), Of(0.5, 1.05, -0.22), 0.18, 0.18);

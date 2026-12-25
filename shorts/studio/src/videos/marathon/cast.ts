@@ -355,6 +355,7 @@ const book = (open: boolean, hole: boolean) => (p: Pen) => {
   p.poly([[20, 40], [780, 40], [780, 560], [20, 560]], "#6a1e22", 10);
   p.poly([[40, 30], [395, 50], [395, 545], [40, 530]], "#fbf6ea", 6); p.poly([[405, 50], [760, 30], [760, 530], [405, 545]], "#fbf6ea", 6);
   p.stroke([[400, 50], [400, 545]], 6, "#c8b890");
+  if (!hole) { label(p, "RULES", 218, 110, 60, "#3a2a1a", "serif", 300); for (let i = 0; i < 6; i++) { p.stroke([[80, 190 + i * 55], [355, 194 + i * 55]], 4, "#c8b890"); p.stroke([[445, 134 + i * 62], [720, 130 + i * 62]], 4, "#c8b890"); } }
   if (hole) { const g = p.g; g.save(); g.globalCompositeOperation = "destination-out"; g.beginPath(); g.ellipse(560, 290, 110, 95, 0, 0, 7); g.fill(); g.restore(); p.ell(560, 290, 110, 95, null as unknown as string, 8); for (let i = 0; i < 10; i++) { const a = (i / 10) * Math.PI * 2; p.stroke([[560 + 110 * Math.cos(a), 290 + 95 * Math.sin(a)], [560 + 126 * Math.cos(a + 0.1), 290 + 110 * Math.sin(a + 0.1)]], 5); } }
 };
 const flipPage = (k: number) => (p: Pen) => { const w = 360 * Math.cos(k * Math.PI); p.poly([[400, 50], [400 + w, 40 + 30 * Math.sin(k * Math.PI)], [400 + w, 535], [400, 545]], "#fbf6ea", 6); };
@@ -398,8 +399,8 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       P({ i: 1, o: HICKS, key: "hicks", at: Rd(x, 0, 0.3), fo: { mode: "stroll", phase: walk(0.9), expr: ex<Expr>(t, [0, "tired"], [T_RAT, "pained"], [3.6, "dazed"]), tilt: 0.06 * Math.sin(t * 2.2) } });
       P({ i: 2, o: LUCAS, key: "lucas", at: Rd(x + 0.8, 0, 0.25), fo: { mode: "stroll", phase: walk(0.9), expr: ex<Expr>(t, [0, "stern"], [T_RAT, "grin"]), prop: "point" } });
       P({ i: 3, o: MCG, key: "mcg", at: Rd(x - 0.9, 0, 0.7), fo: { mode: "stroll", phase: walk(0.9), expr: "nervous", prop: "paper" } });
-      card(out, "bottle", 200, 360, bottle, Rd(x + 0.5, 1.3 + 0.02 * Math.sin(t * 3), -0.12), 0.17, 0.3, { rot: 0.15 });
-      { const u = smooth((t - 1.6) / 1.0); card(out, "spoon", 200, 80, spoon, Rd(x + 0.42 - 0.24 * u, 1.46 + 0.12 * u, -0.05 + 0.2 * u), 0.2, 0.08, { rot: -0.2 + 0.25 * u }); }
+      card(out, "bottle", 200, 360, bottle, Rd(x + 0.42, 1.12 + 0.02 * Math.sin(t * 3), -0.12), 0.27, 0.48, { rot: 0.15 });
+      { const u = smooth((t - 1.6) / 1.0); if (t < 3.0) card(out, "spoon", 200, 80, spoon, Rd(x + 0.42 - 0.24 * u, 1.42 + 0.06 * u, -0.05 + 0.1 * u), 0.2, 0.08, { rot: -0.2 + 0.25 * u }); }
       car(Rd(x - 6.5, 0, 1.4)[0], 0, Rd(0, 0, 1.4)[2]); for (let i = 0; i < 4; i++) dust(Rd(x - 8.5, 0.4, 1.4), i, 1.2);
       runner(4, RUN[1], "run1", Rd(x + 9, 0, 1.4), 1, 0, "tired", 2.2);
       break;
@@ -408,7 +409,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       // the winner: Hicks holds up the cup, eyes spinning; the trainers prop him up; hats fly
       P({ i: 1, o: HICKS, key: "hicks", at: St(0, 0, 1.2), fo: { mode: "dance", phase: 0.25, wave: 1, expr: ex<Expr>(t, [0, "dazed"], [T_WIN, "relief_open"]), tilt: 0.07 * Math.sin(t * 2.6) } });
       card(out, "trophy", 300, 360, trophy, St(0, 2.1, 1.15), 0.4, 0.48, { rot: 0.07 * Math.sin(t * 2.6) });
-      P({ i: 2, o: LUCAS, key: "lucas", at: St(-0.9, 0, 1.5), fo: { mode: "stand", expr: "laugh", prop: "point" } });
+      P({ i: 2, o: LUCAS, key: "lucas", at: St(-0.7, 0, 1.5), fo: { mode: "stand", expr: "laugh", prop: "point" } });
       P({ i: 3, o: MCG, key: "mcg", at: St(0.95, 0, 1.6), fo: { mode: "dance", phase: walk(1.5), wave: 1, expr: "laugh" } });
       hats(St(0, 0, 4.6), 4.6); confettiAt(St(0, 0, 1.5), 4.4, 30);
       break;
@@ -458,10 +459,10 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     }
     case 8: {
       // the dropouts: one flat out in the dust, one sitting fanning himself with his hat, one doubled over
-      P({ i: 14, o: RUN[6], key: "run6", at: Rd(139.4, 0.22, -1.0), roll: -Math.PI / 2 + 0.08, blob: false, fo: { mode: "fall", expr: "dazed" } });
-      P({ i: 15, o: RUN[2], key: "run2", at: Rd(141.1, -0.42, -1.8), blob: false, fo: { mode: "sit", expr: "tired", tilt: 0.05 * Math.sin(t * 9) } });
-      P({ i: 16, o: RUN[4], key: "run4", at: Rd(138.2, 0, 0.3), fo: { mode: "stand", expr: "pained", tilt: 0.35 } });
-      for (let i = 0; i < 2; i++) { const age = (t * 1.2 + i * 0.5) % 1; card(out, "sw", 60, 60, sweat, Rd(138.3 + 0.15 * i, 1.5 - 0.5 * age, 0.3), 0.06, 0.06, { soft: true }); }
+      P({ i: 14, o: RUN[6], key: "run6", at: Rd(141.0, 0.22, -1.0), roll: -Math.PI / 2 + 0.08, blob: false, fo: { mode: "fall", expr: "dazed" } });
+      P({ i: 15, o: RUN[2], key: "run2", at: Rd(139.1, 0.2, 0.9), roll: Math.PI / 2 - 0.06, blob: false, fo: { mode: "fall", expr: "tired" } });
+      P({ i: 16, o: RUN[4], key: "run4", at: Rd(140.0 + 0.5 * (t - 23.4), 0, 1.7), fo: { mode: "stroll", phase: walk(0.8), expr: "pained", tilt: 0.22 + 0.08 * Math.sin(t * 5) } });
+      for (let i = 0; i < 2; i++) { const age = (t * 1.2 + i * 0.5) % 1; card(out, "sw", 60, 60, sweat, Rd(140.2 + 0.5 * (t - 23.4) + 0.15 * i, 1.5 - 0.5 * age, 1.6), 0.06, 0.06, { soft: true }); }
       break;
     }
     case 9: {
@@ -475,10 +476,10 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     }
     case 10: {
       // the nap under the tree; he wakes with a start and dashes off down the road
-      if (t < T_STILL) { P({ i: 6, o: CARV, key: "carv", at: Rd(169.0, -0.42, 6.7), blob: false, fo: { mode: "sit", expr: "sleep", tilt: 0.04 * Math.sin(t * 1.5) } });
-        card(out, `z${fl(3) % 3}`, 300, 300, zzz(fl(3) % 3), Rd(169.4, 1.25, 6.6), 0.45, 0.45); }
+      if (t < T_STILL) { P({ i: 6, o: CARV, key: "carv", at: Rd(168.35, 0.24, 6.0), roll: Math.PI / 2 - 0.05 + 0.015 * Math.sin(t * 2.4), blob: false, fo: { mode: "stand", expr: "sleep" } });
+        card(out, `z${fl(3) % 3}`, 300, 300, zzz(fl(3) % 3), Rd(169.95, 1.0 + 0.05 * Math.sin(t * 2.4), 6.5), 0.5, 0.5); }
       else if (t < 30.45) P({ i: 6, o: CARV, key: "carv", at: Rd(169.0, 0.12 * Math.sin(((t - T_STILL) / 0.35) * Math.PI), 6.7), fo: { mode: "stand", expr: "shock" } });
-      else runner(6, CARV, "carv", Rd(169.0 + 4.2 * (t - 30.45), 0, 6.7 - 1.2 * smooth((t - 30.45) / 0.6)), 1, -0.3, "grin", 3.2);
+      else runner(6, CARV, "carv", Rd(169.0 + 3.0 * smooth((t - 30.45) / 0.5) * (t - 30.45), 0, 6.7 - 1.2 * smooth((t - 30.45) / 0.6)), 1, -0.3, "grin", 3.2);
       break;
     }
     case 11: {
@@ -506,8 +507,8 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       // flashback: Lorz lounging in the car, waving at the runners he passes
       const c = Rd(carX(t), 0, 0);
       car(c[0], 0, c[2]);
-      P({ i: 8, o: LORZ, key: "lorz", at: [seat(c, 0.35, 0.3)[0], 0.72, seat(c, 0.35, 0.3)[2]], blob: false, fo: { mode: "sit", expr: ex<Expr>(t, [0, "smile_closed"], [T_RIDDEN, "grin"]), prop: t > 41.3 ? "point" : null } });
-      P({ i: 30, o: DRIVER, key: "drv", at: [seat(c, -0.35, 0.3)[0], 0.72, seat(c, -0.35, 0.3)[2]], blob: false, fo: sit("smile") });
+      P({ i: 8, o: LORZ, key: "lorz", at: [seat(c, 0.35, -0.5)[0], 0.78, seat(c, 0.35, -0.5)[2]], blob: false, fo: { mode: "sit", expr: ex<Expr>(t, [0, "smile_closed"], [T_RIDDEN, "grin"]), prop: t > 41.3 ? "point" : null } });
+      P({ i: 30, o: DRIVER, key: "drv", at: [seat(c, -0.2, 0.35)[0], 0.72, seat(c, -0.2, 0.35)[2]], blob: false, fo: sit("smile") });
       for (let k = 0; k < 3; k++) runner(10 + k, RUN[k + 4], `run${k + 4}`, Rd(296 + 7 * k + 3 * (t - 40.5), 0, 1.6), 1, 0, k === 1 ? "shock" : "tired", 2.6);
       for (let i = 0; i < 6; i++) dust(Rd(carX(t) - 2.2, 0.3, 0.2 * (i % 3)), i, 1.6, 1.0);
       break;
@@ -526,12 +527,12 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       // the dose: Lucas holds the cup, McGrath cracks an egg in, then pours brandy; the skull bottle; Hicks goes glassy
       const x = hicksX(t);
       P({ i: 1, o: HICKS, key: "hicks", at: Rd(x, 0, 0.3), fo: { mode: "stroll", phase: walk(0.8), expr: ex<Expr>(t, [0, "tired"], [T_STRYCH, "pained"], [T_GOING, "dazed"]), tilt: 0.06 * Math.sin(t * 2) } });
-      P({ i: 2, o: LUCAS, key: "lucas", at: Rd(x + 0.85, 0, -0.5), fo: { mode: "stroll", phase: walk(0.8), expr: ex<Expr>(t, [0, "stern"], [T_EGG, "grin"]), prop: null } });
-      card(out, "tincup", 160, 160, tinCup, Rd(x + 0.6, 1.2, -0.38), 0.12, 0.12);
+      P({ i: 2, o: LUCAS, key: "lucas", at: Rd(x + 0.85, 0, -0.5), fo: { mode: "stroll", phase: walk(0.8), expr: ex<Expr>(t, [0, "stern"], [T_EGG, "grin"]), prop: "point" } });
+      card(out, "tincup", 160, 160, tinCup, Rd(x + 0.4, 1.06, -0.52), 0.24, 0.24);
       P({ i: 3, o: MCG, key: "mcg", at: Rd(x + 0.2, 0, 0.9), fo: { mode: "stroll", phase: walk(0.8), expr: "nervous", prop: t >= T_BRANDY - 0.3 ? "paperUp" : null } });
-      if (t >= T_STRYCH - 0.2 && t < T_EGG) card(out, "bottle", 200, 360, bottle, Rd(x + 0.62, 1.32, -0.42), 0.15, 0.27, { rot: -0.5 });
-      if (t >= T_EGG - 0.5 && t < T_BRANDY) { const u = clamp01((t - T_EGG + 0.1) / 0.4); card(out, `egg${u > 0}`, 140, 180, egg(u > 0), Rd(x + 0.6, 1.36 - 0.02 * u, -0.38), 0.1, 0.13); }
-      if (t >= T_BRANDY - 0.3) { card(out, "flask", 200, 280, flask, Rd(x + 0.48, 1.45, -0.36), 0.12, 0.17, { rot: 2.2 }); if (t >= T_BRANDY) card(out, "pour", 60, 200, pour, Rd(x + 0.55, 1.29, -0.38), 0.03, 0.1); }
+      if (t >= T_STRYCH - 0.2 && t < T_EGG) card(out, "bottle", 200, 360, bottle, Rd(x + 0.46, 1.36, -0.54), 0.22, 0.4, { rot: 2.4 });
+      if (t >= T_EGG - 0.5 && t < T_BRANDY) { const u = clamp01((t - T_EGG + 0.1) / 0.4); card(out, `egg${u > 0}`, 140, 180, egg(u > 0), Rd(x + 0.4, 1.34 - 0.03 * u, -0.52), 0.2, 0.26); }
+      if (t >= T_BRANDY - 0.3) { card(out, "flask", 200, 280, flask, Rd(x + 0.32, 1.5, -0.54), 0.2, 0.28, { rot: 2.2 }); if (t >= T_BRANDY) card(out, "pour", 60, 200, pour, Rd(x + 0.4, 1.24, -0.53), 0.05, 0.2); }
       break;
     }
     case 16: {
@@ -553,8 +554,8 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     case 17: {
       // night: Sullivan holds up the rule book; it opens on a hole punched clean through
       const open = t >= T_LOOP - 0.1;
-      P({ i: 20, o: SULL, key: "sull", at: Of(0, 0.05, 4.35), blob: false, fo: { mode: "sit", expr: ex<Expr>(t, [0, "neutral"], [T_HOW, "nervous"], [T_LOOP, "shock"]), prop: null } });
-      card(out, `book${open}`, 800, 600, book(open, true), Of(-0.22, 1.0, 3.45), 0.56 * (open && t < T_LOOP + 0.25 ? pop(t, T_LOOP - 0.1) : 1), 0.42);
+      P({ i: 20, o: SULL, key: "sull", at: Of(0.15, 0.42, 4.35), blob: false, fo: { mode: "sit", expr: ex<Expr>(t, [0, "neutral"], [T_HOW, "nervous"], [T_LOOP, "shock"]), prop: null } });
+      card(out, `book${open}`, 800, 600, book(open, true), Of(-0.4, 1.02, 3.45), 0.56 * (open && t < T_LOOP + 0.25 ? pop(t, T_LOOP - 0.1) : 1), 0.42);
       break;
     }
     case 18: {

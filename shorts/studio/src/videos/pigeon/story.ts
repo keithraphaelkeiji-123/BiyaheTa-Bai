@@ -110,7 +110,7 @@ const crane = (f: number, f0: number, n: number, p0: V3, l0: V3, p1: V3, l1: V3,
 // 1 hook: tracking beside the diving bomb, the ship growing ahead
 const S1 = (f: number) => { const t = f / FPS, b = bombAt(Math.min(t, 3.4)), sh = Se(shipX(t), 2, 0); return { pos: [b[0] - 9, b[1] + 2.5, b[2] - 6] as V3, look: lerp3(b, sh, 0.12), fov: 50, roll: -0.06 } as Shot; };
 // 2 inside the nose: close on the middle pigeon pecking its screen
-const S2 = (f: number) => dolly(Co(0.35, 1.05, -0.4), Co(-0.05, 1.0, 2.0), pushK(f, 108, 0.006), { fov: 44, roll: 0.04 });
+const S2 = (f: number) => dolly(Co(0.4, 1.15, -0.45), Co(0.12, 1.02, 2.0), pushK(f, 108, 0.002), { fov: 68, roll: 0.03 });
 // 3 high over the sea: bombs fall past and splash all around the ship
 const S3 = (f: number) => crane(f, 150, 140, Se(-30, 30, -70), Se(0, 1, 0), Se(-42, 12, -52), Se(2, 2, 0), 46, 46);
 // 4 the lab: wide from the corner, crane down to Skinner at the table
@@ -118,26 +118,26 @@ const S4 = (f: number) => crane(f, 290, 130, Lb(5.2, 4.4, -5.6), Lb(-0.5, 1.2, 1
 // 5 close and low on the training box: the pigeon pecks the ship picture
 const S5 = (f: number) => dolly(Lb(0.15, 1.4, -0.3), Lb(0.0, 1.3, 2.0), pushK(f, 420, 0.004), { fov: 50, roll: 0.03 });
 // 6 outside: from the riverbank, crane up the mill wall to the lit top-floor window
-const S6 = (f: number) => crane(f, 570, 220, Mi(-6, 1.6, -22), Mi(0, 8, 0), Mi(1.0, 17.5, -7), Mi(2, 18.6, 0), 56, 46);
+const S6 = (f: number) => crane(f, 570, 220, Mi(-3, 3.0, -30), Mi(3, 13, 0), Mi(1.0, 17.8, -7), Mi(2, 18.6, 0), 62, 46);
 // 7 the bench: the nose cone open; Skinner slots the birds in (over the shoulder of the cone)
 const S7 = (f: number) => dolly(Lb(4.4, 1.75, -0.6), Lb(2.5, 1.45, 2.4), pushK(f, 800, 0.003), { fov: 46, roll: -0.03 });
 // 8 the vote: track across the three pigeons
-const S8 = (f: number) => { const u = glide((f - 930) / 100); return { pos: Co(0.6 - 1.0 * u, 1.05, 0.9), look: Co(0.4 - 0.9 * u, 0.85, 2.3), fov: 50, roll: 0.02 } as Shot; };
+const S8 = (f: number) => { const u = glide((f - 930) / 100), n = Math.sin(Math.PI * u); return { pos: Co(0.32 - 0.25 * u, 1.15, -0.3 + 0.2 * n), look: Co(0.12, 1.0, 2.1), fov: 68 - 5 * n, roll: 0.02 } as Shot; };
 // 9 the shake test: low angle on the rig
-const S9 = (f: number) => dolly(Lb(-1.9, 1.0, -0.2), Lb(-2.5, 0.9, 1.9), pushK(f, 1040, 0.003), { fov: 52, roll: -0.05 });
+const S9 = (f: number) => dolly(Lb(-2.05, 1.05, -0.7), Lb(-2.42, 1.0, 1.9), pushK(f, 1040, 0.0012), { fov: 54, roll: -0.05 });
 // 10 the committee room: high wide from the door, push toward the table
 const S10 = (f: number) => crane(f, 1175, 145, Rm(4.5, 3.6, -4.5), Rm(0, 1.2, 3.4), Rm(2.4, 2.2, -2.0), Rm(0, 1.3, 3.2), 54, 50);
 // 11 close: over the box at the scientists
 const S11 = (f: number) => run([{ f: 1320, s: () => ({ pos: Rm(0.5, 1.25, 0.4), look: Rm(0.0, 1.15, 1.7), fov: 44 }) },
   { f: 1368, dur: 16, s: () => ({ pos: Rm(0.4, 1.6, -0.6), look: Rm(-0.2, 1.2, 4.4), fov: 56 }) }], f);
 // 12 macro top-down: the folder and the stamp
-const S12 = (f: number) => dolly(Rm(0.1, 1.95, 3.0), Rm(0, 0.8, 3.45), pushK(f, 1410, 0.004), { fov: 44 });
+const S12 = (f: number) => dolly(Rm(0.08, 2.95, 2.75), Rm(0, 0.8, 3.42), pushK(f, 1410, 0.0012), { fov: 46 });
 // 13 night office: low across the desk at Skinner and the bird
-const S13 = (f: number) => dolly(Of(0.8, 1.2, 1.2), Of(0, 1.2, 3.8), pushK(f, 1480, 0.002), { fov: 48, roll: 0.03 });
+const S13 = (f: number) => dolly(Of(0.6, 1.5, 0.7), Of(-0.02, 1.5, 3.8), pushK(f, 1480, 0.0008), { fov: 48, roll: 0.03 });
 // 14 1948: the Navy officer walks in with the box (dolly with him)
 const S14 = (f: number) => { const t = f / FPS, x = 3.6 - 1.8 * clamp01((t - 56.3) / 1.6); return { pos: Lb(x + 0.8, 1.5, -1.6), look: Lb(x - 0.8, 1.4, 2.4), fov: 50, roll: 0 } as Shot; };
 // 15 1953: low on the floor as the electronic box rolls in and nudges the pigeons aside
-const S15 = (f: number) => dolly(Lb(-1.8, 0.7, -0.6), Lb(0.6, 1.0, 1.1), pushK(f, 1775, 0.003), { fov: 54, roll: 0.04 });
+const S15 = (f: number) => dolly(Lb(0.1, 1.6, -3.2), Lb(0.3, 1.15, 1.2), pushK(f, 1775, 0.0012), { fov: 54, roll: 0.02 });
 // 16 golden: push in on the pilot pigeon on the nose cone
 const S16 = (f: number) => run([{ f: 1915, s: (g) => dolly(Lb(4.4, 2.2, -0.6), Lb(2.6, 1.9, 2.3), pushK(g, 1915, 0.002), { fov: 50 }) },
   { f: 1985, dur: 40, s: () => ({ pos: Lb(3.3, 2.05, 0.9), look: Lb(2.6, 2.05, 2.35), fov: 44 }) }], f);

@@ -120,14 +120,14 @@ const crane = (f: number, f0: number, n: number, p0: V3, l0: V3, p1: V3, l1: V3,
 const add = (a: V3, b: V3): V3 => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
 
 // 1 hook: low and close on the painting as two hands lift it off its hooks in the dark gallery
-const S1 = (f: number) => dolly(Ga(1.25, 1.05, 3.85), Ga(-0.25, 1.6, 6.6), pushK(f, 0, 0.004), { fov: 50, roll: -0.04 });
+const S1 = (f: number) => dolly(Ga(1.25, 1.05, 3.85), Ga(-0.42, 1.6, 6.6), pushK(f, 0, 0.0015), { fov: 54, roll: -0.04 });
 // 2 the empty wall in daylight; a guard strolls past, yawning; slow crane in
 const S2 = (f: number) => crane(f, 72, 92, Ga(-3.6, 1.9, 0.6), Ga(0.2, 1.7, 6.8), Ga(-2.4, 1.6, 2.4), Ga(0.1, 1.65, 6.8), 50, 46);
 // 3 high and wide over the Salon Carre: the crowd at the big painting, nobody at hers
 const S3 = (f: number) => crane(f, 164, 108, Ga(7.5, 6.2, -5.5), Ga(-2.0, 1.4, 5.0), Ga(4.6, 3.6, -2.2), Ga(-1.4, 1.5, 5.6), 54, 50);
 // 4 tracking along the packed north wall, landing on her: one of thousands
 const S4 = (f: number) => { const u = glide((f - 272) / 80), x = lerp(-8.5, -0.9, u);
-  return { pos: Ga(x, 2.3, 1.4), look: Ga(x + lerp(1.6, 0.9, u), 2.5, 6.9), fov: 54, roll: 0.02 } as Shot; };
+  return { pos: Ga(x, 2.3, 0.4), look: Ga(x + lerp(1.6, 0.9, u), 2.5, 6.9), fov: 54, roll: 0.02 } as Shot; };
 // 5 Paris on a Monday morning: low over the cobbles to the shut gates
 const S5 = (f: number) => crane(f, 358, 72, Pr(-6.5, 0.7, -4.0), Pr(0, 5.5, 18), Pr(-2.2, 1.5, 8.6), Pr(0, 2.6, 18), 54, 46, 0.03);
 // 6 tracking low beside the man in the white smock as he walks the gallery to her
@@ -146,8 +146,8 @@ const S9 = (f: number) => run([
 const S10 = (f: number) => crane(f, 726, 58, Po(-2.8, 1.3, -3.0), Po(0.4, 1.35, 0.9), Po(-1.9, 1.5, -2.2), Po(0.2, 1.5, 0.8), 50, 46, -0.03);
 // 11 low on the young painter under the lamp, the detective jabbing a finger; push to a close-up on "Picasso"
 const S11 = (f: number) => run([
-  { f: 784, s: (g) => dolly(Po(0.9, 1.0, -2.9), Po(0.05, 1.25, -0.1), pushK(g, 784, 0.003), { fov: 48, roll: 0.03 }) },
-  { f: F(T_PICASSO) - 20, dur: 18, s: () => ({ pos: Po(0.4, 1.2, -1.75), look: Po(0.05, 1.12, -0.3), fov: 46, roll: -0.02 }) }], f);
+  { f: 784, s: (g) => dolly(Po(0.9, 1.0, -2.9), Po(0.05, 1.25, -0.1), pushK(g, 784, 0.001), { fov: 60, roll: 0.03 }) },
+  { f: F(T_PICASSO) - 20, dur: 18, s: () => ({ pos: Po(0.4, 1.2, -1.75), look: Po(0.2, 1.12, -0.3), fov: 46, roll: -0.02 }) }], f);
 // 12 high behind the crowd: the gates open and Paris pours in
 const S12 = (f: number) => crane(f, 900, 68, Pr(5.5, 6.5, -9), Pr(0, 2.0, 18), Pr(3.2, 4.4, -2), Pr(0, 2.4, 19), 54, 50);
 // 13 from the wall: the crowd stares at us; then high behind them to the empty wall
@@ -159,11 +159,11 @@ const S14 = (f: number) => dolly(Rm(1.0, 1.05, -1.35), Rm(-0.35, 1.35, 0.55), pu
 // 15 flashback, golden: he fits the glass case over her
 const S15 = (f: number) => crane(f, 1098, 82, Ga(2.2, 1.4, 4.0), Ga(0.0, 1.7, 6.6), Ga(1.6, 1.6, 4.2), Ga(0.2, 1.6, 6.6), 48, 48, 0.02);
 // 16 macro: the glass, his knuckle taps it, his smug face beside her
-const S16 = (f: number) => dolly(Ga(-1.0, 1.7, 4.7), Ga(0.3, 1.65, 6.5), pushK(f, 1180, 0.003), { fov: 44, roll: -0.03 });
+const S16 = (f: number) => dolly(Ga(-0.6, 1.7, 3.7), Ga(0.4, 1.6, 6.5), pushK(f, 1180, 0.0012), { fov: 46, roll: -0.03 });
 // 17 top-down in the attic: the trunk opens, the false bottom lifts: there she is
 const S17 = (f: number) => crane(f, 1250, 70, Rm(0.3, 2.4, -0.2), Rm(0.8, 0.9, 1.8), Rm(0.6, 2.15, 0.3), Rm(0.8, 0.85, 1.9), 56, 54, 0.04);
 // 18 Florence: the dealer's shop; Peruggia unwraps her on the counter
-const S18 = (f: number) => dolly(Fl(-2.4, 1.55, -1.6), Fl(0.25, 1.35, 1.3), pushK(f, 1325, 0.003), { fov: 46, roll: 0.02 });
+const S18 = (f: number) => dolly(Fl(-1.3, 1.55, -2.7), Fl(-0.2, 1.4, 1.3), pushK(f, 1325, 0.0012), { fov: 50, roll: 0.02 });
 // 19 the police burst in: a fast push and shake
 const S19 = (f: number) => crane(f, 1408, 20, Rm(1.8, 1.6, -2.4), Rm(-0.3, 1.2, 0.6), Rm(1.3, 1.5, -1.7), Rm(-0.3, 1.25, 0.6), 60, 56, -0.05);
 // 20 the Morris column with her face on every poster; the newsboy shouts; low orbit
@@ -180,7 +180,7 @@ const S23 = (f: number) => run([
 // 24 1914: she comes home through the gate, the crowd cheering; low track
 const S24 = (f: number) => crane(f, 1824, 86, Pr(0.7, 1.3, 2.4), Pr(0, 1.6, 12), Pr(0.5, 1.7, 5.2), Pr(0, 2.0, 17), 50, 46, 0.02);
 // 25 today: behind the crowd and its phones, rising up and back to the tiny painting
-const S25 = (f: number) => crane(f, 1910, 100, Ga(0.3, 1.5, 2.2), MONA, Ga(0, 4.6, -3.0), Ga(0, 1.6, 6.6), 46, 52);
+const S25 = (f: number) => crane(f, 1910, 100, Ga(0.2, 3.0, 1.0), MONA, Ga(0, 4.6, -3.0), Ga(0, 1.6, 6.6), 46, 52);
 
 const CAMS: Record<number, Key[]> = Object.fromEntries([S1, S2, S3, S4, S5, S6, S7, S8, S9, S10, S11, S12, S13, S14, S15, S16, S17, S18, S19, S20, S21, S22, S23, S24, S25].map((S, i) => [i + 1, [{ f: SHOTS[i].a, s: S }]]));
 const KICKS: [number, number][] = [[T_STOLE, 0.4], [T_CLOSED, 0.3], [T_FOUND + 0.1, 0.5], [T_ARRESTED, 0.6], [T_PICASSO, 0.4], [T_REOPENED, 0.4],

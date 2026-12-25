@@ -527,7 +527,7 @@ export const facadeHD = (key: string, wm: number, hm: number, o: { wall: string;
   const W = Math.round(wm * PX), H = Math.round(hm * PX), m = (v: number) => v * PX;
   return ctex("facHD" + key, W, H, (g, r) => {
     if (o.brick) { // real-size bricks 0.25 x 0.085 m with light mortar (ref brick #cf5e30 / mortar #f6d9b1)
-      g.fillStyle = "#e9d3b4"; g.fillRect(0, 0, W, H);
+      g.fillStyle = "#c08a68"; g.fillRect(0, 0, W, H);
       const bw = m(0.25), bh = m(0.085);
       for (let y = 0, row = 0; y < H; y += bh, row++) for (let x = -(row % 2) * bw / 2; x < W; x += bw) {
         g.fillStyle = brickCol(r);

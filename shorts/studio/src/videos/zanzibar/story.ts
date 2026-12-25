@@ -110,7 +110,7 @@ export const SHOTS: ShotDef[] = [
   { id: 25, a: 1680, b: 1752, light: "day", set: "harbour", sunAz: 140, sunEl: 36 }, // macro: the officer's watch, 38 minutes
   { id: 26, a: 1752, b: 1820, light: "day", set: "harbour", sunAz: 120, sunEl: 34 }, // tracking: Khalid slips along the waterfront
   { id: 27, a: 1820, b: 1890, light: "golden", set: "harbour", sunAz: 200, sunEl: 12 }, // the German consulate gate opens
-  { id: 28, a: 1890, b: 1962, light: "golden", set: "throne", sunAz: 160, sunEl: 14 }, // Hamud on the throne, officers salute
+  { id: 28, a: 1890, b: 1962, light: "golden", set: "throne", sunAz: 120, sunEl: 40 }, // Hamud on the throne, officers salute
   { id: 29, a: 1962, b: TOTAL, light: "day", set: "office", sunAz: 120, sunEl: 40 }, // finale: the bill for the shells
 ];
 export const XFADE: Record<number, number> = Object.fromEntries(SHOTS.slice(1).map((s) => [s.id, 6]));
@@ -166,12 +166,12 @@ const S3 = (f: number) => crane(f, 118, 64, Hb(-60, 46, 110), Hb(4, 4, -10), Hb(
 const S4 = (f: number) => dolly(Th(-0.8, 1.2, -5.2), Th(0, 1.4, 4.6), pushK(f, 182, 0.004), { fov: 48, roll: 0.03 });
 // 5 tracking with Khalid as he storms through the courtyard gate (gate at x -12, z -1; he walks toward the palace door at x -4, z -14)
 export const khalidWalk = (t: number): V3 => { const u = clamp01((t - 8.8) / 2.6); return Hb(lerp(-12.5, -6.5, u), 0, lerp(-0.4, -9.5, u)); };
-const S5 = (f: number) => { const k = khalidWalk(T(f)); return { pos: add(k, [-1.6, 1.3, 3.0]), look: add(k, [0.6, 1.5, -3.0]), fov: 48, roll: -0.03 } as Shot; };
+const S5 = (f: number) => { const k = khalidWalk(T(f)); return { pos: add(k, [-1.6, 1.3, 3.0]), look: add(k, [1.25, 1.5, -3.0]), fov: 48, roll: -0.03 } as Shot; };
 // 6 low hero: Khalid on the throne, the jewelled turban lifted onto his head
 const S6 = (f: number) => dolly(Th(-0.7, 0.75, 1.9), Th(0, 1.75, 4.6), pushK(f, 335, 0.003), { fov: 46, roll: -0.04 });
 // 7 the consul at his desk: over the treaty, he taps it
 const S7 = (f: number) => run([
-  { f: 395, s: (g) => crane(g, 395, 50, Of(-1.9, 2.0, -2.4), Of(0, 1.25, 0.4), Of(-0.9, 1.75, -1.25), Of(0.1, 1.0, 0.2), 48, 44) },
+  { f: 395, s: (g) => crane(g, 395, 50, Of(-1.9, 2.0, -2.4), Of(0, 1.25, 0.4), Of(-0.9, 1.8, -1.5), Of(-0.22, 1.05, 0.4), 48, 46) },
   { f: 448, dur: 14, s: () => ({ pos: Of(-0.55, 1.6, -0.85), look: Of(0.12, 0.88, 0.1), fov: 40, roll: 0.02 }) }], f);
 // 8 the consul turns to Hamud by the window: a two-shot, then push on Hamud's polite smile
 const S8 = (f: number) => crane(f, 480, 90, Of(2.8, 1.75, -2.2), Of(-0.2, 1.6, 3.0), Of(1.6, 1.68, -0.2), Of(-0.6, 1.62, 3.4), 50, 44, 0.02);
@@ -183,7 +183,7 @@ const S10 = (f: number) => { const g = gunAt(23); return crane(f, 640, 60, add(g
 const S11 = (f: number) => dolly(Cb(-0.8, 1.35, -1.6), Cb(0.05, 1.25, 0.7), pushK(f, 702, 0.004), { fov: 46, roll: 0.03 });
 // 12 macro: the ultimatum on the desk, push down to the line "by nine", the clock above (top-down tilt)
 const S12 = (f: number) => run([
-  { f: 770, s: (g) => crane(g, 770, 40, Cb(-0.3, 1.75, -0.55), Cb(0.05, 0.86, 0.15), Cb(-0.15, 1.4, -0.35), Cb(0.05, 0.86, 0.12), 42, 38) },
+  { f: 770, s: (g) => crane(g, 770, 40, Cb(-0.2, 2.15, -0.75), Cb(0.05, 0.86, 0.12), Cb(-0.1, 1.95, -0.6), Cb(0.05, 0.86, 0.12), 42, 40) },
   { f: 812, dur: 22, s: () => ({ pos: Cb(-0.25, 1.35, -0.2), look: Cb(0.35, 2.05, 1.45), fov: 40, roll: 0.02 }) }], f);
 // 13 low under the balcony: Khalid on the veranda, arms crossed, the letter thrown down
 const S13 = (f: number) => dolly(Hb(-2.0, 5.9, -9.0), Hb(-3.2, 5.9, -12.6), pushK(f, 845, 0.003), { fov: 46, roll: 0.04 });
@@ -225,11 +225,11 @@ const S26 = (f: number) => { const x = fleeX(T(f)); return { pos: Hb(x + 4.5, 1.
 // 27 golden: the German consulate's gate; the guard lets Khalid in; crane up to the flag
 const S27 = (f: number) => crane(f, 1820, 70, Hb(CONSUL_X - 5.0, 1.7, 4.6), Hb(CONSUL_X - 0.5, 1.5, -4), Hb(CONSUL_X - 3.0, 2.6, 3.2), Hb(CONSUL_X + 0.5, 4.2, -5), 50, 48, 0.02);
 // 28 golden in the throne hall: Hamud seated; two British officers salute; a sun shaft through the arch
-const S28 = (f: number) => crane(f, 1890, 72, Th(0.4, 1.5, -3.2), Th(0, 1.3, 4.5), Th(0.25, 1.5, -0.6), Th(0, 1.55, 4.3), 50, 46, -0.02);
+const S28 = (f: number) => crane(f, 1890, 72, Th(0.4, 1.5, -3.2), Th(0, 1.3, 4.5), Th(0.25, 1.5, -1.9), Th(0, 1.5, 4.3), 50, 50, -0.02);
 // 29 finale: the clerk unrolls the bill on the desk to Khalid's men; push down onto the bill and the pile of shells
 const S29 = (f: number) => run([
-  { f: 1962, s: (g) => crane(g, 1962, 70, Of(0.35, 2.2, -3.2), Of(0.3, 1.05, 0.3), Of(0.3, 2.05, -2.6), Of(0.3, 1.05, 0.3), 52, 48, 0.02) },
-  { f: 2072, dur: 36, s: () => ({ pos: Of(0.22, 2.15, -0.6), look: Of(0.22, 0.82, -0.04), fov: 46, roll: 0.0 }) }], f);
+  { f: 1962, s: (g) => crane(g, 1962, 70, Of(0.35, 2.2, -3.2), Of(0.3, 1.05, 0.3), Of(0.2, 2.05, -2.7), Of(0.15, 1.1, 0.3), 56, 54, 0.02) },
+  { f: 2072, dur: 36, s: () => ({ pos: Of(0.14, 2.35, -0.62), look: Of(0.14, 0.82, -0.08), fov: 46, roll: 0.0 }) }], f);
 
 const CAMS: Record<number, Key[]> = Object.fromEntries([S1, S2, S3, S4, S5, S6, S7, S8, S9, S10, S11, S12, S13, S14, S15, S16, S17, S18, S19, S20, S21, S22, S23, S24, S25, S26, S27, S28, S29].map((S, i) => [i + 1, [{ f: SHOTS[i].a, s: S }]]));
 const KICKS: [number, number][] = [[HOOK_FIRE, 1.0], [T_CROWNS, 0.3], [T_TREATY, 0.3], [T_AIM, 0.3], [T_BUDGE, 0.4], [OPEN_FIRE, 1.0], [OPEN_FIRE + 0.25, 0.8],

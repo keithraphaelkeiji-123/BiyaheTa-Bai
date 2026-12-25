@@ -305,7 +305,7 @@ const arrow = (c: string) => (p: Pen) => p.poly([[20, 50], [270, 50], [270, 15],
 /** a TOP SECRET folder, 400 x 300 */
 const folder = (p: Pen) => { p.poly([[10, 40], [150, 40], [170, 15], [390, 15], [390, 290], [10, 290]], "#d8b878", 9);
   p.g.save(); p.g.translate(200, 160); p.g.rotate(-0.12); p.g.strokeStyle = "#c8282a"; p.g.lineWidth = 10; p.g.strokeRect(-150, -48, 300, 96); p.g.restore();
-  p.g.save(); p.g.translate(200, 160); p.g.rotate(-0.12); p.g.fillStyle = "#c8282a"; p.g.font = "bold 56px sans-serif"; p.g.textAlign = "center"; p.g.textBaseline = "middle"; p.g.fillText("TOP SECRET", 0, 2); p.g.restore(); };
+  p.g.save(); p.g.translate(200, 160); p.g.rotate(-0.12); p.g.fillStyle = "#c8282a"; p.g.font = "bold 46px sans-serif"; p.g.textAlign = "center"; p.g.textBaseline = "middle"; p.g.fillText("TOP SECRET", 0, 2); p.g.restore(); };
 /** the gold medal on its ribbon, 300 x 420; shine k 0..1 */
 const medal = (k: number) => (p: Pen) => { p.poly([[100, 10], [200, 10], [180, 200], [120, 200]], "#2a3a8a", 7); p.poly([[135, 10], [165, 10], [158, 200], [142, 200]], "#c8323a", 0);
   p.ell(150, 290, 110, 110, "#e8b830", 10); p.ell(150, 290, 82, 82, "#f4d060", 6); p.ell(150, 290, 50, 50, "#d8a828", 4);
@@ -499,12 +499,12 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     case 21: {
       // 2024: the veteran holds up the gold medal; on 'not rubber' the little toy tank on the table sighs flat
       P({ i: 70, o: VET, key: "vet", at: Hl(-0.25, 0, 4.05), blob: false, fo: stand(ex<Expr>(t, [0, "smile"], [T_GOLD, "proud"], [T_NOTRUB, "laugh"]), { prop: "hug" }) });
-      for (let k = 0; k < 2; k++) P({ i: 71 + k, o: VETS[k], key: `vets${k}`, at: Hl(k ? 1.0 : -1.4, 0, 4.25), blob: false, fo: stand(ex<Expr>(t, [0, "smile"], [T_NOTRUB + 0.1, "laugh"]), { prop: k ? null : "point" }) });
-      for (let k = 0; k < 3; k++) P({ i: 75 + k, o: GUEST[k], key: `gu${k}`, at: Hl(-3 + 1.6 * k, 0.1, -2.8), blob: false, fo: { mode: "sit", expr: "smile" } });
+      for (let k = 0; k < 2; k++) P({ i: 71 + k, o: VETS[k], key: `vets${k}`, at: Hl(k ? 1.6 : -2.1, 0, 4.25), blob: false, fo: stand(ex<Expr>(t, [0, "smile"], [T_NOTRUB + 0.1, "laugh"]), { prop: k ? null : "point" }) });
+      for (let k = 0; k < 3; k++) P({ i: 75 + k, o: GUEST[k], key: `gu${k}`, at: Hl([-4.3, -3.2, 1.6][k], 0.1, -2.8), blob: false, fo: { mode: "sit", expr: "smile" } });
       { const k = t > T_GOLD - 0.3 ? smooth((t - T_GOLD + 0.3) / 0.4) : 0; card(out, `med${Math.round(k * 4)}`, 300, 420, medal(t > T_GOLD && t < T_GOLD + 0.8 ? Math.sin(Math.PI * (t - T_GOLD) / 0.8) : 0), Hl(-0.25, 1.0 + 0.12 * k, 3.75), 0.24, 0.33); }
       const fl = smooth((t - T_NOTRUB) / 0.8);
-      veh("tank", OLIVE, Hl(0.5, 1.0, 3.25), Math.PI / 2 + 0.6, { s: 0.075, sy: 1 - 0.7 * fl });
-      if (t > T_NOTRUB && t < T_NOTRUB + 0.9) card(out, `tp${Math.floor((t - T_NOTRUB) * 10)}`, 300, 300, (p) => fxPuff(p, (t - T_NOTRUB) / 0.9), Hl(0.62, 1.12, 3.15), 0.16, 0.16, { soft: true });
+      veh("tank", OLIVE, Hl(0.38, 1.0, 3.25), Math.PI / 2 + 0.6, { s: 0.075, sy: 1 - 0.7 * fl });
+      if (t > T_NOTRUB && t < T_NOTRUB + 0.9) card(out, `tp${Math.floor((t - T_NOTRUB) * 10)}`, 300, 300, (p) => fxPuff(p, (t - T_NOTRUB) / 0.9), Hl(0.45, 1.12, 3.15), 0.16, 0.16, { soft: true });
       break;
     }
   }

@@ -409,7 +409,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       card(out, `tpic${Math.min(12, pecks)}`, 500, 320, screenPic(0, Math.min(12, pecks)), Lb(0.12, 1.3, 2.235), 0.8, 0.5, { yaw: Math.PI });
       pecker("tb", Lb(0.08, 0.92, 1.95), 0.34, 3, 4, { eye: t > T_GRAIN ? "open" : "half" }, true);
       if (t > T_GRAIN - 0.1) for (let i = 0; i < 6; i++) { const a = ((t - T_GRAIN) * 1.6 + i / 6) % 1; card(out, "grain", 160, 100, grain, Lb(0.88, 1.05 - 0.12 * a, 2.0), 0.12, 0.08, { rot: i }); }
-      P({ i: 1, o: SKIN, key: "skin", at: Lb(-0.75, 0, 2.9), fo: stand(ex<Expr>(t, [0, "neutral"], [T_PECK, "grin"]), { prop: "paper" }) });
+      P({ i: 1, o: SKIN, key: "skin", at: Lb(-2.2, 0, 2.9), fo: stand(ex<Expr>(t, [0, "neutral"], [T_PECK, "grin"]), { prop: "paper" }) });
       break;
     }
     case 6: {
@@ -448,7 +448,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       const drop = t > T_DROPS - 0.05 ? -0.22 * Math.max(0, 1 - Math.abs((t - T_DROPS - 0.15) / 0.15)) : 0;
       veh("rig", "#4a4a52", Lb(-2.5 + shk, 0.25 + drop + Math.abs(shk) * 2, 1.9), 0, 0, shk * 3);
       pecker("rb", Lb(-2.5 + shk, 0.46 + drop, 1.55), 0.24, 3.2, 3, { jacket: true, eye: t > T_DROPS ? "shock" : "open" });
-      P({ i: 1, o: SKIN, key: "skin", at: Lb(-1.8, 0, 2.7), fo: stand(ex<Expr>(t, [0, "neutral"], [T_WORKED, "grin"], [T_DROPS, "shock"], [T_DROPS + 0.6, "laugh"]), { prop: "paper" }) });
+      P({ i: 1, o: SKIN, key: "skin", at: Lb(-2.12, 0, 2.7), fo: stand(ex<Expr>(t, [0, "neutral"], [T_WORKED, "grin"], [T_DROPS, "shock"], [T_DROPS + 0.6, "laugh"]), { prop: "paper" }) });
       P({ i: 2, o: ASSIST, key: "asst", at: Lb(-2.95, 0, 2.75), fo: stand(ex<Expr>(t, [0, "grin"], [T_NOISE, "laugh"]), { prop: ["hammer", t > T_NOISE - 0.3 ? ((t * 6) % 1 < 0.5 ? 1 : 0) : 0] }) });
       if (t > T_NOISE - 0.2) for (let i = 0; i < 2; i++) { const a = (t * 4 + i * 0.5) % 1; card(out, `bang${Math.floor(a * 4)}`, 500, 500, flash(a), Lb(-3.1, 1.4 + 0.3 * i, 2.5), 0.5, 0.5); }
       break;
@@ -456,7 +456,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     case 10: {
       // Washington: five top scientists behind the long table; Skinner walks in carrying the box
       for (let k = 0; k < 5; k++) P({ i: 10 + k, o: SCI[k], key: `sci${k}`, at: Rm(-2.8 + 1.4 * k, 0.1, 4.6), blob: false, fo: { mode: "sit", expr: ex<Expr>(t, [0, k % 2 ? "neutral" : "stern"], [42.6, k === 2 ? "smile" : "stern"]) } });
-      const u = smooth((t - 39.3) / 3.2), x = lerp(4.6, 0.95, u), z = lerp(-0.4, 1.4, u);
+      const u = smooth((t - 38.9) / 3.4), x = lerp(3.3, 0.95, u), z = lerp(-0.4, 1.4, u);
       P({ i: 1, o: SKINS, key: "skinSuit", at: Rm(x, 0, z), fo: u < 1 ? { mode: "stroll", phase: walk(1.2), expr: "smile", prop: "plate" } : stand("proud", { prop: "point" }) });
       if (u < 1) card(out, "box", 500, 360, boxCard, Rm(x, 1.3, z - 0.12), 0.5, 0.36); else { card(out, "box", 500, 360, boxCard, Rm(0, 1.13, 1.75), 0.5, 0.36); bird("rbx", Rm(0.05, 1.0, 1.7), 0.18, { c: 1 }); }
       break;
@@ -478,8 +478,8 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     }
     case 13: {
       // night: Skinner alone at his desk with the bird; he remembers the laughter; the bird pecks a bullseye on the desk
-      P({ i: 1, o: SKINS, key: "skinSuit", at: Of(0, 0.05, 4.35), blob: false, fo: { mode: "sit", expr: ex<Expr>(t, [0, "sad"], [T_GIGGLE, "tired"], [T_FUNNY, "nervous"], [T_WORKS, "smile_closed"]), tilt: 0.04 } });
-      if (t > T_GIGGLE - 0.2 && t < T_FUNNY + 0.3) icon("th", 500, 400, thought(laughFaces), Of(-0.55, 2.1, 4.2), T_GIGGLE - 0.2, 0.9, 0.72);
+      P({ i: 1, o: SKINS, key: "skinSuit", at: Of(0, 0.45, 4.35), blob: false, fo: { mode: "sit", expr: ex<Expr>(t, [0, "sad"], [T_GIGGLE, "tired"], [T_FUNNY, "nervous"], [T_WORKS, "smile_closed"]), tilt: 0.04 } });
+      if (t > T_GIGGLE - 0.2 && t < T_FUNNY + 0.3) icon("th", 500, 400, thought(laughFaces), Of(-0.2, 2.45, 4.2), T_GIGGLE - 0.2, 1.15, 0.92);
       card(out, `tg${Math.min(8, Math.max(0, Math.floor((t - 54) * 5)))}`, 320, 320, target(Math.min(8, Math.max(0, Math.floor((t - 54) * 5)))), Of(0.35, 0.875, 3.15), 0.32, 0.32, { flat: true });
       if (t > 54) pecker("desk", Of(-0.3, 0.87, 3.4), 0.26, 3, 6, {}, true); else bird("desk", Of(-0.3, 0.87, 3.4), 0.26, { pose: t > T_FUNNY ? "tilt" : "stand" }, true);
       break;
