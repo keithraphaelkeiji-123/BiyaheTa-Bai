@@ -483,11 +483,11 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     case 6: {
       // the price board: the clerk strikes 36 cents and chalks 3; close on the merchant as it lands
       const o = Rm(0, 0, 0, 0), k = clamp01((t - (T_CRASH - 0.1)) / 0.5);
-      card(out, `price${q(k, 10)}`, 900, 510, priceDraw(q(k, 10)), [o[0] - 0.4, 2.05, -3.85 + o[2]], 3.0, 1.7, { yaw: 0 });
-      if (t > T_CRASH - 0.1 && t < T_CRASH + 0.6) card(out, `puff${PH(t, 3, 6)}`, 300, 300, (p) => fxPuff(p, PH(t, 3, 6)), [o[0] + 0.3, 2.2, -3.75 + o[2]], 0.6, 0.6, { soft: true });
-      P({ i: 70, o: CLERK, key: "clerk", at: Rm(0, 1.6, 0, -3.3), fo: stand(ex<Expr>(t, [0, "neutral"], [T_CRASH, "stern"]), { prop: "chalk", headTilt: -0.05 }) });
-      P({ i: 1, o: YOUNG, key: "young", at: Rm(0, 0.0, 0, -1.4), fo: stand(ex<Expr>(t, [0, "nervous"], [T_CRASH, "shock"], [T_LOST, "sad"]), { prop: t < T_LOST ? "paper" : undefined, headTilt: t > T_LOST ? 0.2 : 0, tilt: t > T_LOST ? -0.05 : 0 }) });
-      if (t > T_LOST - 0.05 && t < T_LOST + 0.9) { const u = (t - T_LOST + 0.05) / 0.95; card(out, "dropPaper", 400, 500, sheet(400, 500, "#fbf6e6", (p) => rules(p, 40, 360, 80, 9, 44)), Rm(0, 0.3 + 0.2 * u, 1.3 - 1.2 * u * u, -1.2), 0.24, 0.3, { rot: 2.4 * u }); }
+      card(out, `price${q(k, 10)}`, 900, 510, priceDraw(q(k, 10)), [o[0] - 0.62, 2.25, -3.85 + o[2]], 1.95, 1.105, { yaw: 0 });
+      if (t > T_CRASH - 0.1 && t < T_CRASH + 0.6) card(out, `puff${PH(t, 3, 6)}`, 300, 300, (p) => fxPuff(p, PH(t, 3, 6)), [o[0] - 0.1, 2.3, -3.75 + o[2]], 0.5, 0.6, { soft: true });
+      P({ i: 70, o: CLERK, key: "clerk", at: Rm(0, -1.0, 0, -3.4), fo: stand(ex<Expr>(t, [0, "neutral"], [T_CRASH, "stern"]), { prop: "chalk", headTilt: -0.05 }) });
+      P({ i: 1, o: YOUNG, key: "young", at: Rm(0, 0.42, 0, -2.9), fo: stand(ex<Expr>(t, [0, "nervous"], [T_CRASH, "shock"], [T_LOST, "sad"]), { prop: t < T_LOST ? "paper" : undefined, headTilt: t > T_LOST ? 0.2 : 0, tilt: t > T_LOST ? -0.05 : 0 }) });
+      if (t > T_LOST - 0.05 && t < T_LOST + 0.9) { const u = (t - T_LOST + 0.05) / 0.95; card(out, "dropPaper", 400, 500, sheet(400, 500, "#fbf6e6", (p) => rules(p, 40, 360, 80, 9, 44)), Rm(0, 0.72 + 0.2 * u, 1.3 - 1.2 * u * u, -2.7), 0.24, 0.3, { rot: 2.4 * u }); }
       break;
     }
     case 7: {

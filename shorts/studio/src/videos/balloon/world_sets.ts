@@ -295,10 +295,10 @@ export function buildCity(g: THREE.Group, refs: Refs) {
     bx(b, col("#3a3e48"), sx0, 0.12, sz0, sx1, 1.3, sz1); bx(b, col("#c8282a"), sx0, 0.3, sz1, sx1, 1.25, sz1 + 0.06);
     for (const x of [sx0 + 0.2, sx1 - 0.2]) line(b, col("#c8ccd2"), V(x, 1.3, sz0 + 0.3), V(x, 6.0, sz0 + 0.3), 0.1, 8);
     bx(b, col("#c8ccd2"), sx0, 5.9, sz0 + 0.15, sx1, 6.1, sz0 + 0.45);
-    bx(b, col("#5a5e66"), 13.0, 1.3, -9.2, 13.12, 3.6, -9.0); // the record sign's easel post
+    bx(b, col("#5a5e66"), 11.09, 1.3, -9.2, 11.21, 3.4, -9.0); // the record sign's easel post
     for (let s2 = 0; s2 < 4; s2++) bx(b, col("#2a2e34"), sx0 + 0.5 + s2 * 0.5, 0.12, sz1 + 0.06 + s2 * 0.35, sx0 + 2.2, 0.12 + 0.3 * (4 - s2), sz1 + 0.41 + s2 * 0.35);
-    const ban = plane(g, 7.6, 2.9, lam("banner", () => ({ map: signTex("bannerT", [["BALLOONFEST|260", 0.36, "#f4f2ea"], ["'86|230", 0.74, "#f6c42a"]], "#1e4a9a", 1600, 610, "#f6c42a") })), 10, 4.35, sz0 + 0.56); ban.castShadow = true;
-    plane(g, 2.6, 1.8, lam("recSign", () => ({ map: signTex("recSignT", [["GOAL|150", 0.22, "#c8282a"], ["WORLD|180", 0.52, "#1e2a4a"], ["RECORD|180", 0.8, "#1e2a4a"]], "#f8f4e8", 1024, 710, "#c8282a") })), 13.06, 2.9, -8.94); }
+    const ban = plane(g, 4.6, 1.755, lam("banner", () => ({ map: signTex("bannerT", [["BALLOONFEST|260", 0.36, "#f4f2ea"], ["'86|230", 0.74, "#f6c42a"]], "#1e4a9a", 1600, 610, "#f6c42a") })), 10, 4.95, sz0 + 0.56); ban.castShadow = true;
+    plane(g, 2.2, 1.52, lam("recSign", () => ({ map: signTex("recSignT", [["GOAL|150", 0.22, "#c8282a"], ["WORLD|180", 0.52, "#1e2a4a"], ["RECORD|180", 0.8, "#1e2a4a"]], "#f8f4e8", 1024, 710, "#c8282a") })), 11.15, 2.85, -8.94); }
   // the balloon net: posts every 8 m, top rails, mesh panels (NOINK, alpha cut); the top panel opens at release
   { const { x0, x1, z0, z1, h } = NET, post = col("#c8ccd2");
     for (let x = x0; x <= x1 + 0.01; x += (x1 - x0) / 4) for (const z of [z0, z1]) line(b, post, V(x, 0.12, z), V(x, h + 0.4, z), 0.13, 8);

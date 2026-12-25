@@ -255,7 +255,7 @@ const building = (b: Batch, parent: THREE.Object3D, k: number, w: number, H: num
     add(boxGeo(V(0, 3.45, 0), V(w, 3.55, 0.25), 0, true), col(trim));
     for (const x of [0.15, w - 0.15]) add(boxGeo(V(x - 0.07, SW, 2.15), V(x + 0.07, 3.3, 2.29)), col("#5a3a22"));
   }
-  if (sign) {
+  if (sign && STORE[k % STORE.length][0] !== "PHOTOGRAPHS") { // that front stands right behind the hook: its sign was always cropped
     const [txt, bg, fg] = STORE[k % STORE.length], sw2 = Math.min(w - 0.8, 4.6);
     const sm = new THREE.Mesh(new THREE.PlaneGeometry(sw2, 0.85), lam("sign" + txt, () => ({ map: signTex("st" + txt, [[`${txt}|150`, 0.54, fg]], bg, 1024, 190, fg) })));
     sm.position.set(w / 2, 4.05, 0.12); sm.applyMatrix4(m4); sm.receiveShadow = true; parent.add(sm);

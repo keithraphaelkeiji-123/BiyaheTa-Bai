@@ -5,7 +5,7 @@ import * as THREE from "three";
 import {
   Pen, bodyFront, bodySide, mix, fxShadow, fxContact, fxBurst, fxStars, fxPuff, Outfit, Expr, FrontOpts, SideOpts,
 } from "./toon";
-import { FPS, SHOTS, V3, clamp01, smooth, lerp } from "./story";
+import { LOOKOUT, T_SEPT, FPS, SHOTS, V3, clamp01, smooth, lerp } from "./story";
 import * as TT from "./story";
 import { NOINK } from "./ink";
 import { cardShade, blobMaterial, CARD_K } from "./cardshade";
@@ -314,6 +314,13 @@ const horse = (coat: string, mane: string, k: number, ph: number, blaze = true) 
 const rainDraw = (ph: number) => (p: Pen) => { const g = p.g; g.strokeStyle = "rgba(225,232,245,0.75)"; g.lineCap = "round"; g.lineWidth = 5; for (let i = 0; i < 5; i++) { const x = 20 + i * 40, y = ((i * 137 + ph * 600) % 600); g.beginPath(); g.moveTo(x, y); g.lineTo(x - 18, y + 120); g.stroke(); } };
 /** binoculars held to the eyes, 300 x 160 */
 const binoc = (p: Pen) => { p.ell(80, 90, 60, 58, "#2a2e34", 7); p.ell(220, 90, 60, 58, "#2a2e34", 7); p.poly([[110, 60], [190, 60], [190, 110], [110, 110]], "#3a3e44", 6); p.ell(80, 90, 34, 32, "#5a7a9a", 4); p.ell(220, 90, 34, 32, "#5a7a9a", 4); };
+/** a bunch of balloons pulled over by the wind; the strings meet at the lower left (150, 560), 700 x 700 */
+const bunch = (cols: string[], ph: number) => (p: Pen) => {
+  const at = cols.map((_, i) => [330 + 78 * (i % 3) + 30 * Math.sin(ph * 6.28 + i), 330 - 95 * Math.floor(i / 2) + 50 * (i % 2) + 16 * Math.cos(ph * 6.28 + i * 2)] as [number, number]);
+  for (const [x, y] of at) p.stroke([[150, 560], [(150 + x) / 2 + 20, (560 + y) / 2 + 30], [x, y + 60]], 6, "#f4f2ea");
+  at.forEach(([x, y], i) => { p.ell(x, y, 64, 76, cols[i], 9); p.ell(x - 22, y - 26, 13, 19, "rgba(255,255,255,0.75)", 0); });
+};
+const looseB = (c: string) => (p: Pen) => { p.stroke([[100, 160], [90, 200], [112, 250]], 6, "#f4f2ea"); p.ell(100, 90, 66, 78, c, 9); p.ell(76, 62, 12, 18, "rgba(255,255,255,0.75)", 0); };
 /** a lightning bolt, 300 x 800 */
 const bolt = (p: Pen) => { p.poly([[150, 0], [90, 330], [170, 320], [60, 800], [230, 260], [150, 270], [220, 0]], "#f4f6ff", 0); };
 /** a legal document: title, lines, a signature, 600 x 800 */
@@ -385,11 +392,11 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     }
     case 3: {
       // the organizer on the stage with her clipboard; she points at the record sign on "world record"; crew set up below
-      const at = Ci(STAGE[0] - 1.6, 1.3, STAGE[2] - 1.3);
+      const at = Ci(STAGE[0] - 1.15, 1.3, STAGE[2] - 1.9);
       P({ i: 3, o: ORG, key: "org", at, fo: stand(ex<Expr>(t, [0, "smile"], [T_UNITED, "proud"], [T_WORLD, "grin"]), { prop: t > T_WORLD - 0.25 ? "point" : "paper", headTilt: 0.04 * Math.sin(t * 2.5) }) });
       walker(50, RIGGER, "rig", Ci(lerp(-2, 2.5, (t - 6.2) / 4.2), 0, -3.2), 1, 0, "stern", 1.5);
       P({ i: 51, o: STUDENT(1), key: "st1", at: Ci(STAGE[0] - 5.2, 0.12, STAGE[2] + 2.6), fo: stand(ex<Expr>(t, [0, "smile"], [T_RECORD, "laugh"]), { prop: "sack", wave: t > T_RECORD ? 0.7 : 0 }) });
-      if (t > T_RECORD && t < T_RECORD + 0.5) card(out, `spk${PH(t, 4, 4)}`, 300, 300, sparkle(PH(t, 4, 4)), Ci(13.1, 4.0, -8.7), 0.7, 0.7);
+      if (t > T_RECORD && t < T_RECORD + 0.5) card(out, `spk${PH(t, 4, 4)}`, 300, 300, sparkle(PH(t, 4, 4)), Ci(12.2, 3.6, -8.7), 0.7, 0.7);
       break;
     }
     case 4: {
@@ -428,7 +435,15 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     case 8: {
       // the storm rolls in over the lake: lightning far out, birds wheel over the rooftops
       if (t > T_STORM && t < T_STORM + 0.16) card(out, "bolt", 300, 800, bolt, Ci(-60, 60, 520), 30, 80, { soft: true });
-      birds(20, 36, 40, 5, 22);
+      {
+        const [x, , z] = LOOKOUT, gust = Math.sin(t * 5) * 0.5 + Math.sin(t * 8.3) * 0.3, cols = ["#e8323a", "#f6c42a", "#2a7ae0", "#34b04a", "#8a4ad0"];
+        P({ i: 12, o: STUDENT(2), key: "stWind", at: Ci(x, 0, z), fo: stand(ex<Expr>(t, [0, "neutral"], [T_SEPT + 0.5, "nervous"], [T_STORM, "shock"]), { wave: 0.85, tilt: 0.08 + 0.05 * gust, headTilt: 0.06 * gust }) });
+        // the wind drags his balloons sideways, strings to his raised hand
+        card(out, `bunch${PH(t, 1.6, 12)}`, 700, 700, bunch(cols, PH(t, 1.6, 12)), near(Ci(x, 0, z), 1.83, 0.7, 0.1), 1.25, 1.25);
+        // loose balloons and paper torn along by the gusts
+        for (let k = 0; k < 7; k++) { const u = (t * (0.35 + 0.1 * hh(k, 5)) + hh(k, 6)) % 1; card(out, `loose${k % 5}`, 200, 260, looseB(cols[k % 5]), [x + 9 - 18 * u, 1.5 + 5 * hh(k, 7) + 0.5 * Math.sin(t * 4 + k), z + 3 + 7 * hh(k, 8)], 0.42, 0.55, { rot: 0.9 }); }
+      }
+      birds(LOOKOUT[0], 13, 246, 5, 10);
       break;
     }
     case 9: {
@@ -484,7 +499,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       veh("cgboat", "", b, Math.PI / 2, { roll: 0.02 * Math.sin(t * 1.2), pitch: 0.012 * Math.sin(t * 0.9), lights: true });
       const at: V3 = [b[0] + 5.2, b[1] + 1.2, b[2] + 1.4];
       out.places.push(person(cam, { i: 9, o: CREW, okey: "crew" }, at[0], at[1], at[2], { side: true, mirror: viewOf(cam, at[0], at[2], 0.7, 0.7).mirror }, {}, { mode: "stand", expr: ex<Expr>(t, [0, "stern"], [T_WATER, "nervous"]), blink: 0 }, 1));
-      card(out, "binoc", 300, 160, binoc, near(at, 1.78, 0.14, 0.5), 0.26, 0.14);
+      card(out, "binoc", 300, 160, binoc, near(at, 1.5, 0.27, 0.5), 0.26, 0.14);
       break;
     }
     case 17: { birds(146, 9, 262, 2, 10, false); break; }
@@ -497,7 +512,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     }
     case 19: {
       // the record on the wall; the organizer, years on, looks up at it
-      P({ i: 3, o: ORG, key: "org", at: Of(-3.1, 0, 0.9), fo: stand(ex<Expr>(t, [0, "soft"], [T_STANDS, "smile"], [T_GUINNESS, "nervous"]), { headTilt: -0.06 }) });
+      P({ i: 3, o: ORG, key: "org", at: Of(-3.1, 0, 2.3), fo: stand(ex<Expr>(t, [0, "soft"], [T_STANDS, "smile"], [T_GUINNESS, "nervous"]), { headTilt: -0.06 }) });
       break;
     }
     case 20: { birds(-30, 50, -40, 3, 16); break; }

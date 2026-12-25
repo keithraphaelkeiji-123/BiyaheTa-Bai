@@ -132,7 +132,7 @@ const S2 = (f: number) => dolly(Ci(MAN2[0] - 1.4, 0.95, MAN2[2] + 2.6), Ci(MAN2[
 export const STAGE: V3 = [10, 0, -6]; // stage centre (deck 1.2 m), facing +z
 const S3 = (f: number) => run([
   { f: 186, s: (g) => dolly(Ci(STAGE[0] + 1.6, 2.4, STAGE[2] + 18), Ci(STAGE[0] + 0.9, 3.6, STAGE[2] - 3), pushK(g, 186, 0.003), { fov: 50, roll: -0.02 }) },
-  { f: 236, dur: 40, s: () => ({ pos: Ci(STAGE[0] - 0.3, 2.75, STAGE[2] + 2.4), look: Ci(STAGE[0] - 1.0, 2.7, STAGE[2] - 1.3), fov: 48, roll: 0.02 }) }], f);
+  { f: 236, dur: 40, s: () => ({ pos: Ci(STAGE[0] - 0.2, 2.5, STAGE[2] + 6.6), look: Ci(STAGE[0], 3.2, STAGE[2] - 2.6), fov: 50, roll: 0.015 }) }], f);
 // 4 low hero: the balloon man strides in (moving -z toward the stage), camera low ahead of him tracking back
 export const pro = (t: number): V3 => Ci(4, 0, lerp(16, 9.5, smooth((t - 10.3) / 2.2)));
 const S4 = (f: number) => { const p = pro(T(f)); return { pos: [p[0] - 1.1, 0.45, p[2] - 2.9] as V3, look: [p[0] + 0.2, 1.75, p[2]] as V3, fov: 50, roll: 0.05 } as Shot; };
@@ -145,8 +145,9 @@ export const STUD: V3 = [-9.5, 0.12, -7.5]; // the student, facing the net (-z),
 const S7 = (f: number) => run([
   { f: 610, s: (g) => dolly(Ci(STUD[0] + 0.5, 1.55, STUD[2] + 2.5), Ci(STUD[0] - 0.25, 1.5, STUD[2]), pushK(g, 610, 0.003), { fov: 44, roll: 0.02 }) },
   { f: 690, dur: 52, s: (g) => crane(g, 690, 58, Ci(STUD[0] + 0.5, 1.55, STUD[2] + 2.5), Ci(STUD[0] - 0.25, 1.5, STUD[2]), Ci(STUD[0] + 6, 12, STUD[2] + 10), Ci(NETC[0], 3, NETC[2]), 44, 52, -0.02) }], f);
-// 8 wide from a rooftop: the skyline and the lake, black storm clouds rolling in; slow push
-const S8 = (f: number) => dolly(Ci(-10, 22, 120), Ci(10, 20, 420), pushK(f, 748, 0.0025), { fov: 58, roll: 0.02 });
+// 8 on the lakefront grass: a volunteer clings to a bunch of balloons in the wind, the storm rolling in over the lake
+export const LOOKOUT: V3 = [-24, 0, 224];
+const S8 = (f: number) => crane(f, 748, 102, Ci(LOOKOUT[0] + 2.2, 1.0, LOOKOUT[2] - 5.6), Ci(LOOKOUT[0] - 0.3, 2.3, LOOKOUT[2]), Ci(LOOKOUT[0] + 1.0, 1.25, LOOKOUT[2] - 3.7), Ci(LOOKOUT[0] - 0.3, 1.6, LOOKOUT[2]), 54, 50, 0.03);
 // 9 close: a worker's hands on the release rope; he yanks it on "let go"
 export const ROPE: V3 = [NET.x1 + 3.4, 0, NET.z1 + 2.6];
 const S9 = (f: number) => dolly(Ci(ROPE[0] + 3.2, 1.5, ROPE[2] - 1.9), Ci(ROPE[0] - 0.8, 2.0, ROPE[2] + 0.6), pushK(f, 850, 0.003), { fov: 46, roll: -0.04 });
@@ -167,13 +168,13 @@ export const BOAT: V3 = [-20, WY, 420];
 export const boatAt = (t: number): V3 => [BOAT[0] + 1.6 * (t - 44.5), WY, BOAT[2]];
 const S15 = (f: number) => { const b = boatAt(T(f)); return crane(f, 1340, 100, [b[0] - 30, 34, b[2] - 26], b, [b[0] - 18, 20, b[2] - 14], [b[0], 1, b[2]], 50, 46, 0.02); };
 // 16 over the shoulder of a crew member with binoculars at the bow, scanning the balloon-covered water
-const S16 = (f: number) => { const b = boatAt(T(f)); return dolly([b[0] + 2.4, b[1] + 3.0, b[2] - 0.9], [b[0] + 13, b[1] + 1.4, b[2] + 6], pushK(f, 1440, 0.001), { fov: 48, roll: 0.03 }); };
+const S16 = (f: number) => { const b = boatAt(T(f)); return dolly([b[0] + 2.4, b[1] + 3.0, b[2] - 0.9], [b[0] + 13, b[1] + 1.4, b[2] + 6], 1, { fov: 48 - 3 * smooth((f - 1440) / 100), roll: 0.03 }); };
 // 17 dusk on the empty pier: two rods and a tackle box, a lantern; a slow push along the planks
 const S17 = (f: number) => dolly(Ci(PIER_X - 0.2, 1.7, SHORE_Z + 3.5), Ci(PIER_X + 0.6, 1.0, SHORE_Z + 14), pushK(f, 1540, 0.004), { fov: 46, roll: 0.0 });
 // 18 the lawsuits: low across the desk, a lawyer slaps the papers down one by one
 const S18 = (f: number) => dolly(Of(0.9, 1.3, -2.3), Of(-0.05, 1.05, 0.4), pushK(f, 1594, 0.006), { fov: 46, roll: 0.04 });
 // 19 the certificate on the wall: push in from the room
-const S19 = (f: number) => crane(f, 1640, 80, Of(1.6, 1.7, 0.4), Of(-3.9, 2.0, -0.6), Of(-1.6, 1.95, -0.35), Of(-3.9, 2.0, -0.6), 48, 44, 0.0);
+const S19 = (f: number) => crane(f, 1640, 80, Of(1.6, 1.7, 0.4), Of(-3.9, 2.0, -0.6), Of(0.75, 1.9, -0.1), Of(-3.9, 2.0, -0.6), 48, 44, 0.0);
 // 20 the final image: one red balloon rises past the Terminal Tower at sunset; the camera rises with it
 export const lone = (t: number): V3 => { const u = Math.max(0, t - 57.1); return Ci(2 - 1.4 * u, 1.6 + 1.9 * u + 0.3 * u * u, 24 - 2.8 * u); };
 const S20 = (f: number) => crane(f, 1720, 140, Ci(5, 1.3, 31), Ci(-12, 22, -20), Ci(4, 3.2, 30), Ci(-28, 52, -50), 54, 56, 0.02);
