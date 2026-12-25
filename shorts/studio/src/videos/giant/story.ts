@@ -116,13 +116,13 @@ export const lowerY = (t: number) => lerp(0.9, -PIT + 0.27, smooth((t - 23.0) / 
 export const wagonX = (t: number) => 14 - 3.0 * (t - 50.8);
 
 // 1 hook: low in the pit, looking up past the diggers at the sky; slow rise
-const S1 = (f: number) => crane(f, 0, 108, Fm(0.05, -0.85, -0.92), Fm(0.05, 1.0, 1.5), Fm(0.1, -0.6, -0.9), Fm(0.05, 1.15, 1.4), 62, 58, 0.04);
+const S1 = (f: number) => crane(f, 0, 108, Fm(0.02, -0.85, -0.95), Fm(0.02, 0.9, 1.5), Fm(0.05, -0.6, -0.95), Fm(0.02, 1.0, 1.4), 72, 68, 0.04);
 // 2 macro on the stone toes as the shovel bites
 const S2 = (f: number) => dolly(Fm(-1.05, -0.62, -0.7), Fm(-1.6, -0.95, 0.05), pushK(f, 108, 0.005), { fov: 50, roll: -0.03 });
 // 3 crane up and back: the whole stone man in the pit, the diggers jump back
-const S3 = (f: number) => crane(f, 150, 90, Fm(-0.4, 0.9, -2.6), Fm(-0.2, -0.6, 0.2), Fm(0.3, 4.6, -4.4), Fm(0.2, -0.4, 0.4), 50, 46);
+const S3 = (f: number) => crane(f, 150, 90, Fm(-0.4, 2.3, -2.9), Fm(-0.3, -0.7, 0.1), Fm(0.15, 4.7, -4.4), Fm(0.05, -0.2, 0.5), 52, 52);
 // 4 low close on the preacher with his Bible
-const S4 = (f: number) => dolly(Fm(-4.3, 0.85, -4.9), Fm(-2.45, 2.0, -1.95), pushK(f, 240, 0.002), { fov: 48, roll: 0.03 });
+const S4 = (f: number) => dolly(Fm(-4.3, 1.0, -4.9), Fm(-2.3, 1.62, -1.95), pushK(f, 240, 0.0016), { fov: 48, roll: 0.03 });
 // 5 wide crane over the farm: the tent, the queue, buggies on the lane
 const S5 = (f: number) => crane(f, 345, 80, Fm(-15, 11, -20), Fm(-1, 0.5, 0), Fm(-9, 4.5, -13), Fm(0, 1.2, -2), 54, 48);
 // 6 macro: a coin drops into the tin at the tent door
@@ -130,19 +130,19 @@ const S6 = (f: number) => dolly(Fm(-1.8, 1.3, -5.4), Fm(-1.05, 1.25, -3.4), push
 // 7 low key inside the tent: push on the stone face
 const S7 = (f: number) => dolly(Fm(2.4, 1.1, -1.3), Fm(1.4, -0.7, 0.0), pushK(f, 482, 0.006), { fov: 44, roll: -0.04 });
 // 8 the shed: across the bench past a carver, Hull points
-const S8 = (f: number) => crane(f, 532, 128, Sh(-1.2, 1.8, -4.4), Sh(0.7, 1.1, 0), Sh(-0.5, 1.55, -3.4), Sh(0.8, 1.15, 0), 50, 46, 0.02);
+const S8 = (f: number) => crane(f, 532, 128, Sh(-1.2, 1.8, -4.4), Sh(0.7, 1.1, 0), Sh(-0.7, 1.6, -3.9), Sh(0.75, 1.15, 0), 50, 47, 0.02);
 // 9 night: low and wide on the tripod, the giant comes down
-const S9 = (f: number) => crane(f, 660, 100, Fm(-4.8, 0.7, -5.4), Fm(0, 1.0, 0.2), Fm(-3.6, 0.9, -4.4), Fm(0, 0.6, 0.2), 52, 48, 0.03);
+const S9 = (f: number) => crane(f, 660, 100, Fm(-4.8, 0.7, -5.4), Fm(0, 1.0, 0.2), Fm(-4.0, 0.9, -4.8), Fm(-0.1, 0.6, 0.2), 52, 50, 0.03);
 // 10 macro on the ledger by the lantern
-const S10 = (f: number) => dolly(Fm(2.6, 1.55, -3.4), Fm(3.1, 0.9, -2.75), pushK(f, 760, 0.004), { fov: 44, roll: -0.02 });
+const S10 = (f: number) => dolly(Fm(2.6, 1.55, -3.4), Fm(3.02, 0.9, -2.75), pushK(f, 760, 0.0015), { fov: 45, roll: -0.02 });
 // 11 over the professor's shoulder at the queue streaming into the tent
-const S11 = (f: number) => dolly(Fm(-6.2, 1.75, -8.6), Fm(-1.6, 1.3, -3.2), pushK(f, 830, 0.0025), { fov: 46, roll: 0.02 });
+const S11 = (f: number) => dolly(Fm(-3.2, 1.6, -9.4), Fm(-1.32, 1.45, -4.4), pushK(f, 830, 0.0008), { fov: 46, roll: 0.02 });
 // 12 low hero: Barnum strides up the lane with his money
 const S12 = (f: number) => { const u = glide((f - 930) / 90); return { pos: Fm(-3.6 + 1.0 * u, 0.35, -9.6 + 1.2 * u), look: Fm(-1.4, 1.9, -5.4), fov: 52, roll: -0.05 } as Shot; };
 // 13 close on the owner: arms crossed, no
-const S13 = (f: number) => dolly(Fm(1.2, 1.7, -6.6), Fm(0.6, 1.75, -4.6), pushK(f, 1020, 0.004), { fov: 42, roll: 0.02 });
+const S13 = (f: number) => dolly(Fm(1.35, 1.65, -7.1), Fm(0.62, 1.5, -4.6), pushK(f, 1020, 0.004), { fov: 42, roll: 0.02 });
 // 14 the museum hall: past the curtain to the stage, Barnum pulls the cloth
-const S14 = (f: number) => crane(f, 1065, 115, Mu(-3.2, 1.6, -4.6), Mu(0, 1.3, 2.6), Mu(-1.6, 1.5, -2.6), Mu(0.2, 1.2, 2.8), 52, 46, -0.02);
+const S14 = (f: number) => crane(f, 1065, 115, Mu(-3.0, 3.1, -5.4), Mu(-0.4, 1.7, 2.8), Mu(-2.2, 2.9, -4.0), Mu(-0.5, 1.65, 2.9), 56, 55, -0.02);
 // 15 high crane over Broadway: the crowd at the museum door
 const S15 = (f: number) => crane(f, 1180, 85, St(0, 13, -10), St(0, 0, 6), St(-6, 8, -6), St(0, 0.8, 6), 56, 50);
 // 16 wide on the courtroom from the back
@@ -150,17 +150,17 @@ const S16 = (f: number) => crane(f, 1265, 65, Ct(-2.0, 2.9, -5.6), Ct(-0.3, 1.5,
 // 17 low close on the judge and his gavel
 const S17 = (f: number) => dolly(Ct(-0.7, 1.95, 2.5), Ct(0, 2.35, 5.0), pushK(f, 1330, 0.004), { fov: 46, roll: 0.04 });
 // 18 the giant stands in the witness box, its hand on the Bible
-const S18 = (f: number) => dolly(Ct(1.2, 1.9, -1.4), Ct(2.7, 2.5, 2.6), pushK(f, 1380, 0.004), { fov: 50, roll: -0.03 });
+const S18 = (f: number) => dolly(Ct(1.2, 1.9, -1.4), Ct(2.7, 2.2, 2.6), pushK(f, 1380, 0.003), { fov: 48, roll: -0.02 });
 // 19 night: Hull under the gas lamp, the queue behind him
 const S19 = (f: number) => dolly(St(-3.2, 1.6, -2.4), St(-1.6, 1.6, 1.6), pushK(f, 1428, 0.003), { fov: 46, roll: 0.02 });
 // 20 the bandwagon: tracking with it, then a high crane as the crowd piles on
 const S20 = (f: number) => run([{ f: 1525, s: (g) => { const x = wagonX(g / FPS); return { pos: St(x + 3.4, 1.0, -3.2), look: St(x - 0.4, 1.9, 3.0), fov: 54, roll: 0.03 }; } },
   { f: 1585, dur: 40, s: (g) => { const x = wagonX(g / FPS); return { pos: St(x + 2.0, 9.5, -7.0), look: St(x - 1.0, 0.6, 3.0), fov: 54 }; } }], f);
 // 21 close on Hull and the newspaper
-const S21 = (f: number) => dolly(St(4.3, 1.7, -0.8), St(3.0, 1.7, 1.2), pushK(f, 1650, 0.004), { fov: 44, roll: -0.03 });
+const S21 = (f: number) => dolly(St(4.6, 1.6, -1.4), St(2.76, 1.5, 1.2), pushK(f, 1650, 0.0015), { fov: 44, roll: -0.03 });
 // 22 today: wide on the museum shed, then close on the giant's face as the phones flash
-const S22 = (f: number) => run([{ f: 1715, s: (g) => crane(g, 1715, 80, Md(-5.0, 3.4, -6.2), Md(0, 0, 0.5), Md(-3.6, 2.4, -4.2), Md(0, -0.3, 0.5), 54, 48) },
-  { f: 1800, dur: 30, s: () => ({ pos: Md(2.6, 0.45, -1.5), look: Md(1.6, -0.6, 0.0), fov: 44, roll: 0.03 }) }], f);
+const S22 = (f: number) => run([{ f: 1715, s: (g) => crane(g, 1715, 85, Md(-2.6, 4.6, -4.6), Md(-0.12, 0.1, 0.9), Md(-1.2, 4.1, -3.9), Md(-0.2, 0.0, 0.8), 58, 56) },
+  { f: 1800, dur: 30, s: () => ({ pos: Md(0.15, 1.15, -1.0), look: Md(1.25, -0.5, 0.12), fov: 46, roll: 0.03 }) }], f);
 
 const CAMS: Record<number, Key[]> = Object.fromEntries([S1, S2, S3, S4, S5, S6, S7, S8, S9, S10, S11, S12, S13, S14, S15, S16, S17, S18, S19, S20, S21, S22].map((S, i) => [i + 1, [{ f: SHOTS[i].a, s: S }]]));
 const KICKS: [number, number][] = [[T_HIT + 0.45, 0.9], [T_FOOT, 0.5], [T_MAN, 0.4], [T_FAKE, 0.5], [T_GYPSUM, 0.3], [T_NO, 0.4], [T_COPY, 0.4], [T_SUED, 0.4], [T_FINE + 0.1, 0.7], [T_REAL, 0.3], [T_BAND, 0.4], [T_CONF, 0.3]];

@@ -6,14 +6,15 @@
 // source; the grade is display-referred, so it comes after tone mapping. Every pixel-sized parameter is specified at
 // 1080x1920 and scaled with the output size, so stills at --scale 0.5 and the 1440x2560 final match.
 // Place changes crossfade by stacking a second canvas for the fade frames; the hook ends on a 4-frame white flash.
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo } from "react";
 import * as THREE from "three";
-import { AbsoluteFill, continueRender, delayRender, getInputProps, useCurrentFrame } from "remotion";
+import { AbsoluteFill, getInputProps, useCurrentFrame } from "remotion";
 import { ThreeCanvas } from "@remotion/three";
+import { StillCanvas } from "../../StillCanvas";
 import { useThree } from "@react-three/fiber";
 import { EffectComposer } from "@react-three/postprocessing";
 import { BlendFunction, BloomEffect, ToneMappingEffect, ToneMappingMode } from "postprocessing";
-import { World, loadKit } from "./world";
+import { World } from "./world";
 import { InkPass, noInkFallback } from "./ink";
 import { LensBlur, GrainEffect } from "./lensblur";
 import { GradeEffect, GRADES, GRADE_STRENGTH, gradeFor } from "./grade";
@@ -40,12 +41,8 @@ const makeBloom = () => {
 
 const fwd = new THREE.Vector3(), fpt = new THREE.Vector3();
 
-const useKit = () => {
-  const [kit, setKit] = useState<Kit | null>(null);
-  const [handle] = useState(() => delayRender("giant kit"));
-  useEffect(() => { loadKit().then((k) => { setKit(k); continueRender(handle); }); }, [handle]);
-  return kit;
-};
+const KIT = {} as Kit;
+const useKit = (): Kit | null => KIT;
 
 const Inner: React.FC<{ id: number; kit: Kit; f: number }> = ({ id, kit, f }) => {
   const { camera, scene } = useThree();
@@ -93,19 +90,22 @@ const Inner: React.FC<{ id: number; kit: Kit; f: number }> = ({ id, kit, f }) =>
 
 /** test stills only: inputProps `{ post: { dpr: 0.5 } }` forces the WebGL buffer size (R3F clamps dpr to >= 1 by default) */
 const dprOverride = () => (getInputProps() as { post?: { dpr?: number } }).post?.dpr;
-const ShotView: React.FC<{ id: number; kit: Kit; alpha: number; f: number }> = ({ id, kit, alpha, f }) => (
-  <AbsoluteFill style={{ opacity: alpha }}>
-    <ThreeCanvas width={1080} height={1920} {...(dprOverride() ? { dpr: dprOverride() } : {})} shadows gl={{ antialias: false, stencil: false, powerPreference: "high-performance", toneMappingExposure: 1.0 }}
-      camera={{ fov: 40, near: 0.2, far: 1500 }}>
-      <Inner id={id} kit={kit} f={f} />
-    </ThreeCanvas>
-  </AbsoluteFill>
-);
+const ShotView: React.FC<{ id: number; kit: Kit; alpha: number; f: number; k: string }> = ({ id, kit, alpha, f, k }) => {
+  const C = (getInputProps() as { oldCanvas?: boolean }).oldCanvas ? (ThreeCanvas as unknown as typeof StillCanvas) : StillCanvas; // oldCanvas: comparison only
+  return (
+    <AbsoluteFill style={{ opacity: alpha }}>
+      <C k={k} f={f} width={1080} height={1920} {...(dprOverride() ? { dpr: dprOverride() } : {})} shadows gl={{ antialias: false, stencil: false, powerPreference: "high-performance", toneMappingExposure: 1.0 }}
+        camera={{ fov: 40, near: 0.2, far: 1500 }}>
+        <Inner id={id} kit={kit} f={f} />
+      </C>
+    </AbsoluteFill>
+  );
+};
 
 /** word-by-word captions: one (sometimes two) words, small bold white with a thick black outline, centred at 70 % height */
 const Captions: React.FC<{ f: number }> = ({ f }) => {
   const t = f / 30;
-  const c = (CAPS as { t: string; a: number; b: number }[]).find((x) => t >= x.a - 0.03 && t < x.b + 0.12);
+  const c = (CAPS as { t: string; a: number; b: number }[]).find((x) => t >= x.a - 0.09 && t < x.b + 0.08);
   if (!c) return null;
   return (
     <div style={{ position: "absolute", left: 0, right: 0, top: "70%", transform: "translateY(-50%)", textAlign: "center",
@@ -114,14 +114,15 @@ const Captions: React.FC<{ f: number }> = ({ f }) => {
   );
 };
 export const GiantShort: React.FC = () => {
-  const f = remapF(useCurrentFrame());
+  const f0 = useCurrentFrame(), pick = (getInputProps() as { frames?: number[] }).frames; // test clips only: play a list of frames
+  const f = remapF(pick ? pick[f0] ?? 0 : f0);
   const kit = useKit();
   if (!kit) return null;
   const flash = f >= FLASH_AT && f < FLASH_AT + 4 ? [1, 0.75, 0.45, 0.2][Math.floor(f - FLASH_AT)] : 0;
   return (
     <AbsoluteFill style={{ background: "#10162a" }}>
       <AbsoluteFill style={{ filter: whipAmount(f) > 0.05 ? `blur(${(14 * whipAmount(f)).toFixed(1)}px)` : undefined }}>
-        {layersAt(f).map((l, i) => <ShotView key={i ? "over" : "base"} id={l.id} kit={kit} alpha={l.alpha} f={f} />)}
+        {layersAt(f).map((l, i) => <ShotView key={i ? "over" : "base"} k={i ? "over" : "base"} id={l.id} kit={kit} alpha={l.alpha} f={f} />)}
         {flash > 0 && <AbsoluteFill style={{ background: "#ffffff", opacity: flash }} />}
       </AbsoluteFill>
       <Captions f={f} />

@@ -22,8 +22,10 @@ const starTex = () => ctex("starDot", 64, 64, (g) => {
   g.fillStyle = gr; g.fillRect(0, 0, 64, 64);
 });
 /** an interior room (floor, four walls, ceiling beams), centred on x, from z = -9 to 6 */
-const room = (b: Batch, wallM: THREE.Material, floorM: THREE.Material, beamCol: string, hgt = 6) => {
-  bx(b, floorM, -7, -0.2, -9, 7, 0, 6, 2);
+const room = (b: Batch, wallM: THREE.Material, floorM: THREE.Material, beamCol: string, hgt = 6, pit?: [number, number]) => {
+  if (pit) { const [X, Z] = pit; // the floor leaves the pit open (a whole floor hid the giant)
+    bx(b, floorM, -7, -0.2, -9, 7, 0, -Z, 2); bx(b, floorM, -7, -0.2, Z, 7, 0, 6, 2); bx(b, floorM, -7, -0.2, -Z, -X, 0, Z, 2); bx(b, floorM, X, -0.2, -Z, 7, 0, Z, 2);
+  } else bx(b, floorM, -7, -0.2, -9, 7, 0, 6, 2);
   bx(b, wallM, -7.2, 0, -9, -7, hgt, 6, 3); bx(b, wallM, 7, 0, -9, 7.2, hgt, 6, 3); bx(b, wallM, -7, 0, 6, 7, hgt, 6.2, 3); bx(b, wallM, -7, 0, -9.2, 7, hgt, -9, 3);
   bx(b, col(beamCol), -7, hgt, -9, 7, hgt + 0.3, 6);
 };
@@ -128,6 +130,7 @@ export class World {
   private sky: THREE.Mesh; private skyMat: THREE.ShaderMaterial;
   private fog = new THREE.Fog("#bccbec", 25, 420);
   private disc: THREE.Sprite;
+  private shadowR = new Map<number, number>();
   private sunCache = new Map<number, THREE.Vector3>();
   private cloudMaps: Record<LName, THREE.Texture[]>;
   private clouds: THREE.Mesh[] = [];
@@ -177,8 +180,10 @@ export class World {
     { const X = 2.1, Z = 1.0, E = 400;
       fb.add(quad(V(-E, 0, E), V(E, 0, E), V(E, 0, Z), V(-E, 0, Z), 100, 50), grass); fb.add(quad(V(-E, 0, -Z), V(E, 0, -Z), V(E, 0, -E), V(-E, 0, -E), 100, 50), grass);
       fb.add(quad(V(-E, 0, Z), V(-X, 0, Z), V(-X, 0, -Z), V(-E, 0, -Z), 50, 1), grass); fb.add(quad(V(X, 0, Z), V(E, 0, Z), V(E, 0, -Z), V(X, 0, -Z), 50, 1), grass);
+      // backing under the seams of the ground quads (hairline cracks blinked as black dots)
+      for (const z of [-Z, Z]) for (const [x0, x1] of [[-E, -X - 0.2], [X + 0.2, E]]) fb.add(quad(V(x0, -0.03, z + 0.3), V(x1, -0.03, z + 0.3), V(x1, -0.03, z - 0.3), V(x0, -0.03, z - 0.3), 50, 0.1), grass);
       bx(fb, earth, -X - 0.2, -PIT, -Z - 0.2, X + 0.2, -PIT - 0.1, Z + 0.2); // pit floor
-      bx(fb, earth, -X - 0.2, -PIT, -Z - 0.2, -X, 0, Z + 0.2); bx(fb, earth, X, -PIT, -Z - 0.2, X + 0.2, 0, Z + 0.2); bx(fb, earth, -X, -PIT, -Z - 0.2, X, 0, -Z); bx(fb, earth, -X, -PIT, Z, X, 0, Z + 0.2);
+      bx(fb, earth, -X - 0.2, -PIT, -Z - 0.2, -X, -0.012, Z + 0.2); bx(fb, earth, X, -PIT, -Z - 0.2, X + 0.2, -0.012, Z + 0.2); bx(fb, earth, -X, -PIT, -Z - 0.2, X, -0.012, -Z); bx(fb, earth, -X, -PIT, Z, X, -0.012, Z + 0.2);
       fb.add(new THREE.SphereGeometry(1, 14, 10, 0, Math.PI * 2, 0, Math.PI / 2).scale(1.6, 0.8, 1.1).translate(3.6, 0, 1.6), dirt); // the mound of dug earth
       fb.add(quad(V(-200, 0.01, -6.0), V(200, 0.01, -6.0), V(200, 0.01, -9.5), V(-200, 0.01, -9.5), 60, 1), dirt); // the lane
       // the red barn and the white farmhouse
@@ -188,7 +193,8 @@ export class World {
       for (const x of [13.2, 15.4, 18.6]) bx(fb, col("#3a4a6a"), x, 1.6, 13.96, x + 0.9, 2.9, 14.0); bx(fb, col("#6a3a2a"), 16.8, 0, 13.96, 17.8, 2.3, 14.0);
       bx(fb, col("#d8d0c0"), 18.6, 4.5, 15.2, 19.4, 7.0, 16.0);
       // rail fences along the lane
-      for (let x = -40; x < 40; x += 2.5) bx(fb, col("#7a5a3a"), x, 0, -5.2, x + 0.12, 1.1, -5.08); for (const y of [0.45, 0.85]) bx(fb, col("#7a5a3a"), -40, y, -5.2, 40, y + 0.08, -5.12);
+      for (let x = -40; x < 40; x += 2.5) if (x !== 0) bx(fb, col("#7a5a3a"), x, 0, -5.2, x + 0.12, 1.1, -5.08); // the gate is open at x 0
+      for (const y of [0.45, 0.85]) for (const [x0, x1] of [[-40, -2.4], [2.5, 40]]) bx(fb, col("#7a5a3a"), x0, y, -5.18, x1, y + 0.08, -5.1);
       // autumn trees, haystacks, a plough, the far hills
       const fall = ["#d8862a", "#c8502a", "#e0b03a", "#a8642a"];
       for (let i = 0; i < 14; i++) tree(fb, -50 + i * 8 + (i % 3) * 2, 26 + (i % 2) * 4, 1.4 + (i % 3) * 0.3, fall[i % 4]);
@@ -203,14 +209,14 @@ export class World {
     fb.build(Fg);
     // the striped tent over the pit: x -4..4, z -3..3, the door on the -z side
     { const tb = new Batch(), stripe = lam("tentStripe", () => { const t = ctex("tentT", 256, 256, (g) => { for (let i = 0; i < 8; i++) { g.fillStyle = i % 2 ? "#f0e8d4" : "#c8323a"; g.fillRect(i * 32, 0, 32, 256); } }); t.wrapS = t.wrapT = THREE.RepeatWrapping; return { map: t, side: THREE.DoubleSide }; });
-      tb.add(quad(V(-4, 0, 3), V(4, 0, 3), V(4, 2.8, 3), V(-4, 2.8, 3), 4, 1), stripe); tb.add(quad(V(-4, 0, -3), V(-4, 0, 3), V(-4, 2.8, 3), V(-4, 2.8, -3), 3, 1), stripe); tb.add(quad(V(4, 0, 3), V(4, 0, -3), V(4, 2.8, -3), V(4, 2.8, 3), 3, 1), stripe);
+      tb.add(quad(V(-4, 0, 3), V(4, 0, 3), V(4, 2.8, 3), V(-4, 2.8, 3), 4, 1), stripe); tb.add(quad(V(-4, 0, -3), V(-4, 0, 3), V(-4, 2.8, 3), V(-4, 2.8, -3), 1.5, 1), stripe); tb.add(quad(V(4, 0, 3), V(4, 0, -3), V(4, 2.8, -3), V(4, 2.8, 3), 1.5, 1), stripe);
       tb.add(quad(V(-4, 0, -3), V(-1.3, 0, -3), V(-1.3, 2.8, -3), V(-4, 2.8, -3), 1.4, 1), stripe); tb.add(quad(V(1.3, 0, -3), V(4, 0, -3), V(4, 2.8, -3), V(1.3, 2.8, -3), 1.4, 1), stripe);
       tb.add(quad(V(-1.3, 2.3, -3), V(1.3, 2.3, -3), V(1.3, 2.8, -3), V(-1.3, 2.8, -3), 1.3, 0.25), stripe);
       tb.add(new THREE.ConeGeometry(5.66, 2.6, 4, 1, true).rotateY(Math.PI / 4).translate(0, 4.1, 0), stripe);
       tb.add(new THREE.CylinderGeometry(0.06, 0.06, 6, 6).translate(0, 3, 0), col("#6a4a2a"));
       for (const x of [-1.3, 1.3]) tb.add(new THREE.CylinderGeometry(0.05, 0.05, 2.8, 6).translate(x, 1.4, -3), col("#6a4a2a"));
       tb.build(this.tent);
-      plane(this.tent, 2.8, 0.7, lam("tentSign", () => ({ map: signTexC("tentSignT", "SEE THE GIANT  50¢", "#f4ead0", "#2a2a4a", 1024, 256) })), 0, 3.2, -3.04, Math.PI);
+      plane(this.tent, 2.4, 0.6, lam("tentSign", () => ({ map: signTexC("tentSignT", "SEE THE GIANT  50¢", "#f4ead0", "#2a2a4a", 1024, 256) })), -0.8, 2.95, -4.08, Math.PI);
       const fl = new THREE.Mesh(new THREE.PlaneGeometry(0.7, 0.45), lam("pennant", () => ({ color: "#c8323a", side: THREE.DoubleSide }))); fl.position.set(0.35, 6.2, 0); this.tent.add(fl);
       glow(this.tent, 0, 2.4, 0, 0.13); glow(this.tent, -2.6, 1.9, 2.2, 0.1); }
     Fg.add(this.tent);
@@ -241,7 +247,7 @@ export class World {
       bx(mb, col("#a81e2a"), -2.6, 0.85, -0.2, 2.6, 0.9, -0.14); // the velvet rope
       for (let k = 0; k < 6; k++) bx(mb, col("#4a2a20"), -4 + k * 1.6, 0.45, -4, -3.4 + k * 1.6, 0.9, -3.5); }
     mw.build(Mg, false); mb.build(Mg);
-    { plane(Mg, 6.0, 1.1, lam("musBanner", () => ({ map: signTexC("musBannerT", "THE GENUINE GIANT", "#f4e4b0", "#8a1e2a", 1536, 280) })), 0, 4.3, 5.92, Math.PI);
+    { plane(Mg, 4.5, 0.82, lam("musBanner", () => ({ map: signTexC("musBannerT", "THE GENUINE GIANT", "#f4e4b0", "#8a1e2a", 1536, 280) })), -0.2, 4.1, 5.9, Math.PI);
       for (const x of [-6.3, 6.3]) for (const z of [-4, 0, 4]) glow(Mg, x + (x < 0 ? 0.5 : -0.5), 3.0, z, 0.14);
       for (const x of [-2.5, 0, 2.5]) glow(Mg, x, 5.2, 1.2, 0.12, [6, 5, 3]); }
     Mg.position.set(...MUSEUM); R.add(Mg);
@@ -287,9 +293,9 @@ export class World {
 
     // ---- today's museum shed (MODERN): a big timber shed, the giant's pit at the origin with rails, a placard, spotlights ----
     const Dg = this.modern, db = new Batch(), dw = new Batch();
-    { room(dw, lam("modWall", () => ({ map: planksHD() })), lam("modFloor", () => ({ map: stoneHD("modFloorT", ["#b8a888", "#ac9c7e", "#c0b090", "#a89878"], "#8a7a60") })), "#5a4430", 6);
+    { room(dw, lam("modWall", () => ({ map: planksHD() })), lam("modFloor", () => ({ map: stoneHD("modFloorT", ["#b8a888", "#ac9c7e", "#c0b090", "#a89878"], "#8a7a60") })), "#5a4430", 6, [2.26, 1.16]);
       const X = 2.2, Z = 1.1;
-      bx(db, earth, -X, -PIT - 0.05, -Z, X, -PIT, Z); bx(db, col("#8a6a4a"), -X - 0.1, -PIT, -Z - 0.1, -X, 0.02, Z + 0.1); bx(db, col("#8a6a4a"), X, -PIT, -Z - 0.1, X + 0.1, 0.02, Z + 0.1); bx(db, col("#8a6a4a"), -X, -PIT, -Z - 0.1, X, 0.02, -Z); bx(db, col("#8a6a4a"), -X, -PIT, Z, X, 0.02, Z + 0.1);
+      bx(db, earth, -X, -PIT - 0.05, -Z, X, -PIT, Z); bx(db, col("#8a6a4a"), -X - 0.1, -PIT, -Z - 0.1, -X, 0.07, Z + 0.1); bx(db, col("#8a6a4a"), X, -PIT, -Z - 0.1, X + 0.1, 0.07, Z + 0.1); bx(db, col("#8a6a4a"), -X, -PIT, -Z - 0.1, X, 0.07, -Z); bx(db, col("#8a6a4a"), -X, -PIT, Z, X, 0.07, Z + 0.1);
       for (const [x0, z0, x1, z1] of [[-2.9, -1.8, 2.9, -1.8], [-2.9, 1.8, 2.9, 1.8], [-2.9, -1.8, -2.9, 1.8], [2.9, -1.8, 2.9, 1.8]] as const) { bx(db, col("#5a3e28"), Math.min(x0, x1) - 0.04, 0.9, Math.min(z0, z1) - 0.04, Math.max(x0, x1) + 0.04, 0.98, Math.max(z0, z1) + 0.04);
         for (let k = 0; k <= 4; k++) { const x = x0 + (x1 - x0) * k / 4, z = z0 + (z1 - z0) * k / 4; bx(db, col("#5a3e28"), x - 0.04, 0, z - 0.04, x + 0.04, 0.98, z + 0.04); } }
       bx(db, col("#3a2a20"), -3.9, 0, -2.6, -3.84, 1.1, -2.54); bx(db, col("#2a2a30"), -4.25, 1.0, -2.7, -3.5, 1.5, -2.6);
@@ -353,9 +359,13 @@ export class World {
     const sunDir = this.shotSun(id, s);
     this.hemi.color.set(L.sky); this.hemi.groundColor.set(L.ground); this.hemi.intensity = L.hemiI;
     this.sun.color.set(L.sunCol); this.sun.intensity = L.sunI;
-    let Rr = THREE.MathUtils.clamp(dist * 1.15 + 9, 8, 90);
-    if (inside) Rr = 12;
-    this.sun.position.copy(focus).addScaledVector(sunDir, 300); this.sun.target.position.copy(focus);
+    // one shadow box size per shot, moved in whole shadow texels, so shadows don't crawl while the camera moves
+    let Rr = this.shadowR.get(id) ?? 0;
+    if (!Rr) { const c0 = camAt(id, s.a + 12); Rr = inside ? 12 : Math.ceil(THREE.MathUtils.clamp(V(...c0.pos).distanceTo(V(...c0.look)) * 1.15 + 11, 8, 90)); this.shadowR.set(id, Rr); }
+    const lx = V(0, 1, 0).cross(sunDir).normalize(), ly = sunDir.clone().cross(lx), tx = (2 * Rr) / this.sun.shadow.mapSize.x;
+    const sf = focus.clone(), da = sf.dot(lx), db2 = sf.dot(ly);
+    sf.addScaledVector(lx, Math.round(da / tx) * tx - da).addScaledVector(ly, Math.round(db2 / tx) * tx - db2);
+    this.sun.position.copy(sf).addScaledVector(sunDir, 300); this.sun.target.position.copy(sf);
     const sc = this.sun.shadow.camera;
     sc.left = -Rr; sc.right = Rr; sc.top = Rr; sc.bottom = -Rr; sc.near = 20; sc.far = 600; sc.updateProjectionMatrix();
     this.sun.shadow.bias = L.bias; this.sun.shadow.normalBias = L.normalBias * (Rr / 12);
