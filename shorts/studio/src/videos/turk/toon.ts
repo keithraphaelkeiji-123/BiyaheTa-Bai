@@ -587,7 +587,7 @@ const hatOn = (p: Pen, o: Outfit, hp: P2[], H: Blob, cx: number, hc: number, lig
     const body = R(dome);
     p.shadedFill(body, col, mul(col, SH_CLOTH), light, wb, 0.4);
     p.clip(body, () => {
-      for (let k = 0; k < 5; k++) p.band(R([[cx - wb, yb - 0.02 * HH - k * 0.1 * HH], [cx + wb, yb - 0.16 * HH - k * 0.1 * HH]]), mul(col, [0.86, 0.86, 0.9]), 0.018 * HH, 0.5 * u);
+      for (let k = 1; k < 4; k++) p.stroke(R([[cx - wb, yb + 0.06 * HH - k * 0.13 * HH], [cx + wb, yb - 0.14 * HH - k * 0.13 * HH]]), 2.6 * u, "#a89fc0");
       if (o.sash) p.band(R([[cx - wb, yb - 0.02 * HH], [cx + wb, yb - 0.02 * HH]]), o.sash, 0.07 * HH, 0.8 * u);
     });
     p.poly(body, null, ow);
