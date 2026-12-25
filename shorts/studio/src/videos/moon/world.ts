@@ -305,7 +305,7 @@ export class World {
     // ---- sets ----
     this.street.visible = s.set === "city"; this.office.visible = s.set === "office"; this.cape.visible = s.set === "cape"; this.moonset.visible = s.set === "moon";
     for (const m of this.lanterns) m.visible = s.light === "night" && !explain;
-    this.amber.visible = explain; this.amberPost.visible = explain;
+    this.amber.visible = explain; this.amberPost.visible = explain; this.amberPost.position.set(id === 14 ? -2.4 : 0.9, 0, id === 14 ? 2.6 : -1.3); this.amber.position.set(this.amberPost.position.x + 0.6, 3.0, this.amberPost.position.z);
     // ---- cast + effects ----
     const right = V(0, 0, 0).setFromMatrixColumn(cam.matrixWorld, 0);
     const st = stage(id, t, { pos: cam.position, right, sun: sunDir });

@@ -5,7 +5,7 @@ import * as THREE from "three";
 import {
   Pen, bodyFront, bodySide, fxShadow, fxContact, fxBurst, fxStars, Outfit, Expr, FrontOpts, SideOpts,
 } from "./toon";
-import {
+import { T_TINY, MOON_CITY, moonX, yale9, 
   FPS, SHOTS, V3, clamp01, smooth, lerp, h, OFFICE, CAPE, MOONSET, STREET_W, NEWSBOY, SUN_DOOR_X, PRINTER_X, HERSCHEL_AT, yaleX,
   T_BAT, T_BELIEVED, T_SUN, T_PENNY, T_READERS, T_FAST, T_PRINTED, T_REPORT, T_HERSCHEL, T_TELESCOPE, T_AFRICA, T_FORESTS, T_UNICORNS,
   T_BEAVERS, T_TWO, T_KEPT, T_DAY4, T_BATWINGS, T_FLYING, T_CHATTING, T_GOSSIP, T_LOVED, T_BIGGEST, T_YALE, T_ORIGINAL,
@@ -262,12 +262,14 @@ const INKC = "#241726";
 const label = (p: Pen, text: string, x: number, y: number, px: number, fill = INKC, font = "sans-serif") => {
   const g = p.g; g.fillStyle = fill; g.textAlign = "center"; g.textBaseline = "middle"; g.font = `bold ${px}px ${font}`; g.fillText(text, x, y);
 };
+/** a label that shrinks until it fits maxW */
+const fit = (p: Pen, text: string, x: number, y: number, px: number, maxW: number, fill = INKC) => { p.g.font = `bold ${px}px sans-serif`; const w = p.g.measureText(text).width; label(p, text, x, y, Math.floor(px * Math.min(1, maxW / Math.max(1, w))), fill); };
 const wordBurst = (text: string, fill: string, px = 120) => (p: Pen) => {
   const pts: [number, number][] = [];
   for (let i = 0; i < 22; i++) { const a = (i / 22) * Math.PI * 2, r = i % 2 ? 190 : 140 + 20 * Math.sin(i * 2.7); pts.push([250 + r * 1.2 * Math.cos(a), 200 + r * 0.95 * Math.sin(a)]); }
-  p.poly(pts, fill, 12); label(p, text, 250, 205, px);
+  p.poly(pts, fill, 12); fit(p, text, 250, 205, px, 300);
 };
-const sign = (t1: string, t2: string, fill = "#f4ead0") => (p: Pen) => { p.poly([[20, 30], [780, 30], [780, 300], [20, 300]], fill, 12); label(p, t1, 400, 115, 84); label(p, t2, 400, 225, 62, "#5a3a20"); };
+const sign = (t1: string, t2: string, fill = "#f4ead0") => (p: Pen) => { p.poly([[20, 30], [780, 30], [780, 300], [20, 300]], fill, 12); fit(p, t1, 400, t2 ? 115 : 165, 84, 690); fit(p, t2, 400, 225, 62, 690, "#5a3a20"); };
 /** a broadsheet front page, 600 x 800: masthead, headline, a moon-and-bat woodcut */
 const paper = (head1: string, head2: string) => (p: Pen) => {
   p.poly([[30, 20], [570, 20], [580, 780], [20, 780]], "#f4ecd6", 12);
@@ -357,15 +359,17 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     case 1: {
       const shout = t > 1.0;
       P({ i: 1, o: BOY, key: "boy", at: NEWSBOY, fo: stand(ex(t, [0, "grin"], [T_BAT, "shock"], [T_BELIEVED, "grin"]), { prop: shout ? "point" : null }) });
-      if (t >= T_BAT - 0.1) { const k = pop(t, T_BAT - 0.1); paperAt([NEWSBOY[0] + 0.3, 1.5, NEWSBOY[2] + 0.62], 0.9, k); }
+      if (t >= T_BAT - 0.1) { const k = pop(t, T_BAT - 0.1); paperAt([NEWSBOY[0] + 0.3, 1.02, NEWSBOY[2] + 0.4], 0.72, k); }
+      // the hook: bat people cross the face of the moon
+      if (t < 3.2) for (let k = 0; k < 4; k++) { const d = 15 + 2 * k, u = -0.9 + 2.3 * t - 1.7 * k; card(out, `bat${ph(9, k)}`, 500, 400, manbat(ph(9, k)), [1.6 + MOON_CITY[0] * d + cam.right.x * u, 4.4 + MOON_CITY[1] * d + 0.9 * Math.sin(k * 2.1) + 0.35 * Math.sin(t * 5 + k), 1.0 + MOON_CITY[2] * d + cam.right.z * u], 2.1, 1.68); }
       crowd(4, NEWSBOY[0] - 1.8, NEWSBOY[2] + 0.2, t >= T_BELIEVED - 0.1 ? "shock" : "neutral", 10);
-      if (t >= T_BELIEVED) { const k = pop(t, T_BELIEVED); card(out, "gasp", 500, 400, wordBurst("GASP!", "#ffe27a", 110), [NEWSBOY[0] - 1.8, 2.7, NEWSBOY[2] + 1.0], 0.8 * k, 0.64 * k, { rot: 0.08 }); }
+      
       break;
     }
     case 2: {
       P({ i: 20, o: EDITOR, key: "editor", at: Of(0, 0, 3.3), fo: stand(ex(t, [0, "nervous"], [T_READERS, "sad"], [T_FAST, "shock"])) });
-      if (t >= T_PENNY - 0.1) { const k = pop(t, T_PENNY - 0.1); card(out, "cent", 500, 400, wordBurst("1 CENT", "#f4d27a", 100), Of(1.2, 2.5, 2.6), 0.9 * k, 0.72 * k, { rot: -0.08 }); }
-      if (t >= T_READERS) { const k = pop(t, T_READERS); card(out, "readers", 800, 330, sign("READERS?", "ANYONE?"), Of(-1.2, 2.4, 2.6), 1.1 * k, 0.45 * k); }
+      if (t >= T_TINY - 0.1) { const k = pop(t, T_TINY - 0.1); paperAt(Of(0.42, 1.38, 2.4), 0.62, k, { rot: 0.08 }); } void T_PENNY; // the tiny penny paper itself, held up over the desk
+      
       if (t >= T_FAST) { const k = pop(t, T_FAST); card(out, "fast", 500, 400, wordBurst("FAST!", "#ff8a6a", 130), Of(0.0, 2.1, 2.0), 0.7 * k, 0.56 * k, { rot: 0.1 }); }
       void T_SUN;
       break;
@@ -373,64 +377,64 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     case 3: case 6: {
       const sheets = id === 3 ? (t > T_PRINTED ? 5 : 0) : 7;
       for (let k = 0; k < sheets; k++) { const u = ((t - (id === 3 ? T_PRINTED : 22.6)) * 0.8 + k / sheets) % 1; card(out, `pg${k % 2}`, 600, 800, paper(k % 2 ? "LIFE ON" : "GREAT", k % 2 ? "THE MOON" : "DISCOVERIES"), Of(-3.0 + 2.6 * u, 1.3 + 2.2 * Math.sin(u * Math.PI), 2.0 - 0.6 * u), 0.45, 0.6, { rot: 0.6 * Math.sin(u * 9 + k) }); }
-      P({ i: 21, o: EDITOR, key: "editor", at: Of(-1.3, 0, 2.2), fo: stand(id === 6 ? "laugh" : ex(t, [0, "grin"], [T_HERSCHEL, "proud"])) });
+      P({ i: 21, o: EDITOR, key: "editor", at: Of(-2.1, 0, 1.5), fo: stand(id === 6 ? "laugh" : ex(t, [0, "grin"], [T_HERSCHEL, "proud"])) });
       if (id === 3) {
-        if (t >= T_REPORT) { const k = pop(t, T_REPORT); card(out, "report", 800, 330, sign("GREAT DISCOVERIES", "BY SIR JOHN HERSCHEL"), Of(-1.0, 3.0, 3.3), 1.3 * k, 0.54 * k); }
-        if (t >= T_HERSCHEL - 0.1) { const k = pop(t, T_HERSCHEL - 0.1); card(out, "famous", 500, 400, wordBurst("FAMOUS!", "#ffe27a", 100), Of(-0.4, 2.4, 2.0), 0.8 * k, 0.64 * k, { rot: 0.08 }); }
-      } else if (t >= T_KEPT - 0.1) { const k = pop(t, T_KEPT - 0.1); card(out, "part", 500, 400, wordBurst("PART 4!", "#ffb08a", 110), Of(-1.6, 2.0, 2.0), 0.8 * k, 0.64 * k, { rot: -0.08 }); }
+        if (t >= T_REPORT) { const k = pop(t, T_REPORT); card(out, "report", 800, 330, sign("GREAT DISCOVERIES", "BY SIR JOHN HERSCHEL"), Of(-2.1, 2.75, 1.5), 1.5 * k, 0.62 * k); }
+      } else if (t >= T_KEPT - 0.1) { const k = pop(t, T_KEPT - 0.1); card(out, "part", 500, 400, wordBurst("PART 4!", "#ffb08a", 110), Of(-2.15, 2.42, 1.7), 0.8 * k, 0.64 * k, { rot: -0.08 }); }
       break;
     }
     case 4: {
       P({ i: 30, o: HERSCHEL, key: "herschel", at: Ca(1.4, 0, 2.2), fo: stand("proud"), scale: 1.0 });
-      if (t >= T_TELESCOPE - 0.1) { const k = pop(t, T_TELESCOPE - 0.1); card(out, "giant", 500, 400, wordBurst("GIANT!", "#ffe27a", 120), Ca(-1.4, 3.4, 4.0), 1.2 * k, 0.96 * k, { rot: 0.08 }); }
-      if (t >= T_AFRICA) { const k = pop(t, T_AFRICA); card(out, "cape", 800, 330, sign("CAPE OF GOOD HOPE", "SOUTH AFRICA"), Ca(2.4, 2.6, 1.2), 1.5 * k, 0.62 * k); }
+      void T_TELESCOPE;
+      if (t >= T_AFRICA) { const k = pop(t, T_AFRICA); card(out, "cape", 800, 330, sign("CAPE OF GOOD HOPE", "SOUTH AFRICA"), Ca(2.3, 2.75, 1.2), 1.5 * k, 0.62 * k); }
       break;
     }
     case 5: {
-      if (t >= T_FORESTS - 0.1) { const k = pop(t, T_FORESTS - 0.1); card(out, "forests", 800, 330, sign("MOON FORESTS", "(REPORTEDLY)", "#e8f4d8"), Mo(lerp(3.5, -3.0, smooth((t - 18.2) / 4.5)), 3.0, 3.0), 1.6 * k, 0.66 * k); }
-      if (t >= T_UNICORNS - 0.2) for (let k = 0; k < 3; k++) { const x = 2.5 - 2.2 * k + 0.9 * (t - T_UNICORNS); critter(`uni${ph(6, k)}`, unicorn(ph(6, k)), 500, 400, Mo(x, 0, 2.0 + 0.8 * k), 1.3, 1.04, { mirror: true } as Partial<FxPlace>); }
-      if (t >= T_BEAVERS - 0.2) for (let k = 0; k < 3; k++) { const x = -1.5 - 1.3 * k + 0.7 * (t - T_BEAVERS); critter(`bv${ph(5, k)}`, beaver(ph(5, k)), 400, 500, Mo(x, 0, -0.6 + 0.4 * k), 0.75, 0.94); }
-      if (t >= T_TWO - 0.1) { const k = pop(t, T_TWO - 0.1); card(out, "two", 500, 400, wordBurst("TWO LEGS!", "#ffe27a", 86), Mo(-2.6, 2.3, -0.4), 1.0 * k, 0.8 * k, { rot: 0.08 }); }
+      void T_FORESTS;
+      if (t >= T_UNICORNS - 0.2) for (let k = 0; k < 3; k++) { const x = 1.7 - 1.7 * k - 0.8 * (t - T_UNICORNS); critter(`uni${ph(6, k)}`, unicorn(ph(6, k)), 500, 400, Mo(x, 0, -0.6 + 0.5 * k), 1.7, 1.36, { mirror: true } as Partial<FxPlace>); }
+      if (t >= T_BEAVERS - 0.2) for (let k = 0; k < 3; k++) { const x = moonX(t * 30) - 0.8 + 1.0 * (k - 1) + 0.6 * Math.max(0, T_BEAVERS + 0.7 - t); critter(`bv${ph(5, k)}`, beaver(ph(5, k)), 400, 500, Mo(x, 0.06 * ph(5, k), -0.9 + 0.35 * k), 0.95, 1.19); }
+      void T_TWO;
       break;
     }
     case 7: {
       const mood = (k: number): "fly" | "chat" | "gossip" => (t >= T_GOSSIP - 0.1 && k < 2 ? "gossip" : t >= T_CHATTING - 0.1 && k < 3 ? "chat" : "fly");
       if (t >= T_DAY4 - 0.6) for (let k = 0; k < 5; k++) {
         const a = t * 0.6 + k * 1.3, perch = t >= T_CHATTING - 0.2 && k < 3;
-        const at: V3 = perch ? Mo(-1.6 + 1.6 * k, 2.6 + 0.4 * (k % 2), 6.0) : Mo(3 * Math.sin(a) - 1 + k, 4.2 + 0.8 * Math.sin(a * 1.7), 7 + 2 * Math.cos(a));
-        card(out, `bat${mood(k)}${perch ? 1 : ph(8, k)}`, 500, 400, manbat(perch ? 1 : ph(8, k), mood(k)), at, 1.3, 1.04);
+        const at: V3 = perch ? Mo(-1.8 + 1.8 * k, 2.6 + 0.4 * (k % 2), 6.0) : Mo(3 * Math.sin(a) - 1 + k, 4.2 + 0.8 * Math.sin(a * 1.7), 7 + 2 * Math.cos(a));
+        card(out, `bat${mood(k)}${perch ? 1 : ph(8, k)}`, 500, 400, manbat(perch ? 1 : ph(8, k), mood(k)), at, 1.8, 1.44);
       }
-      if (t >= T_BATWINGS) { const k = pop(t, T_BATWINGS); card(out, "wings", 500, 400, wordBurst("BAT WINGS!", "#ffe27a", 86), Mo(2.2, 4.8, 5.0), 1.4 * k, 1.12 * k, { rot: -0.08 }); }
-      if (t >= T_CHATTING) { const k = pop(t, T_CHATTING); card(out, "blah", 500, 400, bubble("BLAH BLAH"), Mo(-1.8, 3.9, 5.8), 1.0 * k, 0.8 * k); }
-      if (t >= T_GOSSIP) { const k = pop(t, T_GOSSIP); card(out, "heard", 500, 400, bubble("DID YOU HEAR?!", 44), Mo(0.6, 4.1, 5.8), 1.1 * k, 0.88 * k); }
+      void T_BATWINGS;
+      if (t >= T_CHATTING) { const k = pop(t, T_CHATTING); card(out, "blah", 500, 400, bubble("BLAH BLAH"), Mo(-1.4, 4.1, 5.8), 1.4 * k, 1.12 * k); }
+      if (t >= T_GOSSIP) { const k = pop(t, T_GOSSIP); card(out, "heard", 500, 400, bubble("DID YOU HEAR?!", 44), Mo(0.75, 4.6, 5.8), 1.6 * k, 1.28 * k); }
       void T_FLYING;
       break;
     }
     case 8: {
       P({ i: 40, o: BOY, key: "boy", at: [-1.0, 0, 1.6], fo: stand(ex(t, [0, "grin"], [T_LOVED, "laugh"])) });
-      for (let k = 0; k < 6; k++) { const x = -3.5 + 1.1 * k; P({ i: 41 + k, o: FOLK[k % 6], key: `folk${k % 6}`, at: [x, 0, 2.6 + 0.5 * (k % 2)], fo: stand(t > T_LOVED ? "grin" : "smile") }); if (t > T_LOVED + 0.15 * k) card(out, "paper", 600, 800, paper("BAT PEOPLE", "ON THE MOON!"), [x + 0.38, 1.0, 2.4 + 0.5 * (k % 2)], 0.27, 0.36, { rot: 0.1 * (k % 2 ? 1 : -1) }); }
-      if (t >= T_LOVED + 0.3) { const k = pop(t, T_LOVED + 0.3); card(out, "sold", 500, 400, wordBurst("SOLD OUT!", "#ffb08a", 96), [0.2, 3.0, 2.4], 1.0 * k, 0.8 * k, { rot: 0.08 }); }
-      if (t >= T_BIGGEST) { const k = pop(t, T_BIGGEST); card(out, "biggest", 800, 330, sign("#1 DAILY", "ON THE PLANET"), [-2.4, 3.3, 3.4], 1.5 * k, 0.62 * k); }
+      for (let k = 0; k < 6; k++) { const x = -3.5 + 1.1 * k; P({ i: 41 + k, o: FOLK[k % 6], key: `folk${k % 6}`, at: [x, 0, 2.6 + 0.5 * (k % 2)], fo: stand(t > T_LOVED ? "grin" : "smile") }); if (t > T_LOVED + 0.15 * k) card(out, "paper", 600, 800, paper("BAT PEOPLE", "ON THE MOON!"), [x + 0.3, 1.0, 2.4 + 0.5 * (k % 2)], 0.42, 0.56, { rot: 0.1 * (k % 2 ? 1 : -1) }); }
+      
+      // papers tossed up over the crowd on "biggest"
+      if (t >= T_BIGGEST) for (let k = 0; k < 9; k++) { const u = ((t - T_BIGGEST) * 0.55 + k / 9) % 1; card(out, "paper", 600, 800, paper("BAT PEOPLE", "ON THE MOON!"), [-3.2 + 0.75 * k, 1.6 + 2.6 * Math.sin(u * Math.PI), 3.6], 0.39, 0.52, { rot: 1.2 * Math.sin(u * 7 + k) }); }
       break;
     }
     case 9: {
       const u = clamp01((t - 34.67) / 3.2);
-      for (let k = 0; k < 2; k++) P({ i: 50 + k, o: YALE[k], key: `yale${k}`, at: [lerp(0.8, SUN_DOOR_X + 1.2, u) + 0.7 * k, 0, 3.6 + 0.3 * k], fo: u < 1 ? stroll(t, 50 + k, "stern", 1.5) : stand("stern") });
-      if (t >= T_YALE) { const k = pop(t, T_YALE); card(out, "yale", 800, 330, sign("YALE", "SCIENTISTS", "#d8e4f8"), [1.2, 3.0, 3.6], 1.2 * k, 0.5 * k); }
-      if (t >= T_ORIGINAL) { const k = pop(t, T_ORIGINAL); card(out, "orig", 500, 400, bubble("THE ORIGINAL, PLEASE.", 34), [SUN_DOOR_X + 2.0, 2.8, 3.4], 1.2 * k, 0.96 * k); }
+      for (let k = 0; k < 2; k++) P({ i: 50 + k, o: YALE[k], key: `yale${k}`, at: [yale9(t) + 0.7 * k, 0, 3.6 + 0.3 * k], fo: u < 1 ? stroll(t, 50 + k, "stern", 1.5) : stand("stern") });
+      if (t >= T_YALE && t < T_ORIGINAL) { const k = pop(t, T_YALE); card(out, "yale", 800, 330, sign("YALE", "SCIENTISTS", "#d8e4f8"), [yale9(t) + 0.35, 2.85, 3.6], 1.2 * k, 0.5 * k); }
+      if (t >= T_ORIGINAL) { const k = pop(t, T_ORIGINAL); card(out, "orig", 500, 400, bubble("THE ORIGINAL, PLEASE.", 34), [yale9(t) + 0.4, 2.95, 3.4], 1.5 * k, 1.2 * k); }
       break;
     }
     case 10: {
       const x = yaleX(t), moving = Math.abs(yaleX(t + 0.05) - x) > 0.01;
       for (let k = 0; k < 2; k++) P({ i: 60 + k, o: YALE[k], key: `yale${k}`, at: [x + 0.7 * k * (x > 0 ? -1 : 1), 0, 4.0 + 0.3 * k], fo: moving ? { mode: "march", phase: q((t * 2.4 + 0.5 * k) % 1, 24), lift: 50, expr: "nervous" } : stand(t > T_OFFICE2 ? "dazed" : "stern") });
-      if (t >= T_OFFICE1 && t < T_PRINTER1 + 0.6) { const k = pop(t, T_OFFICE1); card(out, "toPrinter", 500, 400, bubble("ASK THE PRINTER!", 40), [SUN_DOOR_X, 3.4, STREET_W - 0.8], 1.8 * k, 1.44 * k); }
-      if (t >= T_PRINTER2 && t < T_OFFICE2 + 0.8) { const k = pop(t, T_PRINTER2); card(out, "toOffice", 500, 400, bubble("ASK THE OFFICE!", 40), [PRINTER_X, 3.4, STREET_W - 0.8], 1.8 * k, 1.44 * k); }
+      if (t >= T_OFFICE1 && t < T_PRINTER1 + 0.6) { const k = pop(t, T_OFFICE1); card(out, "toPrinter", 500, 400, bubble("ASK THE PRINTER!", 40), [x + 0.2, 3.25, 4.1], 1.7 * k, 1.36 * k); }
+      if (t >= T_PRINTER2 && t < T_OFFICE2 + 0.8) { const k = pop(t, T_PRINTER2); card(out, "toOffice", 500, 400, bubble("ASK THE OFFICE!", 40), [x - 0.2, 3.25, 4.1], 1.7 * k, 1.36 * k); }
       if (t >= T_OFFICE2 + 0.3) { const k = pop(t, T_OFFICE2 + 0.3); card(out, "dizzy", 500, 500, (p) => fxStars(p, q((t * 2) % 1, 12)), [x, 2.3, 3.8], 0.8 * k, 0.8 * k); }
       break;
     }
     case 11: {
       P({ i: 70, o: HERSCHEL, key: "herschel", at: HERSCHEL_AT, fo: stand(ex(t, [0, "whistle"], [T_STARS - 0.6, "smile_closed"])) });
-      if (t >= T_TWIST - 0.1 && t < T_STARS) { const k = pop(t, T_NOIDEA - 0.2); if (k > 0) card(out, "q", 300, 300, question, h(HERSCHEL_AT, 0.55, 2.35, -0.1), 0.5 * k, 0.5 * k); }
+      if (t >= T_TWIST - 0.1 && t < 46.3) { const k = pop(t, T_NOIDEA - 0.2); if (k > 0) card(out, "q", 300, 300, question, h(HERSCHEL_AT, 0.55, 2.35, -0.1), 0.5 * k, 0.5 * k); }
       if (t >= T_STARS - 0.2) for (let k = 0; k < 6; k++) { const kk = pop(t, T_STARS - 0.2 + 0.08 * k); card(out, `spk${ph(4, k)}`, 200, 200, sparkle(ph(4, k)), h(CAPE, -6 + 2.4 * k, 10 + 3 * (k % 3), 30), 1.6 * kk, 1.6 * kk); }
       break;
     }
@@ -438,8 +442,8 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       P({ i: 71, o: HERSCHEL, key: "herschel", at: HERSCHEL_AT, fo: stand(ex(t, [0, "neutral"], [T_PESTERED, "pained"], [T_RIDIC, "stern"])) });
       const n = t < T_YEARS ? 0 : Math.min(14, Math.floor((t - T_YEARS) * 4));
       for (let k = 0; k < n; k++) { const u = clamp01((t - T_YEARS - k * 0.25) / 0.6); card(out, "letter", 300, 200, letter, h(HERSCHEL_AT, -1.0 + 0.3 * (k % 7), lerp(4.5, 0.15 + 0.06 * Math.floor(k / 3), smooth(u)), 0.6 + 0.15 * (k % 3)), 0.45, 0.3, { rot: 0.3 * Math.sin(k * 2.3) * (1 - u) + 0.2 * Math.sin(k) }); }
-      if (t >= T_PESTERED) { const k = pop(t, T_PESTERED); card(out, "pest", 500, 400, wordBurst("PESTERED!", "#ffb08a", 92), h(HERSCHEL_AT, 0.9, 2.6, 0.4), 1.0 * k, 0.8 * k, { rot: -0.08 }); }
-      if (t >= T_RIDIC) { const k = pop(t, T_RIDIC); card(out, "ridic", 500, 400, wordBurst("RIDICULOUS!", "#ffe27a", 78), h(HERSCHEL_AT, -0.6, 2.3, 0.2), 1.1 * k, 0.88 * k, { rot: 0.1 }); }
+      
+      if (t >= T_RIDIC) { const k = pop(t, T_RIDIC); card(out, "ridic", 500, 400, wordBurst("RIDICULOUS!", "#ffe27a", 78), h(HERSCHEL_AT, 0.0, 2.3, 0.2), 1.05 * k, 0.84 * k, { rot: 0.1 }); }
       break;
     }
     case 13: {
@@ -456,15 +460,15 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     }
     case 15: {
       P({ i: 95, o: EDITOR, key: "editor", at: Of(0, 0, 3.3), fo: stand(ex(t, [0, "grin"], [T_NOT, "whistle"])) });
-      if (t >= T_LOCKE - 0.1) { const k = pop(t, T_LOCKE - 0.1); card(out, "locke", 800, 330, sign("RICHARD ADAMS LOCKE", "THE REAL WRITER"), Of(-0.35, 2.85, 3.0), 1.1 * k, 0.45 * k); }
-      if (t >= T_REPORTER) { const k = pop(t, T_REPORTER); card(out, "rep", 800, 330, sign("REPORTER", "", "#d8f0d0"), Of(-0.8, 2.25, 2.6), 0.75 * k, 0.31 * k); card(out, "ok", 300, 300, check(true), Of(-1.25, 2.25, 2.5), 0.26 * k, 0.3 * k); }
-      if (t >= T_NOT) { const k = pop(t, T_NOT); card(out, "ast", 800, 330, sign("ASTRONOMER", "", "#ffd0c0"), Of(0.55, 2.25, 2.6), 0.75 * k, 0.31 * k); card(out, "no", 300, 300, check(false), Of(1.0, 2.25, 2.5), 0.26 * k, 0.3 * k); }
+      if (t >= T_LOCKE - 0.1) { const k = pop(t, T_LOCKE - 0.1); card(out, t >= T_NOT ? "locke3" : t >= T_REPORTER ? "locke2" : "locke", 800, 330, t >= T_NOT ? sign("ASTRONOMER?", "NOT EVEN CLOSE", "#ffd0c0") : t >= T_REPORTER ? sign("RICHARD ADAMS LOCKE", "REPORTER", "#d8f0d0") : sign("RICHARD ADAMS LOCKE", "THE REAL WRITER"), Of(0, 2.4, 3.0), 1.5 * k, 0.62 * k); }
+      void check;
+      
       break;
     }
     case 16: {
-      for (let k = 0; k < 4; k++) P({ i: 100 + k, o: k ? FOLK[k] : BOY, key: k ? `folk${k}` : "boy", at: [-1.2 - 0.3 * (k % 2), 0, -1.3 + 0.9 * k], fo: stand(t > T_WAITING ? "tired" : "neutral") });
-      if (t >= T_BATPEOPLE) { const k = pop(t, T_BATPEOPLE); card(out, "bpq", 300, 300, question, [-1.4, 2.6, 1.6], 0.5 * k, 0.5 * k); }
-      if (t >= T_WAITING + 0.2) { const k = pop(t, T_WAITING + 0.2); card(out, "waiting", 800, 330, sign("STILL WAITING...", "SINCE 1835"), [-1.6, 2.7, -0.6], 1.5 * k, 0.62 * k); }
+      for (let k = 0; k < 4; k++) P({ i: 100 + k, o: k ? FOLK[k] : BOY, key: k ? `folk${k}` : "boy", at: [-1.2 - 0.3 * (k % 2), 0, -1.05 + 0.72 * k], fo: stand(t > T_WAITING ? "tired" : "neutral") });
+      void T_BATPEOPLE;
+      if (t >= T_WAITING + 0.2) { const k = pop(t, T_WAITING + 0.2); card(out, "waiting", 800, 330, sign("STILL WAITING...", "SINCE 1835"), [-1.2, 2.6, 0.05], 2.0 * k, 0.83 * k); }
       break;
     }
   }

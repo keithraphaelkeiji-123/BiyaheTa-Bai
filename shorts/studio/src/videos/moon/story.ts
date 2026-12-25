@@ -104,8 +104,8 @@ const far = (p: V3, d: V3, k: number): V3 => [p[0] + d[0] * k, p[1] + d[1] * k, 
 export const HERSCHEL_AT: V3 = h(CAPE, -0.5, 0, 2.0);
 
 // 1 night: look up the street at the huge moon, then tilt down to the newsboy and his headline
-const S1 = (f: number) => crane(f, 40, 70, [1.6, 1.5, 1.0], far([1.6, 1.5, 1.0], MOON_CITY, 40), [0.9, 1.45, 1.6], [NEWSBOY[0], 1.25, NEWSBOY[2]], 46, 46);
-const S1b = (_f: number): Shot => ({ pos: [-0.2, 1.4, 1.5], look: [NEWSBOY[0], 1.3, NEWSBOY[2]], fov: 44, roll: 0.02 });
+const S1 = (f: number) => crane(f, 40, 62, [1.6, 4.4, 1.0], far([1.6, 4.4, 1.0], MOON_CITY, 40), [1.3, 1.45, 1.4], [NEWSBOY[0], 1.25, NEWSBOY[2]], 46, 46);
+const S1b = (_f: number): Shot => ({ pos: [-0.2, 1.35, 1.45], look: [NEWSBOY[0], 1.2, NEWSBOY[2] + 0.12], fov: 46, roll: 0.02 });
 // 2 the print shop: the editor at his desk, the tiny paper
 const S2 = (f: number) => dolly(Of(0.0, 1.8, -4.4), Of(0.0, 1.35, 2.0), pushK(f, 200, 0.0028), { fov: 46 });
 const S2b = (_f: number): Shot => ({ pos: Of(0.0, 1.55, -0.9), look: Of(0.0, 1.45, 2.0), fov: 42, roll: -0.02 });
@@ -114,15 +114,17 @@ const S3 = (f: number) => { const x = lerp(2.4, 0.6, glide((f - 345) / 115)); re
 // 4 the Cape at night: low hero angle up the giant telescope toward the moon
 const S4 = (f: number) => crane(f, 460, 85, Ca(4.6, 0.8, 0.2), Ca(-0.6, 2.6, 4.2), Ca(5.6, 1.4, -1.4), Ca(-1.4, 4.2, 5.4), 52, 56);
 // 5 the moon (through the lens): glide along the forest edge by the lake
-const S5 = (f: number) => { const x = lerp(5, -5, glide((f - 545) / 135)); return { pos: Mo(x, 1.7, -6.5), look: Mo(x - 0.8, 1.3, 1.5), fov: 48 } as Shot; };
+export const moonX = (f: number) => lerp(5, -5, glide((f - 545) / 135));
+const S5 = (f: number) => { const x = moonX(f); return { pos: Mo(x, 1.7, -6.5), look: Mo(x - 0.8, 0.75, 1.5), fov: 48 } as Shot; };
 // 6 back at the press: pages flying, PART 4
-const S6 = (f: number) => dolly(Of(-0.4, 1.5, -0.6), Of(-3.0, 1.3, 3.0), pushK(f, 680, 0.004), { fov: 46, roll: 0.03 });
+const S6 = (f: number) => dolly(Of(-0.3, 1.6, -1.1), Of(-3.0, 1.75, 3.0), pushK(f, 680, 0.004), { fov: 46, roll: 0.03 });
 // 7 the moon cliffs: the bat people; slow orbit
 const S7 = (f: number) => { const a = lerp(-0.35, 0.35, glide((f - 728) / 177)); return { pos: Mo(7.5 * Math.sin(a), 2.0, 3.5 - 7.5 * Math.cos(a)), look: Mo(0, 3.0, 4.0), fov: 50 } as Shot; };
 // 8 day: track past the newsboy and the crowd grabbing papers
-const S8 = (f: number) => { const x = lerp(1.5, -1.5, glide((f - 905) / 135)); return { pos: [x + 1.0, 1.6, -3.4], look: [x - 1.6, 1.4, 2.2], fov: 48 } as Shot; };
+const S8 = (f: number) => { const x = lerp(0.7, -0.5, glide((f - 905) / 135)); return { pos: [x + 1.0, 1.6, -4.2], look: [x - 0.9, 1.5, 2.2], fov: 48 } as Shot; };
 // 9 day: the Yale men stride up to the Sun's door
-const S9 = (f: number) => dolly([1.4, 1.5, -2.6], [-1.6, 1.5, 4.0], pushK(f, 1040, 0.0024), { fov: 50 });
+export const yale9 = (t: number) => lerp(0.8, SUN_DOOR_X + 1.2, clamp01((t - 34.67) / 3.2));
+const S9 = (f: number) => { const x = yale9(f / FPS); return { pos: [x + 2.6, 1.5, -2.8 + 0.6 * clamp01((f - 1040) / 130)], look: [x + 0.25, 1.75, 3.6], fov: 48 } as Shot; };
 // 10 day: the runaround; the camera pans with them between the two doors
 export const yaleX = (t: number) => {
   const run = (t0: number, t1: number, x0: number, x1: number) => lerp(x0, x1, smooth((t - t0) / (t1 - t0)));
@@ -130,10 +132,10 @@ export const yaleX = (t: number) => {
   if (t < T_PRINTER2) return run(T_PRINTER1 - 0.6, T_PRINTER1 + 0.4, SUN_DOOR_X + 0.4, PRINTER_X - 0.4);
   return run(T_PRINTER2 + 0.2, T_OFFICE2 + 0.1, PRINTER_X - 0.4, SUN_DOOR_X + 0.4);
 };
-const S10 = (f: number) => { const x = 0.55 * yaleX(f / FPS); return { pos: [x * 0.6, 1.8, -3.4], look: [x, 1.6, 4.0], fov: 54 } as Shot; };
+const S10 = (f: number) => { const x = 0.92 * yaleX(f / FPS); return { pos: [x * 0.7, 1.7, -3.2], look: [x, 1.95, 4.0], fov: 50 } as Shot; };
 // 11 the Cape at night: Herschel at the eyepiece, none the wiser
-const S11 = (f: number) => dolly(h(HERSCHEL_AT, 1.6, 1.6, -2.4), h(HERSCHEL_AT, 0.1, 1.45, 0.2), pushK(f, 1290, 0.0024), { fov: 46 });
-const S11b = (f: number) => crane(f, 1390, 70, h(HERSCHEL_AT, 1.6, 1.6, -2.4), h(HERSCHEL_AT, 0.1, 1.45, 0.2), h(HERSCHEL_AT, 1.0, 1.0, -2.8), far(h(HERSCHEL_AT, 1.0, 1.0, -2.8), MOON_CAPE, 30), 46, 56);
+const S11 = (f: number) => dolly(h(HERSCHEL_AT, -1.3, 1.6, -3.0), h(HERSCHEL_AT, 0.05, 1.5, 0.2), pushK(f, 1290, 0.0016), { fov: 46 });
+const S11b = (f: number) => crane(f, 1390, 70, h(HERSCHEL_AT, -1.1, 1.6, -2.5), h(HERSCHEL_AT, 0.05, 1.5, 0.2), h(HERSCHEL_AT, 1.3, 0.9, -4.2), far(h(HERSCHEL_AT, 1.3, 0.9, -4.2), [MOON_CAPE[0], MOON_CAPE[1] * 0.62, MOON_CAPE[2]], 30), 46, 58);
 // 12 golden: the letters rain down on Herschel
 const S12 = (f: number) => dolly(h(HERSCHEL_AT, 0.6, 1.7, -3.6), h(HERSCHEL_AT, 0.0, 1.5, 0.3), pushK(f, 1460, 0.0026), { fov: 48 });
 // 13 night fog: push to the figure under the amber lamp
@@ -141,9 +143,9 @@ const S13 = (f: number) => crane(f, 1630, 110, [16, 1.9, -0.6], [0, 1.8, 0], [4.
 // 14 night fog: track along the wild story, the stamp and the nodding crowd
 const S14 = (f: number) => { const z = lerp(-1.4, 1.6, glide((f - 1745) / 135)); return { pos: [5.0, 1.6, z], look: [0, 1.45, z], fov: 48 } as Shot; };
 // 15 the print shop: the real writer at his desk
-const S15 = (f: number) => dolly(Of(1.0, 1.7, -2.0), Of(0.0, 1.4, 2.0), pushK(f, 1880, 0.0024), { fov: 46 });
+const S15 = (f: number) => dolly(Of(0.7, 1.7, -2.6), Of(0.0, 1.6, 2.0), pushK(f, 1880, 0.0024), { fov: 46 });
 // 16 night: the crowd still waiting, the moon behind them; slow pull up
-const S16 = (f: number) => crane(f, 2010, 105, [3.6, 1.2, 0.2], [-2.0, 1.6, 0.2], [5.4, 2.0, 0.4], far([5.4, 2.0, 0.4], MOON_CITY, 30), 48, 50);
+const S16 = (f: number) => crane(f, 2010, 105, [4.6, 1.3, 0.1], [-2.0, 1.9, 0.05], [6.4, 1.5, 0.1], [-1.2, 2.45, 0.05], 46, 46);
 
 const CAMS: Record<number, Key[]> = {
   1: [{ f: 0, s: S1 }, { f: 160, dur: 5, s: S1b }],

@@ -34,9 +34,9 @@ export type Set = "street" | "firehouse" | "stable";
 export type ShotDef = { id: number; a: number; b: number; light: Light; set: Set; sunAz?: number; sunEl?: number; fire?: boolean; ruin?: boolean };
 export const SHOTS: ShotDef[] = [
   { id: 1, a: 0, b: 170, light: "night", set: "street", fire: true }, // a huge fire... a horse with a cold
-  { id: 2, a: 170, b: 330, light: "day", set: "street" }, // horses did everything: streetcars, deliveries, fire engines
+  { id: 2, a: 170, b: 330, light: "day", set: "street", sunAz: 145, sunEl: 46 }, // horses did everything: streetcars, deliveries, fire engines
   { id: 3, a: 330, b: 475, light: "lamp", set: "stable" }, // the horse flu; Boston's horses get sick
-  { id: 4, a: 475, b: 625, light: "day", set: "street" }, // the city grinds to a halt
+  { id: 4, a: 475, b: 625, light: "day", set: "street", sunAz: 145, sunEl: 46 }, // the city grinds to a halt
   { id: 5, a: 625, b: 835, light: "lamp", set: "firehouse" }, // the chief's plan: 500 men to pull the engines
   { id: 6, a: 835, b: 930, light: "night", set: "street", fire: true }, // November 9th: a warehouse catches fire
   { id: 7, a: 930, b: 1080, light: "night", set: "street", fire: true }, // the men pull; slow
@@ -92,34 +92,35 @@ export const HORSE_SICK: V3 = [-0.6, 0, 1.5]; // the sick horse in the street (s
 export const WAREHOUSE_X = 4.0; // the warehouse that catches fire (south side, z = +STREET_W)
 
 // 1 night: high over the burning street, crane down to the sick horse; snap on "cold"
-const S1a = (f: number) => crane(f, 0, 115, [14, 16, -3], [0, 3, 3], [-0.2, 1.4, -3.6], [HORSE_SICK[0], 1.0, HORSE_SICK[2]], 52, 44);
-const S1b = (_f: number): Shot => ({ pos: [HORSE_SICK[0] - 0.6, 1.6, HORSE_SICK[2] - 2.5], look: [HORSE_SICK[0] - 0.62, 1.5, HORSE_SICK[2]], fov: 42, roll: 0.03 });
+const S1a = (f: number) => crane(f, 0, 115, [5.4, 0.9, -4.8], [-1.9, 5.2, 6], [-0.9, 1.5, -5.0], [HORSE_SICK[0] - 0.1, 1.25, HORSE_SICK[2]], 60, 46);
+const S1b = (_f: number): Shot => ({ pos: [HORSE_SICK[0] - 0.5, 1.4, HORSE_SICK[2] - 4.3], look: [HORSE_SICK[0] - 0.55, 1.5, HORSE_SICK[2]], fov: 42, roll: 0.03 });
 // 2 day: track along the busy street: horsecar, wagon, the horse-drawn engine
-const S2 = (f: number) => { const x = lerp(10, -2, glide((f - 170) / 160)); return { pos: [x, 1.8, -7.2], look: [x - 1.0, 1.4, 1.0], fov: 46 } as Shot; };
+export const PARADE = (t: number) => 3 - 1.2 * (t - 5.7); // the streetcar's x; the wagon follows 10 m behind it, the fire engine 20 m
+const S2 = (f: number) => { const x = PARADE(f / FPS) + 10 * glide((f - 262) / 20) + 9.0 * glide((f - 300) / 18), a = clamp01((f - 170) / 160); return { pos: [x - 8.0 + 0.6 * a, 1.9, -5.3], look: [x - 2.1, 1.75, 0.7], fov: 58 } as Shot; };
 // 3 the stable: the sick horses; the map
-const S3 = (f: number) => dolly(St(0.0, 1.7, -5.0), St(0.0, 1.4, 1.0), pushK(f, 330, 0.0025), { fov: 46 });
+const S3 = (f: number) => dolly(St(0.35, 1.8, -5.6), St(0.25, 1.75, 1.0), pushK(f, 330, 0.0025), { fov: 46 });
 // 4 day: the stopped street, the empty streetcar
-const S4 = (f: number) => dolly([7.5, 2.2, -5.4], [0.2, 1.5, 1.6], pushK(f, 475, 0.002), { fov: 54, roll: -0.02 });
+const S4 = (f: number) => dolly([-7.0, 1.9, -5.0], [-0.9, 1.5, 0.4], pushK(f, 475, 0.0014), { fov: 55, roll: -0.02 });
 // 5 the firehouse: the chief, the plan, the men at the ropes
 const S5a = (f: number) => dolly(Fh(0.0, 1.8, -6.0), Fh(0.0, 1.5, 0.8), pushK(f, 625, 0.0022), { fov: 46 });
-const S5b = (f: number) => dolly(Fh(1.6, 1.4, -5.0), Fh(-0.4, 1.2, 1.2), pushK(f, 740, 0.002), { fov: 46 });
+const S5b = (f: number) => dolly(Fh(-1.9, 1.5, -4.8), Fh(0.3, 1.5, 1.8), pushK(f, 740, 0.0015), { fov: 50 });
 // 6 night: the warehouse front; flames burst on "fire"
 const S6 = (f: number) => dolly([WAREHOUSE_X + 0.6, 1.8, -2.0], [WAREHOUSE_X, 4.0, STREET_W], pushK(f, 835, 0.003), { fov: 50 });
 // 7 night: the men hauling the engine down the street toward the glow (they run left to right)
-const S7 = (f: number) => { const x = lerp(-14, -9, (f - 930) / 150); return { pos: [x + 1.5, 1.5, -5.2], look: [x - 0.8, 1.3, 0.5], fov: 46 } as Shot; };
+const S7 = (f: number) => { const x = -14 + 0.75 * (f / FPS - 31); return { pos: [x + 1.7, 1.5, -5.2], look: [x + 0.15, 1.35, 0.5], fov: 54 } as Shot; };
 // 8 night: wide on the burning block; pull back as the fire jumps
-const S8 = (f: number) => crane(f, 1080, 125, [WAREHOUSE_X - 2, 2.2, -3.6], [WAREHOUSE_X, 3.6, STREET_W], [WAREHOUSE_X - 3, 6.0, -5.0], [WAREHOUSE_X + 4, 4.5, STREET_W], 50, 58);
+const S8 = (f: number) => crane(f, 1080, 125, [WAREHOUSE_X - 2, 1.4, -5.2], [WAREHOUSE_X - 0.6, 2.8, STREET_W], [WAREHOUSE_X - 3.8, 2.6, -5.4], [WAREHOUSE_X + 1.5, 4.9, STREET_W], 58, 66);
 // 9 golden dawn: a far crew hauling their engine along the street
-const S9 = (f: number) => { const x = lerp(30, 24, (f - 1205) / 135); return { pos: [x + 2.0, 1.5, -5.2], look: [x - 0.5, 1.3, 0.5], fov: 46 } as Shot; };
+const S9 = (f: number) => { const x = 24 + 1.05 * (f / FPS - 40.17); return { pos: [x + 1.9, 1.45, -5.3], look: [x + 0.3, 1.45, 0.5], fov: 54 } as Shot; };
 // 10 day: the ruins; crane up for the scale
-const S10 = (f: number) => crane(f, 1340, 170, [2, 1.8, -5.0], [0, 2.0, 3.0], [-5, 10, -4.6], [4, 1.0, 5.0], 46, 54);
+const S10 = (f: number) => crane(f, 1340, 170, [2, 1.7, -5.0], [0, 1.9, 3.0], [-2.6, 6.2, -7.0], [0.3, 1.9, 4.0], 48, 56);
 // 11 night fog: push to the figure under the amber lamp
 const S11 = (f: number) => crane(f, 1520, 120, [16, 1.9, -0.6], [0, 1.8, 0], [4.8, 1.75, -0.5], [0, 1.9, 0], 44, 42);
 // 12 night: the dominoes, tracking along them
-const S12 = (f: number) => { const z = lerp(-1.6, 1.6, glide((f - 1660) / 220)); return { pos: [5.2, 1.6, z], look: [0, 1.35, z], fov: 46 } as Shot; };
+const S12 = (f: number) => { const z = lerp(2.7, -4.7, smooth((f - 1660) / 170)); return { pos: [6.6, 1.7, z + 0.9], look: [0, 1.25, z], fov: 48 } as Shot; };
 // 13 the stable: the sick horse sneezes; snap on "fire"
-const S13a = (f: number) => dolly(St(-0.8, 1.6, -3.4), St(-1.1, 1.4, 1.0), pushK(f, 1900, 0.002), { fov: 44 });
-const S13b = (_f: number): Shot => ({ pos: St(-1.05, 1.6, -1.9), look: St(-1.08, 1.5, 1.0), fov: 42, roll: 0.03 });
+const S13a = (f: number) => dolly(St(-0.3, 1.6, -6.4), St(-0.15, 1.5, 0.0), pushK(f, 1900, 0.0015), { fov: 46 });
+const S13b = (_f: number): Shot => ({ pos: St(-0.55, 1.5, -4.4), look: St(-0.5, 1.6, 0.0), fov: 46, roll: 0.03 });
 
 const CAMS: Record<number, Key[]> = {
   1: [{ f: 0, s: S1a }, { f: 132, dur: 5, s: S1b }],

@@ -7,7 +7,7 @@ import * as THREE from "three";
 import {
   Pen, bodyFront, bodySide, fxShadow, fxContact, fxPuff, fxBurst, fxStars, fxNote, fxDrum, fxSplash, Outfit, Expr, FrontOpts, SideOpts,
 } from "./toon";
-import {
+import { PARADE,
   FPS, SHOTS, V3, clamp01, smooth, h, FIREHOUSE, STABLE, STREET_W, HORSE_SICK, WAREHOUSE_X,
   T_FIRE1, T_HORSE1, T_COLD, T_STREETCARS, T_DELIVERIES, T_ENGINES, T_FLU, T_AMERICA, T_SICK, T_HALT, T_EMPTY, T_STOPPED, T_PLAN,
   T_FIVE, T_MEN, T_HAND, T_CAUGHT, T_ROPES, T_RAN, T_SLOW, T_ARRIVED, T_JUMPING, T_BUILDING, T_CREWS, T_TWELVE, T_SEVEN, T_GONE,
@@ -290,7 +290,13 @@ const flames = (k: number) => (p: Pen) => {
   const wob = [0, 14, -8, 10][k % 4];
   tong(150, 130, 330, "#e8502a", wob); tong(150, 90, 250, "#f8a030", -wob); tong(150, 50, 160, "#ffe27a", wob * 0.5);
 };
-const smoke = (k: number) => (p: Pen) => { for (let i = 0; i < 5; i++) p.ell(120 + i * 40 + 10 * Math.sin(k + i), 300 - i * 55, 70 - i * 6, 55 - i * 4, i % 2 ? "#5a5458" : "#6a6468", 0); };
+const smoke = (k: number) => (p: Pen) => { // one billowing column: overlapping puffs, dark below, light on top
+  const puffs = [[200, 330, 46], [165, 285, 52], [235, 275, 56], [185, 215, 66], [255, 200, 62], [150, 150, 62], [225, 125, 74], [285, 130, 50]];
+  for (const [d, c] of [[7, "#3e3a42"], [0, "#6a646c"]] as const) puffs.forEach(([x, y, r], i) => p.ell(x + 7 * Math.sin(k * 1.6 + i * 2), y, r + d, r * 0.92 + d, c, 0));
+  puffs.slice(3).forEach(([x, y, r], i) => p.ell(x - r * 0.2 + 7 * Math.sin(k * 1.6 + (i + 3) * 2), y - r * 0.28, r * 0.55, r * 0.42, "#8a848c", 0));
+};
+/** a wooden milepost, 800 x 1000, planted at the bottom edge */
+const milepost = (p: Pen) => { p.poly([[370, 330], [430, 330], [430, 1000], [370, 1000]], "#7a5030", 12); p.poly([[60, 90], [640, 90], [750, 230], [640, 370], [60, 370]], "#f4ead0", 14); label(p, "BOSTON", 360, 170, 104); label(p, "12 MILES", 360, 290, 96, "#a8323a"); };
 const wordBurst = (text: string, fill: string, px = 120) => (p: Pen) => {
   const pts: [number, number][] = [];
   for (let i = 0; i < 22; i++) { const a = (i / 22) * Math.PI * 2, r = i % 2 ? 190 : 140 + 20 * Math.sin(i * 2.7); pts.push([250 + r * 1.2 * Math.cos(a), 200 + r * 0.95 * Math.sin(a)]); }
@@ -300,11 +306,11 @@ const sign = (t1: string, t2: string, fill = "#f4ead0") => (p: Pen) => { p.poly(
 /** North America with the flu spreading (u 0..1) from the north-east */
 const fluMap = (u: number) => (p: Pen) => {
   p.poly([[20, 20], [780, 20], [780, 540], [20, 540]], "#7ab8e0", 12);
-  p.poly([[80, 80], [700, 60], [740, 200], [640, 300], [560, 470], [420, 500], [300, 420], [160, 380], [100, 250]], "#9ac07a", 10);
-  label(p, "HORSE FLU", 400, 120, 56, "#c8323a");
+  p.poly([[60, 90], [150, 60], [420, 66], [470, 150], [520, 70], [640, 80], [730, 130], [690, 185], [655, 200], [600, 290], [585, 360], [610, 440], [580, 450], [545, 385], [450, 392], [440, 470], [480, 520], [420, 520], [330, 430], [230, 385], [150, 300], [110, 190]], "#9ac07a", 10); // North America
+  label(p, "HORSE FLU", 285, 130, 48, "#c8323a");
   const g = p.g; g.fillStyle = "rgba(200,50,58,0.55)";
   for (let i = 0; i < 40; i++) { const d = i / 40; if (d > u) break; const a = i * 2.39, r2 = 40 + 400 * d; const x = 640 - r2 * Math.abs(Math.cos(a)) * 0.9, y = 160 + r2 * Math.abs(Math.sin(a)) * 0.7; if (x > 90 && y < 480) { g.beginPath(); g.arc(x, y, 18, 0, 7); g.fill(); } }
-  p.ell(650, 175, 14, 14, "#c8323a", 5); label(p, "BOSTON", 650, 215, 30);
+  p.ell(650, 175, 14, 14, "#c8323a", 5); { const g2 = p.g; g2.font = "bold 46px sans-serif"; g2.lineWidth = 12; g2.lineJoin = "round"; g2.strokeStyle = "#f6f2e8"; g2.textAlign = "center"; g2.textBaseline = "middle"; g2.strokeText("BOSTON", 610, 232); } label(p, "BOSTON", 610, 232, 46);
 };
 const scroll = (text1: string, text2: string) => (p: Pen) => {
   p.poly([[60, 40], [940, 40], [940, 380], [60, 380]], "#f4e6c4", 12);
@@ -314,7 +320,7 @@ const scroll = (text1: string, text2: string) => (p: Pen) => {
 const snail = (p: Pen) => { p.ell(170, 150, 90, 90, "#d8a050", 10); p.arc(170, 150, 50, 50, 0, 320, 8); p.poly([[60, 240], [360, 240], [380, 200], [300, 220], [80, 220]], "#b8c88a", 8); p.stroke([[340, 205], [360, 150]], 6); p.dot(362, 146, 8); label(p, "SLOW...", 210, 40, 56); };
 const rubble = (k: number) => (p: Pen) => { for (let i = 0; i < 9; i++) { const x = 40 + ((i * 97 + k * 31) % 420), y = 230 - (i % 3) * 30; p.poly([[x, y + 40], [x + 30, y], [x + 80, y + 10], [x + 90, y + 40]], i % 2 ? "#5a3a30" : "#3a3434", 7); } p.poly([[20, 270], [480, 270], [480, 290], [20, 290]], "#3a3434", 6); };
 /** a domino with an icon, 300 x 500 */
-const domino = (icon: string) => (p: Pen) => { p.poly([[20, 20], [280, 20], [280, 480], [20, 480]], "#f6f2e8", 12); p.stroke([[40, 250], [260, 250]], 8); label(p, icon, 150, 140, 54); };
+const domino = (icon: string) => (p: Pen) => { p.poly([[20, 20], [280, 20], [280, 480], [20, 480]], "#f6f2e8", 12); p.stroke([[40, 250], [260, 250]], 8); label(p, icon, 150, 140, icon.length > 8 ? 37 : 48); };
 const bigFire = (p: Pen) => { flames(1)(p); };
 
 export const stage = (id: number, t: number, cam: CamInfo): Stage => {
@@ -327,9 +333,10 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
   const St = (x: number, y: number, z: number) => h(STABLE, x, y, z);
   const ph = (k: number) => Math.floor(t * 10 + k) % 4;
   /** a horse card on the ground at `at`, yaw-facing the camera (drawn facing right) */
-  const horseAt = (at: V3, mode: "walk" | "sick" | "sneeze", k: number, sc = 1, coat = "#9a6a3e") => {
+  const horseAt = (at: V3, mode: "walk" | "sick" | "sneeze", k: number, s1 = 1, coat = "#9a6a3e") => {
+    const sc = 1.45 * s1; // a horse as tall as a man, hooves on the ground (they used to hover)
     const toCam = Math.atan2(cam.pos.x - at[0], cam.pos.z - at[2]);
-    card(out, `horse_${mode}${mode === "walk" ? Math.floor(t * 6 + k) % 2 : 0}${coat}`, 600, 400, horse(mode, Math.floor(t * 6 + k) % 2, coat), [at[0], at[1] + 0.95 * sc, at[2]], 2.0 * sc, 1.33 * sc, { yaw: toCam });
+    card(out, `horse_${mode}${mode === "walk" ? Math.floor(t * 6 + k) % 2 : 0}${coat}`, 600, 400, horse(mode, Math.floor(t * 6 + k) % 2, coat), [at[0], at[1] + 0.62 * sc, at[2]], 2.0 * sc, 1.33 * sc, { yaw: toCam });
     blob(out, at[0], at[1], at[2], 1.4 * sc);
   };
   /** flames on a south-side facade (z = +STREET_W, facing -z) at x, height y */
@@ -337,41 +344,45 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     card(out, `fl${ph(k)}`, 300, 400, flames(ph(k)), [x, y, z], 1.1 * sc, 1.45 * sc, { yaw });
   };
   const smokeAt = (at: V3, k: number, sc = 1) => { const u = (t * 0.4 + hh(k, 5)) % 1; card(out, `sm${Math.floor(t * 4 + k) % 4}`, 400, 400, smoke(Math.floor(t * 4 + k) % 4), [at[0], at[1] + 3 * u, at[2]], 2.4 * sc * (0.6 + u), 2.4 * sc * (0.6 + u), { soft: true }); };
-  const block = (x0: number, x1: number, n: number, base: number) => { for (let k = 0; k < n; k++) { const x = x0 + ((x1 - x0) * k) / Math.max(1, n - 1); fireAt(x, 1.6 + 2.4 * (k % 3), base + k); if (k % 2 === 0) smokeAt([x, 7, STREET_W + 1], base + k); } };
+  const block = (x0: number, x1: number, n: number, base: number) => { for (let k = 0; k < n; k++) { const x = x0 + ((x1 - x0) * k) / Math.max(1, n - 1); fireAt(x, 1.9 + 2.5 * (k % 3), base + k, 1.7); if (k % 2 === 0) smokeAt([x, 7, STREET_W + 1], base + k); } };
   switch (id) {
     case 1: {
       block(-6, 12, 10, 0);
       for (let k = 0; k < 5; k++) { const x = -4 + 2.4 * k; card(out, `fl${ph(20 + k)}`, 300, 400, flames(ph(20 + k)), [x, 1.6 + 2 * (k % 2), -STREET_W + 0.05], 1.0, 1.3, { yaw: 0 }); }
-      for (let k = 0; k < 4; k++) P({ i: 10 + k, o: FOLK[k], key: `folk${k}`, at: [-3 + 2.2 * k, 0, -2.4 - 0.6 * (k % 2)], fo: stand(k % 2 ? "shock" : "nervous") });
+      for (let k = 0; k < 4; k++) P({ i: 10 + k, o: FOLK[k], key: `folk${k}`, at: [[1.6, 2.3, 3.6, -3.3][k], 0, 3.2 + 0.5 * (k % 2)], fo: stand(k % 2 ? "shock" : "nervous") });
       horseAt(HORSE_SICK, t >= T_COLD - 0.1 && t < T_COLD + 0.5 ? "sneeze" : "sick", 1);
-      if (t >= T_COLD) { const k = pop(t, T_COLD); if (t < T_COLD + 1.0) card(out, "achoo", 500, 400, wordBurst("ACHOO!", "#ffe27a", 110), [HORSE_SICK[0] - 0.4, 2.0, HORSE_SICK[2] - 0.3], 0.8 * k, 0.64 * k, { rot: -0.1 }); }
+      if (t >= T_COLD) { const k = pop(t, T_COLD); if (t < T_COLD + 1.0) card(out, "achoo", 500, 400, wordBurst("ACHOO!", "#ffe27a", 88), [HORSE_SICK[0] - 0.55, 2.5, HORSE_SICK[2] - 0.3], 1.3 * k, 1.04 * k, { rot: -0.1 }); }
       break;
     }
     case 2: {
-      const hx = 4 - 1.2 * (t - 5.7) + 2.9;
-      horseAt([hx, 0, -0.75], "walk", 1, 0.95);
-      if (t > T_ENGINES - 2.0) { const ex2 = -4 + 2.2 * (t - (T_ENGINES - 2.0)) - 2.4; horseAt([ex2, 0, 0.45], "walk", 3, 0.9, "#eae4da"); horseAt([ex2, 0, 1.05], "walk", 4, 0.9, "#3a2a22"); }
-      for (let k = 0; k < 5; k++) P({ i: 20 + k, o: FOLK[k % 6], key: `folk${k % 6}`, at: [-8 + 4 * k + 0.6 * (t - 6) * (k % 2 ? -1 : 1), 0, 4.0 + 0.6 * (k % 2)], fo: stroll(t, 20 + k, "smile", 1.3) });
+      const hx = PARADE(t); // the horses walk AHEAD of what they pull
+      horseAt([hx - 3.6, 0, 0.75], "walk", 1, 0.95);
+      horseAt([hx + 10 - 2.9, 0, 0.75], "walk", 2, 0.9, "#6a4a2e");
+      P({ i: 26, o: MEN[2], key: "men2", at: [hx - 2.02, 0.62, 0.75], blob: false, fo: stand("smile") });
+      P({ i: 27, o: FOLK[4], key: "folk4", at: [hx + 10 - 1.0, 0.75, 0.75], blob: false, fo: sit("smile") });
+      P({ i: 28, o: MEN[0], key: "men0", at: [hx + 20 - 0.9, 0.85, 0.75], blob: false, fo: stand("grin", { prop: "point" }) });
+      { const ex2 = hx + 20 - 3.6; horseAt([ex2 - 0.5, 0, 1.15], "walk", 4, 0.9, "#3a2a22"); horseAt([ex2, 0, 0.35], "walk", 3, 0.9, "#eae4da"); }
+      for (let k = 0; k < 8; k++) P({ i: 20 + k, o: FOLK[k % 6], key: `folk${k % 6}`, at: [-8 + 4 * k + 0.6 * (t - 6) * (k % 2 ? -1 : 1), 0, 4.0 + 0.6 * (k % 2)], fo: stroll(t, 20 + k, "smile", 1.3) });
       break;
     }
     case 3: {
       for (let k = 0; k < 3; k++) { const sneeze = Math.floor(t * 1.3 + k * 0.7) % 3 === 0 && ((t * 1.3 + k * 0.7) % 1) < 0.35; horseAt(St(-3 + 3 * k, 0, 2.6), sneeze ? "sneeze" : "sick", 10 + k, 0.9, ["#9a6a3e", "#6a4a2e", "#c8a070"][k]); }
-      if (t >= T_FLU - 0.2) { const u = q(clamp01((t - T_FLU) / 2.8), 20); card(out, `flu${u}`, 800, 560, fluMap(u), St(0, 3.4, 5.9), 2.6, 1.82, { yaw: Math.PI }); }
+      if (t >= T_FLU - 0.2) { const u = q(clamp01((t - T_FLU) / 2.8), 20); card(out, `flu${u}`, 800, 560, fluMap(u), St(0.75, 3.55, 5.85), 2.5, 1.75, { yaw: Math.PI }); }
       break;
     }
     case 4: {
-      for (let k = 0; k < 4; k++) P({ i: 30 + k, o: FOLK[k + 1], key: `folk${k + 1}`, at: [-2.6 + 1.8 * k, 0.08, 3.6 + 0.4 * (k % 2)], blob: false, fo: sit(k % 2 ? "tired" : "sad", 2 * Math.sin(t * 2 + k)) });
-      if (t >= T_HALT) { const k = pop(t, T_HALT); card(out, "halt", 500, 400, wordBurst("STOP", "#e8505a", 130), [0.4, 3.6, -0.4], 1.0 * k, 0.8 * k); }
-      if (t >= T_EMPTY) { const k = pop(t, T_EMPTY); card(out, "empty", 800, 330, sign("EMPTY", "NO HORSES"), [0.4, 2.9, -1.0], 1.3 * k, 0.54 * k); }
-      if (t >= T_STOPPED) { const k = pop(t, T_STOPPED); card(out, "closed", 800, 330, sign("CLOSED", "NO DELIVERIES", "#ffe8b0"), [-3.4, 2.4, 3.6], 1.3 * k, 0.54 * k); }
+      for (let k = 0; k < 4; k++) P({ i: 30 + k, o: FOLK[k + 1], key: `folk${k + 1}`, at: [[-3.0, -1.5, -4.6, 3.2][k], 0, [-1.0, -1.35, 0.6, 3.8][k]], fo: k === 1 ? stand(ex(t, [0, "neutral"], [T_HALT, "stern"]), { prop: "point" }) : k === 3 ? stand("sad") : sit(k ? "tired" : "sad", 2 * Math.sin(t * 2 + k)) });
+      
+      if (t >= T_HALT) { const k = pop(t, T_HALT); card(out, "empty", 800, 330, sign("NO HORSES", "NO STREETCARS"), [-2.4, 1.7, 0.75], 1.7 * k, 0.7 * k, { yaw: -Math.PI / 2 }); }
+      
       break;
     }
     case 5: {
-      P({ i: 40, o: CHIEF, key: "chief", at: Fh(-0.9, 0, 0.4), fo: stand(ex(t, [0, "stern"], [T_PLAN, "proud"], [T_HAND, "grin"]), { prop: t > T_PLAN ? "point" : null }) });
-      if (t >= T_FIVE - 0.1) { const k = pop(t, T_FIVE - 0.1); card(out, "500", 500, 400, wordBurst("500 MEN", "#ffe27a", 90), Fh(-0.9, 3.0, 0.3), 1.2 * k, 0.96 * k, { rot: 0.06 }); }
+      P({ i: 40, o: CHIEF, key: "chief", at: Fh(-0.75, 0, 0.4), fo: stand(ex(t, [0, "stern"], [T_PLAN, "proud"], [T_HAND, "grin"]), { prop: t > T_PLAN ? "point" : null }) });
+      if (t >= T_FIVE - 0.1 && t < T_HAND) { const k = pop(t, T_FIVE - 0.1); card(out, "500", 500, 400, wordBurst("500 MEN", "#ffe27a", 76), Fh(0.35, 2.85, 0.9), 1.2 * k, 0.96 * k, { rot: 0.06 }); }
       const nMen = t < T_MEN ? 0 : Math.min(8, Math.floor((t - T_MEN) * 5) + 1);
-      for (let k = 0; k < nMen; k++) P({ i: 50 + k, o: MEN[k % MEN.length], key: `men${k % MEN.length}`, at: Fh(0.9 + 0.5 * (k % 2), 0, 2.4 + 0.55 * Math.floor(k / 2)), fo: stand(t > T_HAND ? "proud" : "stern") });
-      if (t >= T_HAND) { const k = pop(t, T_HAND); card(out, "byhand", 500, 400, wordBurst("BY HAND!", "#ffe27a", 90), Fh(0.6, 3.0, 2.2), 1.0 * k, 0.8 * k, { rot: -0.08 }); }
+      for (let k = 0; k < nMen; k++) P({ i: 50 + k, o: MEN[k % MEN.length], key: `men${k % MEN.length}`, at: Fh(0.2 + 0.66 * (k % 2) + 0.3 * Math.floor(k / 2), 0, 1.7 + 0.55 * Math.floor(k / 2)), fo: stand(t > T_HAND ? "proud" : "stern") });
+      if (t >= T_HAND) { const k = pop(t, T_HAND); card(out, "byhand", 500, 400, wordBurst("BY HAND!", "#ffe27a", 70), Fh(0.35, 2.95, 1.5), 1.15 * k, 0.92 * k, { rot: -0.08 }); }
       break;
     }
     case 6: {
@@ -385,30 +396,30 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     case 7: {
       const ex2 = -14 + 5 * ((t - 31.0) / 5.0) * 0.75 - 2.4;
       for (let k = 0; k < 8; k++) P({ i: 60 + k, o: MEN[k % MEN.length], key: `men${k % MEN.length}`, at: [ex2 + 2.0 + 0.6 * Math.floor(k / 2), 0, 0.5 + (k % 2 ? 0.28 : -0.28)], fo: { mode: "march", phase: q((t * 1.4 + 0.25 * k) % 1, 24), lift: 30, expr: t > T_SLOW ? "pained" : "stern" } });
-      if (t >= T_SLOW - 0.1) { const k = pop(t, T_SLOW - 0.1); card(out, "snail", 400, 260, snail, [ex2 + 3.4, 2.6, 0.2], 0.9 * k, 0.58 * k); }
+      void snail;
       for (let k = 0; k < 3; k++) fireAt(-6 + 3 * k, 2 + 2 * (k % 2), 70 + k, 1.2);
       break;
     }
     case 8: {
       block(-2, 12, 12, 80);
       if (t >= T_JUMPING) for (let k = 0; k < 4; k++) { const u = ((t - T_JUMPING) * 0.9 + k * 0.25) % 1; const x = 2 + 3 * k; card(out, `fl${ph(110 + k)}`, 300, 400, flames(ph(110 + k)), [x + 1.5 * u, 7 + 3 * Math.sin(u * Math.PI), STREET_W - 2.6 * u - 0.5], 0.8, 1.05); }
-      for (let k = 0; k < 4; k++) P({ i: 70 + k, o: k ? MEN[k % MEN.length] : CHIEF, key: k ? `men${k % MEN.length}` : "chief", at: [2.6 + 0.8 * k, 0, 0.0 - 0.6 * (k % 2)], fo: stand(t > T_ARRIVED ? "shock" : "stern") });
+      for (let k = 0; k < 4; k++) P({ i: 70 + k, o: k ? MEN[k % MEN.length] : CHIEF, key: k ? `men${k % MEN.length}` : "chief", at: [1.55 + 0.7 * k, 0, 0.3 - 0.6 * (k % 2)], fo: stand(t > T_ARRIVED ? "shock" : "stern") });
       break;
     }
     case 9: {
-      const ex2 = 30 - 6 * ((t - 40.17) / 4.5) * 0.8 - 2.4;
+      const ex2 = 24 + 1.05 * (t - 40.17) - 2.4;
       for (let k = 0; k < 6; k++) P({ i: 80 + k, o: MEN[(k + 2) % MEN.length], key: `men${(k + 2) % MEN.length}`, at: [ex2 + 2.0 + 0.6 * Math.floor(k / 2), 0, 0.5 + (k % 2 ? 0.28 : -0.28)], fo: { mode: "march", phase: q((t * 1.4 + 0.25 * k) % 1, 24), lift: 30, expr: "tired" } });
-      if (t >= T_CREWS) { const k = pop(t, T_CREWS); card(out, "crews", 800, 330, sign("HELP FROM", "OTHER TOWNS"), [ex2 + 3.6, 3.0, 2.4], 1.4 * k, 0.58 * k); }
-      if (t >= T_TWELVE - 0.1) { const k = pop(t, T_TWELVE - 0.1); card(out, "miles", 500, 400, wordBurst("12 MILES!", "#ffe27a", 86), [ex2 + 2.6, 2.2, 0.2], 1.0 * k, 0.8 * k, { rot: 0.08 }); }
+      void T_CREWS;
+      card(out, "miles", 800, 1000, milepost, [28.6, 1.55, 2.6], 2.48, 3.1, { yaw: Math.PI }); void T_TWELVE; // a real roadside post they march past
       for (let k = 0; k < 3; k++) smokeAt([-6 + 6 * k, 6, STREET_W + 4], 120 + k, 1.4);
       break;
     }
     case 10: {
-      for (let k = 0; k < 8; k++) card(out, `rub${k % 3}`, 500, 300, rubble(k % 3), [-8 + 3 * k, 0.55, STREET_W - 0.6 - (k % 2) * 0.6], 2.6, 1.56, { yaw: Math.PI });
+      for (let k = 0; k < 8; k++) card(out, `rub${k % 3}`, 500, 300, rubble(k % 3), [-8 + 3 * k, 0.55, STREET_W - 1.2 - (k % 2) * 0.6], 2.6, 1.56, { yaw: Math.PI });
       for (let k = 0; k < 8; k++) smokeAt([-10 + 3.5 * k, 1.5, STREET_W + 0.5], 130 + k, 1.6);
-      if (t >= T_SEVEN - 0.1) { const k = pop(t, T_SEVEN - 0.1); card(out, "bldgs", 800, 330, sign("~770", "BUILDINGS GONE", "#f4ead0"), [0, 4.0, 2.6], 3.6 * k, 1.49 * k); }
-      if (t >= T_ACRES - 0.1) { const k = pop(t, T_ACRES - 0.1); card(out, "acres", 500, 400, wordBurst("65 ACRES", "#ffb08a", 86), [3.2, 2.4, 2.6], 1.6 * k, 1.28 * k, { rot: -0.08 }); }
-      for (let k = 0; k < 3; k++) P({ i: 90 + k, o: FOLK[k + 2], key: `folk${k + 2}`, at: [-1.6 + 1.6 * k, 0, 1.8], fo: stand("sad") });
+      if (t >= T_SEVEN - 0.1) { const k = pop(t, T_SEVEN - 0.1); card(out, t >= T_ACRES - 0.1 ? "bldgs2" : "bldgs", 800, 330, t >= T_ACRES - 0.1 ? sign("65 ACRES", "BURNED TO ASH") : sign("770 BUILDINGS", "GONE"), [-0.1, 3.35, 2.6], 2.7 * k, 1.11 * k); }
+      
+      for (let k = 0; k < 3; k++) P({ i: 90 + k, o: FOLK[k + 2], key: `folk${k + 2}`, at: [-1.15 + 1.15 * k, 0, 1.8 + 0.3 * (k % 2)], fo: stand("sad", { headTilt: 0.12 * Math.sin(t * 1.6 + k) }) });
       break;
     }
     case 11: {
@@ -418,21 +429,23 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     }
     case 12: {
       const icons = ["🐴", "🚋", "🚒", "🔥", "BOSTON"];
-      const falls = [T_ONE, T_NEXT1, T_NEXT2, T_NEXT3, T_SNIFFLE + 0.4];
+      const falls = [T_ONE, T_NEXT1, T_NEXT2, T_NEXT3, T_HOLE]; void T_SNIFFLE;
+      if (t >= T_HOLE - 0.5) { const k = smooth((t - T_HOLE + 0.5) / 0.4); card(out, "hole", 400, 400, (p) => { p.ell(200, 200, 185, 185, "#0a0a14", 14); }, [0.1, 0.05, -5.2], 2.6 * k, 2.9 * k, { flat: true }); }
       icons.forEach((ic, k) => {
-        const z = 2.6 - 1.3 * k, f0 = falls[k], u = t < f0 ? 0 : smooth((t - f0) / 0.35);
+        const z = 3.4 - 1.7 * k, f0 = falls[k], u = t < f0 ? 0 : clamp01((t - f0) / 0.35) ** 2, drop = k === 4 ? clamp01((t - f0 - 0.25) / 0.55) ** 2 : 0;
+        if (drop >= 1) return;
         const word = ["SNIFFLE", "STREETCARS", "ENGINES", "FIRE", "BOSTON"][k];
-        card(out, `dom${k}`, 300, 500, domino(word), [0, 1.0 + 0.0 * u, z - 0.55 * u], 0.8, 1.33, { yaw: Math.PI / 2, rot: -1.3 * u });
+        card(out, `dom${k}`, 300, 500, domino(word), [0.04 * k, 1.0 - 0.15 * u - 2.4 * drop, z - (k === 4 ? 1.55 : 0.75) * u], 1.2, 2.0, { yaw: Math.PI / 2, rot: -(1.3 + 0.27 * drop) * u });
         void ic;
       });
-      if (t >= T_HOLE - 0.1) { const k = pop(t, T_HOLE - 0.1); card(out, "hole", 500, 400, wordBurst("A HOLE IN BOSTON", "#ffb08a", 52), [0, 2.6, -1.6], 1.6 * k, 1.28 * k, { yaw: Math.PI / 2 }); }
+      
       break;
     }
     case 13: {
       const sn = t >= T_FIRE2 - 0.15;
-      horseAt(St(-0.4, 0, 1.0), sn ? "sneeze" : "sick", 20, 1.0);
-      if (t >= T_COLD2 && !sn) { const k = pop(t, T_COLD2); card(out, "ahh", 500, 400, wordBurst("AH... AHH...", "#f4ead0", 70), St(0.4, 2.4, 0.8), 1.0 * k, 0.8 * k); }
-      if (sn) { const k = pop(t, T_FIRE2 - 0.15); card(out, "achoo2", 500, 400, wordBurst("ACHOO!", "#ffe27a", 110), St(0.5, 2.3, 0.7), 1.1 * k, 0.88 * k, { rot: -0.1 }); card(out, `fl${ph(140)}`, 300, 400, bigFire, St(1.4, 1.1, 1.2), 1.6 * k, 2.1 * k); }
+      horseAt(St(0.3, 0, -0.1), sn ? "sneeze" : "sick", 20, 1.0);
+      if (t >= T_COLD2 && !sn) { const k = pop(t, T_COLD2); card(out, "ahh", 500, 400, wordBurst("AH... AHH...", "#f4ead0", 70), St(-0.3, 2.75, -0.2), 1.2 * k, 0.96 * k); }
+      if (sn) { const k = pop(t, T_FIRE2 - 0.15); card(out, "achoo2", 500, 400, wordBurst("ACHOO!", "#ffe27a", 88), St(-0.45, 2.75, -0.2), 1.35 * k, 1.08 * k, { rot: -0.1 }); for (let j = 0; j < 4; j++) card(out, `fl${ph(140 + j)}`, 300, 400, flames(ph(140 + j)), St(1.5 - 1.15 * j, 1.35, 0.9 + 0.1 * j), 1.7 * k, 2.6 * k); void bigFire; }
       break;
     }
   }

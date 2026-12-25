@@ -599,7 +599,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     case 24: {
       // over his shoulder: old soldiers at the rail lean in and call to him, waving their berets
       bear(1, "w", BEARZ, { pose: "sitBack", grey: 0.6 });
-      for (const [k, x, z] of [[0, -0.8, 9.0], [1, 0.5, 9.15], [2, 1.8, 8.95]] as const) P({ i: 180 + k, o: VET(k), key: `v${k}`, at: Zo(x, 0.05, z), fo: stand(ex<Expr>(t, [0, "smile"], [T_OLD + 0.2 * k, "laugh"]), { wave: k === 1 ? undefined : 0.5 + 0.5 * Math.sin(t * 5 + k), prop: k === 1 ? "cane" : undefined, headTilt: 0.08 }) });
+      for (const [k, x, z] of [[0, -1.05, 9.0], [1, -0.12, 9.15], [2, 0.8, 8.95]] as const) P({ i: 180 + k, o: VET(k), key: `v${k}`, at: Zo(x, 0.05, z), fo: stand(ex<Expr>(t, [0, "smile"], [T_OLD + 0.2 * k, "laugh"]), { wave: k === 1 ? undefined : 0.5 + 0.5 * Math.sin(t * 5 + k), prop: k === 1 ? "cane" : undefined, headTilt: 0.08 }) });
       break;
     }
     case 25: {

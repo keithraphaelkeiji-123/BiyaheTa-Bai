@@ -411,7 +411,7 @@ export function buildZoo(g: THREE.Group, refs: Refs) {
   bx(b, col("#1e2226"), -2.6, 3.2, 20.9, 2.6, 3.3, 21.1);
   for (let x = -2.4; x < 2.5; x += 0.3) line(b, col("#1e2226"), V(x, 0, 21), V(x, 2.4, 21), 0.02, 4);
   const sm = new THREE.Mesh(new THREE.PlaneGeometry(4.8, 0.9), lam("zooSign", () => ({ map: signTex("zooSignT", [["EDINBURGH ZOO|150", 0.53, "#f4ead0"]], "#2a4a3a", 1280, 240, "#d8b060") })));
-  sm.position.set(-0.4, 3.85, 21.15); g.add(sm);
+  sm.position.set(-0.4, 3.85, 21.15); g.add(sm); bx(b, col("#2a4a3a"), -2.8, 3.38, 21.0, 2.0, 4.32, 21.1, 0); // a solid back, so it no longer looks like an empty frame from inside
   for (let i = 0; i < 8; i++) { const a = 0.5 + i * 0.3, d = 900 + 120 * (i % 3); b.add(new THREE.SphereGeometry(240 + 60 * (i % 3), 16, 8, 0, Math.PI * 2, 0, Math.PI / 2).scale(1, 0.3, 0.6).translate(Math.cos(a) * d, -3, -Math.sin(a) * d), col(["#6a7a5a", "#5e6e52", "#748462"][i % 3])); }
   b.build(g);
   // snow (shot 26 only): a white layer over the ground, caps on the wall and den

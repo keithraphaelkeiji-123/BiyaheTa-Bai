@@ -221,7 +221,7 @@ const S22 = (f: number) => dolly(Cc(1.4, 1.05, 4.6), Cc(0.6, 1.0, 1.6), pushK(f,
 const S23 = (f: number) => crane(f, 1710, 60, Zo(-0.4, 1.8, 38), Zo(-0.4, 3.4, 21), Zo(-0.2, 6.5, 30), Zo(0, 1.5, 4), 52, 50, 0.0);
 // 24 over the bear's shoulder (inside the enclosure) to the old soldiers at the rail
 export const BEARZ: V3 = Zo(0.2, 0, 5.0);
-const S24 = (f: number) => dolly(Zo(-0.5, 1.2, 2.3), Zo(0.0, 1.5, 9.2), pushK(f, 1770, 0.002), { fov: 48, roll: 0.03 });
+const S24 = (f: number) => dolly(Zo(-0.75, 2.0, 0.5), Zo(-0.12, 1.45, 9.2), pushK(f, 1770, 0.001), { fov: 46, roll: 0.02 });
 // 25 reverse: from the path over the rail, he stands and lifts a paw
 const S25 = (f: number) => dolly(Zo(1.2, 1.8, 11.6), Zo(0.2, 1.2, 5.0), pushK(f, 1830, 0.004), { fov: 46, roll: -0.03 });
 // 26 1963: snow on the empty enclosure, the beret on the rail post; slow push

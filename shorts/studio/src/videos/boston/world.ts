@@ -11,7 +11,7 @@ import { TONE, CHAR, untone } from "./shade";
 import { NOINK } from "./ink";
 import { CARD_K } from "./cardshade";
 import { Actor, Fx, Pool, stage } from "./cast";
-import { FPS, SHOTS, STREET_W, FIREHOUSE, STABLE, T_ENGINES, camAt, ShotDef } from "./story";
+import { PARADE, FPS, SHOTS, STREET_W, FIREHOUSE, STABLE, T_ENGINES, camAt, ShotDef } from "./story";
 
 export const loadKit = () => Promise.resolve({} as Kit);
 
@@ -86,8 +86,12 @@ const engine = () => {
 };
 const horsecar = () => {
   const g = new THREE.Group(), b = new Batch();
-  bx(b, col("#d8a840"), -2.0, 0.5, -0.9, 2.0, 2.4, 0.9); bx(b, col("#3a5a3a"), -2.2, 2.4, -1.0, 2.2, 2.6, 1.0);
-  for (let i = 0; i < 5; i++) for (const z of [-0.91, 0.91]) bx(b, col("#2a2a36"), -1.6 + i * 0.7, 1.3, z - 0.01, -1.2 + i * 0.7, 2.1, z + 0.01);
+  bx(b, col("#d8a840"), -1.7, 0.5, -0.9, 1.7, 2.4, 0.9, 0); bx(b, col("#3a5a3a"), -2.35, 2.4, -1.0, 2.35, 2.6, 1.0, 0);
+  bx(b, col("#7a4a2a"), -2.3, 0.5, -0.8, 2.3, 0.62, 0.8, 0); // open platforms for the driver and conductor
+  for (const x of [-2.25, 2.25]) for (const z of [-0.8, 0.8]) bx(b, col("#2a2a36"), x - 0.03, 0.62, z - 0.03, x + 0.03, 2.4, z + 0.03);
+  bx(b, col("#a8323a"), -1.72, 0.72, -0.94, 1.72, 1.08, 0.94, 0); // the red belt
+  for (let i = 0; i < 5; i++) for (const z of [-0.92, 0.92]) bx(b, col("#9ac8dc"), -1.55 + i * 0.66, 1.3, z - 0.03, -1.1 + i * 0.66, 2.1, z + 0.03);
+  for (const x of [-1.71, 1.71]) bx(b, col("#9ac8dc"), x - 0.03, 1.3, 0.2, x + 0.03, 2.1, 0.7);
   for (const x of [-1.3, 1.3]) for (const z of [-0.75, 0.75]) b.add(new THREE.CylinderGeometry(0.35, 0.35, 0.08, 14).rotateX(Math.PI / 2).translate(x, 0.35, z), col("#3a3a40"));
   b.build(g); g.visible = false; return g;
 };
@@ -115,7 +119,7 @@ export class World {
   private cloudMaps: Record<LName, THREE.Texture[]>;
   private clouds: THREE.Mesh[] = [];
   private street = new THREE.Group(); private firehouse = new THREE.Group(); private stable = new THREE.Group();
-  private facades: THREE.MeshLambertMaterial[] = []; private engines: THREE.Group[] = []; private horsecar: THREE.Group; private wagon: THREE.Group;
+  private facades: THREE.MeshLambertMaterial[] = []; private engines: THREE.Group[] = []; private horsecar: THREE.Group; private wagon: THREE.Group; private ruin = new THREE.Group();
   private lanterns: THREE.Mesh[] = []; private amber: THREE.Mesh; private amberPost = new THREE.Group();
   private frustum = new THREE.Frustum();
   private m4 = new THREE.Matrix4(); private v = new THREE.Vector3(); private sph = new THREE.Sphere();
@@ -190,6 +194,19 @@ export class World {
     sb.build(S);
     R.add(S);
 
+    // ---- the burned district (shot 10): the same street, but only broken walls and chimneys are left ----
+    { const Rg = this.ruin, rb = new Batch(), h2 = (i: number, n: number) => { const q2 = Math.sin(i * 127.1 + n * 311.7) * 43758.5; return q2 - Math.floor(q2); };
+      rb.add(quad(V(-70, 0, STREET_W - 0.4), V(90, 0, STREET_W - 0.4), V(90, 0, -STREET_W - 4), V(-70, 0, -STREET_W - 4), 56, 4), cobM);
+      bx(rb, col("#6a5c54"), -300, -0.08, -60, 300, -0.04, 300);
+      for (const z of [-0.75, 0.75]) bx(rb, col("#5a5a60"), -70, 0.0, z - 0.04, 90, 0.04, z + 0.04);
+      const mats = ["#8a5a4a", "#6e463c", "#54403c"].map((c, i) => lam(`ruin${i}`, () => ({ map: stoneHD(`ruinHD${i}`, [c, "#5e3c34", "#7a5042", "#4a322e"], "#3a2a28") })));
+      for (let r = 0; r < 5; r++) { const z = STREET_W + 0.2 + r * 5.5;
+        for (let i = 0, x = -34 - r * 6; x < 38 + r * 6; i++) { const w = 0.9 + 1.0 * h2(i, r), gap = h2(i, r + 9) < 0.24, ht = gap ? 0.4 : 0.9 + (3.2 + r * 0.9) * h2(i, r + 20) ** 1.6;
+          bx(rb, mats[(i + r) % 3], x, 0, z, x + w, ht, z + 0.5, 3);
+          if (h2(i, r + 30) > 0.86) { bx(rb, mats[0], x + 0.1, 0, z + 1.2, x + 1.1, 5.2 + 3 * h2(i, r + 40), z + 2.1, 3); }
+          x += w; } }
+      rb.build(Rg); R.add(Rg); }
+
     // ---- vehicles: the steam fire engines, the horsecar, the delivery wagon ----
     for (let k = 0; k < 2; k++) { const g = engine(); R.add(g); this.engines.push(g); }
     this.horsecar = horsecar(); R.add(this.horsecar);
@@ -218,7 +235,7 @@ export class World {
     for (let i = 0; i < 4; i++) { const x = -4.5 + i * 3; bx(gb, col("#7a5030"), x - 0.06, 0, 1.0, x + 0.06, 1.6, 4.5); bx(gb, col("#7a5030"), x - 0.06, 1.2, 1.0, x + 0.06, 1.3, 4.5); } // stall dividers
     for (let i = 0; i < 3; i++) gb.add(new THREE.SphereGeometry(0.7, 8, 6).scale(1.2, 0.5, 1).translate(-3 + i * 3, 0.15, 4.4), lam("hay", () => ({ color: "#e0c070" })));
     gb.build(Sg);
-    const win = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 1.2).rotateY(Math.PI).translate(-1.5, 3.4, 5.98), glowM(1.8, 1.7, 1.4)); win.layers.set(NOINK); Sg.add(win);
+    const win = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 1.2).rotateY(Math.PI).translate(-3.0, 3.5, 5.98), glowM(0.55, 0.95, 1.5)); win.layers.set(NOINK); Sg.add(win);
     const lan = new THREE.Mesh(new THREE.SphereGeometry(0.16, 10, 8), glowM(6, 3.8, 1.6)); lan.position.set(2.0, 3.2, 1.0); lan.layers.set(NOINK); Sg.add(lan);
     Sg.position.set(...STABLE); R.add(Sg);
   }
@@ -287,19 +304,19 @@ export class World {
     }
     for (let i = 0; i < this.clouds.length; i++) { const m = this.clouds[i]; m.visible = s.set === "street" && !explain && !s.fire; m.lookAt(cam.position.x, m.position.y, cam.position.z); (m.material as THREE.MeshBasicMaterial).map = this.cloudMaps[s.light][i % 4]; }
     // ---- sets ----
-    this.street.visible = s.set === "street"; this.firehouse.visible = s.set === "firehouse"; this.stable.visible = s.set === "stable";
+    this.street.visible = s.set === "street" && !s.ruin; this.ruin.visible = !!s.ruin; this.amberPost.position.set(id === 12 ? -2.6 : 0.9, 0, id === 12 ? -4.4 : -1.3); this.amber.position.set(this.amberPost.position.x + 0.6, 3.0, this.amberPost.position.z); this.firehouse.visible = s.set === "firehouse"; this.stable.visible = s.set === "stable";
     for (const m of this.lanterns) m.visible = s.light === "night" && !explain && !s.fire;
     this.amber.visible = explain; this.amberPost.visible = explain;
     for (const m of this.facades) m.color.setRGB(s.ruin ? 0.2 : 1, s.ruin ? 0.19 : 1, s.ruin ? 0.19 : 1);
     // vehicles per shot
     const [e0, e1] = this.engines; e0.visible = e1.visible = false; this.horsecar.visible = false; this.wagon.visible = false;
     const vis = (g: THREE.Group, x: number, y: number, z: number, yaw = 0) => { g.visible = true; g.position.set(x, y, z); g.rotation.set(0, yaw, 0); };
-    if (id === 2) { vis(this.horsecar, 4 - 1.2 * (t - 5.7), 0, -0.75, 0);  if (t > T_ENGINES - 2.0) vis(e0, -4 + 2.2 * (t - (T_ENGINES - 2.0)), 0, 0.75, Math.PI); }
-    if (id === 4) { vis(this.horsecar, 0.4, 0, -0.75, 0); vis(this.wagon, -3.4, 0, 2.6, 0.3); }
-    if (id === 5) vis(e0, FIREHOUSE[0] + 2.8, 0, FIREHOUSE[2] + 3.6, -Math.PI / 2);
+    if (id === 2) { const x = PARADE(t); vis(this.horsecar, x, 0, 0.75, 0); vis(this.wagon, x + 10, 0, 0.75, 0); vis(e0, x + 20, 0, 0.75, Math.PI); }
+    if (id === 4) { vis(this.horsecar, 0.4, 0, 0.75, 0); vis(this.wagon, 5.6, 0, 0.75, 0); }
+    if (id === 5) vis(e0, FIREHOUSE[0] + 2.2, 0, FIREHOUSE[2] + 3.9, -Math.PI / 2);
     if (id === 7) { const x = -14 + 5 * ((t - 31.0) / 5.0) * 0.75; vis(e0, x - 2.4, 0, 0.5, 0); }
-    if (id === 8) vis(e0, 1.2, 0, 1.0, 0);
-    if (id === 9) { const x = 30 - 6 * ((t - 40.17) / 4.5) * 0.8; vis(e1, x - 2.4, 0, 0.5, 0); }
+    if (id === 8) vis(e0, 0.4, 0, 1.6, 0);
+    if (id === 9) { const x = 24 + 1.05 * (t - 40.17); vis(e1, x - 2.4, 0, 0.5, 0); }
     // ---- cast + effects ----
     const right = V(0, 0, 0).setFromMatrixColumn(cam.matrixWorld, 0);
     const st = stage(id, t, { pos: cam.position, right, sun: sunDir });
