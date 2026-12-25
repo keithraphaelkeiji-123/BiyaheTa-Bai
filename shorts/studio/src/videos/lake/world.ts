@@ -325,7 +325,7 @@ export class World {
     const sp = sg.attributes.position as THREE.BufferAttribute;
     for (let k = 0; k < sp.count; k++) { const x = (LR + 8 + RC) / 2 + sp.getZ(k), z = CANAL_Z + sp.getX(k); sp.setXYZ(k, x, H(x, z) + 0.25, z); }
     sg.computeVertexNormals();
-    this.stream = new THREE.Mesh(sg, new THREE.MeshBasicMaterial({ map: sT })); R.add(this.stream);
+    this.stream = new THREE.Mesh(sg, new THREE.MeshBasicMaterial({ map: sT, side: THREE.DoubleSide })); R.add(this.stream);
     const fT = streakTex("fallTex", "#7cc6ea", "#e6f6fc"); fT.wrapS = fT.wrapT = THREE.RepeatWrapping; fT.repeat.set(3, 2); this.flowTex.push(fT);
     const fg = new THREE.CylinderGeometry(RC + 0.4, 2.5, 38, 24, 8, true, -0.16, 0.32); fg.translate(0, bedH(RC) - 19, 0); fg.rotateY(Math.PI / 2);
     this.fall = new THREE.Mesh(fg, new THREE.MeshBasicMaterial({ map: fT, side: THREE.DoubleSide, transparent: true, opacity: 0.95 })); this.fall.layers.set(NOINK); R.add(this.fall);
@@ -389,7 +389,7 @@ export class World {
     const empty = crater(tau) > 0;
     const spin = swirl(tau) > 0.01;
     this.bedDisk.visible = !empty && !spin; this.craterM.visible = (empty || spin) && s.set === "lake";
-    this.canalWater.visible = s.set !== "mine";
+    this.canalWater.visible = s.set !== "mine" && id !== 14; // shot 14 shows the reversed stream instead
     // ---- things the whirlpool takes ----
     for (const w of this.swimmers) {
       const u = swU(w.sw, tau), gone = tau >= w.sw.tS || (tau >= 59 && w.o !== this.rig);

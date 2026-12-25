@@ -131,8 +131,8 @@ const D = DECK;
 const bp = (f: number) => boatPos(T(f));
 
 // shot 1: crew drilling on the rig deck (low), then the turning drill pipe on "drilled one small hole"
-const S1a = (f: number) => dolly([-7.5, D + 1.6, -9.5], [0.4, D + 2.4, 0.5], pushK(f, 0, 0.0025), { fov: 42, roll: -0.03 });
-const S1b = (f: number) => dolly([-2.6, D + 1.2, -3.4], [0, D + 1.5, 0], pushK(f, 70, 0.003, 0.006, 30), { fov: 38, roll: 0.04 });
+const S1a = (f: number) => dolly([-7.5, D + 1.6, -9.5], [-0.5, D + 2.4, 0.5], pushK(f, 0, 0.0025), { fov: 42, roll: -0.03 });
+const S1b = (f: number) => dolly([-3.0, D + 1.7, -8.2], [-0.9, D + 1.3, -1.0], pushK(f, 70, 0.002, 0.003, 30), { fov: 38, roll: 0.04 });
 // shot 2: aerial over the whirlpool (flash-forward), pushing down into it on "drain"
 const S2a = (f: number) => dolly([30, 46, -52], [0, -2, 0], pushK(f, 128, 0.003, 0.007, 35), { fov: 44, roll: 0.05 });
 // shot 3: low over the calm water toward the boat, the rig far behind; MS of the fishermen on "fishing"
@@ -143,7 +143,7 @@ const M = MINE_Y;
 const S4a = (f: number) => dolly([-0.6, M + 2.3, -11], [-0.3, M + 1.1, 2.0], pushK(f, 322, 0.003), { fov: 46, roll: 0.03 });
 // shot 5: rig wide from the water -> drill CU "stuck" -> low wide "tilt" -> crew jumping
 const S5a = (f: number) => dolly([-26, 6, -30], [0, 9, 0], pushK(f, 391, 0.0025), { fov: 44 });
-const S5b = (f: number) => dolly([-2.2, D + 1.3, -2.8], [0, D + 0.9, 0], pushK(f, 505, 0.002, 0.007, 30), { fov: 38 });
+const S5b = (f: number) => dolly([-0.4, D + 1.6, -9.0], [-2.1, D + 1.25, -2.0], pushK(f, 505, 0.0015, 0.003, 30), { fov: 38 });
 const S5c = (f: number) => dolly([-17, 1.5, -20], [0, 7, 0], pushK(f, 600, 0.0025), { fov: 46, roll: -0.05 });
 const S5d = (f: number) => dolly([-11, 2.2, -12], [-3.5, 1.5, -3.2], pushK(f, 632, 0.003), { fov: 42, roll: 0.04 });
 // shot 6: the fishermen (MS), then wider as the boat moves, then a turn toward the middle
@@ -157,13 +157,13 @@ const S7c = (f: number) => dolly([30, 30, -58], [8, -1, -4], pushK(f, 938, 0.002
 const S7d = (f: number) => dolly([-6, 9, 32], [-28, 3, 72], pushK(f, 1020, 0.003), { fov: 42, roll: -0.04 });
 const S7e = (f: number) => dolly([24, 26, 10], [-24, 0, 66], pushK(f, 1043, 0.0025, 0.006, 30), { fov: 44 });
 // shot 8: the empty lake: high wide over the crater, push in on "gone"
-const S8a = (f: number) => dolly([-34, 30, -46], [0, -10, 0], pushK(f, 1081, 0.0025, 0.006, 35), { fov: 46, roll: 0.03 });
+const S8a = (f: number) => dolly([-35.0, 6.4, -50.6], [-26, -2.6, -36], pushK(f, 1081, 0.0015, 0.002, 35), { fov: 50, roll: 0.03 });
 // shot 9: miners running out of the headframe
 const S9a = (f: number) => dolly([HEAD[0] + 10, 18.5, HEAD[2] - 12], [HEAD[0], 16.4, HEAD[2] - 2], pushK(f, 1142, 0.0025), { fov: 42, roll: 0.03 });
 // shot 10: flooded mine tunnel, low at the water
 const S10a = (f: number) => dolly([-12, M + 1.4, -14], [0, M + 1.2, -2], pushK(f, 1212, 0.003), { fov: 44, roll: -0.05 });
 // shot 11: looking up at the mine roof; the drill pokes through on "poked"; water on "hole"
-const S11a = (f: number) => dolly([-8, M + 1.8, -9], [0, CEIL_Y - 1.5, 0], pushK(f, 1280, 0.0025), { fov: 46 });
+const S11a = (f: number) => dolly([-1.2, M + 1.9, -9], [-0.3, M + 1.9, 2.0], pushK(f, 1280, 0.002), { fov: 48 });
 const S11b = (f: number) => dolly([-3.5, M + 3.5, -4], [0, CEIL_Y - 0.4, 0], pushK(f, 1360, 0.002, 0.007, 30), { fov: 40, roll: 0.04 });
 // shot 12: macro on the tea cup; the cube drops in
 const [tx, ty, tz] = TEA;
@@ -173,7 +173,7 @@ const S12b = (f: number) => dolly([tx - 0.36, ty + 1.02, tz - 0.25], [tx, ty + 0
 const S13a = (f: number) => dolly([-12, M + 2, -13], [0, M + 4, 0], pushK(f, 1539, 0.0025, 0.006, 30), { fov: 44, roll: -0.04 });
 const S13b = (f: number) => dolly([-17, M + 1.5, -18], [0, M + 4.5, 0], pushK(f, 1630, 0.003), { fov: 46, roll: 0.04 });
 // shot 14: golden: the canal running backwards across the empty bed, then the waterfall into the crater
-const S14a = (f: number) => dolly([LR + 26, 14, 26], [LR - 30, 0, 0], pushK(f, 1653, 0.0025), { fov: 44 });
+const S14a = (f: number) => dolly([LR - 3, 9, 13], [LR - 44, -2, -2], pushK(f, 1653, 0.0025), { fov: 44 });
 const S14b = (f: number) => dolly([2, -24, -16], [33, -12, 0], pushK(f, 1760, 0.002, 0.006, 30), { fov: 52, roll: 0.05 });
 // shot 15: full again (aerial), then water level at the barges popping up
 const S15a = (f: number) => dolly([-70, 44, -90], [0, 0, 0], pushK(f, 1793, 0.0025), { fov: 46 });

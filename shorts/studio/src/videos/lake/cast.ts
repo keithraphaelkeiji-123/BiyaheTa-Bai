@@ -9,7 +9,7 @@ import {
   Outfit, Expr, FrontOpts, SideOpts, KID, INK,
 } from "./toon";
 import {
-  FPS, D0, SHOTS, V3, smooth, clamp01, DECK, rigTilt, STUCK, TILT0, boatPos, BOAT0, HEAD, MINE_Y, level, swirl, funnel, POP, B16P,
+  FPS, D0, SHOTS, V3, smooth, clamp01, DECK, rigTilt, STUCK, TILT0, boatPos, BOAT0, HEAD, MINE_Y, level, swirl, funnel, POP, POKE, B16P,
 } from "./story";
 import { LIGHTS } from "./lights";
 import { NOINK } from "./ink";
@@ -346,7 +346,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
   findSun(cam, SUN);
   if (id === 1 || id === 5) crew(cam, t, tau, out);
   if (id === 3 || id === 6 || id === 7 || id === 8 || id === 15 || id === 16) fishermen(cam, t, tau, id, out);
-  if (id === 4) miners(cam, t, out);
+  if (id === 4 || (id === 11 && t < POKE)) miners(cam, t, out);
   if (id === 9) runners(cam, t, out);
   if (id === 10) hats(t, out);
   if (id === 15) pops(tau, out, (k) => POP_AT[k]);

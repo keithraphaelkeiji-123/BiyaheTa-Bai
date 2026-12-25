@@ -117,7 +117,9 @@ const S10 = (f: number) => crane(f, 1340, 170, [2, 1.7, -5.0], [0, 1.9, 3.0], [-
 // 11 night fog: push to the figure under the amber lamp
 const S11 = (f: number) => crane(f, 1520, 120, [16, 1.9, -0.6], [0, 1.8, 0], [4.8, 1.75, -0.5], [0, 1.9, 0], 44, 42);
 // 12 night: the dominoes, tracking along them
-const S12 = (f: number) => { const z = lerp(2.7, -4.7, smooth((f - 1660) / 170)); return { pos: [6.6, 1.7, z + 0.9], look: [0, 1.25, z], fov: 48 } as Shot; };
+const S12 = (f: number) => { // after the last domino drops in, the camera rises and dives at the hole (it used to stand still on an empty street)
+  const z = lerp(2.7, -4.7, smooth((f - 1660) / 170)), k = smooth((f - 1822) / 82), e = Math.max(0, f - 1822) * 0.004;
+  return { pos: [lerp(6.6, 2.5, k) - e, lerp(1.7, 4.4, k) - e, lerp(z + 0.9, -3.9, k)], look: [lerp(0, 0.1, k), lerp(1.25, 0.05, k), lerp(z, -5.1, k)], fov: 48, roll: 0.07 * k } as Shot; };
 // 13 the stable: the sick horse sneezes; snap on "fire"
 const S13a = (f: number) => dolly(St(-0.3, 1.6, -6.4), St(-0.15, 1.5, 0.0), pushK(f, 1900, 0.0015), { fov: 46 });
 const S13b = (_f: number): Shot => ({ pos: St(-0.55, 1.5, -4.4), look: St(-0.5, 1.6, 0.0), fov: 46, roll: 0.03 });

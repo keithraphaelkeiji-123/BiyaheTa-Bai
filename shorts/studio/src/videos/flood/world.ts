@@ -141,7 +141,7 @@ export class World {
       const z0 = side * STREET_W, z1 = side * (STREET_W + d), x0 = x, x1 = x + w;
       if (side > 0) sb.add(quad(V(x1, 0, z0), V(x0, 0, z0), V(x0, ht, z0), V(x1, ht, z0)), front);
       else sb.add(quad(V(x0, 0, z0), V(x1, 0, z0), V(x1, ht, z0), V(x0, ht, z0)), front);
-      bx(sb, sideM, x0, 0, Math.min(z0, z1) + (side > 0 ? 0.01 : 0), x1, ht, Math.max(z0, z1) - (side < 0 ? 0.01 : 0));
+      bx(sb, sideM, x0, 0, Math.min(z0, z1) + (side > 0 ? 0.08 : 0), x1, ht, Math.max(z0, z1) - (side < 0 ? 0.08 : 0));
       bx(sb, col("#e9dcc4"), x0 - 0.1, ht, Math.min(z0, z1) - 0.25, x1 + 0.1, ht + 0.45, Math.max(z0, z1) + 0.25); // cornice
       const sn = mesh(boxGeo(V(x0, ht + 0.45, Math.min(z0, z1) - 0.2), V(x1, ht + 0.6, Math.max(z0, z1) + 0.2)), col("#f4f6fa"), S, false); this.snow.push(sn);
       x += w + 0.02;

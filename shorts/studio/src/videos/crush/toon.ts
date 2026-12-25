@@ -1,10 +1,11 @@
+import { tailor, type Cut } from "../../tailor";
 // Our own flat 2D cartoon cast (riflemen, officer, townsfolk, kid, parent) + 2D effects, drawn on a canvas.
 // Construction v2 (characters.md, our own cast): superellipse heads (pointed crown 1.75 / full jaw 2.3, chin taper,
 // seeded side bulge + tilt), bean torsos, single-stroke limbs with ink-dot hands, a thick-thin plum outline weighted
 // away from the light, soft painted crescents, deadpan lidded eyes, no blush, no catchlights.
 // Design space 600 x 1000 units (soles at y = 975); the canvas transform scales it.
 export const INK = "#241726";
-export const SKIN = "#ffe2c2";
+export const SKIN = "#fff1dd"; // brighter, nearly white faces (Dec 25 2026)
 const WHITE = "#ffffff";
 const MOUTH = "#5a1e28";
 const TONGUE = "#e86e78";
@@ -18,6 +19,8 @@ export type Outfit = {
   jacket: string; pants: string; boots: string; hat?: string | null; belt?: string | null; buttons?: string; rifle?: boolean;
   sash?: string; sword?: boolean; moustache?: string; skin?: string; head?: number; cap?: string; hair?: string; dress?: string; beard?: string; epaulets?: string; plume?: string;
   build?: Build;
+  /** how the clothes are cut (tailor.ts) and the colours of shirt and tie */
+  cut?: Cut; shirt?: string; tie?: string;
   /** seen from behind: a parka hood covers the whole head */
   back?: boolean;
   /** frost on the ruff, brows and moustache 0..1 */
@@ -879,11 +882,8 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
     p.clip(tp, () => {
       if (o.belt) p.band([[tcx - 0.86 * T.a, torsoBot - 0.15 * HH], [tcx, torsoBot - 0.135 * HH], [tcx + 0.86 * T.a, torsoBot - 0.15 * HH]], o.belt!, 7 * u, 1.8 * u);
       if (o.sash) p.band([[tcx - 1.3 * T.a, torsoBot - 0.32 * HH], [tcx + 1.3 * T.a, torsoBot - 0.32 * HH]], o.sash, 0.13 * HH, 1.8 * u);
-      for (let i = 0; i < 4; i++) {
-        const y = chin + 0.12 * HH + i * 0.2 * HH;
-        if (o.sash && Math.abs(y - (torsoBot - 0.32 * HH)) < 0.08 * HH) continue;
-        if (o.back) break; p.dot(tcx + 2 * u * facing, y, 2.2 * u + 0.8 * u, INK); p.dot(tcx + 2 * u * facing, y, 2.2 * u, o.buttons ?? shade(o.jacket, 0.7));
-      }
+      if (!o.back) tailor(p, { cx: tcx, a: T.a, top: chin, bot: torsoBot, u, facing, col: o.jacket, dark: shade(o.jacket, 0.62), light: mix(o.jacket, "#ffffff", 0.22), ink: INK,
+        shirt: o.shirt, tie: o.tie, button: o.buttons, cut: o.cut ?? (seed % 3 === 0 ? "coat" : seed % 3 === 1 ? "vest" : "braces"), pants: o.pants, seed });
     });
     if (o.sash) { const s = facing || 1; p.poly([[tcx + s * 0.55 * T.a, torsoBot - 0.3 * HH], [tcx + s * 0.75 * T.a, torsoBot + 0.05 * HH], [tcx + s * 0.45 * T.a, torsoBot + 0.02 * HH]], o.sash, 1.6 * u); }
     p.inkRing(tp, ow, thick);

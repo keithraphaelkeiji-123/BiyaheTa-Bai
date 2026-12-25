@@ -123,6 +123,19 @@
      same height make blinking dots; give doors and pieced wall joints a backing. Fading smoke must fade smoothly to zero. No near-black
      frames, even for a joke. Props must fit the year (a 1973 call needs a corded handset, not the toolkit's mobile). Hats sit on the
      head (check it in a close-up). Audio uses the per-shot `level` rider so no shot goes silent or drowns the voice.
+  20. ALWAYS 1% BETTER (user, Dec 25 2026: "Always improve 1% everytime"): every new video must fix or add at least one thing that the
+     video before it did not have; name it in the delivery message. Learned from the cartoon kit the user sent that day:
+     - Clothes: `shorts/studio/src/tailor.ts` draws lapels, shirt fronts, bow ties, braces, folds and pockets (set `cut`, `shirt`, `tie` on an
+       Outfit; see crush/toon.ts). No more plain ovals with four dots. Pick a cut that fits the year.
+     - Faces nearly white and always bright: SKIN "#fff1dd", cardshade TINT_K 0.28 and uGain 1.13 (see crush). A grey or tan face = move
+       the light, not the grade. Keep different skin tones different.
+     - Acting: `shorts/studio/src/acting.ts`. Eyes first, head 2 frames later, a blink hides the change of face, arms last, and
+       everything swings a little past its goal (settle, react, alive). Give half a second of nothing before the big face and hold the last one 1 s.
+     - Head size: distFor() gives the camera distance (talk about .29 of the picture's width, reaction .40, a face beat .54, two people .22).
+     - One clear change per story beat; two neighbouring pictures that look the same mean nothing happens there: shorten it or add acting.
+     - No long still holds: the frozen-picture check fails at 0.8 s (Boston's hole in the street), so the camera always creeps or dives.
+     The kit itself is licensed to the user only (videos may be sold, the kit may not be shared) and THIS REPO IS PUBLIC: never commit its files,
+     code or pictures here. It runs in the cloud with clang, libegl-dev, libopengl-dev, zlib1g-dev and EGL_PLATFORM=surfaceless.
 - YOUTUBE POSTING (user, Dec 24 2026): post only as YouTube SHORTS, never as a regular video (Buffer: youtube.type "short"). After posting,
   check that youtube.com/shorts/<id> opens without redirecting. DAILY POST (user, Dec 25 2026): post 1 Short EVERY DAY
   at 10:00 pm PHILIPPINE TIME (ALWAYS Philippine time, UTC+8, write dueAt as T22:00:00+08:00; Buffer's own account time zone says Seoul,

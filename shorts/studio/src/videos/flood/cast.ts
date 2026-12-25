@@ -273,7 +273,7 @@ const runners = (cam: CamInfo, out: Stage, t: number, tau: number) => {
 };
 /** people stuck in the goo (golden + night) */
 const stuck = (cam: CamInfo, out: Stage, t: number, id: number) => {
-  const spots: [number, number][] = [[-3.2, 0.4], [-0.6, -2.6], [2.4, 1.8], [-6.5, -1.2], [5.6, -3.4], [-9.5, 2.6]];
+  const spots: [number, number][] = [[-3.3, -0.1], [-0.7, 0.2], [-1.9, 2.1], [-6.5, -1.2], [5.6, -3.4], [-9.5, 2.6]];
   spots.forEach(([x, z], i) => {
     const e: Expr = id === 8 ? (["nervous", "shock", "nervous", "pained", "shock", "nervous"] as Expr[])[i] : (["pained", "tired", "pained", "sad", "tired", "pained"] as Expr[])[i];
     const sc = i === 4 ? KID_S : 1;
@@ -360,8 +360,8 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     }
     case 5: {
       const X = waveX(tau), turn = t >= 23.57;
-      P({ i: 60, o: FOLK[0], key: "folk0", at: [X + 3.7, 0, 0.75], fo: { mode: "stand", expr: ex(t, [0, "whistle"], [23.57, "shock"]), facing: turn ? 0 : -1 } });
-      P({ i: 61, o: FOLK[1], key: "folk1", at: [X + 3.3, 0, -0.5], fo: { mode: "stand", expr: ex(t, [0, "smile"], [24.1, "shock"]), facing: turn ? 0 : 1 } });
+      P({ i: 60, o: FOLK[0], key: "folk0", at: [X + 3.7, 0, 0.55], fo: { mode: "stand", expr: ex(t, [0, "whistle"], [23.57, "shock"]), facing: turn ? 0 : -1 } });
+      P({ i: 61, o: FOLK[1], key: "folk1", at: [X + 3.4, 0, -0.42], fo: { mode: "stand", expr: ex(t, [0, "smile"], [24.1, "shock"]), facing: turn ? 0 : 1 } });
       noLabel("ah", "AAAH!", "#ff8a6a", [X + 3.6, 2.35, 0.2], 24.3, 0.7, 120, 0.08);
       break;
     }
@@ -385,7 +385,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       if (f >= 1100) P({ i: 63, o: FOLK[2], key: "folk2", at: [TE + 2.9, 0, -0.4], fo: { mode: "stand", expr: ex(t, [0, "neutral"], [36.6, "nervous"], [39.4, "shock"]), facing: -1, tilt: groan ? -5 : 0 } });
       noLabel("before", "BEFORE THE DISASTER...", "", [TE + 0.12, 1.9, 0.55], 35.07, 0.55, "#f4ead0");
       noLabel("leak", "LEAKING!", "#e8a05a", [TE + 1.2, 2.6, 1.2], 37.97, 1.0, 100, -0.08);
-      if (groan) { const k = pop(t, 39.4); card(out, `groan${ph(t, 8)}`, 500, 400, wordBurst("GROOAAN...", "#c8b8a8", 70), [TE + 0.6 + 0.04 * (ph(t, 8) ? 1 : -1), 7.5, 0.8], 3.4 * k, 2.7 * k, { rot: ph(t, 8) ? 0.04 : -0.04 }); }
+      if (groan) { const k = pop(t, 39.4); card(out, `groan${ph(t, 8)}`, 500, 400, wordBurst("GROOAAN...", "#c8b8a8", 70), [TE + 0.6 + 0.04 * (ph(t, 8) ? 1 : -1), 3.9, -0.6], 1.9 * k, 1.5 * k, { rot: ph(t, 8) ? 0.04 : -0.04 }); }
       break;
     }
     case 8: {
@@ -398,7 +398,6 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     case 9: {
       stuck(cam, out, t, 9);
       for (let i = 0; i < 4; i++) card(out, "hatF", 200, 140, (p) => { p.ell(100, 100, 62, 30, "#3a3d47", 8, 180, 360); p.ell(100, 100, 92, 14, "#2f3540", 8); }, [-4 + i * 3.4, GOO + 0.08, -3 + ((i * 5) % 6)], 0.5, 0.35, { rot: 0.2 * i - 0.3 });
-      board("21", "21 KILLED", "", [-4.2, 2.7, -0.6], 45.49, 1.1, "#ffd0c8");
       noLabel("150", "ABOUT 150 INJURED", "", [-4.2, 2.15, -0.6], 48.03, 1.3, "#f4ead0");
       break;
     }
@@ -407,7 +406,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       break;
     }
     case 11: {
-      P({ i: 1, o: BOSS, key: "boss", at: h(COURT, -1.2, 0, 0.0), fo: { mode: "stand", expr: ex(t, [0, "nervous"], [53.02, "shock"], [56.3, "sad"]), facing: -1 } });
+      P({ i: 1, o: BOSS, key: "boss", at: h(COURT, -1.0, 0, 0.0), fo: { mode: "stand", expr: ex(t, [0, "nervous"], [53.02, "shock"], [56.3, "sad"]), facing: -1 } });
       const bang = (t > 52.95 && t < 53.2) || (t > 57.3 && t < 57.55);
       P({ i: 71, o: JUDGE, key: "judge", at: h(COURT, 1.6, 0.8, 2.75), blob: false, fo: { mode: "stand", expr: ex(t, [0, "neutral"], [52.5, "stern"]), prop: bang ? "gavelDown" : "gavelUp", facing: -1 } });
       noLabel("years", "YEARS LATER...", "", h(COURT, -0.4, 3.0, 1.6), 51.17, 1.5, "#f4ead0");

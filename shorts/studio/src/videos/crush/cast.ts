@@ -249,7 +249,7 @@ const label = (p: Pen, text: string, x: number, y: number, px: number, fill = IN
 };
 const { Rm, at3 } = TT;
 type P2 = [number, number];
-const SK = ["#f7d9b8", "#efc49c", "#c98d62", "#e8b88e"];
+const SK = ["#fff1dd", "#efc49c", "#c98d62", "#e8b88e"];
 const glide01 = (x: number) => smooth(clamp01(x));
 const PH = (t: number, rate = 1.2, n = 6) => Math.floor((((t * rate) % 1) + 1) % 1 * n) / n;
 const smokeDraw = (seed: number, a: number, c = "200,196,190") => (p: Pen) => {
@@ -267,12 +267,12 @@ const dotB = (p: Pen) => p.ell(50, 50, 38, 36, "#ffffff", 9);
 // ---------------- our cast (all original designs) ----------------
 const RED = "#c8303a";
 /** William Crush: a mustard suit, a cream hat, a big black moustache */
-const CR: Outfit = { jacket: "#e0a02c", pants: "#6a4434", boots: "#3a241c", hat: "fedora", cap: "#f0e0b4", hair: "#2a2028", moustache: "#2a2028", buttons: "#8a3a2c", belt: "#c8303a", skin: SK[0] };
+const CR: Outfit = { cut: "coat", tie: "#c8303a", jacket: "#e0a02c", pants: "#6a4434", boots: "#3a241c", hat: "fedora", cap: "#f0e0b4", hair: "#2a2028", moustache: "#2a2028", buttons: "#8a3a2c", belt: "#c8303a", skin: SK[0] };
 const CROLD: Outfit = { ...CR, hair: "#f0ece4", moustache: "#f0ece4", beard: "#f0ece4", jacket: "#c89a48" };
 const ENG = (v: number): Outfit => ({ jacket: ["#4a6a9a", "#5a7a6a", "#7a6a9a", "#4a6a9a"][v % 4], pants: "#3a4a6a", boots: "#1f1a24", hat: "cap", cap: ["#3a4a6a", "#4a4a52", "#5a4a40"][v % 3], hair: ["#5a5058", "#c8763a", "#2f2428", "#d8d0c8"][v % 4], moustache: ["#5a5058", undefined, "#2f2428", "#d8d0c8"][v % 4], beard: v % 4 === 1 ? "#c8763a" : undefined, buttons: "#f0c850", belt: "#2a2430", skin: SK[(v + 1) % 4], build: v % 3 === 1 ? "stout" : undefined });
-const BOSS: Outfit = { jacket: "#33384e", pants: "#33384e", boots: "#1c1a22", hat: "tophat", cap: "#2f2f3c", hair: "#d8d0c8", moustache: "#d8d0c8", buttons: "#f0c850", belt: "#f4f0e4", skin: SK[1], build: "stout" };
-const PHOTO: Outfit = { jacket: "#8a7a9a", pants: "#4a4458", boots: "#2a2024", hat: "hair", hair: "#7a4a2c", moustache: "#7a4a2c", buttons: "#f0e0c0", belt: "#4a3a48", skin: SK[0] };
-const YARD: Outfit = { jacket: "#9a6a44", pants: "#5a5a6a", boots: "#3a2a24", hat: "cap", cap: "#5a5058", hair: "#8a8488", beard: "#8a8488", buttons: "#e0c080", belt: "#3a2a24", skin: SK[3], build: "stout" };
+const BOSS: Outfit = { cut: "coat", tie: "#8a2430", jacket: "#33384e", pants: "#33384e", boots: "#1c1a22", hat: "tophat", cap: "#2f2f3c", hair: "#d8d0c8", moustache: "#d8d0c8", buttons: "#f0c850", belt: "#f4f0e4", skin: SK[1], build: "stout" };
+const PHOTO: Outfit = { cut: "vest", jacket: "#8a7a9a", pants: "#4a4458", boots: "#2a2024", hat: "hair", hair: "#7a4a2c", moustache: "#7a4a2c", buttons: "#f0e0c0", belt: "#4a3a48", skin: SK[0] };
+const YARD: Outfit = { cut: "braces", jacket: "#9a6a44", pants: "#5a5a6a", boots: "#3a2a24", hat: "cap", cap: "#5a5058", hair: "#8a8488", beard: "#8a8488", buttons: "#e0c080", belt: "#3a2a24", skin: SK[3], build: "stout" };
 const MAN = (v: number): Outfit => ({ jacket: ["#5a7a9a", "#c8a878", "#7a8a6a", "#b86a54", "#8a7a9a", "#d8c8a4"][v % 6], pants: ["#5a5460", "#8a7a68", "#4a5468"][v % 3], boots: "#3a2a24", hat: v % 3 === 2 ? "boater" : v % 2 ? "cap" : "fedora", cap: v % 2 ? ["#6a5a4a", "#4a6a94", "#8a4a3c"][v % 3] : ["#8a6a4a", "#5a5058", "#7a5a3c"][v % 3], hair: ["#5a3422", "#2f2428", "#c8763a", "#8a8488"][v % 4], moustache: [undefined, "#2f2428", "#c8763a", undefined, "#5a3422"][v % 5], buttons: "#f0e0c0", skin: SK[v % 4], build: v % 4 === 1 ? "stout" : undefined });
 const LADY = (v: number): Outfit => { const c = ["#c8584c", "#4a7a9a", "#8a6aa0", "#d89a3c", "#5a8a6a"][v % 5]; return { jacket: c, dress: c, pants: c, boots: "#3a2a24", hat: "ladyhat", cap: ["#f0dfb4", "#7a3a4a", "#e8c8a0", "#4a5a78", "#f4ead0"][v % 5], hair: ["#5a3422", "#c8763a", "#2f2428", "#d8a850"][v % 4], belt: "#f4ead0", buttons: "#f4ead0", skin: SK[v % 4] }; };
 const KID = (v: number): Outfit => ({ ...MAN(v), hat: "cap", moustache: undefined, build: "kid" });

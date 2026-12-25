@@ -103,36 +103,36 @@ const Ct = (x: number, y: number, z: number) => h(COURT, x, y, z);
 const orbit = (c: V3, r: number, y: number, a: number, look: V3, rest: Partial<Cam> = {}): Shot => ({ pos: [c[0] + r * Math.cos(a), y, c[2] + r * Math.sin(a)], look, ...rest });
 
 // 1 hook: very low in the street, people run at us, the brown wall right behind them; the camera races backwards
-const S1 = (f: number) => { const x = waveX(31.0 + T(f) * 0.6); return { pos: [x + 15 - 0.02 * f, 1.3, 2.0], look: [x - 2, 4.2, -0.4], fov: 54, roll: 0.05 } as Shot; };
+const S1 = (f: number) => { const x = waveX(31.0 + T(f) * 0.6); return { pos: [x + 15 - 0.02 * f, 1.3, 2.0], look: [x - 2, 3.4, -0.4], fov: 56, roll: 0.05 } as Shot; };
 // 2 close-up: the newsboy and his headline (the day after)
 const S2 = (f: number) => dolly([7.6, 1.05, 2.6], [5.6, 0.95, 0.4], pushK(f, 149, 0.004), { fov: 36, roll: -0.03 });
 // 3 establishing: low wide on the tank above the street, crane up its wall; burst
-const S3a = (f: number) => { const u = glide((f - 250) / 130); return { pos: [lerp(TE + 30, TE + 22, u), lerp(1.2, 5.5, u), lerp(6, 4.5, u)], look: [TX + 2, lerp(6, TANK_H * 0.7, u), TZ], fov: lerp(56, 50, u) } as Shot; };
+const S3a = (f: number) => { const u = glide((f - 250) / 130); return { pos: [lerp(TE + 30, TE + 22, u), lerp(1.2, 2.6, u), lerp(6, 4.5, u)], look: [TX + 2, lerp(6, TANK_H * 0.45, u), TZ], fov: lerp(56, 58, u) } as Shot; };
 // 4 action: fly backwards just ahead of the wave, low and tilted
-const S4 = (f: number) => { const x = waveX(29.6 + (T(f) - 14.67) * 0.52); return { pos: [x + 13, 2.2, 2.4 + 0.6 * Math.sin(f * 0.02)], look: [x - 2, 4.0, -0.6], fov: 52, roll: 0.05 * Math.sin(f * 0.015) } as Shot; };
+const S4 = (f: number) => { const x = waveX(29.6 + (T(f) - 14.67) * 0.52); return { pos: [x + 16, 2.2, 1.6 + 0.6 * Math.sin(f * 0.02)], look: [x - 2, 2.0, -0.4], fov: 50, roll: 0.05 * Math.sin(f * 0.015) } as Shot; };
 // 5 close-ups: a man and a woman turn, the wave towering behind them
-const S5 = (f: number) => { const x = waveX(31.2 + (T(f) - 23.0) * 0.4); return { pos: [x + 6.4, 1.55, 1.2], look: [x + 3.6, 1.9, 0.2], fov: 40, roll: -0.03 } as Shot; };
+const S5 = (f: number) => { const x = waveX(31.2 + (T(f) - 23.0) * 0.4); return { pos: [x + 8.3, 1.7, 0.7], look: [x + 3.6, 1.7, 0.08], fov: 42, roll: -0.03 } as Shot; };
 // 6 the shed knocked off its foundation; whip down to the bridge from below as its girders bend
 const S6a = (f: number) => dolly([SHED[0] + 11, 3.0, -1.6], [SHED[0] + 1.5, 1.8, SHED[2] + 1.0], pushK(f, 775, 0.002), { fov: 48, roll: -0.04 });
 const S6b = (f: number) => dolly([RAIL_X + 9, 0.9, 5.0], [RAIL_X, RAIL_Y - 0.3, 0], pushK(f, 880, 0.0025), { fov: 50, roll: 0.06 });
 // 7 before: macro on the leaking seam, then a low angle up the groaning wall with the worried neighbours
 const S7a = (f: number) => dolly([TE + 2.6, 1.6, 2.4], [TE, 1.5, 0.3], pushK(f, 1000, 0.003), { fov: 36 });
-const S7b = (f: number) => { const u = glide((f - 1110) / 105); return { pos: [TE + 6.5, lerp(0.7, 1.0, u), lerp(4.5, 3.5, u)], look: [TE - 1, lerp(2.0, 4.5, u), 0], fov: lerp(50, 56, u), roll: 0.04 } as Shot; };
+const S7b = (f: number) => { const u = glide((f - 1110) / 105); return { pos: [TE + 6.5, lerp(0.7, 1.0, u), lerp(4.5, 3.5, u)], look: [TE - 1, lerp(2.0, 3.0, u), 0], fov: lerp(50, 56, u), roll: 0.04 } as Shot; };
 // 8 the painter on the ladder (orbit), then pull back to the whole brown tank
 const S8a = (f: number) => orbit([LADDER[0], 0, LADDER[2]], 5.0, 3.0, 0.7 + 0.0018 * (f - 1215), [LADDER[0] - 0.2, 2.9, LADDER[2]], { fov: 42 });
 const S8b = (f: number) => dolly([TE + 30, 3.5, 3.5], [TX, 8, TZ], pushK(f, 1300, -0.0012), { fov: 50 });
 // 9 night: close on the stuck, tired faces; lanterns
-const S9 = (f: number) => dolly([0.6, 1.5, 3.2], [-2.6, 1.2, 0.2], pushK(f, 1345, 0.002), { fov: 40, roll: 0.02 });
+const S9 = (f: number) => dolly([5.2, 2.2, 5.6], [-2.4, 1.1, 0.5], pushK(f, 1345, 0.0006), { fov: 42, roll: 0.02 });
 // 10 night: up at the torn tank wall
 const S10 = (f: number) => dolly([TE + 7, 1.0, 5.0], [TX + 4, 5.5, 0], pushK(f, 1495, 0.004), { fov: 46, roll: -0.04 });
 // 11 the court: wide on the room, then close on the judge and the gavel
-const S11a = (f: number) => dolly(Ct(-1.4, 1.8, -5.0), Ct(-0.4, 1.5, 1.0), pushK(f, 1545, 0.0025), { fov: 50 });
+const S11a = (f: number) => dolly(Ct(-1.4, 1.8, -5.0), Ct(0.12, 1.5, 1.0), pushK(f, 1545, 0.0008), { fov: 50 });
 const S11b = (f: number) => dolly(Ct(-0.4, 1.9, -1.4), Ct(1.4, 2.1, 2.4), pushK(f, 1640, 0.003), { fov: 42, roll: -0.03 });
 // 12 aerial: rise high over the drowned North End
 const S12 = (f: number): Shot => { const s = glide((f - 1745) / 190); return { pos: [lerp(34, 48, s), lerp(8, 22, s), lerp(1.5, 1.0, s)], look: [-10, 1, 0], fov: 50 }; };
 // 13 summer, today: the kid and her mother breathe in; crane up over the roofs into the sky
-const S13a = (f: number) => dolly([5.6, 1.3, 2.9], [2.5, 1.15, 0.3], pushK(f, 1935, 0.002), { fov: 40 });
-const S13b = (f: number): Shot => { const s = glide((f - 2005) / 80); return { pos: [lerp(5.6, 40, s), lerp(1.4, 24, s), lerp(2.9, 2, s)], look: [lerp(2.5, -10, s), lerp(1.15, 2, s), lerp(0.3, 0, s)], fov: lerp(40, 50, s), roll: 0 }; };
+const S13a = (f: number) => dolly([7.4, 1.5, 4.2], [2.0, 1.3, -0.2], pushK(f, 1935, 0.0012), { fov: 40 });
+const S13b = (f: number): Shot => { const s = glide((f - 2005) / 80); return { pos: [lerp(6.9, 40, s), lerp(1.5, 24, s), lerp(3.9, 2, s)], look: [lerp(2.0, -10, s), lerp(1.3, 2, s), lerp(-0.2, 0, s)], fov: lerp(40, 50, s), roll: 0 }; };
 
 const CAMS: Record<number, Key[]> = {
   1: [{ f: 0, s: S1 }], 2: [{ f: 149, s: S2 }], 3: [{ f: 250, s: S3a }], 4: [{ f: 440, s: S4 }], 5: [{ f: 690, s: S5 }],

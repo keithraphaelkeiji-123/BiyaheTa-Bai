@@ -351,7 +351,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       for (let k = 0; k < 5; k++) { const x = -4 + 2.4 * k; card(out, `fl${ph(20 + k)}`, 300, 400, flames(ph(20 + k)), [x, 1.6 + 2 * (k % 2), -STREET_W + 0.05], 1.0, 1.3, { yaw: 0 }); }
       for (let k = 0; k < 4; k++) P({ i: 10 + k, o: FOLK[k], key: `folk${k}`, at: [[1.6, 2.3, 3.6, -3.3][k], 0, 3.2 + 0.5 * (k % 2)], fo: stand(k % 2 ? "shock" : "nervous") });
       horseAt(HORSE_SICK, t >= T_COLD - 0.1 && t < T_COLD + 0.5 ? "sneeze" : "sick", 1);
-      if (t >= T_COLD) { const k = pop(t, T_COLD); if (t < T_COLD + 1.0) card(out, "achoo", 500, 400, wordBurst("ACHOO!", "#ffe27a", 88), [HORSE_SICK[0] - 0.55, 2.5, HORSE_SICK[2] - 0.3], 1.3 * k, 1.04 * k, { rot: -0.1 }); }
+      if (t >= T_COLD) { const k = pop(t, T_COLD); if (t < T_COLD + 1.0) card(out, "achoo", 500, 400, wordBurst("ACHOO!", "#ffe27a", 74), [HORSE_SICK[0] - 0.55, 2.5, HORSE_SICK[2] - 0.3], 1.3 * k, 1.04 * k, { rot: -0.1 }); }
       break;
     }
     case 2: {
@@ -445,7 +445,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       const sn = t >= T_FIRE2 - 0.15;
       horseAt(St(0.3, 0, -0.1), sn ? "sneeze" : "sick", 20, 1.0);
       if (t >= T_COLD2 && !sn) { const k = pop(t, T_COLD2); card(out, "ahh", 500, 400, wordBurst("AH... AHH...", "#f4ead0", 70), St(-0.3, 2.75, -0.2), 1.2 * k, 0.96 * k); }
-      if (sn) { const k = pop(t, T_FIRE2 - 0.15); card(out, "achoo2", 500, 400, wordBurst("ACHOO!", "#ffe27a", 88), St(-0.45, 2.75, -0.2), 1.35 * k, 1.08 * k, { rot: -0.1 }); for (let j = 0; j < 4; j++) card(out, `fl${ph(140 + j)}`, 300, 400, flames(ph(140 + j)), St(1.5 - 1.15 * j, 1.35, 0.9 + 0.1 * j), 1.7 * k, 2.6 * k); void bigFire; }
+      if (sn) { const k = pop(t, T_FIRE2 - 0.15); card(out, "achoo2", 500, 400, wordBurst("ACHOO!", "#ffe27a", 74), St(-0.45, 2.75, -0.2), 1.35 * k, 1.08 * k, { rot: -0.1 }); for (let j = 0; j < 4; j++) card(out, `fl${ph(140 + j)}`, 300, 400, flames(ph(140 + j)), St(1.5 - 1.15 * j, 1.35, 0.9 + 0.1 * j), 1.7 * k, 2.6 * k); void bigFire; }
       break;
     }
   }
