@@ -206,9 +206,10 @@ export class World {
       for (const dx of [-w / 2, -w / 6, w / 6, w / 2]) bx(db, timber, x + dx - 0.09, 0, z - d / 2 - 0.03, x + dx + 0.09, hh, z - d / 2);
       for (const yy of [0.05, hh / 2, hh - 0.15]) bx(db, timber, x - w / 2, yy, z - d / 2 - 0.03, x + w / 2, yy + 0.16, z - d / 2);
       bx(db, timber, x - w / 2, 0.2, z - d / 2 - 0.03, x - w / 6, 0.36, z - d / 2 - 0.01);
+      const dq = (a: THREE.Vector3, b: THREE.Vector3, c: THREE.Vector3, d2: THREE.Vector3, m: THREE.Material) => { db.add(quad(a, b, c, d2), m); db.add(quad(d2, c, b, a), m); }; // roofs seen from both sides
       const r = col("#d0703f"), y = hh, rh = d * 0.75;
-      db.add(quad(V(x - w / 2 - 0.3, y, z - d / 2 - 0.4), V(x + w / 2 + 0.3, y, z - d / 2 - 0.4), V(x + w / 2 + 0.3, y + rh, z), V(x - w / 2 - 0.3, y + rh, z)), r);
-      db.add(quad(V(x + w / 2 + 0.3, y, z + d / 2 + 0.4), V(x - w / 2 - 0.3, y, z + d / 2 + 0.4), V(x - w / 2 - 0.3, y + rh, z), V(x + w / 2 + 0.3, y + rh, z)), r);
+      dq(V(x - w / 2 - 0.3, y, z - d / 2 - 0.4), V(x + w / 2 + 0.3, y, z - d / 2 - 0.4), V(x + w / 2 + 0.3, y + rh, z), V(x - w / 2 - 0.3, y + rh, z), r);
+      dq(V(x + w / 2 + 0.3, y, z + d / 2 + 0.4), V(x - w / 2 - 0.3, y, z + d / 2 + 0.4), V(x - w / 2 - 0.3, y + rh, z), V(x + w / 2 + 0.3, y + rh, z), r);
       db.add(tri(V(x - w / 2, y, z - d / 2), V(x - w / 2, y, z + d / 2), V(x - w / 2, y + rh, z)), col("#f2ead8")); db.add(tri(V(x + w / 2, y, z + d / 2), V(x + w / 2, y, z - d / 2), V(x + w / 2, y + rh, z)), col("#f2ead8"));
       bx(db, col("#4a2e1e"), x + w / 6 + 0.2, 0, z - d / 2 - 0.05, x + w / 6 + 1.0, 1.9, z - d / 2 - 0.02);
       for (const dx of [-w / 3, w / 3 - 0.3]) bx(db, col("#3a5a7a"), x + dx - 0.35, hh * 0.58, z - d / 2 - 0.05, x + dx + 0.35, hh * 0.58 + 0.8, z - d / 2 - 0.02);
@@ -239,7 +240,7 @@ export class World {
     bx(lb, col("#5a3a22"), -0.85, 0, 2.15, 0.85, 0.9, 3.05); bx(lb, col("#6a4428"), -0.9, 0.9, 2.1, 0.9, 0.98, 3.1); // the display plinth
     for (const dx of [-0.88, 0.88]) for (const dz of [2.12, 3.08]) bx(lb, col("#c8a040"), dx - 0.025, 0.98, dz - 0.025, dx + 0.025, 2.9, dz + 0.025); // glass case frame
     bx(lb, col("#c8a040"), -0.9, 2.9, 2.1, 0.9, 2.95, 3.1);
-    bx(lb, col("#6a4a2a"), -0.06, 0.98, 2.55, 0.06, 1.25, 2.65); // the perch
+    bx(lb, col("#6a4a2a"), -0.12, 0.98, 2.52, 0.12, 1.25, 2.68); // the perch
     bx(lb, col("#5a3a22"), 1.6, 1.7, 5.9, 4.4, 4.1, 5.98); // window frame
     bx(lb, col("#8a8a8a"), 1.5, 1.6, 5.98, 4.5, 1.7, 6.6); // outside sill
     for (let i = 0; i < 2; i++) bx(lb, col("#3a2a1a"), -4.5 + i * 7.5, 0, 0.6, -3.5 + i * 7.5, 0.45, 1.0); // benches

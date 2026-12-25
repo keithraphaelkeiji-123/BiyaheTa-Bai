@@ -333,6 +333,10 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
   const noLabel = (..._a: unknown[]) => {}; // floating labels removed (user: text must fit; references use almost none)
   const board = (key: string, t1: string, t2: string, at: V3, t0: number, w = 1.2, fill = "#f4ead0") => { if (t >= t0) { const k = pop(t, t0); card(out, key, 800, 330, sign(t1, t2, fill), at, w * k, 0.41 * w * k); } };
   const icon = (key: string, cw: number, ch: number, draw: (p: Pen) => void, at: V3, t0: number, w: number, hh2: number, rot = 0) => { if (t >= t0) { const k = pop(t, t0); card(out, key, cw, ch, draw, at, w * k, hh2 * k, { rot }); } };
+  const near = (at: V3, up: number, side: number, fwd = 0.08): V3 => {
+    const dx = cam.pos.x - at[0], dz = cam.pos.z - at[2], n = Math.hypot(dx, dz) || 1;
+    return [at[0] + (dx / n) * fwd + cam.right.x * side, at[1] + up, at[2] + (dz / n) * fwd + cam.right.z * side];
+  };
   switch (id) {
     case 1: {
       runners(cam, out, t, tau);
@@ -342,9 +346,9 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       break;
     }
     case 2: {
-      P({ i: 10, o: KIDS[0], key: "kid0", at: [5.6, 0, 0.4], scale: KID_S, fo: { mode: "stand", expr: ex(t, [0, "shock"], [5.0, "grin"], [6.8, "proud"]), prop: "handUp" } });
-      card(out, "headline", 600, 440, headline, [5.15, 1.15, 0.0], 0.62, 0.45, { rot: -0.06 });
-      for (let k = 0; k < 2; k++) P({ i: 30 + k, o: FOLK[k + 2], key: `folk${k + 2}`, at: [3.2 - 1.2 * k - 0.5 * (t - 5), 0, -2.6 + 1.2 * k], fo: { mode: "stroll", phase: q(((t * 1.5 + k * 0.4) % 1), 30), expr: k ? "neutral" : "smile", facing: -1 } });
+      P({ i: 10, o: KIDS[0], key: "kid0", at: [5.6, 0, 0.4], scale: KID_S, grab: [near([5.6, 0, 0.4], 1.2, -0.27), near([5.6, 0, 0.4], 1.2, 0.27)], fo: { mode: "stand", expr: ex(t, [0, "shock"], [5.0, "grin"], [6.8, "proud"]) } });
+      card(out, "headline", 600, 440, headline, near([5.6, 0, 0.4], 1.28 + 0.015 * Math.sin(t * 6), 0, 0.12), 0.62, 0.45, { rot: 0.05 * Math.sin(t * 3) });
+      for (let k = 0; k < 2; k++) P({ i: 30 + k, o: FOLK[k + 2], key: `folk${k + 2}`, at: k ? [4.6 - 0.4 * (t - 5), 0, -4.2] : [1.9 - 0.3 * (t - 5), 0, -1.1], fo: { mode: "stroll", phase: q(((t * 1.5 + k * 0.4) % 1), 30), expr: k ? "neutral" : "smile", facing: -1 } });
       noLabel("date", "JANUARY 15, 1919", "", [5.6, 2.15, 0.2], 6.83, 1.3, "#f4ead0");
       break;
     }
@@ -353,7 +357,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       [[-20, -3.2], [-16, 2.4], [-13, -1.0], [-18, 4.0], [-22, 1.2]].forEach(([x, z], i) => P({ i: 50 + i, o: i === 4 ? KIDS[2] : FOLK[i], key: i === 4 ? "kid2" : `folk${i}`, at: [x - (shocked ? 0 : 0.3 * (t - 8.3)), 0, z], scale: i === 4 ? KID_S : 1,
         fo: { mode: shocked ? "stand" : "stroll", phase: q(((t * 1.6 + i * 0.27) % 1), 30), expr: shocked ? "shock" : (["smile", "smile_closed", "neutral", "grin", "grin"] as Expr[])[i], facing: -1 } }));
       noLabel("gal", "2,000,000+ GALLONS", "OF MOLASSES", [TE + 4, 8.5, 3], 10.44, 7.0, "#e8c890");
-      if (tau > BURST && tau < BURST + 0.6) burstFx(out, (tau - BURST) / 0.6, [TE, 7, 0], 9);
+      if (tau > BURST && tau < BURST + 0.6) puff(out, (tau - BURST) / 0.6, [TE + 1.5, 5, 0], 9);
       noLabel("burst", "BURST!", "#ff8a6a", [TE + 6, 10.5, 3.5], 12.62, 5.0, 120, 0.1);
       break;
     }
@@ -373,11 +377,11 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     case 6: {
       const u = clamp01((tau - 33.6) / 1.2);
       if (f < 880) {
-        P({ i: 25, o: FOLK[4], key: "folk4", at: [SHED[0] + 4.5 + 3 * u, 0.5 + 1.6 * Math.sin(Math.PI * u), SHED[2] + 4.5], fo: { mode: u > 0 && u < 1 ? "fall" : "stand", expr: "shock" }, blob: u >= 1 });
+        P({ i: 25, o: FOLK[4], key: "folk4", at: [SHED[0] + 4.5 + 0.8 * u, 0.5 + 1.6 * Math.sin(Math.PI * u), SHED[2] + 4.5], fo: { mode: u > 0 && u < 1 ? "fall" : "stand", expr: "shock" }, blob: u >= 1 });
         if (tau > 34.0 && tau < 34.6) puff(out, (tau - 34.0) / 0.6, [SHED[0] + 4, 1.0, SHED[2] + 2.6], 3.5);
         noLabel("crash", "CRASH!", "#ffe27a", [SHED[0] + 3, 3.4, SHED[2] + 3.5], 27.93, 2.2, 120, -0.08);
       } else {
-        if (tau > 35.9 && tau < 36.5) burstFx(out, (tau - 35.9) / 0.6, [RAIL_X, 6.0, 0], 4);
+        if (tau > 35.9 && tau < 36.5) puff(out, (tau - 35.9) / 0.6, [RAIL_X + 2.2, 5.0, 0.6], 2.6);
         noLabel("steel", "STEEL GIRDERS!", "#d0e0ff", [RAIL_X + 4, 3.4, 2.4], 30.68, 2.0, 70, 0.08);
       }
       break;
@@ -386,16 +390,16 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       for (let k = 0; k < 4; k++) drip(out, t, [TE + 0.03, 1.9 - k * 0.3, 0.25 + k * 0.35 - 0.6], k);
       card(out, "puddle", 256, 128, (p) => p.ell(128, 64, 120, 50, "#5c2c10", 4), [TE + 0.6, 0.015, 0.2], 1.4, 0.7, { flat: true });
       const groan = t >= 39.4;
-      if (f >= 1100) P({ i: 62, o: FOLK[1], key: "folk1", at: [TE + 2.2, 0, 1.0], fo: { mode: "stand", expr: ex(t, [0, "nervous"], [37.97, "stern"], [39.4, "shock"]), prop: t >= 36.5 ? "point" : null, facing: -1 } });
-      if (f >= 1100) P({ i: 63, o: FOLK[2], key: "folk2", at: [TE + 2.9, 0, -0.4], fo: { mode: "stand", expr: ex(t, [0, "neutral"], [36.6, "nervous"], [39.4, "shock"]), facing: -1, tilt: groan ? -5 : 0 } });
+      if (f >= 1100) P({ i: 62, o: FOLK[1], key: "folk1", at: [TE + 2.2, 0, 1.0], fo: { mode: "stand", expr: ex(t, [0, "nervous"], [37.97, "stern"], [39.4, "shock"]) }, grab: t >= 39.4 ? [near([TE + 2.2, 0, 1.0], 1.25, -0.2, 0.14), near([TE + 2.2, 0, 1.0], 1.25, 0.2, 0.14)] : [near([TE + 2.2, 0, 1.0], 1.0, -0.55)] });
+      if (f >= 1100) P({ i: 63, o: FOLK[2], key: "folk2", at: [TE + 2.5, 0, 0.2], fo: { mode: "stand", expr: ex(t, [0, "neutral"], [36.6, "nervous"], [39.4, "shock"]), facing: -1, tilt: groan ? -5 : 0 } });
       noLabel("before", "BEFORE THE DISASTER...", "", [TE + 0.12, 1.9, 0.55], 35.07, 0.55, "#f4ead0");
       noLabel("leak", "LEAKING!", "#e8a05a", [TE + 1.2, 2.6, 1.2], 37.97, 1.0, 100, -0.08);
-      if (groan) { const k = pop(t, 39.4); card(out, `groan${ph(t, 8)}`, 500, 400, wordBurst("GROOAAN...", "#c8b8a8", 70), [TE + 0.6 + 0.04 * (ph(t, 8) ? 1 : -1), 3.9, -0.6], 1.9 * k, 1.5 * k, { rot: ph(t, 8) ? 0.04 : -0.04 }); }
+      if (groan) { const k = pop(t, 39.4); card(out, `groan${ph(t, 8)}`, 500, 400, wordBurst("GROOAAN...", "#c8b8a8", 70), [TE + 0.6 + 0.04 * (ph(t, 8) ? 1 : -1), 3.9, -0.1], 1.6 * k, 1.28 * k, { rot: ph(t, 8) ? 0.04 : -0.04 }); }
       break;
     }
     case 8: {
       if (f < 1300) {
-        P({ i: 1, o: BOSS, key: "boss", at: [LADDER[0] + 0.6, 1.9, LADDER[2] + 0.35], blob: false, fo: { mode: "stand", expr: ex(t, [0, "nervous"], [41.2, "smile"], [42.0, "whistle"]), prop: "brushUp" } });
+        P({ i: 1, o: BOSS, key: "boss", at: [LADDER[0] + 0.42, 1.92, LADDER[2] + 0.06], blob: false, fo: { mode: "stand", expr: ex(t, [0, "nervous"], [41.2, "smile"], [42.0, "whistle"]), prop: "brushUp" } });
         for (let k = 0; k < 2; k++) drip(out, t, [TE + 0.05, 3.2 - k * 0.6, LADDER[2] + 0.4 + k * 0.3], k);
       } else noLabel("brown", "PAINT IT BROWN!", "#c08040", [TE + 10, 8, 3], 43.3, 9.0, 70, -0.06);
       break;
@@ -415,7 +419,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       const bang = (t > 52.95 && t < 53.2) || (t > 57.3 && t < 57.55);
       P({ i: 71, o: JUDGE, key: "judge", at: h(COURT, 1.6, 0.8, 2.75), blob: false, fo: { mode: "stand", expr: ex(t, [0, "neutral"], [52.5, "stern"]), prop: bang ? "gavelDown" : "gavelUp", facing: -1 } });
       noLabel("years", "YEARS LATER...", "", h(COURT, -0.4, 3.0, 1.6), 51.17, 1.5, "#f4ead0");
-      if (t >= 53.02 && t < 54.7) { const k = pop(t, 53.02); card(out, "resp", 900, 300, stampMark("RESPONSIBLE"), h(COURT, 0.15, 2.45, 1.6), 1.0 * k, 0.33 * k, { rot: -0.08 }); }
+      if (t >= 53.02 && t < 54.7) { const k = pop(t, 53.02); card(out, "resp", 900, 300, (p) => { p.poly([[16, 16], [884, 16], [884, 284], [16, 284]], "#f4ead0", 8); stampMark("RESPONSIBLE")(p); }, h(COURT, 0.15, 2.45, 1.6), 1.0 * k, 0.33 * k, { rot: -0.08 }); }
       noLabel("thin", "WALLS TOO THIN", "", h(COURT, 1.5, 3.0, 2.2), 54.79, 1.0, "#ffd0c8");
       noLabel("test", "NEVER TESTED", "", h(COURT, 1.5, 2.5, 2.2), 56.27, 1.0, "#ffe8c0");
       break;

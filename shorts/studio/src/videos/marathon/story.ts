@@ -126,7 +126,7 @@ const S2 = (f: number) => dolly(St(1.2, 0.95, -2.7), St(0, 1.65, 1.2), pushK(f, 
 const S3 = (f: number) => { const t = f / FPS, x = packX(t);
   return crane(f, 200, 130, Rd(x - 18, 16, -20), Rd(x - 4, 0, 2), Rd(x - 8, 4.2, -8.5), Rd(x - 2, 0.8, 0.5), 54, 50); };
 // 4 low side track at hip height; a car roars through the foreground and the dust swallows the runners
-const S4 = (f: number) => { const t = f / FPS, x = packX(t); return { pos: Rd(x + 1.6, 2.7, -6.6), look: Rd(x + 0.2, 1.25, 0.9), fov: 46, roll: 0.02 } as Shot; };
+const S4 = (f: number) => { const t = f / FPS, x = packX(t); return { pos: Rd(x + 1.45, 2.5, -5.6), look: Rd(x + 0.2, 1.2, 0.9), fov: 51, roll: 0.02 } as Shot; };
 // 5 Sullivan by the road: low angle, push in to his face
 const S5 = (f: number) => dolly(Rd(61.0, 1.15, -4.2), Rd(60.0, 1.6, -2.4), pushK(f, 428, 0.004), { fov: 46, roll: -0.03 });
 // 6 the water station: close on the runner drinking, then crane up and back down the long empty road

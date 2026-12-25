@@ -302,13 +302,15 @@ const oldMap = (n: number, port: boolean) => (p: Pen) => {
   p.stroke([[560, 24], [620, 180], [700, 300], [820, 380], [970, 420]], 8, "#5a7a98");
   p.stroke([[700, 300], [600, 380], [470, 420], [300, 520], [120, 560]], 14, "#8ab8d8"); // the river
   p.dot(640, 340, 18, "#3a2410"); label(p, "TOLEDO", 640, 290, 46, "#3a2410", "sans-serif", 300);
-  label(p, "MICHIGAN", 300, 140, 64, "#2a4680", "sans-serif", 420); label(p, "OHIO", 300, 610, 64, "#a8282e", "sans-serif", 360);
+  label(p, "MICHIGAN", 300, 140, 64, "#2a4680", "sans-serif", 420); label(p, "OHIO", 540, 600, 64, "#a8282e", "sans-serif", 360);
   const dash = (y0: number, y1: number, c: string) => { p.g.save(); p.g.setLineDash([34, 22]); p.stroke([[40, y0], [900, y1]], 14, c); p.g.restore(); };
   if (n >= 1) { dash(300, 250, "#c8323a"); p.poly([[60, 225], [210, 225], [210, 285], [60, 285]], "#ffd0c8", 6); label(p, "MAP 1", 135, 256, 40, INKC, "sans-serif", 140); }
   if (n >= 2) { dash(440, 400, "#2a5aa8"); p.poly([[60, 455], [210, 455], [210, 515], [60, 515]], "#d0e0ff", 6); label(p, "MAP 2", 135, 486, 40, INKC, "sans-serif", 140); }
   if (port) { p.poly([[700, 380], [800, 380], [780, 412], [718, 412]], "#8a5a3a", 6); p.stroke([[750, 380], [750, 300]], 6); p.poly([[754, 304], [754, 372], [800, 372]], "#fbf6ea", 5); }
-  p.ell(900, 600, 46, 46, null, 6); p.stroke([[900, 560], [900, 640]], 5); p.stroke([[860, 600], [940, 600]], 5); label(p, "N", 900, 540, 34);
+  p.ell(890, 150, 46, 46, null, 6); p.stroke([[890, 110], [890, 190]], 5); p.stroke([[850, 150], [930, 150]], 5); label(p, "N", 890, 86, 34);
 };
+/** the little gold cup Ohio went home with, 300 x 360 */
+const trophy = (p: Pen) => { p.stroke([[80, 70], [30, 70], [40, 140], [100, 170]], 14, "#c8922a"); p.stroke([[220, 70], [270, 70], [260, 140], [200, 170]], 14, "#c8922a"); p.poly([[70, 30], [230, 30], [210, 170], [165, 215], [135, 215], [90, 170]], "#ffcf4a", 12); p.poly([[138, 215], [162, 215], [168, 280], [132, 280]], "#e0a830", 10); p.poly([[80, 280], [220, 280], [230, 340], [70, 340]], "#6a4028", 12); };
 /** a white painted stripe, 64 x 512 (flat on the ground) */
 const paintStripe = (p: Pen) => { p.g.fillStyle = "#f8f6ee"; p.g.fillRect(8, 0, 48, 512); p.g.fillStyle = "rgba(200,196,186,0.8)"; for (let y = 10; y < 512; y += 46) p.g.fillRect(10, y, 18, 10); };
 /** a hanging name tag, 700 x 220 */
@@ -375,6 +377,10 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       card(out, "flake", 64, 64, flake, [x, y, z], 0.05 + 0.03 * w2, 0.05 + 0.03 * w2, { soft: true });
     }
   };
+  const near = (at: V3, up: number, side: number, fwd = 0.08): V3 => {
+    const dx = cam.pos.x - at[0], dz = cam.pos.z - at[2], n = Math.hypot(dx, dz) || 1;
+    return [at[0] + (dx / n) * fwd + cam.right.x * side, at[1] + up, at[2] + (dz / n) * fwd + cam.right.z * side];
+  };
   switch (id) {
     case 1: {
       // the border: Ohio's men (screen left) and Michigan's militia (screen right) face off across the mud
@@ -385,10 +391,10 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     case 2: {
       // the hall: the board with the two old maps, an Ohio man and a Michigan man each pointing at the port
       const n = t >= ST.T_PLACES ? 2 : t >= ST.T_TWO ? 1 : 0, port = t >= ST.T_PORT;
-      icon(`map${n}${port}`, 1000, 700, oldMap(n, port), Hl(0, 2.75, 5.8), 5.2, 3.6, 2.52, 0, { yaw: Math.PI });
+      icon(`map${n}${port}`, 1000, 700, oldMap(n, port), Hl(0, 3.1, 5.8), 5.2, 3.6, 2.52, 0, { yaw: Math.PI });
       const both = t >= ST.T_BOTH;
-      P({ i: 30, o: OHIO(1), key: "ohB", at: Hl(0.92, 0.02, 3.0), fo: stand(ex(t, [0, "stern"], [ST.T_BOTH, "grin"]), both ? { prop: "point" } : {}) });
-      P({ i: 31, o: MICH, key: "miB", at: Hl(-0.9, 0.02, 3.0), fo: stand(ex(t, [0, "stern"], [ST.T_BOTH, "grin"]), both ? { prop: "point" } : {}) });
+      P({ i: 30, o: OHIO(1), key: "ohB", at: Hl(1.0, 0.02, 3.0), grab: t >= ST.T_TWO ? [near(Hl(1.0, 0.02, 3.0), both ? 1.62 : 1.5, both ? 0.52 : 0.46)] : undefined, fo: stand(ex(t, [0, "stern"], [ST.T_BOTH, "grin"])) });
+      P({ i: 31, o: MICH, key: "miB", at: Hl(-1.0, 0.02, 3.0), grab: t >= ST.T_PLACES ? [near(Hl(-1.0, 0.02, 3.0), both ? 1.72 : 1.5, both ? -0.42 : -0.46)] : undefined, fo: stand(ex(t, [0, "stern"], [ST.T_BOTH, "grin"])) });
       break;
     }
     case 3: {
@@ -407,8 +413,10 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       // Ohio's surveyors paint a new line up the strip; Michigan fires warning shots, then marches them off
       const pk = paintK(t), shot = t >= ST.T_FIRED;
       if (pk > 0) card(out, `line${Math.round(pk * 20)}`, 64, 512, paintStripe, [-1.7, 0.03, 4 * pk / 2], 0.22, Math.max(0.05, 4 * pk), { flat: true });
-      P({ i: 50, o: OHIO(2), key: "sv0", at: [-1.45, 0.02, 4 * pk + 0.2], fo: shot ? stand(ex(t, [0, "shock"], [ST.T_ARREST, "pained"])) : { mode: "stroll", phase: (t * 1.4) % 1, lift: 30, expr: "whistle", prop: "brushUp" } });
-      P({ i: 51, o: OHIO(0), key: "sv1", at: [-0.3, 0.02, 3.2], fo: stand(ex(t, [0, "proud"], [ST.T_FIRED, "shock"], [ST.T_ARREST, "sad"]), shot ? {} : { prop: "paperUp" }) });
+      const sv: V3 = [-1.45, 0.02, 4 * pk + 0.2], bob = shot ? 0 : 0.04 * Math.sin(t * 7);
+      if (t < ST.T_ARREST) card(out, "pole", 120, 900, (p) => { p.stroke([[60, 10], [60, 820]], 16, "#c89a5a"); p.poly([[14, 810], [106, 810], [106, 890], [14, 890]], "#f8f6ee", 10); }, near(sv, 0.55 + bob * 0.3, 0.42 + bob, 0.14), 0.15, 1.1, { rot: 0.1 });
+      P({ i: 50, o: OHIO(2), key: "sv0", at: sv, grab: t < ST.T_ARREST ? [near(sv, 0.95 + bob * 0.3, 0.38 + bob)] : [near(sv, 1.75, -0.4), near(sv, 1.75, 0.4)], fo: shot ? stand(ex(t, [0, "shock"], [ST.T_ARREST, "pained"])) : { mode: "stroll", phase: (t * 1.4) % 1, lift: 30, expr: "whistle" } });
+      P({ i: 51, o: OHIO(0), key: "sv1", at: [-0.3, 0.02, 3.2], fo: stand(ex(t, [0, "proud"], [ST.T_FIRED, "shock"], [ST.T_ARREST, "sad"]), shot ? {} : { prop: "paperUp" }), grab: t >= ST.T_ARREST ? [near([-0.3, 0.02, 3.2], 1.75, -0.4), near([-0.3, 0.02, 3.2], 1.75, 0.4)] : undefined });
       for (let k = 0; k < 3; k++) P({ i: 52 + k, o: MILI(k), key: `ms${k}`, at: [-2.9 - 0.5 * k, 0.02, 4.2 + 0.6 * k], fo: stand(ex(t, [0, "stern"], [ST.T_FIRED, "grin"], [ST.T_ARREST, "proud"])) });
       for (const [k, t0] of [[0, ST.T_FIRED], [1, ST.T_SHOTS]] as const) {
         if (!k && t < t0 + 0.9) burst(`bang${k}`, "BANG!", "#ffe27a", [-2.0 - 0.5 * k, 2.4 + 0.3 * k, 3.6], t0, 1.0, 120, k ? 0.1 : -0.1);
@@ -445,15 +453,16 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     case 7: {
       // the north: the Michigan man in the snow with his rosette; the newspaper's verdict
       snow();
-      P({ i: 80, o: MICH_N, key: "miN", at: No(0, 0.02, 2.8), fo: stand(ex(t, [0, "nervous"], [ST.T_PEN, "tired"], [ST.T_SNOWS, "sad"])) });
+      const mn = No(0, 0.02, 2.8), nw = t >= ST.T_PAPER;
+      P({ i: 80, o: MICH_N, key: "miN", at: mn, grab: nw ? [near(mn, 1.15, -0.34)] : undefined, fo: stand(ex(t, [0, "nervous"], [ST.T_PEN, "tired"], [ST.T_SNOWS, "sad"])) });
       icon("ros", 400, 520, rosette, No(0.05, 1.05, 2.7), ST.T_PRIZE, 0.36, 0.47);
       board("up", "UPPER PENINSULA", "", No(0, 3.0, 4.0), ST.T_UPPER, 1.8, "#d0e0ff");
-      icon(`news${t >= ST.T_SNOWS}`, 800, 640, paper(t >= ST.T_SNOWS), No(0.7, 2.0, 2.3), ST.T_PAPER, 1.0, 0.8, 0.06);
+      icon(`news${t >= ST.T_SNOWS}`, 800, 640, paper(t >= ST.T_SNOWS), near(mn, 1.32, -0.62, 0.16), ST.T_PAPER, 0.8, 0.64, 0.06);
       break;
     }
     case 8: {
       // the vote: insulted, NO... three months later, YES
-      for (let k = 0; k < 4; k++) P({ i: 90 + k, o: k === 1 ? MICH : { ...MICH, jacket: ["#3a4a7a", "#2f4f8a", "#4a5a8a", "#34568f"][k], hat: k % 2 ? "tophat" : "hair", hair: "#5a3a22" }, key: `dl${k}`, at: Hl(-1.5 + 1.0 * k, 0.02, 2.6 + 0.3 * (k % 2)), fo: stand(ex(t, [0, "stern"], [ST.T_INSULT, k === 1 ? "shock" : "stern"], [ST.T_THREE, "tired"], [ST.T_YES, k === 1 ? "sad" : "relief"])) });
+      for (let k = 0; k < 4; k++) P({ i: 90 + k, o: k === 1 ? MICH : { ...MICH, jacket: ["#3a4a7a", "#2f4f8a", "#4a5a8a", "#34568f"][k], hat: k % 2 ? "tophat" : "hair", hair: "#5a3a22" }, key: `dl${k}`, at: Hl(-1.02 + 0.68 * k, 0.02, 2.6 + 0.3 * (k % 2)), grab: t >= ST.T_YES || (t >= ST.T_NO && t < ST.T_THREE) ? [near(Hl(-1.02 + 0.68 * k, 0.02, 2.6 + 0.3 * (k % 2)), 1.95 + 0.06 * Math.sin(t * 9 + k), 0.24)] : undefined, fo: stand(ex(t, [0, "stern"], [ST.T_INSULT, k === 1 ? "shock" : "stern"], [ST.T_THREE, "tired"], [ST.T_YES, k === 1 ? "sad" : "relief"])) });
       if (t >= ST.T_NO && t < ST.T_THREE) { const k = pop(t, ST.T_NO); card(out, "no", 900, 300, stampMark("NO!"), Hl(0, 2.6, 3.4), 1.3 * k, 0.43 * k, { rot: -0.1 }); }
       if (t < ST.T_YES) board("3mo", "3 MONTHS LATER...", "", Hl(0, 3.2, 3.6), ST.T_THREE, 1.6, "#f4ead0");
       if (t >= ST.T_YES) { const k = pop(t, ST.T_YES); card(out, "yes", 900, 300, stampMark("YES", "#2a8a3a"), Hl(0, 2.6, 3.4), 1.3 * k, 0.43 * k, { rot: 0.08 }); }
@@ -471,7 +480,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     }
     case 10: {
       // night: the Michigan man hugs his little Toledo while the big prize glows behind him
-      P({ i: 110, o: MICH, key: "miH", at: Hl(0, 0.02, 2.6), fo: stand(ex(t, [0, "teary"], [ST.T_HARD, "cry"]), { prop: "hug" }) });
+      P({ i: 110, o: MICH, key: "miH", at: Hl(0, 0.02, 2.6), grab: [near(Hl(0, 0.02, 2.6), 0.98, -0.2, 0.2), near(Hl(0, 0.02, 2.6), 0.98, 0.2, 0.2)], fo: stand(ex(t, [0, "teary"], [ST.T_HARD, "cry"])) });
       card(out, "tokH", 500, 400, toledoToken, Hl(0, 1.0, 2.45), 0.42, 0.34);
       icon("bigP", 800, 330, sign("UPPER PENINSULA", "COPPER + IRON", "#ffe8c0"), Hl(0, 3.0, 4.4), 51.3, 1.7, 0.7);
       break;
@@ -481,7 +490,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       const tilt = t < ST.T_HURTS ? 0 : smooth((t - ST.T_HURTS) / 0.5) - 0.15 * Math.sin((t - ST.T_HURTS) * 8) * Math.exp(-(t - ST.T_HURTS) * 3);
       card(out, `bal${Math.round(tilt * 30)}`, 1000, 760, balance(tilt), Hl(-0.3, 1.05, 3.0), 1.7, 1.29);
       if (t >= ST.T_LOSS - 0.2) { const k = pop(t, ST.T_LOSS - 0.2); card(out, "la", 1000, 420, scroll("LOSS", "AVERSION"), Hl(0, 2.55, 3.1), 1.7 * k, 0.71 * k); }
-      P({ i: 111, o: MICH, key: "miL", at: Hl(0.84, 0.02, 2.6), fo: stand(ex(t, [0, "sad"], [ST.T_HURTS, "pained"])) });
+      P({ i: 111, o: MICH, key: "miL", at: Hl(0.8, 0.02, 2.6), fo: stand(ex(t, [0, "sad"], [ST.T_HURTS, "pained"])) });
       break;
     }
     case 12: {
@@ -489,7 +498,9 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       snow(20);
       icon("cuBig", 600, 400, ore("copper", 12), No(0, 0.62, 5.0), 0, 2.2, 1.47);
       P({ i: 120, o: MICH_N, key: "miW", at: No(-0.1, 0.9, 5.0), fo: stand(ex(t, [0, "smile"], [ST.T_MICHW, "grin"], [ST.T_LOTTERY, "laugh"])) });
-      P({ i: 121, o: OHIO_D, key: "ohW", at: No(0.85, 0.02, 3.6), fo: stand(ex(t, [0, "proud"], [ST.T_MICHW, "neutral"], [ST.T_LOTTERY, "shock"]), { prop: "cup" }) });
+      const ow = No(0.68, 0.02, 3.6);
+      P({ i: 121, o: OHIO_D, key: "ohW", at: ow, grab: [near(ow, 0.98, -0.12, 0.2), near(ow, 0.98, 0.12, 0.2)], fo: stand(ex(t, [0, "proud"], [ST.T_MICHW, "neutral"], [ST.T_LOTTERY, "shock"])) });
+      card(out, "trophy", 300, 360, trophy, near(ow, 1.08, 0, 0.14), 0.32, 0.38);
       burst("jack", "JACKPOT!", "#ffe27a", No(-0.7, 2.2, 4.6), ST.T_LOTTERY, 1.0, 100, -0.08);
       if (t >= ST.T_LOTTERY) for (let k = 0; k < 3; k++) card(out, `coin${k}${ph(8, k)}`, 300, 200, coins(ph(8, k) + k), No([-0.95, 0.75, -1.15][k], 1.5 + 0.35 * k + 0.4 * ((t * 1.5 + k * 0.3) % 1), 4.4), 0.45, 0.3);
       break;

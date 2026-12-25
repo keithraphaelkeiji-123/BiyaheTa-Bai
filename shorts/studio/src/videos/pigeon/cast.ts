@@ -512,7 +512,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       // last light: the pilot pigeon on the nose cone gazes out the window... then turns and winks
       veh("cone", "#8a9098", Lb(2.6, 0.92, 2.3), Math.PI / 3);
       const turned = t > T_MISSED - 0.2;
-      bird("pilot", Lb(2.6, 1.92, 2.35), 0.34, { pilot: true, pose: turned ? "up" : "tilt", eye: t > T_EITHER ? (t < T_EITHER + 0.8 ? "wink" : "open") : "half" }, !turned);
+      bird("pilot", Lb(2.6, 1.85, 2.35), 0.34 * (1 + 0.012 * Math.sin(t * 5)), { pilot: true, pose: turned ? "up" : "tilt", eye: t > T_EITHER ? (t < T_EITHER + 0.8 ? "wink" : "open") : "half" }, !turned);
       rays([0, 4.25], Lb(0, 0, 5.4), 4.6);
       break;
     }

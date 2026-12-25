@@ -135,7 +135,7 @@ const S6 = (f: number) => { const x = peruX(T(f)); return { pos: Ga(x + 1.9, 0.7
 // 7 over his shoulder: the painting goes under the smock; the camera follows him to the door
 const S7 = (f: number) => run([
   { f: 512, s: (g) => { const k = glide((g - 512) / 40); return { pos: Ga(0.6 - 0.35 * k, 1.6 - 0.08 * k, 4.2 + 0.7 * k), look: Ga(-0.75, 1.35 - 0.05 * k, 6.2), fov: 44 - 3 * k, roll: 0.02 - 0.03 * k }; } },
-  { f: F(T_WALKED) - 4, dur: 30, s: (g) => { const p = outP(T(g)); return { pos: Ga(1.6, 1.7, 2.4), look: [p[0], 1.3, p[2]], fov: 46, roll: 0.0 }; } }], f);
+  { f: F(T_WALKED) - 4, dur: 14, s: (g) => { const p = outP(T(g)); return { pos: Ga(1.6, 1.7, 2.4), look: [p[0], 1.3, p[2]], fov: 46, roll: 0.0 }; } }], f);
 // 8 the copyist with his easel walks in whistling; we glide with him
 const S8 = (f: number) => crane(f, 594, 70, Ga(-4.6, 1.5, 0.6), Ga(-3.0, 1.5, 4.0), Ga(-2.6, 1.6, 2.2), Ga(-0.8, 1.55, 5.0), 48, 44);
 // 9 his face from the wall, then whip to the four iron hooks
@@ -147,7 +147,7 @@ const S10 = (f: number) => crane(f, 726, 58, Po(-2.8, 1.3, -3.0), Po(0.4, 1.35, 
 // 11 low on the young painter under the lamp, the detective jabbing a finger; push to a close-up on "Picasso"
 const S11 = (f: number) => run([
   { f: 784, s: (g) => dolly(Po(0.9, 1.0, -2.9), Po(0.05, 1.25, -0.1), pushK(g, 784, 0.001), { fov: 60, roll: 0.03 }) },
-  { f: F(T_PICASSO) - 20, dur: 18, s: () => ({ pos: Po(0.4, 1.2, -1.75), look: Po(0.2, 1.12, -0.3), fov: 46, roll: -0.02 }) }], f);
+  { f: F(T_PICASSO) - 20, dur: 18, s: () => ({ pos: Po(0.35, 1.4, -2.0), look: Po(0.08, 1.36, -0.4), fov: 46, roll: -0.02 }) }], f);
 // 12 high behind the crowd: the gates open and Paris pours in
 const S12 = (f: number) => crane(f, 900, 68, Pr(5.5, 6.5, -9), Pr(0, 2.0, 18), Pr(3.2, 4.4, -2), Pr(0, 2.4, 19), 54, 50);
 // 13 from the wall: the crowd stares at us; then high behind them to the empty wall
@@ -178,9 +178,9 @@ const S23 = (f: number) => run([
   { f: 1712, s: (g) => dolly(Ga(0, 1.72, 4.2), MONA, pushK(g, 1712, 0.003), { fov: 40, roll: 0 }) },
   { f: F(T_CELEB) - 25, dur: 22, s: () => ({ pos: Ga(-1.9, 1.5, 2.2), look: Ga(0.2, 1.6, 6.6), fov: 50, roll: 0.04 }) }], f);
 // 24 1914: she comes home through the gate, the crowd cheering; low track
-const S24 = (f: number) => crane(f, 1824, 86, Pr(0.7, 1.3, 2.4), Pr(0, 1.6, 12), Pr(0.5, 1.7, 5.2), Pr(0, 2.0, 17), 50, 46, 0.02);
+const S24 = (f: number) => crane(f, 1824, 86, Pr(0.7, 1.3, 2.4), Pr(0, 1.6, 12), Pr(0.1, 1.7, 5.2), Pr(0, 2.0, 17), 50, 46, 0.02);
 // 25 today: behind the crowd and its phones, rising up and back to the tiny painting
-const S25 = (f: number) => crane(f, 1910, 100, Ga(0.2, 3.0, 1.0), MONA, Ga(0, 4.6, -3.0), Ga(0, 1.6, 6.6), 46, 52);
+const S25 = (f: number) => crane(f, 1910, 100, Ga(0.2, 3.3, -0.4), MONA, Ga(0, 4.6, -3.0), Ga(0, 1.6, 6.6), 46, 52);
 
 const CAMS: Record<number, Key[]> = Object.fromEntries([S1, S2, S3, S4, S5, S6, S7, S8, S9, S10, S11, S12, S13, S14, S15, S16, S17, S18, S19, S20, S21, S22, S23, S24, S25].map((S, i) => [i + 1, [{ f: SHOTS[i].a, s: S }]]));
 const KICKS: [number, number][] = [[T_STOLE, 0.4], [T_CLOSED, 0.3], [T_FOUND + 0.1, 0.5], [T_ARRESTED, 0.6], [T_PICASSO, 0.4], [T_REOPENED, 0.4],

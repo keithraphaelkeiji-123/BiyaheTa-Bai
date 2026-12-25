@@ -106,11 +106,11 @@ const [SX, , SZ] = SUB;
 // 1 hook: low on the black water, push toward the submarine; the sailors lower the dead man over the side
 const S1 = (f: number) => dolly([SX - 4.0, 0.5, SZ - 8.5], [SX - 1.2, 1.4, SZ - 1.2], pushK(f, 0, 0.003), { fov: 50, roll: 0.03 });
 // 2 over the shoulder of the planner at the wall map; then close on his worried face
-const S2a = (f: number) => dolly(Of(-1.4, 1.9, 0.6), Of(-1.8, 3.0, 5.8), pushK(f, 162, 0.002), { fov: 48 });
+const S2a = (f: number) => dolly(Of(-1.4, 1.9, 0.6), Of(-1.7, 2.8, 5.8), pushK(f, 162, 0.001), { fov: 48 });
 const S2b = (f: number) => dolly(Of(-0.9, 1.75, 2.9), Of(-0.45, 1.65, 4.6), pushK(f, 290, 0.003), { fov: 40, roll: -0.02 });
 // 3 the morgue: low angle up past the table, then close on the file and the uniform
-const S3a = (f: number) => crane(f, 340, 120, Lb(0.9, 0.75, -0.6), Lb(0, 1.45, 2.8), Lb(0.6, 1.25, 0.2), Lb(-0.1, 1.35, 2.8), 52, 48);
-const S3b = (f: number) => dolly(Lb(0.1, 1.75, 0.1), Lb(-0.2, 1.35, 2.7), pushK(f, 470, 0.0012), { fov: 46, roll: 0.03 });
+const S3a = (f: number) => crane(f, 340, 120, Lb(0.9, 0.75, -0.6), Lb(0, 1.45, 2.8), Lb(0.6, 1.25, 0.2), Lb(0.06, 1.35, 2.8), 52, 50);
+const S3b = (f: number) => dolly(Lb(0.1, 1.75, 0.1), Lb(-0.02, 1.4, 2.7), pushK(f, 470, 0.0008), { fov: 52, roll: 0.03 });
 // 4 top-down on the desk: the pocket litter lands piece by piece
 const S4 = (f: number) => { const u = glide((f - 540) / 180); return { pos: Of(0.1 - 0.2 * u, 3.25 - 0.2 * u, 2.6), look: Of(0, 0.86, 3.2), fov: 44, roll: 0.15 * (1 - u) } as Shot; };
 // 5 close on the chained briefcase; the fake letter rises into frame
@@ -128,7 +128,7 @@ const S10 = (f: number) => crane(f, 1275, 80, [-5, 3.4, -3], [3, 0.9, 10], [-3.5
 // 11 London: close on the telegram in the planner's hand
 const S11 = (f: number) => dolly(Of(0.4, 1.6, 1.8), Of(0.0, 1.42, 4.0), pushK(f, 1355, 0.0015), { fov: 44 });
 // 12 the general, close: he believed what he expected
-const S12 = (f: number) => dolly(Of(-0.4, 1.75, 2.0), Of(-0.2, 1.5, 4.3), pushK(f, 1430, 0.0016), { fov: 42, roll: 0.02 });
+const S12 = (f: number) => dolly(Of(-0.4, 1.75, 2.0), Of(-0.12, 1.72, 4.3), pushK(f, 1430, 0.0012), { fov: 52, roll: 0.02 });
 // 13 night: over the desk, the clue cards sorted into "agrees" and "doesn't"
 const S13 = (f: number) => crane(f, 1590, 225, Of(0.6, 2.15, 1.2), Of(0.08, 1.2, 3.2), Of(0.35, 1.85, 1.6), Of(0.05, 1.4, 3.3), 48, 44);
 // 14 the cemetery at sunset: low along the grave to the headstone, then crane up over the white wall

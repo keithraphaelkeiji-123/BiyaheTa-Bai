@@ -388,6 +388,8 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
   const dolfijn = (yaw = 0) => { veh("dolfijn", "#2a2a30", DOLF, yaw); flagAt("nl", [DOLF[0], DOLF[1] + 1.9 + 4.7, DOLF[2] - 12.2], 2.4, "-z", 1.1, 0.4); };
   const kettle = (hit: boolean, at: V3, yaw = 0, roll = 0) => veh(hit ? "kettleHit" : "kettle", "#4a4440", at, yaw, { roll, s: 0.85 });
   const steamOn = (at: V3) => { for (let j = 0; j < 2; j++) { const k = ((t * 0.6 + j * 0.5) % 1); card(out, `stm${Math.floor(k * 8)}`, 200, 300, steam(k), [at[0], at[1] + 0.8 + 0.45 * k, at[2]], 0.24, 0.36, { soft: true }); } };
+  /** the cook's hand over the pot: the ladle stirs on the kettle's side */
+  const stir = (at: V3, k: V3): V3[] => { const sd = (k[0] - at[0]) * cam.right.x + (k[2] - at[2]) * cam.right.z > 0 ? 1 : -1; return [near(at, 1.08 + 0.05 * Math.cos(t * 7), sd * (0.42 + 0.06 * Math.sin(t * 7)), 0.12)]; };
   const ladleAt = (at: V3, side: number) => card(out, "ladle", 120, 360, ladle, near(at, 1.0 + 0.06 * Math.sin(t * 7), side, 0.18), 0.12, 0.36, { rot: 0.4 * Math.sin(t * 3.5) });
   const ball = (t0: number, t1: number) => { if (t < t0 || t > t1) return; const b = ballAt(id, t, t0, t1); card(out, "ball", 200, 200, cannonBall, b, 0.3, 0.3);
     for (let j = 1; j <= 4; j++) { const tt = t - 0.09 * j; if (tt > t0) { const bp = ballAt(id, tt, t0, t1); card(out, `trail${j}`, 300, 300, smokeBall, bp, 0.18 + 0.07 * j, 0.18 + 0.07 * j, { soft: true }); } } };
@@ -419,8 +421,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       kettle(hit, k, hit ? -0.6 : 0, hit ? 0.25 * Math.min(1, (t - HOOK_HIT) * 6) : 0);
       if (!hit) steamOn(k);
       const cook: V3 = LL(2, t, -0.9, 1.4, -5.5);
-      P({ i: 4, o: COOK, key: "cook", at: cook, fo: stand(ex<Expr>(t, [0, "whistle"], [HOOK_HIT - 0.3, "shock"], [HOOK_HIT + 0.35, "dazed"]), { prop: "ladle", tilt: hit ? -0.12 : 0.04 * Math.sin(t * 7) }) });
-      if (!hit) ladleAt(cook, 0.22);
+      P({ i: 4, o: COOK, key: "cook", at: cook, fo: stand(ex<Expr>(t, [0, "whistle"], [HOOK_HIT - 0.3, "shock"], [HOOK_HIT + 0.35, "dazed"]), { prop: "ladle", tilt: hit ? -0.12 : 0.04 * Math.sin(t * 7) }), grab: hit ? undefined : stir(cook, k) });
       muzzle(HOOK_FIRE); ball(HOOK_FIRE, HOOK_HIT); soupBurst(k, HOOK_HIT, 2.4);
       if (t > HOOK_HIT + 0.3) card(out, "soupHat", 300, 200, (p) => { p.ell(150, 120, 120, 50, "#e0802e", 7); p.ell(60, 160, 18, 30, "#e0802e", 5); p.ell(230, 170, 14, 26, "#e0802e", 5); }, near(cook, 2.02, 0, 0.12), 0.42, 0.28);
       P({ i: 5, o: SAILOR(1), key: "sl1", at: LL(2, t, 1.0, 1.4, 2.5), fo: stand(ex<Expr>(t, [0, "smile"], [HOOK_HIT, "shock"])) });
@@ -456,12 +457,12 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     }
     case 6: {
       // close: Joseph's map; the toy ship slides from Antwerp down the river and through the chain on "open"
-      P({ i: 1, o: JOSEPH, key: "jo", at: Pa(0.1, 0, 1.35), fo: stand(ex<Expr>(t, [0, "stern"], [TT.T_OPEN - 0.2, "grin"]), { prop: "point", tilt: 0.12 }) });
       // the map path (canvas px) -> world: x = -(u / 1536 - .5) * 3.08, z = (.5 - v / 920) * 1.86
       const bz = (u: number): [number, number] => { const seg = u < 0.5 ? [[220, 520], [420, 640], [560, 360], [760, 420]] : [[760, 420], [960, 480], [1060, 300], [1260, 380]], w = u < 0.5 ? u * 2 : u * 2 - 1, m = 1 - w;
         return [m ** 3 * seg[0][0] + 3 * m * m * w * seg[1][0] + 3 * m * w * w * seg[2][0] + w ** 3 * seg[3][0], m ** 3 * seg[0][1] + 3 * m * m * w * seg[1][1] + 3 * m * w * w * seg[2][1] + w ** 3 * seg[3][1]]; };
       const u = 0.06 + 0.86 * smooth((t - 17.6) / 2.0), [cu, cv] = bz(u), [du, dv] = bz(Math.min(1, u + 0.01));
       const wx = -(cu / 1536 - 0.5) * 3.08, wz = (0.5 - cv / 920) * 1.86, yaw = Math.atan2(-(du - cu) * 3.08 / 1536, -(dv - cv) * 1.86 / 920);
+      P({ i: 1, o: JOSEPH, key: "jo", at: Pa(0.1, 0, 1.35), fo: stand(ex<Expr>(t, [0, "stern"], [TT.T_OPEN - 0.2, "grin"]), { tilt: 0.06 }), grab: [Pa(Math.max(-0.42, Math.min(0.62, wx)), 1.2, Math.max(0.35, wz + 0.1))] });
       veh("louis", "#e0b040", Pa(wx, 0.99, wz), yaw, { s: 0.03 });
       if (t > TT.T_OPEN - 0.05 && t < TT.T_OPEN + 0.4) card(out, `op${Math.round((t - TT.T_OPEN) * 20)}`, 500, 500, (p) => fxBurst(p, clamp01((t - TT.T_OPEN + 0.05) / 0.45), "#fff3b0", 10, 40, 230), Pa(-0.7, 1.05, 0.2), 0.5, 0.5);
       break;
@@ -472,7 +473,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       P({ i: 8, o: CAPT, key: "capt", at: LL(7, t, 0.4, 1.4, -7.3), fo: stand(ex<Expr>(t, [0, "grin"], [TT.T_DARING, "proud"]), { prop: t > 21.6 ? "point" : null, tilt: -0.05 }) });
       const ck = kettleAt(7, t); kettle(false, ck); steamOn(ck);
       const cook: V3 = LL(7, t, -0.9, 1.4, -5.5);
-      P({ i: 4, o: COOK, key: "cook", at: cook, fo: stand("whistle", { prop: "ladle", tilt: 0.04 * Math.sin(t * 7) }) }); ladleAt(cook, 0.22);
+      P({ i: 4, o: COOK, key: "cook", at: cook, fo: stand("whistle", { prop: "ladle", tilt: 0.04 * Math.sin(t * 7) }), grab: stir(cook, ck) });
       P({ i: 5, o: SAILOR(1), key: "sl1", at: LL(7, t, 1.1, 1.4, 4.4), fo: stand("grin", { wave: q(0.5 + 0.5 * Math.sin(t * 4), 6) }) });
       P({ i: 9, o: SAILOR(0), key: "sl0", at: LL(7, t, -1.0, 1.4, 1.8), fo: stand("smile") });
       for (let j = 0; j < 3; j++) { const k = ((t * 0.8 + j / 3) % 1); card(out, `wk${Math.floor(k * 6)}`, 300, 300, smokeBall, [x + 8.6 - 2 - 6 * k, WY + 0.15, LOUIS_Z + (j - 1) * (1.4 + 2 * k)], 1.2 + k, 0.5, { soft: true }); }
@@ -495,8 +496,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       kettle(hit, k, hit ? -0.6 : 0, hit ? 0.25 * Math.min(1, (t - HIT) * 6) : 0);
       if (!hit) steamOn(k);
       const cook: V3 = LL(9, t, -0.4, 1.4, -3.5);
-      P({ i: 4, o: COOK, key: "cook", at: cook, fo: stand(ex<Expr>(t, [0, "whistle"], [HIT - 0.5, "shock"], [HIT + 0.3, "dazed"]), { prop: "ladle", tilt: hit ? -0.14 : 0.04 * Math.sin(t * 7) }) });
-      if (!hit) ladleAt(cook, -0.22);
+      P({ i: 4, o: COOK, key: "cook", at: cook, fo: stand(ex<Expr>(t, [0, "whistle"], [HIT - 0.5, "shock"], [HIT + 0.3, "dazed"]), { prop: "ladle", tilt: hit ? -0.14 : 0.04 * Math.sin(t * 7) }), grab: hit ? undefined : stir(cook, k) });
       if (t > HIT + 0.3) card(out, "soupHat", 300, 200, (p) => { p.ell(150, 120, 120, 50, "#e0802e", 7); p.ell(60, 160, 18, 30, "#e0802e", 5); p.ell(230, 170, 14, 26, "#e0802e", 5); }, near(cook, 2.02, 0, 0.12), 0.42, 0.28);
       P({ i: 8, o: CAPT, key: "capt", at: LL(9, t, 1.2, 1.4, -1.0), fo: stand(ex<Expr>(t, [0, "neutral"], [28.6, "nervous"], [HIT, "shock"])) });
       for (let j = 0; j < 3; j++) puff(`ds${j}`, [GUNPORT[0] - 2 - 1.2 * j, GUNPORT[1] + 0.5 * j, GUNPORT[2] + 0.6 * j], t - FIRE + 0.5, 6, 3 + j);
@@ -509,6 +509,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       veh("louis", "#e0b040", [louisX(10, t), WY, LOUIS_Z], Math.PI / 2);
       const dn = smooth((t - 29.9) / 0.5), up = smooth((t - 30.5) / 0.9);
       if (dn < 1) flagAt("imp", LL(10, t, 0, 1.4 + 4.4 - 3.0 * dn, -9.3), 1.8, "-x");
+      card(out, "staff", 40, 700, (p) => p.stroke([[20, 0], [20, 700]], 14, "#6a4428"), LL(10, t, 0, 1.4 + 2.3, -9.32), 0.09, 4.8);
       if (up > 0) flagAt("white", LL(10, t, 0, 1.4 + 1.6 + 2.8 * up, -9.3), 1.5, "-x", 1.6);
       P({ i: 8, o: CAPT, key: "capt", at: LL(10, t, -0.6, 1.4, -7.4), fo: stand(ex<Expr>(t, [0, "nervous"], [TT.T_SURR, "sad"]), { wave: q(0.5 + 0.5 * Math.sin(t * 9), 4), tilt: -0.05 }) });
       P({ i: 4, o: COOK, key: "cook", at: LL(10, t, 0.9, 1.4, -5.5), fo: stand("dazed", { tilt: -0.1 }) });
@@ -535,8 +536,8 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       walker(40, IMP_D, "impd", Fd(x0 + 0.4, 0, 0), 1, 0, "grin", 1.8, "march");
       card(out, "drum", 220, 220, drum, near(Fd(x0 + 0.4, 0, 0), 0.75, 0.25, 0.2), 0.36, 0.36);
       walker(41, GENERAL, "gen", Fd(x0 - 0.6, 0, -1.6), 1, 0, "proud", 1.8, "march");
-      flagAt("imp", Fd(x0 - 1.0, 3.6, 0.7), 1.5, "-x", 1.5);
-      card(out, "pole", 40, 400, (p) => p.stroke([[20, 0], [20, 400]], 12, "#6a4428"), Fd(x0 - 1.0, 1.9, 0.7), 0.05, 3.4);
+      flagAt("imp", Fd(x0 - 1.24, 3.6, 0.62), 1.5, "-x", 1.5);
+      card(out, "pole", 40, 400, (p) => p.stroke([[20, 0], [20, 400]], 12, "#6a4428"), Fd(x0 - 1.24, 1.9, 0.62), 0.05, 3.4);
       for (let k = 0; k < 4; k++) { const a = ((t * 1.6 + k / 4) % 1); card(out, `dust${Math.floor(a * 6)}`, 300, 300, (p) => fxPuff(p, a), Fd(x0 - 2 - k * 2.4 - a, 0.2 + 0.3 * a, -0.4 + 0.6 * (k % 2)), 0.6 + a, 0.6 + a, { soft: true }); }
       break;
     }
@@ -584,7 +585,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       const k = clamp01((t - TT.T_SIGNED) / 1.2);
       card(out, `tr${Math.round(k * 12)}`, 600, 430, treaty(k), Ha(0.45, 0.815, 0.0), 0.62, 0.44, { flat: true, rot: Math.PI });
       const qx = 0.45 + 0.31 - (0.04 + 0.2 * k) * 0.62 / 0.6 * 1.0, qz = -0.12 + 0.02 * Math.sin(t * 20);
-      card(out, "quill", 80, 360, quill, Ha(qx - 0.05, 0.98, qz + 0.06), 0.07, 0.32, { rot: -0.35 });
+      card(out, "quill", 80, 360, quill, Ha(qx - 0.14, 0.89, qz + 0.06), 0.07, 0.3, { rot: -1.25 });
       card(out, "ink", 120, 120, (p) => { p.ell(60, 70, 44, 40, "#1e1e2a", 6); p.ell(60, 40, 30, 10, "#3a3a4a", 4); }, Ha(1.0, 0.86, -0.15), 0.1, 0.1);
       break;
     }
@@ -629,11 +630,11 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     case 21: {
       // golden: the envoys leave by opposite doors, both carrying a "win": a money bag and the rolled river map
       const k = clamp01((t - 56.0) / 2.6);
-      walker(101, IENVOY, "ien", Ha(-0.9 - 3.4 * k, 0, 1.4 + 0.6 * k), -1, 0, ex<Expr>(t, [0, "grin"], [TT.T_WIN, "laugh"]), 1.6);
-      walker(102, DENVOY, "den", Ha(0.9 + 4.8 * k, 0, 1.4 + 0.2 * k), 1, 0, ex<Expr>(t, [0, "grin"], [TT.T_WIN + 0.1, "laugh"]), 1.6);
-      P({ i: 100, o: FRENCH, key: "fr", at: Ha(0, 0, 1.5), fo: stand("proud", { prop: "hug" }) });
-      card(out, "bag", 300, 300, (p) => { p.ell(150, 190, 110, 100, "#c8b07a", 8); p.poly([[110, 80], [190, 80], [210, 40], [90, 40]], "#c8b07a", 7); p.g.fillStyle = "#8a6a1a"; p.g.font = "bold 110px serif"; p.g.textAlign = "center"; p.g.textBaseline = "middle"; p.g.fillText("ƒ", 150, 200); }, Ha(-0.9 - 3.4 * k - 0.1, 1.0, 1.4 + 0.6 * k + 0.35), 0.4, 0.4);
-      card(out, "roll", 300, 120, (p) => { p.poly([[10, 30], [290, 30], [290, 90], [10, 90]], "#f2e6c4", 6); p.ell(14, 60, 12, 30, "#e0d0a8", 4); p.ell(286, 60, 12, 30, "#e0d0a8", 4); p.stroke([[150, 30], [150, 90]], 8, "#c8282a"); }, Ha(0.9 + 4.8 * k + 0.35, 1.05, 1.3), 0.5, 0.2);
+      walker(101, IENVOY, "ien", Ha(-0.9 - 3.4 * k, 0, 2.25 + 0.2 * k), -1, 0, ex<Expr>(t, [0, "grin"], [TT.T_WIN, "laugh"]), 1.6);
+      walker(102, DENVOY, "den", Ha(0.9 + 4.8 * k, 0, 2.3 - 0.3 * k), 1, 0, ex<Expr>(t, [0, "grin"], [TT.T_WIN + 0.1, "laugh"]), 1.6);
+      P({ i: 100, o: FRENCH, key: "fr", at: Ha(0, 0, 2.6), fo: stand("proud", { prop: "hug" }) });
+      card(out, "bag", 300, 300, (p) => { p.ell(150, 190, 110, 100, "#c8b07a", 8); p.poly([[110, 80], [190, 80], [210, 40], [90, 40]], "#c8b07a", 7); p.g.fillStyle = "#8a6a1a"; p.g.font = "bold 110px serif"; p.g.textAlign = "center"; p.g.textBaseline = "middle"; p.g.fillText("ƒ", 150, 200); }, Ha(-0.9 - 3.4 * k - 0.1, 0.95, 2.25 + 0.2 * k + 0.3), 0.4, 0.4);
+      card(out, "roll", 300, 120, (p) => { p.poly([[10, 30], [290, 30], [290, 90], [10, 90]], "#f2e6c4", 6); p.ell(14, 60, 12, 30, "#e0d0a8", 4); p.ell(286, 60, 12, 30, "#e0d0a8", 4); p.stroke([[150, 30], [150, 90]], 8, "#c8282a"); }, Ha(0.9 + 4.8 * k + 0.25, 1.0, 2.1 - 0.3 * k), 0.5, 0.2);
       break;
     }
     case 22: {
@@ -662,13 +663,13 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       kettle(true, k, -2.27, 0.12);
       { const j = ((t * 0.4) % 1); card(out, `stm${Math.floor(j * 8)}`, 200, 300, steam(j), [k[0], k[1] + 0.72 + 0.35 * j, k[2]], 0.2, 0.3, { soft: true }); }
       card(out, "drip", 120, 160, (p) => p.ell(60, 60 + 60 * ((t * 0.8) % 1), 16, 22, "#d4782e", 4), [k[0] - 0.1, k[1] + 0.42 - 0.2 * ((t * 0.8) % 1), k[2] + 0.2], 0.05, 0.07);
-      P({ i: 4, o: { ...COOK, hat: "hair", hair: "#5a3a22" }, key: "cookh", at: LL(24, t, 0.9, 1.4, -5.6), fo: stand(ex<Expr>(t, [0, "sad"], [TT.T_SOUP2 - 0.4, "teary"]), { prop: "basket", headTilt: 0.08 }) });
+      P({ i: 4, o: { ...COOK, hat: "hair", hair: "#5a3a22" }, key: "cookh", at: LL(24, t, 0.9, 1.4, -5.6), fo: stand(ex<Expr>(t, [0, "sad"], [TT.T_SOUP2 - 0.4, "teary"]), { headTilt: 0.08 }), grab: [near(LL(24, t, 0.9, 1.4, -5.6), 1.02, -0.17, 0.1), near(LL(24, t, 0.9, 1.4, -5.6), 1.02, 0.17, 0.1)] });
       card(out, "cookcap", 300, 220, (p) => { p.ell(150, 140, 120, 60, "#f8f6ee", 8); p.ell(150, 90, 90, 70, "#f8f6ee", 8); }, near(LL(24, t, 0.9, 1.4, -5.6), 1.05, 0, 0.3), 0.36, 0.26);
       card(out, "puddle", 300, 200, (p) => { p.ell(150, 100, 140, 70, "#c8702a", 0); p.ell(110, 90, 30, 16, "#f08a2a", 0); p.ell(200, 110, 18, 18, "#6ab040", 0); }, [k[0] + 0.1, WY + 1.43, k[2] + 0.45], 0.9, 0.55, { flat: true });
       break;
     }
   }
-  void bodySide; void CARD_K; void lerp; void mix; void label; void stampMark; void thought; void TT; void DOLF;
+  void bodySide; void CARD_K; void lerp; void mix; void label; void stampMark; void thought; void TT; void DOLF; void ladleAt;
   return out;
 };
 export { FPS };

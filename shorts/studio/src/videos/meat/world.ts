@@ -201,13 +201,14 @@ export class World {
     bx(db, col("#8a6a4a"), 3.0, 0.3, 17.6, 6.0, 0.45, 19.2); for (const x of [3.2, 5.8]) bx(db, col("#6a4a2a"), x - 0.1, -0.2, 18.8, x + 0.1, 0.45, 19.0); // a little jetty
     // the Crouch farm near Olympia Springs, Kentucky (1876): a clapboard farmhouse with a porch, a red barn, a shed, the
     // soap kettle on its tripod in the yard (YARD), a woodpile, a hay rick, rail fences and rolling hills
+    const dq = (a: THREE.Vector3, b: THREE.Vector3, c: THREE.Vector3, d: THREE.Vector3, m: THREE.Material) => { db.add(quad(a, b, c, d), m); db.add(quad(d, c, b, a), m); }; // roofs seen from both sides
     const board = col("#c8a478"), boardD = col("#9a7a52");
     const house = (x: number, z: number, w: number, d: number, hh: number, chim: boolean) => {
       bx(db, board, x - w / 2, 0, z - d / 2, x + w / 2, hh, z + d / 2);
       for (let yy = 0.3; yy < hh; yy += 0.32) bx(db, boardD, x - w / 2, yy, z - d / 2 - 0.03, x + w / 2, yy + 0.04, z - d / 2); // clapboard lines
       const r = col("#6a6670"), y = hh, rh = d * 0.6;
-      db.add(quad(V(x - w / 2 - 0.3, y, z - d / 2 - 0.4), V(x + w / 2 + 0.3, y, z - d / 2 - 0.4), V(x + w / 2 + 0.3, y + rh, z), V(x - w / 2 - 0.3, y + rh, z)), r);
-      db.add(quad(V(x + w / 2 + 0.3, y, z + d / 2 + 0.4), V(x - w / 2 - 0.3, y, z + d / 2 + 0.4), V(x - w / 2 - 0.3, y + rh, z), V(x + w / 2 + 0.3, y + rh, z)), r);
+      dq(V(x - w / 2 - 0.3, y, z - d / 2 - 0.4), V(x + w / 2 + 0.3, y, z - d / 2 - 0.4), V(x + w / 2 + 0.3, y + rh, z), V(x - w / 2 - 0.3, y + rh, z), r);
+      dq(V(x + w / 2 + 0.3, y, z + d / 2 + 0.4), V(x - w / 2 - 0.3, y, z + d / 2 + 0.4), V(x - w / 2 - 0.3, y + rh, z), V(x + w / 2 + 0.3, y + rh, z), r);
       db.add(tri(V(x - w / 2, y, z - d / 2), V(x - w / 2, y, z + d / 2), V(x - w / 2, y + rh, z)), board); db.add(tri(V(x + w / 2, y, z + d / 2), V(x + w / 2, y, z - d / 2), V(x + w / 2, y + rh, z)), board);
       bx(db, col("#4a2e1e"), x + w / 6 + 0.2, 0, z - d / 2 - 0.05, x + w / 6 + 1.0, 1.9, z - d / 2 - 0.02);
       for (const dx of [-w / 3, w / 3 - 0.3]) { bx(db, col("#3a5a7a"), x + dx - 0.35, hh * 0.45, z - d / 2 - 0.05, x + dx + 0.35, hh * 0.45 + 0.8, z - d / 2 - 0.02); bx(db, col("#f4f0e4"), x + dx - 0.42, hh * 0.45 - 0.06, z - d / 2 - 0.06, x + dx + 0.42, hh * 0.45, z - d / 2 - 0.02); }
@@ -216,15 +217,15 @@ export class World {
     house(-6.5, 9, 6.0, 4.4, 3.0, true);
     // the porch: a floor, posts and a lean-to roof
     bx(db, col("#8a6a4a"), -9.5, 0, 5.6, -3.5, 0.25, 6.8); for (const x of [-9.3, -7.4, -5.6, -3.7]) bx(db, col("#6a4a2a"), x - 0.07, 0.25, 5.65, x + 0.07, 2.6, 5.79);
-    db.add(quad(V(-9.7, 2.5, 5.4), V(-3.3, 2.5, 5.4), V(-3.3, 2.95, 6.8), V(-9.7, 2.95, 6.8)), col("#5a5660"));
+    dq(V(-9.7, 2.5, 5.4), V(-3.3, 2.5, 5.4), V(-3.3, 2.95, 6.8), V(-9.7, 2.95, 6.8), col("#5a5660"));
     // the red barn
     const barnR = col("#a8382a"); bx(db, barnR, 4.0, 0, 8.0, 11.0, 4.0, 14.0);
     db.add(tri(V(4.0, 4.0, 8.0), V(11.0, 4.0, 8.0), V(7.5, 6.6, 8.0)), barnR);
-    db.add(quad(V(3.7, 4.0, 7.7), V(7.5, 6.8, 7.7), V(7.5, 6.8, 14.3), V(3.7, 4.0, 14.3)), col("#5a5660")); db.add(quad(V(7.5, 6.8, 7.7), V(11.3, 4.0, 7.7), V(11.3, 4.0, 14.3), V(7.5, 6.8, 14.3)), col("#5a5660"));
+    dq(V(3.7, 4.0, 7.7), V(7.5, 6.8, 7.7), V(7.5, 6.8, 14.3), V(3.7, 4.0, 14.3), col("#5a5660")); dq(V(7.5, 6.8, 7.7), V(11.3, 4.0, 7.7), V(11.3, 4.0, 14.3), V(7.5, 6.8, 14.3), col("#5a5660"));
     bx(db, col("#6a1e16"), 6.2, 0, 7.96, 8.8, 3.0, 8.0); for (const [x0, x1] of [[6.2, 8.8], [8.8, 6.2]]) { const g = new THREE.BoxGeometry(3.7, 0.14, 0.04).rotateZ(Math.atan2(3.0, x1 - x0)).translate(7.5, 1.5, 7.94); db.add(g, col("#f4f0e4")); }
     bx(db, col("#f4f0e4"), 6.1, 2.95, 7.94, 8.9, 3.1, 7.98);
     // the shed and the woodpile, the hay rick
-    bx(db, col("#9a7a52"), 6.0, 0, -1.0, 9.0, 2.2, 2.0); db.add(quad(V(5.8, 2.2, -1.3), V(9.2, 2.2, -1.3), V(9.2, 2.7, 2.3), V(5.8, 2.7, 2.3)), col("#5a5660"));
+    bx(db, col("#9a7a52"), 6.0, 0, -1.0, 9.0, 2.2, 2.0); dq(V(5.8, 2.2, -1.3), V(9.2, 2.2, -1.3), V(9.2, 2.7, 2.3), V(5.8, 2.7, 2.3), col("#5a5660"));
     for (let r = 0; r < 4; r++) for (let k = 0; k < 6 - r; k++) db.add(new THREE.CylinderGeometry(0.13, 0.13, 1.1, 8).rotateX(Math.PI / 2).translate(-9.6 + k * 0.27 + r * 0.13, 0.13 + r * 0.24, 3.2), col(k % 2 ? "#8a5a32" : "#a8743a"));
     db.add(new THREE.SphereGeometry(1.6, 14, 8, 0, Math.PI * 2, 0, Math.PI / 2).scale(1, 1.4, 1).translate(11.5, 0, 3.5), col("#d8b860"));
     // the soap kettle on its tripod at YARD, a stool, a bucket
@@ -233,7 +234,7 @@ export class World {
     db.add(new THREE.TorusGeometry(0.5, 0.05, 6, 20).rotateX(Math.PI / 2).translate(ky[0], 0.85, ky[2]), col("#2a2a2e"));
     for (let k = 0; k < 3; k++) { const a = k * 2.1; db.add(new THREE.CylinderGeometry(0.04, 0.04, 2.4, 6).rotateZ(0.35).rotateY(a).translate(ky[0] + 0.45 * Math.cos(a), 1.1, ky[2] + 0.45 * Math.sin(a)), col("#3a3a3e")); }
     for (let k = 0; k < 5; k++) db.add(new THREE.CylinderGeometry(0.07, 0.07, 0.7, 6).rotateZ(Math.PI / 2).rotateY(k * 1.25).translate(ky[0], 0.1, ky[2]), col("#4a2e1a"));
-    db.add(new THREE.CylinderGeometry(0.2, 0.16, 0.35, 12).translate(ky[0] + 1.1, 0.17, ky[2] - 0.3), col("#8a6a4a"));
+    db.add(new THREE.CylinderGeometry(0.2, 0.16, 0.35, 12).translate(ky[0] - 0.95, 0.17, ky[2] + 0.5), col("#8a6a4a"));
     // rail fences around the yard and the field
     const rail = col("#7a5a3a");
     for (const [x0, z0, x1, z1] of [[-12, -3, 2, -3], [2, -3, 2, 6], [-12, -3, -12, 14]] as const) { const L = Math.hypot(x1 - x0, z1 - z0), n = Math.ceil(L / 2.4); for (let k = 0; k <= n; k++) { const u = k / n; bx(db, rail, x0 + (x1 - x0) * u - 0.07, 0, z0 + (z1 - z0) * u - 0.07, x0 + (x1 - x0) * u + 0.07, 1.2, z0 + (z1 - z0) * u + 0.07); } for (const yy of [0.5, 0.95]) { const g = new THREE.BoxGeometry(L, 0.08, 0.08).rotateY(-Math.atan2(z1 - z0, x1 - x0)).translate((x0 + x1) / 2, yy, (z0 + z1) / 2); db.add(g, rail); } }

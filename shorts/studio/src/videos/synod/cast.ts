@@ -362,7 +362,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       // the hook: the dead pope enthroned; Stephen jabs at him; the gavel falls on "lost"
       corpse(t >= T_LOST ? 0.35 : 0);
       for (let i = 0; i < 2; i++) P({ i: 24 + i, o: CARDINAL(i), key: `cd${i}`, at: Hl(i ? 1.2 : -1.55, 0, 3.9), fo: { mode: "stand", expr: ex<Expr>(t, [0, "nervous"], [T_LOST, "shock"]) } });
-      P({ i: 2, o: STEPHEN, key: "st", at: Hl(-0.85, 0, 2.9), fo: { mode: "stand", expr: ex<Expr>(t, [0, "stern"], [1.9, "pained"], [T_LOST, "grin"]), prop: t >= T_LOST ? "gavelDown" : t >= 1.9 ? "gavelUp" : "point", facing: 1 } });
+      P({ i: 2, o: STEPHEN, key: "st", at: Hl(-0.68, 0, 2.9), fo: { mode: "stand", expr: ex<Expr>(t, [0, "stern"], [1.9, "pained"], [T_LOST, "grin"]), prop: t >= T_LOST ? "gavelDown" : t >= 1.9 ? "gavelUp" : "point", facing: 1 }, grab: t < 1.9 ? [Hl(-0.2, 1.4, 2.95)] : undefined });
             if (t >= T_LOST && t < T_LOST + 0.5) card(out, `stl${fl(12) % 2}`, 300, 200, stars(fl(12) % 2), Hl(-1.0, 2.3, 3.4), 0.9, 0.6);
       break;
     }
@@ -374,37 +374,36 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     }
     case 3: {
       // Stephen and his allies: cold, then furious on "hated"
-      P({ i: 2, o: STEPHEN, key: "st", at: Hl(0, 0, 3.2), fo: { mode: "stand", expr: ex<Expr>(t, [0, "stern"], [T_HATED, "pained"]), prop: t >= T_HATED ? "point" : null, tilt: t >= T_HATED ? 0.05 * Math.sin(t * 14) : 0 } });
-      for (let i = 0; i < 2; i++) P({ i: 21 + i, o: CARDINAL(i + 1), key: `cd${i + 1}`, at: Hl(-0.72 + 1.44 * i, 0, 4.0), fo: { mode: "stand", expr: ex<Expr>(t, [0, "stern"], [T_HATED, "grin"]) } });
+      P({ i: 2, o: STEPHEN, key: "st", at: Hl(0, 0, 3.2), fo: { mode: "stand", expr: ex<Expr>(t, [0, "stern"], [T_HATED, "pained"]), tilt: t >= T_HATED ? 0.05 * Math.sin(t * 14) : 0 }, grab: t >= T_HATED ? [Hl(-0.42, 1.62 + 0.05 * Math.sin(t * 14), 3.1)] : undefined });
+      for (let i = 0; i < 2; i++) P({ i: 21 + i, o: CARDINAL(i + 1), key: `cd${i + 1}`, at: Hl(-0.68 + 1.36 * i, 0, 4.6), fo: { mode: "stand", expr: ex<Expr>(t, [0, "stern"], [T_HATED, "grin"]) } });
       break;
     }
     case 4: {
       // the dig: two diggers swing picks, clods fly; Stephen points with a torch-bearer behind
       for (let i = 0; i < 2; i++) { const sw = (t * 1.6 + 0.5 * i) % 1, hit = sw > 0.5 ? 1 : 0; P({ i: 30 + i, o: DIGGER(i), key: `dg${i}`, at: [GRAVE[0] - 0.55 + 1.1 * i, 0, GRAVE[2] + 0.4 * i], fo: { mode: "stand", expr: i ? "tired" : "nervous", prop: ["pick", hit], facing: i ? -1 : 1 } }); if (sw > 0.5 && sw < 0.8) card(out, `cl${fl(12) % 3}`, 240, 160, clods(fl(12) % 3), [GRAVE[0] - 0.2 + 0.6 * i, 0.5, GRAVE[2] - 0.3], 0.8, 0.53); }
-      P({ i: 2, o: STEPHEN, key: "st", at: [GRAVE[0] - 1.5, 0, GRAVE[2] - 0.1], fo: { mode: "stand", expr: "stern", prop: "point", facing: 1 } });
-      P({ i: 32, o: GUARD, key: "gd", at: [GRAVE[0] + 2.0, 0, GRAVE[2] + 0.8], fo: { mode: "stand", expr: "nervous" } });
-      torchAt("tc", [GRAVE[0] + 2.35, 1.7, GRAVE[2] + 0.7]);
+      P({ i: 2, o: STEPHEN, key: "st", at: [GRAVE[0] - 1.5, 0, GRAVE[2] - 0.1], fo: { mode: "stand", expr: "stern", facing: 1 }, grab: [[GRAVE[0] - 1.02, 1.25, GRAVE[2] - 0.15]] });
+      P({ i: 32, o: GUARD, key: "gd", at: [GRAVE[0] + 1.45, 0, GRAVE[2] + 1.2], fo: { mode: "stand", expr: "nervous" }, grab: [[GRAVE[0] + 1.8, 1.3, GRAVE[2] + 1.15]] });
+      torchAt("tc", [GRAVE[0] + 1.8, 1.55, GRAVE[2] + 1.1]);
       break;
     }
     case 5: {
       // robed and propped up: the body is lifted onto the throne; a puff on "robes"
       const u = smooth((t - 13.35) / 1.1);
-      P({ i: 1, o: CORPSE, key: "corpse", at: Hl(1.3 * (1 - u), 0.62 * u, 4.9 - 0.4 * (1 - u)), fo: { mode: u < 1 ? "fall" : "sit", expr: "sleep", blink: 0, tilt: 0.12, headTilt: 0.2 }, roll: u < 1 ? 1.2 * (1 - u) : undefined, blob: false });
-      for (let i = 0; i < 2; i++) P({ i: 40 + i, o: MONK, key: "monk", at: Hl(-0.75 + 1.5 * i + 0.6 * (1 - u), 0.5, 4.45), fo: { mode: "stand", expr: ex<Expr>(t, [0, "pained"], [T_ROBES, "nervous"]), prop: u < 1 ? "hug" : "point", facing: i ? -1 : 1 } });
-      dust("rb", Hl(0, 1.2, 4.6), T_ROBES - 0.1, 0.6, 1.6);
+      P({ i: 1, o: CORPSE, key: "corpse", at: Hl(0.4 * (1 - u), 0.5 + 0.12 * u, 4.9 - 0.8 * (1 - u)), fo: { mode: u < 1 ? "fall" : "sit", expr: "sleep", blink: 0, tilt: 0.12, headTilt: 0.2 }, roll: u < 1 ? 0.5 * (1 - u) : undefined, blob: false });
+      for (let i = 0; i < 2; i++) P({ i: 40 + i, o: MONK, key: "monk", at: Hl(-0.72 + 1.44 * i + 0.3 * (1 - u), 0.5, 4.45), fo: { mode: "stand", expr: ex<Expr>(t, [0, "pained"], [T_ROBES, "nervous"]) }, grab: [Hl(0.4 * (1 - u) + (i ? 0.24 : -0.24), 1.3, 4.35)] });
       break;
     }
     case 6: {
       // the synod: the nave full of clergy, Stephen before the throne
       corpse(0.1);
       clergy(8, 99);
-      P({ i: 2, o: STEPHEN, key: "st", at: Hl(-1.4, 0, 3.2), fo: { mode: "stand", expr: "stern", prop: t >= 16.6 ? "paperUp" : null, facing: 1 } });
+      P({ i: 2, o: STEPHEN, key: "st", at: Hl(-0.88, 0, 3.2), fo: { mode: "stand", expr: "stern", prop: t >= 16.6 ? "paperUp" : null, facing: 1 } });
       break;
     }
     case 7: {
       // Stephen shouts the charges: shaking, gavel up, pointing on each charge
       corpse(0.1);
-      P({ i: 2, o: STEPHEN, key: "st", at: Hl(-1.4, 0, 3.2), fo: { mode: "stand", expr: ex<Expr>(t, [0, "stern"], [T_SHOUT, "shock"], [T_PERJ, "pained"], [T_BREAK, "shock"]), prop: ex<string>(t, [0, "paperUp"], [T_SHOUT, "gavelUp"], [T_PERJ, "point"], [T_BREAK, "gavelUp"], [20.6, "point"]) as never, tilt: 0.06 * Math.sin(t * 18), facing: 1 } });
+      P({ i: 2, o: STEPHEN, key: "st", at: Hl(-1.4, 0, 3.2), fo: { mode: "stand", expr: ex<Expr>(t, [0, "stern"], [T_SHOUT, "shock"], [T_PERJ, "pained"], [T_BREAK, "shock"]), prop: ex<string>(t, [0, "paperUp"], [T_SHOUT, "gavelUp"]) as never, tilt: 0.06 * Math.sin(t * 18), facing: 1 } });
       break;
     }
     case 8: {
@@ -412,25 +411,25 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       corpse(smooth((t - 22.2) / 0.5));
       const u = smooth((t - (T_DEACON - 0.4)) / 0.8);
       P({ i: 3, o: DEACON, key: "dc", at: Hl(2.6 - 1.72 * u, u > 0.5 ? 0.5 : 0, 4.55), fo: u > 0 && u < 1 ? { mode: "march", phase: q(((t * 2.2) % 1), 30), lift: 40, expr: "nervous" } : { mode: "stand", expr: ex<Expr>(t, [0, "nervous"], [T_ANSW, "relief_open"], [25.6, "nervous"]), prop: t >= T_ANSW ? "point" : null, facing: -1 } });
-      P({ i: 2, o: STEPHEN, key: "st", at: Hl(-1.12, 0, 3.2), fo: { mode: "stand", expr: ex<Expr>(t, [0, "stern"], [T_TALK, "pained"], [T_ANSW, "stern"]), prop: "point", facing: 1 } });
+      P({ i: 2, o: STEPHEN, key: "st", at: Hl(-0.98, 0, 3.2), fo: { mode: "stand", expr: ex<Expr>(t, [0, "stern"], [T_TALK, "pained"], [T_ANSW, "stern"]), facing: 1 }, grab: [Hl(-0.52, 1.42, 3.25)] });
       break;
     }
     case 9: {
       // the verdict: the gavel crashes down, the parchment goes up
       corpse(0.4);
       clergy(8, T_GUILTY);
-      P({ i: 3, o: DEACON, key: "dc", at: Hl(0.95, 0.5, 4.55), fo: { mode: "stand", expr: ex<Expr>(t, [0, "nervous"], [T_GUILTY, "shock"]) } });
-      P({ i: 2, o: STEPHEN, key: "st", at: Hl(-1.05, 0, 3.4), fo: { mode: "stand", expr: ex<Expr>(t, [0, "stern"], [T_HELP, "grin"], [T_GUILTY, "laugh"]), prop: t >= T_GUILTY ? "paperUp" : t >= T_HELP ? "gavelUp" : "point", facing: 1 } });
+      P({ i: 3, o: DEACON, key: "dc", at: Hl(0.88, 0.5, 4.55), fo: { mode: "stand", expr: ex<Expr>(t, [0, "nervous"], [T_GUILTY, "shock"]) } });
+      P({ i: 2, o: STEPHEN, key: "st", at: Hl(-0.95, 0, 3.4), fo: { mode: "stand", expr: ex<Expr>(t, [0, "stern"], [T_HELP, "grin"], [T_GUILTY, "laugh"]), prop: t >= T_GUILTY ? "paperUp" : t >= T_HELP ? "gavelUp" : null, facing: 1 }, grab: t < T_HELP ? [Hl(-0.5, 1.42, 3.45)] : undefined });
       if (t >= T_GUILTY - 0.05) { const k = pop(t, T_GUILTY - 0.05); card(out, "decree", 1000, 420, decree, Hl(-0.55, 2.6, 3.15), 1.2 * k, 0.5 * k); }
-      dust("gv", Hl(-0.9, 0.9, 3.3), T_GUILTY, 0.5, 1.2);
       break;
     }
     case 10: {
       // his acts into the fire: a monk feeds the brazier page after page; a flare on "wiped out"
       const big = t >= T_WIPED - 0.1 && t < T_WIPED + 0.8 ? 1.6 : 1;
       card(out, `fi${fl(10) % 4}`, 300, 300, fire(fl(10) % 4), Hl(1.35, 1.3 + 0.2 * (big - 1), 1.0), 0.65 * big, 0.65 * big);
-      for (let k = 0; k < 5; k++) { const t0 = 30.4 + 0.45 * k, u = (t - t0) / 0.6; if (u >= 0 && u < 1) card(out, `pg`, 220, 280, page, Hl(2.2 - 0.8 * u, 1.9 + 0.5 * Math.sin(Math.PI * u) - 0.5 * u, 0.9 + 0.1 * u), 0.3, 0.38, { rot: 3 * u + k }); }
-      P({ i: 40, o: MONK, key: "monk", at: Hl(2.25, 0, 0.95), fo: { mode: "stand", expr: ex<Expr>(t, [0, "stern"], [T_WIPED, "grin"]), prop: "paperUp", facing: -1 } });
+      for (let k = 0; k < 5; k++) { const t0 = 30.4 + 0.45 * k, u = (t - t0) / 0.45; if (u >= 0 && u < 1) card(out, `pg`, 220, 280, page, Hl(1.8 - 0.42 * u, 1.45 + 0.5 * Math.sin(Math.PI * u) - 0.15 * u, 0.85 + 0.12 * u), 0.3, 0.38, { rot: 2 * u }); }
+      P({ i: 40, o: MONK, key: "monk", at: Hl(2.25, 0, 0.95), fo: { mode: "stand", expr: ex<Expr>(t, [0, "stern"], [T_WIPED, "grin"]) }, grab: [Hl(1.82, 1.32, 0.85)] });
+      card(out, `pg`, 220, 280, page, Hl(1.78, 1.42, 0.84), 0.24, 0.3, { rot: 0.15 });
       P({ i: 2, o: STEPHEN, key: "st", at: Hl(0.55, 0, 2.4), fo: { mode: "stand", expr: "grin", prop: "point", facing: 1 } });
       break;
     }
@@ -444,7 +443,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       // the Tiber: two men heave the body off the bridge; it falls; a huge splash and rings
       const t0 = T_THROWN;
       for (let i = 0; i < 2; i++) P({ i: 30 + i, o: DIGGER(i), key: `dg${i}`, at: No(-0.9 + 1.8 * i, 5.4, 13.7), fo: { mode: "stand", expr: t < t0 ? "nervous" : "shock", prop: t < t0 ? "hug" : "point", facing: i ? -1 : 1 }, blob: false });
-      if (t < t0) P({ i: 1, o: CORPSE, key: "corpse", at: No(0, 5.75, 13.6), fo: { mode: "fall", expr: "sleep", blink: 0 }, roll: 1.4, blob: false });
+      if (t < t0) P({ i: 1, o: CORPSE, key: "corpse", at: No(-1.05, 6.65, 13.55), fo: { mode: "fall", expr: "sleep", blink: 0 }, roll: 1.4, blob: false });
       else if (t < t0 + 0.9) { const pl = person(cam, { i: 1, o: CORPSE, okey: "corpse" }, No(0, 0, 0)[0], fallY(t, t0), No(0, 0, 13.4 - 0.9 * clamp01((t - t0) / 0.9))[2], { side: false, mirror: false }, { mode: "fall", expr: "sleep", blink: 0 }, {}, 1); pl.roll = 1.4 + 4 * (t - t0); out.places.push(pl); }
       const ts = t0 + 0.9, us = (t - ts) / 1.0;
       if (us >= 0 && us < 1) card(out, `sp${Math.min(3, Math.floor(us * 5))}`, 700, 600, splash(Math.min(3, Math.floor(us * 5))), No(0, 1.9, 12.5), 4.6, 3.9);
@@ -453,12 +452,12 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     }
     case 13: {
       // Rome rises: an angry crowd with torches marches across the piazza
-      for (let i = 0; i < 12; i++) { const row = i % 4, x = -6.6 + 0.32 * i + 3.2 * ((t - 39.0) / 3.07) * (1 + 0.06 * row), z = 1.6 + 0.95 * row; P({ i: 50 + i, o: CITIZEN(i), key: `cz${i % 6}`, at: [x, 0, z], fo: { mode: "march", phase: q(((t * 2.0 + 0.27 * i) % 1), 30), lift: 70, expr: ex<Expr>(t, [0, i % 2 ? "pained" : "stern"], [T_ROSE, i % 3 ? "shock" : "pained"]), prop: i % 3 === 0 ? "point" : null } }); if (i % 3 === 1) torchAt(`tm${i % 2}`, [x + 0.35, 1.75, z - 0.05], 0.26); }
+      for (let i = 0; i < 12; i++) { const row = i % 4, x = -7.0 + 0.42 * i + 3.2 * ((t - 39.0) / 3.07) * (1 + 0.06 * row), z = 2.3 + 0.95 * row; P({ i: 50 + i, o: CITIZEN(i), key: `cz${i % 6}`, at: [x, 0, z], fo: { mode: "march", phase: q(((t * 2.0 + 0.27 * i) % 1), 30), lift: 70, expr: ex<Expr>(t, [0, i % 2 ? "pained" : "stern"], [T_ROSE, i % 3 ? "shock" : "pained"]), prop: i % 3 === 0 ? "point" : null }, grab: i % 3 === 1 ? [[x + 0.35, 1.45, z - 0.05]] : undefined }); if (i % 3 === 1) torchAt(`tm${i % 2}`, [x + 0.35, 1.75, z - 0.05], 0.26); }
       break;
     }
     case 14: {
       // the cell: Stephen alone behind bars; a shadow at the door; the candle goes out
-      P({ i: 2, o: STEPHEN, key: "st", at: Ce(-0.2, 0.1, 1.6), fo: { mode: "sit", expr: ex<Expr>(t, [0, "sad"], [43.6, "nervous"], [T_STRANG - 0.3, "shock"]), tilt: -0.08 } });
+      P({ i: 2, o: STEPHEN, key: "st", at: Ce(0.02, 0, 0.2), fo: { mode: "stand", expr: ex<Expr>(t, [0, "sad"], [43.6, "nervous"], [T_STRANG - 0.3, "shock"]), tilt: 0.03 * Math.sin(t * 7) }, grab: [Ce(-0.3, 1.25, -0.85), Ce(0.33, 1.25, -0.85)] });
       card(out, "bars", 900, 1000, bars, Ce(0.1, 1.3, -0.9), 1.25, 1.4, { yaw: 0 });
       if (t < 44.25) card(out, `cf${fl(10) % 4}`, 300, 300, fire(fl(10) % 4), Ce(0.9, 0.42, 1.2), 0.14, 0.14);
       dust("cand", Ce(0.9, 0.3, 1.2), 44.25, 1.0, 0.5);
@@ -468,13 +467,13 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       // damnatio memoriae: in the dark nave a monk paints over the portrait until nothing is left
       const w = clamp01((t - 47.2) / 3.4);
       card(out, `por${Math.round(w * 16)}`, 600, 820, portrait2(w), Hl(0, 1.45, 3.4), 1.3, 1.78);
-      P({ i: 40, o: MONK, key: "monk", at: Hl(0.95, 0, 2.7), fo: { mode: "stand", expr: ex<Expr>(t, [0, "stern"], [T_DAMN, "grin"], [T_ERASE, "proud"]), prop: t >= 47.0 ? "brushUp" : null, facing: -1, tilt: t >= 47.0 ? 0.04 * Math.sin(t * 9) : 0 } });
+      P({ i: 40, o: MONK, key: "monk", at: Hl(1.0, 0, 3.05), fo: { mode: "stand", expr: ex<Expr>(t, [0, "stern"], [T_DAMN, "grin"], [T_ERASE, "proud"]), prop: t >= 47.0 ? "brushUp" : null, facing: -1, tilt: t >= 47.0 ? 0.04 * Math.sin(t * 9) : 0 }, grab: t >= 47.0 ? [Hl(0.55 + 0.08 * Math.sin(t * 9), 0.95 + 0.85 * w, 3.1)] : undefined });
       break;
     }
     case 16: {
       // reburial: cardinals carry the coffin to the basilica; the notice goes up on the great door
       const u = clamp01((t - 51.5) / 3.6);
-      if (u < 1) for (let i = 0; i < 4; i++) P({ i: 20 + i, o: CARDINAL(i), key: `cd${i}`, at: [2.4 - 2.4 * u + (i % 2) * 1.6, 0, 4.0 + 2.4 * u + (i >> 1) * 0.8], fo: { mode: "march", phase: q(((t * 1.6 + 0.25 * i) % 1), 30), lift: 40, expr: "soft" } });
+      if (u < 1) for (let i = 0; i < 4; i++) P({ i: 20 + i, o: CARDINAL(i), key: `cd${i}`, at: [2.4 - 2.4 * u + (i % 2) * 1.6, 0, 4.0 + 2.4 * u + (i >> 1) * 0.8], fo: { mode: "march", phase: q(((t * 1.6 + 0.25 * i) % 1), 30), lift: 40, expr: "soft" }, grab: [[2.4 - 2.4 * u + (i % 2) * 1.6 + 0.2, 1.68, 4.0 + 2.4 * u + (i >> 1) * 0.8 - 0.05]] });
       if (u < 1) card(out, "coffin", 760, 240, coffin, [3.2 - 2.4 * u, 1.95, 4.4 + 2.4 * u], 2.0, 0.63);
       icon("notice", 700, 520, notice, [0, 2.15, 8.66], T_BANNED - 0.15, 1.35, 1.0, 0, { yaw: Math.PI });
       if (t >= 56.4) { const v = smooth((t - 56.4) / 0.6); card(out, `bd${fl(8) % 2}`, 220, 180, bird(v < 1 ? fl(8) : 0), [-0.4 + 0.8 * (1 - v), 2.78 + 1.2 * (1 - v), 8.6], 0.32, 0.26); }

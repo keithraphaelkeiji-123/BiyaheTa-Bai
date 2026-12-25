@@ -302,9 +302,10 @@ const chunk = (v: number) => (p: Pen) => {
 const vulture = (pose: number, flip = false, alarm = false) => (p: Pen) => {
   const g = p.g; g.save(); if (flip) { g.translate(700, 0); g.scale(-1, 1); }
   const up = pose === 0;
-  const wing = (s2: number) => { const y0 = 210, tip = up ? 30 : 380; const pts: [number, number][] = [[300, y0], [420, y0]]; for (let k = 0; k < 5; k++) pts.push([440 + s2 * 0 + k * 45, tip + (up ? k * 18 : -k * 18)]); pts.push([300, y0 + 20]); p.poly(pts, "#1e1c22", 7); };
-  wing(1);
-  p.ell(340, 220, 160, 55, "#2a2830", 8); p.poly([[180, 210], [110, 190], [120, 250], [185, 235]], "#1e1c22", 6);
+  const W0: [number, number][] = [[268, 215], [205, 92], [196, 40], [228, 66], [244, 14], [272, 56], [294, 4], [318, 52], [346, 12], [360, 66], [396, 44], [392, 104], [432, 212]];
+  const wing = (dx: number, k: number, c: string) => p.poly(W0.map(([x, y]) => [330 + (x - 330) * k + dx, up ? 215 + (y - 215) * k : 225 - (y - 215) * k * 0.82] as [number, number]), c, 7);
+  wing(70, 0.78, "#454250");
+  p.ell(340, 220, 160, 55, "#2a2830", 8); p.poly([[200, 205], [92, 178], [70, 205], [84, 222], [66, 240], [104, 254], [205, 240]], "#2a2830", 7); wing(0, 1, "#2f2c38");
   p.ell(520, 200, 40, 22, "#e8e4dc", 5); p.stroke([[510, 200], [575, 180]], 26, "#241726"); p.stroke([[510, 200], [575, 180]], 18, "#c86a5a");
   p.ell(595, 172, 30, 26, "#c86a5a", 6); p.ell(602, alarm ? 162 : 166, alarm ? 8 : 5, alarm ? 8 : 5, "#241726", 0);
   p.poly(alarm ? [[618, 165], [662, 160], [650, 176], [618, 190]] : [[618, 168], [660, 178], [620, 186]], "#e8d8b0", 5);
@@ -366,10 +367,16 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
   /** chunks lying on the ground over the square */
   const ground = (cx: number, cz: number, r: number, n: number) => { for (let i = 0; i < n; i++) card(out, `ck${i % 3}`, 160, 120, chunk(i), [cx + (hsh(i, 5) - 0.5) * 2 * r, 0.03, cz + (hsh(i, 6) - 0.5) * 2 * r], 0.28, 0.21, { flat: true, rot: i }); };
   const kettleFx = () => { card(out, `kf${fl(10) % 4}`, 300, 300, fire(fl(10) % 4), Yd(0, 0.32, 0), 0.7, 0.55); card(out, `ks${fl(3) % 4}`, 300, 500, smoke2(fl(3) % 4), Yd(0.1, 2.2, 0.1), 1.0, 1.6, { soft: true }); };
-  const vult = (key: string, at: V3, flip: boolean, w = 1.4, alarm = false, i = 0) => card(out, `${key}${(fl(4) + i) % 2}${flip}${alarm}`, 700, 420, vulture((fl(4) + i) % 2, flip, alarm), at, w, w * 0.6);
+  const vult = (key: string, at: V3, flip: boolean, w = 1.4, alarm = false, i = 0) => card(out, `${key}${(fl(5) + i) % 2}${flip}${alarm}`, 700, 420, vulture((fl(5) + i) % 2, flip, alarm), at, w, w * 0.6);
   const two = (react: number, prop: "point" | "handUp" | null, chew: number) => {
-    P({ i: 10, o: MAN_A, key: "manA", at: Yd(1.0, 0, -0.4), fo: { mode: "stand", expr: ex<Expr>(t, [0, "nervous"], [react, "shock"], [chew, "lick"]), prop, facing: 1, tilt: 0.05 * Math.sin(t * 5) } });
-    P({ i: 11, o: MAN_B, key: "manB", at: Yd(2.0, 0, -0.1), fo: { mode: "stand", expr: ex<Expr>(t, [0, "neutral"], [react, "grin"], [chew, "smile_closed"]), prop, facing: -1, tilt: 0.05 * Math.sin(t * 6 + 1) } });
+    const MA = Yd(1.0, 0, -0.4), MB = Yd(2.0, 0, -0.1), eat = (i: number) => (t > chew - 0.1 ? 1.32 : 1.1) + 0.05 * Math.sin(t * 7 + i * 2);
+    P({ i: 10, o: MAN_A, key: "manA", at: Yd(1.0, 0, -0.4), fo: { mode: "stand", expr: ex<Expr>(t, [0, "nervous"], [react, "shock"], [chew, "lick"]), prop: prop === "handUp" ? null : prop, facing: 1, tilt: 0.05 * Math.sin(t * 5) }, grab: prop === "handUp" ? [near(MA, eat(0), 0.17, 0.2)] : undefined });
+    if (prop === "handUp") { card(out, "ck0", 160, 120, chunk(0), near(MA, eat(0) + 0.05, 0.14, 0.28), 0.22, 0.165); card(out, "ck1", 160, 120, chunk(1), near(MB, eat(1) + 0.05, 0.14, 0.28), 0.22, 0.165); }
+    P({ i: 11, o: MAN_B, key: "manB", at: Yd(2.0, 0, -0.1), fo: { mode: "stand", expr: ex<Expr>(t, [0, "neutral"], [react, "grin"], [chew, "smile_closed"]), prop: prop === "handUp" ? null : prop, facing: -1, tilt: 0.05 * Math.sin(t * 6 + 1) }, grab: prop === "handUp" ? [near(MB, eat(1), 0.17, 0.2)] : undefined });
+  };
+  const near = (at: V3, up: number, side: number, fwd = 0.08): V3 => {
+    const dx = cam.pos.x - at[0], dz = cam.pos.z - at[2], n = Math.hypot(dx, dz) || 1;
+    return [at[0] + (dx / n) * fwd + cam.right.x * side, at[1] + up, at[2] + (dz / n) * fwd + cam.right.z * side];
   };
   switch (id) {
     case 1: {
@@ -387,7 +394,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     }
     case 3: {
       // she stirs the soap; looks up at a perfectly clear sky
-      P({ i: 1, o: CROUCH, key: "crouch", at: Yd(0.9, 0, -0.2), fo: { mode: "stand", expr: ex<Expr>(t, [0, "whistle"], [T_CLEAR - 0.3, "smile"]), prop: "ladle", tilt: 0.06 * Math.sin(t * 4), facing: -1 } });
+      P({ i: 1, o: CROUCH, key: "crouch", at: Yd(0.9, 0, -0.2), fo: { mode: "stand", expr: ex<Expr>(t, [0, "whistle"], [T_CLEAR - 0.3, "smile"]), prop: "ladle", tilt: 0.04 * Math.sin(t * 4), facing: -1 }, grab: [near(Yd(0.9, 0, -0.2), 1.12 + 0.05 * Math.cos(t * 4), 0.36 + 0.07 * Math.sin(t * 4), 0.1)] });
       kettleFx();
       break;
     }
@@ -427,18 +434,18 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     }
     case 9: {
       // the scientist: a jar of the stuff; a bubble of algae; but outside the window, the sun
-      P({ i: 20, o: SCIENTIST, key: "sci", at: Of(-0.6, 0, 4.2), fo: { mode: "stand", expr: ex<Expr>(t, [0, "neutral"], [T_ALGAE - 0.4, "proud"], [T_RAINING, "nervous"]), prop: "handUp", facing: -1 } });
+      P({ i: 20, o: SCIENTIST, key: "sci", at: Of(-0.35, 0, 4.2), fo: { mode: "stand", expr: ex<Expr>(t, [0, "neutral"], [T_ALGAE - 0.4, "proud"], [T_RAINING, "nervous"]), facing: -1 }, grab: [Of(-0.44, 1.28, 3.2), Of(-0.06, 1.28, 3.2)] });
       card(out, "jar", 300, 420, jar, Of(-0.25, 1.17, 3.2), 0.32, 0.45);
-      icon("alg", 640, 560, thoughtPic(algae), Of(-0.4, 2.35, 3.6), T_ALGAE - 0.2, 0.9, 0.79);
+      icon("alg", 640, 560, thoughtPic(algae), Of(-0.35, 2.3, 3.6), T_ALGAE - 0.2, 0.8, 0.7);
       icon("sun", 640, 560, thoughtPic(sunPic), Of(2.2, 3.1, 5.7), T_RAINING - 0.3, 0.8, 0.7);
       break;
     }
     case 10: {
       // under the microscope: lung, then muscle, then cartilage
       const k = t >= T_CART - 0.1 ? 2 : t >= T_MUSCLE - 0.1 ? 1 : 0;
-      card(out, "mscope", 300, 420, microscope, Of(0.25, 1.2, 3.3), 0.4, 0.56);
-      if (t >= 35.6) { const kk = pop(t, 35.6); card(out, `mv${k}`, 600, 600, microView(k), Of(-0.3, 1.1, 3.05), 0.42 * kk, 0.42 * kk); }
-      P({ i: 20, o: SCIENTIST, key: "sci", at: Of(-0.3, 0, 4.0), fo: { mode: "stand", expr: ex<Expr>(t, [0, "neutral"], [T_LUNG, "shock"]), prop: "point", facing: -1 } });
+      card(out, "mscope", 300, 420, microscope, Of(0.06, 1.14, 3.2), 0.42, 0.58);
+      if (t >= 35.6) { const kk = pop(t, 35.6); card(out, `mv${k}`, 600, 600, microView(k), Of(-0.4, 1.72, 3.2), 0.36 * kk, 0.36 * kk); }
+      P({ i: 20, o: SCIENTIST, key: "sci", at: Of(0.12, 0, 4.0), fo: { mode: "stand", expr: ex<Expr>(t, [0, "neutral"], [T_LUNG, "shock"]), facing: -1 }, grab: [Of(0.2, 1.15, 3.2), Of(-0.1, 1.2, 3.2)] });
       break;
     }
     case 11: {
@@ -461,15 +468,17 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       // the whole flock at once: meat rains over the farm; Mrs Crouch shields herself with her pot lid
       for (let i = 0; i < 14; i++) { const a = t * 0.6 + i * 0.45, r = 2 + (i % 4) * 1.4; vult(`vf${i % 2}`, Yd(r * Math.cos(a), 9 + (i % 5) * 0.9, 7 + r * Math.sin(a)), Math.sin(a) > 0, 1.4, false, i); }
       rain(Yd(0, 0, 0)[0], Yd(0, 0, 0)[2] + 3, 4, 80, 48.3, 9, 0.45, 0.4);
-      P({ i: 1, o: CROUCH, key: "crouch", at: Yd(1.15, 0, 0.0), fo: { mode: "stand", expr: ex<Expr>(t, [0, "shock"], [T_RAINMEAT, "pained"]), prop: "handUp", tilt: 0.06 * Math.sin(t * 9) } });
+      P({ i: 1, o: CROUCH, key: "crouch", at: Yd(1.0, 0, 0.6), fo: { mode: "stand", expr: ex<Expr>(t, [0, "shock"], [T_RAINMEAT, "pained"]), tilt: 0.04 * Math.sin(t * 9) }, grab: [near(Yd(1.0, 0, 0.6), 1.98, -0.36, 0.1), near(Yd(1.0, 0, 0.6), 1.98, 0.36, 0.1)] });
+      card(out, "potlid", 400, 130, (p) => { p.poly([[14, 92], [70, 52], [140, 34], [260, 34], [330, 52], [386, 92]], "#4a4a54", 9); p.poly([[8, 90], [392, 90], [386, 116], [14, 116]], "#5c5c68", 8); p.ell(200, 24, 22, 14, "#8a5a32", 7); }, near(Yd(1.0, 0, 0.6), 2.06 + 0.03 * Math.abs(Math.sin(t * 9)), 0, 0.16), 0.98, 0.32);
       break;
     }
     case 14: {
       // the museum: the jar on its perch; visitors; the guard looks at the jar and puts his sandwich away
       card(out, "jar", 300, 420, jar, La(0, 1.2, 2.6), 0.34, 0.48);
-      P({ i: 30, o: KID, key: "kid", at: La(-0.68, 0, 1.75), fo: { mode: "stand", expr: ex<Expr>(t, [0, "grin"], [T_JAR, "laugh"]), prop: "point" } });
-      P({ i: 31, o: GUARD, key: "guard", at: La(-3.9, 0.45, 0.8), fo: { mode: "sit", expr: ex<Expr>(t, [0, "smile_closed"], [55.6, "nervous"], [T_LUNCH, "pained"]) } });
-      if (t < T_LUNCH + 0.2) card(out, "sand", 260, 160, sandwich, La(-3.7, 1.25 - 0.4 * smooth((t - T_LUNCH) / 0.3), 0.6), 0.3, 0.18);
+      P({ i: 30, o: KID, key: "kid", at: La(-0.68, 0, 1.75), fo: { mode: "stand", expr: ex<Expr>(t, [0, "grin"], [T_JAR, "laugh"]) }, grab: [La(-0.28, 1.22, 1.95)] });
+      const sy = 0.92 - 0.46 * smooth((t - T_LUNCH) / 0.3);
+      P({ i: 31, o: GUARD, key: "guard", at: La(-3.9, 0.45, 0.8), fo: { mode: "sit", expr: ex<Expr>(t, [0, "smile_closed"], [55.6, "nervous"], [T_LUNCH, "pained"]) }, grab: [near(La(-3.9, 0.45, 0.8), sy, -0.18, 0.2), near(La(-3.9, 0.45, 0.8), sy, 0.18, 0.2)] });
+      card(out, "sand", 260, 160, sandwich, near(La(-3.9, 0.45, 0.8), sy + 0.03, 0, 0.26), 0.34, 0.21);
       break;
     }
   }

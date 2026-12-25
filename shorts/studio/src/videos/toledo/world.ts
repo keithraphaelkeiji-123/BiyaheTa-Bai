@@ -66,8 +66,9 @@ const cabin = (b: Batch, x: number, z: number, w: number, d: number, hh: number,
   const logs = lam("logs", () => ({ map: planksHD() }));
   bx(b, logs, x - w / 2, 0, z - d / 2, x + w / 2, hh, z + d / 2, 2);
   const r = col(roofC), y = hh, rh = d * 0.45;
-  b.add(quad(V(x - w / 2 - 0.2, y, z - d / 2 - 0.3), V(x + w / 2 + 0.2, y, z - d / 2 - 0.3), V(x + w / 2 + 0.2, y + rh, z), V(x - w / 2 - 0.2, y + rh, z)), r);
-  b.add(quad(V(x + w / 2 + 0.2, y, z + d / 2 + 0.3), V(x - w / 2 - 0.2, y, z + d / 2 + 0.3), V(x - w / 2 - 0.2, y + rh, z), V(x + w / 2 + 0.2, y + rh, z)), r);
+  const dq = (a: THREE.Vector3, e: THREE.Vector3, c: THREE.Vector3, f: THREE.Vector3) => { b.add(quad(a, e, c, f), r); b.add(quad(f, c, e, a), r); }; // roofs seen from both sides
+  dq(V(x - w / 2 - 0.2, y, z - d / 2 - 0.3), V(x + w / 2 + 0.2, y, z - d / 2 - 0.3), V(x + w / 2 + 0.2, y + rh, z), V(x - w / 2 - 0.2, y + rh, z));
+  dq(V(x + w / 2 + 0.2, y, z + d / 2 + 0.3), V(x - w / 2 - 0.2, y, z + d / 2 + 0.3), V(x - w / 2 - 0.2, y + rh, z), V(x + w / 2 + 0.2, y + rh, z));
   b.add(tri(V(x - w / 2, y, z - d / 2), V(x - w / 2, y, z + d / 2), V(x - w / 2, y + rh, z)), logs);
   b.add(tri(V(x + w / 2, y, z + d / 2), V(x + w / 2, y, z - d / 2), V(x + w / 2, y + rh, z)), logs);
   bx(b, col("#4a2e1e"), x - 0.35, 0, z - d / 2 - 0.04, x + 0.35, 1.5, z - d / 2); // door
@@ -181,7 +182,7 @@ export class World {
     { const sg = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 0.9), new THREE.MeshBasicMaterial({ map: signTex("toledoSign", "TOLEDO", "", "#f4ead0", "#3a2410") })); sg.rotation.y = Math.PI; sg.position.set(0, 2.2, TOWN_Z - 2.2); P.add(sg);
       const pb2 = new Batch(); for (const x of [-1.5, 1.5]) bx(pb2, col("#6a4a2e"), x - 0.07, 0, TOWN_Z - 2.15, x + 0.07, 2.7, TOWN_Z - 2.0); pb2.build(P); }
     for (const [x, z, f, txt] of [[5.2, 9, "#c8323a", "OHIO"], [-5.2, 9.5, "#2a5aa8", "MICH."]] as const) {
-      const m = new THREE.Mesh(new THREE.PlaneGeometry(1.7, 1.0).translate(0.85 * Math.sign(x), 0, 0), new THREE.MeshLambertMaterial({ map: pennantTex(txt, f, txt), side: THREE.DoubleSide }));
+      const m = new THREE.Mesh(new THREE.PlaneGeometry(1.7, 1.0).translate(0.85 * Math.sign(x), 0, 0), new THREE.MeshBasicMaterial({ map: pennantTex(txt, f, txt), side: THREE.DoubleSide }));
       m.position.set(x, 4.6, z); m.rotation.y = Math.PI; P.add(m); this.flags.push(m);
     }
     R.add(P);

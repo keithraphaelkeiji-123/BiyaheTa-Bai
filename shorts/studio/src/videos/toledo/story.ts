@@ -110,22 +110,22 @@ const S2 = (f: number) => dolly(Hl(0.4, 2.4, -3.2), Hl(0, 2.6, 5.6), pushK(f, 16
 // 3 Michigan's side: low track with the marching militia, the young governor at the strip edge
 const S3 = (f: number) => { const x = marchX(T(f)); return { pos: [x - 0.8, 1.2, -4.2], look: [x + 0.1, 1.1, 3.0], fov: 54 } as Shot; };
 // 4 the strip: surveyors painting up the strip; swing toward the militia when the shots ring out
-const S4 = (f: number) => run([{ f: 445, s: (g) => dolly([1.6, 1.8, -4.2], [0.4, 0.9, 3.2], pushK(g, 445, 0.002), { fov: 54 }) },
+const S4 = (f: number) => run([{ f: 445, s: (g) => dolly([0.2, 1.8, -4.4], [-0.85, 1.05, 3.2], pushK(g, 445, 0.002), { fov: 54 }) },
   { f: 540, dur: 18, s: () => ({ pos: [0.6, 1.9, -4.6], look: [-1.3, 1.1, 3.0], fov: 56 }) }], f);
 // 5 evening: push on the sheriff and the Stickney brothers
-const S5 = (f: number) => dolly([0.35, 1.7, -2.4], [0.24, 1.35, 3.4], pushK(f, 620, 0.0009), { fov: 50 });
+const S5 = (f: number) => dolly([1.05, 1.7, -2.7], [0.36, 1.35, 3.4], pushK(f, 620, 0.0009), { fov: 50 });
 // 6 Congress: crane down from the gallery to the podium and the deal
 const S6 = (f: number) => crane(f, 835, 165, Hl(1.2, 4.6, -6.0), Hl(0, 1.6, 4.0), Hl(0.5, 2.0, -2.4), Hl(0, 1.6, 3.4), 56, 50);
 // 7 the north: crane up over the snowy forest from the cold Michigan man
 const S7 = (f: number) => crane(f, 1000, 200, No(0.3, 1.4, -1.6), No(0, 1.3, 3.0), No(0.5, 2.6, -3.0), No(0, 1.7, 5.0), 50, 54);
 // 8 the hall: the vote, side track along the delegates
-const S8 = (f: number) => { const x = lerp(1.4, -0.6, glide((f - 1200) / 140)); return { pos: Hl(x, 1.8, -2.4), look: Hl(x * 0.4, 1.5, 3.4), fov: 52 } as Shot; };
+const S8 = (f: number) => { const x = lerp(0.35, -0.35, glide((f - 1200) / 140)); return { pos: Hl(x, 1.8, -2.8), look: Hl(x * 0.2, 1.5, 3.4), fov: 52 } as Shot; };
 // 9 the north: dive toward the mine mouth, copper and iron glowing
 const S9 = (f: number) => crane(f, 1340, 200, No(1.6, 3.0, -4.0), No(0, 1.6, 5.0), No(0.3, 1.6, -0.6), No(0, 1.4, 5.4), 54, 52);
 // 10 night hall: slow orbit round the Michigan man hugging his little Toledo
 const S10 = (f: number) => { const a = lerp(-0.35, 0.25, glide((f - 1540) / 110)); return { pos: Hl(3.4 * Math.sin(a), 1.6, 2.6 - 3.4 * Math.cos(a)), look: Hl(0, 1.3, 2.6), fov: 52 } as Shot; };
 // 11 night hall: the scale; crane up to the scroll
-const S11 = (f: number) => crane(f, 1650, 140, Hl(0.4, 1.5, -1.4), Hl(0, 1.5, 3.0), Hl(0.2, 1.8, -1.9), Hl(0, 1.75, 3.0), 50, 52);
+const S11 = (f: number) => crane(f, 1650, 140, Hl(0.4, 1.5, -1.4), Hl(0, 1.5, 3.0), Hl(0.2, 1.8, -1.9), Hl(0.1, 1.75, 3.0), 57, 55);
 // 12 the north by day: pull back from the jackpot copper pile
 const S12 = (f: number) => crane(f, 1790, 115, No(0.2, 1.9, 0.0), No(0.1, 1.6, 4.6), No(0.6, 2.1, -1.2), No(0.25, 1.6, 4.6), 50, 54);
 

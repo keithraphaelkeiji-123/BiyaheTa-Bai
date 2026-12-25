@@ -22,12 +22,12 @@ const starTex = () => ctex("starDot", 64, 64, (g) => {
   const gr = g.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, "rgba(255,255,255,1)"); gr.addColorStop(0.25, "rgba(255,255,255,0.8)"); gr.addColorStop(1, "rgba(255,255,255,0)");
   g.fillStyle = gr; g.fillRect(0, 0, 64, 64);
 });
-const signTexC = (key: string, text: string, bg: string, fg: string, w = 1024, h = 256, font = "serif", sub = "") => ctex(key, w, h, (g) => {
+const signTexC = (key: string, text: string, bg: string, fg: string, w = 1024, h = 256, font = "serif", sub = "", fit = 0.86) => ctex(key, w, h, (g) => {
   g.fillStyle = bg; g.fillRect(0, 0, w, h); g.strokeStyle = fg; g.lineWidth = 14; g.strokeRect(12, 12, w - 24, h - 24);
   g.fillStyle = fg; g.textAlign = "center"; g.textBaseline = "middle"; let px = Math.floor(h * (sub ? 0.46 : 0.55)); g.font = `bold ${px}px ${font}`;
-  const tw = g.measureText(text).width; if (tw > w * 0.86) { px = Math.floor((px * w * 0.86) / tw); g.font = `bold ${px}px ${font}`; }
+  const tw = g.measureText(text).width; if (tw > w * fit) { px = Math.floor((px * w * fit) / tw); g.font = `bold ${px}px ${font}`; }
   g.fillText(text, w / 2, sub ? h * 0.4 : h / 2 + 4);
-  if (sub) { g.font = `bold ${Math.floor(h * 0.2)}px ${font}`; g.fillText(sub, w / 2, h * 0.76); }
+  if (sub) { g.font = `bold ${Math.floor(h * (fit < 0.8 ? 0.16 : 0.2))}px ${font}`; g.fillText(sub, w / 2, h * 0.76); }
 });
 const plane = (parent: THREE.Object3D, w: number, h: number, mat: THREE.Material, x: number, y: number, z: number, ry = 0, rx = 0) => {
   const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat); m.position.set(x, y, z); m.rotation.set(rx, ry, 0, "YXZ"); m.receiveShadow = true; parent.add(m); return m;
@@ -395,7 +395,7 @@ export class World {
         line(bb, iron, V(BX, 1.1, 4.0), V(BX, WY + 0.3, 5.2), 0.06); line(bb, iron, V(BX, 1.1, 4.0), V(BX - 0.1, 1.05, 4.18), 0.05); }
     }
     rb.build(Rg); bb.build(this.boom); Rg.add(this.boom);
-    plane(Rg, 2.3, 1.1, lam("closedSign", () => ({ map: signTexC("closedT", "CLOSED", "#f2e6c8", "#b8282e", 1024, 480, "serif", "BY ORDER · 1648") })), 66 - 0.57, 1.35, 0.4, -Math.PI / 2);
+    plane(Rg, 2.3, 1.1, lam("closedSign", () => ({ map: signTexC("closedT", "CLOSED", "#f2e6c8", "#b8282e", 1024, 480, "serif", "BY ORDER · 1648", 0.68) })), 66 - 0.57, 1.35, 0.4, -Math.PI / 2);
     // windmills along the dikes (sails turn in update)
     for (const [x, z, yaw] of [[-62, 26, 0.2], [-8, 30, -0.1], [26, 24, 0.15], [4, -28, Math.PI], [-46, -30, Math.PI + 0.2], [-110, 30, 0]] as const) {
       const g2 = new THREE.Group(), mb = new Batch();
@@ -436,7 +436,7 @@ export class World {
       // the chandelier
       pb.add(new THREE.TorusGeometry(1.0, 0.05, 6, 24).rotateX(Math.PI / 2).translate(0, 4.6, 0), col("#c8a040")); line(pb, col("#c8a040"), V(0, 4.6, 0), V(0, 6.4, 0), 0.03);
       for (let k = 0; k < 8; k++) pb.add(new THREE.CylinderGeometry(0.03, 0.03, 0.2, 6).translate(Math.cos(k * 0.785), 4.75, Math.sin(k * 0.785)), col("#f4f0e4")); }
-    pb.build(Pg);
+    pb.build(Pg); { const c = plane(Pg, 14, 15, col("#f0e4c4"), 0, 6.38, -1.5, 0, Math.PI / 2); c.receiveShadow = false; } // the ceiling seen from below (casts no shadow)
     { const wm = new THREE.MeshBasicMaterial({ color: new THREE.Color(1.9, 2.1, 2.5) }); this.dayWin.push(wm);
       for (const x of [-3.6, 3.6]) { const w = plane(Pg, 2.2, 4.4, wm, x, 2.8, 5.98, Math.PI); w.layers.set(NOINK); for (const dx of [-0.37, 0.37]) bx2(Pg, x + dx, 2.8, 5.95); const hb2 = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.06, 0.04), col("#c8a040")); hb2.position.set(x, 3.6, 5.95); Pg.add(hb2); }
       plane(Pg, 1.9, 2.8, lam("palBanner", () => ({ map: ctex("palBannerT", 380, 560, (g) => { eagleFlag(g, 380, 480); g.fillStyle = "#1a1a1e"; g.fillRect(0, 480, 380, 80); g.fillStyle = "#f0c030"; g.beginPath(); g.moveTo(0, 560); g.lineTo(190, 500); g.lineTo(380, 560); g.fill(); }), side: THREE.DoubleSide })), 0, 3.6, 5.92, Math.PI);
@@ -467,7 +467,7 @@ export class World {
       // side doors (the envoys leave through them)
       for (const sd of [-1, 1]) { bx(hb, col("#d8b040"), sd * 6.9 - 0.12, 0, 0.0, sd * 6.9 + 0.12, 3.4, 2.4); bx(hb, col("#5a3420"), sd * 6.92 - 0.1, 0, 0.15, sd * 6.92 + 0.1, 3.2, 2.25); }
       for (const z of [-5, 3.5]) for (const sd of [-1, 1]) { bx(hb, col("#d8b040"), sd * 6.95 - 0.06, 1.6, z - 1.3, sd * 6.95 + 0.06, 5.2, z + 1.3); } }
-    hb.build(Hg);
+    hb.build(Hg); { const c = plane(Hg, 14, 15, col("#f0e4c4"), 0, 6.18, -1.5, 0, Math.PI / 2); c.receiveShadow = false; }
     { const wm = new THREE.MeshBasicMaterial({ color: new THREE.Color(2.2, 2.0, 1.6) }); this.dayWin.push(wm);
       for (const z of [-5, 3.5]) for (const sd of [-1, 1]) { const w = plane(Hg, 2.3, 3.4, wm, sd * 6.88, 3.4, z, -sd * Math.PI / 2); w.layers.set(NOINK); }
       plane(Hg, 2.0, 1.8, lam("hallMirror", () => ({ map: ctex("hallMirT", 256, 256, (g) => { const gr = g.createLinearGradient(0, 0, 256, 256); gr.addColorStop(0, "#c8d8e8"); gr.addColorStop(0.5, "#8aa0b8"); gr.addColorStop(1, "#c8d8e8"); g.fillStyle = gr; g.fillRect(0, 0, 256, 256); }) })), 0, 3.2, 5.9, Math.PI);

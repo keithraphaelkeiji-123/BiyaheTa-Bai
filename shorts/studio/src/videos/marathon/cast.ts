@@ -389,7 +389,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     else P({ i, o, key, at, fo: { mode: "march", phase: q(((t * rate + hh(i, 3)) % 1), 24), lift: 90, expr, ...extra }, blob: false });
     blob(out, x, 0, z, 1);
   };
-  const dust = (at: V3, i: number, sz = 1, life = 1.6) => { const age = ((t / life + hsh(i, 5)) % 1); card(out, `du${i % 3}`, 300, 500, dustC(i % 3), [at[0] - 2.5 * age * sz, at[1] + 0.6 * age, at[2] + 0.3 * Math.sin(i)], (1.2 + 2.2 * age) * sz, (1.6 + 2.4 * age) * sz, { soft: true }); };
+  const dust = (at: V3, i: number, sz = 1, life = 1.6, soft = true) => { const age = ((t / life + hsh(i, 5)) % 1); card(out, `du${i % 3}`, 300, 500, dustC(i % 3), [at[0] - 2.5 * age * sz, at[1] + 0.6 * age, at[2] + 0.3 * Math.sin(i)], (1.2 + 2.2 * age) * sz, (1.6 + 2.4 * age) * sz, { soft }); };
   const car = (x: number, y: number, z: number, yaw = Math.PI / 2, color = "#b8302a") => out.cars.push({ kind: "car", color, x, y, z, yaw });
   /** sitting in the car: local seat (lx across, lz along) of a car at (cx, cz) facing +x */
   const seat = (c: V3, lx: number, lz: number): V3 => [c[0] + lz, c[1] + 0.58, c[2] - lx];
@@ -434,8 +434,8 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       for (let k = 0; k < 4; k++) runner(10 + k, RUN[k], `run${k}`, Rd(x - 1.3 * k + 0.8, 0, 0.7 + 0.8 * (k % 2)), 1, 0, hit ? (k % 2 ? "pained" : "shock") : "tired", 2.8);
       car(Rd(cx, 0, 0)[0], 0, Rd(0, 0, -1.3)[2]);
       P({ i: 30, o: DRIVER, key: "drv", at: seat(Rd(cx, 0, -1.3), -0.35, 0.05), blob: false, fo: sit("laugh") });
-      for (let i = 0; i < 5; i++) dust(Rd(cx - 2.4, 0.2, -1.3), i, 0.9 + 0.2 * (i % 2), 1.0);
-      if (hit) for (let i = 0; i < 3; i++) { const age = ((t - 13.0) * 0.6 + i * 0.3) % 1; card(out, `du${i % 3}`, 300, 500, dustC(i % 3), Rd(x - 3 + 1.6 * i, 0.3, 1.8), 1.0 + 1.0 * age, 1.3 + 1.0 * age, { soft: true }); }
+      for (let i = 0; i < 5; i++) dust(Rd(cx - 2.4, 0.2, -1.3), i, 0.9 + 0.2 * (i % 2), 1.0, false);
+      if (hit) for (let i = 0; i < 3; i++) { const age = ((t - 13.0) * 0.6 + i * 0.3) % 1; card(out, `du${i % 3}`, 300, 500, dustC(i % 3), Rd(x - 3 + 1.6 * i, 0.3, 1.8), 1.0 + 1.0 * age, 1.3 + 1.0 * age); }
       break;
     }
     case 5: {

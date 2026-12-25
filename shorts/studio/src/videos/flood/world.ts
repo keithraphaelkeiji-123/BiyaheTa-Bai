@@ -137,11 +137,11 @@ export class World {
       if (side < 0 && x < SHED[0] + 5 && x + w > SHED[0] - 5) { x = SHED[0] + 5.5; continue; }
       if (x + w > RAIL_X - 3 && x < RAIL_X + 3) { x = RAIL_X + 3; continue; }
       const front = lam(`bf${k}`, () => ({ map: facadeHD(`bf${k}`, w, ht, { wall: BRICKS[k % 5], shutter: ["#2f4f3f", "#3f3f5a", "#5a3a2a"][k % 3], door: true, brick: true }) }));
-      const sideM = col(BRICKS[k % 5]);
+      const sideM = lam(`bsd${k % 5}`, () => { const m = facadeHD(`bsd${k % 5}`, 5.6, 5.6, { wall: BRICKS[k % 5], shutter: "#3f3f5a", brick: true }); m.wrapS = m.wrapT = THREE.RepeatWrapping; return { map: m }; });
       const z0 = side * STREET_W, z1 = side * (STREET_W + d), x0 = x, x1 = x + w;
       if (side > 0) sb.add(quad(V(x1, 0, z0), V(x0, 0, z0), V(x0, ht, z0), V(x1, ht, z0)), front);
       else sb.add(quad(V(x0, 0, z0), V(x1, 0, z0), V(x1, ht, z0), V(x0, ht, z0)), front);
-      bx(sb, sideM, x0, 0, Math.min(z0, z1) + (side > 0 ? 0.08 : 0), x1, ht, Math.max(z0, z1) - (side < 0 ? 0.08 : 0));
+      bx(sb, sideM, x0, 0, Math.min(z0, z1) + (side > 0 ? 0.08 : 0), x1, ht, Math.max(z0, z1) - (side < 0 ? 0.08 : 0), 5.6);
       bx(sb, col("#e9dcc4"), x0 - 0.1, ht, Math.min(z0, z1) - 0.25, x1 + 0.1, ht + 0.45, Math.max(z0, z1) + 0.25); // cornice
       const sn = mesh(boxGeo(V(x0, ht + 0.45, Math.min(z0, z1) - 0.2), V(x1, ht + 0.6, Math.max(z0, z1) + 0.2)), col("#f4f6fa"), S, false); this.snow.push(sn);
       x += w + 0.02;
@@ -174,10 +174,11 @@ export class World {
     // the shed (wood) in its gap
     const sh = new Batch(), plank = lam("shedPlanks", () => ({ map: panelTex("shedTex", "#a8784a") }));
     bx(sh, plank, -3, 0, -2.5, 3, 3.4, 2.5, 2); bx(sh, col("#5a3a2a"), -3.3, 3.4, -2.8, 3.3, 3.7, 2.8);
+    sh.add(quad(V(-3.3, 3.4, -2.8), V(3.3, 3.4, -2.8), V(3.3, 3.4, 2.8), V(-3.3, 3.4, 2.8)), col("#5a3a2a")); // its underside
     bx(sh, col("#4a2e1e"), -0.6, 0, 2.5, 0.6, 2.1, 2.56);
     sh.build(this.shed); this.shed.position.set(...SHED); S.add(this.shed);
     // the tank: whole (before) and 24 wall panels (after the burst), a roof cone; a fence around the yard
-    this.tankM = twoTone(new THREE.MeshLambertMaterial({ color: STEEL.clone(), map: plateTex() })) as THREE.MeshLambertMaterial;
+    this.tankM = twoTone(new THREE.MeshLambertMaterial({ color: STEEL.clone(), map: plateTex(), side: THREE.DoubleSide })) as THREE.MeshLambertMaterial;
     if (this.tankM.map) { this.tankM.map.wrapS = this.tankM.map.wrapT = THREE.RepeatWrapping; this.tankM.map.repeat.set(6, 2); }
     const [TX, , TZ] = TANK;
     this.tankWhole = mesh(new THREE.CylinderGeometry(TANK_R, TANK_R, TANK_H, 64, 1, true).translate(0, TANK_H / 2, 0), this.tankM, S); this.tankWhole.position.set(TX, 0, TZ);
@@ -238,11 +239,11 @@ export class World {
 
     // ---- the courtroom ----
     const Cg = this.court, cb = new Batch();
-    const panel = lam("courtWall", () => ({ map: panelTex("courtWallTex", "#7a4a2a") }));
+    const panel = lam("courtWall", () => ({ map: panelTex("courtWallTex", "#c08a56") }));
     bx(cb, lam("courtFloor", () => ({ map: planksHD() })), -6, -0.2, -4, 6, 0, 5, 2);
     bx(cb, panel, -6, 0, 3.6, 6, 4.5, 3.8, 3); bx(cb, panel, -6.2, 0, -4, -6, 4.5, 3.8, 3); bx(cb, panel, 6, 0, -4, 6.2, 4.5, 3.8, 3);
-    bx(cb, col("#5a3420"), 0.2, 0, 2.2, 3.0, 1.35, 3.0); bx(cb, col("#4a2a18"), 0.1, 1.35, 2.1, 3.1, 1.45, 3.1); // judge's bench
-    bx(cb, col("#5a3420"), -3.4, 0, 0.6, -0.6, 0.95, 0.75); // the stand rail
+    bx(cb, col("#96603a"), 0.2, 0, 2.2, 3.0, 1.35, 3.0); bx(cb, col("#7a4a2c"), 0.1, 1.35, 2.1, 3.1, 1.45, 3.1); // judge's bench
+    bx(cb, col("#96603a"), -3.4, 0, 0.6, -0.6, 0.95, 0.75); // the stand rail
     for (let i = 0; i < 3; i++) bx(cb, col("#6a4028"), -4.5 + i * 1.6, 0, -2.6, -3.3 + i * 1.6, 0.9, -2.2);
     cb.build(Cg);
     const seal = ctex("courtSeal", 256, 256, (g) => { g.fillStyle = "#e8c45a"; g.beginPath(); g.arc(128, 128, 118, 0, 7); g.fill(); g.strokeStyle = "#7a5a1a"; g.lineWidth = 10; g.stroke(); g.beginPath(); g.arc(128, 128, 80, 0, 7); g.stroke(); g.fillStyle = "#7a5a1a"; g.beginPath(); g.moveTo(128, 70); g.lineTo(150, 128); g.lineTo(128, 186); g.lineTo(106, 128); g.closePath(); g.fill(); });
@@ -325,7 +326,10 @@ export class World {
       p.visible = burst;
       if (!burst) continue;
       const am = p.userData.am as number, j = 0.75 + 0.5 * Math.abs(Math.sin(i * 12.9898));
-      p.rotation.set(0, am, 0); p.rotateX(1.35 * bu * j);
+      p.rotation.set(0, am, 0); p.rotateX((Math.abs(am - Math.PI / 2) < 0.85 ? 1.52 : 1.35 * j) * bu); // the street side falls flat under the wave
+      const e = p.matrixWorld.elements; p.updateMatrixWorld(true); // a plate seen exactly edge-on is only a dotted line: leave it out
+      const nx = e[8], ny = e[9], nz = e[10], vx = cam.position.x - e[12], vy = cam.position.y - e[13], vz = cam.position.z - e[14];
+      if (Math.abs(nx * vx + ny * vy + nz * vz) < 0.09 * Math.hypot(vx, vy, vz)) p.visible = false;
     }
     this.ladder.visible = !burst && !s.summer && id === 8;
     this.bucket.visible = false;

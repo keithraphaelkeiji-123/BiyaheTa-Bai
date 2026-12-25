@@ -195,7 +195,7 @@ export class World {
     bx(ob, col("#2a5a3a"), 0.9, 0.86, 3.2, 1.3, 0.9, 3.5); ob.add(new THREE.CylinderGeometry(0.02, 0.02, 0.35, 6).translate(1.1, 1.05, 3.35), col("#c8a040"));
     bx(ob, col("#8a6a4a"), -1.3, 0.86, 2.9, -0.7, 0.98, 3.3); // the in-tray
     bx(ob, col("#5a3a22"), -6.9, 0, -2.5, -6.3, 3.2, 1.5); for (let r = 0; r < 4; r++) for (let k = 0; k < 9; k++) bx(ob, col(["#8a2a2a", "#2a4a6a", "#5a6a2a", "#a8843a"][(r + k) % 4]), -6.85, 0.25 + r * 0.75, -2.3 + k * 0.4, -6.4, 0.75 + r * 0.75 - 0.05 * (k % 3), -2.0 + k * 0.4); // bookshelf
-    bx(ob, col("#3a2a1a"), -3.2, 2.0, 5.92, 3.2 - 3.6, 4.4, 5.98); // map board frame (the map itself is a card)
+    bx(ob, col("#3a2a1a"), -3.6, 2.02, 5.92, 0.0, 4.58, 5.98); // map board frame (the map itself is a card)
     bx(ob, col("#6a4a2a"), -5.8, 0, 3.6, -4.6, 0.9, 4.6); bx(ob, col("#d8c8a8"), -5.7, 0.9, 3.7, -4.7, 1.05, 4.5); // side table with files
     ob.build(Og);
     this.winDay = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 2.2), new THREE.MeshBasicMaterial({ color: new THREE.Color(1.3, 1.6, 2.0) })); this.winDay.rotation.y = Math.PI; this.winDay.position.set(2.2, 3.2, 5.9); Og.add(this.winDay);

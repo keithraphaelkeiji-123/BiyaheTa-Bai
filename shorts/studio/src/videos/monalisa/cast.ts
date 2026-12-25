@@ -363,9 +363,9 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     case 1: {
       // hook, by lamplight: the white smock lifts her off her four hooks and carries her into the dark
       const at: V3 = Ga(-0.5, 0, 6.15), u = smooth((t - T_STOLE + 0.15) / 0.5), v2 = smooth((t - 1.5) / 0.9);
-      P({ i: 1, o: PERU, key: "peru", at, fo: stand(ex<Expr>(t, [0, "nervous"], [T_STOLE, "grin"], [T_MONA, "whistle"]), { prop: "hold", headTilt: -0.05 }) });
+      P({ i: 1, o: PERU, key: "peru", at, fo: stand(ex<Expr>(t, [0, "nervous"], [T_STOLE, "grin"], [T_MONA, "whistle"]), { headTilt: -0.05 }), grab: v2 < 0.35 ? [[MONA[0] - 0.12, MONA[1] - 0.35, 6.62], [MONA[0] - 0.3, MONA[1] - 0.1, 6.62]] : [near(at, 0.98, 0.25, 0.2), near(at, 0.98, -0.25, 0.2)] });
       if (v2 < 0.02) onWall(0.1 * u, 0.12 * u);
-      else card(out, "monaF", 300, 400, monaF, [lerp(MONA[0], -0.32, v2), lerp(MONA[1] + 0.1, 1.38, v2), lerp(6.68, 6.25, v2)], FW * lerp(1, 0.66, v2), FH * lerp(1, 0.66, v2), { rot: -0.08 * v2 });
+      else card(out, "monaF", 300, 400, monaF, ((n) => [lerp(MONA[0], n[0], v2), lerp(MONA[1] + 0.1, n[1], v2), lerp(6.6, n[2], clamp01(v2 * 3))] as V3)(near(at, 0.96, 0, 0.2)), FW * lerp(1, 0.55, v2), FH * lerp(1, 0.55, v2), { rot: -0.08 * v2 });
       if (t > T_STOLE - 0.05 && t < T_STOLE + 0.4) card(out, `sp${PH(t, 4, 4)}`, 300, 300, sparkle(PH(t, 4, 4)), [MONA[0] + 0.45, MONA[1] + 0.62, 6.7], 0.3, 0.3);
       break;
     }
@@ -406,10 +406,10 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       // the man in the white smock walks the empty, closed gallery to her and lifts her down
       const x = peruX(t), at: V3 = Ga(x, 0, 6.15), arrived = t > T_LIFTED - 0.25;
       if (!arrived) walker(1, PERU, "peru", at, 1, 0, ex<Expr>(t, [0, "nervous"], [T_WORKER - 0.4, "grin"]), 1.5);
-      else P({ i: 1, o: PERU, key: "peru", at, fo: t < T_LIFTED + 0.5 ? { mode: "fall", expr: "grin" } : stand("grin", { prop: "hold" }) });
+      else P({ i: 1, o: PERU, key: "peru", at, fo: stand("grin"), grab: t < T_LIFTED + 0.64 ? [[MONA[0] - 0.12, MONA[1] - 0.3, 6.6], [MONA[0] - 0.3, MONA[1] - 0.1, 6.6]] : [near(at, 0.98, 0.24, 0.2), near(at, 0.98, -0.24, 0.2)] });
       const u = smooth((t - T_LIFTED) / 0.5), v2 = smooth((t - T_LIFTED - 0.4) / 0.5);
       if (v2 < 0.02) onWall(0.1 * u, 0.15 * u);
-      else card(out, "monaF", 300, 400, monaF, [lerp(MONA[0], x + 0.15, v2), lerp(MONA[1] + 0.1, 1.38, v2), lerp(6.66, 6.05, v2)], FW * lerp(1, 0.62, v2), FH * lerp(1, 0.62, v2), { rot: -0.06 * v2 });
+      else card(out, "monaF", 300, 400, monaF, ((n) => [lerp(MONA[0], n[0], v2), lerp(MONA[1] + 0.1, n[1], v2), lerp(6.6, n[2], clamp01(v2 * 3))] as V3)(near(at, 0.96, 0, 0.2)), FW * lerp(1, 0.52, v2), FH * lerp(1, 0.52, v2), { rot: -0.06 * v2 });
       break;
     }
     case 7: {
@@ -417,14 +417,13 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       const out1 = t > T_WALKED - 0.1, p0: V3 = Ga(-0.75, 0, 6.1);
       card(out, "frameE", 300, 400, emptyFrame, Ga(-1.55, 0.62, 6.62), FW * 0.9, FH * 0.9, { yaw: Math.PI + 0.25, rot: 0.08 });
       if (!out1) {
-        P({ i: 1, o: PERU, key: "peru", at: p0, fo: stand(ex<Expr>(t, [0, "grin"], [T_HID - 0.1, "nervous"], [T_SMOCK - 0.2, "whistle"]), { prop: "hold", headTilt: 0.07 * Math.sin(t * 5.5), tilt: 0.03 * Math.sin(t * 3.1) }) });
         const k = smooth((t - T_SMOCK + 0.25) / 0.3);
+        P({ i: 1, o: PERU, key: "peru", at: p0, fo: stand(ex<Expr>(t, [0, "grin"], [T_HID - 0.1, "nervous"], [T_SMOCK - 0.2, "whistle"]), { headTilt: 0.07 * Math.sin(t * 5.5), tilt: 0.03 * Math.sin(t * 3.1) }), grab: [near(p0, lerp(0.98, 0.8, k) - 0.05, 0.2 * lerp(1, 0.5, k), 0.1), near(p0, lerp(0.98, 0.8, k) - 0.05, -0.2 * lerp(1, 0.5, k), 0.1)] });
         if (k < 0.98) held(p0, false, lerp(0.98, 0.8, k), 0, lerp(0.62, 0.3, k));
         if (t > T_SMOCK - 0.1 && t < T_SMOCK + 0.3) card(out, "ml", 300, 200, motionL, near(p0, 1.0, 0.35, 0.2), 0.4, 0.26);
       } else {
         const p = outP(t);
         walker(1, PERU, "peru", p, -1, -0.6, "whistle", 1.5);
-        card(out, "monaCorner", 300, 436, monaP, near(p, 0.66, 0.0, 0.1), 0.14, 0.16, { rot: 0.3 });
       }
       break;
     }
@@ -433,7 +432,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       const k = clamp01((t - 19.85) / 1.9), at: V3 = Ga(lerp(-4.4, -1.4, k), 0, lerp(3.4, 4.7, k)), walking = k < 1;
       if (walking) walker(50, BEROUD, "beroud", at, 1, 0.4, "whistle", 1.4);
       else P({ i: 50, o: BEROUD, key: "beroud", at, fo: stand("smile", { prop: "brushUp" }) });
-      veh("easel", "#8a5a32", walking ? [at[0] + 0.35, 0.3 + bob(0, 0.04, 9), at[2] + 0.25] : [at[0] - 0.6, 0, at[2] + 0.4], walking ? Math.PI / 2 : 0.3, walking ? { roll: -0.35, s: 0.8 } : { s: 0.85 });
+      veh("easel", "#8a5a32", walking ? [at[0] + 0.8, 0.2 + bob(0, 0.04, 9), at[2] + 0.25] : [at[0] - 0.6, 0, at[2] + 0.4], walking ? Math.PI / 2 : 0.3, walking ? { roll: -0.35, s: 0.8 } : { s: 0.85 });
       walker(51, GUARD, "guard", Ga(lerp(1.0, 3.6, clamp01((t - 19.8) / 2.3)), 0, 2.6), 1, 0, "tired", 1.1);
       break;
     }
@@ -461,9 +460,9 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     }
     case 11: {
       // Picasso on the chair under the lamp; the detective jabs a finger at him
-      P({ i: 70, o: PICASSO, key: "pic", at: Po(0, 0, -0.32), fo: sit(ex<Expr>(t, [0, "nervous"], [27.6, "shock"], [28.4, "nervous"], [T_PICASSO, "shock"])) });
-      if (t > 27.4) card(out, `sw${PH(t, 1.5, 3)}`, 120, 120, sweat, near(Po(0, 0, -0.32), 1.78 - 0.1 * PH(t, 1.5, 3), 0.18, 0.15), 0.07, 0.07);
-      P({ i: 64, o: DETECT, key: "det", at: Po(0.8, 0, -0.25), fo: stand(ex<Expr>(t, [0, "stern"], [27.4, "angry"]), { prop: "point", tilt: -0.06 - 0.04 * Math.abs(Math.sin(t * 5)), facing: -1 }) });
+      P({ i: 70, o: PICASSO, key: "pic", at: Po(0, 0.4, -0.45), fo: sit(ex<Expr>(t, [0, "nervous"], [27.6, "shock"], [28.4, "nervous"], [T_PICASSO, "shock"])) });
+      if (t > 27.4) card(out, `sw${PH(t, 1.5, 3)}`, 120, 120, sweat, near(Po(0, 0.4, -0.45), 1.78 - 0.1 * PH(t, 1.5, 3), 0.18, 0.15), 0.07, 0.07);
+      P({ i: 64, o: DETECT, key: "det", at: Po(0.68, 0, 0.1), fo: stand(ex<Expr>(t, [0, "stern"], [27.4, "angry"]), { prop: "point", tilt: -0.06 - 0.04 * Math.abs(Math.sin(t * 5)), facing: -1 }) });
       P({ i: 60, o: GEND, key: "gend", at: Po(-0.95, 0, 0.6), fo: stand("stern") });
       break;
     }
@@ -526,7 +525,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     }
     case 18: {
       // Florence, December 1913: he props her on the dealer's counter; the dealer's eyes go wide
-      P({ i: 1, o: PERU_T, key: "perut", at: Fl(-0.9, 0, 0.75), fo: stand(ex<Expr>(t, [0, "grin"], [T_OFFERED, "proud"]), { prop: "point", tilt: 0.06 }) });
+      P({ i: 1, o: PERU_T, key: "perut", at: Fl(-0.9, 0, 0.75), fo: stand(ex<Expr>(t, [0, "grin"], [T_OFFERED, "proud"]), { tilt: 0.05 }), grab: [Fl(-0.4, 1.2, 1.2)] });
       card(out, "monaUp", 300, 436, monaP, Fl(-0.15, 1.42, 1.22), 0.53, 0.77);
       P({ i: 120, o: DEALER, key: "dealer", at: Fl(0.5, 0, 2.0), fo: stand(ex<Expr>(t, [0, "neutral"], [T_OFFERED + 0.3, "shock"], [T_FLORENCE, "nervous"])) });
       break;
@@ -551,7 +550,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     }
     case 21: {
       // the bench by the kiosk: Paris reads about her
-      P({ i: 150, o: VIS(0), key: "vis0", at: Pr(5.95, 0, 2.55), fo: sit(ex<Expr>(t, [0, "neutral"], [T_STORY - 0.2, "shock"]), { prop: "paperUp" }) });
+      P({ i: 150, o: VIS(0), key: "vis0", at: Pr(5.95, 0, 2.55), fo: sit(ex<Expr>(t, [0, "neutral"], [T_STORY - 0.2, "shock"]), { prop: "paper" }) });
       P({ i: 151, o: VIS(3), key: "vis3", at: Pr(7.05, 0, 2.55), fo: sit(ex<Expr>(t, [0, "smile"], [T_STORY, "laugh"]), { prop: "paper" }) });
       P({ i: 152, o: VIS(6), key: "vis6", at: Pr(8.4, 0, 2.0), fo: stand(ex<Expr>(t, [0, "neutral"], [52.3, "shock"])) });
       P({ i: 153, o: NEWSBOY, key: "newsboy", at: Pr(4.6, 0, 4.3), fo: stand("grin", { prop: "paperUp" }) });
@@ -579,11 +578,10 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     }
     case 24: {
       // 1914: she comes home: two officials carry her to the gate between cheering crowds
-      const z = lerp(6.0, 12.2, smooth((t - 60.8) / 2.9));
-      P({ i: 170, o: OFFICIAL, key: "official", at: Pr(-0.42, 0, z), fo: stand(ex<Expr>(t, [0, "proud"], [T_1914, "smile"]), { prop: "hold" }) });
-      P({ i: 171, o: OFFICIAL, key: "official", at: Pr(0.42, 0, z - 0.05), fo: stand("proud", { prop: "hold" }) });
-      card(out, "monaF", 300, 400, monaF, Pr(0, 1.55 + bob(0, 0.02, 6), z + 0.2), FW * 0.85, FH * 0.85);
-      walker(172, GEND, "gend", Pr(-0.9, 0, z - 1.3), 0, 1, "proud", 1.5, "march");
+      const z = lerp(11.6, 9.6, clamp01((t - 60.8) / 2.9));
+      P({ i: 170, o: OFFICIAL, key: "official", at: Pr(-0.42, 0, z), fo: stand(ex<Expr>(t, [0, "proud"], [T_1914, "smile"])), grab: [Pr(-0.24, 0.86, z - 0.15)] });
+      P({ i: 171, o: OFFICIAL, key: "official", at: Pr(0.42, 0, z - 0.05), fo: stand("proud"), grab: [Pr(0.24, 0.86, z - 0.15)] });
+      card(out, "monaF", 300, 400, monaF, Pr(0, 1.02 + bob(0, 0.02, 6), z - 0.13), FW * 0.7, FH * 0.7);
       for (let k = 0; k < 14; k++) {
         const sd = k % 2 ? 1 : -1, j = k >> 1, at = Pr(sd * (2.2 + 0.55 * (j % 3)), 0, 5.0 + j * 1.25);
         P({ i: 180 + k, o: VIS(k), key: `vis${k % 8}`, at, fo: stand(k % 3 ? "laugh" : "grin", { wave: q(0.5 + 0.5 * Math.sin(t * 7 + k), 4) }) });

@@ -105,7 +105,7 @@ const orbit = (c: V3, r: number, y: number, a: number, look: V3, rest: Partial<C
 // 1 hook: very low in the street, people run at us, the brown wall right behind them; the camera races backwards
 const S1 = (f: number) => { const x = waveX(31.0 + T(f) * 0.6); return { pos: [x + 15 - 0.02 * f, 1.3, 2.0], look: [x - 2, 3.4, -0.4], fov: 56, roll: 0.05 } as Shot; };
 // 2 close-up: the newsboy and his headline (the day after)
-const S2 = (f: number) => dolly([7.6, 1.05, 2.6], [5.6, 0.95, 0.4], pushK(f, 149, 0.004), { fov: 36, roll: -0.03 });
+const S2 = (f: number) => dolly([7.6, 1.05, 2.6], [5.6, 0.86, 0.4], pushK(f, 149, 0.0015), { fov: 36, roll: -0.03 });
 // 3 establishing: low wide on the tank above the street, crane up its wall; burst
 const S3a = (f: number) => { const u = glide((f - 250) / 130); return { pos: [lerp(TE + 30, TE + 22, u), lerp(1.2, 2.6, u), lerp(6, 4.5, u)], look: [TX + 2, lerp(6, TANK_H * 0.45, u), TZ], fov: lerp(56, 58, u) } as Shot; };
 // 4 action: fly backwards just ahead of the wave, low and tilted
@@ -117,7 +117,7 @@ const S6a = (f: number) => dolly([SHED[0] + 11, 3.0, -1.6], [SHED[0] + 1.5, 1.8,
 const S6b = (f: number) => dolly([RAIL_X + 9, 0.9, 5.0], [RAIL_X, RAIL_Y - 0.3, 0], pushK(f, 880, 0.0025), { fov: 50, roll: 0.06 });
 // 7 before: macro on the leaking seam, then a low angle up the groaning wall with the worried neighbours
 const S7a = (f: number) => dolly([TE + 2.6, 1.6, 2.4], [TE, 1.5, 0.3], pushK(f, 1000, 0.003), { fov: 36 });
-const S7b = (f: number) => { const u = glide((f - 1110) / 105); return { pos: [TE + 6.5, lerp(0.7, 1.0, u), lerp(4.5, 3.5, u)], look: [TE - 1, lerp(2.0, 3.0, u), 0], fov: lerp(50, 56, u), roll: 0.04 } as Shot; };
+const S7b = (f: number) => { const u = glide((f - 1110) / 105); return { pos: [TE + 6.5, lerp(0.7, 1.0, u), lerp(4.5, 3.5, u)], look: [TE - 1, lerp(1.9, 2.7, u), -0.65], fov: lerp(50, 56, u), roll: 0.04 } as Shot; };
 // 8 the painter on the ladder (orbit), then pull back to the whole brown tank
 const S8a = (f: number) => orbit([LADDER[0], 0, LADDER[2]], 5.0, 3.0, 0.7 + 0.0018 * (f - 1215), [LADDER[0] - 0.2, 2.9, LADDER[2]], { fov: 42 });
 const S8b = (f: number) => dolly([TE + 30, 3.5, 3.5], [TX, 8, TZ], pushK(f, 1300, -0.0012), { fov: 50 });
@@ -176,7 +176,7 @@ export const whipAmount = whipAt;
 // ---------------- lens ----------------
 export type Dof = { f: number; dur?: number; cInf: number; focus?: (f: number) => V3 };
 export const DOF: Dof[] = [
-  { f: 0, cInf: 1 }, { f: 149, cInf: 12 }, { f: 250, cInf: 2 }, { f: 440, cInf: 4 }, { f: 690, cInf: 10 }, { f: 775, cInf: 6 },
+  { f: 0, cInf: 1 }, { f: 149, cInf: 12 }, { f: 250, cInf: 2 }, { f: 440, cInf: 1.5 }, { f: 690, cInf: 10 }, { f: 775, cInf: 6 },
   { f: 880, cInf: 2 }, { f: 1000, cInf: 14 }, { f: 1110, cInf: 4 }, { f: 1215, cInf: 8 }, { f: 1300, cInf: 0 }, { f: 1345, cInf: 12 },
   { f: 1495, cInf: 4 }, { f: 1545, cInf: 8 }, { f: 1640, cInf: 10 }, { f: 1745, cInf: 0 }, { f: 1935, cInf: 12 }, { f: 2005, dur: 60, cInf: 0 },
 ];

@@ -239,7 +239,7 @@ const sinkY = (tau: number, x: number, z: number) => Math.max(level(tau), -99) -
 
 /** crew on the rig deck: working, stuck (nervous), tilt (shock), then jumping into the lake (21.4 s) */
 const crew = (cam: CamInfo, t: number, tau: number, out: Stage) => {
-  const spots: [number, number][] = [[-3.2, -1.4], [-1.6, -3.4], [2.6, -2.6]];
+  const spots: [number, number][] = [[-3.2, -1.4], [-1.6, -3.4], [1.2, -2.3]];
   spots.forEach(([lx, lz], i) => {
     const who: Who = { i: 10 + i, o: CREW[i], okey: `crew${i}` };
     const jt = 21.4 + i * 0.22; // jump start

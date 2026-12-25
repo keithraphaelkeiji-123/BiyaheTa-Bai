@@ -137,10 +137,10 @@ const S13 = (f: number) => dolly(Of(0.6, 1.5, 0.7), Of(-0.02, 1.5, 3.8), pushK(f
 // 14 1948: the Navy officer walks in with the box (dolly with him)
 const S14 = (f: number) => { const t = f / FPS, x = 3.6 - 1.8 * clamp01((t - 56.3) / 1.6); return { pos: Lb(x + 0.8, 1.5, -1.6), look: Lb(x - 0.8, 1.4, 2.4), fov: 50, roll: 0 } as Shot; };
 // 15 1953: low on the floor as the electronic box rolls in and nudges the pigeons aside
-const S15 = (f: number) => dolly(Lb(0.1, 1.6, -3.2), Lb(0.3, 1.15, 1.2), pushK(f, 1775, 0.0012), { fov: 54, roll: 0.02 });
+const S15 = (f: number) => dolly(Lb(0.25, 1.6, -3.2), Lb(0.42, 1.15, 1.2), pushK(f, 1775, 0.0012), { fov: 60, roll: 0.02 });
 // 16 golden: push in on the pilot pigeon on the nose cone
 const S16 = (f: number) => run([{ f: 1915, s: (g) => dolly(Lb(4.4, 2.2, -0.6), Lb(2.6, 1.9, 2.3), pushK(g, 1915, 0.002), { fov: 50 }) },
-  { f: 1985, dur: 40, s: () => ({ pos: Lb(3.3, 2.05, 0.9), look: Lb(2.6, 2.05, 2.35), fov: 44 }) }], f);
+  { f: 1985, dur: 40, s: (g) => dolly(Lb(3.3, 2.05, 0.9), Lb(2.6, 2.05, 2.35), pushK(g, 1985, 0.0024), { fov: 44 }) }], f); // creeps in to the very last frame
 
 const CAMS: Record<number, Key[]> = Object.fromEntries([S1, S2, S3, S4, S5, S6, S7, S8, S9, S10, S11, S12, S13, S14, S15, S16].map((S, i) => [i + 1, [{ f: SHOTS[i].a, s: S }]]));
 const KICKS: [number, number][] = [[3.6, 1.0], [T_TARGET, 0.6], [T_IDEA, 0.4], [T_OUT, 0.5], [T_SHAKE, 0.8], [T_DROPS, 0.9], [T_CANCEL, 1.0], [T_GIGGLE, 0.4], [T_CANCEL2, 0.5], [T_MISSED + 0.3, 0.4]];

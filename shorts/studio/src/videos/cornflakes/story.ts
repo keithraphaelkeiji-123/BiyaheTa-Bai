@@ -118,7 +118,7 @@ const S2 = (f: number) => dolly(W(-5.2, 1.0, -10.8), W(-3.8, 1.3, -3.6), pushK(f
 // 3 the OSS office: high wide, crane down as the agent walks to the desk
 const S3 = (f: number) => crane(f, 176, 114, Of(5.2, 4.2, -5.5), Of(0, 1.2, 2.6), Of(2.2, 1.8, 0.4), Of(0.2, 1.45, 3.8), 54, 46);
 // 4 close, low hero angle: the agent holds up a leaflet
-const S4 = (f: number) => dolly(Of(0.9, 1.05, 1.6), Of(-0.1, 1.85, 4.0), pushK(f, 290, 0.003), { fov: 46, roll: 0.03 });
+const S4 = (f: number) => dolly(Of(0.9, 1.05, 1.6), Of(-0.1, 1.62, 4.0), pushK(f, 290, 0.003), { fov: 46, roll: 0.03 });
 // 5 the mailbox: side angle, the letter shoots back out
 const S5 = (f: number) => dolly(Of(-1.8, 1.4, -1.2), Of(-4.1, 1.25, 1.8), pushK(f, 386, 0.0012), { fov: 50 });
 // 6 Rome workshop: high corner wide, crane down
@@ -144,7 +144,7 @@ const S14 = (f: number) => { const t = f / FPS, z = -6 + 0.6 * (t - 45); return 
 const S15 = (f: number) => run([{ f: 1430, s: (g) => dolly(Kt(4.6, 2.6, -3.2), Kt(-2.6, 1.0, 2.2), pushK(g, 1430, 0.002), { fov: 52 }) },
   { f: 1500, dur: 22, s: () => ({ pos: Kt(2.6, 1.7, -1.4), look: Kt(-0.6, 1.1, 3.0), fov: 50 }) }], f);
 // 16 close on the father reading
-const S16 = (f: number) => dolly(Kt(0.3, 1.2, 1.8), Kt(-0.32, 1.02, 4.0), pushK(f, 1555, 0.001), { fov: 46, roll: -0.03 });
+const S16 = (f: number) => dolly(Kt(0.3, 1.2, 1.8), Kt(-0.28, 1.14, 4.0), pushK(f, 1555, 0.001), { fov: 46, roll: -0.03 });
 // 17 the night office: low on the desk, the wooden horse, the agent behind it
 const S17 = (f: number) => dolly(Of(0.4, 1.5, 0.9), Of(-0.1, 1.45, 3.3), pushK(f, 1640, 0.0012), { fov: 52, roll: 0.03 });
 // 18 the ruined town: crane up and over the broken street

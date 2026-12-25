@@ -73,7 +73,7 @@ export class World {
   private boat = new THREE.Group();
   private trees: THREE.Group[] = []; private chunk = new THREE.Group();
   private swimmers: Swimmer[] = [];
-  private mine = new THREE.Group(); private mineWater: THREE.Mesh; private bit: THREE.Mesh; private jet: THREE.Mesh; private holeDisk: THREE.Mesh;
+  private lip!: THREE.Mesh; private mine = new THREE.Group(); private mineWater: THREE.Mesh; private bit: THREE.Mesh; private jet: THREE.Mesh; private holeDisk: THREE.Mesh;
   private stream: THREE.Mesh; private fall: THREE.Mesh; private flowTex: THREE.Texture[] = [];
   private cube: THREE.Mesh; private tea = new THREE.Group();
   private frustum = new THREE.Frustum();
@@ -122,7 +122,7 @@ export class World {
       for (const t of [[a, c, b], [b, c, d]]) {
         const ys = t.map((k) => P[k * 3 + 1]), xs = t.map((k) => P[k * 3]), zs = t.map((k) => P[k * 3 + 2]);
         const cx = (xs[0] + xs[1] + xs[2]) / 3, cz = (zs[0] + zs[1] + zs[2]) / 3, my = (ys[0] + ys[1] + ys[2]) / 3;
-        (Math.hypot(cx, cz) < RC && my < -1 ? disk : my > 0.35 ? land : bed).push(...t);
+        (Math.min(...xs.map((v, q2) => Math.hypot(v, zs[q2])), Math.hypot(cx, cz)) < RC && my < -1 ? disk : my > 0.35 ? land : bed).push(...t);
       }
     }
     const grid = (idx: number[]) => {
@@ -131,6 +131,10 @@ export class World {
       g.setAttribute("uv", new THREE.Float32BufferAttribute(UV, 2)); g.setIndex(idx); return g;
     };
     mesh(grid(land), grass, R, false); mesh(grid(bed), mud, R, false);
+    // a smooth muddy lip over the ragged grid edge of the crater, seen from above and from below
+    { const pts = [new THREE.Vector2(RC - 0.6, bedH(RC) - 0.5), new THREE.Vector2(RC - 0.2, bedH(RC) + 0.1), new THREE.Vector2(RC + 3, bedH(RC + 3) + 0.15), new THREE.Vector2(RC + 9, bedH(RC + 9) + 0.14)];
+      const lg = new THREE.LatheGeometry(pts, 72), uv = lg.attributes.uv as THREE.BufferAttribute; for (let k = 0; k < uv.count; k++) uv.setXY(k, uv.getX(k) * 18, uv.getY(k));
+      const lt = mudTex(); lt.wrapS = lt.wrapT = THREE.RepeatWrapping; this.lip = mesh(lg, lam("craterLip", () => ({ map: lt, side: THREE.DoubleSide })), R, false); }
     this.bedDisk = mesh(grid(disk), mud, R, false);
     const far = new Batch();
     const flat = (x0: number, x1: number, z0: number, z1: number, y = D0) => {
@@ -148,7 +152,7 @@ export class World {
     for (let k = 0; k < cp.count; k++) { const d = clamp01((bedH(RC) - cp.getY(k)) / 22), v = 0.75 - 0.6 * d; cc.push(v, v * 0.95, v * 1.05); }
     cg.setAttribute("color", new THREE.Float32BufferAttribute(cc, 3));
     const cap = new THREE.CircleGeometry(3.2, 24).rotateX(-Math.PI / 2).translate(0, bedH(RC) - 37.9, 0);
-    this.craterM = mesh(cg, lam("craterMud", () => ({ map: mudTex(), side: THREE.DoubleSide, color: "#b9a48c", vertexColors: true })), R, false);
+    this.craterM = mesh(cg, lam("craterMud", () => ({ map: mudTex(), side: THREE.DoubleSide, color: "#b9a48c", vertexColors: true })), R, false); this.craterM.receiveShadow = false; // no far tree shadows on its walls
     this.craterM.add(new THREE.Mesh(cap, col("#2a2018")));
 
     // ---- water: polar grid, funnel in the vertex shader, swirl bands in the fragment shader ----
@@ -223,7 +227,11 @@ export class World {
     BARGES.forEach((p, k) => { const g = barge(k); g.position.set(...p); g.rotation.y = Math.PI / 2 + 0.06 * k; R.add(g); this.barges.push(g); this.swimmers.push({ o: g, p0: p, sw: SW_BARGE(k), y0: 0 }); });
     POP_AT.forEach((p, k) => { const g = barge(k + 4); g.position.set(...p); g.rotation.y = 0.7 + k; R.add(g); this.popB.push(g); });
     // ---- fishing boat ----
-    mesh(hullGeo(4.4, 1.6, -0.25, 0.45, 0.35), col("#e8e0d0"), this.boat);
+    mesh(hullGeo(4.4, 1.6, -0.25, 0.45, 0.35), lam("boatHull", () => ({ color: "#e8e0d0", side: THREE.DoubleSide })), this.boat);
+    { const q3: number[] = []; const rim: [number, number][] = []; for (let k = 0; k <= 16; k++) { const u = k / 16, a = Math.PI * (u - 0.5); rim.push([0.66 + 1.5 * Math.cos(a), 0.76 * Math.sin(a)]); }
+      for (let k = 0; k < 16; k++) q3.push(0.6, 0.4, 0, rim[k + 1][0], 0.4, rim[k + 1][1], rim[k][0], 0.4, rim[k][1]);
+      const bg = new THREE.BufferGeometry(); bg.setAttribute("position", new THREE.Float32BufferAttribute(q3, 3)); bg.setAttribute("uv", new THREE.Float32BufferAttribute(new Array((q3.length / 3) * 2).fill(0), 2)); bg.computeVertexNormals();
+      mesh(bg, lam("bowDeck", () => ({ color: "#a8724a", side: THREE.DoubleSide })), this.boat, false); } // the little bow deck
     mesh(boxGeo(V(-2.0, 0.45, -0.82), V(1.5, 0.55, 0.82)), col("#3f7fbf"), this.boat);
     mesh(boxGeo(V(-1.0, 0.28, -0.7), V(1.0, 0.36, 0.7)), col("#a8724a"), this.boat);
     R.add(this.boat);
@@ -308,7 +316,7 @@ export class World {
     }
     const mw = new THREE.PlaneGeometry(68, 74); mw.rotateX(-Math.PI / 2); mw.translate(0, 0, -3);
     this.mineWater = new THREE.Mesh(mw, waterM.clone()); this.mineWater.receiveShadow = false;
-    (this.mineWater.material as THREE.MeshLambertMaterial).onBeforeCompile = waterM.onBeforeCompile;
+    (this.mineWater.material as THREE.MeshLambertMaterial).onBeforeCompile = (sh) => { waterM.onBeforeCompile!(sh, undefined as never); sh.uniforms.wLevel = { value: 0 }; sh.uniforms.wSwirl = { value: 0 }; sh.uniforms.wDeepK = { value: 0 }; }; // its own level: the lake above is empty by now
     (this.mineWater.material as THREE.MeshLambertMaterial).customProgramCacheKey = () => "mineWater1";
     this.mine.add(this.mineWater);
     this.bit = mesh(new THREE.ConeGeometry(0.5, 1.4, 12).rotateX(Math.PI).translate(0, 0, 0), steel, this.mine, false);
@@ -366,6 +374,7 @@ export class World {
     this.sun.shadow.bias = L.bias; this.sun.shadow.normalBias = L.normalBias * (Rr / 12);
     TONE.uLitCol.value.set(...L.lit); TONE.uShadeCol.value.set(...L.shade); TONE.uShadeLift.value.set(...L.lift);
     TONE.uLambert.value = L.lambert; TONE.uSideK.value = L.sideK; TONE.uTerm.value = L.term; TONE.uBounce.value.set(...K.bounce); TONE.uSat.value = K.sat;
+    if (s.set === "mine") { TONE.uLitCol.value.multiplyScalar(0.74); TONE.uShadeCol.value.multiplyScalar(0.9); } // salt is white: keep it off the clip
     CHAR.uCharTint.value.set(...L.charTint); CHAR.uCharShade.value = L.charShade; CHAR.uGrad.value = L.charGrad;
     CHAR.uBodyGrad.value = L.bodyGrad; CHAR.uSideTint.value.set(...L.sideTint);
     // ---- sky, fog, sun disc, clouds ----
@@ -387,7 +396,7 @@ export class World {
     W.wShade.value.set(...wc.shade); W.wTime.value = t; W.wLevel.value = lv; W.wSwirl.value = swirl(tau); W.wDeepK.value = id >= 15 ? 1 : 0;
     this.water.visible = lv > -50 && s.set === "lake";
     const empty = crater(tau) > 0;
-    const spin = swirl(tau) > 0.01;
+    const spin = swirl(tau) > 0.01; this.lip.visible = empty && s.set !== "mine";
     this.bedDisk.visible = !empty && !spin; this.craterM.visible = (empty || spin) && s.set === "lake";
     this.canalWater.visible = s.set !== "mine" && id !== 14; // shot 14 shows the reversed stream instead
     // ---- things the whirlpool takes ----
@@ -519,7 +528,7 @@ const WATER_COL = `
   // whirlpool: log-spiral foam bands, stronger toward the centre, dark throat
   float ph = th * 3.0 + log(r) * 7.0 - wTime * 5.0;
   float band = smoothstep(0.25, 0.75, sin(ph)) * wSwirl * exp(-r / 70.0);
-  float band2 = smoothstep(0.85, 0.98, sin(ph * 0.5 + 1.3)) * wSwirl * exp(-r / 50.0);
+  float band2 = smoothstep(0.85, 0.98, sin(th * 2.0 + log(r) * 4.67 - wTime * 3.33 + 1.3)) * wSwirl * exp(-r / 50.0);
   wc = mix(wc, wTrough, wSwirl * 0.75 * exp(-r / 40.0));
   wc = mix(wc, wCrest, band * 0.85);
   wc = mix(wc, vec3(1.0), band2 * 0.9);

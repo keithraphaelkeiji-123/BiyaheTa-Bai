@@ -459,8 +459,8 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     }
     case 4: {
       // close, low: the agent raises a leaflet; in his thoughts, a German family reading it
-      P({ i: 1, o: AGENT, key: "agent", at: Of(-0.1, 0, 4.0), fo: { mode: "stand", expr: ex<Expr>(t, [0, "stern"], [T_READ, "grin"]), prop: "paperUp", tilt: 0.03 * Math.sin(t * 4) } });
-      icon("fam", 640, 560, thoughtPic(family), Of(0.02, 2.5, 4.1), T_READ - 0.3, 0.8, 0.7);
+      P({ i: 1, o: AGENT, key: "agent", at: Of(-0.1, 0, 4.0), fo: { mode: "stand", expr: ex<Expr>(t, [0, "stern"], [T_READ, "grin"]), prop: "paperUp", tilt: 0.03 * Math.sin(t * 4) }, grab: [Of(-0.49, 1.42, 3.85)] });
+      icon("fam", 640, 560, thoughtPic(family), Of(0.1, 2.24, 4.1), T_READ - 0.3, 0.8, 0.7);
       break;
     }
     case 5: {
@@ -482,7 +482,8 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       // along the bench: the printer stamps envelopes, the clerk holds up a mail bag, then thumbs a phone book
       P({ i: 3, o: PRINTER, key: "printer", at: La(-3.3, 0, 1.3), fo: { mode: "stand", expr: ex<Expr>(t, [0, "neutral"], [T_ENV, "grin"]), prop: fl(4) % 2 ? "gavelUp" : "gavelDown" } });
       const cu = clamp01((t - 19) / 5.5), zc = Math.max(2.9, 1.3 + 3.0 * cu * cu * (3 - 2 * cu)), go = zc > 2.95 && zc < 4.2;
-      P({ i: 4, o: CLERK2, key: "clerk2", at: La(-3.35, 0, zc), fo: { mode: go ? "stroll" : "stand", ...(go ? { phase: walk(1.2) } : {}), expr: ex<Expr>(t, [0, "neutral"], [T_BAGS, "proud"], [T_PHONE, "grin"]), prop: t < T_ADDR ? (t >= T_BAGS - 0.2 ? "paperUp" : null) : "paper" } });
+      P({ i: 4, o: CLERK2, key: "clerk2", at: La(-3.35, 0, zc), fo: { mode: go ? "stroll" : "stand", ...(go ? { phase: walk(1.2) } : {}), expr: ex<Expr>(t, [0, "neutral"], [T_BAGS, "proud"], [T_PHONE, "grin"]), prop: t < T_ADDR ? null : "paper" }, grab: t >= T_BAGS - 0.2 && t < T_ADDR ? [La(-3.1, 1.3, zc - 0.42)] : undefined });
+      if (t >= T_BAGS - 0.2 && t < T_ADDR) card(out, "sack", 300, 360, sack, La(-3.12, 1.06, zc - 0.44), 0.46, 0.55, { rot: 0.05 * Math.sin(t * 5) });
       for (let k = 0; k < 3; k++) card(out, "sack", 300, 360, sack, La(-6.85, 1.3, 2.5 + 0.7 * k), 0.55, 0.66, { yaw: Math.PI / 2 });
       for (let k = 0; k < 4; k++) card(out, "env", 300, 200, envelope, La(-4.7 + 0.1 * k, 0.95 + 0.02 * k, 1.5 + 0.12 * k), 0.24, 0.16, { flat: true, rot: 0.2 * k });
       break;
@@ -490,15 +491,15 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     case 8: {
       // the press: the printer pulls the bar; a sheet of stamps comes out; the agent holds it up
       P({ i: 3, o: PRINTER, key: "printer", at: La(3.0, 0, 2.9), fo: { mode: "stand", expr: ex<Expr>(t, [0, "stern"], [T_STAMPS, "grin"]), prop: fl(3) % 2 ? "wrenchUp" : "wrench" } });
-      P({ i: 1, o: AGENT, key: "agent", at: La(1.9, 0, 2.3), fo: { mode: "stand", expr: ex<Expr>(t, [0, "neutral"], [T_STAMPS, "smile"], [T_NORMAL, "proud"]), prop: t >= T_STAMPS ? "paperUp" : null } });
-      icon("sheet", 600, 420, sheet, La(2.45, 1.55, 2.05), T_STAMPS - 0.1, 0.62, 0.43, -0.06);
+      P({ i: 1, o: AGENT, key: "agent", at: La(1.75, 0, 1.75), fo: { mode: "stand", expr: ex<Expr>(t, [0, "neutral"], [T_STAMPS, "smile"], [T_NORMAL, "proud"]) }, grab: t >= T_STAMPS - 0.1 ? [La(2.02, 1.18, 1.55)] : undefined });
+      icon("sheet", 600, 420, sheet, La(2.2, 1.16, 1.5), T_STAMPS - 0.1, 0.56, 0.39, -0.06);
       break;
     }
     case 9: case 10: {
       // the stamp on its easel under the magnifier; half the face turns to a skull; then the lettering changes
       const skull = t >= T_SKULL, fut = t >= T_FUTSCH;
       const k = (skull && t < T_SKULL + 0.25 ? pop(t, T_SKULL) : 1) * (fut && t < T_FUTSCH + 0.25 ? pop(t, T_FUTSCH) : 1);
-      card(out, `stamp${skull}${fut}`, 750, 900, stamp(skull, fut), La(-0.3, 1.2, 2.62), 0.3 * k, 0.36 * k, { yaw: Math.PI });
+      card(out, `stamp${skull}${fut}`, 750, 900, stamp(skull, fut), La(-0.3, 1.215, 2.62), 0.233 * k, 0.28 * k, { yaw: Math.PI });
       if (id === 10) {
         P({ i: 3, o: PRINTER, key: "printer", at: La(-1.5, 0, 3.0), fo: { mode: "stand", expr: ex<Expr>(t, [0, "neutral"], [T_RUINED, "laugh"]), prop: "point" } });
         if (t > 34.3) P({ i: 4, o: CLERK2, key: "clerk2", at: La(-0.2, 0, 3.75), fo: { mode: "stand", expr: ex<Expr>(t, [0, "neutral"], [T_RUINED, "laugh"]), tilt: t > T_RUINED ? 0.06 * Math.sin(t * 12) : 0 } });
@@ -521,8 +522,8 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       train(T_HIT); wreckFire(0.7);
       const got1 = t >= T_PICKED - 0.1, got2 = t >= 44.3;
       bags(-10, 13, [...(got1 ? [0] : []), ...(got2 ? [2] : [])]);
-      P({ i: 5, o: POSTMAN, key: "post", at: W(-0.3, 0, -2.5), fo: { mode: "stand", expr: ex<Expr>(t, [0, "shock"], [T_PICKED, "neutral"]), prop: got1 ? null : "point", facing: 1 } });
-      P({ i: 6, o: POSTMAN2, key: "post2", at: W(1.4, 0, -2.9), fo: { mode: "stand", expr: ex<Expr>(t, [0, "nervous"], [44.3, "smile_closed"]), prop: null, facing: -1 } });
+      P({ i: 5, o: POSTMAN, key: "post", at: W(-0.3, 0, -2.5), fo: { mode: "stand", expr: ex<Expr>(t, [0, "shock"], [T_PICKED, "neutral"]), prop: got1 ? null : "point", facing: 1 }, grab: got1 ? [W(0.03, 1.12, -2.65)] : undefined });
+      P({ i: 6, o: POSTMAN2, key: "post2", at: W(1.4, 0, -2.9), fo: { mode: "stand", expr: ex<Expr>(t, [0, "nervous"], [44.3, "smile_closed"]), prop: null, facing: -1 }, grab: got2 ? [W(1.08, 1.12, -3.05)] : undefined });
       if (got1) card(out, "sack", 300, 360, sack, W(0.05, 0.85, -2.6), 0.5, 0.6, { rot: 0.15 });
       if (got2) card(out, "sack", 300, 360, sack, W(1.05, 0.85, -3.0), 0.5, 0.6, { rot: -0.15 });
       break;
@@ -531,7 +532,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       // morning in town: the postman walks the street and slips a letter through a door
       const zp = t < 45.9 ? -7.2 + 2.5 * ((t - 45) / 0.9) : t < 47.0 ? -4.7 : -4.7 + 1.1 * (t - 47.0);
       const posting = t >= 45.9 && t < 47.0;
-      P({ i: 5, o: POSTMAN, key: "post", at: Tw(3.3, 0, zp), fo: posting ? { mode: "stand", expr: ex<Expr>(t, [0, "smile"], [T_THEMSELVES, "whistle"]), prop: "point" } : { mode: "stroll", phase: walk(), expr: "whistle" } });
+      P({ i: 5, o: POSTMAN, key: "post", at: Tw(3.3, 0, zp), fo: posting ? { mode: "stand", expr: ex<Expr>(t, [0, "smile"], [T_THEMSELVES, "whistle"]) } : { mode: "stroll", phase: walk(), expr: "whistle" }, grab: posting ? [Tw(3.2, 1.0, zp - 0.35), Tw(3.4, 1.13, zp + 0.45)] : [Tw(3.2, 1.0, zp - 0.35)] });
       card(out, "sack", 300, 360, sack, Tw(3.3, 0.75 + 0.03 * Math.sin(t * 10), zp - 0.35), 0.45, 0.54);
       if (t >= 46.2 && t < 46.9) card(out, "env", 300, 200, envelope, Tw(3.85 + 0.0 * t, 1.13, -4.15 + 0.35 * clamp01((46.7 - t) / 0.5)), 0.24, 0.16, { yaw: -Math.PI / 2 });
       P({ i: 7, o: KID, key: "kid", at: Tw(-1.0 + 1.2 * (t - 45), 0, -1.0), fo: { mode: "stroll", phase: walk(2.2), expr: "laugh" } });
@@ -545,23 +546,23 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       const mx = t < 48.5 ? -3.0 : t < 49.0 ? -3.0 - 1.4 * u : -4.4 + 3.4 * v, mz = t < 48.5 ? 4.2 : t < 49.0 ? 4.2 - 2.6 * u : 1.6 + 0.6 * v;
       const moving = (t >= 48.5 && t < 49.0) || (t >= 49.3 && t < 50.5);
       P({ i: 8, o: MOTHER, key: "mother", at: Kt(mx, 0, mz), fo: moving ? { mode: "stroll", phase: walk(), expr: "neutral", prop: t > 49 ? "paper" : null } : { mode: "stand", expr: ex<Expr>(t, [0, "smile"], [48.0, "nervous"]), prop: t > 49 && t < T_BREAKFAST ? "paperUp" : null } });
-      P({ i: 9, o: FATHER, key: "father", at: Kt(-0.4, 0.05, 4.05), blob: false, fo: { mode: "sit", expr: ex<Expr>(t, [0, "tired"], [T_CORN, "neutral"], [T_BREAKFAST, "stern"]), prop: t >= T_BREAKFAST ? null : "cup" } });
-      if (t >= T_BREAKFAST) card(out, "leaf", 300, 400, leaflet, Kt(0.25, 1.02, 3.7), 0.26, 0.35, { rot: -0.1 });
+      P({ i: 9, o: FATHER, key: "father", at: Kt(-0.4, 0.22, 4.05), blob: false, fo: { mode: "sit", expr: ex<Expr>(t, [0, "tired"], [T_CORN, "neutral"], [T_BREAKFAST, "stern"]), prop: t >= T_BREAKFAST ? null : "cup" }, grab: t >= T_BREAKFAST ? [Kt(0.02, 1.12, 3.8)] : undefined });
+      if (t >= T_BREAKFAST) card(out, "leaf", 300, 400, leaflet, Kt(0.12, 1.16, 3.72), 0.26, 0.35, { rot: -0.1 });
       P({ i: 10, o: KID, key: "kid", at: Kt(1.4, 0.05, 3.05), blob: false, fo: { mode: "sit", expr: ex<Expr>(t, [0, "smile_closed"], [T_BREAKFAST, "grin"]), prop: "plate" } });
       for (let i = 0; i < 3; i++) { const age = ((t * 0.5 + i / 3) % 1); card(out, `stm${i}`, 300, 500, smoke2(i), Kt(0.55, 0.95 + 0.5 * age, 3.2), 0.08 + 0.1 * age, 0.2 + 0.2 * age, { soft: true }); }
       break;
     }
     case 16: {
       // close: the father reads; suspicious, then hooked
-      P({ i: 9, o: FATHER, key: "father", at: Kt(-0.4, 0.05, 4.05), blob: false, fo: { mode: "sit", expr: ex<Expr>(t, [0, "stern"], [T_WHY, "nervous"], [53.3, "shock"]), prop: null, tilt: 0.02 * Math.sin(t * 3) } });
-      card(out, "leaf", 300, 400, leaflet, Kt(0.12, 0.98, 3.55), 0.26, 0.35, { rot: -0.12 + 0.03 * Math.sin(t * 2) });
+      P({ i: 9, o: FATHER, key: "father", at: Kt(-0.4, 0.22, 4.05), blob: false, fo: { mode: "sit", expr: ex<Expr>(t, [0, "stern"], [T_WHY, "nervous"], [53.3, "shock"]), prop: null, tilt: 0.02 * Math.sin(t * 3) }, grab: [Kt(-0.02, 1.13, 3.7)] });
+      card(out, "leaf", 300, 400, leaflet, Kt(0.1, 1.17, 3.6), 0.26, 0.35, { rot: -0.12 + 0.03 * Math.sin(t * 2) });
       break;
     }
     case 17: {
       // night office: the wooden horse on the desk opens; letters inside, and a tiny postman steps out
       const open = t >= T_MESSAGE - 0.1;
       card(out, `horse${open}`, 700, 600, horse(open), Of(-0.1, 1.27, 3.1), 0.9 * (open && t < T_MESSAGE + 0.2 ? pop(t, T_MESSAGE - 0.1) : 1), 0.77);
-      P({ i: 1, o: AGENT, key: "agent", at: Of(-0.3, 0, 4.5), fo: { mode: "stand", expr: ex<Expr>(t, [0, "stern"], [T_TROJAN, "grin"], [T_WHO, "proud"]), prop: "point" } });
+      P({ i: 1, o: AGENT, key: "agent", at: Of(-0.3, 0, 4.5), fo: { mode: "stand", expr: ex<Expr>(t, [0, "stern"], [T_TROJAN, "grin"], [T_WHO, "proud"]) }, grab: [Of(0.1, 1.36, 3.2), Of(-0.36, 1.44, 3.2)] });
       if (t >= T_WHO - 0.1) P({ i: 5, o: POSTMAN, key: "postTiny", at: Of(-0.1 + 0.25 * smooth((t - T_WHO) / 0.6), 0.88, 3.0), scale: 0.18, blob: false, fo: { mode: "stand", expr: "smile", prop: "paperUp" } });
       break;
     }
@@ -571,15 +572,16 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
         for (let i = 0; i < 3; i++) { const age = ((t * 0.2 + i / 3) % 1); card(out, `rs${i}`, 300, 500, smokeD(i), Tw(x, 3 + 9 * age * sc, z), (2.2 + 3 * age) * sc, (3.6 + 5 * age) * sc, { soft: true }); }
         card(out, `rf${(fl(10) + z) % 4}`, 300, 300, fire((fl(10) + Math.abs(z)) % 4), Tw(x, 0.9, z), 1.8 * sc, 1.8 * sc);
       }
-      P({ i: 5, o: POSTMAN, key: "post", at: Tw(0.6, 0, 1.0 + 0.7 * (t - 58.83)), fo: { mode: "stroll", phase: walk(1.2), expr: ex<Expr>(t, [0, "neutral"], [T_HOMES, "sad"]) } });
+      P({ i: 5, o: POSTMAN, key: "post", at: Tw(0.6, 0, 1.0 + 0.7 * (t - 58.83)), fo: { mode: "stroll", phase: walk(1.2), expr: ex<Expr>(t, [0, "neutral"], [T_HOMES, "sad"]) }, grab: [Tw(0.9, 1.0, 1.0 + 0.7 * (t - 58.83) - 0.05)] });
       card(out, "sack", 300, 360, sack, Tw(0.95, 0.75, 1.0 + 0.7 * (t - 58.83)), 0.45, 0.54);
       break;
     }
     case 19: {
       // the postman at a doorway with no house behind it; he lowers the letter; it drifts to the step
-      P({ i: 5, o: POSTMAN, key: "post", at: Tw(-3.2, 0, 6.6), fo: { mode: "stand", expr: ex<Expr>(t, [0, "neutral"], [T_LETTERS, "sad"], [T_NOWHERE, "teary"]), prop: t < T_NOWHERE ? "paperUp" : null, tilt: -0.04 } });
+      P({ i: 5, o: POSTMAN, key: "post", at: Tw(-3.2, 0, 6.6), fo: { mode: "stand", expr: ex<Expr>(t, [0, "neutral"], [T_LETTERS, "sad"], [T_NOWHERE, "teary"]), tilt: -0.04 }, grab: t < T_NOWHERE ? [Tw(-2.88, 0.8, 6.4), Tw(-3.5, 1.28, 6.45)] : [Tw(-2.88, 0.8, 6.4)] });
+      if (t < T_NOWHERE) card(out, "env", 300, 200, envelope, Tw(-3.55, 1.36, 6.42), 0.3, 0.2);
       card(out, "sack", 300, 360, sack, Tw(-2.85, 0.45, 6.4), 0.5, 0.6, { rot: 0.1 });
-      if (t >= T_NOWHERE) { const u = clamp01((t - T_NOWHERE) / 1.6); card(out, "env", 300, 200, envelope, Tw(-3.45 - 0.5 * u + 0.12 * Math.sin(u * 9), 1.25 - 1.0 * u + 0.08, 6.9 + 0.4 * u), 0.3, 0.2, { rot: Math.sin(u * 7) * 0.6 }); }
+      if (t >= T_NOWHERE) { const u = clamp01((t - T_NOWHERE) / 1.6); card(out, "env", 300, 200, envelope, Tw(-3.55 - 0.4 * u + 0.12 * Math.sin(u * 9), 1.36 - 1.1 * u, 6.42 + 0.3 * u), 0.3, 0.2, { rot: Math.sin(u * 7) * 0.6 }); }
       for (let i = 0; i < 2; i++) { const age = ((t * 0.18 + i / 2) % 1); card(out, `rs${i}`, 300, 500, smokeD(i), Tw(-8, 3 + 8 * age, 10), 2.6 + 3 * age, 4 + 5 * age, { soft: true }); }
       snowfall(Tw(-2.5, 0, 6), 5, 60, 5);
       break;

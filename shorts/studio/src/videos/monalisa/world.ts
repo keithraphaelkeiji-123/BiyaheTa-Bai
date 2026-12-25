@@ -104,7 +104,7 @@ const posterTex = (key: string, paper: string) => ctex(key, 400, 560, (g) => {
   g.save(); g.translate(90, 140); drawMona(g, 220, 320); g.restore();
   g.fillStyle = "#3a3a3a"; for (let i = 0; i < 4; i++) g.fillRect(40, 486 + i * 16, 320, 6);
 });
-const glassM = () => lam("glassCase", () => ({ color: "#cfe6f4", transparent: true, opacity: 0.18, depthWrite: false }));
+const glassM = () => lam("glassCase", () => ({ color: "#cfe6f4", transparent: true, opacity: 0.06, depthWrite: false }));
 
 // ---------------- props that move ----------------
 /** trunk: a travelling trunk with a lid (open 0 closed); trunkOpen: the lid up and the false bottom lifted;
@@ -242,7 +242,7 @@ export class World {
       this.glass = new THREE.Group(); const gl = new Batch();
       bx(gl, glassM(), -FW / 2 - 0.06, -FH / 2 - 0.06, -0.2, FW / 2 + 0.06, FH / 2 + 0.06, -0.19);
       for (const [x0, y0, x1, y1] of [[-FW / 2 - 0.08, -FH / 2 - 0.08, FW / 2 + 0.08, -FH / 2 - 0.04], [-FW / 2 - 0.08, FH / 2 + 0.04, FW / 2 + 0.08, FH / 2 + 0.08], [-FW / 2 - 0.08, -FH / 2 - 0.08, -FW / 2 - 0.04, FH / 2 + 0.08], [FW / 2 + 0.04, -FH / 2 - 0.08, FW / 2 + 0.08, FH / 2 + 0.08]] as const) bx(gl, col("#b8b8c0"), x0, y0, -0.21, x1, y1, 0.0);
-      gl.build(this.glass); this.glass.position.set(MONA[0], MONA[1], 6.86); Gg.add(this.glass);
+      gl.build(this.glass, false); this.glass.position.set(MONA[0], MONA[1], 6.86); Gg.add(this.glass);
       for (const x of [-8, -3, 3, 8]) for (const z of [-6.6, 6.6]) { const sc = glow(Gg, x, 3.1, z, 0.08, [7, 4.6, 2]); this.nightGlows.push(sc); } }
     Gg.position.set(...GALLERY); R.add(Gg);
 
