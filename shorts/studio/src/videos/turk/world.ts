@@ -174,6 +174,9 @@ export class World {
     const moon = inside && s.light === "night"; // the abbey by torchlight and moonlight
     if (moon) { CHAR.uCharTint.value.set(1.08, 0.98, 0.9); TONE.uLitCol.value.set(0.74, 0.68, 0.78); TONE.uShadeCol.value.set(0.2, 0.2, 0.34); TONE.uShadeLift.value.set(0.03, 0.04, 0.09); this.fog.near = 7; this.fog.far = 34; this.fog.color.setRGB(0.03, 0.035, 0.08); }
     if (inside && s.light === "day") { CHAR.uCharTint.value.set(1.0, 0.95, 0.9); TONE.uLitCol.value.set(1.1, 1.0, 0.86); TONE.uShadeCol.value.set(0.52, 0.45, 0.46); }
+    // toon shading: three flat tones from one light, white-ish faces everywhere
+    TONE.uFlat.value = 1; TONE.uBounce.value.set(0, 0, 0); TONE.uSat.value = 1; CHAR.uCharTint.value.set(1, 1, 1); CHAR.uCharShade.value = 1; CHAR.uGrad.value = 0; CHAR.uBodyGrad.value = 0; CHAR.uSideTint.value.set(1, 1, 1); CARD_K.uGain.value = 1.08;
+    if (inside) { const day = s.light === "day", box = id >= 22 && id <= 25, fire = id >= 34; TONE.uLitCol.value.set(...((day ? [1.12, 1.08, 1.0] : box ? [0.92, 0.78, 0.66] : fire ? [1.12, 0.78, 0.6] : [0.98, 0.86, 0.74]) as [number, number, number])); TONE.uShadeCol.value.set(...((day ? [0.52, 0.46, 0.6] : box ? [0.4, 0.28, 0.36] : fire ? [0.5, 0.27, 0.3] : [0.42, 0.33, 0.46]) as [number, number, number])); TONE.uShadeLift.value.set(0.012, 0.008, 0.03); }
     const wk = s.light === "day" ? 1.05 : moon ? 0.62 : 0.5; for (const m of this.refs.wins) m.emissiveIntensity = wk;
     { const e2 = inside ? 0 : s.light === "night" ? 1.15 : s.light === "golden" ? 0.55 : 0.12; for (const m of this.refs.fac) m.emissiveIntensity = e2; }
     if (nightOut) {
