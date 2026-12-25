@@ -23,7 +23,7 @@ const Inner: React.FC = () => {
   const { camera, scene } = useThree(), cam = camera as THREE.PerspectiveCamera;
   const world = useMemo(() => new Scene(4096), []);
   const fx = useMemo(() => ({
-    ink: new InkPass(scene, cam, { color: "#1a0a14" }), lens: new LensBlur({ maxCoC: 24, nearScale: 1.2 }), bloom: makeBloom(),
+    ink: new InkPass(scene, cam, { color: "#1e1226", widthNear: 4.2, widthFar: 2.6, creaseScale: 0.6, grow: 1 }), lens: new LensBlur({ maxCoC: 24, nearScale: 1.2 }), bloom: makeBloom(),
     tone: new ToneMappingEffect({ mode: ToneMappingMode.NEUTRAL }), grade: new GradeEffect(GRADE, 1),
   }), [cam, scene]);
   useEffect(() => () => fx.ink.dispose(), [fx]);
