@@ -10,7 +10,7 @@ import { NOINK } from "../crush/ink";
 import { CARD_K } from "../crush/cardshade";
 import { Actor, Fx, Pool } from "../crush/cast";
 import { Pen } from "../crush/toon";
-import { bodyAt, camAt, drawMaxCar, flashAt, travel, zAt } from "./act";
+import { birdAt, bodyAt, BRAKE, camAt, drawBird, drawMaxCar, flashAt, travel, zAt } from "./act";
 import { GradeParams } from "../crush/grade";
 
 type P2 = [number, number];
@@ -140,7 +140,7 @@ const street = () => {
 export class Scene {
   root = new THREE.Group();
   private sky: THREE.Mesh; private sun: THREE.DirectionalLight; private pool = new Pool(); private boards: THREE.Mesh[] = [];
-  private asks: (() => void)[] = []; private cards: Fx[] = []; private st = street(); private car = car(); private max: Actor; private star: Fx; private puffs: Fx[] = [];
+  private asks: (() => void)[] = []; private cards: Fx[] = []; private st = street(); private car = car(); private max: Actor; private star: Fx; private puffs: Fx[] = []; private bird!: Fx; private birdF = 0;
   constructor(sm: number) {
     const R = this.root;
     this.sky = new THREE.Mesh(new THREE.SphereGeometry(1100, 48, 24), new THREE.MeshBasicMaterial({ color: untone(C.blue), side: THREE.BackSide, depthWrite: false, fog: false }));
@@ -158,6 +158,7 @@ export class Scene {
       p.poly(star(370, 150), C.yellow, 22); p.poly(star(250, 105), "#ffffff", 0); }, L, 0.66, 0.66, this.st); this.star.mat.color.setScalar(1.25);
     const puff = (p: Pen) => { const B = [[110, 190, 78], [215, 150, 98], [320, 185, 82]]; for (const [x, y, r] of B) p.ell(x, y, r, r * 0.88, C.cream, 26); for (const [x, y, r] of B) p.ell(x, y, r - 4, r * 0.88 - 4, C.cream, 0); };
     for (let i = 0; i < 8; i++) this.puffs.push(card("puff", 440, 320, puff, V(0, 0, 0), 0.5, 0.36));
+    { const e = (this.bird = new Fx(R)); this.asks.push(() => { const b = birdAt(this.birdF) ?? birdAt(36)!; e.r = this.pool.req(`bird${b.wing}${b.shock}${b.chirp}${b.right}`, 500, 500, 1, (p) => drawBird(p, b.wing, b.shock, b.chirp, b.right)); }); e.use(false); e.mesh.scale.set(0.58, 0.58, 1); fxs.push(e); this.boards.push(e.mesh); }
     const cloud = (p: Pen) => { const B: number[][] = [[120, 190, 80], [230, 130, 105], [360, 150, 95], [470, 200, 70]]; for (const [x, y, r] of B) p.ell(x, y, r, r, C.cream, 0); p.poly([[60, 190], [530, 190], [520, 268], [80, 268]], C.cream, 0); for (const [x, y, r] of B) p.ell(x, y, r - 5, r - 5, C.cream, 0);
       p.clip([[0, 215], [600, 215], [600, 268], [0, 268]], () => { for (const [x, y, r] of B) p.ell(x, y, r - 6, r - 6, "#d5c9e6", 0); p.poly([[80, 215], [520, 215], [520, 268], [80, 268]], "#d5c9e6", 0); }); };
     const far = (x: number, y: number, d: number) => CAM.pos.clone().addScaledVector(TOCAM, -d).addScaledVector(RIGHT, x * d).setY(CAM.pos.y + y * d);
@@ -171,9 +172,10 @@ export class Scene {
     const m = bodyAt(f), B = this.car.body; B.position.set(0, m.y, 0); B.rotation.set(-0.015 + m.pitch, 0, 0.02); B.scale.set(1 + (1 - m.sy) * 0.5, m.sy, 1); B.updateMatrixWorld(true); this.car.wheels.position.y = m.hop;
     for (const w of this.car.spin) w.rotation.x = travel(f) / 0.28;
     const M = this.max.mesh; M.position.copy(SEAT).applyMatrix4(B.matrixWorld); M.rotation.set(0, Math.atan2(cam.position.x - M.position.x, cam.position.z - M.position.z), 0.02);
+    this.birdF = f; const bd = birdAt(f); this.bird.mesh.visible = !!bd; if (bd) this.bird.mesh.position.copy(SEAT).addScaledVector(RIGHT, bd.u).addScaledVector(TOCAM, (0.55 - 0.669 * bd.u) / 0.743).setY(bd.y);
     this.max.r = this.pool.req("max" + f, 1200, 2000, 2, (p) => drawMaxCar(p, f)); for (const a of this.asks) a(); this.pool.flush(); this.max.bind(); for (const e of this.cards) e.bind();
     const fl = flashAt(f); this.star.mesh.visible = fl > 0; this.star.mesh.scale.setScalar(Math.max(0.01, 0.95 * fl));
-    this.puffs.forEach((e, i) => { const s0 = 80 + i * 2.5, u = (f - s0) / 20; e.mesh.visible = u > 0 && u < 1; if (!e.mesh.visible) return; // tyre smoke while braking, left behind on the road
+    this.puffs.forEach((e, i) => { const s0 = BRAKE + 2 + i * 2.5, u = (f - s0) / 20; e.mesh.visible = u > 0 && u < 1; if (!e.mesh.visible) return; // tyre smoke while braking, left behind on the road
       const q = Math.sin(Math.min(1, u * 1.6) * Math.PI * 0.5) * (u > 0.6 ? 1 - (u - 0.6) / 0.4 : 1); e.mesh.position.set(0.62, 0.14 + u * 0.32, (i % 2 ? -0.95 : 0.4) + zAt(f) - zAt(s0)); e.mesh.scale.set(0.62 * q + 0.001, 0.45 * q + 0.001, 1); }); cam.fov = CAM.fov; cam.near = 0.05; cam.far = 1500;
     cam.updateProjectionMatrix(); cam.updateMatrixWorld(); cam.layers.enable(NOINK);
     const at = V(-6, 0, -4), r = 18, s = this.sun.shadow.camera;
