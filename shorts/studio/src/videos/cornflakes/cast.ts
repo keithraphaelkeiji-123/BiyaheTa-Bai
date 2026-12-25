@@ -460,7 +460,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     case 4: {
       // close, low: the agent raises a leaflet; in his thoughts, a German family reading it
       P({ i: 1, o: AGENT, key: "agent", at: Of(-0.1, 0, 4.0), fo: { mode: "stand", expr: ex<Expr>(t, [0, "stern"], [T_READ, "grin"]), prop: "paperUp", tilt: 0.03 * Math.sin(t * 4) }, grab: [Of(-0.49, 1.42, 3.85)] });
-      icon("fam", 640, 560, thoughtPic(family), Of(0.1, 2.24, 4.1), T_READ - 0.3, 0.8, 0.7);
+      icon("fam", 640, 560, thoughtPic(family), Of(0.1, 2.02, 4.1), T_READ - 0.3, 0.8, 0.7);
       break;
     }
     case 5: {

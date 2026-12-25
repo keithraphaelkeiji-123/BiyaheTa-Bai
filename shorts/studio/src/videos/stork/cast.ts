@@ -415,9 +415,9 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     case 5: {
       // Aristotle at his desk: writes; a bubble of a bird tucked in a tree on 'hid'; a bird that changes colour on 'turned into'
       P({ i: 20, o: ARISTOTLE, key: "ari", at: Of(0, 0.15, 4.35), fo: { mode: "sit", expr: ex<Expr>(t, [0, "neutral"], [T_HID, "smile"], [T_TURNED, "proud"]), prop: "handUp" } });
-      icon(t >= T_TURNED - 0.1 ? "empt" : "hol", 640, 560, t >= T_TURNED - 0.1 ? thoughtPic(() => {}) : thoughtPic(hollow), Of(-0.32, 2.28, 3.6), T_HID - 0.1, 1.1, 0.96);
-      if (t >= T_TURNED - 0.1) { const red = t >= T_OTHER - 0.15; card(out, red ? "robin" : "redstart", 240, 200, red ? songbird("round", "#8a6a4a", "#e8703a") : songbird("round", "#7a7a84", "#d8803a"), Of(-0.32, 2.38, 3.4), 0.55, 0.46); }
-      dust("morph", Of(-0.32, 2.28, 3.35), T_OTHER - 0.2, 0.5, 1.0);
+      icon(t >= T_TURNED - 0.1 ? "empt" : "hol", 640, 560, t >= T_TURNED - 0.1 ? thoughtPic(() => {}) : thoughtPic(hollow), Of(-0.32, 2.12, 3.6), T_HID - 0.1, 1.1, 0.96);
+      if (t >= T_TURNED - 0.1) { const red = t >= T_OTHER - 0.15; card(out, red ? "robin" : "redstart", 240, 200, red ? songbird("round", "#8a6a4a", "#e8703a") : songbird("round", "#7a7a84", "#d8803a"), Of(-0.32, 2.22, 3.4), 0.55, 0.46); }
+      dust("morph", Of(-0.32, 2.12, 3.35), T_OTHER - 0.2, 0.5, 1.0);
       break;
     }
     case 6: {

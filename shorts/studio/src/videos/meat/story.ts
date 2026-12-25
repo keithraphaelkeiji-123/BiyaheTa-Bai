@@ -107,7 +107,7 @@ const S2 = (f: number) => crane(f, 140, 95, Dz(10, 9, -18), Dz(-3, 2, 6), Dz(5, 
 const S3 = (f: number) => run([{ f: 235, s: (g) => dolly(Yd(3.4, 1.6, -3.6), Yd(0.4, 1.3, -0.1), pushK(g, 235, 0.003), { fov: 46 }) },
   { f: 352, dur: 22, s: () => ({ pos: Yd(3.0, 1.0, -3.6), look: Yd(0.5, 9, 6), fov: 54 }) }], f);
 // 4 the meat starts falling: low close on her face, flakes drifting past
-const S4 = (f: number) => dolly(Yd(2.4, 1.2, -2.8), Yd(0.9, 1.75, -0.2), pushK(f, 380, 0.003), { fov: 46, roll: -0.04 });
+const S4 = (f: number) => dolly(Yd(2.4, 1.2, -2.8), Yd(0.9, 1.54, -0.2), pushK(f, 380, 0.003), { fov: 46, roll: -0.04 });
 // 5 aerial: crane up over the yard dotted with meat
 const S5 = (f: number) => crane(f, 490, 150, Yd(5, 6, -8), Yd(0, 0, 0.5), Yd(7, 14, -12), Yd(0, 0, 1), 54, 56);
 // 6 macro: a piece on the fence rail by a folding rule

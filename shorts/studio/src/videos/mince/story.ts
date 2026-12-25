@@ -107,7 +107,7 @@ const [SX, , SZ] = SUB;
 const S1 = (f: number) => dolly([SX - 4.0, 0.5, SZ - 8.5], [SX - 1.2, 1.4, SZ - 1.2], pushK(f, 0, 0.003), { fov: 50, roll: 0.03 });
 // 2 over the shoulder of the planner at the wall map; then close on his worried face
 const S2a = (f: number) => dolly(Of(-1.4, 1.9, 0.6), Of(-1.7, 2.8, 5.8), pushK(f, 162, 0.001), { fov: 48 });
-const S2b = (f: number) => dolly(Of(-0.9, 1.75, 2.9), Of(-0.45, 1.65, 4.6), pushK(f, 290, 0.003), { fov: 40, roll: -0.02 });
+const S2b = (f: number) => dolly(Of(-0.9, 1.75, 2.9), Of(-0.45, 1.42, 4.6), pushK(f, 290, 0.003), { fov: 40, roll: -0.02 });
 // 3 the morgue: low angle up past the table, then close on the file and the uniform
 const S3a = (f: number) => crane(f, 340, 120, Lb(0.9, 0.75, -0.6), Lb(0, 1.45, 2.8), Lb(0.6, 1.25, 0.2), Lb(0.06, 1.35, 2.8), 52, 50);
 const S3b = (f: number) => dolly(Lb(0.1, 1.75, 0.1), Lb(-0.02, 1.4, 2.7), pushK(f, 470, 0.0008), { fov: 52, roll: 0.03 });
@@ -122,7 +122,7 @@ const S7 = (f: number) => dolly([0.2, 0.8, 4.6], [1.15, 1.0, 10.2], pushK(f, 990
 // 8 Spain: low angle across the desk as the spy photographs the letters
 const S8 = (f: number) => dolly(Of(1.6, 1.15, 0.5), Of(0.1, 1.35, 3.4), pushK(f, 1040, 0.0008), { fov: 50 });
 // 9 Berlin: low hero angle on the general at the wall map
-const S9 = (f: number) => dolly(Of(0.4, 0.9, 1.4), Of(-1.4, 2.6, 5.6), pushK(f, 1170, 0.002), { fov: 52, roll: 0.04 });
+const S9 = (f: number) => dolly(Of(0.4, 0.9, 1.4), Of(-1.4, 1.85, 5.6), pushK(f, 1170, 0.002), { fov: 52, roll: 0.04 });
 // 10 Sicily: wide over the beach, landing craft and men wading in
 const S10 = (f: number) => crane(f, 1275, 80, [-5, 3.4, -3], [3, 0.9, 10], [-3.5, 1.8, -0.5], [2, 1.0, 8], 52, 48);
 // 11 London: close on the telegram in the planner's hand

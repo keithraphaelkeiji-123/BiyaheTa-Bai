@@ -111,16 +111,16 @@ const S2 = (f: number) => dolly(Dz(-1.4, 1.4, -2.2), Dz(-5.1, 3.0, 6.8), pushK(f
 // 3 autumn: high wide over the village as the flock leaves into the sunset
 const S3 = (f: number) => crane(f, 248, 92, Dz(10, 6, -22), Dz(0, 5, 10), Dz(6, 14, -26), Dz(0, 14, 20), 54, 56);
 // 4 the farmer at the empty nest: over-the-shoulder from behind him on the roof ladder
-const S4 = (f: number) => dolly(Dz(-1.9, 1.5, -1.6), Dz(-4.9, 2.4, 7.0), pushK(f, 340, 0.001), { fov: 56 });
+const S4 = (f: number) => dolly(Dz(-1.9, 1.5, -1.6), Dz(-4.9, 1.15, 7.0), pushK(f, 340, 0.001), { fov: 56 });
 // 5 Aristotle's study: push in to the scroll, then over to the bird pictures
-const S5 = (f: number) => run([{ f: 425, s: (g) => dolly(Of(0.9, 1.7, 1.0), Of(0.3, 1.18, 3.3), pushK(g, 425, 0.0012), { fov: 46 }) },
-  { f: Math.round(T_HID * 30) - 12, dur: 18, s: () => ({ pos: Of(-0.1, 1.9, 0.6), look: Of(-0.25, 1.66, 3.6), fov: 44 }) }], f);
+const S5 = (f: number) => run([{ f: 425, s: (g) => dolly(Of(0.9, 1.7, 1.0), Of(0.3, 0.96, 3.3), pushK(g, 425, 0.0012), { fov: 46 }) },
+  { f: Math.round(T_HID * 30) - 12, dur: 18, s: () => ({ pos: Of(-0.1, 1.9, 0.6), look: Of(-0.25, 1.34, 3.6), fov: 44 }) }], f);
 // 6 night at the stream: low at the water, the fisherman hauls up the net
 const S6 = (f: number) => dolly(Dz(2.4, 0.8, 14.0), Dz(4.45, 1.2, 18.0), pushK(f, 600, 0.001), { fov: 52, roll: 0.03 });
 // 7 the Moon: from behind the scholar's shoulder, tilt up to the moon with the birds flying at it
 const S7 = (f: number) => crane(f, 748, 66, Dz(1.2, 1.4, -3.4), Dz(0.75, 1.75, 0.4), Dz(1.6, 1.2, -5.0), Dz(0.48, 2.6, 4.9), 48, 54);
 // 8 Klutz: the hunter takes aim from a low angle; a snap on the shot
-const S8 = (f: number) => dolly(Dz(2.4, 0.8, -9.6), Dz(-0.4, 3.0, -3.0), pushK(f, 815, 0.0007), { fov: 56, roll: 0.04 });
+const S8 = (f: number) => dolly(Dz(2.4, 0.8, -9.6), Dz(-0.4, 1.9, -3.0), pushK(f, 815, 0.0007), { fov: 56, roll: 0.04 });
 // 9 the fallen stork: down in the grass, macro on the spear, then up at the faces
 const S9 = (f: number) => run([{ f: 905, s: (g) => dolly(Dz(0.9, 1.3, -7.0), Dz(0.05, 0.95, -3.0), pushK(g, 905, 0.0012), { fov: 57 }) },
   { f: 960, dur: 16, s: () => ({ pos: Dz(0.4, 1.0, -6.5), look: Dz(0.02, 0.95, -2.6), fov: 55 }) }], f);

@@ -128,7 +128,7 @@ const S3 = (f: number) => { const t = f / FPS, x = packX(t);
 // 4 low side track at hip height; a car roars through the foreground and the dust swallows the runners
 const S4 = (f: number) => { const t = f / FPS, x = packX(t); return { pos: Rd(x + 1.45, 2.5, -5.6), look: Rd(x + 0.2, 1.2, 0.9), fov: 51, roll: 0.02 } as Shot; };
 // 5 Sullivan by the road: low angle, push in to his face
-const S5 = (f: number) => dolly(Rd(61.0, 1.15, -4.2), Rd(60.0, 1.6, -2.4), pushK(f, 428, 0.004), { fov: 46, roll: -0.03 });
+const S5 = (f: number) => dolly(Rd(61.0, 1.15, -4.2), Rd(60.0, 1.38, -2.4), pushK(f, 428, 0.0015), { fov: 46, roll: -0.03 });
 // 6 the water station: close on the runner drinking, then crane up and back down the long empty road
 const S6 = (f: number) => run([{ f: 540, s: (g) => dolly(Rd(101.3, 1.4, -0.9), Rd(99.8, 1.3, -3.3), pushK(g, 540, 0.003), { fov: 48 }) },
   { f: 575, dur: 60, s: () => ({ pos: Rd(97.5, 6.5, -10.5), look: Rd(120, 0.5, 0), fov: 52 }) }], f);

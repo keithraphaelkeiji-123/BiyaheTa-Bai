@@ -101,7 +101,7 @@ const No = (x: number, y: number, z: number) => h(NORTH, x, y, z);
 const Ce = (x: number, y: number, z: number) => h(CELL, x, y, z);
 
 // 1 hook: start on the dead pope's face, crane back and down to a low wide of the court
-const S1 = (f: number) => crane(f, 0, 115, Hl(0.3, 2.05, 3.0), Hl(0, 1.9, 4.75), Hl(0.5, 1.0, -1.7), Hl(-0.25, 1.5, 4.2), 44, 56);
+const S1 = (f: number) => crane(f, 0, 115, Hl(0.3, 2.05, 3.0), Hl(0, 1.64, 4.75), Hl(0.5, 1.0, -1.7), Hl(-0.25, 1.5, 4.2), 44, 56);
 // 2 the graveyard at night: track along the graves to the tomb
 const S2 = (f: number) => crane(f, 128, 104, [6.5, 1.6, -4.0], [12, 1.3, 5], [10.6, 1.3, 1.0], [12, 1.4, 5.2], 50, 46);
 // 3 Stephen: low hero angle, push in

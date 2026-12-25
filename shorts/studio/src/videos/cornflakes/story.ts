@@ -118,7 +118,7 @@ const S2 = (f: number) => dolly(W(-5.2, 1.0, -10.8), W(-3.8, 1.3, -3.6), pushK(f
 // 3 the OSS office: high wide, crane down as the agent walks to the desk
 const S3 = (f: number) => crane(f, 176, 114, Of(5.2, 4.2, -5.5), Of(0, 1.2, 2.6), Of(2.2, 1.8, 0.4), Of(0.2, 1.45, 3.8), 54, 46);
 // 4 close, low hero angle: the agent holds up a leaflet
-const S4 = (f: number) => dolly(Of(0.9, 1.05, 1.6), Of(-0.1, 1.62, 4.0), pushK(f, 290, 0.003), { fov: 46, roll: 0.03 });
+const S4 = (f: number) => dolly(Of(0.9, 1.05, 1.6), Of(-0.1, 1.33, 4.0), pushK(f, 290, 0.003), { fov: 46, roll: 0.03 });
 // 5 the mailbox: side angle, the letter shoots back out
 const S5 = (f: number) => dolly(Of(-1.8, 1.4, -1.2), Of(-4.1, 1.25, 1.8), pushK(f, 386, 0.0012), { fov: 50 });
 // 6 Rome workshop: high corner wide, crane down

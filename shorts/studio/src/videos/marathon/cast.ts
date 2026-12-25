@@ -483,7 +483,8 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       // the nap under the tree; he wakes with a start and dashes off down the road
       if (t < T_STILL) { P({ i: 6, o: CARV, key: "carv", at: Rd(168.35, 0.24, 6.0), roll: Math.PI / 2 - 0.05 + 0.015 * Math.sin(t * 2.4), blob: false, fo: { mode: "stand", expr: "sleep" } });
         card(out, `z${fl(3) % 3}`, 300, 300, zzz(fl(3) % 3), Rd(169.95, 1.0 + 0.05 * Math.sin(t * 2.4), 6.5), 0.5, 0.5); }
-      else if (t < 30.45) P({ i: 6, o: CARV, key: "carv", at: Rd(169.0, 0.12 * Math.sin(((t - T_STILL) / 0.35) * Math.PI), 6.7), fo: { mode: "stand", expr: "shock" } });
+      else if (t < 30.45) { const w = Math.min(1, (t - T_STILL) / 0.2), k = smooth(w); // he springs up: the body swings upright with a small hop
+        P({ i: 6, o: CARV, key: "carv", at: Rd(168.35 + 0.65 * k, 0.24 * (1 - k) + 0.3 * Math.sin(w * Math.PI), 6.0 + 0.7 * k), roll: (Math.PI / 2 - 0.05) * (1 - k), blob: k > 0.6, fo: { mode: "stand", expr: "shock" } }); }
       else runner(6, CARV, "carv", Rd(169.0 + 3.0 * smooth((t - 30.45) / 0.5) * (t - 30.45), 0, 6.7 - 1.2 * smooth((t - 30.45) / 0.6)), 1, -0.3, "grin", 3.2);
       break;
     }

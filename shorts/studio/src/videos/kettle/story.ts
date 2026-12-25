@@ -129,7 +129,7 @@ const crane = (f: number, f0: number, n: number, p0: V3, l0: V3, p1: V3, l1: V3,
 const add = (a: V3, b: V3): V3 => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
 
 // 1 low hero on Joseph behind the map table; he slams it on "war"
-const S1 = (f: number) => dolly(Pa(-0.7, 1.05, -1.75), Pa(0, 1.62, 1.3), pushK(f, 0, 0.004), { fov: 50, roll: 0.04 });
+const S1 = (f: number) => dolly(Pa(-0.7, 1.05, -1.75), Pa(0, 1.44, 1.3), pushK(f, 0, 0.004), { fov: 50, roll: 0.04 });
 // 2 hook: over the Dutch gun at the hull side, the gun fires, chase the ball across the water into the soup
 const chase = (f: number): Shot => { const t = T(f), b = ballAt(2, t, HOOK_FIRE, HOOK_HIT), d = [b[0] - GUNPORT[0], 0, b[2] - GUNPORT[2]], n = Math.hypot(d[0], d[2]) || 1;
   return { pos: [b[0] - (d[0] / n) * 3.4 + 0.2, b[1] + 0.55, b[2] - (d[2] / n) * 3.4 + 1.1], look: add(b, [-(4 * d[0]) / n, -0.25, -(4 * d[2]) / n]), fov: 48, roll: -0.03 }; };
@@ -161,7 +161,7 @@ const S9 = (f: number) => { const k = kettleAt(9, 28); return run([
   { f: 815, s: (g) => dolly(add(k, [4.4, 1.55, 1.5]), add(k, [-0.5, 0.75, -0.3]), pushK(g, 815, 0.003), { fov: 44, roll: -0.03 }) },
   { f: Math.round(HIT * FPS) - 14, dur: 12, s: () => ({ pos: add(k, [4.2, 1.5, 1.3]), look: add(k, [-0.4, 0.75, -0.45]), fov: 44, roll: 0.03 }) }], f); };
 // 10 low on the deck, looking up the mainmast: the white flag goes up
-const S10 = (f: number) => { const st = LL(10, 31, 0, 1.4 + 3.0, -8.9); return crane(f, 910, 55, LL(10, 31, -1.7, 1.4 + 0.7, -3.4), add(st, [0.6, -1.2, 0]), LL(10, 31, -1.6, 1.4 + 0.55, -3.9), st, 50, 46, 0.05); };
+const S10 = (f: number) => { const st = LL(10, 31, 0, 1.4 + 3.0, -8.9); return crane(f, 910, 55, LL(10, 31, -1.7, 1.4 + 0.7, -3.4), add(st, [0.6, -1.5, 0]), LL(10, 31, -1.6, 1.4 + 0.55, -3.9), add(st, [0, -0.35, 0]), 50, 46, 0.05); };
 // 11 low key: close on Joseph by candlelight, a push as he signs and points
 const S11 = (f: number) => run([
   { f: 965, s: (g) => dolly(Pa(-0.6, 1.95, -0.75), Pa(0.1, 1.62, 1.45), pushK(g, 965, 0.003), { fov: 44, roll: -0.04 }) },
@@ -186,7 +186,7 @@ const S18 = (f: number) => dolly(Ha(-0.4, 2.1, -5.2), Ha(0.12, 1.2, 0.8), pushK(
 // 19 night over the camps: the campfires on the meadow, crane down to the soldiers by the fire
 const S19 = (f: number) => crane(f, 1530, 75, Fd(-6, 6.5, -16), Fd(0, 0.5, 0), Fd(-3.4, 1.6, -8.2), Fd(-1.4, 0.9, -3.6), 52, 46);
 // 20 by candle: over Joseph's shoulder into the hand mirror
-const S20 = (f: number) => dolly(Pa(3.2, 1.9, 2.6), Pa(4.42, 1.62, 4.72), pushK(f, 1605, 0.002), { fov: 48, roll: 0.03 });
+const S20 = (f: number) => dolly(Pa(3.2, 1.9, 2.6), Pa(4.42, 1.3, 4.72), pushK(f, 1605, 0.002), { fov: 48, roll: 0.03 });
 // 21 high golden: the two envoys walk off to opposite doors
 const S21 = (f: number) => crane(f, 1680, 90, Ha(-6.3, 2.7, 2.7), Ha(1.0, 1.1, 1.8), Ha(-6.1, 2.0, 2.6), Ha(0, 1.3, 2.1), 50, 48);
 // 22 low on Joseph at his chest of gold

@@ -140,7 +140,7 @@ const S7 = (f: number) => run([
 const S8 = (f: number) => crane(f, 594, 70, Ga(-4.6, 1.5, 0.6), Ga(-3.0, 1.5, 4.0), Ga(-2.6, 1.6, 2.2), Ga(-0.8, 1.55, 5.0), 48, 44);
 // 9 his face from the wall, then whip to the four iron hooks
 const S9 = (f: number) => run([
-  { f: 664, s: (g) => dolly(Ga(-0.1, 1.75, 6.55), Ga(-0.55, 1.62, 4.9), pushK(g, 664, 0.004), { fov: 42, roll: 0.03 }) },
+  { f: 664, s: (g) => dolly(Ga(-0.1, 1.75, 6.55), Ga(-0.55, 1.48, 4.9), pushK(g, 664, 0.004), { fov: 42, roll: 0.03 }) },
   { f: F(T_FOUND) + 2, dur: 8, s: (g) => dolly(Ga(0.3, 1.65, 4.3), add(MONA, [0, -0.1, 0]), pushK(g, F(T_FOUND), 0.004), { fov: 44, roll: -0.02 }) }], f);
 // 10 the prefecture by lamplight: gendarmes march the poet in; a flashbulb
 const S10 = (f: number) => crane(f, 726, 58, Po(-2.8, 1.3, -3.0), Po(0.4, 1.35, 0.9), Po(-1.9, 1.5, -2.2), Po(0.2, 1.5, 0.8), 50, 46, -0.03);
@@ -168,7 +168,7 @@ const S18 = (f: number) => dolly(Fl(-1.3, 1.55, -2.7), Fl(-0.2, 1.4, 1.3), pushK
 const S19 = (f: number) => crane(f, 1408, 20, Rm(1.8, 1.6, -2.4), Rm(-0.3, 1.2, 0.6), Rm(1.3, 1.5, -1.7), Rm(-0.3, 1.25, 0.6), 60, 56, -0.05);
 // 20 the Morris column with her face on every poster; the newsboy shouts; low orbit
 const S20 = (f: number) => { const u = glide((f - 1450) / 85), a = lerp(-0.9, -0.2, u), c = Pr(-8, 0, 6), r = lerp(5.2, 4.2, u);
-  return { pos: [c[0] + r * Math.sin(a), 0.9, c[2] - r * Math.cos(a)], look: Pr(-8, 2.0, 6), fov: 50, roll: 0.03 } as Shot; };
+  return { pos: [c[0] + r * Math.sin(a), 0.9, c[2] - r * Math.cos(a)], look: Pr(-8, 1.45, 6), fov: 50, roll: 0.03 } as Shot; };
 // 21 the bench: Parisians reading about her
 const S21 = (f: number) => dolly(Pr(3.6, 1.35, -1.2), Pr(6.4, 1.15, 2.6), pushK(f, 1535, 0.003), { fov: 48, roll: -0.02 });
 // 22 aerial at sunset: newspapers fly off over the roofs of Paris
