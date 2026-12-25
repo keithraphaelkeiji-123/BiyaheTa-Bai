@@ -43,6 +43,7 @@
 26. toledo/The_Toledo_War.mp4
 27. flood/The_Great_Molasses_Flood.mp4
 28. lake-peigneur/The_Lake_That_Went_Down_the_Drain_v2.mp4
+29. turk/The_Robot_That_Caught_Napoleon_Cheating.mp4 (new, first video with Max; checked and looked through Dec 25 2026)
 
 Notes (Dec 25 2026): the user stopped the remakes ("thats the last one, all we need is to keep uploading every day"). Numbers 1-16 are clean or already
 fixed. Numbers 17-28 are still the ORIGINAL versions with the small glitches listed in bugfix_list.md: look at each one closely before scheduling.
@@ -54,4 +55,3 @@ Their fixes are saved in shorts/studio/src and only need a render (about 45 min 
 ## Not for the daily list
 - Same story already on the channel: eiffel, vasa, atomic, unsinkable, molasses (same story as flood) and the others posted by the user.
 - Not history: safari and lapland (tour ads), seafarer, lighthouse.
-29. turk/The_Robot_That_Caught_Napoleon_Cheating.mp4 (new, first video with Max; checked and looked through Dec 25 2026)
