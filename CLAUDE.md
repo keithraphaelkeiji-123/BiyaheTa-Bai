@@ -155,6 +155,12 @@
      Keep him ALIVE between the beats (user: "make it move a bit and have some livelihood like looking at the window"): he bops, drums his
      fingers, looks around at things that move (speedcam/act.ts). GRIP: the wrist comes from his body, fingers wrap over the far side of the
      rim, thumb hooked over it, a cuff at the wrist, the wheel big enough to be seen, and no hand over his mouth.
+  23. FROM THE MECHANICAL TURK (Dec 25 2026; the first full video with Max and the toon look): copy shorts/studio/src/videos/turk.
+     - hands.ts draws sleeves with cuffs and hands that wrap round props (fist, open, point); give every sleeve an elbow that bends low and
+       outward so an arm never crosses a face. maxbox.ts is Max acting on a timeline (expressions, looks, blinks, hands).
+     - ExtrudeGeometry comes out without front faces in this three build: build gears and plates by hand. Make openings a little smaller than
+       their doors, or the camera sees through the gap and draws dashes. Keep flames and lamps from lining up with a head (they read as horns).
+     - HD render: 60-frame chunks in 3 queues (dpr 1, scale 1), started 2 s apart.
 - YOUTUBE POSTING (user, Dec 24 2026): post only as YouTube SHORTS, never as a regular video (Buffer: youtube.type "short"). After posting,
   check that youtube.com/shorts/<id> opens without redirecting. DAILY POST (user, Dec 25 2026): post 1 Short EVERY DAY
   at 10:00 pm PHILIPPINE TIME (ALWAYS Philippine time, UTC+8, write dueAt as T22:00:00+08:00; Buffer's own account time zone says Seoul,
@@ -163,7 +169,7 @@
 - Never repeat a topic. Done already: the Emu War and the Great Hanoi Rat Hunt (the user made them themselves), plus every title on the
   shelf (The Lake That Went Down the Drain, Strong, The Sweetest Disaster, Twice, Miss Unsinkable, The Bridge That
   Fell for a Song, The Dancing Plague, The Great Stink, Tarrare's Spy Mission, The Pig War, the Boston horse flu fire, the
-  Great Moon Hoax, Mike the Headless Chicken, the War of the Bucket, Dagen H, Acoustic Kitty, The Toledo War, Togo, Robert Smalls, the parachuting beavers, the warship disguised as an island, the Eggnog Riot, the Stone of Destiny Christmas heist, the Giant Penguin of Florida, the Berners Street hoax, Andrew Jackson's giant White House cheese, the Great Michigan Pizza Funeral, the Vasa warship, the bat bomb, the Great Stork Derby, the Gävle goat, the Erfurt latrine disaster, the Raising of Chicago, the Straw Hat Riot, the ice aircraft carrier (Project Habakkuk), the rainmaker of San Diego (Charles Hatfield), the bank mailed brick by brick (Vernal, Utah)). Check
+  Great Moon Hoax, Mike the Headless Chicken, the War of the Bucket, Dagen H, Acoustic Kitty, The Toledo War, Togo, Robert Smalls, the parachuting beavers, the warship disguised as an island, the Eggnog Riot, the Stone of Destiny Christmas heist, the Giant Penguin of Florida, the Berners Street hoax, Andrew Jackson's giant White House cheese, the Great Michigan Pizza Funeral, the Vasa warship, the bat bomb, the Great Stork Derby, the Gävle goat, the Erfurt latrine disaster, the Raising of Chicago, the Straw Hat Riot, the ice aircraft carrier (Project Habakkuk), the rainmaker of San Diego (Charles Hatfield), the bank mailed brick by brick (Vernal, Utah), the Mechanical Turk chess robot). Check
   shorts/shorts_shelf.html too.
 
 ## When the user sends a historical YouTube Shorts script (their own process, follow exactly)
