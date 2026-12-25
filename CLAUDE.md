@@ -9,7 +9,9 @@
     post chain: ink, lens blur, bloom, NEUTRAL tone, grade, MSAA 4, no grain).
   - Finish: concat the chunks, then `-vf "scale=1080:1920:flags=lanczos" -c:v libx264 -crf 18 -preset slow
     -pix_fmt yuv420p -c:a aac -b:a 192k` (30 fps; keep setpts=N/(30*TB) when joining chunks from different machines).
-  - Do not switch back to full-res (scale 1) / shadow 4096 / fixed 9M bitrate renders unless the user asks.
+  - HD (user, Dec 25 2026: "make sure its hd good quality"): from now on render at FULL size instead: `node scripts/speed.mjs
+    '{"post":{"shadow":2048,"dpr":1}}' 1 <range> <out> 1` (1080x1920 drawn 1:1, about 2.5x slower, visibly sharper outlines). Same post chain
+    and finish step. Use the half-size settings above only for test stills and clips.
 - Every finished video gets a download button. Add it to the "Cartoon Shorts Shelf" page
   (https://claude.ai/artifact/LRkxDjKC1B2R1CHmr5vtUp, source: shorts/shorts_shelf.html): a card with a thumbnail,
   title, length, size and a "Download MP4" link to the file's GitHub raw URL
