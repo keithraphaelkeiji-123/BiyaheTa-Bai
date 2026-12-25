@@ -3,8 +3,8 @@
 import { Pen } from "./videos/crush/toon";
 import { maxBody, maxBrows, maxEyes, maxFx, maxMouth, maxSkull, MaxExpr, MC } from "./max";
 type P2 = [number, number];
-const clamp = (x: number, a = 0, b = 1) => Math.min(b, Math.max(a, x)), mix = (a: number, b: number, t: number) => a + (b - a) * t;
-const ease = (t: number) => { t = clamp(t); return t * t * (3 - 2 * t); }, back = (t: number) => { t = clamp(t) - 1; return 1 + 2.9 * t * t * t + 1.9 * t * t; };
+export const clamp = (x: number, a = 0, b = 1) => Math.min(b, Math.max(a, x)), mix = (a: number, b: number, t: number) => a + (b - a) * t;
+export const ease = (t: number) => { t = clamp(t); return t * t * (3 - 2 * t); }, back = (t: number) => { t = clamp(t) - 1; return 1 + 2.9 * t * t * t + 1.9 * t * t; };
 const BLINK = [0.55, 1, 1, 0.7, 0.3], LEAD = 7; // the head starts 7 frames (about a quarter second) after the eyes
 
 export type Acted = { eye: P2; head: P2; lean: number; blink: number };
@@ -44,7 +44,7 @@ const ARMS: Arm[] = [
   { f: 345, el: [120, 500], ha: [166, 398], dir: -1.2, open: true, front: true, t: 5 }, { f: 408, el: [196, 540], ha: [196, 648], dir: 1.57, open: false, front: false, t: 16 }];
 const armAt = (f: number) => { let k = 0; while (k < ARMS.length - 1 && f >= ARMS[k + 1].f) k++; const a = ARMS[k], b = ARMS[Math.max(0, k - 1)], t = a.f === 247 ? ease((f - a.f) / a.t) : back((f - a.f) / a.t), m = (u: P2, v: P2): P2 => [mix(u[0], v[0], t), mix(u[1], v[1], t)];
   return { el: m(b.el, a.el), ha: m(b.ha, a.ha), dir: mix(b.dir, a.dir, clamp(t)), open: t > 0.4 ? a.open : b.open, front: a.front || (t < 0.6 && b.front) }; };
-const bow = (a: P2, c: P2, b: P2, n = 16): P2[] => Array.from({ length: n + 1 }, (_, i) => { const t = i / n, u = 1 - t; return [u * u * a[0] + 2 * u * t * c[0] + t * t * b[0], u * u * a[1] + 2 * u * t * c[1] + t * t * b[1]] as P2; });
+export const bow = (a: P2, c: P2, b: P2, n = 16): P2[] => Array.from({ length: n + 1 }, (_, i) => { const t = i / n, u = 1 - t; return [u * u * a[0] + 2 * u * t * c[0] + t * t * b[0], u * u * a[1] + 2 * u * t * c[1] + t * t * b[1]] as P2; });
 const arm = (p: Pen, sd: number, a: ReturnType<typeof armAt>, dy: number) => { // sd -1 = screen left
   const X = (q: P2): P2 => [sd < 0 ? q[0] : 600 - q[0], q[1] + dy], sh = X([246, 452 - dy]), el = X(a.el), ha = X(a.ha), pts = bow(sh, el, ha), d = sd < 0 ? a.dir : Math.PI - a.dir, lit = sd < 0 ? MC.navy2 : MC.navy;
   const at = (r: number, w: number): P2 => [ha[0] + Math.cos(d) * r - Math.sin(d) * w * -sd, ha[1] + Math.sin(d) * r + Math.cos(d) * w * -sd];
@@ -67,8 +67,25 @@ const FACE: Record<MaxExpr, { by: number; bs: number; mx: number; my: number; mo
 let hairUp: number[] | null = null;
 const hairs = () => { if (hairUp) return hairUp; hairUp = []; let y = 0, v = 0; for (let f = 0; f < N; f++) { const g = FACE[exprAt(f).e].hair + (f >= 404 ? 10 : 0); v = v * 0.72 + (g - y) * 0.28; y += v; hairUp.push(y - Math.abs(A[f].head[0] - (A[f - 1]?.head[0] ?? 0)) * 60); } return hairUp; };
 
+export type HeadState = { e: MaxExpr; age: number; first: boolean; hair: number; cross?: number };
+const popOf = (s: HeadState) => (s.first ? 0 : Math.exp(-s.age / 4.5) * Math.cos(s.age * 0.85));
+/** the acted head around (300, 300): turned by a.head, eyes by a.eye, every face piece pushed past normal. From half a turn on it is the 3/4 drawing, mirrored to the right */
+export const paintHead = (p: Pen, a: Acted, s: HeadState) => {
+  const { e, age } = s, F = FACE[e], g = p.g, pop = popOf(s), t = clamp(a.head[0], -1.15, 1.15), side = Math.abs(t) > 0.5, flip = side && t > 0, v = side ? "threeQuarter" : "front";
+  g.save(); if (flip) { g.translate(600, 0); g.scale(-1, 1); }
+  const m = flip ? -1 : 1, slide = side ? 58 - 44 * Math.abs(t) : t * 44, fy = a.head[1] * 13 - 2;
+  const part = (cx: number, cy: number, sx: number, sy: number, x: number, y: number, fn: () => void) => { g.save(); g.translate(cx + x, cy + y); g.scale(sx, sy); g.translate(-cx, -cy); fn(); g.restore(); };
+  maxSkull(p, v, s.hair, m);
+  const c = side ? 262 : 300, grow = 1 + 0.35 * pop, in34 = side ? 0.82 : 1;
+  part(c, 314, F.eye * (1 + 0.16 * pop) * (side ? 0.95 : 1), F.eye * (1 + 0.22 * pop), slide + (side ? 7 : 0), fy, () => maxEyes(p, v, e, [clamp(a.eye[0] * m * 1.15 - a.head[0] * m * 0.35, -1, 1) * 15, clamp(a.eye[1] * 1.1, -1, 1) * (e === "suspicious" ? 4 : 16)], a.blink, { abs: true, cross: s.cross ?? 0, pupil: e === "scared" ? 0.8 : e === "sad" ? 1.15 : 1 }));
+  part(c, 364, mix(1, F.mx, in34) * grow * (side ? 0.86 : 1), mix(1, F.my, in34) * grow, slide + (side ? 11 : 0), fy + F.mo - (side ? 5 : 0), () => maxMouth(p, v, e));
+  part(c, 264, F.bs * (side ? 0.9 : 1), F.bs, slide + (side ? 8 : 0), fy * 1.2 + F.by * (1 + 0.5 * pop) + a.blink * 9, () => maxBrows(p, v, e));
+  if (e !== "scared" && age > 5) part(300, 300, 1, 1, e === "angry" ? 4 : 0, e === "sad" ? clamp((age - 5) / 30) * 14 : 0, () => maxFx(p, v, e));
+  g.restore();
+};
+
 export const drawMaxAct = (p: Pen, f: number) => {
-  const a = A[f], { e, age, first } = exprAt(f), F = FACE[e], g = p.g, pop = first ? 0 : Math.exp(-age / 4.5) * Math.cos(age * 0.85), shake = e === "scared" ? 3.4 * Math.sin(f * 2.4) : e === "angry" && f < 247 ? 2.2 * Math.sin(f * 2.1) : 0;
+  const a = A[f], { e, age, first } = exprAt(f), g = p.g, pop = first ? 0 : Math.exp(-age / 4.5) * Math.cos(age * 0.85), shake = e === "scared" ? 3.4 * Math.sin(f * 2.4) : e === "angry" && f < 247 ? 2.2 * Math.sin(f * 2.1) : 0;
   const hit = f >= 250 ? Math.exp(-(f - 250) / 3.5) * Math.cos((f - 250) * 0.9) : 0, land = f >= 404 ? Math.exp(-(f - 404) / 4) * Math.cos((f - 404) * 0.8) : 0, soon = EX.some(([s]) => s > 0 && f >= s - 3 && f < s) ? 1 : 0;
   const breath = Math.sin(f / 13), jump = f >= 345 && f < 361 ? -64 * Math.sin(((f - 345) / 16) * Math.PI) : 0, sq = 0.1 * soon + 0.16 * hit + 0.24 * land + 0.07 * a.blink - 0.15 * pop * (e === "scared" || e === "happy" ? 1.3 : 0.7) + (e === "sad" ? 0.05 : 0) + (e === "scared" ? -0.05 : 0);
   const arms = armAt(f), duck = (e === "suspicious" ? 10 : e === "angry" ? 14 : e === "sad" ? 26 : 0) * ease(age / 8), dy = jump + 14 * soon;
@@ -76,19 +93,10 @@ export const drawMaxAct = (p: Pen, f: number) => {
   g.save(); g.translate(300, 900 + jump); g.transform(1 + sq * 0.35, 0, -a.lean * 0.075, 1 - sq * 0.4 + breath * 0.007, 0, 0); g.translate(-300, -900);
   if (!arms.front) { arm(p, -1, arms, 0); arm(p, 1, arms, 0); } maxBody(p, "front", false); g.restore();
   // head: turns after the eyes, tips over, squashes; from half a turn on it is the 3/4 drawing (mirrored to the right)
-  const t = clamp(a.head[0], -1.15, 1.15), side = Math.abs(t) > 0.5, flip = side && t > 0, v = side ? "threeQuarter" : "front", tilt = t * 0.13 + (e === "sad" ? 0.09 : 0) + (e === "suspicious" ? t * 0.07 : 0) + shake * 0.006, hx = a.lean * 36 + t * 4 + shake, hy = dy + duck + breath * 2.5 + a.head[1] * 7 + 492 * (sq * 0.4 - breath * 0.007);
+  const t = clamp(a.head[0], -1.15, 1.15), tilt = t * 0.13 + (e === "sad" ? 0.09 : 0) + (e === "suspicious" ? t * 0.07 : 0) + shake * 0.006, hx = a.lean * 36 + t * 4 + shake, hy = dy + duck + breath * 2.5 + a.head[1] * 7 + 492 * (sq * 0.4 - breath * 0.007);
   { const nk: P2[] = [[300 + a.lean * 36, 424 + dy + 492 * sq * 0.4], [300 + hx, 380 + hy]]; p.stroke(nk, 66, MC.ink); p.stroke(nk, 40, MC.skin2); } // neck: never a gap
   g.save(); g.translate(300 + hx, 402 + hy); g.rotate(tilt); g.scale(1 + sq, 1 - sq); g.translate(-300, -402);
-  g.save(); if (flip) { g.translate(600, 0); g.scale(-1, 1); }
-  const m = flip ? -1 : 1, slide = side ? 58 - 44 * Math.abs(t) : t * 44, fy = a.head[1] * 13 - 2;
-  const part = (cx: number, cy: number, sx: number, sy: number, x: number, y: number, fn: () => void) => { g.save(); g.translate(cx + x, cy + y); g.scale(sx, sy); g.translate(-cx, -cy); fn(); g.restore(); };
-  maxSkull(p, v, hairs()[f], m);
-  const c = side ? 262 : 300, grow = 1 + 0.35 * pop, in34 = side ? 0.82 : 1;
-  part(c, 314, F.eye * (1 + 0.16 * pop) * (side ? 0.95 : 1), F.eye * (1 + 0.22 * pop), slide + (side ? 7 : 0), fy, () => maxEyes(p, v, e, [clamp(a.eye[0] * m * 1.15 - a.head[0] * m * 0.35, -1, 1) * 15, clamp(a.eye[1] * 1.1, -1, 1) * (e === "suspicious" ? 4 : 16)], a.blink, { abs: true, cross: (f >= 196 && f < 250) || f >= 416 ? 12 : 0, pupil: e === "scared" ? 0.8 : e === "sad" ? 1.15 : 1 }));
-  part(c, 364, mix(1, F.mx, in34) * grow * (side ? 0.86 : 1), mix(1, F.my, in34) * grow, slide + (side ? 11 : 0), fy + F.mo - (side ? 5 : 0), () => maxMouth(p, v, e));
-  part(c, 264, F.bs * (side ? 0.9 : 1), F.bs, slide + (side ? 8 : 0), fy * 1.2 + F.by * (1 + 0.5 * pop) + a.blink * 9, () => maxBrows(p, v, e));
-  if (e !== "scared" && age > 5) part(300, 300, 1, 1, e === "angry" ? 4 : 0, e === "sad" ? clamp((age - 5) / 30) * 14 : 0, () => maxFx(p, v, e));
-  g.restore();
+  paintHead(p, a, { e, age, first, hair: hairs()[f], cross: (f >= 196 && f < 250) || f >= 416 ? 12 : 0 }); const fy = a.head[1] * 13 - 2;
   if (f >= 203 && f < 251) fly(p, 300, 334 + fy, 1.05, f % 6 < 2 ? 0 : 1); // on his nose
   if (f >= 404) { fly(p, 306, 146 - hairs()[f] * 0.2, 3.1, f % 24 < 3 ? f : 0); if (f >= 412) fly(p, 300, 334 + fy, 1.05, f % 20 < 4 ? f : 0); }
   g.restore();

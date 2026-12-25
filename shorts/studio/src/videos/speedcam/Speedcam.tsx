@@ -10,6 +10,7 @@ import { StillCanvas } from "../../StillCanvas";
 import { InkPass, noInkFallback } from "../crush/ink";
 import { LensBlur } from "../crush/lensblur";
 import { GradeEffect } from "../crush/grade";
+import { whiteAt } from "./act";
 import { Scene, GRADE, FOCUS, BLUR } from "./scene";
 
 const makeBloom = () => {
@@ -19,7 +20,7 @@ const makeBloom = () => {
   return b;
 };
 const fwd = new THREE.Vector3();
-const Inner: React.FC = () => {
+const Inner: React.FC<{ f: number }> = ({ f }) => {
   const { camera, scene } = useThree(), cam = camera as THREE.PerspectiveCamera;
   const world = useMemo(() => new Scene(4096), []);
   const fx = useMemo(() => ({
@@ -27,7 +28,7 @@ const Inner: React.FC = () => {
     tone: new ToneMappingEffect({ mode: ToneMappingMode.NEUTRAL }), grade: new GradeEffect(GRADE, 1),
   }), [cam, scene]);
   useEffect(() => () => fx.ink.dispose(), [fx]);
-  world.update(cam, scene);
+  world.update(cam, scene, f);
   noInkFallback(world.root);
   cam.getWorldDirection(fwd);
   fx.lens.focus = FOCUS.clone().sub(cam.position).dot(fwd);
@@ -51,8 +52,9 @@ export const Speedcam: React.FC = () => {
   return (
     <AbsoluteFill style={{ background: "#10162a" }}>
       <StillCanvas k="base" f={f} width={1080} height={1920} dpr={dpr} shadows gl={{ antialias: false, stencil: false, powerPreference: "high-performance", toneMappingExposure: 1 }} camera={{ fov: 40, near: 0.2, far: 1500 }}>
-        <Inner />
+        <Inner f={f} />
       </StillCanvas>
+      <AbsoluteFill style={{ background: "#fffdf4", opacity: whiteAt(f) }} />
     </AbsoluteFill>
   );
 };
