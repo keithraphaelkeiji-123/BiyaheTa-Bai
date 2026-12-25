@@ -65,7 +65,7 @@ const vehicle = (kind: Kind, paint: string) => {
     for (const z of [-1, 1]) b.add(new THREE.SphereGeometry(0.11, 8, 6).translate(3.0, 1.7, z * 1.32), dark);
     bx(b, dark, 2.2, 0.55, -1.31, 7.0, 0.62, -1.29); bx(b, dark, 2.2, 0.55, 1.29, 7.0, 0.62, 1.31);
     for (let k = 0; k < 6; k++) bx(b, col("#4a505e"), -4 + k * 1.2, 2.5, -0.05, -3.6 + k * 1.2, 2.62, 0.05); // the knuckles along the back
-    if (kind === "whaleX") { b.add(new THREE.SphereGeometry(1.6, 14, 10).scale(1.5, 0.55, 1.1).translate(-0.5, 2.25, -0.6), col("#8a2e2a")); b.add(new THREE.SphereGeometry(1.0, 12, 8).scale(1.4, 0.5, 1).translate(-0.4, 2.45, -0.7), col("#c86a5a")); }
+    if (kind === "whaleX") { b.add(new THREE.SphereGeometry(1.6, 14, 10).scale(1.5, 0.42, 0.9).translate(-0.5, 1.95, -0.75), col("#8a2e2a")); b.add(new THREE.SphereGeometry(1.0, 12, 8).scale(1.4, 0.4, 0.8).translate(-0.4, 2.05, -1.0), col("#c86a5a")); }
   } else if (kind === "crates") {
     const m = crateM(), wood = col("#b8844a");
     for (let k = 0; k < 9; k++) { const x = (k % 3) * 0.66, y = Math.floor(k / 3) * 0.42, s = k % 2 ? 0.02 : -0.02;

@@ -488,7 +488,7 @@ const hatOn = (p: Pen, o: Outfit, hp: P2[], H: Blob, cx: number, hc: number, lig
 export type Arms = [P2[], P2[]];
 /** held prop; for the hammer the number is the strike 0 (raised) .. 1 (struck) */
 export type Prop = null | "icecream" | "shako" | "rod" | ["hammer", number] | ["pick", number]
-  | "phone" | "phoneUp" | "wrenchUp" | "cup" | "brushUp" | "gavelUp" | "gavelDown" | "bomb" | "point" | "bag" | "basket" | "paper" | "paperUp" | "handUp" | "photo" | "ladle" | "wrench" | "sack" | "plate" | "hug";
+  | "phone" | "phoneUp" | "wrenchUp" | "cup" | "brushUp" | "gavelUp" | "gavelDown" | "bomb" | "point" | "bag" | "basket" | "paper" | "paperUp" | "handUp" | "plunge" | "photo" | "ladle" | "wrench" | "sack" | "plate" | "hug";
 const ONE_HAND = new Set(["handUp", "phone", "phoneUp", "paper", "paperUp", "ladle", "wrench", "wrenchUp", "sack", "plate", "cup", "brushUp", "gavelUp", "gavelDown", "bomb", "point"]);
 
 const BUILD: Record<Build, { a: number; torso: number; legs: number; tw: number }> = {
@@ -640,10 +640,11 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
     if (n === "sack") return { pts: [S, [tcx + 1.15 * T.a + 8 * u, S[1] - 0.02 * HH], [tcx + 0.95 * T.a + 4 * u, S[1] - 0.36 * HH]], front: true };
     return { pts: [S, [tcx + 1.05 * T.a + 4 * u, S[1] + 0.45 * HH], [tcx + 0.42 * T.a, S[1] + 0.38 * HH]], front: true };
   };
-  if (pn === "basket" || pn === "photo" || pn === "hug") {
+  if (pn === "basket" || pn === "photo" || pn === "hug" || pn === "plunge") {
     for (const s of [-1, 1]) {
       const S = sh(s);
-      if (pn === "hug") arms.push({ pts: [S, [tcx + s * (1.25 * T.a + 12 * u), S[1] + 0.1 * HH], [tcx + s * (1.5 * T.a + 24 * u), S[1] + 0.34 * HH]], front: true });
+      if (pn === "plunge") arms.push({ pts: [S, [tcx + s * (1.4 * T.a + 12 * u), S[1] + 0.4 * HH], [tcx + s * 1.12 * T.a, S[1] + 0.92 * HH]], front: true }); // both hands down on a handle
+      else if (pn === "hug") arms.push({ pts: [S, [tcx + s * (1.25 * T.a + 12 * u), S[1] + 0.1 * HH], [tcx + s * (1.5 * T.a + 24 * u), S[1] + 0.34 * HH]], front: true });
       else arms.push({ pts: [S, [tcx + s * (1.05 * T.a + 4 * u), S[1] + 0.42 * HH], [tcx + s * 0.34 * T.a, S[1] + (pn === "basket" ? 0.6 : 0.36) * HH]], front: true });
     }
   } else if (mode === "sit" && pn && ONE_HAND.has(pn)) {

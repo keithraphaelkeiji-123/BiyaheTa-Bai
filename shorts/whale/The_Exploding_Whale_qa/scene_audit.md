@@ -1,0 +1,34 @@
+# Scene audit: whale
+PASS: 0 fail, 31 warn (1880 frames, 19 shots, 214616 triangles, 4 s)
+
+- WARN coplanar shot 1 f0-0: gap 0.000 m seen from 43 m (needs >= 0.004 m), 0.45 m2 at [600.71,0.27,31.6] Buffer#7a5a3a vs Buffer#8a6a4a
+- WARN coplanar shot 1 f0-0: gap 0.000 m seen from 12 m (needs >= 0.000 m), 0.56 m2 at [601.8,0.26,-0.72] Buffer#5a6070 vs Buffer#9aa0aa
+- WARN coplanar shot 2 f87-87: gap 0.000 m seen from 39 m (needs >= 0.004 m), 0.55 m2 at [583.71,0.29,31.6] Buffer#7a5a3a vs Buffer#8a6a4a
+- WARN coplanar shot 2 f97-97: gap 0.000 m seen from 3 m (needs >= 0.000 m), 0.56 m2 at [601.8,0.26,-0.72] Buffer#5a6070 vs Buffer#9aa0aa
+- WARN coplanar shot 3 f162-162: gap 0.000 m seen from 58 m (needs >= 0.008 m), 0.90 m2 at [570.08,0.31,31.6] Buffer#7a5a3a vs Buffer#8a6a4a
+- WARN coplanar shot 3 f172-172: gap 0.000 m seen from 32 m (needs >= 0.002 m), 0.56 m2 at [601.8,0.26,-0.72] Buffer#5a6070 vs Buffer#9aa0aa
+- WARN coplanar shot 5 f537-537: gap 0.000 m seen from 3 m (needs >= 0.000 m), 0.00 m2 at [295.02,0.7,295.96] Buffer#b8bec6 vs Buffer#c8ccd4
+- WARN coplanar shot 6 f580-580: gap 0.000 m seen from 46 m (needs >= 0.005 m), 0.60 m2 at [570.08,0.31,31.6] Buffer#7a5a3a vs Buffer#8a6a4a
+- WARN coplanar shot 7 f700-700: gap 0.000 m seen from 37 m (needs >= 0.003 m), 0.65 m2 at [587.11,0.29,31.6] Buffer#7a5a3a vs Buffer#8a6a4a
+- WARN coplanar shot 8 f790-790: gap 0.000 m seen from 30 m (needs >= 0.002 m), 0.50 m2 at [583.71,0.29,31.6] Buffer#7a5a3a vs Buffer#8a6a4a
+- WARN coplanar shot 9 f865-865: gap 0.000 m seen from 27 m (needs >= 0.002 m), 0.56 m2 at [601.8,0.26,-0.72] Buffer#5a6070 vs Buffer#9aa0aa
+- WARN coplanar shot 10 f915-915: gap 0.000 m seen from 29 m (needs >= 0.002 m), 0.20 m2 at [570.08,0.31,31.6] Buffer#7a5a3a vs Buffer#8a6a4a
+- WARN coplanar shot 11 f933-933: gap 0.000 m seen from 55 m (needs >= 0.007 m), 0.07 m2 at [624.5,0.3,31.6] Buffer#7a5a3a vs Buffer#8a6a4a
+- WARN coplanar shot 11 f943-943: gap 0.000 m seen from 42 m (needs >= 0.004 m), 0.56 m2 at [601.8,0.26,-0.72] Buffer#5a6070 vs Buffer#9aa0aa
+- WARN coplanar shot 13 f1050-1050: gap 0.000 m seen from 42 m (needs >= 0.004 m), 0.50 m2 at [570.08,0.31,31.6] Buffer#7a5a3a vs Buffer#8a6a4a
+- WARN coplanar shot 15 f1278-1278: gap 0.000 m seen from 42 m (needs >= 0.004 m), 0.65 m2 at [587.11,0.29,31.6] Buffer#7a5a3a vs Buffer#8a6a4a
+- WARN coplanar shot 15 f1288-1288: gap 0.000 m seen from 12 m (needs >= 0.000 m), 0.56 m2 at [601.8,0.26,-0.72] Buffer#5a6070 vs Buffer#9aa0aa
+- WARN coplanar shot 17 f1585-1585: gap 0.000 m seen from 64 m (needs >= 0.010 m), 0.25 m2 at [570.08,0.31,31.6] Buffer#7a5a3a vs Buffer#8a6a4a
+- WARN face-at-edge shot 3 f333-369: card 240x400|F|loc1|{"blink":0,"mode":"stand","expr":"neutral","tilt":0,"light":-0.7833333333333333,"seed":4} head cut by the left edge
+- WARN face-at-edge shot 8 f822-843: card 240x400|F|loc3|{"blink":0,"mode":"stand","expr":"grin","light":-0.7833333333333333,"seed":7} head cut by the right edge
+- WARN face-at-edge shot 12 f1021-1044: card 240x400|F|loc4|{"blink":0,"mode":"stand","expr":"pained","headTilt":-0.2,"light":-0.7833333333333333,"seed":5} head cut by the right edge
+- WARN face-at-edge shot 18 f1664-1709: card 240x400|F|loc5|{"blink":0,"mode":"sit","expr":"smile","light":-0.7833333333333333,"seed":1} head cut by the right edge
+- WARN face-at-edge shot 18 f1714-1744: card 240x400|F|loc5|{"blink":0,"mode":"sit","expr":"smile","light":-0.7833333333333333,"seed":1} head cut by the right edge
+- WARN foreground-card shot 1 f87-89: 720x1200|F|crew0|{"blink":0,"mode":"stroll","phase":0.4666666666666667,"expr":"nervous","prop":"plate","light":-0.7833333333333333,"seed":5} at 3.0 m, focus 6.8 m
+- WARN foreground-card shot 5 f526-526: 480x800|F|crew1|{"blink":0,"mode":"stand","expr":"grin","prop":"point","light":-0.7833333333333333,"seed":5} at 4.3 m, focus 9.2 m
+- WARN foreground-card shot 5 f532-563: 480x800|F|crew1|{"blink":0,"mode":"stand","expr":"grin","prop":"point","light":-0.7833333333333333,"seed":5} at 4.2 m, focus 9.1 m
+- WARN foreground-card shot 5 f580-582: 720x1200|F|crew1|{"blink":0.5,"mode":"stand","expr":"laugh","prop":"point","light":-0.7833333333333333,"seed":5} at 3.1 m, focus 9.0 m
+- WARN foreground-card shot 6 f682-702: 720x1200|F|thorn|{"blink":0,"mode":"dance","phase":0.26666666666666666,"wave":0.6,"expr":"laugh","light":-0.7833333333333333,"seed":2} at 2.4 m, focus 4.8 m
+- WARN foreground-card shot 9 f854-854: 480x800|F|camman|{"blink":1,"mode":"stand","expr":"neutral","light":-0.7833333333333333,"seed":2} at 4.1 m, focus 16.4 m
+- WARN foreground-card shot 9 f861-887: 480x800|F|camman|{"blink":0,"mode":"stand","expr":"neutral","light":-0.7833333333333333,"seed":2} at 4.0 m, focus 16.2 m
+- WARN foreground-card shot 13 f1050-1054: 480x800|S|loc0|{"mode":"march","phase":0.9583333333333334,"stride":1.05,"expr":"pained","blink":0,"light":-0.7833333333333333,"seed":6} at 3.5 m, focus 8.0 m

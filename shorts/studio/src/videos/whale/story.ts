@@ -121,7 +121,7 @@ const S8 = (f: number) => crane(f, 790, 65, Bc(-8, 7, 4), Bc(0, 3, 21), Bc(-6, 5
 // 9 over the TV camera's shoulder at the whale
 const S9 = (f: number) => dolly(Bc(-3.0, 5.0, 26.2), Bc(-2.7, 2.6, 10), pushK(f, 855, 0.002), { fov: 46 });
 // 10 the plunger: low and close, push in
-const S10 = (f: number) => dolly(Bc(-8.1, 1.0, 12.0), Bc(-9, 0.95, 13.2), pushK(f, 905, 0.006), { fov: 48, roll: 0.05 });
+const S10 = (f: number) => dolly(Bc(-7.85, 1.15, 11.67), Bc(-9, 1.12, 13.2), pushK(f, 905, 0.005), { fov: 48, roll: 0.05 });
 // 11 the blast: very wide from the dunes' end
 const S11 = (f: number) => crane(f, 933, 62, Bc(-30, 4, 26), Bc(0, 8, 0), Bc(-34, 5, 30), Bc(0, 12, 0), 58, 62);
 // 12 low on the crowd looking up

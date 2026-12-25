@@ -436,7 +436,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       // the plunger, close. 'Then...' he grips it... 'boom.'
       const down = t > T_BOOM - 0.08;
       veh(down ? "plungerDown" : "plunger", "#8a5a32", Bc(-9, 0, 13.2));
-      P({ i: 1, o: THORN, key: "thorn", at: Bc(-9.15, 0, 13.75), fo: stand(ex<Expr>(t, [0, "grin"], [T_THEN, "stern"]), { prop: "point" }) });
+      P({ i: 1, o: THORN, key: "thorn", at: Bc(-9.3, 0, 13.6), fo: stand(ex<Expr>(t, [0, "grin"], [T_THEN, "stern"]), { prop: "plunge" }) });
       break;
     }
     case 11: {
