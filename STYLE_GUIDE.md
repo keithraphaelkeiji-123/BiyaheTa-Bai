@@ -334,6 +334,9 @@ What the numbers show:
 
 ## S2.4 Cuts and transitions
 
+> **Corrected 25 December 2026:** this section missed the crossfades. Checked frame by frame, these videos change shot with short
+> crossfades (about 7 frames) roughly 15 times a minute. Use the numbers in [style.md](style.md) for shot length and transitions.
+
 | | A | B | C | D |
 |---|---|---|---|---|
 | Hard cuts | 1 | 1 | 0 | 0 |
