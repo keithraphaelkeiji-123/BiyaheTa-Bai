@@ -33,6 +33,9 @@
   and use Normal Adam (Kokoro am_adam) unless the user says otherwise.
   Never stop; when a usage limit cuts the work off, carry on from where it stopped as soon as the limit resets
   (user, Dec 24 2026).
+  PAUSED (user, Dec 25 2026: "Thats last one btw", after The Bank That Came in the Mail): do not start or finish more videos until the user
+  asks. Parked: Crash at Crush (rendered, shorts/crush/*_UNCHECKED.mp4, still needs qa_check + the 6 fps review before delivery) and the
+  Mechanical Turk (script, voice, sets and cast written, nothing rendered yet).
 - VISUAL STANDARD for every new short (user's request; keep the same look: flat 2D cartoon cards with ink outlines
   in the painted toon world, same character design, never full 3D characters, no clutter, clarity before effects):
   - Animation: nobody stands still for long; characters act out the narration (walk, point, march, react, use props),
