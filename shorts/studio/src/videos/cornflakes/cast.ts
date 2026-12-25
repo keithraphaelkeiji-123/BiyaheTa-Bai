@@ -221,19 +221,19 @@ export type CarPlace = { kind: Kind; color: string; x: number; y?: number; z: nu
 export type Stage = { places: Place[]; fx: FxPlace[]; cars: CarPlace[] };
 
 // ---------------- our cast (all original) ----------------
-const SK = ["#ffe2c2", "#f5c9a0", "#ecd0b6", "#c99067"];
+const SK = ["#fff1dd", "#f5c9a0", "#ecd0b6", "#c99067"];
 /** our lead: the OSS agent in a tan trench coat and a brown fedora */
-const AGENT: Outfit = { jacket: "#c8a46a", pants: "#4a4a52", boots: "#2a2020", hat: "fedora", cap: "#5a4636", skin: SK[0], belt: "#8a6a3a", buttons: "#5a4a3a" };
-const CLERK: Outfit = { jacket: "#4a6a8a", dress: "#4a6a8a", pants: "#3a3a46", boots: "#2a2020", hat: "long", hair: "#6a3a22", skin: SK[1], sash: "#f4f0e6" };
+const AGENT: Outfit = { cut: "suit", jacket: "#c8a46a", pants: "#4a4a52", boots: "#2a2020", hat: "fedora", cap: "#5a4636", skin: SK[0], belt: "#8a6a3a", buttons: "#5a4a3a" };
+const CLERK: Outfit = { cut: "shirt", jacket: "#4a6a8a", dress: "#4a6a8a", pants: "#3a3a46", boots: "#2a2020", hat: "long", hair: "#6a3a22", skin: SK[1], sash: "#f4f0e6" };
 /** the Rome forgers: a printer in a cap and apron, a heavy-set clerk with dark hair */
-const PRINTER: Outfit = { jacket: "#f4f0e4", pants: "#3a3a46", boots: "#2a2020", hat: "cap", cap: "#3a3a46", skin: SK[1], moustache: "#2a1a10", sash: "#8a6a4a" };
-const CLERK2: Outfit = { jacket: "#6a4a7a", pants: "#3a3a3a", boots: "#2a2020", hat: "hair", hair: "#2a1a10", skin: SK[1], build: "stout" };
+const PRINTER: Outfit = { cut: "shirt", jacket: "#f4f0e4", pants: "#3a3a46", boots: "#2a2020", hat: "cap", cap: "#3a3a46", skin: SK[1], moustache: "#2a1a10", sash: "#8a6a4a" };
+const CLERK2: Outfit = { cut: "suit", jacket: "#6a4a7a", pants: "#3a3a3a", boots: "#2a2020", hat: "hair", hair: "#2a1a10", skin: SK[1], build: "stout" };
 /** the German postmen (Reichspost blue), the breakfast family */
-const POSTMAN: Outfit = { jacket: "#2a3a5a", pants: "#2a3a5a", boots: "#141418", hat: "cap", cap: "#2a3a5a", skin: SK[0], moustache: "#6a4a2a", buttons: "#c8a040", belt: "#3a2a1a" };
-const POSTMAN2: Outfit = { jacket: "#2a3a5a", pants: "#2a3a5a", boots: "#141418", hat: "cap", cap: "#2a3a5a", skin: SK[2], buttons: "#c8a040", build: "stout" };
-const FATHER: Outfit = { jacket: "#6a5a4a", pants: "#3a3a3a", boots: "#2a2020", hat: "hair", hair: "#8a6a4a", skin: SK[0], moustache: "#8a6a4a" };
-const MOTHER: Outfit = { jacket: "#8a3a3a", dress: "#8a3a3a", pants: "#3a3a46", boots: "#2a2020", hat: "long", hair: "#d8b060", skin: SK[0], sash: "#f4f0e6" };
-const KID: Outfit = { jacket: "#4a7aa8", pants: "#5a4a3a", boots: "#2a2020", hat: "hair", hair: "#d8b060", skin: SK[1], build: "kid" };
+const POSTMAN: Outfit = { cut: "uniform", jacket: "#2a3a5a", pants: "#2a3a5a", boots: "#141418", hat: "cap", cap: "#2a3a5a", skin: SK[0], moustache: "#6a4a2a", buttons: "#c8a040", belt: "#3a2a1a" };
+const POSTMAN2: Outfit = { cut: "uniform", jacket: "#2a3a5a", pants: "#2a3a5a", boots: "#141418", hat: "cap", cap: "#2a3a5a", skin: SK[2], buttons: "#c8a040", build: "stout" };
+const FATHER: Outfit = { cut: "vest", jacket: "#6a5a4a", pants: "#3a3a3a", boots: "#2a2020", hat: "hair", hair: "#8a6a4a", skin: SK[0], moustache: "#8a6a4a" };
+const MOTHER: Outfit = { cut: "shirt", jacket: "#8a3a3a", dress: "#8a3a3a", pants: "#3a3a46", boots: "#2a2020", hat: "long", hair: "#d8b060", skin: SK[0], sash: "#f4f0e6" };
+const KID: Outfit = { cut: "braces", jacket: "#4a7aa8", pants: "#5a4a3a", boots: "#2a2020", hat: "hair", hair: "#d8b060", skin: SK[1], build: "kid" };
 
 type Fig = { i: number; o: Outfit; key: string; at: V3; fo: FrontOpts; scale?: number; blob?: boolean; roll?: number };
 const put = (cam: CamInfo, out: Stage, t: number, g: Fig) => {
@@ -364,7 +364,7 @@ const flash = (k: number) => (p: Pen) => { const pts: [number, number][] = []; f
 const flake = (p: Pen) => p.ell(32, 32, 26, 26, "#ffffff", 0);
 const plank = (k: number) => (p: Pen) => p.poly([[10, 20 + k * 4], [190, 10], [195, 40], [15, 50 - k * 4]], "#4a2e1e", 5);
 /** pictures for the thought bubble: a German family reading a letter */
-const family = (p: Pen) => { for (const [x, c] of [[70, "#f5c9a0"], [150, "#ffe2c2"], [225, "#f5c9a0"]] as const) { p.ell(x, 90, 34, 38, c, 5); p.poly([[x - 40, 210], [x - 32, 140], [x + 32, 140], [x + 40, 210]], x === 150 ? "#8a3a3a" : "#6a5a4a", 5); } p.poly([[100, 120], [200, 116], [205, 190], [96, 194]], "#f4ead0", 6); for (let k = 0; k < 4; k++) p.stroke([[112, 136 + 14 * k], [190, 134 + 14 * k]], 4, "#5a5a6a"); };
+const family = (p: Pen) => { for (const [x, c] of [[70, "#f5c9a0"], [150, "#fff1dd"], [225, "#f5c9a0"]] as const) { p.ell(x, 90, 34, 38, c, 5); p.poly([[x - 40, 210], [x - 32, 140], [x + 32, 140], [x + 40, 210]], x === 150 ? "#8a3a3a" : "#6a5a4a", 5); } p.poly([[100, 120], [200, 116], [205, 190], [96, 194]], "#f4ead0", 6); for (let k = 0; k < 4; k++) p.stroke([[112, 136 + 14 * k], [190, 134 + 14 * k]], 4, "#5a5a6a"); };
 /** the leaflet the family finds, 300 x 400: a red title bar, a picture box, text lines */
 const leaflet = (p: Pen) => { p.poly([[10, 10], [290, 10], [290, 390], [10, 390]], "#f4ead0", 7); p.poly([[30, 30], [270, 30], [270, 80], [30, 80]], "#b8323a", 0); p.poly([[30, 100], [140, 100], [140, 200], [30, 200]], "#9a9aa8", 4); for (let k = 0; k < 9; k++) p.stroke([[k < 4 ? 160 : 30, 110 + 28 * k], [270, 110 + 28 * k]], 6, "#5a5a6a"); };
 const thoughtPic = (draw: (p: Pen) => void) => (p: Pen) => { p.ell(300, 220, 270, 190, "#ffffff", 10); p.ell(110, 450, 34, 24, "#ffffff", 7); p.ell(60, 510, 18, 14, "#ffffff", 6); p.g.save(); p.g.translate(140, 100); p.g.scale(1.1, 1.1); draw(p); p.g.restore(); };

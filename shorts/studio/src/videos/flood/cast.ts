@@ -219,12 +219,12 @@ export type Stage = { places: Place[]; fx: FxPlace[] };
 /** the wall clock's time (world.ts sets it; minutes since midnight) */
 
 // ---------------- our cast (all original) ----------------
-const SK = ["#ffe2c2", "#f5c9a0", "#ecd0b6", "#c99067"];
-const BOSS: Outfit = { jacket: "#2e2a36", pants: "#2e2a36", boots: "#1f1a20", hat: "tophat", moustache: "#4a3020", build: "stout", buttons: "#e8c45a", skin: "#ffe2c2" };
+const SK = ["#fff1dd", "#f5c9a0", "#ecd0b6", "#c99067"];
+const BOSS: Outfit = { cut: "coat", jacket: "#2e2a36", pants: "#2e2a36", boots: "#1f1a20", hat: "tophat", moustache: "#4a3020", build: "stout", buttons: "#e8c45a", skin: "#fff1dd" };
 const KIDS: Outfit[] = [
-  { jacket: "#c8643f", pants: "#3b3f52", boots: "#4a3426", hat: "cap", cap: "#6a5a4a", build: "kid", skin: SK[1] },
-  { jacket: "#3f6fb5", pants: "#4a3a2a", boots: "#4a3426", hat: "cap", cap: "#4a4a52", build: "kid", skin: SK[0] },
-  { jacket: "#5d7a3a", dress: "#d9a441", pants: "#3b3f52", boots: "#4a3426", hat: "long", hair: "#6a3a22", build: "kid", skin: SK[2] },
+  { cut: "braces", jacket: "#c8643f", pants: "#3b3f52", boots: "#4a3426", hat: "cap", cap: "#6a5a4a", build: "kid", skin: SK[1] },
+  { cut: "braces", jacket: "#3f6fb5", pants: "#4a3a2a", boots: "#4a3426", hat: "cap", cap: "#4a4a52", build: "kid", skin: SK[0] },
+  { cut: "braces", jacket: "#5d7a3a", dress: "#d9a441", pants: "#3b3f52", boots: "#4a3426", hat: "long", hair: "#6a3a22", build: "kid", skin: SK[2] },
 ];
 const FOLK: Outfit[] = [
   { jacket: "#5b6f8e", pants: "#3b3f52", boots: "#3a2a20", hat: "cap", cap: "#3a3d47", skin: SK[1], moustache: "#4a3020" },
@@ -234,8 +234,8 @@ const FOLK: Outfit[] = [
   { jacket: "#a85a3a", pants: "#2f3a52", boots: "#3a2a20", hat: "cap", cap: "#6a5a4a", skin: SK[3], build: "stout" },
   { jacket: "#6b5a8e", dress: "#e8c4a0", pants: "#3b3f52", boots: "#3a2a20", hat: "long", hair: "#3a2a22", skin: SK[1] },
 ];
-const JUDGE: Outfit = { jacket: "#1a1a22", pants: "#1a1a22", boots: "#1a1a22", hat: "hair", hair: "#f0f0f0", moustache: "#f0f0f0", build: "stout", skin: SK[0] };
-const SHADY: Outfit = { jacket: "#1f2128", pants: "#2a2d36", boots: "#1a1a1a", hat: "cap", cap: "#1f2128", skin: SK[2], moustache: "#1a1a1a" };
+const JUDGE: Outfit = { cut: "coat", jacket: "#1a1a22", pants: "#1a1a22", boots: "#1a1a22", hat: "hair", hair: "#f0f0f0", moustache: "#f0f0f0", build: "stout", skin: SK[0] };
+const SHADY: Outfit = { cut: "coat", jacket: "#1f2128", pants: "#2a2d36", boots: "#1a1a1a", hat: "cap", cap: "#1f2128", skin: SK[2], moustache: "#1a1a1a" };
 const KID_S = 0.7;
 const TE = TANK[0] + TANK_R;
 

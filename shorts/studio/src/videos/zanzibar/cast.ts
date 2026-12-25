@@ -258,20 +258,20 @@ const thought = (draw: (p: Pen) => void) => (p: Pen) => {
 
 
 // ---------------- our cast (all original designs) ----------------
-const SK = ["#ffe2c2", "#f5c9a0", "#ecd0b6", "#c99067", "#a8744e", "#8a5a3a", "#6a4430"];
+const SK = ["#fff1dd", "#f5c9a0", "#ecd0b6", "#c99067", "#a8744e", "#8a5a3a", "#6a4430"];
 /** our lead: Khalid: a big white turban with a gold band, a black beard, a plum robe with a gold sash */
-const KHALID: Outfit = { jacket: "#4a2440", pants: "#f6f2e8", boots: "#5a3a22", hat: "turban", cap: "#f6f2e8", sash: "#d8a838", dress: "#5a2a4a", beard: "#2a1e18", skin: SK[4] };
+const KHALID: Outfit = { cut: "plain", jacket: "#4a2440", pants: "#f6f2e8", boots: "#5a3a22", hat: "turban", cap: "#f6f2e8", sash: "#d8a838", dress: "#5a2a4a", beard: "#2a1e18", skin: SK[4] };
 /** crowned: the jewelled turban (gold cloth, red band, an emerald) */
 const KHALID_R: Outfit = { ...KHALID, cap: "#f2e2a8", sash: "#c8282a" };
-const HAMUD: Outfit = { jacket: "#e8e0d0", pants: "#f4f0e6", boots: "#5a3a22", hat: "turban", cap: "#eae4f2", sash: "#2a7a5a", dress: "#f4f0e6", beard: "#e0dcd4", skin: SK[4], build: "stout" };
-const MAN = (v: number, rifle = true): Outfit => ({ jacket: ["#f2ece0", "#e8dcc4", "#f4f0e8"][v % 3], pants: "#f2ece0", boots: "#5a3a22", hat: v % 2 ? "kofia" : "turban", cap: v % 2 ? "#f6f2e8" : ["#f0e8d8", "#c8b890", "#e8e0f0"][v % 3], dress: ["#f2ece0", "#e8dcc4", "#f4f0e8"][v % 3], beard: v % 3 ? "#2a1e18" : undefined, rifle, skin: SK[4 + (v % 3)] });
+const HAMUD: Outfit = { cut: "plain", jacket: "#e8e0d0", pants: "#f4f0e6", boots: "#5a3a22", hat: "turban", cap: "#eae4f2", sash: "#2a7a5a", dress: "#f4f0e6", beard: "#e0dcd4", skin: SK[4], build: "stout" };
+const MAN = (v: number, rifle = true): Outfit => ({ cut: "tunic", jacket: ["#f2ece0", "#e8dcc4", "#f4f0e8"][v % 3], pants: "#f2ece0", boots: "#5a3a22", hat: v % 2 ? "kofia" : "turban", cap: v % 2 ? "#f6f2e8" : ["#f0e8d8", "#c8b890", "#e8e0f0"][v % 3], dress: ["#f2ece0", "#e8dcc4", "#f4f0e8"][v % 3], beard: v % 3 ? "#2a1e18" : undefined, rifle, skin: SK[4 + (v % 3)] });
 const COURT = (v: number): Outfit => ({ ...MAN(v, false), dress: ["#f4f0e6", "#e8e2d4", "#f0e8dc"][v % 3], jacket: ["#3a2a3a", "#2a3a4a", "#4a3a2a"][v % 3] });
-const CONSUL: Outfit = { jacket: "#f2efe6", pants: "#f2efe6", boots: "#3a2a1a", hat: "hair", hair: "#7a5a3a", moustache: "#6a4a2a", buttons: "#e8e8e8", skin: SK[0] };
-const RAWSON: Outfit = { jacket: "#1e2440", pants: "#1e2440", boots: "#1a1a1a", hat: "tricorne", cap: "#e0b040", buttons: "#e0b040", sash: "#1e2440", beard: "#f0eee8", moustache: "#f0eee8", skin: SK[1], build: "stout" };
-const SAILOR = (v: number): Outfit => ({ jacket: "#f4f2ea", pants: v % 2 ? "#f4f2ea" : "#24305a", boots: "#2a2020", hat: "cap", cap: v % 2 ? "#f6f6f2" : "#24305a", sash: "#24305a", skin: SK[v % 3] });
-const OFFICER: Outfit = { jacket: "#1e2440", pants: "#f4f2ea", boots: "#1a1a1a", hat: "cap", cap: "#1e2440", buttons: "#e0b040", moustache: "#8a5a2a", skin: SK[0] };
-const CLERK: Outfit = { jacket: "#e8e2d2", pants: "#5a5a6a", boots: "#2a2020", hat: "hair", hair: "#3a2a22", buttons: "#c8a040", skin: SK[2] };
-const GUARD: Outfit = { jacket: "#d8c8a0", pants: "#d8c8a0", boots: "#3a2a1a", hat: "cap", cap: "#f4f2ea", belt: "#5a3a22", buttons: "#e0b040", moustache: "#c8a060", rifle: true, skin: SK[1] };
+const CONSUL: Outfit = { cut: "coat", tie: "#2a3a5a", jacket: "#f2efe6", pants: "#f2efe6", boots: "#3a2a1a", hat: "hair", hair: "#7a5a3a", moustache: "#6a4a2a", buttons: "#e8e8e8", skin: SK[0] };
+const RAWSON: Outfit = { cut: "uniform", jacket: "#1e2440", pants: "#1e2440", boots: "#1a1a1a", hat: "tricorne", cap: "#e0b040", buttons: "#e0b040", sash: "#1e2440", beard: "#f0eee8", moustache: "#f0eee8", skin: SK[1], build: "stout" };
+const SAILOR = (v: number): Outfit => ({ cut: "shirt", jacket: "#f4f2ea", pants: v % 2 ? "#f4f2ea" : "#24305a", boots: "#2a2020", hat: "cap", cap: v % 2 ? "#f6f6f2" : "#24305a", sash: "#24305a", skin: SK[v % 3] });
+const OFFICER: Outfit = { cut: "uniform", jacket: "#1e2440", pants: "#f4f2ea", boots: "#1a1a1a", hat: "cap", cap: "#1e2440", buttons: "#e0b040", moustache: "#8a5a2a", skin: SK[0] };
+const CLERK: Outfit = { cut: "vest", jacket: "#e8e2d2", pants: "#5a5a6a", boots: "#2a2020", hat: "hair", hair: "#3a2a22", buttons: "#c8a040", skin: SK[2] };
+const GUARD: Outfit = { cut: "uniform", jacket: "#d8c8a0", pants: "#d8c8a0", boots: "#3a2a1a", hat: "cap", cap: "#f4f2ea", belt: "#5a3a22", buttons: "#e0b040", moustache: "#c8a060", rifle: true, skin: SK[1] };
 
 // ---- drawings ----
 type FlagK = "red" | "ensign" | "german" | "white";

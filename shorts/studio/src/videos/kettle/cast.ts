@@ -256,23 +256,23 @@ const thought = (draw: (p: Pen) => void) => (p: Pen) => {
 
 
 // ---------------- our cast (all original designs) ----------------
-const SK = ["#ffe2c2", "#f5c9a0", "#ecd0b6", "#c99067"];
+const SK = ["#fff1dd", "#f5c9a0", "#ecd0b6", "#c99067"];
 /** our lead: Emperor Joseph II, white coat, red sash, gold-trimmed tricorne */
-const JOSEPH: Outfit = { jacket: "#f2eee2", pants: "#e6dfcc", boots: "#1a1a1a", hat: "tricorne", cap: "#e0b040", sash: "#c8323a", buttons: "#e0b040", skin: SK[0] };
-const GENERAL: Outfit = { jacket: "#f0ece0", pants: "#e6dfcc", boots: "#1a1a1a", hat: "tricorne", cap: "#e0b040", buttons: "#e0b040", moustache: "#e8e8e8", skin: SK[1], build: "stout", sword: true };
-const COOK: Outfit = { jacket: "#f4f0e6", pants: "#4a4a5a", boots: "#3a2a1a", hat: "cap", cap: "#f8f6ee", skin: SK[1], moustache: "#5a3a22", build: "stout", belt: "#c8b090" };
-const CAPT: Outfit = { jacket: "#6a3a2a", pants: "#e8e0cc", boots: "#1a1a1a", hat: "tricorne", skin: SK[2], buttons: "#e0b040", moustache: "#3a2418" };
-const SAILOR = (v: number): Outfit => ({ jacket: v ? "#3a5a8a" : "#e8e4d8", pants: v ? "#e8e0cc" : "#3a4a6a", boots: "#2a2020", hat: "cap", cap: v ? "#c8323a" : "#2a3a5a", skin: SK[v ? 3 : 0] });
-const DCAPT: Outfit = { jacket: "#24305a", pants: "#e8e0cc", boots: "#1a1a1a", hat: "tricorne", cap: "#e0b040", sash: "#e8802a", buttons: "#e0b040", skin: SK[0], moustache: "#8a5a2a", build: "stout" };
-const DUTCH: Outfit = { jacket: "#2a3a6a", pants: "#e8e0cc", boots: "#1a1a1a", hat: "tricorne", belt: "#f1efe6", buttons: "#e8e8e8", rifle: true, skin: SK[0] };
-const IMP: Outfit = { jacket: "#ece8dc", pants: "#d4ccb8", boots: "#1a1a1a", hat: "tricorne", belt: "#2a2a2a", buttons: "#e0b040", rifle: true, skin: SK[1] };
+const JOSEPH: Outfit = { cut: "frock", jacket: "#f2eee2", pants: "#e6dfcc", boots: "#1a1a1a", hat: "tricorne", cap: "#e0b040", sash: "#c8323a", buttons: "#e0b040", skin: SK[0] };
+const GENERAL: Outfit = { cut: "frock", jacket: "#f0ece0", pants: "#e6dfcc", boots: "#1a1a1a", hat: "tricorne", cap: "#e0b040", buttons: "#e0b040", moustache: "#e8e8e8", skin: SK[1], build: "stout", sword: true };
+const COOK: Outfit = { cut: "tunic", jacket: "#f4f0e6", pants: "#4a4a5a", boots: "#3a2a1a", hat: "cap", cap: "#f8f6ee", skin: SK[1], moustache: "#5a3a22", build: "stout", belt: "#c8b090" };
+const CAPT: Outfit = { cut: "frock", jacket: "#6a3a2a", pants: "#e8e0cc", boots: "#1a1a1a", hat: "tricorne", skin: SK[2], buttons: "#e0b040", moustache: "#3a2418" };
+const SAILOR = (v: number): Outfit => ({ cut: "shirt", jacket: v ? "#3a5a8a" : "#e8e4d8", pants: v ? "#e8e0cc" : "#3a4a6a", boots: "#2a2020", hat: "cap", cap: v ? "#c8323a" : "#2a3a5a", skin: SK[v ? 3 : 0] });
+const DCAPT: Outfit = { cut: "frock", jacket: "#24305a", pants: "#e8e0cc", boots: "#1a1a1a", hat: "tricorne", cap: "#e0b040", sash: "#e8802a", buttons: "#e0b040", skin: SK[0], moustache: "#8a5a2a", build: "stout" };
+const DUTCH: Outfit = { cut: "frock", jacket: "#2a3a6a", pants: "#e8e0cc", boots: "#1a1a1a", hat: "tricorne", belt: "#f1efe6", buttons: "#e8e8e8", rifle: true, skin: SK[0] };
+const IMP: Outfit = { cut: "frock", jacket: "#ece8dc", pants: "#d4ccb8", boots: "#1a1a1a", hat: "tricorne", belt: "#2a2a2a", buttons: "#e0b040", rifle: true, skin: SK[1] };
 const IMP_D: Outfit = { ...IMP, rifle: false, build: "kid", skin: SK[0] };
 const DUTCH_U: Outfit = { ...DUTCH, rifle: false };
 const IMP_U: Outfit = { ...IMP, rifle: false };
-const FRENCH: Outfit = { jacket: "#5a7ac8", pants: "#f0ece0", boots: "#1a1a1a", hat: "hair", hair: "#f4f2ec", buttons: "#e0b040", sash: "#f0d060", skin: SK[0] };
-const DENVOY: Outfit = { jacket: "#1e1e26", pants: "#1e1e26", boots: "#1a1a1a", hat: "hair", hair: "#f0eee8", buttons: "#e8e8e8", build: "stout", skin: SK[1] };
-const IENVOY: Outfit = { jacket: "#8a2a3a", pants: "#e8e0cc", boots: "#1a1a1a", hat: "hair", hair: "#f0eee8", buttons: "#e0b040", skin: SK[2] };
-const SERVANT: Outfit = { jacket: "#2a5a4a", pants: "#e8e0cc", boots: "#1a1a1a", hat: "hair", hair: "#f0eee8", buttons: "#e0b040", skin: SK[3] };
+const FRENCH: Outfit = { cut: "frock", jacket: "#5a7ac8", pants: "#f0ece0", boots: "#1a1a1a", hat: "hair", hair: "#f4f2ec", buttons: "#e0b040", sash: "#f0d060", skin: SK[0] };
+const DENVOY: Outfit = { cut: "frock", jacket: "#1e1e26", pants: "#1e1e26", boots: "#1a1a1a", hat: "hair", hair: "#f0eee8", buttons: "#e8e8e8", build: "stout", skin: SK[1] };
+const IENVOY: Outfit = { cut: "frock", jacket: "#8a2a3a", pants: "#e8e0cc", boots: "#1a1a1a", hat: "hair", hair: "#f0eee8", buttons: "#e0b040", skin: SK[2] };
+const SERVANT: Outfit = { cut: "frock", jacket: "#2a5a4a", pants: "#e8e0cc", boots: "#1a1a1a", hat: "hair", hair: "#f0eee8", buttons: "#e0b040", skin: SK[3] };
 
 // ---- drawings ----
 type FlagK = "imp" | "nl" | "white";

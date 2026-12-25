@@ -221,18 +221,18 @@ export type CarPlace = { kind: Kind; color: string; x: number; y?: number; z: nu
 export type Stage = { places: Place[]; fx: FxPlace[]; cars: CarPlace[] };
 
 // ---------------- our cast (all original) ----------------
-const SK = ["#ffe2c2", "#f5c9a0", "#ecd0b6", "#c99067"];
+const SK = ["#fff1dd", "#f5c9a0", "#ecd0b6", "#c99067"];
 /** our lead villager: the farmer in a green cap with a big moustache */
-const FARMER: Outfit = { jacket: "#8a5a2a", pants: "#3a4a5a", boots: "#3a2a1a", hat: "cap", cap: "#3a6a3a", skin: SK[0], moustache: "#6a4a2a", belt: "#3a2a1a" };
+const FARMER: Outfit = { cut: "vest", jacket: "#8a5a2a", pants: "#3a4a5a", boots: "#3a2a1a", hat: "cap", cap: "#3a6a3a", skin: SK[0], moustache: "#6a4a2a", belt: "#3a2a1a" };
 const VILLAGER = (v: number): Outfit => v % 2 ? { jacket: ["#c8783a", "#5a7a9a", "#8a5a7a"][v % 3], dress: ["#a84a3a", "#4a6a8a", "#6a8a4a"][v % 3], pants: "#3a3a3a", boots: "#3a2a20", hat: "bonnet", skin: SK[v % 4] }
   : { jacket: ["#6a8a4a", "#7a3a3a", "#4a5a7a"][v % 3], pants: "#4a3a2a", boots: "#3a2a20", hat: v % 4 ? "hair" : "cap", cap: "#5a4a3a", hair: ["#3a2a1a", "#8a6a3a"][v % 2], skin: SK[(v + 1) % 4], moustache: v % 3 === 0 ? "#4a3020" : undefined };
-const HUNTER: Outfit = { jacket: "#3a5a3a", pants: "#5a4a3a", boots: "#2a2020", hat: "tophat", skin: SK[1], moustache: "#3a2a1a", belt: "#6a4a2a", rifle: true };
-const ARISTOTLE: Outfit = { jacket: "#f4f0e6", dress: "#f4f0e6", pants: "#f4f0e6", boots: "#8a6a4a", hat: "hair", hair: "#d8d4cc", skin: SK[1], moustache: "#d8d4cc", sash: "#3a5a8a" };
-const FISHER: Outfit = { jacket: "#3a5a7a", pants: "#4a4a3a", boots: "#2a2020", hat: "cap", cap: "#2a3a4a", skin: SK[2], moustache: "#5a4a3a" };
-const SCHOLAR: Outfit = { jacket: "#7a2a3a", pants: "#2a2a2a", boots: "#1a1a1a", hat: "long", hair: "#ece8e0", skin: SK[0], buttons: "#e8c45a" };
-const PROF: Outfit = { jacket: "#2a2a34", pants: "#2a2a34", boots: "#141418", hat: "hair", hair: "#b8b4ac", skin: SK[0], moustache: "#b8b4ac", buttons: "#c8a040" };
-const VISITOR = (v: number): Outfit => v === 2 ? { jacket: "#f08a2c", pants: "#3b5b9a", boots: "#f4f1ea", hat: "cap", cap: "#e2453c", skin: SK[1], build: "kid" }
-  : { jacket: ["#4a7ac8", "#c84a6a"][v % 2], pants: ["#3a3a46", "#2a3a5a"][v % 2], boots: "#2a2a2a", hat: v ? "long" : "hair", hair: ["#3a2a1a", "#6a3a1a"][v % 2], skin: SK[(v + 2) % 4] };
+const HUNTER: Outfit = { cut: "coat", jacket: "#3a5a3a", pants: "#5a4a3a", boots: "#2a2020", hat: "tophat", skin: SK[1], moustache: "#3a2a1a", belt: "#6a4a2a", rifle: true };
+const ARISTOTLE: Outfit = { cut: "plain", jacket: "#f4f0e6", dress: "#f4f0e6", pants: "#f4f0e6", boots: "#8a6a4a", hat: "hair", hair: "#d8d4cc", skin: SK[1], moustache: "#d8d4cc", sash: "#3a5a8a" };
+const FISHER: Outfit = { cut: "sweater", jacket: "#3a5a7a", pants: "#4a4a3a", boots: "#2a2020", hat: "cap", cap: "#2a3a4a", skin: SK[2], moustache: "#5a4a3a" };
+const SCHOLAR: Outfit = { cut: "frock", jacket: "#7a2a3a", pants: "#2a2a2a", boots: "#1a1a1a", hat: "long", hair: "#ece8e0", skin: SK[0], buttons: "#e8c45a" };
+const PROF: Outfit = { cut: "coat", jacket: "#2a2a34", pants: "#2a2a34", boots: "#141418", hat: "hair", hair: "#b8b4ac", skin: SK[0], moustache: "#b8b4ac", buttons: "#c8a040" };
+const VISITOR = (v: number): Outfit => v === 2 ? { cut: "tee", jacket: "#f08a2c", pants: "#3b5b9a", boots: "#f4f1ea", hat: "cap", cap: "#e2453c", skin: SK[1], build: "kid" }
+  : { cut: v ? "tee" : "shirt", jacket: ["#4a7ac8", "#c84a6a"][v % 2], pants: ["#3a3a46", "#2a3a5a"][v % 2], boots: "#2a2a2a", hat: v ? "long" : "hair", hair: ["#3a2a1a", "#6a3a1a"][v % 2], skin: SK[(v + 2) % 4] };
 
 type Fig = { i: number; o: Outfit; key: string; at: V3; fo: FrontOpts; scale?: number; blob?: boolean; roll?: number };
 const put = (cam: CamInfo, out: Stage, t: number, g: Fig) => {

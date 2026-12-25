@@ -259,23 +259,23 @@ const thought = (draw: (p: Pen) => void) => (p: Pen) => {
 
 
 // ---------------- our cast (all original designs) ----------------
-const SK = ["#ffe2c2", "#f5c9a0", "#ecd0b6", "#c99067"];
+const SK = ["#fff1dd", "#f5c9a0", "#ecd0b6", "#c99067"];
 // ---------------- our cast (all original designs) ----------------
 /** Peruggia: the white museum-worker smock, a dark flat cap, a black moustache (his silhouette in every shot) */
-const PERU: Outfit = { jacket: "#f6f3ea", pants: "#4a4a5a", boots: "#2a1a10", hat: "cap", cap: "#33343e", moustache: "#1e1410", skin: SK[2], buttons: "#d8d4c8" };
-const PERU_T: Outfit = { ...PERU, jacket: "#5a4a3e", buttons: "#c8a040" }; // 1913, in his travelling coat
-const GUARD: Outfit = { jacket: "#24305a", pants: "#24305a", boots: "#1a1a1a", hat: "cap", cap: "#24305a", buttons: "#e0b040", moustache: "#6a5a4a", build: "stout", skin: SK[1] };
-const BEROUD: Outfit = { jacket: "#6a4a6a", pants: "#3a3a44", boots: "#2a1a10", hat: "beret", cap: "#22222c", hair: "#7a5a3a", moustache: "#7a5a3a", skin: SK[0], buttons: "#e8c860" };
-const GEND: Outfit = { jacket: "#1e2440", pants: "#3a3a52", boots: "#1a1a1a", hat: "cap", cap: "#1e2440", belt: "#f1efe6", buttons: "#d0d4da", moustache: "#3a2a20", skin: SK[1] };
-const DETECT: Outfit = { jacket: "#5a4a3a", pants: "#4a3e32", boots: "#1a1a1a", hat: "fedora", cap: "#3a3028", moustache: "#2a1a10", build: "stout", skin: SK[1] };
-const POET: Outfit = { jacket: "#3e4a3a", pants: "#3a3a3a", boots: "#1a1a1a", hat: "hair", hair: "#5a4030", build: "stout", skin: SK[1], buttons: "#c8a040" };
-const PICASSO: Outfit = { jacket: "#2a2a34", pants: "#4a4a54", boots: "#1a1a1a", hat: "hair", hair: "#121212", skin: SK[3] };
-const DEALER: Outfit = { jacket: "#3a2a2a", pants: "#3a3a3a", boots: "#1a1a1a", hat: "hair", hair: "#3a2a22", moustache: "#3a2a22", buttons: "#e0b040", skin: SK[1] };
-const CARAB: Outfit = { jacket: "#1a1a2a", pants: "#1a1a2a", boots: "#1a1a1a", hat: "tricorne", cap: "#e8e8ee", belt: "#f1efe6", buttons: "#e8e8ee", moustache: "#2a1a10", skin: SK[2] };
-const OFFICIAL: Outfit = { jacket: "#1e1e26", pants: "#2a2a32", boots: "#1a1a1a", hat: "tophat", buttons: "#e8e8e8", moustache: "#d8d4cc", skin: SK[1], build: "stout" };
-const PHOTOG: Outfit = { jacket: "#4a4a52", pants: "#3a3a42", boots: "#1a1a1a", hat: "fedora", cap: "#6a6a72", skin: SK[0] };
-const NEWSBOY: Outfit = { jacket: "#8a6a4a", pants: "#4a4a5a", boots: "#2a1a10", hat: "cap", cap: "#5a5a6a", build: "kid", skin: SK[1] };
-const SWEEP: Outfit = { jacket: "#4a6a8a", pants: "#3a4a5a", boots: "#2a1a10", hat: "cap", cap: "#4a6a8a", moustache: "#8a7a6a", skin: SK[2] };
+const PERU: Outfit = { cut: "shirt", jacket: "#f6f3ea", pants: "#4a4a5a", boots: "#2a1a10", hat: "cap", cap: "#33343e", moustache: "#1e1410", skin: SK[2], buttons: "#d8d4c8" };
+const PERU_T: Outfit = { ...PERU, cut: "coat", jacket: "#5a4a3e", buttons: "#c8a040" }; // 1913, in his travelling coat
+const GUARD: Outfit = { cut: "uniform", jacket: "#24305a", pants: "#24305a", boots: "#1a1a1a", hat: "cap", cap: "#24305a", buttons: "#e0b040", moustache: "#6a5a4a", build: "stout", skin: SK[1] };
+const BEROUD: Outfit = { cut: "coat", tie: "#c8a040", jacket: "#6a4a6a", pants: "#3a3a44", boots: "#2a1a10", hat: "beret", cap: "#22222c", hair: "#7a5a3a", moustache: "#7a5a3a", skin: SK[0], buttons: "#e8c860" };
+const GEND: Outfit = { cut: "uniform", jacket: "#1e2440", pants: "#3a3a52", boots: "#1a1a1a", hat: "cap", cap: "#1e2440", belt: "#f1efe6", buttons: "#d0d4da", moustache: "#3a2a20", skin: SK[1] };
+const DETECT: Outfit = { cut: "coat", jacket: "#5a4a3a", pants: "#4a3e32", boots: "#1a1a1a", hat: "fedora", cap: "#3a3028", moustache: "#2a1a10", build: "stout", skin: SK[1] };
+const POET: Outfit = { cut: "coat", jacket: "#3e4a3a", pants: "#3a3a3a", boots: "#1a1a1a", hat: "hair", hair: "#5a4030", build: "stout", skin: SK[1], buttons: "#c8a040" };
+const PICASSO: Outfit = { cut: "coat", tie: "#3a6a9a", jacket: "#2a2a34", pants: "#4a4a54", boots: "#1a1a1a", hat: "hair", hair: "#121212", skin: SK[3] };
+const DEALER: Outfit = { cut: "coat", jacket: "#3a2a2a", pants: "#3a3a3a", boots: "#1a1a1a", hat: "hair", hair: "#3a2a22", moustache: "#3a2a22", buttons: "#e0b040", skin: SK[1] };
+const CARAB: Outfit = { cut: "uniform", jacket: "#1a1a2a", pants: "#1a1a2a", boots: "#1a1a1a", hat: "tricorne", cap: "#e8e8ee", belt: "#f1efe6", buttons: "#e8e8ee", moustache: "#2a1a10", skin: SK[2] };
+const OFFICIAL: Outfit = { cut: "coat", jacket: "#1e1e26", pants: "#2a2a32", boots: "#1a1a1a", hat: "tophat", buttons: "#e8e8e8", moustache: "#d8d4cc", skin: SK[1], build: "stout" };
+const PHOTOG: Outfit = { cut: "coat", jacket: "#4a4a52", pants: "#3a3a42", boots: "#1a1a1a", hat: "fedora", cap: "#6a6a72", skin: SK[0] };
+const NEWSBOY: Outfit = { cut: "vest", jacket: "#8a6a4a", pants: "#4a4a5a", boots: "#2a1a10", hat: "cap", cap: "#5a5a6a", build: "kid", skin: SK[1] };
+const SWEEP: Outfit = { cut: "overall", jacket: "#4a6a8a", pants: "#3a4a5a", boots: "#2a1a10", hat: "cap", cap: "#4a6a8a", moustache: "#8a7a6a", skin: SK[2] };
 /** 1911 Parisians: men in dark suits and hats, women in long dresses and wide hats */
 const VIS = (v: number): Outfit => {
   const k = v % 8;
@@ -287,7 +287,7 @@ const VIS = (v: number): Outfit => {
 /** today's visitors: bright jackets, caps, ponytails */
 const MOD = (v: number): Outfit => {
   const k = v % 6;
-  return { jacket: ["#e8463a", "#3a8ae8", "#f2c531", "#4ab87a", "#e87aa8", "#8a5ae8"][k], pants: ["#3a4a6a", "#2a2a32", "#5a6a8a", "#c8b890", "#2a2a32", "#4a4a52"][k], boots: ["#f4f2ec", "#2a2a2a"][k % 2],
+  return { cut: k % 3 === 2 ? "shirt" : "tee", jacket: ["#e8463a", "#3a8ae8", "#f2c531", "#4ab87a", "#e87aa8", "#8a5ae8"][k], pants: ["#3a4a6a", "#2a2a32", "#5a6a8a", "#c8b890", "#2a2a32", "#4a4a52"][k], boots: ["#f4f2ec", "#2a2a2a"][k % 2],
     hat: ["cap", "long", "hair", "long", "cap", "hair"][k], cap: ["#2a2a34", "#e8463a", "#f4f2ec"][k % 3], hair: ["#3a2a1a", "#e0b860", "#2a1a12", "#8a4a2a", "#1a1a1a", "#c87a3a"][k], skin: SK[(k * 3) % 4], build: k === 4 ? "kid" : "adult" };
 };
 

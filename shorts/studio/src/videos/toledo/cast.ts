@@ -217,21 +217,21 @@ const blob = (out: Stage, x: number, y: number, z: number, sc = 1, k = 1) => {
 export type Stage = { places: Place[]; fx: FxPlace[] };
 
 // ---------------- our cast (all original) ----------------
-const SK = ["#ffe2c2", "#f5c9a0", "#ecd0b6", "#c99067"];
+const SK = ["#fff1dd", "#f5c9a0", "#ecd0b6", "#c99067"];
 /** Michigan militia: blue coats, shakos, rifles */
-const MILI = (v: number): Outfit => ({ jacket: ["#2f4f8a", "#34568f", "#2a4680"][v % 3], pants: "#e8e4d8", boots: "#241726", hat: "shako", belt: "#f1efe6", buttons: "#d9dde0", rifle: true, skin: SK[v % 4], moustache: v % 3 === 1 ? "#4a3020" : undefined });
+const MILI = (v: number): Outfit => ({ cut: "uniform", jacket: ["#2f4f8a", "#34568f", "#2a4680"][v % 3], pants: "#e8e4d8", boots: "#241726", hat: "shako", belt: "#f1efe6", buttons: "#d9dde0", rifle: true, skin: SK[v % 4], moustache: v % 3 === 1 ? "#4a3020" : undefined });
 /** Ohio men: top hats, brown and green frock coats */
 const OHIO = (v: number): Outfit => ({ jacket: ["#7a4a2a", "#4a6a3a", "#8a6a3a"][v % 3], pants: ["#4a4038", "#3a3a3a", "#5a4a3a"][v % 3], boots: "#2a2020", hat: "tophat", skin: SK[(v + 1) % 4], moustache: v % 2 ? "#3a2a1a" : undefined });
 /** the young governor: no beard, dark blue coat with gold buttons and a red sash */
-const GOV: Outfit = { jacket: "#22305a", pants: "#e8e4d8", boots: "#241726", hat: "hair", hair: "#5a3a22", skin: SK[0], buttons: "#e8c45a", sash: "#c0353a" };
-const SHERIFF: Outfit = { jacket: "#6a5a3a", pants: "#3a3a3a", boots: "#2a2020", hat: "cap", cap: "#4a3a2a", skin: SK[1], moustache: "#4a3020", buttons: "#e8c45a", build: "stout" };
-const TWO: Outfit = { jacket: "#3a6a4a", pants: "#3a3a3a", boots: "#2a2020", hat: "tophat", skin: SK[2], moustache: "#2a1a10" };
-const ONE: Outfit = { jacket: "#6a3a5a", pants: "#3a3a3a", boots: "#2a2020", hat: "tophat", skin: SK[2], moustache: "#2a1a10" };
-const SPEAKER: Outfit = { jacket: "#1f1f28", pants: "#1f1f28", boots: "#141418", hat: "hair", hair: "#e8e4dc", skin: SK[0], build: "stout", buttons: "#c8a040" };
+const GOV: Outfit = { cut: "coat", jacket: "#22305a", pants: "#e8e4d8", boots: "#241726", hat: "hair", hair: "#5a3a22", skin: SK[0], buttons: "#e8c45a", sash: "#c0353a" };
+const SHERIFF: Outfit = { cut: "vest", jacket: "#6a5a3a", pants: "#3a3a3a", boots: "#2a2020", hat: "cap", cap: "#4a3a2a", skin: SK[1], moustache: "#4a3020", buttons: "#e8c45a", build: "stout" };
+const TWO: Outfit = { cut: "coat", jacket: "#3a6a4a", pants: "#3a3a3a", boots: "#2a2020", hat: "tophat", skin: SK[2], moustache: "#2a1a10" };
+const ONE: Outfit = { cut: "coat", jacket: "#6a3a5a", pants: "#3a3a3a", boots: "#2a2020", hat: "tophat", skin: SK[2], moustache: "#2a1a10" };
+const SPEAKER: Outfit = { cut: "coat", jacket: "#1f1f28", pants: "#1f1f28", boots: "#141418", hat: "hair", hair: "#e8e4dc", skin: SK[0], build: "stout", buttons: "#c8a040" };
 /** the Michigan delegate / frontiersman: blue coat; fur cap in the north */
-const MICH: Outfit = { jacket: "#2f4f8a", pants: "#4a4038", boots: "#2a2020", hat: "tophat", skin: SK[0] };
+const MICH: Outfit = { cut: "coat", jacket: "#2f4f8a", pants: "#4a4038", boots: "#2a2020", hat: "tophat", skin: SK[0] };
 const MICH_N: Outfit = { ...MICH, hat: "cap", cap: "#7a5434" };
-const MINER: Outfit = { jacket: "#8a5a3a", pants: "#3a3a46", boots: "#2a2020", hat: "cap", cap: "#5a5a62", skin: SK[3], build: "stout" };
+const MINER: Outfit = { cut: "braces", jacket: "#8a5a3a", pants: "#3a3a46", boots: "#2a2020", hat: "cap", cap: "#5a5a62", skin: SK[3], build: "stout" };
 const OHIO_D = OHIO(0);
 
 type Fig = { i: number; o: Outfit; key: string; at: V3; fo: FrontOpts; scale?: number; blob?: boolean; roll?: number };

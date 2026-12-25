@@ -217,18 +217,18 @@ const blob = (out: Stage, x: number, y: number, z: number, sc = 1, k = 1) => {
 export type Stage = { places: Place[]; fx: FxPlace[] };
 
 // ---------------- our cast (all original) ----------------
-const SK = ["#ffe2c2", "#f5c9a0", "#ecd0b6", "#c99067"];
+const SK = ["#fff1dd", "#f5c9a0", "#ecd0b6", "#c99067"];
 /** Formosus, nine months dead: grey-green skin, eyes shut, white papal robes and mitre */
-const CORPSE: Outfit = { jacket: "#f4f0e6", dress: "#f4f0e6", pants: "#f4f0e6", boots: "#c8a040", hat: "mitre", skin: "#b4c098", sash: "#c8a040" };
+const CORPSE: Outfit = { cut: "plain", jacket: "#f4f0e6", dress: "#f4f0e6", pants: "#f4f0e6", boots: "#c8a040", hat: "mitre", skin: "#b4c098", sash: "#c8a040" };
 /** Stephen VI, our lead: white robes with a red stole, mitre, stout */
-const STEPHEN: Outfit = { jacket: "#f8f4ea", dress: "#f8f4ea", pants: "#f8f4ea", boots: "#a8202a", hat: "mitre", skin: SK[1], moustache: "#5a3a2a", sash: "#c0303a", build: "stout" };
-const CARDINAL = (v: number): Outfit => ({ jacket: "#b0202a", dress: "#b0202a", pants: "#b0202a", boots: "#2a1a1a", hat: "cap", cap: "#b0202a", skin: SK[v % 4], moustache: v % 2 ? "#4a3020" : undefined });
-const DEACON: Outfit = { jacket: "#2a2a34", dress: "#2a2a34", pants: "#2a2a34", boots: "#1a1a1a", hat: "hair", hair: "#3a2a1a", skin: SK[2] };
+const STEPHEN: Outfit = { cut: "plain", jacket: "#f8f4ea", dress: "#f8f4ea", pants: "#f8f4ea", boots: "#a8202a", hat: "mitre", skin: SK[1], moustache: "#5a3a2a", sash: "#c0303a", build: "stout" };
+const CARDINAL = (v: number): Outfit => ({ cut: "plain", jacket: "#b0202a", dress: "#b0202a", pants: "#b0202a", boots: "#2a1a1a", hat: "cap", cap: "#b0202a", skin: SK[v % 4], moustache: v % 2 ? "#4a3020" : undefined });
+const DEACON: Outfit = { cut: "plain", jacket: "#2a2a34", dress: "#2a2a34", pants: "#2a2a34", boots: "#1a1a1a", hat: "hair", hair: "#3a2a1a", skin: SK[2] };
 const DIGGER = (v: number): Outfit => ({ jacket: ["#6a4a2a", "#5a5a3a"][v % 2], pants: "#3a3028", boots: "#2a2020", hat: "cap", cap: "#4a3a2a", skin: SK[(v + 1) % 4], belt: "#3a2a1a" });
 const CITIZEN = (v: number): Outfit => v % 3 === 1 ? { jacket: ["#a85a3a", "#4a6a8a", "#6a8a4a", "#8a6a9a"][v % 4], dress: ["#c8783a", "#5a7a9a", "#7a5a3a"][v % 3], pants: "#3a3a3a", boots: "#3a2a20", hat: "bonnet", skin: SK[v % 4] }
   : { jacket: ["#a85a3a", "#4a6a8a", "#6a8a4a", "#8a6a3a", "#7a3a3a"][v % 5], pants: ["#3a3a3a", "#4a3a2a"][v % 2], boots: "#3a2a20", hat: v % 2 ? "cap" : "hair", cap: "#5a4a3a", hair: ["#3a2a1a", "#6a4a2a"][v % 2], skin: SK[v % 4], moustache: v % 4 === 0 ? "#3a2a1a" : undefined };
-const GUARD: Outfit = { jacket: "#5a4a3a", pants: "#3a3028", boots: "#2a2020", hat: "helm", skin: SK[3], belt: "#8a6a3a" };
-const MONK: Outfit = { jacket: "#5a4a3a", dress: "#5a4a3a", pants: "#5a4a3a", boots: "#3a2a20", hat: "hair", hair: "#2a1a10", skin: SK[0] };
+const GUARD: Outfit = { cut: "tunic", jacket: "#5a4a3a", pants: "#3a3028", boots: "#2a2020", hat: "helm", skin: SK[3], belt: "#8a6a3a" };
+const MONK: Outfit = { cut: "plain", jacket: "#5a4a3a", dress: "#5a4a3a", pants: "#5a4a3a", boots: "#3a2a20", hat: "hair", hair: "#2a1a10", skin: SK[0] };
 
 type Fig = { i: number; o: Outfit; key: string; at: V3; fo: FrontOpts; scale?: number; blob?: boolean; roll?: number };
 const put = (cam: CamInfo, out: Stage, t: number, g: Fig) => {
@@ -317,7 +317,7 @@ const bars = (p: Pen) => { p.poly([[0, 30], [900, 30], [900, 80], [0, 80]], "#2a
 const portrait2 = (white: number) => (p: Pen) => {
   p.poly([[100, 800], [160, 470], [180, 470], [130, 800]], "#6a4a2a", 0); p.poly([[500, 800], [440, 470], [420, 470], [470, 800]], "#6a4a2a", 0);
   p.poly([[40, 40], [560, 40], [560, 520], [40, 520]], "#c8a040", 12); p.poly([[70, 70], [530, 70], [530, 490], [70, 490]], "#3a5a8a", 6);
-  p.poly([[230, 330], [370, 330], [420, 490], [180, 490]], "#f4f0e6", 6); p.ell(300, 270, 80, 80, "#ffe2c2", 6);
+  p.poly([[230, 330], [370, 330], [420, 490], [180, 490]], "#f4f0e6", 6); p.ell(300, 270, 80, 80, "#fff1dd", 6);
   p.poly([[240, 200], [250, 120], [300, 80], [350, 120], [360, 200]], "#f6f2e6", 6); p.stroke([[300, 82], [300, 198]], 10, "#e0b030");
   p.ell(270, 265, 8, 10, "#241726", 0); p.ell(330, 265, 8, 10, "#241726", 0); p.stroke([[280, 305], [300, 312], [320, 305]], 5);
   if (white > 0) { const y = 70 + 420 * (1 - white); p.poly([[70, y], [530, y], [530, 490], [70, 490]], "#f2efe8", 0); for (let i = 0; i < 4; i++) p.stroke([[80, y + 10 + i * 30], [520, y + 18 + i * 30]], 4, "#e2ded4"); }

@@ -221,23 +221,23 @@ export type CarPlace = { kind: Kind; color: string; x: number; y?: number; z: nu
 export type Stage = { places: Place[]; fx: FxPlace[]; cars: CarPlace[] };
 
 // ---------------- our cast (all original) ----------------
-const SK = ["#ffe2c2", "#f5c9a0", "#ecd0b6", "#c99067"];
+const SK = ["#fff1dd", "#f5c9a0", "#ecd0b6", "#c99067"];
 /** our lead: Thomas Hicks, white vest, navy shorts, a moustache */
-const HICKS: Outfit = { jacket: "#f4f0e4", pants: "#2e3e6e", boots: "#3a2a20", hat: "hair", hair: "#4a3020", moustache: "#4a3020", skin: SK[0] };
+const HICKS: Outfit = { cut: "singlet", jacket: "#f4f0e4", pants: "#2e3e6e", boots: "#3a2a20", hat: "hair", hair: "#4a3020", moustache: "#4a3020", skin: SK[0] };
 /** Fred Lorz: cream vest with a red sash, black shorts, black hair */
-const LORZ: Outfit = { jacket: "#ece6d2", pants: "#1e1e24", boots: "#2a2020", hat: "hair", hair: "#1e1a18", skin: SK[1], sash: "#c8323a" };
+const LORZ: Outfit = { cut: "singlet", jacket: "#ece6d2", pants: "#1e1e24", boots: "#2a2020", hat: "hair", hair: "#1e1a18", skin: SK[1], sash: "#c8323a" };
 /** Felix Carvajal: long-sleeved street shirt, cut-off trousers */
-const CARV: Outfit = { jacket: "#f4e8d0", pants: "#7a5a3a", boots: "#3a2a20", hat: "hair", hair: "#1e1a18", moustache: "#1e1a18", skin: SK[3] };
-const LEN: Outfit = { jacket: "#d8c890", pants: "#2a2a30", boots: "#2a2020", hat: "hair", hair: "#1a1410", skin: "#7a4e32" };
+const CARV: Outfit = { cut: "shirt", jacket: "#f4e8d0", pants: "#7a5a3a", boots: "#3a2a20", hat: "hair", hair: "#1e1a18", moustache: "#1e1a18", skin: SK[3] };
+const LEN: Outfit = { cut: "shirt", jacket: "#d8c890", pants: "#2a2a30", boots: "#2a2020", hat: "hair", hair: "#1a1410", skin: "#7a4e32" };
 /** James Sullivan, the organizer: dark suit, black hat, moustache */
-const SULL: Outfit = { jacket: "#2a2a34", pants: "#2a2a34", boots: "#141418", hat: "fedora", cap: "#1e1e22", moustache: "#3a2a20", skin: SK[0], buttons: "#c8a040", build: "stout" };
+const SULL: Outfit = { cut: "coat", jacket: "#2a2a34", pants: "#2a2a34", boots: "#141418", hat: "fedora", cap: "#1e1e22", moustache: "#3a2a20", skin: SK[0], buttons: "#c8a040", build: "stout" };
 /** the trainers: a tan jacket and cap, a grey jacket and cap */
-const LUCAS: Outfit = { jacket: "#a8845a", pants: "#4a4a52", boots: "#2a2020", hat: "cap", cap: "#6a5038", moustache: "#6a4a2a", skin: SK[2] };
-const MCG: Outfit = { jacket: "#5a6a7a", pants: "#3a3a46", boots: "#2a2020", hat: "cap", cap: "#3a3a46", skin: SK[1] };
-const DRIVER: Outfit = { jacket: "#b8a47a", pants: "#4a4a52", boots: "#2a2020", hat: "cap", cap: "#3a2a1a", moustache: "#5a3a22", skin: SK[0] };
-const STARTER: Outfit = { jacket: "#2a2a34", pants: "#3a3a46", boots: "#141418", hat: "tophat", cap: "#1e1e22", skin: SK[2], moustache: "#8a8a8a" };
+const LUCAS: Outfit = { cut: "vest", jacket: "#a8845a", pants: "#4a4a52", boots: "#2a2020", hat: "cap", cap: "#6a5038", moustache: "#6a4a2a", skin: SK[2] };
+const MCG: Outfit = { cut: "vest", jacket: "#5a6a7a", pants: "#3a3a46", boots: "#2a2020", hat: "cap", cap: "#3a3a46", skin: SK[1] };
+const DRIVER: Outfit = { cut: "coat", jacket: "#b8a47a", pants: "#4a4a52", boots: "#2a2020", hat: "cap", cap: "#3a2a1a", moustache: "#5a3a22", skin: SK[0] };
+const STARTER: Outfit = { cut: "coat", jacket: "#2a2a34", pants: "#3a3a46", boots: "#141418", hat: "tophat", cap: "#1e1e22", skin: SK[2], moustache: "#8a8a8a" };
 const RUN: Outfit[] = ["#f4f0e4", "#c8323a", "#3a5a9a", "#e8c84a", "#4a8a4a", "#e8e4d0", "#8a3a8a", "#2a2a34"].map((c, k) => ({
-  jacket: c, pants: ["#2a2a30", "#f4f0e4", "#3a3a46", "#5a3a22"][k % 4], boots: "#2a2020", hat: "hair", hair: ["#3a2a20", "#8a6a3a", "#1e1a18", "#c8a060"][k % 4], skin: SK[k % 4], moustache: k % 3 === 0 ? "#3a2a20" : undefined }));
+  cut: "singlet", jacket: c, pants: ["#2a2a30", "#f4f0e4", "#3a3a46", "#5a3a22"][k % 4], boots: "#2a2020", hat: "hair", hair: ["#3a2a20", "#8a6a3a", "#1e1a18", "#c8a060"][k % 4], skin: SK[k % 4], moustache: k % 3 === 0 ? "#3a2a20" : undefined }));
 const FAN: Outfit[] = [
   { jacket: "#3a4a6a", pants: "#2a2a30", boots: "#2a2020", hat: "fedora", cap: "#e8d088", skin: SK[0], moustache: "#6a4a2a" },
   { jacket: "#8a3a4a", dress: "#8a3a4a", pants: "#3a3a46", boots: "#2a2020", hat: "long", hair: "#6a3a22", skin: SK[1], sash: "#f4f0e6" },

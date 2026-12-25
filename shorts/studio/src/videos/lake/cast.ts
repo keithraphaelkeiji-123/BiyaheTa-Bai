@@ -222,14 +222,14 @@ export type Stage = { places: Place[]; fx: FxPlace[] };
 
 // ---------------- our cast ----------------
 const CREW: Outfit[] = [
-  { jacket: "#f07a2a", pants: "#3a4a6a", boots: "#4a3020", hat: "cap", cap: "#f2c531" },
-  { jacket: "#e8632d", pants: "#3a4a6a", boots: "#4a3020", hat: "cap", cap: "#f2c531", moustache: "#5a3b2a", build: "stout" },
-  { jacket: "#f39a3a", pants: "#2f3a52", boots: "#4a3020", hat: "cap", cap: "#f2c531" },
+  { cut: "overall", jacket: "#f07a2a", pants: "#3a4a6a", boots: "#4a3020", hat: "cap", cap: "#f2c531" },
+  { cut: "overall", jacket: "#e8632d", pants: "#3a4a6a", boots: "#4a3020", hat: "cap", cap: "#f2c531", moustache: "#5a3b2a", build: "stout" },
+  { cut: "overall", jacket: "#f39a3a", pants: "#2f3a52", boots: "#4a3020", hat: "cap", cap: "#f2c531" },
 ];
-const FISHER: Outfit = { jacket: "#3f8f5a", pants: "#6a4a2e", boots: "#4a3020", hat: "cap", cap: "#d2453c", moustache: "#6a4426", build: "stout" };
-const NEPHEW: Outfit = { ...KID, jacket: "#f2c94c", cap: "#3b7fd0" };
-const MINERS: Outfit[] = [0, 1, 2, 3].map((v) => ({ jacket: ["#5b6f8e", "#6b5a8e", "#4f7f86", "#7a6a5a"][v], pants: "#3b3f52", boots: "#3a2a20", hat: "cap", cap: "#f4f1e8",
-  skin: ["#ffe2c2", "#f5c9a0", "#ecd0b6", "#c99067"][v], moustache: v === 2 ? "#4a3020" : undefined }));
+const FISHER: Outfit = { cut: "shirt", jacket: "#3f8f5a", pants: "#6a4a2e", boots: "#4a3020", hat: "cap", cap: "#d2453c", moustache: "#6a4426", build: "stout" };
+const NEPHEW: Outfit = { ...KID, cut: "tee", jacket: "#f2c94c", cap: "#3b7fd0" };
+const MINERS: Outfit[] = [0, 1, 2, 3].map((v) => ({ cut: "overall", jacket: ["#5b6f8e", "#6b5a8e", "#4f7f86", "#7a6a5a"][v], pants: "#3b3f52", boots: "#3a2a20", hat: "cap", cap: "#f4f1e8",
+  skin: ["#fff1dd", "#f5c9a0", "#ecd0b6", "#c99067"][v], moustache: v === 2 ? "#4a3020" : undefined }));
 
 const rot = (x: number, y: number, a: number): [number, number] => [x * Math.cos(a) - y * Math.sin(a), x * Math.sin(a) + y * Math.cos(a)];
 /** a point on the rig platform (local x, local height above the deck, z) in world space, with the tilt */

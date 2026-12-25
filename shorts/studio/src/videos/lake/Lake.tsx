@@ -18,6 +18,7 @@ import { InkPass, noInkFallback } from "./ink";
 import { LensBlur, GrainEffect } from "./lensblur";
 import { GradeEffect, GRADES, GRADE_STRENGTH, gradeFor } from "./grade";
 import { Kit } from "./build";
+import CAPS from "./captions.json";
 import { FLASH_AT, SHOTS, layersAt, dofAt, OUT_FRAMES, remapF } from "./story";
 
 export const LAKE_FRAMES = OUT_FRAMES;
@@ -101,9 +102,20 @@ const ShotView: React.FC<{ id: number; kit: Kit; alpha: number; f: number; k: st
   </AbsoluteFill>
 );
 
+/** word-by-word captions: one (sometimes two) words, small bold white with a thick black outline, centred at 70 % height */
+const Captions: React.FC<{ f: number }> = ({ f }) => { // f = output frame: the voice runs on the output clock
+  const t = f / 30;
+  const c = (CAPS as { t: string; a: number; b: number }[]).find((x) => t >= x.a - 0.03 && t < x.b + 0.12);
+  if (!c) return null;
+  return (
+    <div style={{ position: "absolute", left: 0, right: 0, top: "70%", transform: "translateY(-50%)", textAlign: "center",
+      fontFamily: "Inter, 'DejaVu Sans', sans-serif", fontWeight: 800, fontSize: 62, letterSpacing: 0.5, color: "#ffffff",
+      WebkitTextStroke: "13px #000000", paintOrder: "stroke fill", textShadow: "0 3px 0 rgba(0,0,0,0.45)" }}>{c.t}</div>
+  );
+};
 export const LakeShort: React.FC = () => {
   const f0 = useCurrentFrame(), pick = (getInputProps() as { frames?: number[] }).frames; // test frames only
-  const f = remapF(pick ? pick[f0] ?? 0 : f0);
+  const fo = pick ? pick[f0] ?? 0 : f0, f = remapF(fo);
   const kit = useKit();
   if (!kit) return null;
   const flash = f >= FLASH_AT && f < FLASH_AT + 4 ? [1, 0.75, 0.45, 0.2][Math.floor(f - FLASH_AT)] : 0;
@@ -111,6 +123,7 @@ export const LakeShort: React.FC = () => {
     <AbsoluteFill style={{ background: "#cfe3f2" }}>
       {layersAt(f).map((l, i) => <ShotView key={i ? "over" : "base"} k={i ? "over" : "base"} id={l.id} kit={kit} alpha={l.alpha} f={f} />)}
       {flash > 0 && <AbsoluteFill style={{ background: "#ffffff", opacity: flash }} />}
+      <Captions f={fo} />
     </AbsoluteFill>
   );
 };

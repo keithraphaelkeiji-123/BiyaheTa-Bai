@@ -221,13 +221,13 @@ export type CarPlace = { kind: Kind; color: string; x: number; y?: number; z: nu
 export type Stage = { places: Place[]; fx: FxPlace[]; cars: CarPlace[] };
 
 // ---------------- our cast (all original) ----------------
-const SK = ["#ffe2c2", "#f5c9a0", "#ecd0b6", "#c99067"];
+const SK = ["#fff1dd", "#f5c9a0", "#ecd0b6", "#c99067"];
 /** our lead: the highway engineer, white shirt, brown slacks, a yellow hard hat */
-const THORN: Outfit = { jacket: "#f4f0e4", pants: "#5a4a3a", boots: "#2a2020", hat: "cap", cap: "#f4c43a", skin: SK[0], buttons: "#3a3a46", moustache: "#6a4a2e" };
-const CREW: Outfit[] = [0, 1, 2].map((k) => ({ jacket: "#e8742a", pants: ["#3a4a6a", "#4a4a52", "#3a3a46"][k], boots: "#2a2020", hat: "cap", cap: "#f4c43a", skin: SK[k + 1], moustache: k === 1 ? "#3a2a20" : undefined }));
-const REPORTER: Outfit = { jacket: "#7a6a4a", pants: "#4a3a2a", boots: "#2a2020", hat: "hair", hair: "#5a3a22", skin: SK[0], buttons: "#c8a040" };
-const CAMMAN: Outfit = { jacket: "#3a5a4a", pants: "#3a3a46", boots: "#2a2020", hat: "cap", cap: "#2a2a30", skin: SK[2], moustache: "#3a2a20" };
-const OWNER: Outfit = { jacket: "#a83a2a", pants: "#3a3a46", boots: "#2a2020", hat: "hair", hair: "#a8a8a8", skin: SK[1], build: "stout" };
+const THORN: Outfit = { cut: "shirt", jacket: "#f4f0e4", pants: "#5a4a3a", boots: "#2a2020", hat: "cap", cap: "#f4c43a", skin: SK[0], buttons: "#3a3a46", moustache: "#6a4a2e" };
+const CREW: Outfit[] = [0, 1, 2].map((k) => ({ cut: "overall", jacket: "#e8742a", pants: ["#3a4a6a", "#4a4a52", "#3a3a46"][k], boots: "#2a2020", hat: "cap", cap: "#f4c43a", skin: SK[k + 1], moustache: k === 1 ? "#3a2a20" : undefined }));
+const REPORTER: Outfit = { cut: "suit", tie: "#8a2c34", jacket: "#7a6a4a", pants: "#4a3a2a", boots: "#2a2020", hat: "hair", hair: "#5a3a22", skin: SK[0], buttons: "#c8a040" };
+const CAMMAN: Outfit = { cut: "suit", tie: "#c8a040", jacket: "#3a5a4a", pants: "#3a3a46", boots: "#2a2020", hat: "cap", cap: "#2a2a30", skin: SK[2], moustache: "#3a2a20" };
+const OWNER: Outfit = { cut: "suit", tie: "#2a3a5a", jacket: "#a83a2a", pants: "#3a3a46", boots: "#2a2020", hat: "hair", hair: "#a8a8a8", skin: SK[1], build: "stout" };
 const LOCAL: Outfit[] = [
   { jacket: "#e8a030", pants: "#4a3a2a", boots: "#2a2020", hat: "hair", hair: "#6a3a22", skin: SK[0] },
   { jacket: "#3a8a8a", dress: "#3a8a8a", pants: "#3a3a46", boots: "#2a2020", hat: "long", hair: "#d8b060", skin: SK[1] },

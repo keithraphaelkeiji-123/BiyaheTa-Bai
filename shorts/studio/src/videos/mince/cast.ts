@@ -221,25 +221,25 @@ export type CarPlace = { kind: Kind; color: string; x: number; y?: number; z: nu
 export type Stage = { places: Place[]; fx: FxPlace[]; cars: CarPlace[] };
 
 // ---------------- our cast (all original) ----------------
-const SK = ["#ffe2c2", "#f5c9a0", "#ecd0b6", "#c99067"];
+const SK = ["#fff1dd", "#f5c9a0", "#ecd0b6", "#c99067"];
 /** the planner: our recurring lead, navy uniform, white peaked cap, gold buttons */
-const PLANNER: Outfit = { jacket: "#1f2a48", pants: "#1f2a48", boots: "#141418", hat: "cap", cap: "#f4f4f0", skin: SK[0], buttons: "#e8c45a" };
+const PLANNER: Outfit = { cut: "uniform", jacket: "#1f2a48", pants: "#1f2a48", boots: "#141418", hat: "cap", cap: "#f4f4f0", skin: SK[0], buttons: "#e8c45a" };
 /** his partner: army khaki, brown hair, moustache */
-const PARTNER: Outfit = { jacket: "#7a6a48", pants: "#6a5a3a", boots: "#2a2020", hat: "hair", hair: "#4a3020", skin: SK[1], moustache: "#4a3020", buttons: "#c8a040" };
+const PARTNER: Outfit = { cut: "suit", tie: "#5a2a2a", jacket: "#7a6a48", pants: "#6a5a3a", boots: "#2a2020", hat: "hair", hair: "#4a3020", skin: SK[1], moustache: "#4a3020", buttons: "#c8a040" };
 /** Major Martin: Royal Marines battledress */
-const MAJOR: Outfit = { jacket: "#6a6a48", pants: "#5a5a3a", boots: "#2a2020", hat: "hair", hair: "#3a2a1a", skin: "#e8dcd0" };
+const MAJOR: Outfit = { cut: "uniform", jacket: "#6a6a48", pants: "#5a5a3a", boots: "#2a2020", hat: "hair", hair: "#3a2a1a", skin: "#e8dcd0" };
 /** Glyndwr Michael under the sheet */
-const SHEET: Outfit = { jacket: "#f0f0f4", pants: "#f0f0f4", boots: "#f0f0f4", hat: "hair", hair: "#3a2a1a", skin: "#e8dcd0" };
+const SHEET: Outfit = { cut: "plain", jacket: "#f0f0f4", pants: "#f0f0f4", boots: "#f0f0f4", hat: "hair", hair: "#3a2a1a", skin: "#e8dcd0" };
 const SAILOR: Outfit[] = [
   { jacket: "#2a3248", pants: "#2a3248", boots: "#141418", hat: "cap", cap: "#2a3248", skin: SK[1] },
   { jacket: "#2a3248", pants: "#2a3248", boots: "#141418", hat: "cap", cap: "#f4f4f0", skin: SK[0], moustache: "#3a2a1a" },
 ];
-const FISHER: Outfit = { jacket: "#c8643f", pants: "#3a4a6a", boots: "#2a2020", hat: "cap", cap: "#3a3a44", skin: SK[3], moustache: "#2a1a10", build: "stout" };
-const SPY: Outfit = { jacket: "#8a7a5a", pants: "#3a3a3a", boots: "#1a1a1a", hat: "tophat", skin: SK[2], moustache: "#1a1a1a" };
-const SPANISH: Outfit = { jacket: "#3a4a3a", pants: "#3a4a3a", boots: "#1a1a1a", hat: "cap", cap: "#3a4a3a", skin: SK[2], buttons: "#e8c45a" };
-const GENERAL: Outfit = { jacket: "#5a6058", pants: "#5a6058", boots: "#141418", hat: "cap", cap: "#5a6058", skin: SK[0], buttons: "#c8c8c8", build: "stout" };
-const TOMMY = (v: number): Outfit => ({ jacket: ["#6a6a48", "#72704c", "#5e5e40"][v % 3], pants: "#5a5a3a", boots: "#2a2020", hat: "helm", skin: SK[v % 4], rifle: true, belt: "#8a7a5a" });
-const VISITOR: Outfit = { jacket: "#3a3a46", dress: "#5a4a6a", pants: "#3a3a46", boots: "#2a2020", hat: "long", hair: "#d8d0c8", skin: SK[1] };
+const FISHER: Outfit = { cut: "sweater", jacket: "#c8643f", pants: "#3a4a6a", boots: "#2a2020", hat: "cap", cap: "#3a3a44", skin: SK[3], moustache: "#2a1a10", build: "stout" };
+const SPY: Outfit = { cut: "suit", jacket: "#8a7a5a", pants: "#3a3a3a", boots: "#1a1a1a", hat: "tophat", skin: SK[2], moustache: "#1a1a1a" };
+const SPANISH: Outfit = { cut: "uniform", jacket: "#3a4a3a", pants: "#3a4a3a", boots: "#1a1a1a", hat: "cap", cap: "#3a4a3a", skin: SK[2], buttons: "#e8c45a" };
+const GENERAL: Outfit = { cut: "uniform", jacket: "#5a6058", pants: "#5a6058", boots: "#141418", hat: "cap", cap: "#5a6058", skin: SK[0], buttons: "#c8c8c8", build: "stout" };
+const TOMMY = (v: number): Outfit => ({ cut: "uniform", jacket: ["#6a6a48", "#72704c", "#5e5e40"][v % 3], pants: "#5a5a3a", boots: "#2a2020", hat: "helm", skin: SK[v % 4], rifle: true, belt: "#8a7a5a" });
+const VISITOR: Outfit = { cut: "suit", jacket: "#3a3a46", dress: "#5a4a6a", pants: "#3a3a46", boots: "#2a2020", hat: "long", hair: "#d8d0c8", skin: SK[1] };
 
 type Fig = { i: number; o: Outfit; key: string; at: V3; fo: FrontOpts; scale?: number; blob?: boolean; roll?: number };
 const put = (cam: CamInfo, out: Stage, t: number, g: Fig) => {

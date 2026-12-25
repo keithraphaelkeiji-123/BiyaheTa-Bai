@@ -221,15 +221,15 @@ export type CarPlace = { kind: Kind; color: string; x: number; y?: number; z: nu
 export type Stage = { places: Place[]; fx: FxPlace[]; cars: CarPlace[] };
 
 // ---------------- our cast (all original) ----------------
-const SK = ["#ffe2c2", "#f5c9a0", "#ecd0b6", "#c99067"];
+const SK = ["#fff1dd", "#f5c9a0", "#ecd0b6", "#c99067"];
 /** our lead: Mrs Crouch in a blue dress, white apron and bonnet */
-const CROUCH: Outfit = { jacket: "#4a6a9a", dress: "#4a6a9a", pants: "#3a3a46", boots: "#2a2020", hat: "bonnet", skin: SK[1], sash: "#f4f0e6" };
+const CROUCH: Outfit = { cut: "shirt", jacket: "#4a6a9a", dress: "#4a6a9a", pants: "#3a3a46", boots: "#2a2020", hat: "bonnet", skin: SK[1], sash: "#f4f0e6" };
 /** the two curious men: a tall one in a top hat, a short one in a straw cap */
-const MAN_A: Outfit = { jacket: "#6a4a3a", pants: "#3a3a3a", boots: "#2a2020", hat: "tophat", skin: SK[0], moustache: "#4a3020", buttons: "#c8a040" };
-const MAN_B: Outfit = { jacket: "#4a6a4a", pants: "#5a4a3a", boots: "#2a2020", hat: "cap", cap: "#d8b860", skin: SK[2], belt: "#5a3a22", build: "stout" };
-const SCIENTIST: Outfit = { jacket: "#2a2a34", pants: "#2a2a34", boots: "#141418", hat: "hair", hair: "#b8b4ac", skin: SK[0], moustache: "#b8b4ac", buttons: "#c8a040" };
-const GUARD: Outfit = { jacket: "#2a3a5a", pants: "#2a3a5a", boots: "#141418", hat: "cap", cap: "#2a3a5a", skin: SK[3], moustache: "#2a1a10", buttons: "#c8a040", build: "stout" };
-const KID: Outfit = { jacket: "#f08a2c", pants: "#3b5b9a", boots: "#f4f1ea", hat: "cap", cap: "#e2453c", skin: SK[1], build: "kid" };
+const MAN_A: Outfit = { cut: "coat", jacket: "#6a4a3a", pants: "#3a3a3a", boots: "#2a2020", hat: "tophat", skin: SK[0], moustache: "#4a3020", buttons: "#c8a040" };
+const MAN_B: Outfit = { cut: "vest", jacket: "#4a6a4a", pants: "#5a4a3a", boots: "#2a2020", hat: "cap", cap: "#d8b860", skin: SK[2], belt: "#5a3a22", build: "stout" };
+const SCIENTIST: Outfit = { cut: "coat", jacket: "#2a2a34", pants: "#2a2a34", boots: "#141418", hat: "hair", hair: "#b8b4ac", skin: SK[0], moustache: "#b8b4ac", buttons: "#c8a040" };
+const GUARD: Outfit = { cut: "uniform", jacket: "#2a3a5a", pants: "#2a3a5a", boots: "#141418", hat: "cap", cap: "#2a3a5a", skin: SK[3], moustache: "#2a1a10", buttons: "#c8a040", build: "stout" };
+const KID: Outfit = { cut: "tee", jacket: "#f08a2c", pants: "#3b5b9a", boots: "#f4f1ea", hat: "cap", cap: "#e2453c", skin: SK[1], build: "kid" };
 
 type Fig = { i: number; o: Outfit; key: string; at: V3; fo: FrontOpts; scale?: number; blob?: boolean; roll?: number };
 const put = (cam: CamInfo, out: Stage, t: number, g: Fig) => {

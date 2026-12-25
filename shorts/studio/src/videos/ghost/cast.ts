@@ -255,24 +255,24 @@ const thought = (draw: (p: Pen) => void) => (p: Pen) => {
 
 
 // ---------------- our cast (all original) ----------------
-const SK = ["#ffe2c2", "#f5c9a0", "#ecd0b6", "#c99067"];
+const SK = ["#fff1dd", "#f5c9a0", "#ecd0b6", "#c99067"];
 /** our lead: a Ghost Army artist, olive field jacket, garrison cap, a red scarf */
-const ART: Outfit = { jacket: "#6a7048", pants: "#5a5e44", boots: "#2a2020", hat: "cap", cap: "#4e5638", skin: SK[0], sash: "#c8323a", belt: "#8a7a5a" };
-const GI = (v: number): Outfit => ({ jacket: ["#5a6248", "#626a50", "#566046"][v % 3], pants: "#4e5640", boots: "#1a1a1a", hat: "helm", skin: SK[(v + 1) % 4], belt: "#8a7a5a", moustache: v % 3 === 1 ? "#3a2a20" : undefined });
-const FR1: Outfit = { jacket: "#6a4a32", pants: "#3a3a46", boots: "#2a2020", hat: "cap", cap: "#1e2a4a", skin: SK[1], moustache: "#5a3a22" };
-const FR2: Outfit = { jacket: "#3a5a7a", pants: "#4a3a2a", boots: "#2a2020", hat: "cap", cap: "#2a2a30", skin: SK[2], moustache: "#9a9a9a", build: "stout" };
-const BARMAN: Outfit = { jacket: "#f0ece0", pants: "#2a2a30", boots: "#2a2020", hat: "hair", hair: "#2a2020", skin: SK[1], moustache: "#2a2020", buttons: "#3a3a46", build: "stout" };
-const LOCALW: Outfit = { jacket: "#a83a4a", dress: "#a83a4a", pants: "#3a3a46", boots: "#2a2020", hat: "long", hair: "#5a3a22", skin: SK[0] };
-const GER: Outfit = { jacket: "#6a6e64", pants: "#5a5e56", boots: "#1a1a1a", hat: "helm", skin: SK[2], belt: "#2a2a2a" };
-const VET: Outfit = { jacket: "#2a3a5a", pants: "#3a3a46", boots: "#1a1a1a", hat: "cap", cap: "#4e5638", skin: SK[0], moustache: "#e0e0e0", sash: "#c8323a", buttons: "#c8a040" };
+const ART: Outfit = { cut: "uniform", jacket: "#6a7048", pants: "#5a5e44", boots: "#2a2020", hat: "cap", cap: "#4e5638", skin: SK[0], sash: "#c8323a", belt: "#8a7a5a" };
+const GI = (v: number): Outfit => ({ cut: "uniform", jacket: ["#5a6248", "#626a50", "#566046"][v % 3], pants: "#4e5640", boots: "#1a1a1a", hat: "helm", skin: SK[(v + 1) % 4], belt: "#8a7a5a", moustache: v % 3 === 1 ? "#3a2a20" : undefined });
+const FR1: Outfit = { cut: "vest", jacket: "#6a4a32", pants: "#3a3a46", boots: "#2a2020", hat: "cap", cap: "#1e2a4a", skin: SK[1], moustache: "#5a3a22" };
+const FR2: Outfit = { cut: "shirt", jacket: "#3a5a7a", pants: "#4a3a2a", boots: "#2a2020", hat: "cap", cap: "#2a2a30", skin: SK[2], moustache: "#9a9a9a", build: "stout" };
+const BARMAN: Outfit = { cut: "vest", tie: "#2a2a30", jacket: "#f0ece0", pants: "#2a2a30", boots: "#2a2020", hat: "hair", hair: "#2a2020", skin: SK[1], moustache: "#2a2020", buttons: "#3a3a46", build: "stout" };
+const LOCALW: Outfit = { cut: "shirt", jacket: "#a83a4a", dress: "#a83a4a", pants: "#3a3a46", boots: "#2a2020", hat: "long", hair: "#5a3a22", skin: SK[0] };
+const GER: Outfit = { cut: "uniform", jacket: "#6a6e64", pants: "#5a5e56", boots: "#1a1a1a", hat: "helm", skin: SK[2], belt: "#2a2a2a" };
+const VET: Outfit = { cut: "suit", tie: "#8a2c34", jacket: "#2a3a5a", pants: "#3a3a46", boots: "#1a1a1a", hat: "cap", cap: "#4e5638", skin: SK[0], moustache: "#e0e0e0", sash: "#c8323a", buttons: "#c8a040" };
 const VETS: Outfit[] = [
-  { jacket: "#3a3a46", pants: "#2a2a30", boots: "#1a1a1a", hat: "hair", hair: "#e8e8e8", skin: SK[1], buttons: "#c8a040" },
-  { jacket: "#5a4a3a", pants: "#2a2a30", boots: "#1a1a1a", hat: "cap", cap: "#4e5638", skin: SK[3], moustache: "#d8d8d8" },
+  { cut: "suit", jacket: "#3a3a46", pants: "#2a2a30", boots: "#1a1a1a", hat: "hair", hair: "#e8e8e8", skin: SK[1], buttons: "#c8a040" },
+  { cut: "suit", jacket: "#5a4a3a", pants: "#2a2a30", boots: "#1a1a1a", hat: "cap", cap: "#4e5638", skin: SK[3], moustache: "#d8d8d8" },
 ];
 const GUEST: Outfit[] = [
-  { jacket: "#2a3a5a", pants: "#2a2a30", boots: "#1a1a1a", hat: "hair", hair: "#5a3a22", skin: SK[0] },
-  { jacket: "#a83a4a", dress: "#a83a4a", pants: "#3a3a46", boots: "#2a2020", hat: "long", hair: "#d8b060", skin: SK[1] },
-  { jacket: "#3a3a46", pants: "#2a2a30", boots: "#1a1a1a", hat: "hair", hair: "#1e1a18", skin: SK[3] },
+  { cut: "shirt", jacket: "#2a3a5a", pants: "#2a2a30", boots: "#1a1a1a", hat: "hair", hair: "#5a3a22", skin: SK[0] },
+  { cut: "shirt", jacket: "#a83a4a", dress: "#a83a4a", pants: "#3a3a46", boots: "#2a2020", hat: "long", hair: "#d8b060", skin: SK[1] },
+  { cut: "shirt", jacket: "#3a3a46", pants: "#2a2a30", boots: "#1a1a1a", hat: "hair", hair: "#1e1a18", skin: SK[3] },
 ];
 
 const OLIVE = "#5e6a42";

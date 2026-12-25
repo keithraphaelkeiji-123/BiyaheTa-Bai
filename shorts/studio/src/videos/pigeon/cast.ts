@@ -221,12 +221,12 @@ export type CarPlace = { kind: Kind; color: string; x: number; y?: number; z: nu
 export type Stage = { places: Place[]; fx: FxPlace[]; cars: CarPlace[] };
 
 // ---------------- our cast (all original) ----------------
-const SK = ["#ffe2c2", "#f5c9a0", "#ecd0b6", "#c99067"];
+const SK = ["#fff1dd", "#f5c9a0", "#ecd0b6", "#c99067"];
 /** our lead: B. F. Skinner in a white lab coat over a dark tie, brown side-parted hair */
-const SKIN: Outfit = { jacket: "#f4f0e4", pants: "#4a4a56", boots: "#2a2020", hat: "hair", hair: "#6a4a2e", skin: SK[0], buttons: "#8a8a92" };
-const ASSIST: Outfit = { jacket: "#c8b890", pants: "#3a3a46", boots: "#2a2020", hat: "hair", hair: "#1e1a18", skin: SK[2] };
-const NAVY: Outfit = { jacket: "#f4f4f0", pants: "#f4f4f0", boots: "#1e1e22", hat: "cap", cap: "#f4f4f0", skin: SK[1], buttons: "#d8a83a", moustache: "#4a3020" };
-const SKINS: Outfit = { ...SKIN, jacket: "#3a3a46", buttons: "#c8a040" };
+const SKIN: Outfit = { cut: "suit", tie: "#3a5a8a", jacket: "#f4f0e4", pants: "#4a4a56", boots: "#2a2020", hat: "hair", hair: "#6a4a2e", skin: SK[0], buttons: "#8a8a92" };
+const ASSIST: Outfit = { cut: "suit", tie: "#7a3a2a", jacket: "#c8b890", pants: "#3a3a46", boots: "#2a2020", hat: "hair", hair: "#1e1a18", skin: SK[2] };
+const NAVY: Outfit = { cut: "uniform", jacket: "#f4f4f0", pants: "#f4f4f0", boots: "#1e1e22", hat: "cap", cap: "#f4f4f0", skin: SK[1], buttons: "#d8a83a", moustache: "#4a3020" };
+const SKINS: Outfit = { ...SKIN, cut: "suit", tie: "#8a2c34", jacket: "#3a3a46", buttons: "#c8a040" };
 const SCI: Outfit[] = [
   { jacket: "#2a2a34", pants: "#2a2a34", boots: "#141418", hat: "hair", hair: "#d8d8d8", moustache: "#d8d8d8", skin: SK[0], build: "stout" },
   { jacket: "#4a4a56", pants: "#3a3a46", boots: "#141418", hat: "hair", hair: "#3a2a20", skin: SK[1] },
