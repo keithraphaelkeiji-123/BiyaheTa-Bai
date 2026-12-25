@@ -4,9 +4,51 @@
 |---|---|---|
 | Dec 24 2026 (posted at once) | derby/The_Will_That_Started_a_Baby_Race | 6b2d21f72880381f195d831a |
 | Dec 25 2026 | goat/The_Goat_Sweden_Cant_Stop_Burning | 6b2dad6bbc1a406ff0ced080 |
-| Dec 26 2026 | chicago/The_City_That_Picked_Itself_Up | 6b2dad6e7d6a8c0c22a0cdd7 |
+| Dec 26 2026 | stone/The_Christmas_Stone_Heist | 6b2db3d61190b2fe846042e1 |
 | Dec 27 2026 | hat/The_Hat_That_Started_a_Riot | 6b2dad769b795f9a8dd293ba |
 | Dec 28 2026 | habakkuk/The_Aircraft_Carrier_Made_of_Ice | 6b2dad7a17c09749fe2ae7fb |
 | Dec 29 2026 | erfurt/The_Peace_Talks_That_Fell_Into_a_Toilet | 6b2dad7da2e993389515ec99 |
 | Dec 30 2026 | rain/The_Rainmaker_Who_Flooded_San_Diego | 6b2dad889b795f9a8dd294ea |
 | Dec 31 2026 | bank/The_Bank_That_Came_in_the_Mail | 6b2db28d2b0a87107499f9d9 |
+| Jan 1 2027 | chicago/The_City_That_Picked_Itself_Up | 6b2dad6e7d6a8c0c22a0cdd7 |
+| Jan 2 2027 | batbomb/The_Bats_That_Bombed_Their_Own_Base | 6b2db3d989279a2ab67a0edf |
+| Jan 3 2027 | penguin/The_Giant_Penguin_of_Florida | 6b2db3dd20526577bb21653c |
+
+## Up next (not on the channel yet; file check passed Dec 25 2026; look through each whole video before scheduling)
+1. togo/Togo_the_Dog_Without_the_Statue.mp4
+2. beaver/The_Beavers_Who_Fell_From_the_Sky.mp4
+3. island/The_Warship_That_Became_an_Island.mp4
+4. pizza/The_Funeral_for_30000_Pizzas.mp4
+5. cheese/The_Cheese_That_Took_Over_the_White_House.mp4
+6. berners/Half_of_London_at_One_Front_Door.mp4
+7. smalls/Robert_Smalls_and_the_Straw_Hat.mp4
+8. wojtek/Wojtek_the_Soldier_Bear.mp4
+9. balloon/Balloonfest_86.mp4
+10. norton/Emperor_Norton.mp4
+11. whale/The_Exploding_Whale.mp4
+12. ghost/The_Ghost_Army.mp4
+13. pigeon/Project_Pigeon.mp4
+14. zanzibar/The_38_Minute_War.mp4
+15. monalisa/The_Mona_Lisa_Heist.mp4
+16. marathon/The_1904_Olympic_Marathon.mp4
+17. mincemeat/Operation_Mincemeat.mp4
+18. cornflakes/Operation_Cornflakes.mp4
+19. meat/The_Kentucky_Meat_Shower.mp4
+20. synod/The_Cadaver_Synod.mp4
+21. stork/The_Arrow_Stork.mp4
+22. kettle/The_Kettle_War.mp4
+23. toledo/The_Toledo_War.mp4
+24. boston/Boston_Horse_Flu_Fire.mp4
+25. flood/The_Great_Molasses_Flood.mp4
+26. lake-peigneur/The_Lake_That_Went_Down_the_Drain_v2.mp4
+27. moon/The_Great_Moon_Hoax.mp4
+
+Notes: moon has a still opening (first 1.3 s) and the user rated zanzibar 7/10 for glitches: look at both extra closely.
+
+## Held back
+- giant/The_Cardiff_Giant.mp4: a character walks into the lens at 0:30 and fills the screen. Fix before posting.
+- crush/*_UNCHECKED.mp4: final check not finished.
+
+## Not for the daily list
+- Same story already on the channel: eiffel, vasa, atomic, unsinkable, molasses (same story as flood) and the others posted by the user.
+- Not history: safari and lapland (tour ads), seafarer, lighthouse.
