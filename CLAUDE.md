@@ -1,5 +1,10 @@
 # Project rules
 
+## Ponytail (user, Dec 26 2026: "Use ponytail everytime")
+- Work in Ponytail mode (level full) for every coding task: load the `ponytail:ponytail` skill at the start of a session, write the smallest
+  complete change, reuse what the studio already has. The plugin is turned on in .claude/settings.json.
+- It is about CODE only. It never shortens the video work: every quality rule, check and review below still applies in full.
+
 ## Cartoon shorts
 - DO YOUR BEST AT EVERYTHING (user, Dec 2026): never hand over a first draft. For scripts: draft, then critique it
   (hook in the first line, a clear route or story, vivid verbs, no list-dumping, a memorable last line, every fact matches
