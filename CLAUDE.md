@@ -165,6 +165,17 @@
      elbow, never one long curve. Use `bent()` / `bentC()` from shorts/studio/src/arms.ts for every arm (already in Max, max_act, speedcam and
      turk). Older video folders still have the curved arms: when copying a toon.ts, copy turk's. The elbow keeps its side during a move
      (no flipping) and hands move in one clean swing, no wobble. Check the arms of every character in the stills before a render.
+  25. MORE LIVELIHOOD (user, Dec 26 2026: "bro more livelyhood pls"; asked for twice now, so treat it as a must). For EVERY character in
+     EVERY shot, main or background, not only Max:
+     - Never a frozen pose: breathing (chest and shoulders), weight shifting from foot to foot, blinks every 3-4 s at different times per person.
+     - One small piece of business per shot that fits the story: scratching the head, fixing a hat, tapping a foot, sipping, leaning in, nudging a
+       neighbour, wiping sweat. It changes from shot to shot; no loop that repeats the same way.
+     - People notice things: eyes, then head, follow whatever moves or talks, and listeners react (nod, gasp, flinch, laugh) a few frames later,
+       one after another, never all together.
+     - Big moves have a wind-up, an overshoot and a settle; hair, hats, coat tails and props lag behind and catch up.
+     - The place lives too: at least two moving things per set (curtain, candle, smoke, bird, cat, passer-by, clock), kept off the main action.
+     - Arms stay straight (rule 24): life comes from moving the joints, never from bending the limbs like rubber.
+     - Check before the render: watch each shot as a strip of every 5th frame. If any person looks the same in 3 pictures in a row, add acting.
 - YOUTUBE POSTING (user, Dec 24 2026): post only as YouTube SHORTS, never as a regular video (Buffer: youtube.type "short"). After posting,
   check that youtube.com/shorts/<id> opens without redirecting. DAILY POST (user, Dec 25 2026): post 1 Short EVERY DAY
   at 10:00 pm PHILIPPINE TIME (ALWAYS Philippine time, UTC+8, write dueAt as T22:00:00+08:00; Buffer's own account time zone says Seoul,
