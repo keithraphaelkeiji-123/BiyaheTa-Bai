@@ -259,6 +259,11 @@
      - Never use the same picture twice for a repeated action (the axe cut came three times): give each one its own angle and its own face.
      - A camera that pulls back must land with every sign whole. Saturation: grade `sat` about 0.9 keeps it near Rick's range.
      - When the user says the rest is locked, change only what they named.
+  35. VOICE (user, Dec 26 2026: "Use adam"): new videos use ElevenLabs "Adam - Dominant, Firm" (voice_id pNInz6obpgDQGcFmaJgB, model eleven_v4) through the
+     Elevenlabs MCP connector, instead of Kokoro am_adam. One take (generations_count 1), about 1 credit a letter; free plan = 10,000 credits a month. The run status
+     gives exact word times: use those for captions.json and the mouths. Download with `fallback_download_url` (the other host is blocked here). He reads slowly
+     (2.7 words/s): speed him up to Rick's pace (about 1.3x) and divide the word times by the same number. The free plan has no commercial licence and asks for
+     credit: put "Voice: ElevenLabs" in the description, and on a channel that earns money use a paid plan. Fallback: Kokoro am_adam.
 - YOUTUBE POSTING (user, Dec 24 2026): post only as YouTube SHORTS, never as a regular video (Buffer: youtube.type "short"). After posting,
   check that youtube.com/shorts/<id> opens without redirecting. DAILY POST (user, Dec 25 2026): post 1 Short EVERY DAY
   at 10:00 pm PHILIPPINE TIME (ALWAYS Philippine time, UTC+8, write dueAt as T22:00:00+08:00; Buffer's own account time zone says Seoul,
