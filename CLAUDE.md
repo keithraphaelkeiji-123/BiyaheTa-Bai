@@ -190,6 +190,10 @@
        scale 1.3333; the ink widths already scale with the height) against 1080 on a few stills, time it, and use it if it is visibly sharper. Not tried yet.
        finish_short.sh and qa_check.py still force 1080x1920 and must be changed first, and the file must stay under GitHub's 100 MB
        (Corrigan at 1080 was already 109 MB at CRF 18 and had to be squeezed to 93 MB, so solve the file size too).
+  28. UP CLOSE, WEAKEST FIRST (tip the user sent from a "How to Make Viral Ricks Clips Shorts" video, Dec 26 2026): "Inspect your frames up close.
+     Fix the weakest detail first." Before every render: open at least one FULL-SIZE frame of every shot (not only small contact sheets), zoom into faces,
+     hands, window edges, signs and the ground, write down the weakest thing in each, rank them, fix the worst one first, then look again. Repeat until the
+     weakest detail left is one a viewer would not notice.
 - YOUTUBE POSTING (user, Dec 24 2026): post only as YouTube SHORTS, never as a regular video (Buffer: youtube.type "short"). After posting,
   check that youtube.com/shorts/<id> opens without redirecting. DAILY POST (user, Dec 25 2026): post 1 Short EVERY DAY
   at 10:00 pm PHILIPPINE TIME (ALWAYS Philippine time, UTC+8, write dueAt as T22:00:00+08:00; Buffer's own account time zone says Seoul,
