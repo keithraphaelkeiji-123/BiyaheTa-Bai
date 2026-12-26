@@ -182,6 +182,9 @@
      - The place lives too: at least two moving things per set (curtain, candle, smoke, bird, cat, passer-by, clock), kept off the main action.
      - Arms stay straight (rule 24): life comes from moving the joints, never from bending the limbs like rubber.
      - Check before the render: watch each shot as a strip of every 5th frame. If any person looks the same in 3 pictures in a row, add acting.
+     - SIDE AND BACKGROUND PEOPLE FIRST (user, Dec 26 2026: "you're only making the main character look lively"): everybody else must be AT LEAST as
+       lively as Max, better still more. Face changes, glances, a bounce with every weight shift, and a job for every empty hand, each on their own
+       clock: `guy()` with `free: "LR"`, `beat()`, `mood()`, `biz()` in videos/busman/cast.ts (copy these). No empty backgrounds: people pass by and react.
   26. FROM WRONG WAY CORRIGAN (Dec 26 2026; straight arms + everybody alive, copy shorts/studio/src/videos/corrigan): `guy()` in cast.ts gives every
      person breathing, weight shifts, drifting looks and two straight arms; `bump()` and `go2()` time one gesture after another; pilot.ts is Max standing, sitting
      and rocking with props in his hands. Look at the whole film as strips of every 10th frame before the render. Flat boards need clamped textures (repeat
