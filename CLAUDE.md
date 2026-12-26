@@ -211,6 +211,14 @@
      - A new face alone does not count. Within a shot every person changes what they DO at least once (handles a prop, steps, turns, nudges, reacts).
      - Cover the main character with a thumb: the shot must still be fun to watch.
      - No frozen poses, no copies in the same pose, no armless crowd shapes near the camera. The rule 29 reviewer must answer this question shot by shot.
+  31. FROM THE RUNAWAY BUS (Dec 26 2026; copy shorts/studio/src/videos/busman): both notes of rule 27 are solved there.
+     - Heads in windows: the bus has REAL window holes and the person is a head card INSIDE it, so the wall cuts them off by itself.
+     - Sharper: render at 1440x2560 (dpr 1.3333333, scale 1.3333333, about 3 s a frame in 3 queues). finish_short.sh and qa_check.py pick the size up by
+       themselves and cap the file at 92 MB.
+     - Blinking ink dots and dashes come from T-junctions: split neighbouring pieces at the same heights, overlap walls and ceiling by 5 cm, put a backing
+       strip 2 cm behind a seam, and merge the body into ONE hull that does not cover the windows.
+     - Hands on a wheel: take the rim point from the wheel's own ellipse and draw a body with `noArms`, or a second pair of hands shows behind the wheel.
+     - People standing in a queue: check that no pole or second person lines up with a face during the whole camera move.
 - YOUTUBE POSTING (user, Dec 24 2026): post only as YouTube SHORTS, never as a regular video (Buffer: youtube.type "short"). After posting,
   check that youtube.com/shorts/<id> opens without redirecting. DAILY POST (user, Dec 25 2026): post 1 Short EVERY DAY
   at 10:00 pm PHILIPPINE TIME (ALWAYS Philippine time, UTC+8, write dueAt as T22:00:00+08:00; Buffer's own account time zone says Seoul,
@@ -219,7 +227,7 @@
 - Never repeat a topic. Done already: the Emu War and the Great Hanoi Rat Hunt (the user made them themselves), plus every title on the
   shelf (The Lake That Went Down the Drain, Strong, The Sweetest Disaster, Twice, Miss Unsinkable, The Bridge That
   Fell for a Song, The Dancing Plague, The Great Stink, Tarrare's Spy Mission, The Pig War, the Boston horse flu fire, the
-  Great Moon Hoax, Mike the Headless Chicken, the War of the Bucket, Dagen H, Acoustic Kitty, The Toledo War, Togo, Robert Smalls, the parachuting beavers, the warship disguised as an island, the Eggnog Riot, the Stone of Destiny Christmas heist, the Giant Penguin of Florida, the Berners Street hoax, Andrew Jackson's giant White House cheese, the Great Michigan Pizza Funeral, the Vasa warship, the bat bomb, the Great Stork Derby, the Gävle goat, the Erfurt latrine disaster, the Raising of Chicago, the Straw Hat Riot, the ice aircraft carrier (Project Habakkuk), the rainmaker of San Diego (Charles Hatfield), the bank mailed brick by brick (Vernal, Utah), the Mechanical Turk chess robot, "Wrong Way" Corrigan). Check
+  Great Moon Hoax, Mike the Headless Chicken, the War of the Bucket, Dagen H, Acoustic Kitty, The Toledo War, Togo, Robert Smalls, the parachuting beavers, the warship disguised as an island, the Eggnog Riot, the Stone of Destiny Christmas heist, the Giant Penguin of Florida, the Berners Street hoax, Andrew Jackson's giant White House cheese, the Great Michigan Pizza Funeral, the Vasa warship, the bat bomb, the Great Stork Derby, the Gävle goat, the Erfurt latrine disaster, the Raising of Chicago, the Straw Hat Riot, the ice aircraft carrier (Project Habakkuk), the rainmaker of San Diego (Charles Hatfield), the bank mailed brick by brick (Vernal, Utah), the Mechanical Turk chess robot, "Wrong Way" Corrigan, the Bronx bus driver who drove to Florida (William Cimillo)). Check
   shorts/shorts_shelf.html too.
 
 ## When the user sends a historical YouTube Shorts script (their own process, follow exactly)
