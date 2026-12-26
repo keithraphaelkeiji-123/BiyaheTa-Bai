@@ -219,6 +219,33 @@
        strip 2 cm behind a seam, and merge the body into ONE hull that does not cover the windows.
      - Hands on a wheel: take the rim point from the wheel's own ellipse and draw a body with `noArms`, or a second pair of hands shows behind the wheel.
      - People standing in a queue: check that no pole or second person lines up with a face during the whole camera move.
+  32. FROM THE FREE CARTOON SHORTS KIT (user, Dec 26 2026: "STUDY IT ACCURATELY"). Studied in full: its research on 31 Ricks Clips shorts (299.9M views) and
+     its camera, animation, character and world notes. The kit's files stay out of this public repo; these are my own notes. "Bus" = my runaway bus video
+     measured with the same tools. The user's own rules win over anything here (captions, 1440x2560, 30 fps, flat toon look, straight arms, rule 30).
+     - STORY FIRST: his hits and flops look, sound and cut the same; the idea and the first sentence decide. Pick a true story of ONE person doing ONE strange
+       thing with ONE object, with a hidden reason that fits in 2 sentences and one picture that pays it off. Old inventions and tricks did best (all 9M+ views);
+       made-up stories, "what if" and textbook explainers did worst. Never his stories (copies got under 2,000 views).
+     - FIRST SENTENCE = THE ACT ("He put a bank in the mail"), about 12 words in the first 3 s, never a question. Do not spend them on "In 1947, a ..."
+       (most of my scripts do): the year comes in sentence 2 or 3. Then doubt or laughter, then "You see," and the stakes, worse, turn, reveal at 70-92%.
+       The last word is the payoff, 0.5-0.9 s of moving picture, no call to action. First picture: the person in the middle of the act, object big.
+     - LENGTH 55-66 s, 200-245 words, about 3.7 words/s (his 48-66 s shorts: 9.9M median; over 66 s: 1.0M, only 3 videos). Bus: 92 s, 3.1 words/s: too long, too slow.
+       Get there by cutting words and pauses first, then a slightly faster voice; it must stay clear.
+     - TITLE: 4-7 words, "The [thing] That [did something odd]" or "Why [people] [did something odd]".
+     - CAMERA: move, land, hold. Ease every move (12+ frames in and out), land 6-12 frames BEFORE the word or gag, then hold with a tiny drift while people act.
+       Never fly during a payoff or a reaction. Speeds in picture widths a second: drift 0.02-0.08, normal up to 0.3, fast up to 0.6.
+       Bus vs his: fast moments 0.20 vs 0.44, pulling out 10% vs 21% of the time, pushing in 51% vs 44%. So fewer slow creeps in; add pull-outs that show the
+       whole place on the big word and then come back. Shot ends: full body 35%, waist up 30%, readable object close-up 16%, face only 3%.
+     - NO BLURRED WHIPS between places: 21 of my 46 changes in the bus were smeared, 20% in his. Use a clean cut on an action, one continuous move, a push
+       through a window or dark texture (1-2 frames), or something crossing the lens. Short dissolves are fine (27% of his; the kit bans them, its data does not).
+       Time passing = one locked shot whose light and clouds change.
+     - TALKING MOUTHS (new for me): when the narrator speaks a character's line, that mouth follows the words from captions.json: shut on m, b, p; teeth on f, v;
+       wide on a, e, i; round on o, u; a new shape every 2-3 frames; wider when louder; a small nod on each stressed word; closed between lines.
+     - ACTING IN FRAMES (at 24 fps, x1.25 for 30): face changes snap in 2-3, blink 4-6, head turn 6-10, arm 8-14, step 12, wind-up 4-16 the other way, head 2 and hat 4 after
+       the body. GAG: show it 1 s or more, 6-12 of near stillness, payoff in 4-10, hold the reaction 18-36. Gag props far too big. Feet never slide: steps come from distance.
+     - WORLD AND LIGHT are where copies look cheap: 6 or more different places, 2 or more kinds of light, textured ground and walls, a real sky, one hard shadow
+       direction, violet-blue shadows. Overall brightness 134-168 and saturation 100-125 of 255 (bus 171 and 116: a touch too bright).
+     - SOUND: one quiet, real-sounding hit for each visible action; no whooshes on camera moves (I had them on every whip); one calm music bed far under the voice.
+     - Its camera gate is a guide, NOT a pass or fail: run on the kit's own numbers, none of his 31 shorts passes all of it.
 - YOUTUBE POSTING (user, Dec 24 2026): post only as YouTube SHORTS, never as a regular video (Buffer: youtube.type "short"). After posting,
   check that youtube.com/shorts/<id> opens without redirecting. DAILY POST (user, Dec 25 2026): post 1 Short EVERY DAY
   at 10:00 pm PHILIPPINE TIME (ALWAYS Philippine time, UTC+8, write dueAt as T22:00:00+08:00; Buffer's own account time zone says Seoul,
