@@ -58,7 +58,7 @@ if [ "$CW" -ge 1440 ]; then SCL=1440:2560; else SCL=1080:1920; fi; echo "  $SCL 
 ffmpeg -v error -y -f concat -safe 0 -i "$C/list.txt" -c copy "$QA/video_540.mp4"
 ffmpeg -v error -y -i "$QA/video_540.mp4" -i "$MIX" -map 0:v:0 -map 1:a:0 \
   -vf "setpts=N/(30*TB),scale=$SCL:flags=lanczos" -r 30 -c:v libx264 -crf 18 -preset slow -pix_fmt yuv420p \
-  -af "aresample=192000,alimiter=limit=0.76:level=disabled:attack=1:release=50,aresample=48000" -c:a aac -b:a 192k -shortest "$TMP"
+  -af "aresample=192000,alimiter=limit=0.75:level=false:attack=2:release=60,aresample=48000" -c:a aac -b:a 192k -shortest "$TMP"
 # GitHub refuses files over 100 MB (the raw download link needs the file in git). Busy frames (thousands of
 # balloons, confetti) can push CRF 18 past that: then keep CRF 18 but cap the bitrate so it lands near 92 MB.
 SZ=$(stat -c %s "$TMP")
@@ -69,7 +69,7 @@ if [ "$SZ" -gt 95000000 ]; then
   ffmpeg -v error -y -i "$QA/video_540.mp4" -i "$MIX" -map 0:v:0 -map 1:a:0 \
     -vf "setpts=N/(30*TB),scale=$SCL:flags=lanczos" -r 30 -c:v libx264 -crf 18 -maxrate ${KB}k -bufsize $((KB*2))k \
     -preset slow -pix_fmt yuv420p \
-    -af "aresample=192000,alimiter=limit=0.76:level=disabled:attack=1:release=50,aresample=48000" -c:a aac -b:a 192k -shortest "$TMP"
+    -af "aresample=192000,alimiter=limit=0.75:level=false:attack=2:release=60,aresample=48000" -c:a aac -b:a 192k -shortest "$TMP"
   echo "  now $(( $(stat -c %s "$TMP")/1000000 )) MB"
 fi
 

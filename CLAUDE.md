@@ -40,7 +40,7 @@
   and use Normal Adam (Kokoro am_adam) unless the user says otherwise.
   Never stop; when a usage limit cuts the work off, carry on from where it stopped as soon as the limit resets
   (user, Dec 24 2026).
-  PAUSED (user, Dec 25 2026: "Thats last one btw", after The Bank That Came in the Mail): do not start or finish more videos until the user
+  PAUSED (again after the runaway bus, Dec 26 2026; first by the user, Dec 25 2026: "Thats last one btw", after The Bank That Came in the Mail): do not start or finish more videos until the user
   asks. Parked: Crash at Crush (rendered, shorts/crush/*_UNCHECKED.mp4, still needs qa_check + the 6 fps review before delivery).
   The Mechanical Turk was asked for and delivered on Dec 25 2026.
   Dec 25 2026, after the Project Pigeon redo: "thats the last one, all we need is to keep uploading every day". No more remakes either; only the
