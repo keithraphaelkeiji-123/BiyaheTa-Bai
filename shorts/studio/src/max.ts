@@ -77,6 +77,14 @@ export const maxMouth = (p: Pen, v: MaxView, e: MaxExpr) => {
   else { const f = is34(v) ? -1 : 1; p.stroke(C([-20 * f, -5], [[2 * f, -8, 25 * f, 5]]), 7); p.stroke(C([24 * f, 13], [[31 * f, 6, 28 * f, -3]]), IN); } // one corner pulled DOWN: up reads as a smug smile
 };
 
+/** the mouth while he speaks: open 0..1 (jaw), wide 0..1 (0 = round "oo", 1 = wide "ee"), teeth = the lip on the teeth of f and v */
+export const maxTalk = (p: Pen, v: MaxView, open: number, wide: number, teeth = false) => {
+  const q = is34(v), mx = q ? HX - 22 : HX, k = q ? 0.82 : 1, y = MY - (q ? 5 : 0), a = (15 + 21 * wide) * k, b = 3 + 27 * open;
+  if (open < 0.06) { p.stroke(bow([mx - a, y], [mx, y + 5], [mx + a, y]), 7); return; }
+  const m = oval(mx, y + b * 0.3, a, b, 40); p.poly(m, MC.mouth, 0);
+  p.clip(m, () => { p.poly([[mx - 60, y - 60], [mx + 60, y - 60], [mx + 60, y + (teeth ? b * 0.5 : -b * 0.7 + 9)], [mx - 60, y + (teeth ? b * 0.5 : -b * 0.7 + 9)]], "#ffffff", 0); if (!teeth && open > 0.4) p.ell(mx, y + b * 1.25, a * 0.7, b * 0.55, MC.tongue, 0); }); p.poly(m, null, IN + 2);
+};
+
 // ---------------- piece: extras (sweat, tears, anger mark) ----------------
 export const maxFx = (p: Pen, v: MaxView, e: MaxExpr) => {
   const q = is34(v), s = sockets(v);

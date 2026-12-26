@@ -2,7 +2,7 @@
 // Reusable part: act() turns "where he looks" into eyes -> head -> body. Below it: the test story "Max and the fly" (15 s, 30 fps).
 import { bentC } from "./arms";
 import { Pen } from "./videos/crush/toon";
-import { maxBody, maxBrows, maxEyes, maxFx, maxMouth, maxSkull, MaxExpr, MC } from "./max";
+import { maxBody, maxBrows, maxEyes, maxFx, maxMouth, maxSkull, maxTalk, MaxExpr, MC } from "./max";
 type P2 = [number, number];
 export const clamp = (x: number, a = 0, b = 1) => Math.min(b, Math.max(a, x)), mix = (a: number, b: number, t: number) => a + (b - a) * t;
 export const ease = (t: number) => { t = clamp(t); return t * t * (3 - 2 * t); }, back = (t: number) => { t = clamp(t) - 1; return 1 + 2.9 * t * t * t + 1.9 * t * t; };
@@ -68,7 +68,7 @@ const FACE: Record<MaxExpr, { by: number; bs: number; mx: number; my: number; mo
 let hairUp: number[] | null = null;
 const hairs = () => { if (hairUp) return hairUp; hairUp = []; let y = 0, v = 0; for (let f = 0; f < N; f++) { const g = FACE[exprAt(f).e].hair + (f >= 404 ? 10 : 0); v = v * 0.72 + (g - y) * 0.28; y += v; hairUp.push(y - Math.abs(A[f].head[0] - (A[f - 1]?.head[0] ?? 0)) * 60); } return hairUp; };
 
-export type HeadState = { e: MaxExpr; age: number; first: boolean; hair: number; cross?: number };
+export type HeadState = { e: MaxExpr; age: number; first: boolean; hair: number; cross?: number; /** speaking: [open, wide, lip on teeth] replaces the mouth */ say?: [number, number, boolean] | null };
 const popOf = (s: HeadState) => (s.first ? 0 : Math.exp(-s.age / 4.5) * Math.cos(s.age * 0.85));
 /** the acted head around (300, 300): turned by a.head, eyes by a.eye, every face piece pushed past normal. From half a turn on it is the 3/4 drawing, mirrored to the right */
 export const paintHead = (p: Pen, a: Acted, s: HeadState) => {
@@ -79,7 +79,7 @@ export const paintHead = (p: Pen, a: Acted, s: HeadState) => {
   maxSkull(p, v, s.hair, m);
   const c = side ? 278 : 300, cm = side ? 282 : 300, grow = 1 + 0.35 * pop, in34 = side ? 0.82 : 1;
   part(c, 314, F.eye * (1 + 0.16 * pop) * (side ? 0.95 : 1), F.eye * (1 + 0.22 * pop), slide - (side ? 9 : 0), fy, () => maxEyes(p, v, e, [clamp(a.eye[0] * m * 1.15 - a.head[0] * m * 0.35, -1, 1) * 15, clamp(a.eye[1] * 1.1, -1, 1) * (e === "suspicious" ? 4 : 16)], a.blink, { abs: true, cross: s.cross ?? 0, pupil: e === "scared" ? 0.8 : e === "sad" ? 1.15 : 1 }));
-  part(cm, side ? 359 : 364, mix(1, F.mx, in34) * grow * (side ? 0.86 : 1), mix(1, F.my, in34) * grow, slide - (side ? 9 : 0), fy + F.mo, () => maxMouth(p, v, e));
+  part(cm, side ? 359 : 364, mix(1, F.mx, in34) * grow * (side ? 0.86 : 1), mix(1, F.my, in34) * grow, slide - (side ? 9 : 0), fy + F.mo, () => (s.say ? maxTalk(p, v, ...s.say) : maxMouth(p, v, e)));
   part(c, 264, F.bs * (side ? 0.9 : 1), F.bs, slide - (side ? 8 : 0), fy * 1.2 + F.by * (1 + 0.5 * pop) + a.blink * 9, () => maxBrows(p, v, e));
   if (e !== "scared" && age > 5) part(300, 300, 1, 1, e === "angry" ? 4 : e === "sad" && side ? -16 : 0, e === "sad" ? clamp((age - 5) / 30) * 14 : 0, () => maxFx(p, v, e));
   g.restore();
