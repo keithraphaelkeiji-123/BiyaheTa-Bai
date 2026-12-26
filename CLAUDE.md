@@ -194,6 +194,10 @@
      Fix the weakest detail first." Before every render: open at least one FULL-SIZE frame of every shot (not only small contact sheets), zoom into faces,
      hands, window edges, signs and the ground, write down the weakest thing in each, rank them, fix the worst one first, then look again. Repeat until the
      weakest detail left is one a viewer would not notice.
+  29. SECOND PAIR OF EYES (tip the user sent from the same video, Dec 26 2026): "Ask a second agent to review this like a picky animation director. Two rounds."
+     Before the full render of every video, start ONE agent (this is the user's standing OK for it) with the script, the shot list and sheets of every shot
+     (full-size stills + every-10th-frame strips). It lists the weakest things, ranked, with frame numbers. Fix them, re-shoot the stills, then
+     send the new sheets to the SAME agent for round two. Check its claims by eye before acting on them; it only reviews, it never edits files.
 - YOUTUBE POSTING (user, Dec 24 2026): post only as YouTube SHORTS, never as a regular video (Buffer: youtube.type "short"). After posting,
   check that youtube.com/shorts/<id> opens without redirecting. DAILY POST (user, Dec 25 2026): post 1 Short EVERY DAY
   at 10:00 pm PHILIPPINE TIME (ALWAYS Philippine time, UTC+8, write dueAt as T22:00:00+08:00; Buffer's own account time zone says Seoul,

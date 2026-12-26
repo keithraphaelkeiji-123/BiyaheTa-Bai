@@ -42,7 +42,7 @@ v = next(s for s in pr["streams"] if s["codec_type"] == "video")
 au = [s for s in pr["streams"] if s["codec_type"] == "audio"]
 nb = int(v.get("nb_frames", 0)); dur = float(pr["format"]["duration"])
 info(f"file {os.path.basename(vid)}: {v['width']}x{v['height']} {v['codec_name']} {v.get('pix_fmt')} {v['r_frame_rate']} fps, {nb} frames, {dur:.3f} s, {int(pr['format']['size']) / 1e6:.1f} MB")
-if (v["width"], v["height"]) != (1080, 1920): fail(f"size {v['width']}x{v['height']}, expected 1080x1920")
+if (v["width"], v["height"]) not in ((1080, 1920), (1440, 2560)): fail(f"size {v['width']}x{v['height']}, expected 1080x1920 or 1440x2560")
 if v["r_frame_rate"] != "30/1": fail(f"frame rate {v['r_frame_rate']}, expected 30/1")
 if v["codec_name"] != "h264" or v.get("pix_fmt") != "yuv420p": fail(f"codec {v['codec_name']} {v.get('pix_fmt')}, expected h264 yuv420p")
 if frames_exp and nb != int(frames_exp): fail(f"{nb} frames, expected {frames_exp}")
@@ -146,6 +146,8 @@ if not no_shimmer:
 # ---------------- strips: 8 consecutive full-resolution frames ----------------
 def strip(f0, name, crop=None):
     f0 = max(0, min(n - 8, f0))
+    z = v["width"] / 1080
+    if crop: crop = [int(c * z) for c in crop]
     vf = (f"crop={crop[2]}:{crop[3]}:{crop[0]}:{crop[1]}," if crop else "scale=540:960,") + "select='lt(n\\,8)',tile=4x2"
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", f"{f0 / 30:.4f}", "-i", vid, "-vf", vf, "-frames:v", "1", os.path.join(out, "strips", name)])
 for f0, lab in strip_req[:12]: strip(f0, f"{lab}_{f0:05d}.jpg")

@@ -21,3 +21,5 @@ shorts/*/audio/stems/
 
 # half-finished encodes while the final check runs
 shorts/**/*_candidate.mp4
+
+shorts/busman/audio/mix.wav

@@ -5,7 +5,7 @@
 # <chunkdir>  local render chunks named c_<a>-<b>.mp4 (speed.mjs output)
 # helperdirs  chunks rendered on other machines; a helper chunk is copied in when newer
 # Steps: scene audit (fails fast, before any encode) -> chunk coverage/frame counts/staleness ->
-# concat -> lanczos 1080x1920, x264 CRF 18 slow, AAC 192k with a true-peak limiter (oversampled 4x, about -1.4 dBTP) -> qa_check.
+# concat -> lanczos 1440x2560 (or 1080x1920 for smaller chunks), x264 CRF 18 slow, AAC 192k with a true-peak limiter (oversampled 4x, about -1.4 dBTP) -> qa_check.
 # Only a PASS lands at <final.mp4>; otherwise the encode is kept as <final>_FAILED_QA.mp4, exit 1.
 # FORCE_STALE=1 accepts chunks older than the video's source (only when the change can't affect them).
 set -euo pipefail
@@ -52,9 +52,12 @@ EOF
 
 echo "== 3/4 encode"
 TMP=${OUT%.mp4}_candidate.mp4
+# 1440x2560 when the chunks were drawn that big (dpr and scale 1.3333333, the sharper standard since Dec 26 2026), else 1080x1920
+CW=$(ffprobe -v error -select_streams v:0 -show_entries stream=width -of csv=p=0 "$(ls "$C"/c_*.mp4 | head -1)" | tr -d ,)
+if [ "$CW" -ge 1440 ]; then SCL=1440:2560; else SCL=1080:1920; fi; echo "  $SCL (chunks are $CW wide)"
 ffmpeg -v error -y -f concat -safe 0 -i "$C/list.txt" -c copy "$QA/video_540.mp4"
 ffmpeg -v error -y -i "$QA/video_540.mp4" -i "$MIX" -map 0:v:0 -map 1:a:0 \
-  -vf "setpts=N/(30*TB),scale=1080:1920:flags=lanczos" -r 30 -c:v libx264 -crf 18 -preset slow -pix_fmt yuv420p \
+  -vf "setpts=N/(30*TB),scale=$SCL:flags=lanczos" -r 30 -c:v libx264 -crf 18 -preset slow -pix_fmt yuv420p \
   -af "aresample=192000,alimiter=limit=0.76:level=disabled:attack=1:release=50,aresample=48000" -c:a aac -b:a 192k -shortest "$TMP"
 # GitHub refuses files over 100 MB (the raw download link needs the file in git). Busy frames (thousands of
 # balloons, confetti) can push CRF 18 past that: then keep CRF 18 but cap the bitrate so it lands near 92 MB.
@@ -64,7 +67,7 @@ if [ "$SZ" -gt 95000000 ]; then
   KB=$(python3 -c "print(int((92e6*8/$DUR - 200e3)/1000))")
   echo "  $((SZ/1000000)) MB is over the GitHub limit: re-encoding at CRF 18 capped at ${KB}k"
   ffmpeg -v error -y -i "$QA/video_540.mp4" -i "$MIX" -map 0:v:0 -map 1:a:0 \
-    -vf "setpts=N/(30*TB),scale=1080:1920:flags=lanczos" -r 30 -c:v libx264 -crf 18 -maxrate ${KB}k -bufsize $((KB*2))k \
+    -vf "setpts=N/(30*TB),scale=$SCL:flags=lanczos" -r 30 -c:v libx264 -crf 18 -maxrate ${KB}k -bufsize $((KB*2))k \
     -preset slow -pix_fmt yuv420p \
     -af "aresample=192000,alimiter=limit=0.76:level=disabled:attack=1:release=50,aresample=48000" -c:a aac -b:a 192k -shortest "$TMP"
   echo "  now $(( $(stat -c %s "$TMP")/1000000 )) MB"
