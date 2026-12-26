@@ -3,6 +3,7 @@
 // function and its own setting, all on the same spot, so any brows go with any eyes and any mouth, and each can be animated alone.
 // Flat toon rules: thick outer line, thin inner lines, one light from the right, two tones per colour.
 // Design space: head centre (300, 300), soles y = 900. "threeQuarter" looks to screen left; mirror the canvas for the other way.
+import { bentC } from "./arms";
 import { Pen } from "./videos/crush/toon";
 
 type P2 = [number, number];
@@ -107,7 +108,7 @@ export const maxBody = (p: Pen, v: MaxView, arms = true) => {
     p.poly(sh, MC.red, 0); p.clip(sh, () => { p.poly([[l.x - 90, Y(879)], [l.x + 90, Y(879)], [l.x + 90, 910], [l.x - 90, 910]], MC.cream, 0); p.stroke([[l.x - 90, Y(878)], [l.x + 90, Y(878)]], IN); }); p.poly(sh, null, 13);
   }
   // arms that go behind the jacket
-  const arm = (a: P2, b: P2, c: P2, lit: string, t: number) => { limb(p, [...bow(a, b, c)], 38, lit); hand(p, c[0], c[1] + 34, t); p.stroke([[c[0] - 19, c[1] + 15], [c[0] + 19, c[1] + 15]], 23, MC.ink); p.stroke([[c[0] - 19, c[1] + 15], [c[0] + 19, c[1] + 15]], 11, MC.cream); };
+  const arm = (a: P2, b: P2, c: P2, lit: string, t: number) => { limb(p, bentC(a, b, c), 38, lit); hand(p, c[0], c[1] + 34, t); p.stroke([[c[0] - 19, c[1] + 15], [c[0] + 19, c[1] + 15]], 23, MC.ink); p.stroke([[c[0] - 19, c[1] + 15], [c[0] + 19, c[1] + 15]], 11, MC.cream); };
   if (!arms) { /* the acting rig draws them itself */ } else if (q) arm([cx - 52, 452], [cx - 120, 520], [cx - 116, 604], MC.navy2, 1);
   else { arm([cx - 56, 450], [cx - 128, 510], [cx - 126, 604], MC.navy2, 1); arm([cx + 56, 450], [cx + 128, 510], [cx + 126, 604], MC.navy, -1); }
   const L = q ? cx - 66 : cx - 74, R = q ? cx + 70 : cx + 74, c = q ? cx - 24 : cx; // c = middle line of the jacket: it turns with him

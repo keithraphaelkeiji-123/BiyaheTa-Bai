@@ -1,4 +1,5 @@
 // Sleeves and hands for everybody in this film: a thick-lined sleeve with a cuff and a real hand that closes round what it holds.
+import { bent } from "../../arms";
 import { Pen } from "./toon";
 export type P2 = [number, number];
 export type Pose = "fist" | "open" | "point" | "wood";
@@ -25,7 +26,7 @@ export const wrap = (p: Pen, x: number, y: number, side: number, k: number, skin
 };
 export type ArmO = { w: number; lit: string; skin: string; cuff?: string; pose?: Pose; dir?: number; t?: number };
 export const drawArm = (p: Pen, sh: P2, el: P2, ha: P2, o: ArmO) => {
-  const pts = bow(sh, [2 * el[0] - (sh[0] + ha[0]) / 2, 2 * el[1] - (sh[1] + ha[1]) / 2], ha), k = o.w / 38;
+  const pts = bent(sh, el, ha), k = o.w / 38;
   p.stroke(pts, o.w + 26 * k, INKH); p.stroke(pts, o.w, o.lit);
   const q = pts[pts.length - 3]; hand(p, ha, o.dir ?? Math.atan2(ha[1] - q[1], ha[0] - q[0]), k, o.pose ?? "fist", o.skin, o.t ?? 1, o.cuff);
 };

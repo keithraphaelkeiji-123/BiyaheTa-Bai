@@ -1,6 +1,7 @@
 // Max in the car, 15.5 s at 30 fps: he bops to the radio, looks out of the window, watches a little bird flying along (and not the road!), spots the speed camera, brakes, creeps past it with his eyes glued to it, relaxes, and gets flashed anyway.
 // Acting rules: blink every 3-4 s, eyes first, head 7 frames later, body last, everything exaggerated; both fists stay shut round the wheel;
 // his head and hair never go above the car window.
+import { bentC } from "../../arms";
 import { Pen } from "../crush/toon";
 import { act, bow, clamp, ease, paintHead } from "../../max_act";
 import { MaxExpr, MC } from "../../max";
@@ -87,7 +88,7 @@ export const drawMaxCar = (p: Pen, f: number) => {
   p.path(ring, true); g.strokeStyle = MC.ink; g.lineWidth = 40; g.stroke(); p.path(ring, true); g.strokeStyle = PL; g.lineWidth = 21; g.stroke(); p.ell(RIM.x, RIM.y, 18, 24, PL, 7);
   // body, leaning on its own; the arms stretch between his shoulders and the wheel
   const W = (x: number, y: number): P2 => [x + X * clamp((700 - y) / 300, 0, 1), y + Y], T = [W(222, 760), W(220, 520), W(232, 440), W(262, 408), W(338, 408), W(370, 440), W(384, 520), W(384, 760)];
-  sleeve(p, bow(W(250, 452), [206, 500 + Y], wrist(h1, 44)), MC.navy2);
+  sleeve(p, bentC(W(250, 452), [206, 500 + Y], wrist(h1, 44)), MC.navy2);
   p.poly(T, MC.navy, 15); p.clip(T, () => { p.poly([W(190, 380), W(262, 380), W(250, 480), W(262, 760), W(190, 760)], MC.navy2, 0); p.poly([W(268, 390), W(338, 390), W(300, 520)], MC.cream, 0); p.poly([W(289, 400), W(313, 400), W(308, 440), W(318, 500), W(301, 522), W(286, 500), W(294, 440)], MC.red, 5);
     p.stroke([W(262, 396), W(300, 520)], 5); p.stroke([W(342, 396), W(302, 520)], 5); p.stroke([W(372, 408), W(230, 600)], 27, MC.ink); p.stroke([W(372, 408), W(230, 600)], 15, PL); });
   // head: squash and stretch, but never higher than the window
@@ -101,7 +102,7 @@ export const drawMaxCar = (p: Pen, f: number) => {
   if (e === "scared") for (let i = 0; i < 4; i++) { const u = ((age + i * 5) % 20) / 20, d = i % 2 ? 1 : -1; drop(hx + d * (124 + u * 34), hy - 190 + (i >> 1) * 44 + 90 * u * u - 34 * u, 1 - u * 0.6); }
   if (e === "suspicious" && age > 14) { const u = ((age - 14) % 34) / 34, d = t < 0 ? 1 : -1; drop(hx + d * 70, hy - 150 + u * 96, 1.05 * Math.min(1, u * 6) * (u > 0.85 ? (1 - u) / 0.15 : 1)); }
   // near arm, then both fists shut round the rim
-  sleeve(p, bow(W(364, 466), [352, 590 + Y * 0.6], wrist(h2, 50)), MC.navy);
+  sleeve(p, bentC(W(364, 466), [352, 590 + Y * 0.6], wrist(h2, 50)), MC.navy);
   for (const h of [h1, h2]) { const [x, y] = wrist(h, 38), c = Math.cos(h[2]) * 21, d = Math.sin(h[2]) * 21; p.stroke([[x - c, y - d], [x + c, y + d]], 25, MC.ink); p.stroke([[x - c, y - d], [x + c, y + d]], 12, MC.cream); } // cuffs
   fist(p, h1[0], h1[1], h1[2], grip); fist(p, h2[0], h2[1], h2[2], grip, tap);
 };

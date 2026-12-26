@@ -1,5 +1,6 @@
 // Max acting. Rules (user, Dec 25 2026): he blinks every 3-4 seconds, the EYES move first and the HEAD follows, and everything is exaggerated.
 // Reusable part: act() turns "where he looks" into eyes -> head -> body. Below it: the test story "Max and the fly" (15 s, 30 fps).
+import { bentC } from "./arms";
 import { Pen } from "./videos/crush/toon";
 import { maxBody, maxBrows, maxEyes, maxFx, maxMouth, maxSkull, MaxExpr, MC } from "./max";
 type P2 = [number, number];
@@ -46,7 +47,7 @@ const armAt = (f: number) => { let k = 0; while (k < ARMS.length - 1 && f >= ARM
   return { el: m(b.el, a.el), ha: m(b.ha, a.ha), dir: mix(b.dir, a.dir, clamp(t)), open: t > 0.4 ? a.open : b.open, front: a.front || (t < 0.6 && b.front) }; };
 export const bow = (a: P2, c: P2, b: P2, n = 16): P2[] => Array.from({ length: n + 1 }, (_, i) => { const t = i / n, u = 1 - t; return [u * u * a[0] + 2 * u * t * c[0] + t * t * b[0], u * u * a[1] + 2 * u * t * c[1] + t * t * b[1]] as P2; });
 const arm = (p: Pen, sd: number, a: ReturnType<typeof armAt>, dy: number) => { // sd -1 = screen left
-  const X = (q: P2): P2 => [sd < 0 ? q[0] : 600 - q[0], q[1] + dy], sh = X([246, 452 - dy]), el = X(a.el), ha = X(a.ha), pts = bow(sh, el, ha), d = sd < 0 ? a.dir : Math.PI - a.dir, lit = sd < 0 ? MC.navy2 : MC.navy;
+  const X = (q: P2): P2 => [sd < 0 ? q[0] : 600 - q[0], q[1] + dy], sh = X([246, 452 - dy]), el = X(a.el), ha = X(a.ha), pts = bentC(sh, el, ha), d = sd < 0 ? a.dir : Math.PI - a.dir, lit = sd < 0 ? MC.navy2 : MC.navy;
   const at = (r: number, w: number): P2 => [ha[0] + Math.cos(d) * r - Math.sin(d) * w * -sd, ha[1] + Math.sin(d) * r + Math.cos(d) * w * -sd];
   p.stroke(pts, 64, MC.ink); p.stroke(pts, 38, lit);
   const f: [P2, P2][] = a.open ? [[at(16, -13), at(44, -27)], [at(18, -5), at(53, -9)], [at(18, 5), at(52, 10)], [at(16, 13), at(40, 27)], [at(8, 16), at(16, 41)]] : [[at(14, -12), at(32, -12)], [at(14, 0), at(36, 0)], [at(14, 12), at(32, 12)], [at(8, 14), at(20, 25)]];

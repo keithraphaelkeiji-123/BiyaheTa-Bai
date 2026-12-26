@@ -1,3 +1,4 @@
+import { bentC } from "../../arms";
 import { tailor, type Cut } from "../../tailor";
 // Our own flat 2D cartoon cast (riflemen, officer, townsfolk, kid, parent) + 2D effects, drawn on a canvas.
 // Construction v2 (characters.md, our own cast): superellipse heads (pointed crown 1.75 / full jaw 2.3, chin taper,
@@ -847,7 +848,7 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
       arms.push({ pts: [S, E, Hd], front: true });
     } else arms.push({ pts: hang(1, sw), front: false });
   }
-  const drawArm = (a: Arm) => { const c = curve(a.pts[0], a.pts[1], a.pts[2]); p.stroke(c, 15 * u); p.stroke(c, 8.6 * u, o.jacket); fist(p, a.pts[2][0], a.pts[2][1], u, skin); };
+  const drawArm = (a: Arm) => { const c = bentC(a.pts[0], a.pts[1], a.pts[2]); p.stroke(c, 15 * u); p.stroke(c, 8.6 * u, o.jacket); fist(p, a.pts[2][0], a.pts[2][1], u, skin); };
   if (opts.noArms) arms.length = 0;
   // behind the body: rifle, sword, arms
   if (rifle) {

@@ -36,8 +36,8 @@
   Never stop; when a usage limit cuts the work off, carry on from where it stopped as soon as the limit resets
   (user, Dec 24 2026).
   PAUSED (user, Dec 25 2026: "Thats last one btw", after The Bank That Came in the Mail): do not start or finish more videos until the user
-  asks. Parked: Crash at Crush (rendered, shorts/crush/*_UNCHECKED.mp4, still needs qa_check + the 6 fps review before delivery) and the
-  Mechanical Turk (script, voice, sets and cast written, nothing rendered yet).
+  asks. Parked: Crash at Crush (rendered, shorts/crush/*_UNCHECKED.mp4, still needs qa_check + the 6 fps review before delivery).
+  The Mechanical Turk was asked for and delivered on Dec 25 2026.
   Dec 25 2026, after the Project Pigeon redo: "thats the last one, all we need is to keep uploading every day". No more remakes either; only the
   nightly 10 pm posts go on.
 - VISUAL STANDARD for every new short (user's request; keep the same look: flat 2D cartoon cards with ink outlines
@@ -161,6 +161,10 @@
      - ExtrudeGeometry comes out without front faces in this three build: build gears and plates by hand. Make openings a little smaller than
        their doors, or the camera sees through the gap and draws dashes. Keep flames and lamps from lining up with a head (they read as horns).
      - HD render: 60-frame chunks in 3 queues (dpr 1, scale 1), started 2 s apart.
+  24. STRAIGHT ARMS (user, Dec 26 2026: "next time dont make the arms look curved or wiggly"): an arm is two STRAIGHT pieces with one small
+     elbow, never one long curve. Use `bent()` / `bentC()` from shorts/studio/src/arms.ts for every arm (already in Max, max_act, speedcam and
+     turk). Older video folders still have the curved arms: when copying a toon.ts, copy turk's. The elbow keeps its side during a move
+     (no flipping) and hands move in one clean swing, no wobble. Check the arms of every character in the stills before a render.
 - YOUTUBE POSTING (user, Dec 24 2026): post only as YouTube SHORTS, never as a regular video (Buffer: youtube.type "short"). After posting,
   check that youtube.com/shorts/<id> opens without redirecting. DAILY POST (user, Dec 25 2026): post 1 Short EVERY DAY
   at 10:00 pm PHILIPPINE TIME (ALWAYS Philippine time, UTC+8, write dueAt as T22:00:00+08:00; Buffer's own account time zone says Seoul,

@@ -1,6 +1,7 @@
 // Max as the hidden chess master (a stand-in: the real operators were several hired masters). All original.
 // Same face pieces and acting engine as always (max.ts, max_act.ts): eyes first, head 7 frames later, body last, a blink every 3 to 4 s.
 // Drawn folded up on the sliding seat, pegboard on his knees; candle, match, lever and bellows are drawn in his hands so the grip is real.
+import { bent } from "../../arms";
 import { Pen } from "./toon";
 import { MC, MaxExpr } from "../../max";
 import { act, clamp, ease, back, mix, paintHead } from "../../max_act";
@@ -34,7 +35,7 @@ export const leverAt = (f: number) => { const t = (f - 1795) / 30; return clamp(
 export const squeezeAt = (f: number) => 0.5 + 0.5 * Math.sin(f * 0.27);
 export const candleTop = (f: number): P2 => { const h = hands(f).R; return [h[0], h[1] - 78]; };
 const flame = (p: Pen, x: number, y: number, f: number, k = 1) => { const s = 5 * Math.sin(f * 0.9); p.poly([[x + s, y - 44 * k], [x + 15 * k, y - 14 * k], [x + 10 * k, y + 6 * k], [x - 10 * k, y + 6 * k], [x - 15 * k, y - 14 * k]], "#ffc81a", 7); p.ell(x, y - 6 * k, 5.5 * k, 9 * k, "#ffffff", 0); };
-const sleeve = (p: Pen, sh: P2, ha: P2, lit: string, sd: number) => { /* the elbow hangs down and outwards, never across his face */ const out = Math.sign(sh[0] - 300) || -sd, ea = elbow(sh, ha, 215, 1), eb = elbow(sh, ha, 215, -1), sc = (e: P2) => e[1] + out * e[0] * 0.8, el = sc(ea) > sc(eb) ? ea : eb, pts = bow(sh, [2 * el[0] - (sh[0] + ha[0]) / 2, 2 * el[1] - (sh[1] + ha[1]) / 2], ha); p.stroke(pts, 64, INKH); p.stroke(pts, 38, lit); const q = pts[pts.length - 3]; return Math.atan2(ha[1] - q[1], ha[0] - q[0]); };
+const sleeve = (p: Pen, sh: P2, ha: P2, lit: string, sd: number) => { /* the elbow hangs down and outwards, never across his face */ const out = Math.sign(sh[0] - 300) || -sd, ea = elbow(sh, ha, 215, 1), eb = elbow(sh, ha, 215, -1), sc = (e: P2) => e[1] + out * e[0] * 0.8, el = sc(ea) > sc(eb) ? ea : eb, pts = bent(sh, el, ha); p.stroke(pts, 64, INKH); p.stroke(pts, 38, lit); const q = pts[pts.length - 3]; return Math.atan2(ha[1] - q[1], ha[0] - q[0]); };
 
 export const drawBoxMax = (p: Pen, f: number, mode: Mode, lit = true) => {
   const g = p.g, a = actedAt(f), { e, age, first } = exprAt(f), pop = first ? 0 : Math.exp(-age / 4.5) * Math.cos(age * 0.85), shake = e === "scared" ? 3 * Math.sin(f * 2.4) : e === "angry" ? 2 * Math.sin(f * 2.1) : 0;
