@@ -46,6 +46,7 @@
 29. turk/The_Robot_That_Caught_Napoleon_Cheating.mp4 (new, first video with Max; checked and looked through Dec 25 2026)
 30. corrigan/The_Pilot_Who_Flew_the_Wrong_Way.mp4 (new, Max as the pilot; checked and looked through Dec 26 2026)
 31. busman/The_Bus_Driver_Who_Drove_to_Florida.mp4 (new, Max as the driver, 1440x2560)
+32. otis/The_Man_Who_Cut_His_Own_Elevator_Rope.mp4 (new, Max as Elisha Otis, 1440x2560; checked and looked through Dec 26 2026)
 
 Notes (Dec 25 2026): the user stopped the remakes ("thats the last one, all we need is to keep uploading every day"). Numbers 1-16 are clean or already
 fixed. Numbers 17-28 are still the ORIGINAL versions with the small glitches listed in bugfix_list.md: look at each one closely before scheduling.
