@@ -206,6 +206,11 @@
      Before the full render of every video, start ONE agent (this is the user's standing OK for it) with the script, the shot list and sheets of every shot
      (full-size stills + every-10th-frame strips). It lists the weakest things, ranked, with frame numbers. Fix them, re-shoot the stills, then
      send the new sheets to the SAME agent for round two. Check its claims by eye before acting on them; it only reviews, it never edits files.
+  30. EVERYBODY ALIVE, HARD RULE (user, Dec 26 2026: "Make that the rule"): in EVERY video, side and background people are AS LIVELY AS OR LIVELIER THAN
+     the main character, and the main character is lively too. No render before this passes for every shot:
+     - A new face alone does not count. Within a shot every person changes what they DO at least once (handles a prop, steps, turns, nudges, reacts).
+     - Cover the main character with a thumb: the shot must still be fun to watch.
+     - No frozen poses, no copies in the same pose, no armless crowd shapes near the camera. The rule 29 reviewer must answer this question shot by shot.
 - YOUTUBE POSTING (user, Dec 24 2026): post only as YouTube SHORTS, never as a regular video (Buffer: youtube.type "short"). After posting,
   check that youtube.com/shorts/<id> opens without redirecting. DAILY POST (user, Dec 25 2026): post 1 Short EVERY DAY
   at 10:00 pm PHILIPPINE TIME (ALWAYS Philippine time, UTC+8, write dueAt as T22:00:00+08:00; Buffer's own account time zone says Seoul,
