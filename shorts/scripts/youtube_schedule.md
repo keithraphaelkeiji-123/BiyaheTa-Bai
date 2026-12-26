@@ -44,6 +44,7 @@
 27. flood/The_Great_Molasses_Flood.mp4
 28. lake-peigneur/The_Lake_That_Went_Down_the_Drain_v2.mp4
 29. turk/The_Robot_That_Caught_Napoleon_Cheating.mp4 (new, first video with Max; checked and looked through Dec 25 2026)
+30. corrigan/The_Pilot_Who_Flew_the_Wrong_Way.mp4 (new, Max as the pilot; checked and looked through Dec 26 2026)
 
 Notes (Dec 25 2026): the user stopped the remakes ("thats the last one, all we need is to keep uploading every day"). Numbers 1-16 are clean or already
 fixed. Numbers 17-28 are still the ORIGINAL versions with the small glitches listed in bugfix_list.md: look at each one closely before scheduling.

@@ -102,9 +102,9 @@ export const drawMax = (p: Pen, f: number, o: MaxO) => {
   [MC.hair, MC.hair2] = keep;
 };
 /** only the head (and a waving hand), for the window of a plane in the distance: 600 x 520 */
-export const drawHead = (p: Pen, f: number, gog: boolean | "on", waving: boolean, old = false) => { const g = p.g, a = actedAt(f), { e, age, first } = exprAt(f); void old; g.save(); g.translate(0, -90 + 5 * Math.sin(f / 5));
+export const drawHead = (p: Pen, f: number, gog: boolean | "on", waving: boolean, front = false) => { const g = p.g, a = actedAt(f), { e, age, first } = exprAt(f); g.save(); g.translate(0, -90 + 5 * Math.sin(f / 5));
   if (waving) { const w = 24 * Math.sin(f * 0.45), h: P2 = [500 + w, 220]; const pts = bent([380, 500], [500, 440], h); p.stroke(pts, 66, INKH); p.stroke(pts, 40, BROWN); hand(p, h, -1.4 + w * 0.012, 1, "open", MC.skin, -1, FLEECE); }
-  p.stroke([[300, 390], [300, 600]], 210, INKH); p.stroke([[300, 420], [300, 600]], 180, BROWN); p.stroke([[236, 446], [300, 480], [364, 446]], 44, INKH); p.stroke([[236, 446], [300, 480], [364, 446]], 22, FLEECE);
+  const yb = front ? 452 : 600; p.stroke([[300, 390], [300, yb]], 210, INKH); p.stroke([[300, 420], [300, yb]], 180, BROWN); p.stroke([[236, 446], [300, 480], [364, 446]], 44, INKH); p.stroke([[236, 446], [300, 480], [364, 446]], 22, FLEECE);
   paintHead(PenAny(p), a, { e, age, first, hair: 14 * Math.sin(f * 0.8) }); if (gog) goggles(p, gog === "on", clamp(a.head[0], -1, 1));
   g.restore(); };
 /** a hand-to-hand key list for a shot: [frame, left, right], each reached with a small overshoot in 8 frames */

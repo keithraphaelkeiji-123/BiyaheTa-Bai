@@ -40,6 +40,7 @@
   The Mechanical Turk was asked for and delivered on Dec 25 2026.
   Dec 25 2026, after the Project Pigeon redo: "thats the last one, all we need is to keep uploading every day". No more remakes either; only the
   nightly 10 pm posts go on.
+  Dec 26 2026: "Do the next vid last": The Pilot Who Flew the Wrong Way (Corrigan) was that last one. Start nothing new until the user asks.
 - VISUAL STANDARD for every new short (user's request; keep the same look: flat 2D cartoon cards with ink outlines
   in the painted toon world, same character design, never full 3D characters, no clutter, clarity before effects):
   - Animation: nobody stands still for long; characters act out the narration (walk, point, march, react, use props),
@@ -176,6 +177,10 @@
      - The place lives too: at least two moving things per set (curtain, candle, smoke, bird, cat, passer-by, clock), kept off the main action.
      - Arms stay straight (rule 24): life comes from moving the joints, never from bending the limbs like rubber.
      - Check before the render: watch each shot as a strip of every 5th frame. If any person looks the same in 3 pictures in a row, add acting.
+  26. FROM WRONG WAY CORRIGAN (Dec 26 2026; straight arms + everybody alive, copy shorts/studio/src/videos/corrigan): `guy()` in cast.ts gives every
+     person breathing, weight shifts, drifting looks and two straight arms; `bump()` and `go2()` time one gesture after another; pilot.ts is Max standing, sitting
+     and rocking with props in his hands. Look at the whole film as strips of every 10th frame before the render. Flat boards need clamped textures (repeat
+     draws a dotted line in the sky). Old render bundles fill the disk: delete /tmp/remotion-webpack-bundle-* older than an hour.
 - YOUTUBE POSTING (user, Dec 24 2026): post only as YouTube SHORTS, never as a regular video (Buffer: youtube.type "short"). After posting,
   check that youtube.com/shorts/<id> opens without redirecting. DAILY POST (user, Dec 25 2026): post 1 Short EVERY DAY
   at 10:00 pm PHILIPPINE TIME (ALWAYS Philippine time, UTC+8, write dueAt as T22:00:00+08:00; Buffer's own account time zone says Seoul,
@@ -184,7 +189,7 @@
 - Never repeat a topic. Done already: the Emu War and the Great Hanoi Rat Hunt (the user made them themselves), plus every title on the
   shelf (The Lake That Went Down the Drain, Strong, The Sweetest Disaster, Twice, Miss Unsinkable, The Bridge That
   Fell for a Song, The Dancing Plague, The Great Stink, Tarrare's Spy Mission, The Pig War, the Boston horse flu fire, the
-  Great Moon Hoax, Mike the Headless Chicken, the War of the Bucket, Dagen H, Acoustic Kitty, The Toledo War, Togo, Robert Smalls, the parachuting beavers, the warship disguised as an island, the Eggnog Riot, the Stone of Destiny Christmas heist, the Giant Penguin of Florida, the Berners Street hoax, Andrew Jackson's giant White House cheese, the Great Michigan Pizza Funeral, the Vasa warship, the bat bomb, the Great Stork Derby, the Gävle goat, the Erfurt latrine disaster, the Raising of Chicago, the Straw Hat Riot, the ice aircraft carrier (Project Habakkuk), the rainmaker of San Diego (Charles Hatfield), the bank mailed brick by brick (Vernal, Utah), the Mechanical Turk chess robot). Check
+  Great Moon Hoax, Mike the Headless Chicken, the War of the Bucket, Dagen H, Acoustic Kitty, The Toledo War, Togo, Robert Smalls, the parachuting beavers, the warship disguised as an island, the Eggnog Riot, the Stone of Destiny Christmas heist, the Giant Penguin of Florida, the Berners Street hoax, Andrew Jackson's giant White House cheese, the Great Michigan Pizza Funeral, the Vasa warship, the bat bomb, the Great Stork Derby, the Gävle goat, the Erfurt latrine disaster, the Raising of Chicago, the Straw Hat Riot, the ice aircraft carrier (Project Habakkuk), the rainmaker of San Diego (Charles Hatfield), the bank mailed brick by brick (Vernal, Utah), the Mechanical Turk chess robot, "Wrong Way" Corrigan). Check
   shorts/shorts_shelf.html too.
 
 ## When the user sends a historical YouTube Shorts script (their own process, follow exactly)
