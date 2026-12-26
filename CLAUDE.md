@@ -249,6 +249,16 @@
        direction, violet-blue shadows. Overall brightness 134-168 and saturation 100-125 of 255 (bus 171 and 116: a touch too bright).
      - SOUND: one quiet, real-sounding hit for each visible action; no whooshes on camera moves (I had them on every whip); one calm music bed far under the voice.
      - Its camera gate is a guide, NOT a pass or fail: run on the kit's own numbers, none of his 31 shorts passes all of it.
+  33. SAME EYES FOR EVERYBODY (user, Dec 26 2026: "make the background or side characters have eyes like the main character too"): side and background
+     people get Max's eyes: big white balls with an outline, a round pupil that looks at things, lids that slope with the mood, same size against the
+     head. No black half circles or lone dots. Copy `eye()` and `faceFront()` from shorts/studio/src/videos/otis/toon.ts into every new video.
+  34. FROM THE OTIS ELEVATOR (Dec 26 2026; first video in Rick's way, copy shorts/studio/src/videos/otis):
+     - Mouths that follow the words: `maxTalk` in max.ts + `sayAt()` in otisman.ts (letters from captions.json x voice loudness).
+     - Look at FULL-SIZE frames (1440x2560) of every place before the full render: small stills hid blinking dots and lines on the warehouse windows. A window or
+       sign on a far wall is ONE painted panel, outlines and all, 0.12 m off the wall; never separate glass, lintel and sill boxes.
+     - Never use the same picture twice for a repeated action (the axe cut came three times): give each one its own angle and its own face.
+     - A camera that pulls back must land with every sign whole. Saturation: grade `sat` about 0.9 keeps it near Rick's range.
+     - When the user says the rest is locked, change only what they named.
 - YOUTUBE POSTING (user, Dec 24 2026): post only as YouTube SHORTS, never as a regular video (Buffer: youtube.type "short"). After posting,
   check that youtube.com/shorts/<id> opens without redirecting. DAILY POST (user, Dec 25 2026): post 1 Short EVERY DAY
   at 10:00 pm PHILIPPINE TIME (ALWAYS Philippine time, UTC+8, write dueAt as T22:00:00+08:00; Buffer's own account time zone says Seoul,
@@ -257,7 +267,7 @@
 - Never repeat a topic. Done already: the Emu War and the Great Hanoi Rat Hunt (the user made them themselves), plus every title on the
   shelf (The Lake That Went Down the Drain, Strong, The Sweetest Disaster, Twice, Miss Unsinkable, The Bridge That
   Fell for a Song, The Dancing Plague, The Great Stink, Tarrare's Spy Mission, The Pig War, the Boston horse flu fire, the
-  Great Moon Hoax, Mike the Headless Chicken, the War of the Bucket, Dagen H, Acoustic Kitty, The Toledo War, Togo, Robert Smalls, the parachuting beavers, the warship disguised as an island, the Eggnog Riot, the Stone of Destiny Christmas heist, the Giant Penguin of Florida, the Berners Street hoax, Andrew Jackson's giant White House cheese, the Great Michigan Pizza Funeral, the Vasa warship, the bat bomb, the Great Stork Derby, the Gävle goat, the Erfurt latrine disaster, the Raising of Chicago, the Straw Hat Riot, the ice aircraft carrier (Project Habakkuk), the rainmaker of San Diego (Charles Hatfield), the bank mailed brick by brick (Vernal, Utah), the Mechanical Turk chess robot, "Wrong Way" Corrigan, the Bronx bus driver who drove to Florida (William Cimillo)). Check
+  Great Moon Hoax, Mike the Headless Chicken, the War of the Bucket, Dagen H, Acoustic Kitty, The Toledo War, Togo, Robert Smalls, the parachuting beavers, the warship disguised as an island, the Eggnog Riot, the Stone of Destiny Christmas heist, the Giant Penguin of Florida, the Berners Street hoax, Andrew Jackson's giant White House cheese, the Great Michigan Pizza Funeral, the Vasa warship, the bat bomb, the Great Stork Derby, the Gävle goat, the Erfurt latrine disaster, the Raising of Chicago, the Straw Hat Riot, the ice aircraft carrier (Project Habakkuk), the rainmaker of San Diego (Charles Hatfield), the bank mailed brick by brick (Vernal, Utah), the Mechanical Turk chess robot, "Wrong Way" Corrigan, the Bronx bus driver who drove to Florida (William Cimillo), Elisha Otis having his elevator rope cut). Check
   shorts/shorts_shelf.html too.
 
 ## When the user sends a historical YouTube Shorts script (their own process, follow exactly)

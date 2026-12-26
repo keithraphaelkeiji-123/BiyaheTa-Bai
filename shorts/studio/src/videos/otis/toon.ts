@@ -243,9 +243,9 @@ type MouthK = "dash" | "frown" | "smirk" | "smile" | "smileWide" | "grin" | "lau
 const FACE: Record<Expr, { eye: [EyeK, EyeK]; brow: [number, number]; mouth: MouthK }> = {
   neutral: { eye: ["lid", "lid"], brow: [0, -1], mouth: "dash" },
   stern: { eye: ["lid", "lid"], brow: [3, -2], mouth: "frown" },
-  grin: { eye: ["happy", "happy"], brow: [-3, -3], mouth: "grin" },
-  laugh: { eye: ["squeeze", "squeeze"], brow: [-4, -4], mouth: "laugh" },
-  whistle: { eye: ["dash", "dash"], brow: [-2, -4], mouth: "o" },
+  grin: { eye: ["dot", "dot"], brow: [-3, -3], mouth: "grin" },
+  laugh: { eye: ["happy", "happy"], brow: [-4, -4], mouth: "laugh" },
+  whistle: { eye: ["dot", "dot"], brow: [-2, -4], mouth: "o" },
   nervous: { eye: ["small", "small"], brow: [-3, 2], mouth: "wave" },
   shock: { eye: ["shock", "shock"], brow: [-7, -6], mouth: "O" },
   relief: { eye: ["happy", "happy"], brow: [-2, 1], mouth: "smileWide" },
@@ -271,26 +271,23 @@ const eyeKind = (k: EyeK, lid: number): EyeK =>
   lid >= 1 && k !== "happy" && k !== "squeeze" && k !== "spiral" ? "dash" : lid > 0 ? halfLid(k) : k;
 const lidOf = (b: boolean | number | undefined) => (b === true ? 1 : Number(b) || 0);
 
-const eye = (p: Pen, kind: EyeK, x: number, ey: number, u: number, side: number, look: number, skin: string) => {
-  const lx = x + look * 3 * u, lw = 3.8 * u;
-  switch (kind) {
-    case "dot": p.ell(lx, ey, 3.8 * u, 5.5 * u, INK, 0); break;
-    case "small": p.ell(lx, ey, 3 * u, 4.4 * u, INK, 0); break;
-    case "lid": p.ell(lx, ey - u, 7 * u, 6 * u, INK, 0, 0, 180); p.stroke([[x - 9 * u, ey - u], [x + 9 * u, ey - u]], lw); break;
-    case "slit": p.ell(lx, ey, 7 * u, 2.6 * u, INK, 0, 0, 180); p.stroke([[x - 9 * u, ey], [x + 9 * u, ey]], lw); break;
-    case "happy": p.arc(x, ey + 3 * u, 8 * u, 6 * u, 200, 340, lw); break;
-    case "dash": p.stroke([[x - 8.5 * u, ey], [x + 8.5 * u, ey]], lw); break;
-    case "squeeze": p.stroke([[x + 6 * u * side, ey - 5 * u], [x - 6 * u * side, ey], [x + 6 * u * side, ey + 5 * u]], lw); break;
-    case "shock": case "shockHalf":
-      p.ell(x, ey, 11 * u, 11 * u, WHITE, 2.6 * u); p.dot(lx - side * 1.5 * u, ey + 1.5 * u, 3 * u);
-      if (kind === "shockHalf") { p.ell(x, ey, 11 * u, 11 * u, skin, 0, 180, 360); p.stroke([[x - 11 * u, ey], [x + 11 * u, ey]], 2.6 * u); }
-      break;
-    default: {
-      const s: P2[] = [];
-      for (let t = 1; t < 15; t++) s.push([x + Math.cos(t * 0.9) * t * 0.55 * u, ey + Math.sin(t * 0.9) * t * 0.55 * u]);
-      p.stroke(s, 2.4 * u);
-    }
-  }
+/** the same eyes as Max (max.ts): a big white ball, a round pupil that looks about, lids that carry the mood.
+ *  tilt = brow slope (+ angry, - sad), k = width (profile .75), top = ball height (lower under a cap) */
+const eye = (p: Pen, kind: EyeK, x: number, ey: number, u: number, side: number, look: number, skin: string, tilt = 0, k = 1, top = 13.5) => {
+  const lw = 4 * u, shut = (y: number) => p.stroke([[x - 11 * u * k, y], [x + 11 * u * k, y]], lw);
+  if (kind === "happy") { p.arc(x, ey + 5 * u, 11 * u * k, 12 * u, 195, 345, lw); return; }
+  if (kind === "dash") { shut(ey + 2 * u); return; }
+  if (kind === "squeeze") { p.stroke([[x + 8 * u * side * k, ey - 7 * u], [x - 8 * u * side * k, ey], [x + 8 * u * side * k, ey + 7 * u]], lw); return; }
+  if (kind === "spiral") { const s: P2[] = []; for (let t = 1; t < 17; t++) s.push([x + Math.cos(t * 0.9) * t * 0.7 * u * k, ey + Math.sin(t * 0.9) * t * 0.7 * u]); p.stroke(s, 2.4 * u); return; }
+  const scared = kind === "shock" || kind === "shockHalf", g = scared ? 1.06 : 1, rx = 12 * u * k * g, ry = top * u * g;
+  const ball: P2[] = Array.from({ length: 40 }, (_, n) => [x + rx * Math.cos(n * Math.PI / 20), ey + ry * Math.sin(n * Math.PI / 20)]);
+  p.poly(ball, WHITE, 0);
+  p.clip(ball, () => p.dot(x + Math.max(-1.2, Math.min(1.2, look)) * 5.5 * u * k, ey + (tilt > 3 ? 2.5 : tilt < -5 ? 3.5 : 0) * u, (scared || kind === "small" ? 3 : 4.3) * u));
+  // upper lid height above the eye centre; the slope follows the brow
+  const lid = kind === "shockHalf" ? 0 : kind === "slit" ? -1.5 : kind === "lid" ? -7.5 : Math.abs(tilt) > 6 ? -6 : null;
+  if (lid !== null) { const t = Math.max(-6, Math.min(6, tilt * 0.7)) * u, inn = ey + lid * u + t, out = ey + lid * u - t, a: P2 = [x - rx - 2 * u, side < 0 ? out : inn], b: P2 = [x + rx + 2 * u, side < 0 ? inn : out];
+    p.clip(ball, () => { p.poly([[a[0], ey - 30 * u], [b[0], ey - 30 * u], b, a], skin, 0); p.stroke([a, b], 3.1 * u); }); }
+  p.poly(ball, null, 2.4 * u);
 };
 
 /** open "D" mouth with a white teeth band (+ tongue) */
@@ -327,14 +324,14 @@ const mouth = (p: Pen, kind: MouthK, mx: number, my: number, u: number, k = 1) =
 const faceFront = (p: Pen, cx: number, cy: number, W: number, expr: Expr, facing: number, look: number, lid: number, brim: boolean,
   skin: string, moustache?: string, stout = false, brows = true) => {
   const u = W / 100, F = FACE[expr], fx = cx + 7 * u * facing;
-  const ex = (F.eye[0] === "shock" ? 12 : 13) * u, ey = cy;
+  const ex = 14.5 * u, ey = cy - (brim ? 1 : 4) * u, tilt = F.brow[0] - F.brow[1];
   for (const side of [-1, 1]) {
     const x = fx + side * ex;
     const kind = eyeKind(F.eye[(facing ? side === facing : side > 0) ? 1 : 0], lid);
-    eye(p, kind, x, ey, u, side, look, skin);
+    eye(p, kind, x, ey, u, side, look, skin, tilt, 1, brim ? 11.5 : 13.5);
     const [dI, dO] = F.brow, by = ey - (brim ? 14 : 20) * u;
     if (!brows) continue; // a cap or a fringe sits where they would be
-    if (brim && (kind === "shock" || kind === "shockHalf")) continue; // they would land on the hat
+    if (brim) continue; // they would land on the hat: the lids carry the mood
     if (kind === "shock" || kind === "shockHalf") p.arc(x, by - 6 * u, 9 * u, 3 * u, 200, 340, 4 * u);
     else taper(p, [x - side * 8.5 * u, by + dI * u], [x + side * 8.5 * u, by + dO * u], 5 * u, 2.5 * u);
   }
@@ -357,7 +354,7 @@ const tears = (p: Pen, fx: number, ey: number, ex: number, u: number, n: number)
 const faceSide = (p: Pen, hx: number, hy: number, W: number, expr: Expr, lid: number, brim: boolean, skin: string, moustache?: string, stout = false) => {
   const u = W / 100, F = FACE[expr], ex = hx + 27 * u, ey = hy;
   const kind = eyeKind(F.eye[1], lid);
-  eye(p, kind, ex, ey, u, 1, 0.6, skin);
+  eye(p, kind, ex, ey - 2 * u, u, 1, 0.6, skin, F.brow[0] - F.brow[1], 0.75, brim ? 11.5 : 13.5);
   const by = ey - (brim ? 17 : 20) * u, [dI, dO] = F.brow;
   if (kind === "shock" || kind === "shockHalf") p.arc(ex, by - 6 * u, 9 * u, 3 * u, 200, 340, 4 * u);
   else taper(p, [ex + 8 * u, by + dI * u], [ex - 7 * u, by - u + dO * u], 5 * u, 2.5 * u);
