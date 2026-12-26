@@ -945,7 +945,7 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
 };
 
 export type SideOpts = {
-  phase?: number; expr?: Expr; mode?: "march" | "stand" | "swing" | "push" | "kick"; blink?: boolean | number; stomp?: number; pose?: number;
+  phase?: number; expr?: Expr; mode?: "march" | "stand" | "swing" | "push" | "kick"; /** the near arm is drawn by the caller */ noNear?: boolean; blink?: boolean | number; stomp?: number; pose?: number;
   /** step length as a multiple of 0.8 m (370 units): matches 1.6 m/s at 2 steps/s; scale by the view's foreshortening */
   stride?: number; light?: number; seed?: number;
   /** push mode: where the hands land at pose 1, in final canvas units (e.g. the swing kid's back) */
@@ -1016,7 +1016,7 @@ export const bodySide = (p: Pen, o: Outfit, opts: SideOpts) => {
   for (const L of legs) {
     const knee = mode === "swing" ? ([300 + l1 * 0.98 + (L.near ? 0 : -6 * u), hipY + 6 * u] as P2) : ik(hip, L.ank, l1, l2);
     const hp0: P2 = [300 + (L.near ? 0 : -5 * u), hipY];
-    p.stroke([hp0, knee, L.ank], 5.8 * u, L.near ? nearCol : farCol);
+    leg2(p, [hp0, knee, L.ank], 9 * u, L.near ? o.pants : mul(o.pants, SH_CLOTH));
     const c = Math.cos(L.pitch), s = Math.sin(L.pitch);
     if (o.iron) { ironSide(p, L.ank, u, L.pitch, L.near); continue; }
     footStroke(p, [L.ank[0] - 3 * u * c, L.ank[1] - 3 * u * s], [L.ank[0] + 13 * u * c, L.ank[1] + 13 * u * s + 0.5 * u],
@@ -1050,7 +1050,7 @@ export const bodySide = (p: Pen, o: Outfit, opts: SideOpts) => {
     far = [S, [(S[0] + hN[0]) / 2 - 4 * u, (S[1] + hN[1]) / 2 - 0.02 * HH], [hN[0] - 6 * u, hN[1] - 0.08 * HH]];
   } else if (rifle) { near = [S, [S[0] - 4 * u, S[1] + 0.42 * HH], B0]; far = mode === "march" ? swingArm(rad(30) * nearFwd) : swingArm(0); }
   else { near = swingArm(rad(-30) * nearFwd * (mode === "kick" ? 1.6 : 1)); far = mode === "march" || mode === "kick" ? swingArm(rad(30) * nearFwd * (mode === "kick" ? -1.6 : 1)) : null; }
-  if (far) { p.stroke(curve(far[0], far[1], far[2]), 5.2 * u, farArm); p.dot(far[2][0], far[2][1], 5.5 * u); }
+  if (far) { p.stroke(far, 15 * u); p.stroke(far, 8.6 * u, farArm); fist(p, far[2][0], far[2][1], u, skin); }
   p.gradFill(tp, o.jacket, mul(o.jacket, SH_CLOTH), light);
   p.clip(tp, () => {
     if (o.belt) p.band([[tcx - 0.82 * T.a, torsoBot - 0.15 * HH], [tcx + 0.82 * T.a, torsoBot - 0.15 * HH]], o.belt!, 5.5 * u, 1.8 * u);
@@ -1065,7 +1065,7 @@ export const bodySide = (p: Pen, o: Outfit, opts: SideOpts) => {
     p.band([B0, B1], "#7a4b2a", 5 * u, 1.5 * u, "round");
     p.band([lerp2(B0, B1, 0.6), B1], "#8d949c", 2.4 * u, 1.2 * u, "round");
   }
-  { const c = curve(near[0], near[1], near[2]); p.stroke(c, 15 * u); p.stroke(c, 8.6 * u, o.jacket); fist(p, near[2][0], near[2][1], u, skin); }
+  if (!opts.noNear) { p.stroke(near, 15 * u); p.stroke(near, 8.6 * u, o.jacket); fist(p, near[2][0], near[2][1], u, skin); }
   // ---- head ----
   const hx = 300 + 4 * u;
   hatBehind(p, o, H, hx, hc, light, thick, ow, true);
