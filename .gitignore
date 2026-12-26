@@ -23,3 +23,5 @@ shorts/*/audio/stems/
 shorts/**/*_candidate.mp4
 
 shorts/busman/audio/mix.wav
+shorts/cayley/audio/mix.wav
+shorts/cayley/voice/*.wav
