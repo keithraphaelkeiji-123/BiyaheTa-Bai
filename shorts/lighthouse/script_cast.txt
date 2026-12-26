@@ -1,0 +1,19 @@
+N|For forty years, Ada kept every ship away from Grey Rock.
+N|Tonight, she has to bring one in.
+N|It's her last night. Tomorrow, a machine takes over the light, and the keeper goes home.
+ADA|One more night, old girl. Then we both get some rest.
+N|At midnight, the storm hits.
+N|Out in the dark, a red flare. A ship, driven straight at the rocks.
+ADA|Turn away! Turn!
+N|But the wind won't let it turn. There's only one way through: the Needle, a gap in the reef barely wider than the ship.
+N|Then a gust smashes the lantern glass, and the great lamp dies.
+ADA|Not tonight. Not tonight!
+N|She grabs her old hand lantern and runs down to the end of the Needle.
+ADA|Here! Follow me! Follow the light!
+N|The ship swings round. Rock on the left. Rock on the right.
+N|The hull scrapes. Groans. And slips into the calm water of the cove.
+N|At dawn, the captain rows ashore. Grey beard. Shaking hands.
+CAP|Forty years ago, you pulled a drowning boy out of this water.
+ADA|Tommy?
+CAP|They said your light was going out. So I came to take you home.
+N|For forty years, Ada guided ships home. This time, one came for her.

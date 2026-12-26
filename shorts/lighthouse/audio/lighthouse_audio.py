@@ -1,0 +1,548 @@
+# Sound for "The Lighthouse Keeper's Last Night": a quiet harp-and-strings theme for the keeper, a driving storm ostinato, the
+# lamp dying into silence, a horn theme as she runs with the lantern, a calm major resolve in the cove, a music-box dawn.
+import sys, os, wave, re
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import numpy as np
+from dsp import SR, ns, rng, pan, place, dbg, lp, hp, bp, colored, smooth_noise, integrated, norm_to, read_wav, make_ir, convolve_st
+import sfx_gen as G
+import instruments as I
+
+FPS, TOTAL = 30, 2130
+DUR = TOTAL / FPS
+N = ns(DUR)
+F = I.m2f
+cues = []
+r = rng(1953)
+mus = np.zeros((2, N))
+# word times straight from the picture's story.ts, so sound and picture share one clock
+_st = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../studio/src/videos/lighthouse/story.ts")).read()
+for line in _st.splitlines():
+    if line.startswith("export const T_"):
+        for k, v in re.findall(r"(T_[A-Z0-9]+) = ([0-9.]+)", line): globals()[k] = float(v)
+SHOT_A = [int(a) for a in re.findall(r"\{ id: \d+, a: (\d+),", _st)] + [TOTAL]
+STRIKES = [float(x) for x in re.search(r"STRIKES = \[([^\]]+)\]", _st).group(1).split(",")]
+S = [a / FPS for a in SHOT_A]
+def note(x, t, p=0.0, g=1.0): place(mus, pan(x, p) if x.ndim == 1 else x, t, g)
+def sec(name, a, b): cues.append(f"| music | {name} | {a:.2f}-{b:.2f} s |")
+CH = {"C": [36, 52, 55, 60], "F": [41, 53, 57, 60], "G7": [43, 50, 53, 59], "Am": [45, 52, 57, 60], "Dm": [38, 50, 53, 57], "A7": [45, 49, 52, 55], "Gm": [43, 50, 55, 58], "Bb": [46, 50, 53, 58], "E7": [40, 50, 56, 59]}
+def oompah(t0, t1, seq, vel=0.5, bpm=112, tune=None, snare=False, base=0):
+    B = 60 / bpm; t, k = t0, 0
+    while t < t1 - 0.05:
+        c = CH[seq[(k // 4) % len(seq)]]
+        if k % 2 == 0: note(I.brass(F(c[0] + base - (0 if k % 4 == 0 else -7)), B * 0.42, vel * 0.8, r, kind="tuba"), t, -0.1)
+        else: note(sum(I.pluck(F(m + base), vel * 0.22, r, dur=0.22, bright=0.6) for m in c[1:]), t, 0.25)
+        if tune is not None:
+            m = tune[k % len(tune)] + base
+            note(I.brass(F(m - 12), B / 2 * 0.8, vel * 0.4, r, kind="horn"), t, 0.1)
+            note(I.fife(F(tune[(k + 1) % len(tune)] + base), B / 2 * 0.8, vel * 0.2, r), t + B / 2, 0.1)
+        if snare: note(I.snare(vel * (0.3 if k % 2 else 0.18), r, dur=0.14, tune=0.9, snappy=0.6), t, -0.05)
+        k += 1; t += B
+SPY = [50, 0, 53, 0, 57, 0, 58, 57, 0, 53, 0, 52, 50, 0, 0, 0]
+def stab(t, ms, vel=0.8, kind="stab"):
+    for m in ms: note(I.brass(F(m), 0.45, vel, r, kind=kind), t, 0.1 * (m % 3 - 1))
+def wah(t, m0=58, g=0.6):
+    for k, (m, d) in enumerate([(m0, 0.25), (m0 - 1, 0.25), (m0 - 2, 0.25), (m0 - 3, 0.8)]): note(I.brass(F(m - 12), d, g, r, kind="horn", fall=(-2.0 if k == 3 else 0.0)), t + k * 0.25, 0.0)
+def fanfare(t, root=58, g=0.6):
+    for k, m in enumerate([root, root + 4, root + 7, root + 12]): note(I.brass(F(m - 12), 0.15 if k < 3 else 0.9, g, r, kind="horn"), t + 0.12 * k, 0.1)
+# ---------------------------------------------------------------- SFX
+sfx = np.zeros((2, N))
+def fx(x, t, p=0.0, g=1.0, name=None):
+    place(sfx, pan(x, p) if x.ndim == 1 else x, t, g)
+    if name: cues.append(f"| sfx | {name} | {t:.2f} s |")
+def bed(x, t0, t1, g=1.0, fade=0.3, name=None):
+    x = x if x.ndim == 2 else pan(x, 0.0)
+    n = min(x.shape[1], ns(t1 - t0)); y = x[:, :n].copy(); k = ns(fade)
+    y[:, :k] *= np.linspace(0, 1, k)[None]; y[:, -k:] *= np.linspace(1, 0, k)[None]
+    place(sfx, y, t0, g)
+    if name: cues.append(f"| sfx | {name} | {t0:.2f}-{t1:.2f} s |")
+def murmur(t0, t1, g=0.3, voices=6):
+    for k in range(voices): bed(G.babble(t1 - t0 + 0.4, r, float(r.uniform(100, 220)), float(r.uniform(0.9, 1.15))), t0, t1, g * float(r.uniform(0.6, 1.0)), fade=0.5)
+def feet(t0, t1, rate=2.0, g=0.35, spread=0.0):
+    t = t0
+    while t < t1: fx(G.stroll_step(r, 0.6), t + float(r.uniform(-spread, spread)), float(r.uniform(-0.4, 0.4)), g); t += 1 / rate
+def gulp():
+    n = ns(0.35); tt = np.arange(n) / SR; f = 520 - 380 * (tt / 0.35) ** 0.7
+    return (np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-tt / 0.12) + lp(colored(n, r, -0.5), 600) * np.exp(-tt / 0.05) * 0.5) * 0.7
+def growl_snd(d=1.0):
+    n = ns(d); tt = np.arange(n) / SR; f = 70 + 25 * np.sin(2 * np.pi * 3.1 * tt) + 15 * smooth_noise(n, r, 8)
+    x = np.sign(np.sin(2 * np.pi * np.cumsum(f) / SR)) * 0.4 + lp(colored(n, r, -0.6), 300)
+    return lp(x, 700) * np.sin(np.pi * tt / d) ** 0.6 * (0.6 + 0.4 * smooth_noise(n, r, 6)) * 0.7
+def crackle(d):
+    out = np.zeros(ns(d))
+    for k in range(int(d * 9)):
+        i = int(r.uniform(0, len(out) - 400)); m = ns(0.01); tt = np.arange(m) / SR
+        out[i:i + m] += hp(colored(m, r, 0.2), 1500) * np.exp(-tt / 0.002) * float(r.uniform(0.2, 1.0))
+    return out + lp(colored(len(out), r, -0.8), 400) * 0.2
+def stamp():
+    n = ns(0.3); tt = np.arange(n) / SR
+    return (lp(colored(n, r, -0.4), 1200) * np.exp(-tt / 0.03) + np.sin(2 * np.pi * 140 * tt) * np.exp(-tt / 0.06)) * 1.0
+def paper(d=0.35):
+    n = ns(d); tt = np.arange(n) / SR
+    return bp(colored(n, r, 0.2), 1500, 7000) * np.sin(np.pi * tt / d) * (0.5 + 0.5 * np.abs(smooth_noise(n, r, 40))) * 0.6
+def tick(hi):
+    n = ns(0.05); tt = np.arange(n) / SR
+    return bp(colored(n, r, 0), 2500 if hi else 1800, 7000) * np.exp(-tt / 0.006) * 0.8
+def pop_snd():
+    n = ns(0.15); tt = np.arange(n) / SR
+    return (np.sin(2 * np.pi * (900 - 2000 * tt) * tt) * np.exp(-tt / 0.03) + hp(colored(n, r, 0), 800) * np.exp(-tt / 0.01)) * 0.8
+def ding(f=1800):
+    n = ns(0.8); tt = np.arange(n) / SR
+    return (np.sin(2 * np.pi * f * tt) + 0.4 * np.sin(2 * np.pi * f * 2.76 * tt)) * np.exp(-tt / 0.25) * 0.5
+def laughs(t, n=5, g=0.2):
+    for k in range(n): fx(G.hurrah(r, 1.0 + 0.1 * k, 1.05), t + 0.08 * k, -0.4 + 0.2 * k, g)
+
+def crackle(d, rate=12):
+    out = np.zeros(ns(d))
+    for k in range(int(d * rate)):
+        i = int(r.uniform(0, len(out) - 400)); m = ns(0.01); tt = np.arange(m) / SR
+        out[i:i + m] += hp(colored(m, r, 0.2), 1500) * np.exp(-tt / 0.002) * float(r.uniform(0.2, 1.0))
+    return out + lp(colored(len(out), r, -0.8), 400) * 0.35
+def roar(d):
+    n = ns(d); return lp(colored(n, r, -1.1), 500) * (0.7 + 0.3 * smooth_noise(n, r, 2)) * 0.8
+def sneeze():
+    n = ns(0.6); tt = np.arange(n) / SR
+    ah = bp(colored(n, r, 0), 500, 2500) * np.clip(tt / 0.3, 0, 1) * (tt < 0.3) * 0.4
+    choo = bp(colored(n, r, 0.3), 800, 6000) * np.exp(-np.maximum(0, tt - 0.32) / 0.08) * (tt >= 0.32) * 1.2
+    return ah + choo
+def hoof():
+    n = ns(0.08); tt = np.arange(n) / SR
+    return (bp(colored(n, r, 0), 800, 3000) * np.exp(-tt / 0.01) + np.sin(2 * np.pi * 300 * tt) * np.exp(-tt / 0.015)) * 0.7
+def bell():
+    n = ns(1.2); tt = np.arange(n) / SR
+    return sum(np.sin(2 * np.pi * f * tt) * np.exp(-tt / d) * a for f, d, a in [(880, 0.6, 0.5), (1980, 0.3, 0.25), (2640, 0.2, 0.2)]) * 0.6
+def clack():
+    n = ns(0.12); tt = np.arange(n) / SR
+    return (bp(colored(n, r, 0), 1000, 5000) * np.exp(-tt / 0.012) + np.sin(2 * np.pi * 600 * tt) * np.exp(-tt / 0.02)) * 0.8
+def cluck(f0=620):
+    n = ns(0.13); tt = np.arange(n) / SR; f = f0 * (1.25 - 0.45 * tt / 0.13)
+    x = np.sign(np.sin(2 * np.pi * np.cumsum(f) / SR)) * 0.5 + bp(colored(n, r, 0), 600, 3000) * 0.4
+    return bp(x, 500, 3200) * np.exp(-tt / 0.045) * 0.8
+def gurgle(d=0.5):
+    return G.bubbles(d, r, 40, f_lo=200, f_hi=900) * 0.8
+def cough():
+    n = ns(0.28); tt = np.arange(n) / SR
+    return (bp(colored(n, r, 0.1), 300, 2500) * np.exp(-tt / 0.06) + np.sin(2 * np.pi * 180 * tt) * np.exp(-tt / 0.04) * 0.4) * 0.9
+def flashpop():
+    n = ns(0.5); tt = np.arange(n) / SR
+    return (hp(colored(n, r, 0.2), 2000) * np.exp(-tt / 0.02) + np.sin(2 * np.pi * (3000 + 2500 * tt) * tt) * np.exp(-tt / 0.15) * 0.2) * 0.8
+def tap():
+    n = ns(0.05); tt = np.arange(n) / SR
+    return bp(colored(n, r, 0), 1500, 6000) * np.exp(-tt / 0.008) * 0.6
+def drip():
+    n = ns(0.15); tt = np.arange(n) / SR; f = 900 + 1400 * tt / 0.15
+    return np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-tt / 0.04) * 0.5
+def engine(d, f0=48.0, f1=None, g=1.0):
+    n = ns(d); tt = np.arange(n) / SR; f = np.linspace(f0, f1 or f0, n) * (1 + 0.03 * smooth_noise(n, r, 3))
+    ph = 2 * np.pi * np.cumsum(f) / SR
+    x = (np.mod(ph / (2 * np.pi), 1.0) - 0.5) * 0.8 + 0.3 * np.sin(2 * ph) + lp(colored(n, r, -0.5), 400) * 0.3
+    return lp(x, 900) * (0.85 + 0.15 * np.sin(4 * ph)) * g
+def passby(t, d=2.2, p0=-0.8, p1=0.8, g=0.5, f=55.0):
+    n = ns(d); tt = np.arange(n) / SR; env = np.exp(-((tt - d / 2) / (d / 3.2)) ** 2)
+    x = engine(d, f * 1.08, f * 0.92) * env
+    st = np.vstack([x * (0.5 - 0.5 * np.linspace(p0, p1, n)), x * (0.5 + 0.5 * np.linspace(p0, p1, n))])
+    place(sfx, st, t, g)
+def horn(d=0.35, f=420.0):
+    n = ns(d); tt = np.arange(n) / SR
+    x = np.sign(np.sin(2 * np.pi * f * tt)) * 0.5 + np.sign(np.sin(2 * np.pi * f * 1.26 * tt)) * 0.5
+    return bp(x, 300, 2400) * np.clip(tt / 0.01, 0, 1) * np.clip((d - tt) / 0.03, 0, 1) * 0.6
+def screech(d=0.7):
+    n = ns(d); tt = np.arange(n) / SR; f = 1900 - 500 * tt / d
+    x = np.sin(2 * np.pi * np.cumsum(f) / SR) * (0.6 + 0.4 * smooth_noise(n, r, 30)) + bp(colored(n, r, 0.1), 1200, 4000) * 0.6
+    return x * np.sin(np.pi * tt / d) ** 0.4 * 0.5
+def traffic(t0, t1, g=0.3, every=1.1, f=55.0):
+    t = t0
+    while t < t1 - 1.0: passby(t, 2.2, float(r.uniform(-0.9, -0.3)), float(r.uniform(0.3, 0.9)), g * float(r.uniform(0.6, 1.0)), f * float(r.uniform(0.9, 1.15))); t += every * float(r.uniform(0.7, 1.3))
+def meow(d=0.6, f0=520.0, up=1.25, g=1.0):
+    """a cartoon meow: a voiced glide up then down through an 'ee-ow' formant sweep"""
+    n = ns(d); tt = np.arange(n) / SR; u = tt / d
+    f = f0 * (1 + (up - 1) * np.sin(np.pi * np.clip(u * 1.3, 0, 1)) ) * (1 - 0.25 * u)
+    ph = 2 * np.pi * np.cumsum(f) / SR
+    x = sum(np.sin(k * ph) / k ** 1.2 for k in range(1, 9))
+    fc = 2600 - 1800 * u
+    y = bp(x, 400, 3500) * 0.5 + bp(x * (0.5 + 0.5 * np.sin(2 * np.pi * fc / 6000)), 900, 2400) * 0.5
+    return y * np.sin(np.pi * u) ** 0.5 * g * 0.6
+def boing(d=0.6):
+    n = ns(d); tt = np.arange(n) / SR; f = 180 + 120 * np.sin(2 * np.pi * 9 * tt) * np.exp(-tt / 0.2)
+    return np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-tt / 0.25) * 0.7
+def thud():
+    n = ns(0.4); tt = np.arange(n) / SR
+    return (np.sin(2 * np.pi * (90 - 50 * tt) * tt) * np.exp(-tt / 0.08) + lp(colored(n, r, -0.6), 900) * np.exp(-tt / 0.04)) * 1.0
+def beep(f=1400, d=0.12):
+    n = ns(d); tt = np.arange(n) / SR
+    return np.sign(np.sin(2 * np.pi * f * tt)) * 0.25 * np.clip((d - tt) / 0.01, 0, 1)
+def slide(d=0.6):
+    n = ns(d); tt = np.arange(n) / SR
+    return (bp(colored(n, r, -0.2), 300, 2500) * (0.6 + 0.4 * smooth_noise(n, r, 25)) * np.sin(np.pi * tt / d) ** 0.5 + 0) * 0.6
+def scrape(d):
+    n = ns(d); tt = np.arange(n) / SR
+    return bp(colored(n, r, -0.3), 200, 1800) * (0.5 + 0.5 * np.abs(smooth_noise(n, r, 12))) * 0.7
+def register():
+    n = ns(0.9); tt = np.arange(n) / SR
+    return (np.sin(2 * np.pi * 2600 * tt) + 0.5 * np.sin(2 * np.pi * 3900 * tt)) * np.exp(-tt / 0.3) * 0.4
+def paws(t0, t1, rate=4.0, g=0.25):
+    t = t0
+    while t < t1: fx(tap(), t, float(r.uniform(-0.2, 0.2)), g); t += 1 / rate
+def plop(g=0.5):
+    n = ns(0.18); tt = np.arange(n) / SR
+    return lp(colored(n, r, -0.4), 900) * np.exp(-tt / 0.04) * g + np.sin(2 * np.pi * (220 - 400 * tt) * tt) * np.exp(-tt / 0.05) * g * 0.6
+def splats(t0, t1, every, g=0.3):
+    t = t0
+    while t < t1: fx(plop(g * float(r.uniform(0.6, 1.0))), t, float(r.uniform(-0.6, 0.6)), 0.5); t += every * float(r.uniform(0.6, 1.4))
+def flaps(t0, t1, every=0.4, g=0.3, p=0.0):
+    t = t0
+    while t < t1: fx(G.whoosh(0.18, r, 0.3, 300, 1400), t, p, g); t += every
+
+# ---- new sound makers ----
+def boom_snd(d=2.2):
+    n = ns(d); tt = np.arange(n) / SR
+    low = np.sin(2 * np.pi * np.cumsum(55 * np.exp(-tt / 0.5) + 28) / SR) * np.exp(-tt / 0.7)
+    nz = lp(colored(n, r, -0.4), 1800) * np.exp(-tt / 0.9) * 1.2
+    return (low + nz) * 0.9
+def mg(d=0.7, rate=17):
+    n = ns(d); x = np.zeros(n); k = ns(0.03); tt = np.arange(k) / SR
+    for i in range(int(d * rate)):
+        a = ns(i / rate); seg = bp(colored(k, r, 0.0), 400, 5000) * np.exp(-tt / 0.008)
+        x[a:a + k] += seg[: max(0, min(k, n - a))]
+    return x * 0.8
+def chug(t0, t1, rate=4.0, g=0.3):
+    t = t0
+    while t < t1:
+        n = ns(0.16); tt = np.arange(n) / SR; fx(bp(colored(n, r, 0.0), 300, 3000) * np.exp(-tt / 0.06), t, -0.2, g); t += 1 / rate
+def plane_pass(t, d=2.6, p0=-0.9, p1=0.9, g=0.6, f=95.0):
+    passby(t, d, p0, p1, g, f); passby(t + 0.05, d, p0, p1, g * 0.7, f * 1.33)
+def whistle_fall(d=0.9, f0=2200, f1=700):
+    n = ns(d); tt = np.arange(n) / SR; f = np.linspace(f0, f1, n)
+    return np.sin(2 * np.pi * np.cumsum(f) / SR) * np.sin(np.pi * tt / d) * 0.25
+def pressclunk():
+    n = ns(0.3); tt = np.arange(n) / SR
+    return (np.sin(2 * np.pi * 90 * tt) * np.exp(-tt / 0.06) + bp(colored(n, r, 0.0), 800, 4000) * np.exp(-tt / 0.02)) * 0.7
+def bark(f0=520.0):
+    n = ns(0.22); tt = np.arange(n) / SR; f = f0 * (1.2 - 0.5 * tt / 0.22)
+    x = np.sin(2 * np.pi * np.cumsum(f) / SR) + 0.5 * np.sign(np.sin(2 * np.pi * np.cumsum(f) / SR * 2))
+    return bp(x * np.exp(-tt / 0.07) + 0.3 * colored(n, r, 0.0) * np.exp(-tt / 0.05), 300, 3000) * 0.6
+def snore(d=1.6):
+    n = ns(d); tt = np.arange(n) / SR; env = np.clip(np.sin(np.pi * tt / d), 0, 1) ** 2
+    return lp(colored(n, r, -1.0), 400) * env * (0.6 + 0.4 * np.sin(2 * np.pi * 38 * tt)) * 0.8
+def shot():
+    n = ns(0.5); tt = np.arange(n) / SR
+    return (hp(colored(n, r, 0.0), 400) * np.exp(-tt / 0.03) + np.sin(2 * np.pi * 70 * tt) * np.exp(-tt / 0.08)) * 0.9
+def crunch():
+    n = ns(0.2); tt = np.arange(n) / SR
+    return bp(colored(n, r, 0.0), 1500, 6000) * (np.exp(-tt / 0.04) + 0.5 * np.exp(-((tt - 0.07) / 0.02) ** 2)) * 0.7
+def crowd(t0, t1, g=0.4):
+    bed(bp(colored(ns(t1 - t0), r, -0.5), 300, 2500) * 0.6, t0, t1, g)
+def coo(g=0.5, f0=380.0):
+    n = ns(0.5); tt = np.arange(n) / SR; f = f0 * (1 + 0.25 * np.sin(2 * np.pi * 3 * tt)) * (1 - 0.15 * tt)
+    x = np.sin(2 * np.pi * np.cumsum(f) / SR) * (0.6 + 0.4 * np.sin(2 * np.pi * 18 * tt))
+    return lp(x, 900) * np.sin(np.pi * tt / 0.5) ** 2 * g
+def pecks(t0, t1, rate=3.0, g=0.35, p=0.0):
+    t = t0
+    while t < t1: fx(tap(), t, p, g); t += 1 / rate
+def sea(t0, t1, g=0.35):
+    bed(lp(colored(ns(t1 - t0), r, -1.0), 700) * 0.7, t0, t1, g, name="sea wash")
+def gull(f0=1500.0, g=0.5):
+    """a herring-gull 'kyow': a harsh voiced glide down"""
+    d = float(r.uniform(0.25, 0.4)); n = ns(d); tt = np.arange(n) / SR; f = f0 * (1.15 - 0.45 * tt / d)
+    ph = 2 * np.pi * np.cumsum(f) / SR
+    x = sum(np.sin(k * ph) / k for k in range(1, 7)) + 0.3 * bp(colored(n, r, 0.1), 1500, 5000)
+    return bp(x, 900, 5000) * np.sin(np.pi * tt / d) ** 0.5 * g * 0.6
+def gulls(t0, t1, every=1.2, g=0.35):
+    t = t0 + float(r.uniform(0, every))
+    while t < t1 - 0.4:
+        for k in range(int(r.integers(1, 4))): fx(gull(float(r.uniform(1200, 1800))), t + 0.32 * k, float(r.uniform(-0.7, 0.7)), g)
+        t += every * float(r.uniform(0.6, 1.5))
+def surf(t0, t1, g=0.35):
+    n = ns(t1 - t0); tt = np.arange(n) / SR
+    x = lp(colored(n, r, -0.8), 1400) * (0.45 + 0.55 * np.clip(np.sin(2 * np.pi * tt / 5.5) * 0.5 + 0.5, 0, 1) ** 2)
+    bed(x * 0.8, t0, t1, g, name="surf")
+def buzz(d):
+    n = ns(d); tt = np.arange(n) / SR; f = 210 + 40 * smooth_noise(n, r, 3)
+    return bp(np.sign(np.sin(2 * np.pi * np.cumsum(f) / SR)), 200, 3000) * (0.5 + 0.5 * smooth_noise(n, r, 2) ** 2) * 0.15
+def ring(d=1.2):
+    n = ns(d); tt = np.arange(n) / SR; on = (np.mod(tt, 0.6) < 0.4)
+    return (np.sin(2 * np.pi * 1300 * tt) + np.sin(2 * np.pi * 1600 * tt)) * on * (0.5 + 0.5 * np.sign(np.sin(2 * np.pi * 22 * tt))) * 0.15
+def mega_boom():
+    x = boom_snd(4.0); n = ns(4.0); tt = np.arange(n) / SR
+    crack = hp(colored(n, r, 0.0), 500) * np.exp(-tt / 0.05) * 1.2
+    sub = np.sin(2 * np.pi * np.cumsum(38 * np.exp(-tt / 1.2) + 22) / SR) * np.exp(-tt / 1.3) * 1.2
+    return (x + crack + sub) * 0.9
+def scream(t, n=6, g=0.25):
+    for k in range(n): fx(G.whoa(r), t + 0.1 * k, -0.6 + 0.24 * k, g)
+def glass():
+    n = ns(0.6); tt = np.arange(n) / SR; out = np.zeros(n)
+    for k in range(14):
+        i = int(r.uniform(0, n * 0.6)); m = ns(0.08); u = np.arange(m) / SR; m = min(m, n - i)
+        out[i:i + m] += (np.sin(2 * np.pi * float(r.uniform(2500, 6000)) * u) * np.exp(-u / 0.02))[:m] * float(r.uniform(0.2, 0.6))
+    return out + hp(colored(n, r, 0.2), 2500) * np.exp(-tt / 0.1) * 0.5
+
+def squeak(d=0.25, f0=900.0):
+    n = ns(d); tt = np.arange(n) / SR; f = f0 * (1 + 0.6 * np.sin(np.pi * tt / d))
+    return np.sin(2 * np.pi * np.cumsum(f) / SR) * np.sin(np.pi * tt / d) * 0.35
+def hiss(d=0.8):
+    n = ns(d); tt = np.arange(n) / SR
+    return hp(colored(n, r, 0.3), 2500) * np.sin(np.pi * tt / d) ** 0.5 * 0.5
+def static(d):
+    n = ns(d); return bp(colored(n, r, 0.2), 1200, 5000) * (0.4 + 0.6 * np.abs(smooth_noise(n, r, 25))) * 0.3
+def slide_whistle(d=1.0, f0=1500.0, f1=300.0):
+    n = ns(d); tt = np.arange(n) / SR; f = np.geomspace(f0, f1, n)
+    return np.sin(2 * np.pi * np.cumsum(f) / SR) * np.sin(np.pi * tt / d) ** 0.4 * 0.35
+def bikebell():
+    n = ns(0.8); tt = np.arange(n) / SR
+    return sum(np.sin(2 * np.pi * f * tt) * np.exp(-tt / 0.25) * a for f, a in [(2400, 0.5), (3300, 0.3)]) * 0.5
+def clink():
+    n = ns(0.4); tt = np.arange(n) / SR
+    return (np.sin(2 * np.pi * 3200 * tt) + 0.5 * np.sin(2 * np.pi * 4700 * tt)) * np.exp(-tt / 0.08) * 0.4
+def paddle():
+    return plop(0.4)
+def bong():
+    n = ns(1.4); tt = np.arange(n) / SR
+    return (sum(np.sin(2 * np.pi * f * tt) * np.exp(-tt / d) * a for f, d, a in [(310, 0.7, 0.6), (742, 0.4, 0.4), (1190, 0.25, 0.3), (1810, 0.12, 0.2)]) + hp(colored(n, r, 0.2), 1500) * np.exp(-tt / 0.03)) * 0.9
+def quill(d):
+    n = ns(d); tt = np.arange(n) / SR
+    return bp(colored(n, r, 0.3), 2500, 8000) * (0.4 + 0.6 * np.abs(np.sin(2 * np.pi * 3.2 * tt))) * 0.3
+
+WHIPS = [a for a in SHOT_A[1:-1] if a not in (1260, 1620)]
+for f in WHIPS: fx(G.whoosh(0.3, r, 0.4, 400, 3200), f / FPS - 0.12, 0.0, 0.45)
+cues.append("| sfx | whip whooshes | " + ", ".join(f"{f / FPS:.2f}" for f in WHIPS) + " s |")
+def lamp_hum(d):
+    n = ns(d); tt = np.arange(n) / SR
+    return (np.sin(2 * np.pi * 100 * tt) * 0.3 + np.sin(2 * np.pi * 200 * tt) * 0.12) * 0.25 + lp(colored(n, r, -1.0), 400) * 0.1
+def room_tone(t0, t1, g=0.2): bed(lp(colored(ns(t1 - t0 + 0.3), r, -1.0), 500) * 0.3, t0, t1, g)
+def clock(t0, t1, g=0.3):
+    t, k = t0, 0
+    while t < t1: fx(tick(k % 2 == 0), t, 0.3, g); t += 0.5; k += 1
+def shutter():
+    n = ns(0.12); tt = np.arange(n) / SR
+    return (bp(colored(n, r, 0.1), 2000, 7000) * (np.exp(-tt / 0.008) + 0.7 * np.exp(-((tt - 0.06) / 0.006) ** 2))) * 0.6
+def tiptoe(t0, t1, rate=2.2, g=0.25):
+    t = t0
+    while t < t1: fx(tap(), t, float(r.uniform(-0.2, 0.2)), g); fx(G.creak(0.2, r), t + 0.05, 0.0, g * 0.25); t += 1 / rate
+def street(t0, t1, g=0.22, birds=True):
+    bed(G.breeze(t1 - t0 + 0.3, r, 0.3), t0, t1, g); murmur(t0, t1, g * 0.8, 3)
+    if birds: bed(G.bird_chirps(t1 - t0 + 0.3, r, 0.4), t0, t1, g * 0.7)
+def steam(d=1.2):
+    n = ns(d); tt = np.arange(n) / SR
+    return hp(colored(n, r, 0.2), 900) * np.sin(np.pi * tt / d) ** 0.5 * 0.5
+def chuff(t0, t1, rate0=1.5, rate1=4.5, g=0.4):
+    t = t0
+    while t < t1:
+        u = (t - t0) / max(0.1, t1 - t0); n = ns(0.22); tt = np.arange(n) / SR
+        fx(bp(colored(n, r, 0.0), 300, 3500) * np.exp(-tt / 0.07), t, 0.2, g); t += 1 / (rate0 + (rate1 - rate0) * u)
+def train_whistle(d=1.0):
+    n = ns(d); tt = np.arange(n) / SR; env = np.clip(tt / 0.05, 0, 1) * np.clip((d - tt) / 0.15, 0, 1)
+    return sum(np.sin(2 * np.pi * f * tt) * a for f, a in [(880, 0.5), (1108, 0.4), (1318, 0.3)]) * env * 0.35 + hp(colored(n, r, 0.2), 2000) * env * 0.08
+def police_whistle(d=0.8):
+    n = ns(d); tt = np.arange(n) / SR; f = 2800 * (1 + 0.04 * np.sign(np.sin(2 * np.pi * 28 * tt)))
+    return np.sin(2 * np.pi * np.cumsum(f) / SR) * np.clip(tt / 0.02, 0, 1) * np.clip((d - tt) / 0.05, 0, 1) * 0.3
+def foghorn(d=2.0):
+    n = ns(d); tt = np.arange(n) / SR; env = np.clip(tt / 0.2, 0, 1) * np.clip((d - tt) / 0.5, 0, 1)
+    x = sum(np.sin(2 * np.pi * f * tt) / k for k, f in enumerate([110, 220, 330, 440], 1))
+    return lp(x, 700) * env * 0.6
+def ship_horn(d=1.6):
+    return foghorn(d) * 0.8 + lp(sum(np.sin(2 * np.pi * f * np.arange(ns(d)) / SR) for f in [147, 294]), 600) * np.clip(np.arange(ns(d)) / SR / 0.1, 0, 1) * np.clip((d - np.arange(ns(d)) / SR) / 0.4, 0, 1) * 0.3
+def typewriter(t0, t1, g=0.3):
+    t = t0
+    while t < t1: fx(clack(), t, 0.1, g); t += float(r.uniform(0.07, 0.16))
+def coinflip():
+    n = ns(0.5); tt = np.arange(n) / SR
+    return np.sin(2 * np.pi * 4200 * tt) * np.exp(-tt / 0.12) * (0.6 + 0.4 * np.sin(2 * np.pi * 30 * tt)) * 0.3
+def fan_hum(d):
+    n = ns(d); tt = np.arange(n) / SR
+    return lp(colored(n, r, -0.8), 600) * (0.7 + 0.3 * np.sin(2 * np.pi * 2.2 * tt)) * 0.3
+
+# ---------------------------------------------------------------- music
+TUNE = [67, 72, 76, 72, 74, 71, 67, 71]          # the Emperor's march (C major)
+SAD = [64, 0, 62, 0, 60, 0, 59, 0, 57, 0, 0, 0]
+def glocks(t0, t1, seq, bpm, vel=0.35, kind="glock"):
+    B = 60 / bpm; t, k = t0, 0
+    while t < t1 - 0.05:
+        m = seq[k % len(seq)]
+        if m: note((I.glock if kind == "glock" else I.musicbox)(F(m), vel, r, dur=1.0), t, 0.2)
+        k += 1; t += B
+def plucks(t0, t1, bpm, vel=0.3, ch=("C", "Am", "F", "G7")):
+    B = 60 / bpm / 2; t, k = t0, 0
+    while t < t1 - 0.05:
+        c = CH[ch[(k // 8) % len(ch)]]
+        note(I.pluck(F(c[1 + k % 3] + 12), vel * (0.9 if k % 2 == 0 else 0.6), r, dur=0.25, bright=0.7), t, 0.25 if k % 2 else -0.25)
+        if k % 4 == 0: note(I.pluck(F(c[0]), vel * 0.8, r, dur=0.5, bright=0.3), t, -0.1)
+        k += 1; t += B
+def swell(t, d, ms, g=0.12, warm=900): note(I.pad([F(m) for m in ms], d, g, r, att=min(0.6, d * 0.3), rel=0.6, warm=warm), t)
+def drumline(t0, t1, bpm=120, vel=0.3):
+    B = 60 / bpm / 2; t, k = t0, 0
+    while t < t1 - 0.05: note(I.snare(vel * (1.0 if k % 4 == 0 else 0.55), r, dur=0.14, tune=1.0, snappy=0.7), t, -0.1); k += 1; t += B
+def thunder(d=3.0):
+    n = ns(d); tt = np.arange(n) / SR
+    crack = hp(colored(n, r, 0.0), 1200) * np.exp(-tt / 0.06) * 0.6
+    roll = lp(colored(n, r, -1.2), 260) * (np.exp(-tt / 1.2) * (0.6 + 0.4 * np.abs(smooth_noise(n, r, 5))))
+    return (crack + roll * 2.2) * 0.9
+def rain_bed(t0, t1, g=0.35, name=None):
+    bed(bp(colored(ns(t1 - t0 + 0.4), r, 0.2), 900, 9000) * 0.5 + lp(colored(ns(t1 - t0 + 0.4), r, -0.6), 700) * 0.3, t0, t1, g, fade=0.4, name=name)
+def rustle(d, g=1.0):
+    """a million balloons: a broad rubbery rush with squeaks in it"""
+    n = ns(d); tt = np.arange(n) / SR
+    x = bp(colored(n, r, -0.2), 250, 3500) * (0.6 + 0.4 * np.abs(smooth_noise(n, r, 18)))
+    for k in range(int(d * 14)):
+        i = int(r.uniform(0, n - ns(0.2))); s = squeak(float(r.uniform(0.06, 0.16)), float(r.uniform(700, 1600)))
+        x[i:i + len(s)] += s * float(r.uniform(0.1, 0.35))
+    return x * np.clip(tt / 0.4, 0, 1) * g
+def bumps(t0, t1, every, g=0.3):
+    """balloons landing: soft rubbery thumps"""
+    t = t0
+    while t < t1:
+        n = ns(0.12); tt = np.arange(n) / SR
+        fx((np.sin(2 * np.pi * float(r.uniform(140, 260)) * tt) * np.exp(-tt / 0.03) + lp(colored(n, r, -0.3), 1200) * np.exp(-tt / 0.02) * 0.5), t, float(r.uniform(-0.7, 0.7)), g)
+        t += every * float(r.uniform(0.5, 1.5))
+def neigh(d=1.1, f0=620.0):
+    n = ns(d); tt = np.arange(n) / SR; u = tt / d
+    f = f0 * (1.25 - 0.55 * u) * (1 + 0.06 * np.sin(2 * np.pi * 11 * tt))
+    ph = 2 * np.pi * np.cumsum(f) / SR
+    x = sum(np.sin(k * ph) / k for k in range(1, 10))
+    return bp(x, 500, 3800) * np.sin(np.pi * u) ** 0.6 * (0.7 + 0.3 * np.sin(2 * np.pi * 16 * tt)) * 0.45
+def gallop(t0, t1, g=0.35):
+    t = t0
+    while t < t1:
+        for dt in (0.0, 0.07, 0.15): fx(hoof(), t + dt, float(r.uniform(-0.3, 0.3)), g)
+        t += 0.42
+def boat_engine(t0, t1, g=0.3): bed(engine(t1 - t0 + 0.3, 38.0, 40.0), t0, t1, g, name="boat engine")
+WH = SHOT_A[1:]
+def clap_snd():
+    n = ns(0.15); tt = np.arange(n) / SR
+    return (bp(colored(n, r, 0.1), 700, 4000) * np.exp(-tt / 0.02) + np.sin(2 * np.pi * 220 * tt) * np.exp(-tt / 0.03) * 0.3) * 0.8
+def hooves(t0, t1, rate=2.2, g=0.3, p=0.0):
+    t = t0
+    while t < t1: fx(hoof(), t, p, g); fx(hoof(), t + 0.12, p, g * 0.8); t += 1 / rate
+
+# ================================================================ the score
+D = {"Dm": [38, 50, 53, 57], "Bb": [34, 50, 53, 58], "F": [41, 53, 57, 60], "C": [36, 52, 55, 60], "Gm": [43, 50, 55, 58], "A": [45, 52, 57, 61], "D": [38, 50, 54, 57], "G": [43, 50, 55, 59], "Em": [40, 52, 55, 59]}
+THEME = [62, 69, 67, 65, 64, 62]  # the keeper's theme (D minor): D A G F E D
+def harp(t0, t1, seq, bpm=76, vel=0.26, up=0):
+    B = 60 / bpm / 2; t, k = t0, 0
+    while t < t1 - 0.1:
+        c = D[seq[(k // 8) % len(seq)]]; m = [c[1], c[2], c[3], c[2] + 12, c[3] + 12, c[2] + 12, c[3], c[2]][k % 8] + up
+        note(I.pluck(F(m), vel * (1.0 if k % 8 == 0 else 0.7), r, dur=1.4, bright=0.35), t, 0.3 * ((k % 4) / 1.5 - 1)); k += 1; t += B
+def strings(t, d, ch, g=0.1, warm=900): note(I.pad([F(m) for m in D[ch]] + [F(D[ch][0] + 12)], d, g, r, att=min(1.2, d * 0.35), rel=1.2, warm=warm), t)
+def chords(t0, seq, each, g=0.1, warm=900):
+    for k, ch in enumerate(seq): strings(t0 + k * each, each + 0.4, ch, g, warm)
+def theme(t0, notes, step, kind="horn", g=0.4, oct=0):
+    for k, m in enumerate(notes):
+        if m: note(I.brass(F(m - 12 + oct), step * 0.95, g, r, kind=kind), t0 + k * step, 0.05)
+def box(t0, notes, step, g=0.3):
+    for k, m in enumerate(notes):
+        if m: note(I.musicbox(F(m + 12), g, r, dur=2.0), t0 + k * step, 0.15)
+def ostinato(t0, t1, bpm=138, vel=0.32, root=38):
+    B = 60 / bpm / 2; t, k = t0, 0
+    while t < t1 - 0.05:
+        m = root + [0, 0, 12, 0, 0, 10, 0, 12][k % 8]
+        note(I.pluck(F(m), vel * (1.0 if k % 4 == 0 else 0.65), r, dur=0.3, bright=0.7), t, -0.2)
+        if k % 8 == 0: note(I.timpani(F(root - 12 + 12), vel * 0.8, r, dur=1.0), t, 0.0)
+        k += 1; t += B
+def hit(t, g=0.8, root=26): note(I.timpani(F(root), g, r, dur=2.6), t, 0.0); note(I.cymbal(g * 0.5, r, dur=2.6, bright=0.7), t + 0.02, 0.0); stab(t, [root + 12, root + 24, root + 27, root + 31], g * 0.55, "horn")
+# 0-14.4 the keeper's theme: a harp arpeggio, low strings, the theme on a soft horn
+harp(0.0, T_MIDNIGHT - 0.1, ["Dm", "Bb", "F", "C"], 76, 0.24)
+chords(0.0, ["Dm", "Bb", "F", "C", "Dm", "Bb"], 2.4, 0.08)
+theme(T_TONIGHT, THEME, 0.55, "horn", 0.22)
+box(T_ONE, [69, 0, 67, 65, 64, 62], 0.4, 0.22)
+sec("the keeper's theme: harp, strings, a soft horn on 'Tonight'", 0, T_MIDNIGHT)
+# 14.4-29 the storm: a hit on 'hits', then a driving ostinato that keeps building
+hit(T_HITS, 0.85)
+ostinato(T_HITS + 0.3, T_SMASH - 0.05, 132, 0.26)
+for k, ch in enumerate(["Dm", "Dm", "Bb", "Gm", "Dm", "Bb", "A", "A"]): strings(T_HITS + 0.3 + k * 1.75, 2.0, ch, 0.11 + 0.01 * k, 700)
+stab(T_FLARE, [50, 53, 57, 62], 0.4, "horn"); stab(T_TURNAWAY, [49, 52, 57, 61], 0.42, "horn")
+for tr, vr in I.snare_roll(T_REEF, T_SMASH - 0.1, 0.06, 0.35, r): note(I.snare(vr, r, dur=0.12, tune=0.9, snappy=0.5), tr, -0.05)
+sec("storm hit; driving ostinato; horn stabs on the flare and 'Turn away'", T_MIDNIGHT, T_SMASH)
+# 29-32.4 the glass smashes: a crash, then the music falls away into one low string note as the lamp dies
+hit(T_SMASH, 0.7, 29); swell(T_SMASH + 0.3, T_DIES - T_SMASH + 0.6, [38, 50], 0.09, 400)
+sec("crash on the glass; the music falls away as the lamp dies", T_SMASH, T_NOT1)
+# 32.4-44.8 'Not tonight': a timpani roll rising, then the horn theme over the ostinato as she runs with the lantern
+for k in range(10): note(I.timpani(F(38), 0.2 + 0.05 * k, r, dur=0.6), T_NOT1 + 0.2 * k, 0.0)
+ostinato(T_GRABS - 0.1, T_SCRAPES - 0.1, 140, 0.3)
+theme(T_GRABS, [62, 0, 69, 0, 67, 65, 64, 0, 62, 0, 0, 0], 0.32, "horn", 0.38)
+theme(T_HERE, [69, 0, 74, 0, 72, 70, 69, 0, 74, 0, 0, 0], 0.32, "horn", 0.42); fanfare(T_LIGHT2, 62, 0.4)
+for k, ch in enumerate(["Dm", "Bb", "F", "C", "Gm", "A", "A"]): strings(T_GRABS + k * 1.45, 1.7, ch, 0.12, 900)
+sec("timpani rising; the horn theme over the ostinato; fanfare on 'Follow the light'", T_NOT1, T_SCRAPES)
+# 44.8-48.3 the scrape: tension, then a calm major chord as she slips into the cove
+swell(T_SCRAPES, 1.6, [37, 49, 52], 0.12, 500); note(I.timpani(F(26), 0.6, r, dur=2.0), T_GROANS, 0.0)
+strings(T_SLIPS - 0.1, 3.2, "D", 0.12, 1200); note(I.glock(F(86), 0.3, r, dur=2.0), T_SLIPS + 0.3, 0.2)
+sec("tension on the scrape; a calm D major as she slips into the cove", T_SCRAPES, S[17])
+# 48.3-63.5 dawn: the theme in D major on a music box over warm strings; a held breath on 'Tommy?'
+chords(S[17] + 0.1, ["D", "G", "D", "A", "Bb", "F"], 1.95, 0.07, 1200)
+box(T_DAWN + 0.2, [62, 0, 69, 0, 67, 66, 64, 0, 62, 0, 0, 0, 66, 0, 69, 0, 74, 0], 0.36, 0.24)
+note(I.vibes(F(74), 0.22, r, dur=2.4), T_TOMMY, 0.1)
+chords(T_THEY - 0.1, ["G", "D", "Em", "A"], 1.05, 0.09, 1200)
+sec("music-box dawn theme; vibes on 'Tommy?'; strings warm", S[17], T_FOR3)
+# 63.5-71 the end: the full theme in D major, horn and strings, a last chord under the title
+chords(T_HOME2 + 0.2, ["D", "G", "D", "A", "D"], 1.5, 0.11, 1400)
+theme(T_FOR3 + 0.2, [62, 0, 69, 0, 67, 66, 64, 0, 66, 0, 62, 0], 0.45, "horn", 0.3)
+strings(68.9, 2.4, "D", 0.12, 1400); note(I.glock(F(86), 0.3, r, dur=2.4), 68.9, 0.2); note(I.cymbal(0.25, r, dur=2.4, bright=0.5), 68.85, 0.0)
+sec("the theme in D major; a last chord under the title", T_HOME2, DUR)
+
+# ================================================================ sound
+def wind(t0, t1, g=0.3, level=1.0): bed(G.breeze(t1 - t0 + 0.4, r, level, gust=0.4, bright=1400), t0, t1, g, fade=0.5)
+def crash(t, g=0.5, p=0.0): fx(G.splash_big(r), t, p, g); fx(lp(colored(ns(2.0), r, -1.0), 400) * np.exp(-np.arange(ns(2.0)) / SR / 0.8) * 1.2, t, p, g * 0.8)
+def mech(t0, t1, g=0.12): # the lamp's clockwork
+    t, k = t0, 0
+    while t < t1: fx(tick(k % 2 == 0), t, 0.2, g); t += 0.75; k += 1
+def run_feet(t0, t1, rate=3.6, g=0.35):
+    t = t0
+    while t < t1: fx(G.boot(r, 0.7), t, float(r.uniform(-0.2, 0.2)), g); t += 1 / rate
+def stroke(t, g=0.3): fx(G.creak(0.35, r, 180, 260), t, 0.2, g * 0.6); fx(bp(colored(ns(0.5), r, -0.2), 300, 3000) * np.exp(-np.arange(ns(0.5)) / SR / 0.15), t + 0.25, 0.1, g)
+def lap(t0, t1, g=0.25): bed(G.water_bed(t1 - t0 + 0.4, r, 0.6, 0.6), t0, t1, g, fade=0.5)
+# 1: the night sea, a far ship's horn as the ship turns away; the lamp ticks above
+sea(0, S[4], 0.25); wind(0, S[4], 0.12, 0.4); fx(ship_horn(1.4), 1.6, 0.5, 0.12, name="far ship's horn")
+mech(S[1], S[2], 0.12); mech(S[3], S[4], 0.12)
+# 3: the keeper's room: rain on the window, a clock, the stove, cloth rustles
+room_tone(S[2], S[3], 0.2); clock(S[2], S[3], 0.12); rain_bed(S[2], S[3], 0.08); fx(paper(0.5), S[2] + 0.4, 0.0, 0.25, name="notice"); fx(paper(0.6), 8.7, -0.2, 0.2)
+# 4: the cloth squeaks on the glass
+for k in range(4): fx(squeak(0.2, 1400 + 100 * k), S[3] + 0.6 + 0.45 * k, 0.1, 0.1)
+# 5-17: the storm: rain, wind, surf, thunder on every strike, waves bursting on the rock
+rain_bed(S[4], S[17], 0.32, name="rain"); wind(S[4], S[17], 0.35, 1.0); surf(S[4], S[17], 0.3)
+for st_ in STRIKES: fx(thunder(3.0), st_ + 0.15, float(r.uniform(-0.5, 0.5)), 0.42)
+cues.append(f"| sfx | thunder | {', '.join(f'{x:.1f}' for x in STRIKES)} s |")
+crash(T_HITS - 0.1, 0.55, -0.2); cues.append(f"| sfx | wave explodes over the rock | {T_HITS:.2f} s |")
+fx(whistle_fall(0.6, 900, 2600), T_FLARE - 0.5, 0.3, 0.2, name="flare launch"); fx(crackle(1.6, 20), T_FLARE, 0.4, 0.15)
+fx(ship_horn(1.6), T_SHIP + 0.5, 0.4, 0.3, name="the ship's horn, desperate"); fx(ship_horn(1.0), T_ROCKS + 0.2, 0.4, 0.25)
+crash(S[6] + 1.2, 0.35, 0.5); crash(S[8] + 0.9, 0.35, -0.4); fx(G.creak(1.2, r, 70, 110), S[8] + 0.5, 0.3, 0.3, name="the hull strains")
+fx(G.whoosh(0.8, r, 0.5, 300, 1800), T_GUST - 0.3, 0.2, 0.4, name="the gust"); fx(glass(), T_SMASH, 0.0, 0.6, name="the lantern glass smashes"); fx(glass(), T_SMASH + 0.08, 0.3, 0.4)
+fx(hiss(0.6), T_DIES - 0.1, 0.0, 0.3, name="the flame dies"); fx(G.whoosh(0.5, r, 0.3, 200, 900), T_DIES, 0.0, 0.25)
+fx(G.clink(r), T_GRABS, 0.2, 0.4, name="lantern taken"); fx(hiss(0.4), T_GRABS + 0.15, 0.2, 0.2)
+run_feet(T_RUNS - 0.1, S[14] - 0.1, 3.6, 0.32); cues.append(f"| sfx | running on the jetty | {T_RUNS:.2f} s |")
+crash(S[13] + 1.0, 0.4, 0.4); crash(S[14] + 0.6, 0.45, -0.4)
+boat_engine(S[15], S[17] - 0.2, 0.25)
+fx(scrape(1.4), T_SCRAPES, -0.3, 0.5, name="the hull scrapes the rock"); fx(G.timber_tear(r, 0.9), T_SCRAPES + 0.2, -0.3, 0.3)
+fx(G.creak(1.4, r, 50, 90), T_GROANS, -0.2, 0.5, name="the hull groans")
+lap(T_SLIPS, S[17], 0.25)
+# 18-23 dawn: lapping water, gulls, oars
+lap(S[17], DUR, 0.3); gulls(S[17] + 0.5, DUR, 1.8, 0.16); wind(S[17], DUR, 0.08, 0.3)
+t_ = S[17] + 0.3
+while t_ < T_HANDS: stroke(t_, 0.28); t_ += 1 / 0.55
+cues.append(f"| sfx | oars | {S[17]:.2f}-{T_HANDS:.2f} s |")
+fx(G.creak(0.6, r, 140, 200), T_HANDS + 0.6, 0.0, 0.2, name="boat bumps the steps")
+t_ = S[21] + 0.2
+while t_ < DUR - 1.0: stroke(t_, 0.22); t_ += 1 / 0.55
+fx(ship_horn(1.2), 69.0, 0.4, 0.18, name="two short horn blasts"); fx(ship_horn(1.0), 70.2, 0.4, 0.15)
+
+# ---------------------------------------------------------------- mix
+v, sr = read_wav("../voice/voice48.wav")
+assert sr == SR, sr
+v = v if v.ndim == 1 else v.mean(0)
+voice = np.zeros((2, N)); place(voice, pan(v[:N], 0.0), 0.0)
+voice = norm_to(voice, -16.0, "integrated")
+mus = norm_to(mus, -20.0, "integrated")
+sfx = norm_to(sfx, -24.0, "integrated")
+env = np.abs(voice[0]); k = ns(0.08); env = np.convolve(env, np.ones(k) / k, "same")
+duck = dbg(-4.0 * np.clip(env / (env.max() * 0.15), 0, 1))
+mus *= duck; sfx *= dbg(-2.0 * np.clip(env / (env.max() * 0.15), 0, 1))
+ir = make_ir(1.8, 7)
+mus = 0.75 * mus + 0.25 * convolve_st(mus, ir)[:, :N]
+mix = voice + mus + sfx
+tail = np.ones(N); a = ns(DUR - 1.0); tail[a:] = np.linspace(1, 0, N - a) ** 1.5
+mix = norm_to(mix * tail[None], -14.0, "integrated")
+A = np.abs(mix); mix = np.sign(mix) * np.where(A > 0.6, 0.6 + 0.35 * np.tanh((A - 0.6) / 0.35), A)
+def save(path, x):
+    with wave.open(path, "wb") as w:
+        w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR)
+        w.writeframes((np.clip(x, -1, 1).T * 32767).astype(np.int16).tobytes())
+os.makedirs("stems", exist_ok=True)
+save("mix.wav", mix); save("stems/music.wav", mus); save("stems/sfx.wav", sfx); save("stems/voice.wav", voice)
+open("cues.md", "w").write("| type | what | when |\n|---|---|---|\n" + "\n".join(cues) + "\n")
+print(f"mix {integrated(mix):.1f} LUFS (voice {integrated(voice):.1f}, music {integrated(mus):.1f}, sfx {integrated(sfx):.1f}), {N / SR:.1f} s")

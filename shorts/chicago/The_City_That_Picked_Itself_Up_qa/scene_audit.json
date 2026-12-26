@@ -1,0 +1,294 @@
+{
+ "video": "chicago",
+ "frames": 2535,
+ "shots": 36,
+ "shotList": [
+  {
+   "id": 1,
+   "a": 0,
+   "b": 116,
+   "xfade": 0
+  },
+  {
+   "id": 2,
+   "a": 116,
+   "b": 177,
+   "xfade": 6
+  },
+  {
+   "id": 3,
+   "a": 177,
+   "b": 231,
+   "xfade": 6
+  },
+  {
+   "id": 4,
+   "a": 231,
+   "b": 306,
+   "xfade": 6
+  },
+  {
+   "id": 5,
+   "a": 306,
+   "b": 372,
+   "xfade": 6
+  },
+  {
+   "id": 6,
+   "a": 372,
+   "b": 466,
+   "xfade": 6
+  },
+  {
+   "id": 7,
+   "a": 466,
+   "b": 523,
+   "xfade": 6
+  },
+  {
+   "id": 8,
+   "a": 523,
+   "b": 567,
+   "xfade": 6
+  },
+  {
+   "id": 9,
+   "a": 567,
+   "b": 634,
+   "xfade": 6
+  },
+  {
+   "id": 10,
+   "a": 634,
+   "b": 676,
+   "xfade": 6
+  },
+  {
+   "id": 11,
+   "a": 676,
+   "b": 760,
+   "xfade": 6
+  },
+  {
+   "id": 12,
+   "a": 760,
+   "b": 828,
+   "xfade": 6
+  },
+  {
+   "id": 13,
+   "a": 828,
+   "b": 911,
+   "xfade": 6
+  },
+  {
+   "id": 14,
+   "a": 911,
+   "b": 946,
+   "xfade": 6
+  },
+  {
+   "id": 15,
+   "a": 946,
+   "b": 1033,
+   "xfade": 6
+  },
+  {
+   "id": 16,
+   "a": 1033,
+   "b": 1106,
+   "xfade": 6
+  },
+  {
+   "id": 17,
+   "a": 1106,
+   "b": 1154,
+   "xfade": 6
+  },
+  {
+   "id": 18,
+   "a": 1154,
+   "b": 1269,
+   "xfade": 6
+  },
+  {
+   "id": 19,
+   "a": 1269,
+   "b": 1333,
+   "xfade": 6
+  },
+  {
+   "id": 20,
+   "a": 1333,
+   "b": 1373,
+   "xfade": 6
+  },
+  {
+   "id": 21,
+   "a": 1373,
+   "b": 1450,
+   "xfade": 6
+  },
+  {
+   "id": 22,
+   "a": 1450,
+   "b": 1509,
+   "xfade": 6
+  },
+  {
+   "id": 23,
+   "a": 1509,
+   "b": 1571,
+   "xfade": 6
+  },
+  {
+   "id": 24,
+   "a": 1571,
+   "b": 1616,
+   "xfade": 6
+  },
+  {
+   "id": 25,
+   "a": 1616,
+   "b": 1670,
+   "xfade": 6
+  },
+  {
+   "id": 26,
+   "a": 1670,
+   "b": 1715,
+   "xfade": 6
+  },
+  {
+   "id": 27,
+   "a": 1715,
+   "b": 1775,
+   "xfade": 6
+  },
+  {
+   "id": 28,
+   "a": 1775,
+   "b": 1865,
+   "xfade": 6
+  },
+  {
+   "id": 29,
+   "a": 1865,
+   "b": 1912,
+   "xfade": 6
+  },
+  {
+   "id": 30,
+   "a": 1912,
+   "b": 1998,
+   "xfade": 6
+  },
+  {
+   "id": 31,
+   "a": 1998,
+   "b": 2091,
+   "xfade": 6
+  },
+  {
+   "id": 32,
+   "a": 2091,
+   "b": 2146,
+   "xfade": 6
+  },
+  {
+   "id": 33,
+   "a": 2146,
+   "b": 2246,
+   "xfade": 6
+  },
+  {
+   "id": 34,
+   "a": 2246,
+   "b": 2333,
+   "xfade": 6
+  },
+  {
+   "id": 35,
+   "a": 2333,
+   "b": 2400,
+   "xfade": 6
+  },
+  {
+   "id": 36,
+   "a": 2400,
+   "b": 2535,
+   "xfade": 6
+  }
+ ],
+ "flash": -100,
+ "triangles": 228734,
+ "issues": [
+  {
+   "sev": "WARN",
+   "type": "coplanar",
+   "shot": 21,
+   "frames": [
+    1373,
+    1373
+   ],
+   "detail": "gap 0.000 m seen from 48 m (needs >= 0.006 m), 0.01 m2 at [4020,12.5,0.42] Buffer#e8d4b0 vs Buffer#f2ead2",
+   "n": 1
+  },
+  {
+   "sev": "WARN",
+   "type": "coplanar",
+   "shot": 21,
+   "frames": [
+    1373,
+    1373
+   ],
+   "detail": "gap 0.000 m seen from 56 m (needs >= 0.007 m), 0.05 m2 at [4028,12.4,0.21] Buffer#f2ead2 vs Buffer#f0dfbe",
+   "n": 1
+  },
+  {
+   "sev": "WARN",
+   "type": "coplanar",
+   "shot": 21,
+   "frames": [
+    1373,
+    1373
+   ],
+   "detail": "gap 0.000 m seen from 34 m (needs >= 0.003 m), 0.00 m2 at [4004,13.75,0.42] Buffer#fbf0d8 vs Buffer#f6e8cc",
+   "n": 1
+  },
+  {
+   "sev": "WARN",
+   "type": "coplanar",
+   "shot": 22,
+   "frames": [
+    1450,
+    1450
+   ],
+   "detail": "gap 0.000 m seen from 34 m (needs >= 0.003 m), 0.01 m2 at [4020,13.43,0.42] Buffer#e8d4b0 vs Buffer#f2ead2",
+   "n": 1
+  },
+  {
+   "sev": "WARN",
+   "type": "coplanar",
+   "shot": 22,
+   "frames": [
+    1450,
+    1450
+   ],
+   "detail": "gap 0.000 m seen from 42 m (needs >= 0.004 m), 0.05 m2 at [4028,13.33,0.21] Buffer#f2ead2 vs Buffer#f0dfbe",
+   "n": 1
+  },
+  {
+   "sev": "WARN",
+   "type": "foreground-card",
+   "shot": 22,
+   "frames": [
+    1449,
+    1511
+   ],
+   "detail": "1200x2000|F|lb1|{\"blink\":0,\"mode\":\"stand\",\"expr\":\"stern\",\"wave\":0.625,\"tilt\":7,\"headTilt\":2,\"facing\":-1,\"light\":-0.7833333333333333,\"seed\":5} at 1.5 m, focus 7.6 m",
+   "n": 152
+  }
+ ],
+ "verdict": "PASS"
+}

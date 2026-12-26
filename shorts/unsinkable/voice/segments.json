@@ -1,0 +1,116 @@
+[
+{
+"mood": "suspense",
+"text": "Some people avoid disaster. Violet Jessop... collected them.",
+"start": 0.0,
+"end": 4.494
+},
+{
+"mood": "normal",
+"text": "In 1911, she's a stewardess on the Olympic, the biggest ship in the world.",
+"start": 5.094,
+"end": 9.76
+},
+{
+"mood": "happy",
+"text": "New job, ocean views, life is good!",
+"start": 10.11,
+"end": 12.058
+},
+{
+"mood": "shocked",
+"text": "Then a warship rams it! Right in the side!",
+"start": 12.408,
+"end": 14.342
+},
+{
+"mood": "normal",
+"text": "Nobody dies. Violet shrugs it off.",
+"start": 14.692,
+"end": 16.922
+},
+{
+"mood": "excited",
+"text": "A few months later, she gets a brand-new ship! The Titanic!",
+"start": 17.272,
+"end": 20.138
+},
+{
+"mood": "suspense",
+"text": "April 1912. Almost midnight. The ice... finds them.",
+"start": 20.538,
+"end": 25.362
+},
+{
+"mood": "scared",
+"text": "She's ordered into a lifeboat... and someone drops a baby in her arms.",
+"start": 25.962,
+"end": 29.797
+},
+{
+"mood": "sad",
+"text": "She watches the Titanic sink... with over fifteen hundred people still aboard.",
+"start": 30.147,
+"end": 35.081
+},
+{
+"mood": "normal",
+"text": "On the rescue ship, a woman grabs the baby... and walks away. Not a word.",
+"start": 35.681,
+"end": 39.749
+},
+{
+"mood": "angry",
+"text": "And does Violet quit the sea? No! She goes back!",
+"start": 40.099,
+"end": 42.629
+},
+{
+"mood": "normal",
+"text": "1916. World War One. She's a nurse on the Britannic, Titanic's sister.",
+"start": 42.979,
+"end": 48.049
+},
+{
+"mood": "shocked",
+"text": "It hits a mine! The ship starts going under!",
+"start": 48.399,
+"end": 50.328
+},
+{
+"mood": "whisper",
+"text": "This time, she runs back to her cabin... for one thing. Her toothbrush.",
+"start": 50.678,
+"end": 54.548
+},
+{
+"mood": "scared",
+"text": "Her lifeboat gets dragged toward the spinning propellers! She jumps!",
+"start": 54.998,
+"end": 58.505
+},
+{
+"mood": "sad",
+"text": "She hits her head. Hard. But she survives.",
+"start": 58.855,
+"end": 61.571
+},
+{
+"mood": "happy",
+"text": "And then? She just... keeps working at sea. For another thirty years!",
+"start": 62.171,
+"end": 65.205
+},
+{
+"mood": "normal",
+"text": "Three disasters. Three ships. One very lucky woman.",
+"start": 65.555,
+"end": 68.644
+},
+{
+"mood": "excited",
+"text": "They called her... Miss Unsinkable!",
+"start": 68.994,
+"end": 70.454
+}
+]

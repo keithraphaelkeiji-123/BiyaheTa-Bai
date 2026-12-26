@@ -1,0 +1,17 @@
+Tarrare's Spy Mission
+
+In the 1790s, the French army hid a top-secret message in the safest place they could think of... a man's stomach.
+You see, a man named Tarrare could swallow almost anything. Corks. Stones. A whole basket of apples.
+So he joined the army. But even four times the normal ration wasn't enough.
+Then a general had an idea. If Tarrare could swallow anything, he could swallow a secret.
+So they sealed a message inside a little wooden box, and Tarrare gulped it down.
+Then he crossed into enemy territory, disguised as a German peasant.
+There was just one problem. Tarrare didn't speak German.
+The locals got suspicious, and handed him over to the Prussians.
+They searched him and found nothing. So they waited... for the box to come back out.
+And when they finally opened it, the top-secret message asked... to confirm that it had arrived.
+It was a test. The furious Prussians staged a fake execution, then sent him back.
+So, how does this keep happening? Well, it's called a single point of failure.
+A plan is only as strong as its weakest part.
+And this plan's weakest part couldn't say hello in German.
+Tarrare begged doctors to cure his appetite. He was done with spying. He just couldn't stomach it.
