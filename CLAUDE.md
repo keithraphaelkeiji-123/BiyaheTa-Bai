@@ -215,7 +215,7 @@
      - No frozen poses, no copies in the same pose, no armless crowd shapes near the camera. The rule 29 reviewer must answer this question shot by shot.
   31. FROM THE RUNAWAY BUS (Dec 26 2026; copy shorts/studio/src/videos/busman): both notes of rule 27 are solved there.
      - Heads in windows: the bus has REAL window holes and the person is a head card INSIDE it, so the wall cuts them off by itself.
-     - Sharper: render at 1440x2560 (dpr 1.3333333, scale 1.3333333, about 3 s a frame in 3 queues). finish_short.sh and qa_check.py pick the size up by
+     - Sharper: render at 1440x2560 (dpr and scale 1.3333333333333333, ALL the decimals or it stops with "height must be an integer"; about 3 s a frame in 3 queues). finish_short.sh and qa_check.py pick the size up by
        themselves and cap the file at 92 MB.
      - Blinking ink dots and dashes come from T-junctions: split neighbouring pieces at the same heights, overlap walls and ceiling by 5 cm, put a backing
        strip 2 cm behind a seam, and merge the body into ONE hull that does not cover the windows.
