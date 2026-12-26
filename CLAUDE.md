@@ -181,6 +181,15 @@
      person breathing, weight shifts, drifting looks and two straight arms; `bump()` and `go2()` time one gesture after another; pilot.ts is Max standing, sitting
      and rocking with props in his hands. Look at the whole film as strips of every 10th frame before the render. Flat boards need clamped textures (repeat
      draws a dotted line in the sky). Old render bundles fill the disk: delete /tmp/remotion-webpack-bundle-* older than an hour.
+  27. NOTES ON CORRIGAN (user, Dec 26 2026: the video stays as it is, "just learn from it"; do both in the NEXT video):
+     - PEOPLE IN VEHICLES: "only the head should stick out, not the body". In the first picture the pilot was a whole little body floating beside the
+       plane, as if standing on it. Anyone in a plane, car, train or boat cabin is INSIDE it: only the head (and a short neck) comes out of the window,
+       cut off by the window edge, with no chest, jacket or arm hanging in the air outside. Check it from the front, the side and below, at full size,
+       and check the FIRST picture of the video hardest.
+     - SHARPER PICTURE: "I need more HD quality". 1080x1920 drawn 1:1 is not sharp enough for the user. Before the next render, test 1440x2560 (dpr 1.3333,
+       scale 1.3333; the ink widths already scale with the height) against 1080 on a few stills, time it, and use it if it is visibly sharper. Not tried yet.
+       finish_short.sh and qa_check.py still force 1080x1920 and must be changed first, and the file must stay under GitHub's 100 MB
+       (Corrigan at 1080 was already 109 MB at CRF 18 and had to be squeezed to 93 MB, so solve the file size too).
 - YOUTUBE POSTING (user, Dec 24 2026): post only as YouTube SHORTS, never as a regular video (Buffer: youtube.type "short"). After posting,
   check that youtube.com/shorts/<id> opens without redirecting. DAILY POST (user, Dec 25 2026): post 1 Short EVERY DAY
   at 10:00 pm PHILIPPINE TIME (ALWAYS Philippine time, UTC+8, write dueAt as T22:00:00+08:00; Buffer's own account time zone says Seoul,
