@@ -325,7 +325,7 @@ const mouth = (p: Pen, kind: MouthK, mx: number, my: number, u: number, k = 1) =
 /** face v2 (front / 3-4). u = 1 % of the head path width W. Eyes 26u apart on the centre line, brows 20u up, mouth 20u
  *  down, everything slid toward the facing side. No blush, no catchlights. */
 const faceFront = (p: Pen, cx: number, cy: number, W: number, expr: Expr, facing: number, look: number, lid: number, brim: boolean,
-  skin: string, moustache?: string, stout = false) => {
+  skin: string, moustache?: string, stout = false, brows = true) => {
   const u = W / 100, F = FACE[expr], fx = cx + 7 * u * facing;
   const ex = (F.eye[0] === "shock" ? 12 : 13) * u, ey = cy;
   for (const side of [-1, 1]) {
@@ -333,6 +333,7 @@ const faceFront = (p: Pen, cx: number, cy: number, W: number, expr: Expr, facing
     const kind = eyeKind(F.eye[(facing ? side === facing : side > 0) ? 1 : 0], lid);
     eye(p, kind, x, ey, u, side, look, skin);
     const [dI, dO] = F.brow, by = ey - (brim ? 17 : 20) * u;
+    if (!brows) continue; // a cap or a fringe sits where they would be
     if (kind === "shock" || kind === "shockHalf") p.arc(x, by - 6 * u, 9 * u, 3 * u, 200, 340, 4 * u);
     else taper(p, [x - side * 8.5 * u, by + dI * u], [x + side * 8.5 * u, by + dO * u], 5 * u, 2.5 * u);
   }
@@ -431,7 +432,7 @@ const hatOn = (p: Pen, o: Outfit, hp: P2[], H: Blob, cx: number, hc: number, lig
       const [tx, ty] = R([[cx, yb - ht - 6 * u]])[0];
       p.ell(tx, ty, 7 * u, 7 * u, "#2b7a4b", 2.5 * u); // green tuft
     }
-  } else if (o.hat === "cap" || o.hat === "hair" || o.hat === "long" || o.hat === "beret" || o.hat === "ladyhat") {
+  } else if (o.hat === "cap" || o.hat === "hair" || o.hat === "long" || o.hat === "beret" || o.hat === "ladyhat" || o.hat === "braids") {
     const hairy = o.hat !== "cap";
     const cut = crown + (o.hat === "cap" ? 0.3 : o.hat === "long" ? 0.36 : 0.42) * HH;
     const keep = (x: number, y: number) => y < cut || (side && hairy && x < cx - 6 * u && y < hc + 0.42 * H.b);
@@ -451,6 +452,9 @@ const hatOn = (p: Pen, o: Outfit, hp: P2[], H: Blob, cx: number, hc: number, lig
       const s = side ? -1 : facing || 1;
       p.stroke([[cx + s * 10 * u, cut - 30 * u], [cx + s * 2 * u, cut - 12 * u]], 1.2 * u);
     }
+    if (o.hat === "braids") for (const s of side ? [-1] : [-1, 1]) { // schoolgirl braids with a bow (colour o.cap)
+      const B = R([[cx + s * 0.47 * W, hc], [cx + s * 0.62 * W, hc + 0.3 * HH], [cx + s * 0.6 * W, hc + 0.62 * HH]]); p.stroke(B, 17 * u + 2 * ow, INK); p.stroke(B, 17 * u, col);
+      const [bx, by] = B[2]; for (const d of [-1, 1]) p.poly([[bx, by], [bx + d * 15 * u, by - 9 * u], [bx + d * 15 * u, by + 9 * u]], o.cap ?? "#d9352c", ow * 0.8); }
     if (o.hat === "beret") {
       // a floppy painter's beret: flat disc tipped to one side, a little stalk on top (colour o.cap)
       const c = o.cap ?? "#2a2a3a", deg = (a * 180) / Math.PI, s = side ? -1 : 1;
@@ -938,7 +942,7 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
   if (o.beard) p.ell(300 + 6 * facing * u, hc + 0.5 * H.b, 0.66 * H.a, 0.5 * H.b, o.beard, ow * 0.7, 0, 180);
   hatOn(p, o, hp, H, 300, hc, light, seed, facing, false);
   const brim = !!o.hat && o.hat !== "hair" && o.hat !== "long" && o.hat !== "bonnet" && o.hat !== "cap" && o.hat !== "beanie" && o.hat !== "santa";
-  if (!o.back) faceFront(p, 300, hc, W, expr, facing, look, lid, brim, skin, o.moustache, o.build === "stout");
+  if (!o.back) faceFront(p, 300, hc, W, expr, facing, look, lid, brim, skin, o.moustache, o.build === "stout", !["cap", "hair", "beret", "ladyhat", "braids"].includes(o.hat ?? ""));
   p.rot = null;
 };
 
