@@ -221,7 +221,10 @@
      - People standing in a queue: check that no pole or second person lines up with a face during the whole camera move.
   32. FROM THE FREE CARTOON SHORTS KIT (user, Dec 26 2026: "STUDY IT ACCURATELY"). Studied in full: its research on 31 Ricks Clips shorts (299.9M views) and
      its camera, animation, character and world notes. The kit's files stay out of this public repo; these are my own notes. "Bus" = my runaway bus video
-     measured with the same tools. The user's own rules win over anything here (captions, 1440x2560, 30 fps, flat toon look, straight arms, rule 30).
+     measured with the same tools.
+     - FOLLOW RICK FIRST (user, Dec 26 2026: "you can follow him first bro"): where this rule and an older rule here disagree, Rick's way wins: length, pace, hook,
+       a new framing about every 2 s (not 3), camera, cuts instead of whips, light, sound. Older rules still hold where he says nothing against them
+       (1440x2560, straight arms, grip, heads only in windows, rule 30, all checks). Still never his stories, characters or footage, and the facts stay true.
      - STORY FIRST: his hits and flops look, sound and cut the same; the idea and the first sentence decide. Pick a true story of ONE person doing ONE strange
        thing with ONE object, with a hidden reason that fits in 2 sentences and one picture that pays it off. Old inventions and tricks did best (all 9M+ views);
        made-up stories, "what if" and textbook explainers did worst. Never his stories (copies got under 2,000 views).
