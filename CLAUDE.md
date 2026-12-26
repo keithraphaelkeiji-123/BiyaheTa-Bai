@@ -267,6 +267,13 @@
      (user, Dec 26 2026: "dont make it the faster mode do the normal mode"): never speed him up. He reads about 2.7 words/s, so write 150-175 words to stay
      inside Rick's 55-66 s (this replaces the word count and pace of rule 32). The free plan has no commercial licence and asks for
      credit: put "Voice: ElevenLabs" in the description, and on a channel that earns money use a paid plan. Fallback: Kokoro am_adam.
+  36. FROM CAYLEY'S COACHMAN (Dec 26 2026; first video with the ElevenLabs Adam voice, copy shorts/studio/src/videos/cayley):
+     - Check every story with vidIQ youtube_search (5 credits) BEFORE writing it, and skip stories that already have many Shorts.
+     - ElevenLabs sometimes gives no word times: pin the captions to the measured pauses (cayley/voice/align.py). At normal speed Adam reads about 2.5 words/s,
+       so about 160 words make 65 s.
+     - People in a boat, cart or glider: `rider()` with `cut`, so only the head shows. Trees behind a flying object: work out which ones line up and remove them.
+     - Bars and spars near a sail or wall need a gap of 4 cm or more and 12+ segments, or the ink pass draws dots. Thin box rails draw dashes: use flat strips.
+     - A strip of every 10th frame can hide a movement that repeats every 10 frames: check one shot at another step too.
 - YOUTUBE POSTING (user, Dec 24 2026): post only as YouTube SHORTS, never as a regular video (Buffer: youtube.type "short"). After posting,
   check that youtube.com/shorts/<id> opens without redirecting. DAILY POST (user, Dec 25 2026): post 1 Short EVERY DAY
   at 10:00 pm PHILIPPINE TIME (ALWAYS Philippine time, UTC+8, write dueAt as T22:00:00+08:00; Buffer's own account time zone says Seoul,
@@ -275,7 +282,7 @@
 - Never repeat a topic. Done already: the Emu War and the Great Hanoi Rat Hunt (the user made them themselves), plus every title on the
   shelf (The Lake That Went Down the Drain, Strong, The Sweetest Disaster, Twice, Miss Unsinkable, The Bridge That
   Fell for a Song, The Dancing Plague, The Great Stink, Tarrare's Spy Mission, The Pig War, the Boston horse flu fire, the
-  Great Moon Hoax, Mike the Headless Chicken, the War of the Bucket, Dagen H, Acoustic Kitty, The Toledo War, Togo, Robert Smalls, the parachuting beavers, the warship disguised as an island, the Eggnog Riot, the Stone of Destiny Christmas heist, the Giant Penguin of Florida, the Berners Street hoax, Andrew Jackson's giant White House cheese, the Great Michigan Pizza Funeral, the Vasa warship, the bat bomb, the Great Stork Derby, the Gävle goat, the Erfurt latrine disaster, the Raising of Chicago, the Straw Hat Riot, the ice aircraft carrier (Project Habakkuk), the rainmaker of San Diego (Charles Hatfield), the bank mailed brick by brick (Vernal, Utah), the Mechanical Turk chess robot, "Wrong Way" Corrigan, the Bronx bus driver who drove to Florida (William Cimillo), Elisha Otis having his elevator rope cut). Check
+  Great Moon Hoax, Mike the Headless Chicken, the War of the Bucket, Dagen H, Acoustic Kitty, The Toledo War, Togo, Robert Smalls, the parachuting beavers, the warship disguised as an island, the Eggnog Riot, the Stone of Destiny Christmas heist, the Giant Penguin of Florida, the Berners Street hoax, Andrew Jackson's giant White House cheese, the Great Michigan Pizza Funeral, the Vasa warship, the bat bomb, the Great Stork Derby, the Gävle goat, the Erfurt latrine disaster, the Raising of Chicago, the Straw Hat Riot, the ice aircraft carrier (Project Habakkuk), the rainmaker of San Diego (Charles Hatfield), the bank mailed brick by brick (Vernal, Utah), the Mechanical Turk chess robot, "Wrong Way" Corrigan, the Bronx bus driver who drove to Florida (William Cimillo), Elisha Otis having his elevator rope cut, George Cayley's coachman launched in a glider). Check
   shorts/shorts_shelf.html too.
 
 ## When the user sends a historical YouTube Shorts script (their own process, follow exactly)

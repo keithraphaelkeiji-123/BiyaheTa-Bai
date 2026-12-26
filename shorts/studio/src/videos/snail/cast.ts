@@ -5,7 +5,7 @@ import * as THREE from "three";
 import {
   Pen, bodyFront, bodySide, mix, fxShadow, fxContact, fxStars, fxPuff, fxBurst, fxDrum, Outfit, Expr, FrontOpts, SideOpts,
 } from "./toon";
-import { FPS, SHOTS, MA, MB, walkX, walkD, runX, V3, clamp01, smooth, lerp } from "./story";
+import { DX, FPS, SHOTS, MA, MB, walkX, walkD, runX, V3, clamp01, smooth, lerp } from "./story";
 import * as TT from "./story";
 import { NOINK } from "./ink";
 import { drawArm as armPen, elbow, Pose } from "./hands";
@@ -343,7 +343,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
   const held = (key: string, cw: number, ch: number, draw: (p: Pen) => void, at: V3, dx: number, dy: number, dn: number, w: number, extra: Partial<FxPlace> = {}) => card(out, key, cw, ch, draw, near(at, dx, dy, dn), w, (w * ch) / cw, extra);
   /** a tool whose pixel (ax, ay) sits in the raised hand of a waving arm */
   const tool = (key: string, cw: number, ch: number, draw: (p: Pen) => void, at: V3, wd: number, rot: number, ax: number, ay: number, hx = 0.4, hy = 1.28) => { const k = wd / cw, ox = (cw / 2 - ax) * k, oy = (ay - ch / 2) * k, cs = Math.cos(rot), sn = Math.sin(rot); held(key, cw, ch, draw, at, hx + ox * cs - oy * sn, hy + ox * sn + oy * cs, 0.12, wd, { rot }); };
-  const O3 = (x: number, y: number, z: number): V3 => at3(s.set, x, y, z);
+  const O3 = (x: number, y: number, z: number): V3 => at3(s.set, x + (DX[id] ?? 0), y, z);
   const run2 = (i: number, rate = 2.1) => q((((t * rate + hh(i, 3)) % 1) + 1) % 1, 24);
   const wall = (key: string, cw: number, ch: number, draw: (p: Pen) => void, at: V3, w: number, extra: Partial<FxPlace> = {}) => card(out, key, cw, ch, draw, at, w, (w * ch) / cw, { yaw: 0, ...extra });
   const glowAt = (at: V3, w: number) => card(out, "gl", 400, 400, glowDraw, at, w, w, { soft: true });
