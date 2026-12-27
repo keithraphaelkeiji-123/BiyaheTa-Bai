@@ -285,6 +285,12 @@
      - A wall clock that really moves shows time passing. A low close-up of shoes can carry a punchline.
      - Children's hands go wide: their face sits low. People react to a runner only after the runner has passed.
      - Both ends of a wire or rope lie at one depth. A step or cycle phase never goes negative. Whoever hangs needs something to hang from.
+  39. FROM PAINLESS PARKER (Dec 27 2026; copy shorts/studio/src/videos/painless):
+     - Two different people can speak with mouths that follow the words. A band on stage IS the music: it really plays, louder when the story says so.
+     - Horn bells beside a head read as earmuffs: tilt horns up; a slide never crosses an eye. Clocks need hands. A quill looks like a feather, not a knife.
+     - "He smiled" needs a real grin. A giant leg or arm runs out of the frame, never ends inside it. A jaw bandage is thin coloured spotted cloth.
+     - A tool needs the fist in FRONT of it. A sign used as evidence is held up whole. Flags, notes and confetti stay off faces and signs.
+     - Three people = three different reactions. An arm that reaches over another person is its own limb in front. A chair back stands 0.3 m behind the sitter.
 - YOUTUBE POSTING (user, Dec 24 2026): post only as YouTube SHORTS, never as a regular video (Buffer: youtube.type "short"). After posting,
   check that youtube.com/shorts/<id> opens without redirecting. DAILY POST (user, Dec 25 2026): post 1 Short EVERY DAY
   at 10:00 pm PHILIPPINE TIME (ALWAYS Philippine time, UTC+8, write dueAt as T22:00:00+08:00; Buffer's own account time zone says Seoul,
@@ -293,7 +299,7 @@
 - Never repeat a topic. Done already: the Emu War and the Great Hanoi Rat Hunt (the user made them themselves), plus every title on the
   shelf (The Lake That Went Down the Drain, Strong, The Sweetest Disaster, Twice, Miss Unsinkable, The Bridge That
   Fell for a Song, The Dancing Plague, The Great Stink, Tarrare's Spy Mission, The Pig War, the Boston horse flu fire, the
-  Great Moon Hoax, Mike the Headless Chicken, the War of the Bucket, Dagen H, Acoustic Kitty, The Toledo War, Togo, Robert Smalls, the parachuting beavers, the warship disguised as an island, the Eggnog Riot, the Stone of Destiny Christmas heist, the Giant Penguin of Florida, the Berners Street hoax, Andrew Jackson's giant White House cheese, the Great Michigan Pizza Funeral, the Vasa warship, the bat bomb, the Great Stork Derby, the Gävle goat, the Erfurt latrine disaster, the Raising of Chicago, the Straw Hat Riot, the ice aircraft carrier (Project Habakkuk), the rainmaker of San Diego (Charles Hatfield), the bank mailed brick by brick (Vernal, Utah), the Mechanical Turk chess robot, "Wrong Way" Corrigan, the Bronx bus driver who drove to Florida (William Cimillo), Elisha Otis having his elevator rope cut, George Cayley's coachman launched in a glider, Casimir Zeglen's silk bulletproof vest, the snail telegraph (Jacques Benoit)). Check
+  Great Moon Hoax, Mike the Headless Chicken, the War of the Bucket, Dagen H, Acoustic Kitty, The Toledo War, Togo, Robert Smalls, the parachuting beavers, the warship disguised as an island, the Eggnog Riot, the Stone of Destiny Christmas heist, the Giant Penguin of Florida, the Berners Street hoax, Andrew Jackson's giant White House cheese, the Great Michigan Pizza Funeral, the Vasa warship, the bat bomb, the Great Stork Derby, the Gävle goat, the Erfurt latrine disaster, the Raising of Chicago, the Straw Hat Riot, the ice aircraft carrier (Project Habakkuk), the rainmaker of San Diego (Charles Hatfield), the bank mailed brick by brick (Vernal, Utah), the Mechanical Turk chess robot, "Wrong Way" Corrigan, the Bronx bus driver who drove to Florida (William Cimillo), Elisha Otis having his elevator rope cut, George Cayley's coachman launched in a glider, Casimir Zeglen's silk bulletproof vest, the snail telegraph (Jacques Benoit), the dentist Painless Parker). Check
   shorts/shorts_shelf.html too.
 
 ## When the user sends a historical YouTube Shorts script (their own process, follow exactly)
