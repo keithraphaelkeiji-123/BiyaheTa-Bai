@@ -2,7 +2,7 @@
 import { Pen, mix } from "./toon";
 import { bow, P2, INKH } from "./hands";
 export type SMood = "happy" | "wow" | "sleep" | "love" | "sly";
-export type SnailO = { mood?: SMood; c?: string; shell?: string; ph?: number; look?: P2; flip?: boolean; blink?: boolean; hat?: boolean };
+export type SnailO = { mood?: SMood; c?: string; shell?: string; ph?: number; look?: P2; flip?: boolean; blink?: boolean; hat?: boolean; /** 0..1: the hat lifted in greeting */ tip?: number };
 export const SHELLS = ["#d9352c", "#ffc81a", "#3f8f6a", "#4f62a8", "#d9803c"];
 /** one snail, foot on (x, y), looking right; s = 1 is 340 wide. ph = 0..1 of its own slow wobble */
 export const snail = (p: Pen, x: number, y: number, s: number, o: SnailO = {}) => {
@@ -18,7 +18,7 @@ export const snail = (p: Pen, x: number, y: number, s: number, o: SnailO = {}) =
   for (const [ex, ey] of eyes) { const r = m === "wow" ? 36 : 31; p.ell(ex, ey, r, r, "#ffffff", 11); if (m === "sleep" || o.blink) { p.ell(ex, ey, r - 5, r - 5, c, 0); p.stroke([[ex - 20, ey + 4], [ex + 20, ey + 4]], 8); } else { p.dot(ex + L[0] * 13, ey + L[1] * 13, m === "wow" ? 8 : 12); if (m === "love" || m === "sly") { p.poly([[ex - r, ey - 6], ...bow([ex - r + 2, ey - 12], [ex, ey - r - 14], [ex + r - 2, ey - 12]), [ex + r, ey - (m === "sly" ? 2 : 6)]], c, 0); p.stroke([[ex - r + 4, ey - 6], [ex + r - 4, ey - (m === "sly" ? 2 : 6)]], 8); } } }
   if (m === "wow") p.ell(hx + 26, hy + 6, 13, 18, "#6a1a30", 8); else if (m === "sleep") p.stroke([[hx + 12, hy + 8], [hx + 40, hy + 8]], 8); else p.stroke(bow([hx + 2, hy], [hx + 26, hy + 26], [hx + 48, hy - 6], 8), 9);
   p.ell(hx - 8, hy + 10, 11, 7, "#f08a7a", 0);
-  if (o.hat) { g.translate(hx + 28, hy - 116); g.rotate(0.12 + 0.03 * w); g.scale(0.62, 0.62); p.poly([[-70, -10], [-62, -150], [70, -170], [76, -10]], "#372c52", 20); p.poly([[-70, -14], [76, -14], [74, -52], [-68, -52]], "#ffc81a", 10); p.poly([[-130, -14], [130, -14], [120, 12], [-120, 12]], "#372c52", 18); }
+  if (o.hat) { g.translate(hx + 28 + 40 * (o.tip ?? 0), hy - 116 - 60 * (o.tip ?? 0)); g.rotate(0.12 + 0.03 * w + 0.5 * (o.tip ?? 0)); g.scale(0.62, 0.62); p.poly([[-70, -10], [-62, -150], [70, -170], [76, -10]], "#372c52", 20); p.poly([[-70, -14], [76, -14], [74, -52], [-68, -52]], "#ffc81a", 10); p.poly([[-130, -14], [130, -14], [120, 12], [-120, 12]], "#372c52", 18); }
   g.restore();
 };
 /** 24 letters: the French of 1850 did without K and W */
@@ -35,6 +35,6 @@ export const machineD = (ph: number, hot: string, mood: SMood = "happy") => (p: 
   for (const x of [84, 1076]) { p.stroke([[x, 120], [x, 850]], 26, INKH); p.stroke([[x, 120], [x, 850]], 11, CU); for (let y = 160; y < 850; y += 98) p.ell(x, y, 19, 19, "#ffc81a", 8); }
   for (let i = 0; i < 9; i++) { p.ell(430 + i * 38, 42, 14, 34, CU, 9); } p.stroke([[420, 42], [300, 42], [260, 70]], 13, CU); p.stroke([[744, 42], [860, 42], [900, 70]], 13, CU);
   ABC.split("").forEach((ch, i) => { const [x, y] = bowlAt(ch), h = hot.includes(ch), u = (((ph / 8 + i * 0.37) % 1) + 1) % 1;
-    zinc(p, x, y, 1, h, () => snail(p, x - 4, y + 18, 0.4, { mood: h ? "wow" : mood === "happy" && (i * 7) % 11 === 3 ? "sleep" : mood, shell: SHELLS[(i * 3) % 5], ph: u, blink: (ph + i * 3) % 23 === 0, look: [Math.sin(i + ph * 0.8), 0.3 * Math.cos(i * 2 + ph * 0.8)], flip: i % 3 === 1 }));
+    zinc(p, x, y, 1, h, () => snail(p, x - 4, y + 18, 0.4, { mood: h ? "wow" : mood === "happy" && (i * 7) % 11 === 3 ? "sleep" : mood, shell: SHELLS[(i * 3) % 5], ph: u, blink: (ph + i * 3) % 23 === 0, look: [Math.sin(i + ph * 0.8), 0.3 * Math.cos(i * 2 + ph * 0.8)], flip: false }));
     p.poly([[x - 32, y + 58], [x + 32, y + 58], [x + 32, y + 104], [x - 32, y + 104]], h ? "#ffc81a" : "#fff3de", 8); p.g.fillStyle = INKH; p.g.textAlign = "center"; p.g.textBaseline = "middle"; p.g.font = "bold 44px sans-serif"; p.g.fillText(ch, x, y + 83); });
 };

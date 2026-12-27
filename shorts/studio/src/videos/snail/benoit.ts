@@ -20,7 +20,7 @@ export const actedAt = (f: number) => A[clamp(f, 0, N - 1)];
 export type HoldItem = "brush" | "case" | "hat" | "pointer";
 export type MaxO = {
   mode?: "stand" | "walk" | "sit" | "rock"; L: P2; R: P2; lp?: Pose; rp?: Pose; ld?: number; rd?: number;
-  hl?: HoldItem; hr?: HoldItem; phase?: number; hat?: boolean; lean?: number; hop?: number; cold?: number; pet?: SMood; noLegs?: boolean; noArms?: boolean; k?: number;
+  hl?: HoldItem; hr?: HoldItem; phase?: number; /** how far the feet swing apart when walking */ stride?: number; hat?: boolean; lean?: number; hop?: number; cold?: number; pet?: SMood; noLegs?: boolean; noArms?: boolean; k?: number;
 };
 /** his tall crooked hat with a yellow band, and the snail that lives on it. turn = the head's turn, up = how far it has jumped */
 export const hatD = (p: Pen, turn: number, up = 0, tilt = 0, f = 0, pet: SMood = "happy", sn = true) => { const g = p.g, dx = turn * 14; g.save(); g.translate(300 + dx, 236 - up); g.rotate(tilt); g.translate(-300, -236);
@@ -34,7 +34,7 @@ const sleeve = (p: Pen, sh: P2, ha: P2, lit: string, sd: number) => { const out 
 /** things in one hand: drawn before the fingers close over them */
 const item = (p: Pen, it: HoldItem, [x, y]: P2, sd: number, f: number) => {
   const g = p.g; g.save(); g.translate(x, y); g.scale(sd, 1);
-  if (it === "brush") { p.stroke([[0, 60], [0, -70]], 30, INKH); p.stroke([[0, 60], [0, -70]], 14, "#c98a5c"); p.poly([[-26, -66], [26, -66], [34, -130], [0, -160], [-34, -130]], CREAM, 12); }
+  if (it === "brush") { p.stroke([[0, 60], [0, -70]], 30, INKH); p.stroke([[0, 60], [0, -70]], 14, "#c98a5c"); p.poly([[-26, -66], [26, -66], [34, -110], [-34, -110]], "#a4532c", 11); p.poly([[-36, -104], [36, -104], [40, -140], [14, -168], [-14, -156], [-40, -140]], CREAM, 12); const dy = (f % 24) * 5; p.stroke([[24, -104], [24, -70]], 22, INKH); p.stroke([[24, -106], [24, -72]], 11, CREAM); if (dy < 90) p.ell(24, -60 + dy, 9, 13, CREAM, 6); }
   if (it === "case") { p.stroke([[-34, 20], [-30, -6], [30, -6], [34, 20]], 17, INKH); p.poly([[-104, 22], [104, 22], [104, 160], [-104, 160]], "#a4532c", 15); for (const x of [-60, 60]) p.poly([[x - 12, 22], [x + 12, 22], [x + 12, 160], [x - 12, 160]], SILK, 7); p.poly([[104, 60], [150, 74], [104, 92]], CREAM, 9); }
   if (it === "pointer") { p.stroke([[0, 40], [-34, -190]], 20, INKH); p.stroke([[0, 40], [-34, -190]], 8, "#c98a5c"); }
   if (it === "hat") { g.translate(-300, -230); hatD(p, 0); }
@@ -52,7 +52,7 @@ export const drawMax = (p: Pen, f: number, o: MaxO) => {
   if (!o.noLegs) {
     if (seated) { const kn = 5 * Math.sin(f / 17), tap = Math.max(0, Math.sin(f * 0.42)) * 10; for (const sd of [-1, 1]) { const c = sd < 0 ? LEG2 : LEG, k: P2 = [300 + sd * 112, 622 + sd * kn], leg: P2[] = [[300 + sd * 42, 640], k, [300 + sd * 96, 700]]; p.stroke(leg, 74, INKH); p.stroke(leg, 48, c); }
       for (const sd of [-1, 1]) { const x = 300 + sd * 96, t2 = sd > 0 ? tap : 0, S: P2[] = [[x - 26, 688], [x + 26, 688], [x + sd * 52, 706 - t2], [x + sd * 54, 728 - t2], [x - sd * 30, 728]]; p.poly(S, BOOT, 13); p.stroke([[x - sd * 26, 719], [x + sd * 48, 719 - t2]], 7, MC.cream); } }
-    else for (const sd of [-1, 1]) { const ph = walk + (sd > 0 ? Math.PI : 0), lift = mode === "walk" ? Math.max(0, Math.sin(ph)) * 40 : (o.hop ?? 0) * 0.8, fx = 300 + sd * 34 + (mode === "walk" ? Math.cos(ph) * 10 : 0), hip: P2 = [300 + sd * 32 + lean * 0.5, 636 + up], ft: P2 = [fx, 856 - lift], kn: P2 = [(hip[0] + ft[0]) / 2 + sd * (4 + lift * 0.4) - (sd > 0 ? sway * 3 : 0), (hip[1] + ft[1]) / 2]; const c = sd < 0 ? LEG2 : LEG; p.stroke([hip, kn, ft], 70, INKH); p.stroke([hip, kn, ft], 44, c); p.stroke([kn, ft], 62, BOOT);
+    else for (const sd of [-1, 1]) { const ph = walk + (sd > 0 ? Math.PI : 0), lift = mode === "walk" ? Math.max(0, Math.sin(ph)) * (o.stride ? 90 : 40) : (o.hop ?? 0) * 0.8, fx = 300 + sd * 34 + (mode === "walk" ? Math.cos(ph) * (o.stride ?? 10) : 0), hip: P2 = [300 + sd * 32 + lean * 0.5, 636 + up], ft: P2 = [fx, 856 - lift], kn: P2 = [(hip[0] + ft[0]) / 2 + sd * (4 + lift * 0.4) - (sd > 0 ? sway * 3 : 0), (hip[1] + ft[1]) / 2]; const c = sd < 0 ? LEG2 : LEG; p.stroke([hip, kn, ft], 70, INKH); p.stroke([hip, kn, ft], 44, c); p.stroke([kn, ft], 62, BOOT);
       const y = ft[1], S: P2[] = [[fx - 26, y - 14], [fx + 26, y - 14], [fx + sd * 46, y + 18], [fx + sd * 48, y + 44], [fx - sd * 30, y + 44]]; p.poly(S, BOOT, 13); p.stroke([[fx - sd * 26, y + 34], [fx + sd * 42, y + 34]], 7, MC.cream); }
   }
   // body: a long buttoned cassock with a white collar; the silk vest goes over it

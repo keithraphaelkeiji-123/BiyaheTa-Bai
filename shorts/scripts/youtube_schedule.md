@@ -13,6 +13,7 @@
 | Jan 1 2027 | chicago/The_City_That_Picked_Itself_Up | 6b2dad6e7d6a8c0c22a0cdd7 |
 | Jan 2 2027 | batbomb/The_Bats_That_Bombed_Their_Own_Base | 6b2db3d989279a2ab67a0edf |
 | Jan 3 2027 | penguin/The_Giant_Penguin_of_Florida | 6b2db3dd20526577bb21653c |
+| Jan 4 2027 | cayley/The_Coachman_Launched_Off_a_Hill | 6b305ec53c62c36970dd872a |
 
 ## Up next (not on the channel yet; file check passed Dec 25 2026; look through each whole video before scheduling)
 1. togo/Togo_the_Dog_Without_the_Statue.mp4
@@ -47,7 +48,6 @@
 30. corrigan/The_Pilot_Who_Flew_the_Wrong_Way.mp4 (new, Max as the pilot; checked and looked through Dec 26 2026)
 31. busman/The_Bus_Driver_Who_Drove_to_Florida.mp4 (new, Max as the driver, 1440x2560)
 32. otis/The_Man_Who_Cut_His_Own_Elevator_Rope.mp4 (new, Max as Elisha Otis, 1440x2560; checked and looked through Dec 26 2026)
-33. cayley/The_Coachman_Launched_Off_a_Hill.mp4 (new, Max as the coachman, ElevenLabs Adam, 1440x2560; checked and looked through Dec 26 2026)
 
 Notes (Dec 25 2026): the user stopped the remakes ("thats the last one, all we need is to keep uploading every day"). Numbers 1-16 are clean or already
 fixed. Numbers 17-28 are still the ORIGINAL versions with the small glitches listed in bugfix_list.md: look at each one closely before scheduling.
