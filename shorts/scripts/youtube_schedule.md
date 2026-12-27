@@ -14,6 +14,7 @@
 | Jan 2 2027 | batbomb/The_Bats_That_Bombed_Their_Own_Base | 6b2db3d989279a2ab67a0edf |
 | Jan 3 2027 | penguin/The_Giant_Penguin_of_Florida | 6b2db3dd20526577bb21653c |
 | Jan 4 2027 | cayley/The_Coachman_Launched_Off_a_Hill | 6b305ec53c62c36970dd872a |
+| Jan 5 2027 | zeglen/The_Priest_Who_Stopped_Bullets_With_Silk | 6b3061503c62c36970de55b3 |
 
 ## Up next (not on the channel yet; file check passed Dec 25 2026; look through each whole video before scheduling)
 1. togo/Togo_the_Dog_Without_the_Statue.mp4
