@@ -49,9 +49,9 @@
 30. corrigan/The_Pilot_Who_Flew_the_Wrong_Way.mp4 (new, Max as the pilot; checked and looked through Dec 26 2026)
 31. busman/The_Bus_Driver_Who_Drove_to_Florida.mp4 (new, Max as the driver, 1440x2560)
 32. otis/The_Man_Who_Cut_His_Own_Elevator_Rope.mp4 (new, Max as Elisha Otis, 1440x2560; checked and looked through Dec 26 2026)
-33. snail/The_Man_Who_Sent_Messages_by_Snail.mp4: goes on Jan 6 2027 as soon as a Buffer slot is free
-34. painless/The_Dentist_Who_Changed_His_Name_to_Painless.mp4: goes on Jan 7 2027 (checked and looked through Dec 27 2026)
-35. booth/The_Man_Who_Kissed_a_Chair.mp4: goes on Jan 8 2027 (new, 1440x2560; checked and looked through Dec 27 2026)
+33. snail/The_Man_Who_Sent_Messages_by_Snail.mp4: goes on Jan 6 2027 as soon as a Buffer slot is free (Buffer asset 6b307269065091f2aa014ed1)
+34. painless/The_Dentist_Who_Changed_His_Name_to_Painless.mp4: goes on Jan 7 2027 (checked and looked through Dec 27 2026) (Buffer asset 6b308279a681f851eb62df0b)
+35. booth/The_Man_Who_Kissed_a_Chair.mp4: goes on Jan 8 2027 (new, 1440x2560; checked and looked through Dec 27 2026) (Buffer asset 6b309ea1a681f851eb62fcff)
 
 Notes (Dec 25 2026): the user stopped the remakes ("thats the last one, all we need is to keep uploading every day"). Numbers 1-16 are clean or already
 fixed. Numbers 17-28 are still the ORIGINAL versions with the small glitches listed in bugfix_list.md: look at each one closely before scheduling.
