@@ -48,6 +48,8 @@
   Dec 26 2026: "Do the next vid last": The Pilot Who Flew the Wrong Way (Corrigan) was that last one. Start nothing new until the user asks.
   RESUMED (user, Dec 26 2026, asked whether to start the next video: "Until the limit"): the pause above is over. Make one video after another, start the next right after
   a delivery, and carry on after a limit resets, until the user says stop. Crash at Crush stays parked.
+  PAUSED AGAIN (user, Dec 27 2026: "Thats the last one", said while the first vacuum cleaner was being built and Painless Parker was rendering): finish and deliver those two, then start
+  nothing new until the user asks. The nightly 10 pm posts go on.
 - VISUAL STANDARD for every new short (user's request; keep the same look: flat 2D cartoon cards with ink outlines
   in the painted toon world, same character design, never full 3D characters, no clutter, clarity before effects):
   - Animation: nobody stands still for long; characters act out the narration (walk, point, march, react, use props),
