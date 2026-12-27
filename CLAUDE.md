@@ -5,6 +5,10 @@
   complete change, reuse what the studio already has. The plugin is turned on in .claude/settings.json.
 - It is about CODE only. It never shortens the video work: every quality rule, check and review below still applies in full.
 
+## Replies (user, Dec 27 2026)
+- Keep every reply short. First line = the answer or the next action. No preamble, no recap, no "hope this helps".
+- Extra items get one line at the end. State errors plainly: cause, then fix. Go longer only when the user asks to explain.
+
 ## Cartoon shorts
 - DO YOUR BEST AT EVERYTHING (user, Dec 2026): never hand over a first draft. For scripts: draft, then critique it
   (hook in the first line, a clear route or story, vivid verbs, no list-dumping, a memorable last line, every fact matches
