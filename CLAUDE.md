@@ -9,6 +9,12 @@
 - Keep every reply short. First line = the answer or the next action. No preamble, no recap, no "hope this helps".
 - Extra items get one line at the end. State errors plainly: cause, then fix. Go longer only when the user asks to explain.
 
+## Starting in a new session (user, Dec 27 2026: "we will start over again")
+- Everything lives on the branch `claude/hello-o3nhs3` (main only has a README): check it out first, then read this file and shorts/scripts/youtube_schedule.md.
+- My render and checking helpers are in shorts/studio/scripts/helpers (results go to $OUT, default /tmp/shorts_qa): still2.sh (stills), bstrips.sh + sheets.py
+  (every 10th frame), blink.py (blinking pixels), render_booth.sh (template for the full render), shelfcard.py (new shelf card).
+- Voice, posting and story checks need the ElevenLabs, Buffer and vidIQ connectors. Buffer: organization 6b2d20741053966a7fc86aba, YouTube channel 6b2d213e01be4a856cde3915.
+
 ## Cartoon shorts
 - DO YOUR BEST AT EVERYTHING (user, Dec 2026): never hand over a first draft. For scripts: draft, then critique it
   (hook in the first line, a clear route or story, vivid verbs, no list-dumping, a memorable last line, every fact matches
