@@ -715,9 +715,9 @@ room_tone(at(1259), at(1379), 0.45); fx(paper(0.3), at(1262), 0.0, 0.8); murmur(
 street(at(1379), at(1438), 0.35); [fx(G.stroll_step(r, 1.0), at(1380 + 5 * k), 0.0, 1.0) for k in range(4)]; fx(police_whistle(0.5), at(1383), -0.4, 0.5, name="a police whistle"); fx(clap_snd(), at(1399), 0.0, 1.1, name="a hand on his shoulder"); fx(gulp(), at(1414), 0.0, 0.9); fx(giggle(3, 420), at(1408), 0.4, 0.4)
 room_tone(at(1438), at(1578), 0.5); murmur(at(1440), at(1500), 0.3, 4); fx(quill(0.8), at(1450), 0.5, 0.5); aah(1468, 0.6, 0.35, 400); oohs(1490, 2, 0.3); [gavel(at(f), 1.1) for f in (1532, 1542, 1566)]; cues.append("| sfx | the gavel | 51.07, 51.40, 52.20 s |"); fx(clink(), at(1534), -0.3, 0.5)
 street(at(1578), at(1640), 0.35); feet(at(1579), at(1602), 2.8, 0.7); fx(ding(1700), at(1604), 0.2, 0.9, name="an idea"); wings(at(1604), at(1630), 0.13, 0.45); fx(G.whoa(r), at(1609), 0.4, 0.35)
-room_tone(at(1640), at(1785), 0.45); fx(paper(0.3), at(1650), 0.2, 0.6); fx(quill(0.9), at(1662), 0.0, 0.7); fx(G.whoa(r), at(1689), 0.3, 0.4); fx(quill(0.35), at(1716), 0.0, 1.1, name="Edgar is crossed out"); [fx(quill(0.12), at(1730 + 1.8 * k), 0.0, 0.8) for k in range(8)]; fx(stamp(), at(1752), 0.0, 1.1, name="the new name"); oohs(1755, 3, 0.4)
+room_tone(at(1640), at(1785), 0.45); fx(paper(0.3), at(1650), 0.2, 0.6); fx(quill(0.9), at(1662), 0.0, 0.7); fx(G.whoa(r), at(1689), 0.3, 0.4); fx(quill(0.35), at(1716), 0.0, 1.1, name="Edgar is crossed out"); [fx(quill(0.12), at(1725 + 1.5 * k), 0.0, 0.8) for k in range(8)]; fx(stamp(), at(1752), 0.0, 1.1, name="the new name"); oohs(1755, 3, 0.4)
 murmur(at(1785), at(1803), 0.35, 4); fx(slide_whistle(0.4, 1400, 500), at(1788), 0.0, 0.3); fx(crate_thump(), at(1801), 0.0, 1.3, name="PARKER lands under PAINLESS"); fx(thud(), at(1801), 0.0, 1.1); oohs(1805, 4, 0.4)
-cheer(at(1838), at(1890), 0.4, 0.5); feet(at(1838), at(1890), 4, 0.5); cr(1893, 0.9, 0.5, 120, 260); aah(1909, 0.95, 0.9, 500, "the judge screams"); cheer(at(1914), at(1936), 0.4, 0.4)
+cheer(at(1838), at(1890), 0.4, 0.5); feet(at(1838), at(1890), 4, 0.5); cr(1893, 0.9, 0.5, 120, 260); aah(1909, 0.95, 0.9, 500, "the judge screams"); cheer(at(1914), at(1936), 0.4, 0.4); poptooth(1927, 1.1, "out it comes")
 # ---------------------------------------------------------------- mix
 v, sr = read_wav("../voice/voice48.wav")
 assert sr == SR, sr

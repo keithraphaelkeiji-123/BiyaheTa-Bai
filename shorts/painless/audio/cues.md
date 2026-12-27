@@ -31,3 +31,4 @@
 | sfx | the new name | 58.40 s |
 | sfx | PARKER lands under PAINLESS | 60.03 s |
 | sfx | the judge screams | 63.63 s |
+| sfx | out it comes | 64.23 s |

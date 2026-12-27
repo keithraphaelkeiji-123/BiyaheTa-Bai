@@ -948,16 +948,16 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
   const hp = blobPts(300, hc, H);
   p.shadedFill(hp, skin, mul(skin, SH_SKIN), light, H.a);
   if (opts.shade) { const g = p.g, [, y0] = p.P(300, hc - H.b), [, y1] = p.P(300, hc + H.b), gr = g.createLinearGradient(0, y0, 0, y1); for (const [k, a] of [[0, 1], [0.66, 0.9], [0.84, 0.25], [1, 0]]) gr.addColorStop(k, `rgba(20,10,34,${a * opts.shade})`); g.save(); g.beginPath(); hp.forEach(([x, y], i) => { const [X, Y] = p.P(x, y); i ? g.lineTo(X, Y) : g.moveTo(X, Y); }); g.closePath(); g.clip(); g.fillStyle = gr; g.fillRect(-4000, -4000, 9000, 9000); g.restore(); }
+  if (o.back) { p.poly(hp.map(([x, y], i) => [x, Math.min(y, hc + 0.24 * HH + (i % 2) * 0.04 * HH)] as P2), o.hair ?? "#6e3426", 0); for (const q of [-1, 1]) p.ell(300 + q * 0.5 * W, hc + 0.1 * HH, 0.07 * W, 0.1 * HH, skin, ow * 0.7); }
   p.inkRing(hp, ow, thick);
   if (o.beard) p.ell(300 + 6 * facing * u, hc + 0.5 * H.b, 0.66 * H.a, 0.5 * H.b, o.beard, ow * 0.7, 0, 180);
   hatOn(p, o, hp, H, 300, hc, light, seed, facing, false);
   const brim = !!o.hat && o.hat !== "hair" && o.hat !== "long" && o.hat !== "bonnet" && o.hat !== "cap" && o.hat !== "beanie" && o.hat !== "santa";
   if (!o.back) faceFront(p, 300, hc, W, expr, facing, look, lid, brim, skin, o.moustache, o.build === "stout", !["cap", "hair", "beret", "ladyhat", "braids"].includes(o.hat ?? ""), opts.say);
-  if (o.ache) { // toothache: a swollen cheek and a cloth tied round the jaw, its knot on top like two ears
-    const c = "#fff3de", uu = W / 100, sd = facing || 1; p.ell(300 + sd * 0.44 * W, hc + 0.2 * HH, 15 * uu, 17 * uu, "#f08a70", 0); p.arc(300 + sd * 0.44 * W, hc + 0.2 * HH, 15 * uu, 17 * uu, sd > 0 ? -80 : 100, sd > 0 ? 80 : 260, 3 * uu);
-    for (const q of [-1, 1]) p.poly([[300 + q * 0.4 * W, hc - 0.4 * HH], [300 + q * 0.53 * W, hc - 0.28 * HH], [300 + q * 0.53 * W, hc + 0.16 * HH], [300 + q * 0.2 * W, hc + 0.56 * HH], [300 + q * 0.08 * W, hc + 0.5 * HH], [300 + q * 0.4 * W, hc + 0.12 * HH]], c, 3 * uu);
-    p.poly([[300 - 0.44 * W, hc - 0.36 * HH], [300 - 0.2 * W, hc - 0.6 * HH], [300 + 0.2 * W, hc - 0.6 * HH], [300 + 0.44 * W, hc - 0.36 * HH], [300 + 0.3 * W, hc - 0.36 * HH], [300, hc - 0.47 * HH], [300 - 0.3 * W, hc - 0.36 * HH]], c, 3 * uu);
-    for (const q of [-1, 1]) p.poly([[300, hc - 0.56 * HH], [300 + q * 0.2 * W, hc - 0.9 * HH], [300 + q * 0.32 * W, hc - 0.76 * HH], [300 + q * 0.1 * W, hc - 0.54 * HH]], c, 3 * uu); p.ell(300, hc - 0.57 * HH, 7 * uu, 6 * uu, c, 3 * uu);
+  if (o.ache) { // toothache: a swollen cheek and a spotted green cloth tied round the jaw, its knot on top
+    const c = "#a9d0fa", uu = W / 100, sd = facing || 1; p.ell(300 + sd * 0.44 * W, hc + 0.2 * HH, 15 * uu, 17 * uu, "#f08a70", 0); p.arc(300 + sd * 0.44 * W, hc + 0.2 * HH, 15 * uu, 17 * uu, sd > 0 ? -80 : 100, sd > 0 ? 80 : 260, 3 * uu);
+    for (const q of [-1, 1]) { const B: P2[] = Array.from({ length: 13 }, (_, i) => { const a = -1.35 + (i / 12) * 2.55; return [300 + q * 0.47 * W * Math.cos(a), hc + 0.52 * HH * Math.sin(a)] as P2; }); p.stroke(B, 21 * uu, INK); p.stroke(B, 15 * uu, c); for (let i = 1; i < 12; i += 2) p.ell(B[i][0], B[i][1], 2.6 * uu, 2.6 * uu, "#4f62a8", 0); }
+    for (const q of [-1, 1]) p.poly([[300, hc - 0.54 * HH], [300 + q * 0.2 * W, hc - 0.84 * HH], [300 + q * 0.32 * W, hc - 0.7 * HH], [300 + q * 0.1 * W, hc - 0.5 * HH]], c, 3 * uu); p.ell(300, hc - 0.54 * HH, 7 * uu, 6 * uu, c, 3 * uu);
   }
   p.rot = null;
 };
@@ -1089,6 +1089,7 @@ export const bodySide = (p: Pen, o: Outfit, opts: SideOpts) => {
   hatBehind(p, o, H, hx, hc, light, thick, ow, true);
   const hp = blobPts(hx, hc, H);
   p.shadedFill(hp, skin, mul(skin, SH_SKIN), light, H.a);
+  if (o.back) { p.poly(hp.map(([x, y], i) => [x, Math.min(y, hc + 0.24 * HH + (i % 2) * 0.04 * HH)] as P2), o.hair ?? "#6e3426", 0); for (const q of [-1, 1]) p.ell(300 + q * 0.5 * W, hc + 0.1 * HH, 0.07 * W, 0.1 * HH, skin, ow * 0.7); }
   p.inkRing(hp, ow, thick);
   if (o.beard) p.ell(hx + 16 * u, hc + 0.5 * H.b, 0.5 * H.a, 0.5 * H.b, o.beard, ow * 0.7, 0, 180);
   hatOn(p, o, hp, H, hx, hc, light, seed, 1, true);
