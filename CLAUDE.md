@@ -291,6 +291,13 @@
      - "He smiled" needs a real grin. A giant leg or arm runs out of the frame, never ends inside it. A jaw bandage is thin coloured spotted cloth.
      - A tool needs the fist in FRONT of it. A sign used as evidence is held up whole. Flags, notes and confetti stay off faces and signs.
      - Three people = three different reactions. An arm that reaches over another person is its own limb in front. A chair back stands 0.3 m behind the sitter.
+  40. FROM BOOTH'S VACUUM CLEANER (Dec 27 2026; copy shorts/studio/src/videos/booth):
+     - A mouth stretched to a prop REPLACES the normal mouth: hide the normal one completely, and start the snout line right of the eye.
+     - A hose is ONE path with both ends attached or held. It bends visibly over the sill, and hands are drawn over it. An open window needs a raised sash.
+     - `alt(i,a,b)` gives every side person two gestures in turn, on their own clock. A pointing finger sits next to the thumb, tilted 15-20 degrees.
+     - "About to be crowned" = the crown stops above the head. Seated ladies need knees. People on a flat rug stand 0.16 m higher.
+     - Seen from above, hands on a pole move along the line of sight in front of it. Signs stay clear of wheels and people.
+     - The last picture needs a full second or more for its gag (he lifts his hat).
 - YOUTUBE POSTING (user, Dec 24 2026): post only as YouTube SHORTS, never as a regular video (Buffer: youtube.type "short"). After posting,
   check that youtube.com/shorts/<id> opens without redirecting. DAILY POST (user, Dec 25 2026): post 1 Short EVERY DAY
   at 10:00 pm PHILIPPINE TIME (ALWAYS Philippine time, UTC+8, write dueAt as T22:00:00+08:00; Buffer's own account time zone says Seoul,
@@ -299,7 +306,7 @@
 - Never repeat a topic. Done already: the Emu War and the Great Hanoi Rat Hunt (the user made them themselves), plus every title on the
   shelf (The Lake That Went Down the Drain, Strong, The Sweetest Disaster, Twice, Miss Unsinkable, The Bridge That
   Fell for a Song, The Dancing Plague, The Great Stink, Tarrare's Spy Mission, The Pig War, the Boston horse flu fire, the
-  Great Moon Hoax, Mike the Headless Chicken, the War of the Bucket, Dagen H, Acoustic Kitty, The Toledo War, Togo, Robert Smalls, the parachuting beavers, the warship disguised as an island, the Eggnog Riot, the Stone of Destiny Christmas heist, the Giant Penguin of Florida, the Berners Street hoax, Andrew Jackson's giant White House cheese, the Great Michigan Pizza Funeral, the Vasa warship, the bat bomb, the Great Stork Derby, the Gävle goat, the Erfurt latrine disaster, the Raising of Chicago, the Straw Hat Riot, the ice aircraft carrier (Project Habakkuk), the rainmaker of San Diego (Charles Hatfield), the bank mailed brick by brick (Vernal, Utah), the Mechanical Turk chess robot, "Wrong Way" Corrigan, the Bronx bus driver who drove to Florida (William Cimillo), Elisha Otis having his elevator rope cut, George Cayley's coachman launched in a glider, Casimir Zeglen's silk bulletproof vest, the snail telegraph (Jacques Benoit), the dentist Painless Parker). Check
+  Great Moon Hoax, Mike the Headless Chicken, the War of the Bucket, Dagen H, Acoustic Kitty, The Toledo War, Togo, Robert Smalls, the parachuting beavers, the warship disguised as an island, the Eggnog Riot, the Stone of Destiny Christmas heist, the Giant Penguin of Florida, the Berners Street hoax, Andrew Jackson's giant White House cheese, the Great Michigan Pizza Funeral, the Vasa warship, the bat bomb, the Great Stork Derby, the Gävle goat, the Erfurt latrine disaster, the Raising of Chicago, the Straw Hat Riot, the ice aircraft carrier (Project Habakkuk), the rainmaker of San Diego (Charles Hatfield), the bank mailed brick by brick (Vernal, Utah), the Mechanical Turk chess robot, "Wrong Way" Corrigan, the Bronx bus driver who drove to Florida (William Cimillo), Elisha Otis having his elevator rope cut, George Cayley's coachman launched in a glider, Casimir Zeglen's silk bulletproof vest, the snail telegraph (Jacques Benoit), the dentist Painless Parker, Hubert Cecil Booth's vacuum cleaner). Check
   shorts/shorts_shelf.html too.
 
 ## When the user sends a historical YouTube Shorts script (their own process, follow exactly)
