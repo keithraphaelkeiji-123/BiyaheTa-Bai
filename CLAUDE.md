@@ -302,6 +302,8 @@
      - "About to be crowned" = the crown stops above the head. Seated ladies need knees. People on a flat rug stand 0.16 m higher.
      - Seen from above, hands on a pole move along the line of sight in front of it. Signs stay clear of wheels and people.
      - The last picture needs a full second or more for its gag (he lifts his hat).
+     - A raised index finger must sit at the EDGE of the fist with no thumb stub beside it, or it looks like a middle finger. Zoom in on every pointing hand.
+     - Look at hands at full size BEFORE the full render: this one cost a second render.
 - YOUTUBE POSTING (user, Dec 24 2026): post only as YouTube SHORTS, never as a regular video (Buffer: youtube.type "short"). After posting,
   check that youtube.com/shorts/<id> opens without redirecting. DAILY POST (user, Dec 25 2026): post 1 Short EVERY DAY
   at 10:00 pm PHILIPPINE TIME (ALWAYS Philippine time, UTC+8, write dueAt as T22:00:00+08:00; Buffer's own account time zone says Seoul,

@@ -11,7 +11,7 @@ export const elbow = (a: P2, b: P2, L: number, bend: number): P2 => { const dx =
 export const hand = (p: Pen, ha: P2, dir: number, k: number, pose: Pose, skin: string, t = 1, cuff = "#fff3de") => {
   const at = (r: number, w: number): P2 => [ha[0] + (Math.cos(dir) * r - Math.sin(dir) * w * t) * k, ha[1] + (Math.sin(dir) * r + Math.cos(dir) * w * t) * k];
   const f: [P2, P2][] = pose === "open" ? [[at(16, -13), at(44, -27)], [at(18, -5), at(53, -9)], [at(18, 5), at(52, 10)], [at(16, 13), at(40, 27)], [at(8, 16), at(16, 41)]]
-    : pose === "point" ? [[at(14, 12), at(64, 13)], [at(14, 0), at(32, 0)], [at(14, -12), at(29, -12)], [at(4, 16), at(12, 30)]]
+    : pose === "point" ? [[at(14, 12), at(64, 13)], [at(14, 0), at(32, 0)], [at(14, -12), at(29, -12)]]
     : pose === "wood" ? [[at(18, -12), at(58, -14)], [at(18, 0), at(64, 0)], [at(18, 12), at(58, 14)], [at(8, 14), at(30, 32)]]
     : [[at(14, -12), at(32, -12)], [at(14, 0), at(36, 0)], [at(14, 12), at(32, 12)], [at(8, 14), at(20, 25)]];
   for (const pass of [0, 1]) { p.ell(...at(14, 0), (pass ? 22 : 33) * k, (pass ? 22 : 33) * k, pass ? skin : INKH, 0); for (const [u, v] of f) p.stroke([u, v], (pass ? 15 : 37) * k, pass ? skin : INKH); }
