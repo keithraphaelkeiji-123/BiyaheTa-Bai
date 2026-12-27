@@ -6,7 +6,7 @@ from dsp import SR, ns, rng, pan, place, dbg, lp, hp, bp, colored, smooth_noise,
 import sfx_gen as G
 import instruments as I
 
-FPS, TOTAL = 30, 1957
+FPS, TOTAL = 30, 1972
 DUR = TOTAL / FPS
 N = ns(DUR)
 F = I.m2f
@@ -711,11 +711,11 @@ room_tone(at(1130), at(1174), 0.4); fx(G.whoosh(0.35, r, 0.4, 300, 2200), at(113
 motor(1174, 1240, 1.1, 58, 70, "the machine roars"); [fx(clack(), at(1176 + 5 * k), 0.3 * (-1) ** k, 0.7) for k in range(12)]; fx(neigh(1.0), at(1220), -0.2, 1.0, name="the horse bolts"); oohs(1226, 3, 0.4); gallop(at(1240), at(1266), 0.7)
 street(at(1266), at(1312), 0.3); fx(police_whistle(0.5), at(1268), 0.3, 0.5, name="a police whistle"); fx(paper(0.25), at(1282), 0.0, 0.9, name="the ticket"); fx(gulp(), at(1300), 0.0, 0.7)
 room_tone(at(1312), at(1488), 0.4); fx(clap_snd(), at(1322), 0.0, 0.7); fx(giggle(4), at(1330), -0.3, 0.5); fx(giggle(3, 620), at(1348), 0.3, 0.5); motor(1372, 1486, 0.35, 50); [fx(clink(), at(f), p, 0.6) for f, p in ((1378, -0.4), (1392, 0.3), (1408, 0.0), (1420, -0.3))]; cues.append("| sfx | tea cups | 45.93-47.33 s |"); suckair(1396, 1426, 0.6); suckair(1430, 1484, 0.8, "the carpet comes clean"); oohs(1462, 3, 0.35)
-[fx(bong(), at(f), 0.0, 0.6) for f in (1492, 1522, 1552)]; cues.append("| sfx | Abbey bells | 49.73-51.73 s |"); cheer(at(1500), at(1618), 0.7, 0.35); flaps(at(1500), at(1540), 0.3, 0.3); fx(ding(2000), at(1598), 0.0, 0.7, name="the crown")
+[fx(bong(), at(f), 0.0, 0.6) for f in (1492, 1522, 1552)]; cues.append("| sfx | Abbey bells | 49.73-51.73 s |"); cheer(at(1500), at(1618), 0.7, 0.35); flaps(at(1500), at(1540), 0.3, 0.3); fx(ding(2000), at(1598), 0.0, 0.35, name="the crown")
 room_tone(at(1622), at(1704), 0.45); suckair(1628, 1700, 0.8, "under the throne"); cr(1652, 0.8, 0.7); fx(cough(), at(1676), 0.4, 0.5); street(at(1704), at(1772), 0.3); walk(1706, 1730, 8, 0.7); fx(clap_snd(), at(1737), 0.2, 0.8); [fx(boing(0.25), at(f), 0.2, 0.4) for f in (1742, 1752)]
 murmur(at(1772), at(1840), 0.35, 4); fx(G.flag_flutter(0.6, r), at(1786), 0.0, 1.0, name="the cloth comes off the name"); oohs(1800, 3, 0.4); cheer(at(1806), at(1838), 0.4, 0.45)
 room_tone(at(1840), at(1888), 0.35); motor(1842, 1886, 0.4, 110, 118, "a modern vacuum cleaner"); fx(tick(True), at(1842), 0.0, 0.8); fx(meow(0.4), at(1868), 0.4, 0.4)
-murmur(at(1888), at(1957), 0.25, 4); fx(squeak(0.35, 600), at(1914), 0.0, 0.7, name="he kisses the chair"); fx(pop_snd(), at(1933), 0.0, 1.1, name="mwah"); fx(giggle(3), at(1938), -0.3, 0.4)
+murmur(at(1888), at(1972), 0.25, 4); fx(squeak(0.35, 600), at(1914), 0.0, 0.7, name="he kisses the chair"); fx(pop_snd(), at(1933), 0.0, 1.1, name="mwah"); fx(giggle(3), at(1938), -0.3, 0.4); fx(giggle(4), at(1948), 0.1, 0.5, name="he tips his hat")
 # ---------------------------------------------------------------- mix
 v, sr = read_wav("../voice/voice48.wav")
 assert sr == SR, sr

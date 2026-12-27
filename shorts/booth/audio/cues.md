@@ -30,3 +30,4 @@
 | sfx | a modern vacuum cleaner | 61.40-62.87 s |
 | sfx | he kisses the chair | 63.80 s |
 | sfx | mwah | 64.43 s |
+| sfx | he tips his hat | 64.93 s |

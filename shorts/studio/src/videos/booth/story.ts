@@ -1,7 +1,7 @@
 // "The Man Who Sucked a Chair" (Hubert Cecil Booth, London 1901 and 1902): timeline, places, cameras and lens, timed to the voice
 // (shorts/booth/voice/captions.json, ElevenLabs Adam, 65.2 s). Clean cuts, a new framing about every 2 s, moves land and hold.
 export const FPS = 30;
-export const TOTAL = 1957; // 65.2 s
+export const TOTAL = 1972; // 65.7 s
 export const G = 0;
 export type V3 = [number, number, number];
 
@@ -132,7 +132,7 @@ const CAMF: ((f: number) => Shot)[] = [
   mv("street", 20, [-0.2, 1.4, 4.6], [-0.4, 1.4, 0], [0.4, 1.2, 8.0], [0, 2.0, -1], 52, 22),
   (f) => { const o = ORIGIN.street[0], x = vanX(f); return { pos: [o + x * 0.95 + 2.6, lerp(0.9, 1.4, glide((f - 1005) / 24)), 8.6], look: [o + x * 0.98 + 2.45, 1.85, -0.6], fov: 50, roll: 0.015 }; },
   mv("house", 22, [1.6, 1.4, 6.6], [0.1, 1.5, 0], [0.3, 1.5, 5.4], [0, 1.45, 0], 50, 24),
-  mv("house", 23, [0.2, 1.3, 6.2], [0.1, 1.5, 0], [0.1, 2.5, 6.8], [0, 2.75, -1], 50, 30, 4),
+  mv("house", 23, [0.2, 1.3, 6.2], [0.1, 1.5, 0], [0.1, 2.3, 6.8], [0, 2.68, -1], 50, 30, 4),
   mv("parlor", 24, [-0.6, 1.6, 4.4], [0.1, 1.8, -1.2], [0.1, 1.65, 4.0], [0.05, 1.7, -1.2], 50, 22),
   mv("house", 25, [-0.8, 2.0, 7.4], [0, 2.4, -1], [0.1, 1.9, 7.0], [0, 2.35, -1], 52, 20),
   mv("street", 26, [0.6, 1.3, 5.2], [0.3, 1.6, 0], [-0.4, 1.4, 6.4], [-0.45, 1.6, 0], 52, 26, 16, -0.02),
@@ -146,7 +146,7 @@ const CAMF: ((f: number) => Shot)[] = [
   mv("palace", 34, [1.2, 1.4, 6.8], [0, 2.4, -3], [0.1, 1.6, 5.3], [0, 2.05, -2], 52, 26),
   mv("street", 35, [0.3, 1.7, 5.6], [0.1, 1.95, -0.6], [0.0, 1.6, 7.3], [-0.1, 1.95, -1], 52, 20, 22),
   mv("modern", 36, [0.9, 1.1, 5.0], [0, 1.2, 0], [0.1, 1.4, 4.2], [0, 1.3, 0], 50, 24),
-  mv("rest", 37, [0.1, 1.5, 4.6], [0, 1.5, 0], [0.12, 1.42, 2.5], [0.06, 1.42, 0], 48, 26, 4),
+  mv("rest", 37, [0.1, 1.5, 4.6], [0, 1.5, 0], [0.02, 1.42, 2.8], [-0.1, 1.46, 0], 48, 26, 4),
 ];
 const CAMS: Record<number, Key[]> = Object.fromEntries(CAMF.map((s, i) => [i + 1, [{ f: SHOTS[i].a, s }]]));
 /** picture kicks on hits only: [frame, strength] */

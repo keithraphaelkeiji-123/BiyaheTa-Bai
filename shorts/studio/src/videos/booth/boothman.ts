@@ -7,7 +7,7 @@ import { act, clamp, ease, back, mix, paintHead } from "../../max_act";
 import { bow, elbow, hand, wrap, P2, Pose, INKH } from "./hands";
 import { sayAt } from "./talk";
 const PenAny = (p: Pen) => p as unknown as Parameters<typeof paintHead>[0];
-export const N = 1957;
+export const N = 1972;
 const CREAM = "#fff3de", LEG = "#a4532c", LEG2 = "#7e3d20", HATC = "#6e3426", BOOT = "#1e1226", GOLD = "#ffc81a";
 const BLINKS = Array.from({ length: 20 }, (_, i) => 32 + i * 103 + (i % 3) * 8);
 const EX: [number, MaxExpr][] = [[0, "neutral"], [60, "scared"], [100, "scared"], [380, "neutral"], [398, "sad"], [418, "suspicious"], [446, "happy"], [488, "neutral"], [552, "scared"], [588, "scared"], [624, "suspicious"], [650, "happy"], [670, "happy"], [700, "suspicious"], [716, "happy"], [730, "suspicious"], [762, "neutral"], [780, "neutral"], [830, "scared"], [856, "suspicious"], [886, "happy"], [924, "angry"], [948, "happy"], [966, "happy"], [1005, "happy"], [1046, "suspicious"], [1062, "happy"], [1086, "happy"], [1174, "scared"], [1216, "scared"], [1266, "suspicious"], [1284, "scared"], [1296, "sad"], [1312, "happy"], [1372, "happy"], [1428, "happy"], [1488, "neutral"], [1510, "happy"], [1550, "happy"], [1622, "suspicious"], [1650, "happy"], [1704, "happy"], [1772, "happy"], [1804, "happy"], [1840, "happy"], [1888, "suspicious"], [1912, "happy"]];
@@ -17,13 +17,13 @@ const A = act(N, (f) => step(LOOKS, f), BLINKS);
 export const exprAt = (f: number) => { let k = 0; while (k < EX.length - 1 && f >= EX[k + 1][0]) k++; return { e: EX[k][1], age: f - EX[k][0], first: k === 0 }; };
 export const actedAt = (f: number) => A[clamp(f, 0, N - 1)];
 
-export type HoldItem = "hat" | "hanky" | "hammer" | "ticket";
+export type HoldItem = "hat" | "tip" | "hanky" | "hammer" | "ticket";
 export type MaxO = {
   mode?: "stand" | "walk" | "sit" | "rock"; L: P2; R: P2; lp?: Pose; rp?: Pose; ld?: number; rd?: number;
   hl?: HoldItem; hr?: HoldItem; phase?: number; /** how far the feet swing apart when walking */ stride?: number; hat?: boolean; lean?: number; hop?: number; cold?: number; /** how full of dust he is, 0 to 1 */ dust?: number; /** lips pushed out onto the chair, 0 to 1 */ suck?: number; /** cheeks blown out, 0 to 1 */ puff?: number; noLegs?: boolean; noArms?: boolean; k?: number;
 };
 /** his brown bowler with a gold band. turn = the head's turn, up = how far it has jumped */
-export const hatD = (p: Pen, turn: number, up = 0, tilt = 0) => { const g = p.g, dx = turn * 14; g.save(); g.translate(300 + dx, 236 - up); g.rotate(tilt); g.translate(-300, -236);
+export const hatD = (p: Pen, turn: number, up = 0, tilt = 0) => { const g = p.g, dx = turn * 14; g.save(); g.translate(300 + dx, 245 - up); g.rotate(tilt); g.translate(-300, -236);
   p.poly([[206, 226], ...bow([200, 150], [236, 82], [300, 80]), ...bow([364, 82], [400, 150], [394, 226])], HATC, 15); p.poly([[216, 220], ...bow([212, 160], [236, 104], [272, 94]), [256, 216]], "#562618", 0); p.poly([[205, 184], [395, 184], [394, 224], [206, 224]], GOLD, 9);
   p.poly([...bow([146, 206], [300, 254], [454, 206]), ...bow([462, 226], [300, 292], [138, 226])], HATC, 14); g.restore(); };
 /** how far the cap has jumped off the head at frame f: a hop when he gets scared, a little lag at every change of face */
@@ -34,7 +34,8 @@ const sleeve = (p: Pen, sh: P2, ha: P2, lit: string, sd: number) => { const out 
 const item = (p: Pen, it: HoldItem, [x, y]: P2, sd: number, f: number) => {
   const g = p.g; g.save(); g.translate(x, y); g.scale(sd, 1);
   if (it === "hanky") { const w = 9 * Math.sin(f * 0.4); p.poly([[-30, -26], [60, -14], [160, -34], [172, 130 + w], [122, 112 - w], [72, 146 + w], [24, 116 - w], [-34, 140 + w]], "#ffffff", 13); p.ell(72, 52, 50, 42, "#a89fa8", 0); p.ell(70, 50, 34, 28, "#5c5488", 0); p.ell(68, 48, 17, 14, "#372c52", 0); }
-  if (it === "hammer") { p.stroke([[0, 70], [0, -120]], 34, INKH); p.stroke([[0, 68], [0, -118]], 15, "#c98a5c"); p.poly([[-56, -170], [66, -170], [66, -104], [-56, -104]], "#c8c0da", 13); }
+  if (it === "tip") { g.rotate(0.4 * clamp((226 - y) / 110)); g.translate(-436, -218); hatD(p, 0); }
+  if (it === "hammer") { g.rotate(1.25 * clamp((y - 300) / 130)); p.stroke([[0, 70], [0, -120]], 34, INKH); p.stroke([[0, 68], [0, -118]], 15, "#c98a5c"); p.poly([[-56, -170], [66, -170], [66, -104], [-56, -104]], "#c8c0da", 13); }
   if (it === "ticket") { p.poly([[-60, -150], [90, -170], [104, 40], [-46, 60]], CREAM, 13); p.stroke([[-30, -110], [66, -122]], 15, "#d9352c"); for (const y of [-70, -36, -2]) p.stroke([[-28, y], [70, y - 13]], 9, "#a89fc0"); }
   if (it === "hat") { g.translate(-300, -238); hatD(p, 0); }
   g.restore();
@@ -65,7 +66,7 @@ export const drawMax = (p: Pen, f: number, o: MaxO) => {
   const t = clamp(a.head[0], -1.15, 1.15), hx = lean + t * 4 + shake, hy = up + duck + breath * 3.4 + a.head[1] * 9 + 14 * soon + 30 * sq;
   p.stroke([[300 + lean * 0.8, 432 + up], [300 + hx, 386 + hy]], 66, INKH); p.stroke([[300 + lean * 0.8, 432 + up], [300 + hx, 386 + hy]], 40, MC.skin2);
   const head = () => { g.save(); g.translate(300 + hx, 402 + hy); g.rotate(t * 0.13 + (e === "sad" ? 0.09 : 0) + shake * 0.006 + sway * 0.012); g.scale(1 + sq, 1 - sq); g.translate(-300, -402);
-    const hair = o.hat !== false ? 13 : (e === "scared" ? -46 : e === "sad" ? 20 : e === "angry" ? -10 : 0) * ease(age / 5) + 5 * Math.sin(f / 7); paintHead(PenAny(p), a, { e, age, first, hair, cross: 0, say: o.suck || o.puff ? [0, 0, false] : sayAt(f, 490, 546) }); if (o.suck) { const k = o.suck, cx = 300 + t * 26, L = 24 + 74 * k; p.ell(cx - 14, 364, 76, 27, MC.skin, 0); p.ell(cx + 10, 354, 46, 30, MC.skin, 0); const up1 = bow([cx + 16, 324], [cx + 0.45 * L, 338], [cx + L, 334]), lo1 = bow([cx + L, 374], [cx + 0.6 * L, 378], [cx + 54, 392]); p.poly([...up1, ...lo1], MC.skin, 0); p.stroke(up1, 10); p.stroke(lo1, 10); for (const [y, w] of [[347, 0.3], [361, 0.36]]) p.stroke([[cx + L * w + 8, y], [cx + L - 16, y + (y < 350 ? 2 : -1)]], 4, MC.skin2); const lw = 3 * Math.sin(f); for (const [g1, c1] of [[11, INKH], [0, "#ee6f86"]] as const) for (const s2 of [1, -1]) p.ell(cx + L + 2, 354 - s2 * (17 + lw * 0.5), 24 + g1, 27 + lw + g1, c1, 0); p.stroke([[cx + L - 9, 320], [cx + L, 317]], 6, "#ffd0d8"); p.ell(cx + L + 17, 354, 9, 17 + lw, INKH, 0); }
+    const hair = o.hat !== false ? 13 : (e === "scared" ? -46 : e === "sad" ? 20 : e === "angry" ? -10 : 0) * ease(age / 5) + 5 * Math.sin(f / 7); paintHead(PenAny(p), a, { e, age, first, hair, cross: 0, say: o.suck || o.puff ? [0, 0, false] : sayAt(f, 490, 546) }); if (o.suck) { const k = o.suck, cx = 300 + t * 26, L = 24 + 74 * k; p.ell(cx - 14, 372, 76, 20, MC.skin, 0); if (e === "happy") p.ell(cx - 8, 356, 60, 24, MC.skin, 0); const up1 = bow([cx + 60, 336], [cx + 0.75 * L, 340], [cx + L, 334]), lo1 = bow([cx + L, 374], [cx + 0.6 * L, 378], [cx + 54, 392]); p.poly([...up1, ...lo1], MC.skin, 0); p.stroke(up1, 10); p.stroke(lo1, 10); for (const [y, w] of [[347, 0.3], [361, 0.36]]) p.stroke([[cx + L * w + 8, y], [cx + L - 16, y + (y < 350 ? 2 : -1)]], 4, MC.skin2); const lw = 3 * Math.sin(f); for (const [g1, c1] of [[11, INKH], [0, "#ee6f86"]] as const) for (const s2 of [1, -1]) p.ell(cx + L + 2, 354 - s2 * (17 + lw * 0.5), 24 + g1, 27 + lw + g1, c1, 0); p.stroke([[cx + L - 9, 320], [cx + L, 317]], 6, "#ffd0d8"); p.ell(cx + L + 17, 354, 9, 17 + lw, INKH, 0); }
     if (o.puff) { const k = o.puff, cx = 300 + t * 26; for (const sd of [-1, 1]) p.ell(cx + sd * (40 + 26 * k), 372, 30 + 28 * k, 26 + 20 * k, MC.skin, 10); p.ell(cx, 366, 44 + 24 * k, 24 + 14 * k, MC.skin, 0); p.ell(cx, 370, 17, 13, "#ee6f86", 9); p.stroke([[cx - 10, 370], [cx + 10, 370]], 6); }
     if (o.dust) { g.save(); g.beginPath(); g.ellipse(300 + t * 4, 312, 98, 100, 0, 0, 7); g.clip(); g.globalAlpha = Math.min(1, o.dust); for (const [x, y, a, b] of [[216, 318, 30, 17], [372, 298, 26, 15], [300, 262, 40, 11], [262, 372, 24, 12], [350, 366, 28, 13]]) p.ell(x + t * 14, y, a, b, "#a89fa8", 0); g.restore(); }
     if (o.hat !== false) hatD(p, t, capUp(f), -0.05 * t + 0.03 * Math.sin(f / 9));
