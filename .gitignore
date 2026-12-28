@@ -32,4 +32,4 @@ shorts/booth/audio/mix.wav
 shorts/booth/voice/*.wav
 shorts/*/audio/mix.wav
 shorts/*/voice/voice48.wav
-shorts/merlin/*_qa/
+shorts/*/*_qa/
