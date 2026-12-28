@@ -1,0 +1,26 @@
+S01 f   0 (  0.00s) hook: Beach swings a pick under the shop | narration: Alfred Ely Beach dug a subway under
+S02 f  78 (  2.60s) in secret: he peeks out of the hole | narration: Broadway in secret.
+S03 f 130 (  4.34s) sounds like a joke: arms wide on the stairs | narration: Sounds like a joke.
+S04 f 172 (  5.75s) it isn't: the rails at ground level | narration: It isn't. You
+S05 f 200 (  6.65s) you see, in 1868: the model tube | narration: see, in 1868,
+S06 f 295 (  9.83s) a subway that ran on air: the model car | narration: Beach pitched a subway that ran on air. Boss
+S07 f 364 ( 12.13s) Boss Tweed blocked his charter | narration: Tweed blocked his charter. So
+S08 f 429 ( 14.31s) so Beach found a loophole: taps his temple | narration: Beach found a loophole.
+S09 f 491 ( 16.38s) a pneumatic mail tube under the street | narration: He asked to build a pneumatic mail tube under the street. Lawmakers
+S10 f 599 ( 19.96s) lawmakers gave the green light | narration: gave the green light.
+S11 f 657 ( 21.91s) but the mail was never the point | narration: But the mail was never the point.
+S12 f 719 ( 23.98s) a passenger car instead | narration: Beach built a passenger car instead.
+S13 f 800 ( 26.65s) air from a giant fan pushed it along | narration: Air from a giant fan pushed it along.
+S14 f 887 ( 29.57s) flip the fan, and it pulled the car back | narration: Flip the fan, and it pulled the car back.
+S15 f 974 ( 32.47s) the tunnel under a rented storefront | narration: The tunnel ran one block, under a rented storefront across from City Hall. Its
+S16 f1118 ( 37.26s) a fountain and a grand piano | narration: station had a fountain and a grand piano. On
+S17 f1212 ( 40.39s) February 26, 1870: he invited guests down | narration: February 26, 1870, he invited guests down. They
+S18 f1350 ( 45.01s) they braced for a hard blast | narration: braced for a hard blast.
+S19 f1420 ( 47.35s) they got a faint breeze | narration: They got a faint breeze.
+S20 f1475 ( 49.18s) the money dried up in the 1873 crash | narration: Then the money dried up in the 1873 crash. The
+S21 f1582 ( 52.72s) the tunnel was sealed | narration: tunnel was sealed, and everyone forgot it.
+S22 f1672 ( 55.73s) until 1912 | narration: Until 1912.
+S23 f1731 ( 57.70s) subway workers broke into it | narration: Subway workers broke into it. The
+S24 f1791 ( 59.71s) the car was still there | narration: car was still there, largely
+S25 f1832 ( 61.07s) largely undamaged | narration: undamaged.
+S26 f1881 ( 62.69s) and so was the piano | narration: And so was the piano.
