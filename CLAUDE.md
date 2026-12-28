@@ -322,6 +322,18 @@
      - Max's drawing is 600 units wide: a tool that reaches further is cut off, so draw it as its own card. Hats need 0.3 m of air beside a face.
      - Lamps and pillars throw no shadow on a ballroom floor (it reads as a stain). Raise everybody by the height of a path that lies over the grass.
      - `POSE` in fans() gives the crowd six ways to gasp and four to cheer, each person going from one to the next on their own clock.
+  42. USER'S NOTES ON MERLIN (Dec 28 2026: 8.5 out of 10, "next time make everyone more livelier like max, i wanna see the vibe"). The video stays as it is;
+     all four are must-pass checks in the NEXT video, before the full render:
+     - EVERYBODY HAS MAX'S ENERGY: side and background people get his whole acting, not only arm poses: squash and stretch, jumps, big face changes, head after the
+       eyes, hair, wigs and hats that lag behind. In Merlin they mostly swapped arm poses on a stiff body. Put a side person next to Max in a strip of
+       every 5th frame: if Max moves more, they are not done.
+     - THE TOOL IS THERE AND CAN BE SEEN: whoever writes, ticks, cuts or hits visibly holds the thing that does it. Merlin's chalk was a white stub the colour of his glove
+       (it read as a thumb) and his ticks were yellow. A tool sticks out at least one hand length, has another colour than the glove, its tip touches the mark, and the
+       mark has the tool's colour. List every action of the script with its tool, and tick each one off in a full-size still.
+     - GRIP: ONE hand per hand. Merlin's crutch showed two fists on top of each other (his own fist plus `grab()`): when `grab()` is used, hide the drawn one.
+       Fingers close round the thing, the thumb on the other side, and it moves with the hand. Zoom in on every hand that holds something.
+     - SHADOWS NEVER FORGOTTEN: every person, animal, chair, table, wheel and crutch throws a clear flat shadow away from the light, INDOORS TOO. In Merlin's workshop
+       the boy, the swan's table and the crutch had almost none. Look at the feet and legs of everything in one full-size still per shot.
 - YOUTUBE POSTING (user, Dec 24 2026): post only as YouTube SHORTS, never as a regular video (Buffer: youtube.type "short"). After posting,
   check that youtube.com/shorts/<id> opens without redirecting. DAILY POST (user, Dec 25 2026): post 1 Short EVERY DAY
   at 10:00 pm PHILIPPINE TIME (ALWAYS Philippine time, UTC+8, write dueAt as T22:00:00+08:00; Buffer's own account time zone says Seoul,
