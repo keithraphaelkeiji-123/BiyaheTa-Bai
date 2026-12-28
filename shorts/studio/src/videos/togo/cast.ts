@@ -437,9 +437,9 @@ const stage0 = (id: number, t: number, cam: CamInfo): Stage => {
     case 5: {
       // the ward: a sick child sits up coughing, the nurse bends to her with a cup; two more in the beds
       const cough = t > T_CHILD ? Math.max(0, Math.sin(t * 13)) * (Math.sin(t * 2.6) > -0.2 ? 1 : 0) : 0;
-      P({ i: 40, o: KID(1), key: "k1", at: Rm(0, 0.05, 0.5 - 0.02 * cough, -2.75), blob: false, fo: { mode: "sit", expr: ex<Expr>(t, [0, "tired"], [T_CHILD, "pained"], [9.6, "sad"]), tilt: 4 * cough, headTilt: 0.12 + 0.05 * cough } });
+      P({ i: 40, o: KID(1), key: "k1", at: Rm(0, 0.05, 0.66 - 0.02 * cough, -2.75), blob: false, fo: { mode: "sit", expr: ex<Expr>(t, [0, "tired"], [T_CHILD, "pained"], [9.6, "sad"]), tilt: 4 * cough, headTilt: 0.12 + 0.05 * cough } });
       P({ i: 41, o: KID(0), key: "k0", at: Rm(0, -2.5, 0.5, -2.8), blob: false, fo: { mode: "sit", expr: "sleep", blink: 1, headTilt: 0.26 } }); P({ i: 42, o: KID(2), key: "k2", at: Rm(0, 2.6, 0.5, -2.8), blob: false, fo: { mode: "sit", expr: "sad", headTilt: -0.2 } });
-      P({ i: 43, o: NURSE, key: "nr", at: Rm(0, 0.86, 0, -1.8), fo: stand(ex<Expr>(t, [0, "sad"], [T_CHILD + 0.6, "nervous"]), { prop: "cup", tilt: -4, headTilt: -0.14 }) }); P({ i: 44, o: LADY, key: "ld", at: Rm(0, -0.68, 0, -2.0), fo: stand(ex<Expr>(t, [0, "sad"], [9.2, "teary"]), { prop: "hold", headTilt: 0.18 }) });
+      P({ i: 43, o: NURSE, key: "nr", at: Rm(0, 1.2, 0, -1.8), fo: stand(ex<Expr>(t, [0, "sad"], [T_CHILD + 0.6, "nervous"]), { prop: "cup", tilt: -4, headTilt: -0.14 }) }); P({ i: 44, o: LADY, key: "ld", at: Rm(0, -0.68, 0, -2.0), fo: stand(ex<Expr>(t, [0, "sad"], [9.2, "teary"]), { prop: "hold", headTilt: 0.18 }) });
       card(out, "glw", 400, 400, glowDraw, Rm(0, -1.25, 2.3, -1.45), 2.0, 2.0, { soft: true });
       break;
     }
@@ -469,8 +469,8 @@ const stage0 = (id: number, t: number, cam: CamInfo): Stage => {
       // the railhead at night: the conductor hands down the package; the first musher takes it to his heart
       const k = smooth((t - (T_CURE - 0.15)) / 0.5); veh("loco", "", Tr(RAILX + 9.7, 0.12, -4.5), 0); veh("carriage", "#5a3a2a", Tr(RAILX - 0.8, 0.12, -4.5), 0);
       smoke("lc", Tr(RAILX + 13, 4.6, -4.5), 5, 2.6, 2.4, 4, -2.5, 0, "214,220,236", 0.75); smoke("ls", Tr(RAILX + 1.6, 0.4, -3.0), 3, 1.6, 1.2, 0.8, 1.4, 1.0, "220,226,240", 0.6);
-      P({ i: 50, o: COND, key: "cd", at: Tr(RAILX - 0.72, 0, -1.1), fo: stand(ex<Expr>(t, [0, "stern"], [T_CURE + 0.4, "relief"]), { prop: k < 0.5 ? "hug" : "salute" }) });
-      P({ i: 51, o: MUSH(0), key: "m0", at: Tr(RAILX + 0.62, 0, -0.75), fo: stand(ex<Expr>(t, [0, "neutral"], [T_CURE, "stern"], [T_CURE + 0.6, "proud"]), { prop: "hug", headTilt: -0.05 }) });
+      P({ i: 50, o: COND, key: "cd", at: Tr(RAILX - 0.72, 0, -1.1), fo: stand(ex<Expr>(t, [0, "stern"], [T_CURE + 0.4, "relief"]), k < 0.5 ? { gl: [-0.14 + 1.22 * k, lerp(1.0, 0.84, k)], gr: [0.38 + 1.22 * k, lerp(1.0, 0.84, k)] } : { prop: "salute" }) });
+      P({ i: 51, o: MUSH(0), key: "m0", at: Tr(RAILX + 0.62, 0, -0.75), fo: stand(ex<Expr>(t, [0, "neutral"], [T_CURE, "stern"], [T_CURE + 0.6, "proud"]), { ...(k >= 0.5 ? { gl: [-1.5 + 1.22 * k, 0.84] as [number, number], gr: [-0.94 + 1.22 * k, 0.84] as [number, number] } : { gl: [-0.45, 1.05] as [number, number], gr: [-0.1, 1.0] as [number, number], over: false }), headTilt: -0.05 }) });
       card(out, "pkg", 400, 300, pkgDraw, Tr(RAILX + lerp(-0.6, 0.62, k), lerp(1.05, 0.86, k) + 0.18 * Math.sin(Math.PI * k), lerp(-0.82, -0.42, k)), 0.62, 0.465);
       breath(Tr(RAILX - 0.45, 1.36, -0.9), 0.1); breath(Tr(RAILX + 0.95, 1.42, -0.55), 0.5);
       break;
@@ -498,7 +498,7 @@ const stage0 = (id: number, t: number, cam: CamInfo): Stage => {
     case 14: {
       // the puppy, a red ribbon on, handed to the neighbour; he is not pleased
       const w = Math.sin(t * 11);
-      P({ i: 64, o: LADY, key: "ld", at: Tr(NEIGH + 0.05, 0, -7.0), fo: stand(ex<Expr>(t, [0, "smile"], [T_AWAY, "grin"], [30.0, "nervous"]), { prop: "hold", headTilt: 0.08 }) });
+      P({ i: 64, o: LADY, key: "ld", at: Tr(NEIGH + 0.05, 0, -7.0), fo: stand(ex<Expr>(t, [0, "smile"], [T_AWAY, "grin"], [30.0, "nervous"]), { noArms: true, headTilt: 0.08 }) });
       dog(4, "pup", Tr(NEIGH + 0.05, 0.86, -6.72), TOGO, { pose: "sit", headK: 1.35, mood: t < T_AWAY ? "calm" : "sad", tilt: q(0.1 * w * (t > T_AWAY + 0.4 ? 1 : 0.2), 20), look: q(Math.sin(t * 2.4), 6) }, 0.42, false, false);
       card(out, "arms", 600, 260, armsDraw, Tr(NEIGH + 0.05, 0.98, -6.66), 0.78, 0.338);
       P({ i: 65, o: KID(0), key: "k0w", at: Tr(NEIGH - 0.6, 0, -6.2), fo: stand("laugh", { wave: 0.5 + 0.5 * w }) }); P({ i: 1, o: SEPP, key: "sepp", at: Tr(NEIGH + 0.92, 0, -8.0), fo: stand(ex<Expr>(t, [0, "smile"], [T_PUPPY + 0.3, "smile_closed"], [T_AWAY + 0.3, "nervous"]), { wave: 0.6 + 0.4 * Math.sin(t * 6) }) });
@@ -518,7 +518,7 @@ const stage0 = (id: number, t: number, cam: CamInfo): Stage => {
       const p = pup16(t), near = p[0] > Tr(HOME - 0.85, 0, 0)[0];
       if (near) dog(4, "pup", add(p, 0, 0.16, 0.1), TOGO, { pose: "sit", headK: 1.35, mood: "happy", tongue: true, tilt: q(0.12 * Math.sin(t * 14), 20) }, 0.5, false, true); else { runner(4, "pup", p, TOGO, 1, 0, 3.4, { headK: 1.3, mood: "happy" }, 0.55); for (let k = 0; k < 4; k++) { const age = (t * 3 + k / 4) % 1; puffAt("p", add(p, -0.3 - 0.9 * age, 0, 0.1), age, 0.45); } }
       P({ i: 1, o: SEPP, key: "sepp", at: Tr(HOME + 0.1, 0, -5.8), fo: { mode: "sit", expr: "laugh", prop: "hug", headTilt: -0.1 } });
-      dog(60, "t0", Tr(HOME - 3.4, 0, -7.6), TEAM[0], { pose: "sit", mood: "happy" }, 0.95);
+      dog(60, "t0", Tr(HOME - 5.4, 0, -8.6), TEAM[0], { pose: "sit", mood: "happy" }, 0.95);
       break;
     }
     case 17: { const p = ice17(t); team(p, 1, 0, TOGO, "togo", [1, SEPPF, "seppf"], { rate: 2.5, frost: 1, spray: 1.1, expr: "stern" }); break; }
@@ -573,7 +573,7 @@ const stage0 = (id: number, t: number, cam: CamInfo): Stage => {
       const up = smooth((t - T_BARE) / 0.5), w = Math.sin(t * 12) * (1 - up), sh = clamp01((t - 55.0) / 1.1);
       card(out, "pkg", 400, 300, pkgDraw, add(DIG, 0, lerp(-0.1, 0.16, sh) + 0.24 * up, 0.62), 0.6, 0.45, { rot: 0.05 - 0.05 * up });
       for (const [x, z, k] of [[-0.42, 0.85, 1], [0.44, 0.88, 1], [0, 0.98, 1.05]] as const) card(out, "mound", 600, 300, moundDraw, add(DIG, x * (1 + 0.25 * sh), 0.05 - 0.05 * sh, z), 0.95 * k, 0.4);
-      for (const s2 of [-1, 1]) { const rt = s2 * lerp(0.1, 0.3, up); card(out, "hnd", 300, 960, handDraw, add(DIG, s2 * lerp(0.2 + 0.05 * w * s2, 0.27, up) - 0.32 * Math.sin(rt), lerp(0.4 + 0.07 * w * s2, 0.5, up) + 0.32 * Math.cos(rt), lerp(0.92, 0.72, up)), 0.3 * s2, 0.96, { rot: rt }); }
+      for (const s2 of [-1, 1]) { const rt = s2 * lerp(0.1, 0.3, up); card(out, "hnd", 300, 960, handDraw, add(DIG, s2 * lerp(0.2 + 0.05 * w * s2, 0.2, up) - 0.32 * Math.sin(rt), lerp(0.4 + 0.07 * w * s2, 0.5, up) + 0.32 * Math.cos(rt), lerp(0.92, 0.72, up)), 0.3 * s2, 0.96, { rot: rt }); }
       for (let k = 0; k < 5; k++) { const age = (t * 2.2 + k / 5) % 1; if (up < 0.4) puffAt("d", add(DIG, (k % 2 ? 1 : -1) * (0.2 + 0.5 * age), 0.15 + 0.35 * age, 0.95), age, 0.34); }
       break;
     }
@@ -603,7 +603,7 @@ const stage0 = (id: number, t: number, cam: CamInfo): Stage => {
     case 30: {
       // the hero: low angle; a newsboy waves the front page, a girl reaches up to the bronze
       bronze(Pk(0.05, ROCK - 0.02, 0.05), {}, 1.25);
-      P({ i: 88, o: { ...WKID(3), hat: "cap", cap: "#6a5a4a", jacket: "#7a5a3a" }, key: "nb", at: Pk(0.78, 0.05, 1.75), fo: stand(ex<Expr>(t, [0, "grin"], [T_HERO, "laugh"]), { prop: "paperUp", headTilt: -0.06 }) }); card(out, "news", 400, 520, paperDraw, Pk(1.17, 1.5 + 0.03 * Math.sin(t * 8), 1.85), 0.42, 0.55, { rot: 0.08 * Math.sin(t * 6) });
+      P({ i: 88, o: { ...WKID(3), hat: "cap", cap: "#6a5a4a", jacket: "#7a5a3a" }, key: "nb", at: Pk(0.78, 0.05, 1.75), fo: stand(ex<Expr>(t, [0, "grin"], [T_HERO, "laugh"]), { gr: [0.36, 1.26 + 0.03 * Math.sin(t * 8)], headTilt: -0.06 }) }); card(out, "news", 400, 520, paperDraw, Pk(1.17, 1.5 + 0.03 * Math.sin(t * 8), 1.85), 0.42, 0.55, { rot: 0.08 * Math.sin(t * 6) });
       break;
     }
     case 31: {

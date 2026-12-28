@@ -7,7 +7,7 @@ import { Pen } from "../videos/ellerton/toon";
 import { act, Acted } from "../max_act";
 import { MaxExpr } from "../max";
 import { P2, wrap } from "../videos/ellerton/hands";
-import { CH, CW, dk, drawFolk, hatP, hh, Key, Look, lt, OX, OY, SOLE, stateAt, track, Track } from "./folk";
+import { CH, CW, dk, drawFolk, FACE, hatP, hh, Key, Look, lt, OX, OY, SOLE, stateAt, track, Track } from "./folk";
 
 export const SU = 0.00216, K = 1.15; // the old figures are 1.15 times as tall as Max's 710 units
 export const BODY = (() => { const g = new THREE.PlaneGeometry(CW * SU, CH * SU); g.translate(0, (OY + SOLE - CH / 2) * SU, 0); return g; })();
@@ -65,7 +65,7 @@ const learn = (id: number, stage: (id: number, t: number, cam: Any) => Any): Sho
     scan = { id, f, L: [] }; cnt = new Map(); const st = stage(id, f / 30, { pos, right, sun: new THREE.Vector3(0.5, 0.75, -0.4) }); 
     for (const [k, r, P, sc, who] of scan.L) { if (r.wave !== undefined && !r.side) { const hx = P.x + right.x * 0.4 * sc, hz = P.z + right.z * 0.4 * sc, hy = P.y + 1.28 * sc; for (const g of st.fx) if (!g.soft && !g.flat && g.key !== "drp" && g.w > 0.1 && g.w < 1.9) { const ex = g.x - hx, ez = g.z - hz, along = ex * right.x + ez * right.z, off = Math.abs(-ex * right.z + ez * right.x); if (off < 0.3 && Math.hypot(along, g.y - hy) < 0.16 + 0.55 * Math.max(g.w, g.h) && Math.hypot(g.x - P.x, g.z - P.z) > 0.1) { r.tool = true; break; } } }
       // a card just in front of somebody is a thing he holds: along = right of his middle, up = above his feet, then its width and height
-      if (!r.tool && !r.own && !r.side && (!r.prop || r.prop === "hold") && r.mode !== "fall") for (const g of st.fx) if (!g.soft && !g.flat && !g.draw.hard && g.w > 0.13 && g.w < 1.0 && g.h < 1.0 && !/^(star|spk|sp|drp|smk|sm|tmb|spl|mt|bub|fly|bulb|q|ex|ang|zz|note|heart)/.test(g.key)) { const ex = g.x - P.x, ez = g.z - P.z, along = ex * right.x + ez * right.z, off = -(ex * dx + ez * dz) / l, up = g.y - P.y; if (off > 0.09 && off < 0.4 && Math.abs(along) < 0.66 * sc && up > 0.42 * sc && up < 1.75 * sc) { r.hold = [along / sc, up / sc, g.w / sc, g.h / sc]; break; } }
+      if (!r.tool && !r.own && !r.noArms && !r.side && (!r.prop || r.prop === "hold") && r.mode !== "fall") for (const g of st.fx) if (!g.soft && !g.flat && !g.draw.hard && g.w > 0.13 && g.w < 1.0 && g.h < 1.0 && !/^(star|spk|sp|drp|smk|sm|tmb|spl|mt|bub|fly|bulb|q|ex|ang|zz|note|heart)/.test(g.key)) { const ex = g.x - P.x, ez = g.z - P.z, along = ex * right.x + ez * right.z, off = -(ex * dx + ez * dz) / l, up = g.y - P.y; if (off > 0.09 && off < 0.4 && Math.abs(along) < 0.66 * sc && up > 0.42 * sc && up < 1.75 * sc) { r.hold = [along / sc, up / sc, g.w / sc, g.h / sc]; break; } }
       r.near = pos.distanceTo(P) < 14; let x = X.get(k); if (!x) { x = { R: Array(n).fill(undefined), who }; X.set(k, x); } x.R[q] = r; } }
   scan = null; for (const [k, { R, who }] of X) { const some = R.map((r) => !!r?.tool), any = some.filter(Boolean).length > 3; if (any) for (const r of R) if (r && r.wave !== undefined) r.tool = true; const W = lookOf(who).W ?? 1; S.T.set(k, { R, W, T: trackOf(R, who.i, a, W) }); }
   return S;
@@ -120,7 +120,7 @@ export const swap = (cam: Any, who: Who, x: number, y: number, z: number, view: 
   if (who.o.rifle && !st.hr && rec.mode !== "sit" && rec.mode !== "fall") grab([X(428), 560], -1.4, { d: (p: Pen) => { p.stroke([[0, 250], [4, -330]], 30, "#1e1226"); p.stroke([[0, 250], [2, -40]], 17, "#a4532c"); p.stroke([[2, -40], [4, -330]], 11, "#c8c0da"); }, a: 0.05 });
   const sc = scale * K * (who.o.build === "kid" ? 0.78 : 1), d = cam.pos.distanceTo(new THREE.Vector3(x, y + 1.2, z)), need = (SU * sc * 2560) / (0.75 * Math.max(0.6, d)), k = Math.min(2.6, STEPS.find((q) => q >= need * 0.86) ?? 2.6);
   if (rec.wave !== undefined && tool) { const c = 60, m = SU * sc, hx = (461 - 300) * m, hy = (SOLE - 385) * m, ex = cam.pos.x - x, ez = cam.pos.z - z, l = Math.hypot(ex, ez) || 1; GRIPS.push({ key: `grip${w.skin}`, cw: 2 * c, ch: 2 * c, draw: (p: Any) => wrap(new Pen(p.g), c, c, 1, 1, w.skin ?? "#fffaf4"), x: x + cam.right.x * hx + (ex / l) * 0.17, y: y + hy, z: z + cam.right.z * hx + (ez / l) * 0.17, w: 2 * c * m, h: 2 * c * m }); }
-  return { key: `R|${who.okey}|${key}|${now.id}|${f}`, x, y: y - dy * SU * sc, z, scale: sc, mirror: false, tierKey: "", size: [Math.round(CW * k), Math.round(CH * k), k], draw: (p: Any) => { const q = new Pen(p.g); p.g.save(); p.g.translate(OX, OY); drawFolk(q, f, w, st); p.g.restore(); } };
+  return { key: `R|${who.okey}|${key}|${now.id}|${f}`, x, y: y - dy * SU * sc, z, scale: sc, mirror: false, tierKey: "", size: [Math.round(CW * k), Math.round(CH * k), k], draw: (p: Any) => { const q = new Pen(p.g); p.g.save(); p.g.translate(OX, OY); drawFolk(q, f, w, st); p.g.restore(); if (s.shade > 0) { const g = p.g; g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.beginPath(); g.rect(FACE.x - FACE.r * 1.5, FACE.y - FACE.r * 0.78, FACE.r * 3, FACE.r * 1.12); g.clip(); g.fillStyle = `rgba(18,12,44,${Math.min(0.8, s.shade * 1.3)})`; g.beginPath(); g.ellipse(FACE.x, FACE.y - FACE.r * 0.1, FACE.r * 1.16, FACE.r * 1.1, 0, 0, 7); g.fill(); g.restore(); } } };
 };
 
 /** a cartoon puff with an outline instead of the old see-through smoke; a = how much of it is left (0..1). A drop-in for smokeDraw() */

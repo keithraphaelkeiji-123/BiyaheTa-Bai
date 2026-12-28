@@ -1,6 +1,6 @@
 | type | what | when |
 |---|---|---|
-| sfx | whip whooshes | 5.33, 8.87, 11.67, 13.67, 15.80, 18.20, 20.33, 25.13, 26.63, 29.07, 31.60, 33.07, 34.20, 35.67, 41.73, 43.07, 44.47, 46.60, 50.53, 56.20, 57.60, 60.00, 62.27, 65.20 s |
+| sfx | whip whooshes |  s |
 | music | the disguise theme at a run; it stops for the straw hat | 0.00-5.33 s |
 | music | sundown pad over the harbour; a heavy work beat; a low hit on 'enslaved' | 5.33-15.80 s |
 | music | tiptoe plucks for the officers; a sleepy trombone | 15.80-20.33 s |
