@@ -7,20 +7,20 @@ const CREAM = "#fff3de", GOLD = "#ffc81a", RED = "#d9352c", GREEN = "#3f8f6a", B
 const L = (o: Partial<Look> & Pick<Look, "k" | "hair" | "hk" | "cut" | "c">): Look => o;
 export const SIM = L({ k: "sim", hair: "#c4501f", hk: "max", hat: "felt", hc: "#7a4a2c", hb: RED, cut: "vest", c: RED, shirt: CREAM, legs: BLUE, scarf: GREEN, bag: true });
 export const TOM = L({ k: "tom", hair: "#6e3426", hk: "crop", hat: "knit", hc: BLUE, hb: GOLD, cut: "vest", c: GOLD, shirt: CREAM, legs: BROWN, freck: true, rosy: true, scale: 0.7, skin: "#ffe9cf" });
-export const GRAN = L({ k: "gran", hair: "#e6dcf0", hk: "part", hat: "mob", hc: "#ffffff", hb: LILAC, cut: "gown", c: VIOLET, c2: LILAC, skirt: VIOLET, apron: CREAM, scarf: "#ffffff", specs: true, old: true, rosy: true, W: 1.12, scale: 0.84, skin: "#ffe9d4" });
+export const GRAN = L({ zest: 1.2, k: "gran", hair: "#e6dcf0", hk: "part", hat: "mob", hc: "#ffffff", hb: LILAC, cut: "gown", c: VIOLET, c2: LILAC, skirt: VIOLET, apron: CREAM, scarf: "#ffffff", specs: true, old: true, rosy: true, W: 1.12, scale: 0.84, skin: "#ffe9d4" });
 export const BAKER = L({ k: "baker", hair: "#6e3426", hk: "crop", hat: "cook", hc: "#ffffff", cut: "apron", c: "#ffffff", shirt: "#f2c79a", legs: BROWN, mous: "#6e3426", rosy: true, W: 1.42, belly: 16, skin: "#ffe3c6" });
-export const SMITH = L({ k: "smith", hair: "#2a1a30", hk: "bald", beard: "#2a1a30", cut: "apron", c: BROWN, shirt: STEEL, legs: "#4e4372", W: 1.4, skin: "#c98d62", scale: 1.16 });
+export const SMITH = L({ zest: 2, k: "smith", hair: "#2a1a30", hk: "bald", beard: "#2a1a30", cut: "apron", c: BROWN, shirt: STEEL, legs: "#4e4372", W: 1.4, skin: "#c98d62", scale: 1.16 });
 export const ANN = L({ k: "ann", hair: "#2a1a30", hk: "part", hat: "mob", hc: CREAM, hb: GREEN, cut: "gown", c: GREEN, c2: CREAM, skirt: GOLD, apron: "#ffffff", rosy: true, W: 0.94, skin: "#ffe3c6" });
-export const SHEP = L({ k: "shep", hair: LILAC, hk: "crop", hat: "straw", hc: "#e8b84a", hb: GREEN, cut: "smock", c: "#e6d3b4", legs: "#6e3426", beard: "#d9d2ea", scarf: GREEN, W: 1.08, skin: "#f7d0a8" });
-export const FARMER = L({ k: "farmer", hair: "#d9803c", hk: "crop", hat: "round", hc: "#4e4372", hb: CREAM, cut: "vest", c: GREEN, shirt: "#fff3de", legs: BROWN, scarf: RED, W: 1.16, mous: "#d9803c", skin: "#ffe3c6" });
-export const VICAR = L({ k: "vicar", hair: "#e6dcf0", hk: "wig", hat: "round", hc: "#2a1a30", hb: "#4e4372", cut: "coat", c: "#372c52", c2: LILAC, shirt: "#372c52", legs: "#2a1a30", bands: true, W: 0.92, specs: true, hs: [0.95, 1.05], skin: "#fff1dd" });
-export const LORD = L({ k: "lord", hair: "#ffffff", hk: "wig", hat: "tri", hc: "#2b3a78", hb: GOLD, cut: "coat", c: BLUE, c2: GOLD, shirt: GOLD, legs: "#2b3a78", scarf: "#ffffff", rosy: true, W: 1.5, belly: 20, skin: "#ffe3c6" });
-export const FOP = L({ k: "fop", hair: LILAC, hk: "wig", hat: "tri", hc: "#372c52", hb: CREAM, cut: "coat", c: "#d9839c", c2: CREAM, shirt: CREAM, legs: "#b8607c", scarf: "#ffffff", W: 0.86, hs: [0.93, 1.07], skin: "#fff1dd" });
-export const SQUIRE = L({ k: "squire", hair: "#e6dcf0", hk: "wig", hat: "tri", hc: "#6e3426", hb: GOLD, cut: "coat", c: GREEN, c2: GOLD, shirt: CREAM, legs: "#6e3426", scarf: "#ffffff", mous: "#a89fc0", old: true, W: 1.1, skin: "#ffe9d4" });
+export const SHEP = L({ zest: 1.3, k: "shep", hair: LILAC, hk: "crop", hat: "straw", hc: "#e8b84a", hb: GREEN, cut: "smock", c: "#e6d3b4", legs: "#6e3426", beard: "#d9d2ea", scarf: GREEN, W: 1.08, skin: "#f7d0a8" });
+export const FARMER = L({ zest: 1.25, k: "farmer", hair: "#d9803c", hk: "crop", hat: "round", hc: "#4e4372", hb: CREAM, cut: "vest", c: GREEN, shirt: "#fff3de", legs: BROWN, scarf: RED, W: 1.16, mous: "#d9803c", skin: "#ffe3c6" });
+export const VICAR = L({ zest: 1.25, k: "vicar", hair: "#e6dcf0", hk: "wig", hat: "round", hc: "#2a1a30", hb: "#4e4372", cut: "coat", c: "#372c52", c2: LILAC, shirt: "#372c52", legs: "#2a1a30", bands: true, W: 0.92, specs: true, hs: [0.95, 1.05], skin: "#fff1dd" });
+export const LORD = L({ zest: 1.7, k: "lord", hair: "#ffffff", hk: "wig", hat: "tri", hc: "#2b3a78", hb: GOLD, cut: "coat", c: BLUE, c2: GOLD, shirt: GOLD, legs: "#2b3a78", scarf: "#ffffff", rosy: true, W: 1.5, belly: 20, skin: "#ffe3c6" });
+export const FOP = L({ zest: 1.15, k: "fop", hair: LILAC, hk: "wig", hat: "tri", hc: "#372c52", hb: CREAM, cut: "coat", c: "#d9839c", c2: CREAM, shirt: CREAM, legs: "#b8607c", scarf: "#ffffff", W: 0.86, hs: [0.93, 1.07], skin: "#fff1dd" });
+export const SQUIRE = L({ zest: 1.25, k: "squire", hair: "#e6dcf0", hk: "wig", hat: "tri", hc: "#6e3426", hb: GOLD, cut: "coat", c: GREEN, c2: GOLD, shirt: CREAM, legs: "#6e3426", scarf: "#ffffff", mous: "#a89fc0", old: true, W: 1.1, skin: "#ffe9d4" });
 export const DUCHESS = L({ k: "duch", hair: "#ffffff", hk: "tower", cut: "gown", c: "#d9839c", c2: CREAM, skirt: "#d9839c", rosy: true, W: 1.05, skin: "#fff1dd" });
-export const PORTER = L({ k: "porter", hair: "#2a1a30", hk: "curls", cut: "vest", c: BLUE, shirt: CREAM, legs: BROWN, scarf: GOLD, W: 1.1, skin: "#8a5a3c" });
+export const PORTER = L({ zest: 1.6, k: "porter", hair: "#2a1a30", hk: "curls", cut: "vest", c: BLUE, shirt: CREAM, legs: BROWN, scarf: GOLD, W: 1.1, skin: "#8a5a3c" });
 export const MEG = L({ k: "meg", hair: "#d9803c", hk: "braids", cut: "gown", c: RED, c2: CREAM, skirt: RED, apron: CREAM, freck: true, rosy: true, scale: 0.66, skin: "#fff1dd" });
-export const BESS = L({ k: "bess", hair: "#c4501f", hk: "long", hat: "bonnet", hc: "#e8b84a", hb: RED, cut: "gown", c: BLUE, c2: CREAM, skirt: BLUE, scarf: CREAM, rosy: true, W: 1.2, belly: 6, skin: "#ffe9cf" });
+export const BESS = L({ zest: 1.7, k: "bess", hair: "#c4501f", hk: "long", hat: "bonnet", hc: "#e8b84a", hb: RED, cut: "gown", c: BLUE, c2: CREAM, skirt: BLUE, scarf: CREAM, rosy: true, W: 1.2, belly: 6, skin: "#ffe9cf" });
 
 // ---------------- rocks ----------------
 export type Rock = { s: number; w: number; h: number; c: string; moss?: boolean; shell?: boolean };

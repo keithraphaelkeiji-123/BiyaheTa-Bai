@@ -18,7 +18,7 @@ const CREAM = "#fff3de", GOLD = "#ffc81a", RED = "#d9352c", BROWN = "#a4532c";
 
 export type Hair = "max" | "crop" | "bald" | "wig" | "part" | "long" | "braids" | "curls" | "tower";
 export type Hat = "felt" | "tri" | "straw" | "round" | "knit" | "mob" | "cook" | "bonnet";
-export type Look = {
+export type Look = { /** how big his moves are (1 = as drawn): heavy, dark or plain figures need more to look as alive as Max */ zest?: number;
   k: string; skin?: string; skin2?: string; hair: string; hk: Hair; hat?: Hat; hc?: string; hb?: string; /** width of the body, 1 = Max */ W?: number; belly?: number; /** head stretched sideways and up */ hs?: P2;
   cut: "vest" | "coat" | "smock" | "gown" | "apron"; /** the main garment and its trim */ c: string; c2?: string; shirt?: string; legs?: string; sock?: string; shoe?: string; skirt?: string; apron?: string; scarf?: string;
   beard?: string; mous?: string; specs?: boolean; freck?: boolean; old?: boolean; rosy?: boolean; scale?: number; bag?: boolean; bands?: boolean;
@@ -76,11 +76,11 @@ const E0 = (k: Key, c: C) => k[2]?.e ?? MV[k[1]](0, { ...c, f: k[0] }).e;
 export const track = (K: Key[], i: number, W = 1): Track => { let e: MaxExpr = "happy"; const X: [number, MaxExpr][] = []; for (const k of K) { const n: MaxExpr = E0(k, { i, W, s: 1, f: 0 }) ?? e; if (!X.length || n !== e) X.push([k[0], n]); e = n; } return { K, X }; };
 /** how deep the body sinks on the beat, each on a slightly different clock */
 export const groove = (f: number, i: number) => (0.5 + 0.5 * Math.cos((f / BEAT + 0.18 * (hh(i, 41) - 0.5)) * TAU)) ** 1.6 * (9 + 9 * hh(i, 42));
-export const rawAt = (T: Track, f: number, i: number, W: number, ex?: (f: number) => number): B & { by: number } => {
+export const rawAt = (T: Track, f: number, i: number, W: number, ex?: (f: number) => number, zest = 1): B & { by: number } => {
   let k = 0; while (k < T.K.length - 1 && f >= T.K[k + 1][0]) k++;
   const now = T.K[k], was = T.K[Math.max(0, k - 1)], u = f - now[0], ctx = (q: Key): C => ({ i, W, s: q[2]?.s ?? 1, f }), a = MV[now[1]](Math.max(0, u), ctx(now)), b = k ? MV[was[1]](f - was[0], ctx(was)) : a, t = k ? back(u / 8) : 1, t2 = k ? ease(u / 7) : 1, m = (x: P2 | undefined, y: P2 | undefined, d: P2): P2 => { const p = x ?? d, q = y ?? d; return [mix(p[0], q[0], t), mix(p[1], q[1], t)]; }, n = (x = 0, y = 0) => mix(x, y, t2), z: P2 = [0, 0];
-  const g = groove(f, i), up = n(b.up, a.up) + (ex ? ex(f) : 0), dip = n(b.dip, a.dip) + (up > 4 ? 0 : g);
-  return { ...a, L: m(b.L, a.L, [204, 626]), R: m(b.R, a.R, [396, 626]), lp: t > 0.5 ? a.lp : b.lp, rp: t > 0.5 ? a.rp : b.rp, ld: t > 0.5 ? a.ld : b.ld, rd: t > 0.5 ? a.rd : b.rd, up, dip, sq: n(b.sq, a.sq) + 0.0032 * (g - 6), lean: n(b.lean, a.lean), tilt: n(b.tilt, a.tilt), nod: n(b.nod, a.nod), shr: n(b.shr, a.shr), fl: m(b.fl, a.fl, z), fr: m(b.fr, a.fr, z), front: a.front || (t < 0.7 && b.front), hL: t > 0.6 ? a.hL : b.hL && a.hL, hR: t > 0.6 ? a.hR : b.hR && a.hR, say: a.say, by: dip - up };
+  const g = groove(f, i) * zest, up = n(b.up, a.up) * zest + (ex ? ex(f) : 0), dip = n(b.dip, a.dip) + (up > 4 ? 0 : g);
+  return { ...a, L: m(b.L, a.L, [204, 626]), R: m(b.R, a.R, [396, 626]), lp: t > 0.5 ? a.lp : b.lp, rp: t > 0.5 ? a.rp : b.rp, ld: t > 0.5 ? a.ld : b.ld, rd: t > 0.5 ? a.rd : b.rd, up, dip, sq: n(b.sq, a.sq) + 0.0032 * (g - 6), lean: n(b.lean, a.lean) * zest + 9 * (zest - 1) * Math.sin((f / (2 * BEAT) + i * 0.37) * TAU), tilt: n(b.tilt, a.tilt) * zest + 0.05 * (zest - 1) * Math.sin((f / (2 * BEAT) + i * 0.37 - 0.08) * TAU), nod: n(b.nod, a.nod) * zest, shr: n(b.shr, a.shr), fl: m(b.fl, a.fl, z), fr: m(b.fr, a.fr, z), front: a.front || (t < 0.7 && b.front), hL: t > 0.6 ? a.hL : b.hL && a.hL, hR: t > 0.6 ? a.hR : b.hR && a.hR, say: a.say, by: dip - up };
 };
 export const faceAt = (X: [number, MaxExpr][], f: number) => { let k = 0; while (k < X.length - 1 && f >= X[k + 1][0]) k++; return { e: X[k][1], age: f - X[k][0], first: k === 0 }; };
 /** hats and hair come after the head: how far the head was from here over the last frames */
@@ -212,7 +212,7 @@ export const drawFolk = (p: Pen, f: number, w: Look, S: St) => {
 
 /** everything together for frame f: the track, the bounce, the eyes, the lag of hats and hair. A = the acted look of this person (from act()) */
 export const stateAt = (T: Track, f: number, i: number, w: Look, a: Acted, ex?: (f: number) => number): St => {
-  const W = w.W ?? 1, raw = rawAt(T, f, i, W, ex), F = faceAt(T.X, f), soon = T.X.some(([s], k) => k > 0 && f >= s - 3 && f < s) ? 1 : 0;
-  const [lx, ly] = lagOf((q) => { const r = rawAt(T, q, i, W, ex); return [(r.lean ?? 0) + 300 * (r.tilt ?? 0), r.by + 26 * (r.nod ?? 0)]; }, f), pop = F.first ? 0 : Math.max(0, Math.sin(clamp(F.age / 12) * Math.PI)) * (F.e === "scared" ? 34 : 9);
+  const W = w.W ?? 1, raw = rawAt(T, f, i, W, ex, w.zest), F = faceAt(T.X, f), soon = T.X.some(([s], k) => k > 0 && f >= s - 3 && f < s) ? 1 : 0;
+  const [lx, ly] = lagOf((q) => { const r = rawAt(T, q, i, W, ex, w.zest); return [(r.lean ?? 0) + 300 * (r.tilt ?? 0), r.by + 26 * (r.nod ?? 0)]; }, f), pop = F.first ? 0 : Math.max(0, Math.sin(clamp(F.age / 12) * Math.PI)) * (F.e === "scared" ? 34 : 9);
   return { ...raw, sq: (raw.sq ?? 0) + 0.08 * soon, a, e: F.e, age: F.age, first: F.first, lagX: clamp(lx, -60, 60), lagY: clamp(ly, -60, 60), hatUp: clamp(-ly * 1.15 + pop, -8, 90), hatTilt: clamp(-lx * 0.006, -0.3, 0.3) };
 };
