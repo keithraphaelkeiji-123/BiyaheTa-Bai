@@ -1,6 +1,6 @@
 | type | what | when |
 |---|---|---|
-| sfx | whip whooshes | 2.70, 3.73, 5.87, 9.27, 12.37, 16.83, 18.80, 25.40, 27.20, 37.33, 39.70, 41.67, 43.87, 46.40, 50.23, 54.83, 59.73, 62.27, 72.63 s |
+| sfx | whip whooshes |  s |
 | music | a bank in the mail | 0.00-9.27 s |
 | music | no railway | 9.27-18.80 s |
 | music | one rule | 18.80-27.20 s |

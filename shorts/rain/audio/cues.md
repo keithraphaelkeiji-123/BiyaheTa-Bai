@@ -1,6 +1,6 @@
 | type | what | when |
 |---|---|---|
-| sfx | whip whooshes | 3.20, 5.00, 6.93, 8.53, 10.13, 13.07, 22.40, 28.23, 29.47, 31.80, 33.33, 34.80, 38.00, 44.67, 48.67, 50.40, 52.27, 67.53, 71.87, 74.53, 78.50 s |
+| sfx | whip whooshes |  s |
 | music | a thirsty city, a man with a suitcase | 0.00-10.13 s |
 | music | no rain, no fee | 10.13-22.40 s |
 | music | careful what you order | 22.40-33.33 s |
@@ -46,6 +46,7 @@
 | sfx | the storm rolls in | 68.20-70.07 s |
 | sfx | rain down the whole coast | 70.1-70.9 s |
 | sfx | gavel | 73.56 s |
+| sfx | return to sender | 81.15 s |
 | sfx | empty pockets | 74.98 s |
 | sfx | surf | 76.43-78.50 s |
 | sfx | the bill takes off | 78.70 s |

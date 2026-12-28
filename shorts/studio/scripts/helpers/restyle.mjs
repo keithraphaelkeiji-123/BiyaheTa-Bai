@@ -14,6 +14,7 @@ edit("cast.ts", [
   ["person", /(const person = [^\n]*=> \{\n)/, "$1  if (KBODY) return swap(cam, who, x, y, z, view, fo, so, scale);\n"],
   ["puffs", /const smokeDraw = \(seed[^\n]*\n(  [^\n]*\n)*\};\n/, "const smokeDraw = puffDraw;\n"],
   ["puffs hide lines", "w, h: hh, ...extra });", "w, h: hh, ...extra, ...((draw as { hard?: boolean }).hard ? { soft: false } : {}) });"],
+  ["walkers hold things too", "{ side: true, mirror: v.mirror }, {}, {", "{ side: true, mirror: v.mirror }, fo, {"],
   ["stage", "export const stage = (", "const stage0 = ("],
   ["fx shadow", "this.mesh = new THREE.Mesh(CARD, this.mat);", "this.mesh = new THREE.Mesh(CARD, this.mat); this.mesh.customDepthMaterial = this.dmat;"],
   ["fx depth", "blob: THREE.MeshBasicMaterial; r: Req | null = null;", "blob: THREE.MeshBasicMaterial; r: Req | null = null;\n  dmat = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: blank, alphaTest: 0.5, side: THREE.DoubleSide });"],
