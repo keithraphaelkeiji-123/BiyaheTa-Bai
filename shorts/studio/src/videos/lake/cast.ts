@@ -15,7 +15,6 @@ import { LIGHTS } from "./lights";
 import { NOINK } from "./ink";
 import { modern, BODY as KBODY, puffDraw, staged, swap } from "../../restyle/kit";
 import * as TT from "./story";
-import { PROP_DRAW, drawTwoHand } from "./toon";
 import { cardShade, blobMaterial, CARD_K } from "./cardshade";
 
 // ---------------- canvas pool ----------------
@@ -227,14 +226,14 @@ export type Stage = { places: Place[]; fx: FxPlace[] };
 
 // ---------------- our cast ----------------
 const CREW: Outfit[] = [
-  { cut: "overall", jacket: "#f07a2a", pants: "#3a4a6a", boots: "#4a3020", hat: "cap", cap: "#f2c531" },
-  { cut: "overall", jacket: "#e8632d", pants: "#3a4a6a", boots: "#4a3020", hat: "cap", cap: "#f2c531", moustache: "#5a3b2a", build: "stout" },
-  { cut: "overall", jacket: "#f39a3a", pants: "#2f3a52", boots: "#4a3020", hat: "cap", cap: "#f2c531" },
-];
+  { cut: "overall", jacket: "#f07a2a", pants: "#3a4a6a", boots: "#4a3020", hat: "cap", cap: "#f2c531", look: { hat: "helm", hb: "#c89a1a" } },
+  { cut: "overall", jacket: "#e8632d", pants: "#3a4a6a", boots: "#4a3020", hat: "cap", cap: "#f2c531", look: { hat: "helm", hb: "#c89a1a" }, moustache: "#5a3b2a", build: "stout" },
+  { cut: "overall", jacket: "#f39a3a", pants: "#2f3a52", boots: "#4a3020", hat: "cap", cap: "#f2c531", look: { hat: "helm", hb: "#c89a1a" } },
+] as unknown as Outfit[];
 const FISHER: Outfit = { cut: "shirt", jacket: "#3f8f5a", pants: "#6a4a2e", boots: "#4a3020", hat: "cap", cap: "#d2453c", moustache: "#6a4426", build: "stout" };
 const NEPHEW: Outfit = { ...KID, cut: "tee", jacket: "#f2c94c", cap: "#3b7fd0" };
-const MINERS: Outfit[] = [0, 1, 2, 3].map((v) => ({ cut: "overall", jacket: ["#5b6f8e", "#6b5a8e", "#4f7f86", "#7a6a5a"][v], pants: "#3b3f52", boots: "#3a2a20", hat: "cap", cap: "#f4f1e8",
-  skin: ["#fff1dd", "#f5c9a0", "#ecd0b6", "#c99067"][v], moustache: v === 2 ? "#4a3020" : undefined }));
+const MINERS: Outfit[] = [0, 1, 2, 3].map((v) => ({ cut: "overall", jacket: ["#5b6f8e", "#6b5a8e", "#4f7f86", "#7a6a5a"][v], pants: "#3b3f52", boots: "#3a2a20", hat: "cap", cap: "#f4f1e8", look: { hat: "helm", hb: "#c8c0da" },
+  skin: ["#fff1dd", "#f5c9a0", "#ecd0b6", "#c99067"][v], moustache: v === 2 ? "#4a3020" : undefined }) as Outfit);
 
 const rot = (x: number, y: number, a: number): [number, number] => [x * Math.cos(a) - y * Math.sin(a), x * Math.sin(a) + y * Math.cos(a)];
 /** a point on the rig platform (local x, local height above the deck, z) in world space, with the tilt */
@@ -299,8 +298,13 @@ const fishermen = (cam: CamInfo, t: number, tau: number, id: number, out: Stage)
   }
 };
 
+/** a mine cart full of salt, 560 x 420, and a lamp on a hook, 160 x 260 */
+const cart = (p: Pen) => { for (const [x, y, r] of [[120, 120, 70], [230, 84, 88], [350, 96, 84], [450, 130, 62]]) p.ell(x, y, r, r * 0.8, "#fffaf0", 12); p.poly([[30, 130], [530, 130], [470, 340], [90, 340]], "#a8542c", 14); p.poly([[30, 130], [530, 130], [522, 168], [40, 168]], "#d87a3c", 9); p.poly([[60, 190], [180, 190], [196, 322], [112, 322]], "#8a3f22", 0); for (const x of [160, 400]) { p.ell(x, 356, 52, 52, "#4a4a5c", 12); p.ell(x, 356, 16, 16, "#c8ccd8", 6); } };
+const lamp = (p: Pen) => { p.stroke([[80, 0], [80, 50]], 9, "#3a3448"); p.poly([[40, 60], [120, 60], [132, 96], [28, 96]], "#e8b83a", 10); p.poly([[42, 96], [118, 96], [112, 206], [48, 206]], "#fff3b0", 10); p.ell(80, 156, 18, 32, "#ff9a2a", 0); p.ell(80, 164, 9, 18, "#fff8d8", 0); p.poly([[34, 206], [126, 206], [126, 232], [34, 232]], "#e8b83a", 10); };
 /** miners swinging picks in the salt mine */
 const miners = (cam: CamInfo, t: number, out: Stage) => {
+  out.fx.push({ key: "cart", cw: 560, ch: 420, draw: cart, x: -0.35 + 0.02 * Math.sin(t * 9), y: MINE_Y + 0.72, z: 4.6, w: 1.9, h: 1.43 });
+  for (const [k, x] of [[0, -2.9], [1, 2.6]] as const) out.fx.push({ key: "lamp", cw: 160, ch: 260, draw: lamp, x, y: MINE_Y + 3.0, z: 4.7, w: 0.5, h: 0.81, rot: 0.06 * Math.sin(t * 1.7 + k * 2) });
   const spots: [number, number][] = [[-1.7, 1.2], [1.1, 2.4], [3.4, 0.4], [-4.0, 3.4]];
   spots.forEach(([x, z], i) => {
     const ph = (t * 1.25 + i * 0.31) % 1, k = ph < 0.55 ? 0.2 * (ph / 0.55) : ph < 0.62 ? 0 : 1; // raise, hold, 1-frame strike
@@ -365,4 +369,4 @@ const stage0 = (id: number, t: number, cam: CamInfo): Stage => {
 };
 export { FPS };
 modern();
-export const stage = staged(stage0, { SHOTS, camAt: TT.camAt, PROPS: PROP_DRAW, twoHand: drawTwoHand, Pen });
+export const stage = staged(stage0, { SHOTS, camAt: TT.camAt, PROPS: {}, twoHand: undefined, Pen });

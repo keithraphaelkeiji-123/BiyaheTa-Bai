@@ -115,9 +115,9 @@ fx("lake ambience: breeze + birds", G.breeze(D(0, 13), q, 0.5) + 0.6 * np.vstack
 fx("lake ambience 2", G.breeze(D(13, 14.6), q, 0.5), 13.0, 0.5)
 fx("mine rumble", hum(D(10.6, 3), 40, 0.2), 10.6, 0.8)
 fx("drill hum", hum(D(0, 6)), 0.0, 0.6); fx("drill hum", hum(D(13, 6)), 13.0, 0.6)
-fx("whoosh into flash-forward", G.whoosh(0.6, q, 0.4), 3.9, 0.7)
+# no whooshes on cuts: fx("whoosh into flash-forward", G.whoosh(0.6, q, 0.4), 3.9, 0.7)
 fx("whirlpool roar (hook)", roar(D(4.27, 1.9), rise=0.4), 4.27, 0.7)
-fx("flash whoosh", G.whoosh(0.5, q, 0.42), 5.6, 0.8)
+# fx("flash whoosh", G.whoosh(0.5, q, 0.42), 5.6, 0.8)
 fx("drill stuck clank", clank(), 19.0, 1.0)
 fx("rig creak", G.creak(D(19.1, 2), q), 19.1, 0.7)
 fx("rig tilt groan", G.chain_groan(1.5, q, t0=0), 19.95, 0.7)
@@ -141,7 +141,7 @@ fx("refill lapping", G.water_bed(D(59.8, 3), q, 0.5), 59.8, 0.5)
 for k, tp in enumerate((63.3, 63.75, 64.3)):
     fx(f"barge pop splash {k}", G.splash_big(q), tp, 0.45, -0.3 + 0.3 * k); fx(f"pop boing {k}", boing(160 + 40 * k), tp, 0.5)
 fx("salty sputter", G.oof(q, "oof"), 65.9, 0.4)
-fx("crane whoosh", G.whoosh(1.2, q, 0.7, f_lo=200, f_hi=1200, width=1.0), 66.65, 0.6)
+# fx("crane whoosh", G.whoosh(1.2, q, 0.7, f_lo=200, f_hi=1200, width=1.0), 66.65, 0.6)
 
 # ---------------------------------------------------------------- mix
 vt, sr = None, None

@@ -11,7 +11,7 @@
 | music | twist sting; smug lazy phrase | 48.82-53.20 s |
 | music | explanation pulse; glock on 'confirmation bias' | 53.20-60.50 s |
 | music | music-box farewell; final chord on 'Glyndwr Michael' | 60.60-69.50 s |
-| sfx | whip whooshes | 5.40, 11.33, 18.00, 24.00, 30.00, 33.00, 34.67, 39.00, 42.50, 45.17, 47.67, 53.00, 60.50 s |
+| sfx | whip whooshes |  s |
 | sfx | night sea | 0.00-5.50 s |
 | sfx | splash (hook) | 4.45 s |
 | sfx | room tone | 5.40-11.40 s |

@@ -232,7 +232,10 @@ export class World {
       for (let k = 0; k < 16; k++) q3.push(0.6, 0.4, 0, rim[k + 1][0], 0.4, rim[k + 1][1], rim[k][0], 0.4, rim[k][1]);
       const bg = new THREE.BufferGeometry(); bg.setAttribute("position", new THREE.Float32BufferAttribute(q3, 3)); bg.setAttribute("uv", new THREE.Float32BufferAttribute(new Array((q3.length / 3) * 2).fill(0), 2)); bg.computeVertexNormals();
       mesh(bg, lam("bowDeck", () => ({ color: "#a8724a", side: THREE.DoubleSide })), this.boat, false); } // the little bow deck
-    mesh(boxGeo(V(-2.0, 0.45, -0.82), V(1.5, 0.55, 0.82)), col("#3f7fbf"), this.boat);
+    // an open boat: a floor, a blue rim all round and two benches, so the two sit IN it
+    mesh(boxGeo(V(-2.0, 0.02, -0.7), V(1.55, 0.08, 0.7)), col("#8a5a38"), this.boat);
+    for (const z of [-0.82, 0.7]) mesh(boxGeo(V(-2.05, 0.4, z), V(1.6, 0.54, z + 0.12)), col("#3f7fbf"), this.boat);
+    mesh(boxGeo(V(-2.17, 0.4, -0.82), V(-2.05, 0.54, 0.82)), col("#3f7fbf"), this.boat); mesh(boxGeo(V(-1.75, 0.26, -0.7), V(-1.4, 0.34, 0.7)), col("#c98a4a"), this.boat);
     mesh(boxGeo(V(-1.0, 0.28, -0.7), V(1.0, 0.36, 0.7)), col("#a8724a"), this.boat);
     R.add(this.boat);
 

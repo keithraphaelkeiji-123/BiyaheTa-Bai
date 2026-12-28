@@ -17,9 +17,7 @@
 | sfx | mine rumble | 13.22 s |
 | sfx | drill hum | 0.00 s |
 | sfx | drill hum | 16.22 s |
-| sfx | whoosh into flash-forward | 4.81 s |
 | sfx | whirlpool roar (hook) | 5.27 s |
-| sfx | flash whoosh | 6.91 s |
 | sfx | drill stuck clank | 23.49 s |
 | sfx | rig creak | 23.62 s |
 | sfx | rig tilt groan | 25.08 s |
@@ -68,4 +66,3 @@
 | sfx | barge pop splash 2 | 85.67 s |
 | sfx | pop boing 2 | 85.67 s |
 | sfx | salty sputter | 88.00 s |
-| sfx | crane whoosh | 88.90 s |
