@@ -90,6 +90,7 @@ export const XFADE: Record<number, number> = { 4: 8, 5: 8, 8: 8, 10: 6, 12: 8, 1
 export const FLASH_AT = 182;
 export const shotAt = (f: number) => SHOTS.find((s) => f >= s.a && f < s.b) ?? SHOTS[SHOTS.length - 1];
 export const layersAt = (f: number): { id: number; alpha: number }[] => {
+  if (FPS) return [{ id: shotAt(f).id, alpha: 1 }]; // clean cuts, no double pictures
   for (const s of SHOTS) {
     const x = XFADE[s.id];
     if (x && f >= s.a - x / 2 && f < s.a + x / 2) return [{ id: s.id - 1, alpha: 1 }, { id: s.id, alpha: (f - (s.a - x / 2) + 1) / (x + 1) }];

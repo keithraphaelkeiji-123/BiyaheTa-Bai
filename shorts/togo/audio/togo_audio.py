@@ -404,8 +404,8 @@ def hooves(t0, t1, rate=2.2, g=0.3, p=0.0):
     while t < t1: fx(hoof(), t, p, g); fx(hoof(), t + 0.12, p, g * 0.8); t += 1 / rate
 # 1-2 the street: breeze, birds, murmurs; pigeons burst up on 'Emperor'; chuckles on 'Your Majesty'
 # ---------------------------------------------------------------- Togo cues
-_skip = [int(x) for x in re.search(r"!\[([0-9, ]+)\]\.includes", _st).group(1).split(",")]
-WHIPS = [a for i, a in enumerate(SHOT_A[:-1]) if i and i + 1 not in _skip]
+_skip = []
+WHIPS = []  # no whooshes on cuts (rule 32)
 for f in WHIPS: fx(G.whoosh(0.3, r, 0.4, 400, 3200), f / FPS - 0.12, 0.0, 0.32)
 cues.append("| sfx | whip whooshes | " + ", ".join(f"{f / FPS:.2f}" for f in WHIPS) + " s |")
 CH.update({"Dm": [38, 50, 53, 57], "A7": [45, 49, 52, 55], "Gm": [43, 50, 55, 58], "Bb": [46, 50, 53, 58], "F": [41, 53, 57, 60]})

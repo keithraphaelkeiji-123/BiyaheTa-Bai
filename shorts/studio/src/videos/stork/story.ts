@@ -59,10 +59,11 @@ export const SHOTS: ShotDef[] = [
   { id: 15, a: 1640, b: TOTAL, light: "day", set: "lab" }, // the plaque; a live stork at the window
 ];
 export const XFADE: Record<number, number> = { 2: 6, 3: 8, 4: 6, 5: 8, 6: 8, 7: 6, 8: 8, 9: 6, 10: 8, 11: 8, 12: 8, 13: 6, 14: 8, 15: 6 };
-export const WHIP: number[] = [150, 248, 340, 425, 600, 712, 815, 905, 1010, 1100, 1230, 1390, 1470, 1640];
+export const WHIP: number[] = [];
 export const FLASH_AT = -100;
 export const shotAt = (f: number) => SHOTS.find((s) => f >= s.a && f < s.b) ?? SHOTS[SHOTS.length - 1];
 export const layersAt = (f: number): { id: number; alpha: number }[] => {
+  if (FPS) return [{ id: shotAt(f).id, alpha: 1 }]; // clean cuts, no double pictures
   for (const s of SHOTS) {
     const x = XFADE[s.id];
     if (x && f >= s.a - x / 2 && f < s.a + x / 2) return [{ id: s.id - 1, alpha: 1 }, { id: s.id, alpha: (f - (s.a - x / 2) + 1) / (x + 1) }];

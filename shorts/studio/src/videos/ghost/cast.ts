@@ -8,6 +8,8 @@ import {
 import * as ST from "./story";
 import { FPS, SHOTS, V3, clamp01, smooth, lerp, Fd, Cp, Cf, Rh, Of, Hl, tankX, tankY, T_TANK, T_CARRY, T_RUBBER, T_ARTISTS, T_INFL, T_TANKS, T_TRUCKS, T_CANNONS, T_BLAST, T_FIFTEEN, T_RADIO, T_PAINT, T_MARK, T_RUMOR, T_CAFES, T_FLY, T_AMER, T_STRONG, T_RUB, T_NOISE, T_FRADIO, T_GERM, T_WRONG, T_REAL, T_CROSS, T_CONF, T_BIAS, T_EXPECT, T_SECRET, T_FIFTY, T_2024, T_GOLD, T_REALONE, T_NOT, T_NOTRUB } from "./story";
 import { NOINK } from "./ink";
+import { modern, BODY as KBODY, puffDraw, staged, swap } from "../../restyle/kit";
+import { PROP_DRAW, drawTwoHand } from "./toon";
 import { cardShade, blobMaterial, CARD_K } from "./cardshade";
 
 // ---------------- canvas pool ----------------
@@ -54,7 +56,7 @@ export class Pool {
 const blank = (() => { const c = document.createElement("canvas"); c.width = c.height = 2; return new THREE.CanvasTexture(c); })();
 export const SU = 0.00216; // metres per design unit: 1000 units = 2.16 m
 export const SU_SWING = 2.3 / 1830; // swing canvas: rope of 1830 units = 2.3 m
-const BODY = (() => { const g = new THREE.PlaneGeometry(600 * SU, 1000 * SU); g.translate(0, (975 - 500) * SU, 0); return g; })();
+const BODY = KBODY;
 const CARD = new THREE.PlaneGeometry(1, 1);
 /** world roots that hold actors (to find the scene's sun when world.ts does not pass it) */
 const ROOTS = new Set<THREE.Object3D>();
@@ -81,12 +83,13 @@ export class Actor {
 /** unlit effect card: hard cut-out (ink drawings), soft see-through (dust, mist) or a multiply ground blob */
 export class Fx {
   mesh: THREE.Mesh; mat: THREE.MeshBasicMaterial; soft: THREE.MeshBasicMaterial; blob: THREE.MeshBasicMaterial; r: Req | null = null;
+  dmat = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: blank, alphaTest: 0.5, side: THREE.DoubleSide });
   constructor(parent: THREE.Object3D) {
     this.mat = new THREE.MeshBasicMaterial({ map: blank, alphaTest: 0.5, side: THREE.DoubleSide });
     this.mat.alphaToCoverage = false; // A2C + MSAA left 1 px sky-depth seams on blurred far cards (POST)
     this.soft = new THREE.MeshBasicMaterial({ map: blank, transparent: true, depthWrite: false, side: THREE.DoubleSide });
     this.blob = blobMaterial(blank);
-    this.mesh = new THREE.Mesh(CARD, this.mat);
+    this.mesh = new THREE.Mesh(CARD, this.mat); this.mesh.customDepthMaterial = this.dmat;
     this.mesh.visible = false; this.mesh.layers.set(NOINK);
     parent.add(this.mesh);
   }
@@ -99,7 +102,7 @@ export class Fx {
       if (t.generateMipmaps) { t.generateMipmaps = false; t.minFilter = THREE.LinearFilter; t.needsUpdate = true; }
       this.blob.map = t; this.mesh.material = this.blob; this.mesh.renderOrder = 0.5;
     }
-    else { this.mat.map = t; this.soft.map = t; this.mesh.renderOrder = 0; }
+    else { this.mat.map = t; this.soft.map = t; this.dmat.map = t; this.mesh.renderOrder = 0; }
   }
 }
 
@@ -179,6 +182,7 @@ const fkey = (o: object) => JSON.stringify(o, (_k, v) => (typeof v === "number" 
 type Who = { i: number; o: Outfit; okey: string };
 /** one character drawing in the 600 x 1000 design space, sized by distance, lit from the scene's sun */
 const person = (cam: CamInfo, who: Who, x: number, y: number, z: number, view: { side: boolean; mirror: boolean }, fo: FrontOpts, so: SideOpts, scale = 1): Place & { tierKey: string } => {
+  if (KBODY) return swap(cam, who, x, y, z, view, fo, so, scale);
   const d = cam.pos.distanceTo(tmp.set(x, y + 1.2, z)) / scale;
   const [w, h, k] = tier(d);
   const mirror = view.side && view.mirror, light = light2D(cam, mirror), seed = seedOf(who.i);
@@ -200,7 +204,7 @@ const toSrgb = (v: number) => { const c = clamp01(v); return c <= 0.0031308 ? 12
 const hexOf = (c: [number, number, number], k: number) => "#" + c.map((v) => Math.round(255 * toSrgb(1 - (1 - v) * k)).toString(16).padStart(2, "0")).join("");
 const blob = (out: Stage, x: number, y: number, z: number, sc = 1, k = 1) => {
   const hl = Math.hypot(SUN.x, SUN.z) || 1, ox = -SUN.x / hl, oz = -SUN.z / hl, rot = Math.atan2(-ox, -oz);
-  if (LNAME === "day") {
+  if (LNAME === ("off" as string)) {
     const el = Math.asin(Math.min(0.99, Math.max(0.1, SUN.y)));
     const len = Math.min(2.4, Math.max(0.5, 1.6 / Math.tan(el))) * sc, h = len + 0.55 * sc, c = 0.3 * h; // feet at v = .2 of the card
     const tc = hexOf(TAIL, k);
@@ -236,7 +240,7 @@ const put = (cam: CamInfo, out: Stage, t: number, g: Fig) => {
 };
 const ex = <E extends string = Expr>(t: number, ...steps: [number, E][]): E => { let e = steps[0][1]; for (const [ts, x] of steps) if (t >= ts - LEAD) e = x; return e; };
 const card = (out: Stage, key: string, cw: number, ch: number, draw: (p: Pen) => void, at: V3, w: number, hh: number, extra: Partial<FxPlace> = {}) =>
-  out.fx.push({ key, cw, ch, draw, x: at[0], y: at[1], z: at[2], w, h: hh, ...extra });
+  out.fx.push({ key, cw, ch, draw, x: at[0], y: at[1], z: at[2], w, h: hh, ...extra, ...((draw as { hard?: boolean }).hard ? { soft: false } : {}) });
 const pop = (t: number, t0: number) => (t < t0 ? 0 : t < t0 + 0.12 ? 1.25 * smooth((t - t0) / 0.12) : 1 + 0.25 * Math.max(0, 1 - (t - t0 - 0.12) / 0.12));
 const stand = (expr: Expr, extra: Partial<FrontOpts> = {}): FrontOpts => ({ mode: "stand", expr, ...extra });
 
@@ -317,7 +321,7 @@ const medal = (k: number) => (p: Pen) => { p.poly([[100, 10], [200, 10], [180, 2
   if (k > 0) { const s = 40 + 60 * k; p.stroke([[220 - s, 230], [220 + s, 230]], 6, "#fffbe0"); p.stroke([[220, 230 - s], [220, 230 + s]], 6, "#fffbe0"); } };
 const motionL = (p: Pen) => { for (let i = 0; i < 4; i++) p.stroke([[20 + 14 * (i % 2), 30 + i * 46], [280 - 40 * (i % 2), 30 + i * 46]], 9, "#f4f0e4"); };
 
-export const stage = (id: number, t: number, cam: CamInfo): Stage => {
+const stage0 = (id: number, t: number, cam: CamInfo): Stage => {
   const out: Stage = { places: [], fx: [], cars: [] };
   const s = SHOTS[id - 1];
   LNAME = s.light;
@@ -329,7 +333,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
   /** someone walking along (dx, dz): a side card when seen from the side, a front card otherwise */
   const walker = (i: number, o: Outfit, key: string, at: V3, dx: number, dz: number, expr: Expr, rate = 1.6, mode: "march" | "stroll" = "march") => {
     const [x, y, z] = at, v = viewOf(cam, x, z, dx, dz);
-    if (v.side) out.places.push(person(cam, { i, o, okey: key }, x, y, z, { side: true, mirror: v.mirror }, {}, { mode: "march", phase: q(((t * rate + hh(i, 3)) % 1), 24), stride: v.fs, expr, blink: lidAt(t, i) }, 1));
+    if (v.side) out.places.push(person(cam, { i, o, okey: key }, x, y, z, { side: true, mirror: v.mirror }, fo, { mode: "march", phase: q(((t * rate + hh(i, 3)) % 1), 24), stride: v.fs, expr, blink: lidAt(t, i) }, 1));
     else P({ i, o, key, at, fo: { mode, phase: q(((t * rate + hh(i, 3)) % 1), 24), expr }, blob: false });
     blob(out, x, y, z, 1);
   };
@@ -518,3 +522,5 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
   return out;
 };
 export { FPS };
+modern();
+export const stage = staged(stage0, { SHOTS, camAt: TT.camAt, PROPS: PROP_DRAW, twoHand: drawTwoHand, Pen });

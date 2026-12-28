@@ -60,10 +60,11 @@ export const SHOTS: ShotDef[] = [
 ];
 /** place changes: a fast whip (motion streak + short blend) instead of a plain cut */
 export const XFADE: Record<number, number> = { 2: 6, 3: 6, 4: 6, 5: 8, 6: 6, 7: 6, 8: 6, 9: 6, 10: 6, 11: 6, 12: 6, 13: 8, 14: 6, 15: 6, 16: 6 };
-export const WHIP: number[] = [200, 345, 460, 545, 680, 728, 905, 1040, 1170, 1290, 1460, 1630, 1745, 1880, 2010];
+export const WHIP: number[] = [];
 export const FLASH_AT = -100;
 export const shotAt = (f: number) => SHOTS.find((s) => f >= s.a && f < s.b) ?? SHOTS[SHOTS.length - 1];
 export const layersAt = (f: number): { id: number; alpha: number }[] => {
+  if (FPS) return [{ id: shotAt(f).id, alpha: 1 }]; // clean cuts, no double pictures
   for (const s of SHOTS) {
     const x = XFADE[s.id];
     if (x && f >= s.a - x / 2 && f < s.a + x / 2) return [{ id: s.id - 1, alpha: 1 }, { id: s.id, alpha: (f - (s.a - x / 2) + 1) / (x + 1) }];

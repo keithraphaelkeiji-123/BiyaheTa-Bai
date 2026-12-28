@@ -291,7 +291,7 @@ def coins_snd(t0, n=10, g=0.25):
 def march_feet(t0, t1, bpm=116, g=0.3):
     t = t0
     while t < t1: fx(G.boot(r, 0.8), t, float(r.uniform(-0.3, 0.1)), g); fx(G.boot(r, 0.6), t + 0.02, -0.4, g * 0.6); t += 60 / bpm
-WHIPS = [162, 322, 445, 620, 835, 1000, 1200, 1340, 1540, 1650, 1790]
+WHIPS = []  # no whooshes on cuts (rule 32)
 for f in WHIPS: fx(G.whoosh(0.3, r, 0.4, 400, 3200), f / FPS - 0.12, 0.0, 0.6)
 cues.append("| sfx | whip whooshes | " + ", ".join(f"{f / FPS:.2f}" for f in WHIPS) + " s |")
 

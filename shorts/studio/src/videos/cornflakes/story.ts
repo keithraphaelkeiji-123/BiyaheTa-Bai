@@ -66,10 +66,11 @@ export const SHOTS: ShotDef[] = [
   { id: 19, a: 1880, b: TOTAL, light: "golden", set: "ruin", sunAz: 210, sunEl: 22 }, // a postman, a letter, nowhere to go
 ];
 export const XFADE: Record<number, number> = { 2: 6, 3: 8, 4: 6, 5: 6, 6: 8, 7: 6, 8: 6, 9: 6, 10: 6, 11: 8, 12: 6, 13: 6, 14: 8, 15: 8, 16: 6, 17: 8, 18: 8, 19: 6 };
-export const WHIP: number[] = [100, 176, 290, 386, 480, 570, 735, 830, 915, 1080, 1195, 1280, 1350, 1430, 1555, 1640, 1765, 1880];
+export const WHIP: number[] = [];
 export const FLASH_AT = -100;
 export const shotAt = (f: number) => SHOTS.find((s) => f >= s.a && f < s.b) ?? SHOTS[SHOTS.length - 1];
 export const layersAt = (f: number): { id: number; alpha: number }[] => {
+  if (FPS) return [{ id: shotAt(f).id, alpha: 1 }]; // clean cuts, no double pictures
   for (const s of SHOTS) {
     const x = XFADE[s.id];
     if (x && f >= s.a - x / 2 && f < s.a + x / 2) return [{ id: s.id - 1, alpha: 1 }, { id: s.id, alpha: (f - (s.a - x / 2) + 1) / (x + 1) }];

@@ -1,6 +1,6 @@
 | type | what | when |
 |---|---|---|
-| sfx | whip whooshes | 4.13, 5.33, 7.37, 9.60, 11.23, 13.77, 15.43, 17.83, 19.13, 23.87, 27.53, 31.73, 34.33, 37.60, 41.53, 43.53, 44.40, 45.33, 48.47, 53.33, 58.40, 62.53 s |
+| sfx | whip whooshes |  s |
 | music | the beavers' tune at a gallop; it stops dead for 'on purpose' | 0.00-5.33 s |
 | music | the tune waddles along the lake; a sinking trombone for the flooded yard | 5.33-11.23 s |
 | music | the valley opens out; a flat chord at the end of the road | 11.23-15.43 s |

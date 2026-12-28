@@ -64,10 +64,11 @@ export const SHOTS: ShotDef[] = [
   { id: 19, a: 1760, b: TOTAL, light: "golden", set: "park", sunAz: 200, sunEl: 18 }, // the park sign, a seagull lands on it
 ];
 export const XFADE: Record<number, number> = Object.fromEntries(SHOTS.slice(1).map((s) => [s.id, 6]));
-export const WHIP: number[] = SHOTS.slice(1).map((s) => s.a);
+export const WHIP: number[] = [];
 export const FLASH_AT = 934;
 export const shotAt = (f: number) => SHOTS.find((s) => f >= s.a && f < s.b) ?? SHOTS[SHOTS.length - 1];
 export const layersAt = (f: number): { id: number; alpha: number }[] => {
+  if (FPS) return [{ id: shotAt(f).id, alpha: 1 }]; // clean cuts, no double pictures
   for (const s of SHOTS) {
     const x = XFADE[s.id];
     if (x && f >= s.a - x / 2 && f < s.a + x / 2) return [{ id: s.id - 1, alpha: 1 }, { id: s.id, alpha: (f - (s.a - x / 2) + 1) / (x + 1) }];

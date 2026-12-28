@@ -331,7 +331,7 @@ def pecks(t0, t1, rate=3.0, g=0.35, p=0.0):
     while t < t1: fx(tap(), t, p, g); t += 1 / rate
 def sea(t0, t1, g=0.35):
     bed(lp(colored(ns(t1 - t0), r, -1.0), 700) * 0.7, t0, t1, g, name="sea wash")
-WHIPS = [122, 186, 252, 450, 500, 600, 735, 795, 905, 990, 1060, 1120, 1245, 1335, 1430, 1495, 1595, 1700, 1785, 1870]
+WHIPS = []  # no whooshes on cuts (rule 32)
 for f in WHIPS: fx(G.whoosh(0.3, r, 0.4, 400, 3200), f / FPS - 0.12, 0.0, 0.6)
 cues.append("| sfx | whip whooshes | " + ", ".join(f"{f / FPS:.2f}" for f in WHIPS) + " s |")
 def gull(f0=1500.0, g=0.5):

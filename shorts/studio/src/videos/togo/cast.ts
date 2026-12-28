@@ -281,7 +281,7 @@ const KAASF: Outfit = { ...KAAS, frost: 0.8, moustache: "#e8eef4" };
 const MUSH = (v: number): Outfit => ({ jacket: ["#a84a34", "#4a7a5a", "#c8953a", "#6a5a8a"][v % 4], pants: ["#4a4038", "#3e4450"][v % 2], boots: "#c8a878", hat: "parka", cap: ["#a84a34", "#4a7a5a", "#c8953a", "#6a5a8a"][v % 4], moustache: v % 2 ? undefined : "#3a2a22", belt: "#e8d8b0", skin: SK[[1, 3, 0, 4][v % 4]] });
 const TOWN = (v: number): Outfit => v % 3 === 1 ? { jacket: "#7a3a4a", pants: "#2a2a30", boots: "#3a2a22", hat: "ladyhat", dress: "#7a3a4a", cap: "#4a2a3a", hair: "#5a3a22", skin: SK[0] } : { jacket: ["#5a4636", "#3a4a5e", "#4a5a44"][v % 3], pants: "#2e2e36", boots: "#2a221e", hat: v % 2 ? "cap" : "fedora", cap: "#4a4a56", moustache: v % 4 === 0 ? "#4a3222" : undefined, skin: SK[v % 4] };
 const DOC: Outfit = { jacket: "#f0f2f4", pants: "#4a4c58", boots: "#2a221e", hat: "hair", hair: "#b8b4b0", moustache: "#b8b4b0", buttons: "#9aa4b0", skin: SK[1] };
-const NURSE: Outfit = { jacket: "#f2f4f6", pants: "#e8e8ec", boots: "#4a3a34", hat: "bonnet", hair: "#6a4428", dress: "#f2f4f6", skin: SK[2] };
+const NURSE: Outfit = { jacket: "#f2f4f6", pants: "#e8e8ec", boots: "#4a3a34", hat: "mob", hair: "#6a4428", dress: "#f2f4f6", skin: SK[2], look: { hc: "#ffffff", hb: "#e8574a", apron: "#ffffff", c: "#a8c4e0", skirt: "#a8c4e0" } } as Outfit;
 const KID = (v: number): Outfit => ({ jacket: ["#f0e4c8", "#a8c4dc", "#e8b8a8", "#c8d8a8"][v % 4], pants: "#5a5a6a", boots: "#4a3a34", hat: v % 2 ? "long" : "hair", hair: ["#3a2418", "#c8903a", "#1e1612", "#8a4a2a"][v % 4], build: "kid", skin: SK[[2, 0, 4, 3][v % 4]] });
 const WKID = (v: number): Outfit => ({ ...KID(v), jacket: ["#c83a3a", "#3a6ab0", "#e0a030", "#4a8a5a"][v % 4], hat: "cap", cap: ["#e0a030", "#c83a3a", "#3a6ab0", "#c83a3a"][v % 4] });
 const LADY: Outfit = { jacket: "#b8584a", pants: "#4a3a3a", boots: "#4a3226", hat: "hair", hair: "#8a5a30", dress: "#b8584a", skin: SK[1] };
@@ -317,7 +317,7 @@ const bottleDraw = (ex2: number) => (p: Pen) => {
   label(p, "DIPHTHERIA", 200, 276, 34, "#2a2430", "sans-serif", 184); label(p, "ANTITOXIN", 200, 316, 34, "#2a2430", "sans-serif", 184); p.stroke([[116, 344], [284, 344]], 4, "#9a9080");
   label(p, "EXPIRES 1924", 200, 384, 29, "#2a2430", "sans-serif", 184); if (ex2 > 0) { const g = p.g; g.save(); g.translate(200, 384); g.rotate(-0.09); g.scale(1.5 - 0.5 * ex2, 1.5 - 0.5 * ex2); g.strokeStyle = `rgba(210,30,40,${ex2})`; g.lineWidth = 9; g.beginPath(); g.ellipse(0, 0, 98, 32, 0, 0, 7); g.stroke(); g.restore(); }
   // the hand round the foot of it: sleeve, palm, fingers
-  p.line([[230, 1040], [200, 600]], "#f0f2f4", 120); p.ell(200, 566, 92, 62, SK[1], 11); for (let i = 0; i < 4; i++) p.ell(134 + i * 42, 508, 24, 34, SK[1], 9); p.line([[300, 580], [318, 500]], SK[1], 36);
+  p.line([[230, 1040], [200, 600]], "#f0f2f4", 120); p.ell(200, 566, 92, 62, "#fffaf4", 11); for (let i = 0; i < 4; i++) p.ell(134 + i * 42, 508, 24, 34, "#fffaf4", 9); p.line([[300, 580], [318, 500]], "#fffaf4", 36);
 };
 /** Alaska, with the relay's red line growing west (1000 x 700) */
 const mapDraw = (k: number) => (p: Pen) => {
@@ -471,7 +471,7 @@ const stage0 = (id: number, t: number, cam: CamInfo): Stage => {
       smoke("lc", Tr(RAILX + 13, 4.6, -4.5), 5, 2.6, 2.4, 4, -2.5, 0, "214,220,236", 0.75); smoke("ls", Tr(RAILX + 1.6, 0.4, -3.0), 3, 1.6, 1.2, 0.8, 1.4, 1.0, "220,226,240", 0.6);
       P({ i: 50, o: COND, key: "cd", at: Tr(RAILX - 0.72, 0, -1.1), fo: stand(ex<Expr>(t, [0, "stern"], [T_CURE + 0.4, "relief"]), { prop: k < 0.5 ? "hug" : "salute" }) });
       P({ i: 51, o: MUSH(0), key: "m0", at: Tr(RAILX + 0.62, 0, -0.75), fo: stand(ex<Expr>(t, [0, "neutral"], [T_CURE, "stern"], [T_CURE + 0.6, "proud"]), { prop: "hug", headTilt: -0.05 }) });
-      card(out, "pkg", 400, 300, pkgDraw, Tr(RAILX + lerp(-0.6, 0.62, k), 1.12 + 0.18 * Math.sin(Math.PI * k), lerp(-0.82, -0.42, k)), 0.62, 0.465);
+      card(out, "pkg", 400, 300, pkgDraw, Tr(RAILX + lerp(-0.6, 0.62, k), lerp(1.05, 0.86, k) + 0.18 * Math.sin(Math.PI * k), lerp(-0.82, -0.42, k)), 0.62, 0.465);
       breath(Tr(RAILX - 0.45, 1.36, -0.9), 0.1); breath(Tr(RAILX + 0.95, 1.42, -0.55), 0.5);
       break;
     }
@@ -525,7 +525,7 @@ const stage0 = (id: number, t: number, cam: CamInfo): Stage => {
     case 18: {
       // his face, white with frost, behind the handlebar; the sled and wheel dogs ahead
       const p = ice17(t); veh("sled", "", p, Math.PI / 2);
-      P({ i: 1, o: SEPPF, key: "seppf", at: add(p, -1.72, 0.04 + 0.02 * Math.abs(Math.sin(t * 8)), 0), blob: false, fo: stand(ex<Expr>(t, [0, "stern"], [T_WIND, "pained"], [T_85, "angry"]), { prop: "hold", headTilt: 0.05 * Math.sin(t * 5), tilt: 2 * Math.sin(t * 3) }) });
+      P({ i: 1, o: SEPPF, key: "seppf", at: add(p, -1.72, 0.04 + 0.02 * Math.abs(Math.sin(t * 8)), 0), blob: false, fo: stand(ex<Expr>(t, [0, "stern"], [T_WIND, "pained"], [T_85, "angry"]), { gl: [-0.13, 1.03], gr: [0.2, 1.07], headTilt: 0.05 * Math.sin(t * 5), tilt: 2 * Math.sin(t * 3) }) });
       breath(add(p, -1.45, 1.28, 0.4), 0.2, 0.26);
       break;
     }

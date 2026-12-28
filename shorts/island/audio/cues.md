@@ -1,6 +1,6 @@
 | type | what | when |
 |---|---|---|
-| sfx | whip whooshes | 2.63, 8.40, 12.43, 15.47, 17.73, 20.10, 22.17, 23.93, 25.60, 26.77, 28.37, 34.07, 35.70, 36.80, 44.23, 46.83, 48.53, 50.87, 55.77, 58.13, 60.73, 62.20, 63.73 s |
+| sfx | whip whooshes |  s |
 | music | a chase that turns into a sly island tune | 0.00-5.50 s |
 | music | low brass for the fleet; a ticking bass for the order, two chords on 'run for Australia' | 5.50-12.43 s |
 | music | a proud little march, a sinking trombone for 'slow'; then two dark chords for the sea and the sky | 12.43-20.10 s |

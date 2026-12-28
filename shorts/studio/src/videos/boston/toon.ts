@@ -461,6 +461,10 @@ const BUILD: Record<Build, { a: number; torso: number; legs: number; tw: number 
 };
 
 export type FrontOpts = {
+  /** left / right hand holds a thing of the set: metres right of and above the feet */
+  gl?: P2; gr?: P2; over?: boolean;
+  /** his mouth at frame f: he speaks the narrator's words */
+  say?: (f: number) => [number, number, boolean] | null;
   phase?: number; expr?: Expr; mode?: "march" | "stroll" | "stand" | "sit" | "fall" | "dance"; look?: number; blink?: boolean | number; lift?: number;
   prop?: Prop; tilt?: number; headTilt?: number; wave?: number;
   /** canvas angle the key light comes FROM (painted crescent + thick outline side) */
@@ -483,7 +487,7 @@ export const portrait = (p: Pen, x: number, y: number, u: number, s: number) => 
   p.dot(x - 3.5 * u * s, y - 1 * u * s, 1.3 * u * s); p.dot(x + 3.5 * u * s, y - 1 * u * s, 1.3 * u * s);
   p.arc(x, y + 3 * u * s, 3.5 * u * s, 2 * u * s, 20, 160, 1 * u * s);
 };
-const PROP_DRAW: Record<string, PD> = {
+export const PROP_DRAW: Record<string, PD> = {
   phone: (p, hx, hy, u) => { p.poly([[hx - 8 * u, hy - 16 * u], [hx + 8 * u, hy - 16 * u], [hx + 8 * u, hy + 10 * u], [hx - 8 * u, hy + 10 * u]], "#2b2f3a", 2 * u); p.dot(hx - 4 * u, hy - 11 * u, 1.6 * u, "#8fa0b8"); },
   phoneUp: (p, hx, hy, u) => { p.poly([[hx - 10 * u, hy - 30 * u], [hx + 10 * u, hy - 30 * u], [hx + 10 * u, hy + 4 * u], [hx - 10 * u, hy + 4 * u]], "#2b2f3a", 2 * u); p.dot(hx - 5 * u, hy - 24 * u, 2 * u, "#8fa0b8"); },
   paper: (p, hx, hy, u) => { p.poly([[hx - 20 * u, hy - 34 * u], [hx + 14 * u, hy - 34 * u], [hx + 14 * u, hy + 8 * u], [hx - 20 * u, hy + 8 * u]], "#fbf8ef", 2 * u); for (let i = 0; i < 4; i++) p.stroke([[hx - 14 * u, hy - 24 * u + i * 7 * u], [hx + 8 * u, hy - 24 * u + i * 7 * u]], 1.4 * u, "#9aa4b8"); },
@@ -511,7 +515,7 @@ const PROP_DRAW: Record<string, PD> = {
     p.ell(hx - 7 * u, hy + 10 * u, 6 * u, 9 * u, "#5aa84c", 1.4 * u); p.ell(hx + 8 * u, hy + 9 * u, 5 * u, 5 * u, "#e2453c", 1.4 * u);
   },
 };
-const drawTwoHand = (p: Pen, pn: string, l: P2, r: P2, u: number, W: number, HH: number) => {
+export const drawTwoHand = (p: Pen, pn: string, l: P2, r: P2, u: number, W: number, HH: number) => {
   const x = (l[0] + r[0]) / 2, y = (l[1] + r[1]) / 2;
   if (pn === "basket") {
     for (const [k, c] of [[-0.25, "#7ab0e0"], [0.05, "#f2c94c"], [0.3, "#e88a9a"]] as const) p.ell(x + k * W, y - 0.08 * HH, 0.18 * W, 0.08 * HH, c, 1.6 * u);

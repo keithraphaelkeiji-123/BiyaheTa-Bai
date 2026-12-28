@@ -1,6 +1,6 @@
 | type | what | when |
 |---|---|---|
-| sfx | whip whooshes | 1.57, 4.97, 11.07, 19.77, 23.07, 25.17, 32.03, 37.40, 43.07, 46.13, 51.33, 55.33, 60.37, 66.57 s |
+| sfx | whip whooshes |  s |
 | music | a whole town band for one cheese | 0.00-4.97 s |
 | music | the band tune on a farm: plucked, then a tuba for the cows | 4.97-11.07 s |
 | music | a drum roll and one very heavy note | 17.20-19.77 s |

@@ -1,6 +1,6 @@
 | type | what | when |
 |---|---|---|
-| sfx | whip whooshes | 3.93, 5.90, 8.23, 12.53, 14.53, 16.93, 18.53, 20.27, 21.83, 28.10, 30.20, 31.67, 32.80, 38.87, 42.17, 44.87, 47.47, 50.13, 53.00, 57.13, 59.93, 61.73, 65.00, 67.47 s |
+| sfx | whip whooshes |  s |
 | music | the run theme at full gallop; a wry trombone when the other dog gets the statue | 0.00-5.90 s |
 | music | low pad and a music box in the ward; a dark hit on 'expired' | 5.90-12.53 s |
 | music | held low chords while ship and plane fail; the gallop starts when the cure moves | 12.53-21.83 s |

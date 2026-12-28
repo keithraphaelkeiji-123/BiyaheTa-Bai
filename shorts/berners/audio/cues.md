@@ -1,6 +1,6 @@
 | type | what | when |
 |---|---|---|
-| sfx | whip whooshes | 3.73, 10.83, 15.77, 23.80, 26.40, 31.27, 36.73, 42.07, 45.87, 49.60, 55.10, 58.27, 67.47 s |
+| sfx | whip whooshes |  s |
 | music | a full-blast reel for half of London | 0.00-3.73 s |
 | music | one plucked string for one lonely sweep | 3.73-5.73 s |
 | music | the tuba joins with the coal | 10.83-13.07 s |

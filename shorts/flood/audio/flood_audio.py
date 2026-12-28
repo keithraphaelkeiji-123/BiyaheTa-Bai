@@ -97,7 +97,7 @@ def squelch(): n = ns(0.35); tt = np.arange(n) / SR; return bp(colored(n, r, 0),
 def swish(): return G.whoosh(0.35, r, 0.3, 600, 3000)
 def sniff(): n = ns(0.4); tt = np.arange(n) / SR; return hp(colored(n, r, 0), 1500) * (np.sin(np.pi * tt / 0.4) ** 2) * 0.5
 def gavel(): return G.hammer_hit(r, 1.0)
-WHIPS = [149, 250, 440, 690, 775, 1000, 1215, 1345, 1495, 1545, 1745, 1935]
+WHIPS = []  # no whooshes on cuts (rule 32)
 for f in WHIPS: fx(G.whoosh(0.32, r, 0.45, 400, 3200), f / FPS - 0.12, 0.0, 0.7)
 cues.append("| sfx | whip whooshes | " + ", ".join(f"{f / FPS:.2f}" for f in WHIPS) + " s |")
 # hook: the roar behind the runners, panicked steps, label pops

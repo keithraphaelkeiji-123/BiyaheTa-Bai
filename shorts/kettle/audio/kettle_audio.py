@@ -395,7 +395,7 @@ def clink():
     return (np.sin(2 * np.pi * 3200 * tt) + 0.5 * np.sin(2 * np.pi * 4700 * tt)) * np.exp(-tt / 0.08) * 0.4
 def paddle():
     return plop(0.4)
-WHIPS = [62, 198, 288, 446, 525, 600, 740, 815, 910, 965, 1045, 1092, 1150, 1235, 1330, 1415, 1460, 1530, 1605, 1680, 1770, 1830, 1870]
+WHIPS = []  # no whooshes on cuts (rule 32)
 for f in WHIPS: fx(G.whoosh(0.3, r, 0.4, 400, 3200), f / FPS - 0.12, 0.0, 0.5)
 cues.append("| sfx | whip whooshes | " + ", ".join(f"{f / FPS:.2f}" for f in WHIPS) + " s |")
 def bong():

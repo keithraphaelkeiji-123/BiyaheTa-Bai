@@ -201,7 +201,7 @@ def bell():
 def clack():
     n = ns(0.12); tt = np.arange(n) / SR
     return (bp(colored(n, r, 0), 1000, 5000) * np.exp(-tt / 0.012) + np.sin(2 * np.pi * 600 * tt) * np.exp(-tt / 0.02)) * 0.8
-WHIPS = [200, 345, 460, 545, 680, 728, 905, 1040, 1170, 1290, 1460, 1630, 1745, 1880, 2010]
+WHIPS = []  # no whooshes on cuts (rule 32)
 for f in WHIPS: fx(G.whoosh(0.3, r, 0.4, 400, 3200), f / FPS - 0.12, 0.0, 0.6)
 cues.append("| sfx | whip whooshes | " + ", ".join(f"{f / FPS:.2f}" for f in WHIPS) + " s |")
 # the hook: night street, crickets, the crowd; paper snap; the gasp

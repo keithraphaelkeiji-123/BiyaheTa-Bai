@@ -439,6 +439,10 @@ const BUILD: Record<Build, { a: number; torso: number; legs: number; tw: number 
 };
 
 export type FrontOpts = {
+  /** left / right hand holds a thing of the set: metres right of and above the feet */
+  gl?: P2; gr?: P2; over?: boolean;
+  /** his mouth at frame f: he speaks the narrator's words */
+  say?: (f: number) => [number, number, boolean] | null;
   phase?: number; expr?: Expr; mode?: "march" | "stroll" | "stand" | "sit" | "fall"; look?: number; blink?: boolean | number; lift?: number;
   prop?: Prop; tilt?: number; headTilt?: number; wave?: number;
   /** canvas angle the key light comes FROM (painted crescent + thick outline side) */

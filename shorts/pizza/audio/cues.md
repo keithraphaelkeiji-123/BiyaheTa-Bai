@@ -1,6 +1,6 @@
 | type | what | when |
 |---|---|---|
-| sfx | whip whooshes | 5.77, 9.70, 15.30, 23.40, 29.93, 34.80, 38.80, 43.87, 50.70, 54.97, 58.53, 68.10 s |
+| sfx | whip whooshes |  s |
 | music | a funeral march in D minor | 0.00-2.93 s |
 | music | it breaks into a tarantella: the dead are pizzas | 3.49-5.77 s |
 | music | Mario's tarantella | 5.77-15.30 s |

@@ -461,7 +461,7 @@ export class World {
     if ((id === 11 && tau > 46.3) || id === 13) for (let i = 0; i < 4; i++) { const u = (t * 1.6 + i / 4) % 1; st.fx.push(puff(u, [Math.cos(i * 1.7) * 1.4, (id === 13 ? this.mineWater.position.y : MINE_Y) + 0.5, Math.sin(i * 1.7) * 1.4], 2.4)); }
     if (id === 14) for (let i = 0; i < 5; i++) { const u = (t * 1.2 + i / 5) % 1; st.fx.push(puff(u, [RC - 4 + Math.cos(i) * 2, bedH(RC) - 36, CANAL_Z - 5 + i * 2.5], 6)); }
     this.frustum.setFromProjectionMatrix(this.m4.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse));
-    let ai = 0;
+    const vd = cam.getWorldDirection(V(0, 0, 0)), yawAll = Math.atan2(-vd.x, -vd.z); let ai = 0;
     const used: Actor[] = [];
     for (const p of st.places) {
       const sc2 = p.scale ?? 1;
@@ -470,9 +470,9 @@ export class World {
       const [w, h, k] = p.size ?? [300, 500, 0.5];
       a.r = this.pool.req(p.key, w, h, k, p.draw);
       a.mesh.visible = true; a.mesh.position.set(p.x, p.y, p.z);
-      a.mesh.rotation.set(0, p.yaw ?? Math.atan2(cam.position.x - p.x, cam.position.z - p.z), p.roll ?? 0);
+      a.mesh.rotation.set(0, p.yaw ?? yawAll, p.roll ?? 0);
       a.mesh.scale.set(p.mirror ? -sc2 : sc2, sc2, sc2);
-      a.mesh.castShadow = L.actorShadow;
+      a.mesh.castShadow = true;
       used.push(a);
     }
     for (let i = ai; i < this.actors.length; i++) this.actors[i].mesh.visible = false;
@@ -482,7 +482,7 @@ export class World {
       if (!this.frustum.intersectsSphere(this.sph.set(this.v.set(p.x, p.y, p.z), Math.max(p.w, p.h)))) continue;
       const e2 = this.fx(fi++);
       e2.r = this.pool.req(p.key, p.cw, p.ch, 1, p.draw);
-      e2.use(!!p.soft); e2.mesh.visible = true; e2.mesh.position.set(p.x, p.y, p.z);
+      e2.use(!!p.soft); e2.mesh.castShadow = !p.soft && !p.flat && p.w > 0.2 && p.z > cam.position.z - 40; e2.mesh.visible = true; e2.mesh.position.set(p.x, p.y, p.z);
       if (p.flat) e2.mesh.rotation.set(-Math.PI / 2, 0, p.rot ?? 0);
       else { e2.mesh.quaternion.copy(cam.quaternion); e2.mesh.rotateZ(p.rot ?? 0); }
       e2.mesh.scale.set(p.w, p.h, 1);

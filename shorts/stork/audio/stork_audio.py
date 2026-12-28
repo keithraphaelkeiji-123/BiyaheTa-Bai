@@ -261,7 +261,7 @@ def register():
 def paws(t0, t1, rate=4.0, g=0.25):
     t = t0
     while t < t1: fx(tap(), t, float(r.uniform(-0.2, 0.2)), g); t += 1 / rate
-WHIPS = [150, 248, 340, 425, 600, 712, 815, 905, 1010, 1100, 1230, 1390, 1470, 1640]
+WHIPS = []  # no whooshes on cuts (rule 32)
 for f in WHIPS: fx(G.whoosh(0.3, r, 0.4, 400, 3200), f / FPS - 0.12, 0.0, 0.6)
 cues.append("| sfx | whip whooshes | " + ", ".join(f"{f / FPS:.2f}" for f in WHIPS) + " s |")
 def flaps(t0, t1, every=0.4, g=0.3, p=0.0):

@@ -85,10 +85,11 @@ export const SHOTS: ShotDef[] = [
   { id: 23, a: 1899, b: TOTAL, light: "golden", set: "bay", sunAz: 195, sunEl: 5 }, // his hat on the post; the bridge across the island
 ];
 export const XFADE: Record<number, number> = Object.fromEntries(SHOTS.slice(1).map((s) => [s.id, 6]));
-export const WHIP: number[] = SHOTS.slice(1).filter((s) => ![15, 20].includes(s.id)).map((s) => s.a);
+export const WHIP: number[] = [];
 export const FLASH_AT = -100;
 export const shotAt = (f: number) => SHOTS.find((s) => f >= s.a && f < s.b) ?? SHOTS[SHOTS.length - 1];
 export const layersAt = (f: number): { id: number; alpha: number }[] => {
+  if (FPS) return [{ id: shotAt(f).id, alpha: 1 }]; // clean cuts, no double pictures
   for (const s of SHOTS) {
     const x = XFADE[s.id];
     if (x && f >= s.a - x / 2 && f < s.a + x / 2) return [{ id: s.id - 1, alpha: 1 }, { id: s.id, alpha: (f - (s.a - x / 2) + 1) / (x + 1) }];

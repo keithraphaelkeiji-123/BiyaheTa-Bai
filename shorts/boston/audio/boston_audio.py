@@ -180,7 +180,7 @@ def clack():
     n = ns(0.12); tt = np.arange(n) / SR
     return (bp(colored(n, r, 0), 1000, 5000) * np.exp(-tt / 0.012) + np.sin(2 * np.pi * 600 * tt) * np.exp(-tt / 0.02)) * 0.8
 
-WHIPS = [170, 330, 475, 625, 835, 930, 1080, 1205, 1340, 1520, 1660, 1900]
+WHIPS = []  # no whooshes on cuts (rule 32)
 for f in WHIPS: fx(G.whoosh(0.3, r, 0.4, 400, 3200), f / FPS - 0.12, 0.0, 0.6)
 cues.append("| sfx | whip whooshes | " + ", ".join(f"{f / FPS:.2f}" for f in WHIPS) + " s |")
 # the hook: fire roar + crackle, crowd; the horse's sneeze
