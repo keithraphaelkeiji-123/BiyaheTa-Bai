@@ -64,6 +64,10 @@
   nothing new until the user asks. The nightly 10 pm posts go on.
   Dec 28 2026: "Try making 1 video": The Man Who Skated Into a Mirror (Joseph Merlin) was that one. Still paused: start nothing new until the user asks.
   Dec 28 2026: "start the next video lock in i got max effort": The Man Who Wore a Rock (Simeon Ellerton) was that one. Still paused: start nothing new until the user asks.
+  Dec 28 2026: "Can you change the all the vid that i havent posted and rechange them into the bew rule": REDO every old-style video that is not on the channel yet,
+  with new characters and backgrounds; "the voice stays the same". Order: erfurt, rain, bank, chicago, batbomb, penguin, then numbers 1-28 of youtube_schedule.md.
+  HOW: `node scripts/helpers/restyle.mjs <video>` plugs in the kit (shorts/studio/src/restyle: folk.ts, kit.ts, scenery.ts, talk.ts), then by hand: hands on things (`gl`/`gr`), speaking
+  mouths (`say`), richer sets, splashes; run its audio script again (no whooshes on cuts). Look with helpers/shots.sh and strip.sh, one reviewer, two rounds, then helpers/render.sh. Same file path.
 - VISUAL STANDARD for every new short (user's request; keep the same look: flat 2D cartoon cards with ink outlines
   in the painted toon world, same character design, never full 3D characters, no clutter, clarity before effects):
   - Animation: nobody stands still for long; characters act out the narration (walk, point, march, react, use props),
