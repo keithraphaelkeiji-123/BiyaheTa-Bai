@@ -68,6 +68,8 @@
   with new characters and backgrounds; "the voice stays the same". Order: erfurt, rain, bank, chicago, batbomb, penguin, then numbers 1-28 of youtube_schedule.md.
   HOW: `node scripts/helpers/restyle.mjs <video>` plugs in the kit (shorts/studio/src/restyle: folk.ts, kit.ts, scenery.ts, talk.ts), then by hand: hands on things (`gl`/`gr`), speaking
   mouths (`say`), richer sets, splashes; run its audio script again (no whooshes on cuts). Look with helpers/shots.sh and strip.sh, one reviewer, two rounds, then helpers/render.sh. Same file path.
+  CLOTHES FIT THE YEAR: call `modern()` (about 1920 on) or `trousers()` (1820-1920) in cast.ts; without it everybody wears breeches and buckle shoes. Uniforms, ties, medals, lab coats: `look: { tie, belt,
+  pockets, medals, badge, long }` on the Outfit. helpers/farm.sh renders a list of frozen videos and can be started again after a stop.
 - VISUAL STANDARD for every new short (user's request; keep the same look: flat 2D cartoon cards with ink outlines
   in the painted toon world, same character design, never full 3D characters, no clutter, clarity before effects):
   - Animation: nobody stands still for long; characters act out the narration (walk, point, march, react, use props),

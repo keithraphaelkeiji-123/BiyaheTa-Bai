@@ -75,6 +75,8 @@ export const staged = <S>(stage: (id: number, t: number, cam: Any) => S, v: Vid)
   if (!SHOT.has(id)) learn(id, stage); now = { id, f: Math.round(t * 30) }; cnt = new Map(); const st = stage(id, t, cam) as Any;
   // fingers over the tool: the tool is a card in front of the body, so its hand comes in front of it
   st.fx.push(...GRIPS); GRIPS = [];
+  // animals drawn by the old films (600 x 1000, ground line at 975) keep their own size and stand on the ground, on the bigger card of the new people
+  for (const pl of st.places as Any[]) if (pl.key && !String(pl.key).startsWith("R|")) { const k = pl.size[2], d = pl.draw; pl.key = "O|" + pl.key; pl.size = [Math.round(CW * k), Math.round(CH * k), k]; pl.draw = (p: Any) => { p.g.save(); p.g.translate(CW / 2 - 300, OY + SOLE - 975); d(p); p.g.restore(); }; }
   // indoors no sun gets through the roof: every foot shadow gets a flat body shadow beside it, all to the same side
   if (INSIDE.includes((v.SHOTS[id - 1] as Any).set)) { const rx = cam.right.x, rz = cam.right.z, dx = rx * 0.92 + rz * 0.38, dz = rz * 0.92 - rx * 0.38; for (const q of [...st.fx]) if (String(q.key).startsWith("blob|contact")) { const h = 2.5 * q.w, l = h * 0.37; st.fx.push({ key: "blob|flat", cw: 128, ch: 256, draw: flatShadow, x: q.x + dx * l, y: q.y + 0.004, z: q.z + dz * l, w: 1.15 * q.w, h, flat: true, rot: Math.atan2(-dx, -dz) }); } } return st as S; }; };
 let GRIPS: Any[] = [];
