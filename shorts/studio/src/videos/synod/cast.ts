@@ -227,13 +227,13 @@ const SK = ["#fff1dd", "#f5c9a0", "#ecd0b6", "#c99067"];
 const CORPSE: Outfit = { cut: "plain", jacket: "#f4f0e6", dress: "#f4f0e6", pants: "#f4f0e6", boots: "#c8a040", hat: "mitre", skin: "#b4c098", sash: "#c8a040" };
 /** Stephen VI, our lead: white robes with a red stole, mitre, stout */
 const STEPHEN: Outfit = { cut: "plain", jacket: "#f8f4ea", dress: "#f8f4ea", pants: "#f8f4ea", boots: "#a8202a", hat: "mitre", skin: SK[1], moustache: "#5a3a2a", sash: "#c0303a", build: "stout" };
-const CARDINAL = (v: number): Outfit => ({ cut: "plain", jacket: "#b0202a", dress: "#b0202a", pants: "#b0202a", boots: "#2a1a1a", hat: "cap", cap: "#b0202a", skin: SK[v % 4], moustache: v % 2 ? "#4a3020" : undefined });
-const DEACON: Outfit = { cut: "plain", jacket: "#2a2a34", dress: "#2a2a34", pants: "#2a2a34", boots: "#1a1a1a", hat: "hair", hair: "#3a2a1a", skin: SK[2] };
-const DIGGER = (v: number): Outfit => ({ jacket: ["#6a4a2a", "#5a5a3a"][v % 2], pants: "#3a3028", boots: "#2a2020", hat: "cap", cap: "#4a3a2a", skin: SK[(v + 1) % 4], belt: "#3a2a1a" });
+const CARDINAL = (v: number): Outfit => ({ cut: "plain", jacket: "#b0202a", dress: "#b0202a", pants: "#b0202a", boots: "#2a1a1a", hat: "cap", cap: "#b0202a", skin: SK[v % 4], moustache: v % 2 ? "#4a3020" : undefined, look: { cut: "smock", hk: "crop", apron: undefined, rosy: false, mod: true, hat: "beret", hc: "#c8202a", hb: "#8a1420", c: "#d8303a" } } as Outfit);
+const DEACON: Outfit = { cut: "plain", jacket: "#2a2a34", dress: "#2a2a34", pants: "#2a2a34", boots: "#1a1a1a", hat: "hair", hair: "#3a2a1a", skin: SK[2], look: { cut: "smock", hk: "crop", apron: undefined, rosy: false, mod: true } } as Outfit;
+const DIGGER = (v: number): Outfit => ({ jacket: ["#6a4a2a", "#5a5a3a"][v % 2], pants: "#3a3028", boots: "#2a2020", hat: "cap", cap: "#4a3a2a", skin: SK[(v + 1) % 4], belt: "#3a2a1a", look: { cut: "smock", hk: "crop", apron: undefined, rosy: false, mod: true, hat: "round" } } as Outfit);
 const CITIZEN = (v: number): Outfit => v % 3 === 1 ? { jacket: ["#a85a3a", "#4a6a8a", "#6a8a4a", "#8a6a9a"][v % 4], dress: ["#c8783a", "#5a7a9a", "#7a5a3a"][v % 3], pants: "#3a3a3a", boots: "#3a2a20", hat: "bonnet", skin: SK[v % 4] }
-  : { jacket: ["#a85a3a", "#4a6a8a", "#6a8a4a", "#8a6a3a", "#7a3a3a"][v % 5], pants: ["#3a3a3a", "#4a3a2a"][v % 2], boots: "#3a2a20", hat: v % 2 ? "cap" : "hair", cap: "#5a4a3a", hair: ["#3a2a1a", "#6a4a2a"][v % 2], skin: SK[v % 4], moustache: v % 4 === 0 ? "#3a2a1a" : undefined };
-const GUARD: Outfit = { cut: "tunic", jacket: "#5a4a3a", pants: "#3a3028", boots: "#2a2020", hat: "helm", skin: SK[3], belt: "#8a6a3a" };
-const MONK: Outfit = { cut: "plain", jacket: "#5a4a3a", dress: "#5a4a3a", pants: "#5a4a3a", boots: "#3a2a20", hat: "hair", hair: "#2a1a10", skin: SK[0] };
+  : { look: { cut: "smock", mod: true, capk: "flat" }, jacket: ["#a85a3a", "#4a6a8a", "#6a8a4a", "#8a6a3a", "#7a3a3a"][v % 5], pants: ["#3a3a3a", "#4a3a2a"][v % 2], boots: "#3a2a20", hat: v % 2 ? "cap" : "hair", cap: "#5a4a3a", hair: ["#3a2a1a", "#6a4a2a"][v % 2], skin: SK[v % 4], moustache: v % 4 === 0 ? "#3a2a1a" : undefined } as Outfit;
+const GUARD: Outfit = { cut: "tunic", jacket: "#5a4a3a", pants: "#3a3028", boots: "#2a2020", hat: "helm", skin: SK[3], belt: "#8a6a3a", look: { cut: "smock", hk: "crop", apron: undefined, rosy: false, mod: true } } as Outfit;
+const MONK: Outfit = { cut: "plain", jacket: "#5a4a3a", dress: "#5a4a3a", pants: "#5a4a3a", boots: "#3a2a20", hat: "hair", hair: "#2a1a10", skin: SK[0], look: { cut: "smock", hk: "crop", apron: undefined, rosy: false, mod: true } } as Outfit;
 
 type Fig = { i: number; o: Outfit; key: string; at: V3; fo: FrontOpts; scale?: number; blob?: boolean; roll?: number; /** world points the hands hold (props stay in the hand) */ grab?: V3[] };
 const put = (cam: CamInfo, out: Stage, t: number, g: Fig) => {

@@ -633,5 +633,5 @@ const T_RULES0 = () => TT.T_RULES - 0.1;
 const T_WOJ3 = () => TT.T_WOJ3;
 const ZOO_X = () => TT.ZOO[0];
 const profileDummy = 0;
-modern();
+modern(1943);
 export const stage = staged(stage0, { SHOTS, camAt: TT.camAt, PROPS: PROP_DRAW, twoHand: drawTwoHand, Pen });

@@ -415,7 +415,7 @@ const stage0 = (id: number, t: number, cam: CamInfo): Stage => {
       const ex2 = 24 + 1.05 * (t - 40.17) - 2.4;
       for (let k = 0; k < 6; k++) P({ i: 80 + k, o: MEN[(k + 2) % MEN.length], key: `men${(k + 2) % MEN.length}`, at: [ex2 + 2.0 + 0.6 * Math.floor(k / 2), 0, 0.5 + (k % 2 ? 0.28 : -0.28)], fo: { mode: "march", phase: q((t * 1.4 + 0.25 * k) % 1, 24), lift: 30, expr: "tired", gl: [-0.3, 0.78], gr: [0.02, 0.8] } });
       void T_CREWS;
-      card(out, "miles", 800, 1000, milepost, [28.6, 1.55, 2.6], 2.48, 3.1, { yaw: Math.PI }); void T_TWELVE; // a real roadside post they march past
+      card(out, "miles", 800, 1000, milepost, [28.05, 1.55, 2.6], 2.48, 3.1, { yaw: Math.PI }); void T_TWELVE; // a real roadside post they march past
       for (let k = 0; k < 3; k++) smokeAt([-6 + 6 * k, 6, STREET_W + 4], 120 + k, 1.4);
       break;
     }

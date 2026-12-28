@@ -407,7 +407,7 @@ const stage0 = (id: number, t: number, cam: CamInfo): Stage => {
       // low hero: the balloon man strides in, grinning; on "held it" he lifts his little trophy
       const p = pro(t);
       if (t < T_HELD - 0.3) walker(4, PRO, "pro", p, 0, -1, ex<Expr>(t, [0, "smile"], [T_MAN, "grin"]), 1.7, "march");
-      else { P({ i: 4, o: PRO, key: "pro", at: p, fo: stand("proud", { gr: [0.34, 1.72 + 0.04 * Math.sin(t * 7)], headTilt: -0.05 }) }); card(out, "trophy", 240, 300, trophy, near(p, 1.9 + 0.04 * Math.sin(t * 7), 0.34, 0.3), 0.48, 0.6); }
+      else { P({ i: 4, o: PRO, key: "pro", at: p, fo: stand("proud", { gr: [0.42, 1.72 + 0.04 * Math.sin(t * 7)], headTilt: -0.05 }) }); card(out, "trophy", 240, 300, trophy, near(p, 1.9 + 0.04 * Math.sin(t * 7), 0.42, 0.3), 0.48, 0.6); }
       P({ i: 3, o: ORG, key: "org", at: Ci(1.4, 0, 6.6), fo: stand(ex<Expr>(t, [0, "smile"], [T_HIRED, "grin"]), { wave: 0.5 }) });
       break;
     }

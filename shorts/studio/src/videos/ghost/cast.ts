@@ -267,7 +267,7 @@ const thought = (draw: (p: Pen) => void) => (p: Pen) => {
 // ---------------- our cast (all original) ----------------
 const SK = ["#fff1dd", "#f5c9a0", "#ecd0b6", "#c99067"];
 /** our lead: a Ghost Army artist, olive field jacket, garrison cap, a red scarf */
-const ART: Outfit = { cut: "uniform", jacket: "#6a7048", pants: "#5a5e44", boots: "#2a2020", hat: "cap", cap: "#4e5638", hatB: "#3a4028", hair: "#a04a28", skin: SK[0], sash: "#c8323a", belt: "#8a7a5a", look: { hk: "crop" } } as Outfit;
+const ART: Outfit = { cut: "uniform", jacket: "#6a7048", pants: "#5a5e44", boots: "#2a2020", hat: "cap", cap: "#4e5638", hatB: "#3a4028", hair: "#a04a28", skin: SK[0], sash: "#c8323a", belt: "#8a7a5a", look: { hk: "crop", capk: undefined } } as Outfit;
 const GI = (v: number): Outfit => ({ cut: "uniform", jacket: ["#5a6248", "#626a50", "#566046"][v % 3], pants: "#4e5640", boots: "#1a1a1a", hat: "helm", cap: "#5e6a42", hatB: "#4a5434", skin: SK[(v + 1) % 4], belt: "#8a7a5a", moustache: v % 3 === 1 ? "#3a2a20" : undefined } as Outfit);
 const FR1: Outfit = { cut: "vest", jacket: "#6a4a32", pants: "#3a3a46", boots: "#2a2020", hat: "beret", cap: "#1e2a4a", hatB: "#141c34", skin: SK[1], moustache: "#5a3a22" } as Outfit;
 const FR2: Outfit = { cut: "shirt", jacket: "#3a5a7a", pants: "#4a3a2a", boots: "#2a2020", hat: "beret", cap: "#3a3a48", hatB: "#22222c", skin: SK[2], moustache: "#9a9a9a", build: "stout" } as Outfit;
@@ -525,5 +525,5 @@ const stage0 = (id: number, t: number, cam: CamInfo): Stage => {
   return out;
 };
 export { FPS };
-modern();
+modern(1943);
 export const stage = staged(stage0, { SHOTS, camAt: TT.camAt, PROPS: PROP_DRAW, twoHand: drawTwoHand, Pen });

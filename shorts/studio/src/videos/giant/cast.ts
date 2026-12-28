@@ -403,8 +403,8 @@ const stage0 = (id: number, t: number, cam: CamInfo): Stage => {
     case 1: {
       // hook: low in the pit; two diggers swing picks at the floor; clods fly at the lens
       const sw = (k: number) => { const ph = (t * 1.3 + k * 0.5) % 1; return ph < 0.6 ? ph / 0.6 : 1 - (ph - 0.6) / 0.4; };
-      P({ i: 1, o: DIG(0), key: "dig0", at: Fm(-0.37, -PIT, 1.0), fo: stand(ex<Expr>(t, [0, "stern"], [T_HIT - 0.1, "shock"]), { prop: ["pick", q(sw(0), 8)], tilt: 0.06 }) });
-      P({ i: 2, o: DIG(1), key: "dig1", at: Fm(0.4, -PIT, 1.05), fo: stand(ex<Expr>(t, [0, "neutral"], [T_HIT, "shock"]), { prop: ["pick", q(sw(1), 8)], tilt: -0.05 }) });
+      P({ i: 1, o: DIG(0), key: "dig0", at: Fm(-0.38, -PIT, 0.8), fo: stand(ex<Expr>(t, [0, "stern"], [T_HIT - 0.1, "shock"]), { prop: ["pick", q(sw(0), 8)], tilt: 0.06 }) });
+      P({ i: 2, o: DIG(1), key: "dig1", at: Fm(0.42, -PIT, 0.84), fo: stand(ex<Expr>(t, [0, "neutral"], [T_HIT, "shock"]), { prop: ["pick", q(sw(1), 8)], tilt: -0.05 }) });
       for (let k = 0; k < 4; k++) { const a = ((t * 0.9 + k * 0.27) % 1); card(out, "clod", 120, 120, clod, Fm(-0.2 + 0.4 * k - 0.6, -0.9 + 3.2 * a - 2.2 * a * a, 0.1 - 0.5 * a), 0.1, 0.1, { rot: a * 6 }); }
       if (t > T_HIT + 0.3) card(out, "spk", 300, 300, sparks(clamp01((t - T_HIT - 0.3) / 0.3)), Fm(-0.4, -1.0, 0.3), 0.6, 0.6);
       break;
@@ -421,8 +421,8 @@ const stage0 = (id: number, t: number, cam: CamInfo): Stage => {
     case 3: {
       // crane up: the whole stone man lies in the pit; the diggers jump back out on the rim
       lying(Fm(0, -PIT, 0));
-      P({ i: 1, o: DIG(0), key: "dig0", at: Fm(-0.95, 0, 1.75), fo: stand(ex<Expr>(t, [0, "shock"], [T_MAN, "dazed"]), { tilt: -0.1, prop: "point" }) });
-      P({ i: 2, o: DIG(1), key: "dig1", at: Fm(1.15, 0, 1.8), fo: stand("shock", { tilt: 0.12 }) });
+      P({ i: 1, o: DIG(0), key: "dig0", at: Fm(-0.95, 0, 1.45), fo: stand(ex<Expr>(t, [0, "shock"], [T_MAN, "dazed"]), { tilt: -0.1, prop: "point" }) });
+      P({ i: 2, o: DIG(1), key: "dig1", at: Fm(1.15, 0, 1.45), fo: stand("shock", { tilt: 0.12 }) });
       if (t > T_TEN - 0.1 && t < T_TEN + 0.35) card(out, "ml", 300, 200, motionL, Fm(0, 0.4, 0), 1.4, 0.8, { rot: Math.PI / 2 });
       break;
     }
@@ -578,7 +578,7 @@ const stage0 = (id: number, t: number, cam: CamInfo): Stage => {
       veh("bandwagon", "#b8282e", St(x, 0, 2.6), -Math.PI / 2);
       horseAt("hw1", "#e8e2d8", St(x - 4.4, 1.15, 2.2), -2.4, (t * 1.8) % 1); horseAt("hw2", "#d8d0c4", St(x - 4.0, 1.15, 3.0), -2.4, (t * 1.8 + 0.5) % 1);
       for (let k = 0; k < 3; k++) { const at: V3 = St(x - 0.9 + 1.0 * k, 2.18, 2.6); P({ i: 60 + k, o: FOLK[(k + 1) % 6], key: `fk${(k + 1) % 6}`, at, blob: false, fo: stand("laugh", { mode: "dance", phase: q((t * 1.8 + k * 0.3) % 1, 12) } as Partial<FrontOpts>) });
-        if (k === 1) card(out, "drum", 220, 220, bassDrum, near(at, 1.1, 0, 0.3), 0.6, 0.6); else card(out, "horn", 220, 160, horn, near(at, 1.65, k ? -0.25 : 0.25, 0.3), 0.36, 0.26, { rot: k ? 0.3 : -0.3 }); }
+        if (k === 1) card(out, "drum", 220, 220, bassDrum, near(at, 0.72, 0, 0.3), 0.6, 0.6); else card(out, "horn", 220, 160, horn, near(at, 1.65, k ? -0.25 : 0.25, 0.3), 0.36, 0.26, { rot: k ? 0.3 : -0.3 }); }
       const n = 4 + Math.floor(clamp01((t - T_BAND) / 3.5) * 10);
       for (let k = 0; k < n; k++) { const on = k < n - 4, ax = x - 2.0 + 0.6 * (k % 7) + (on ? 0 : 0.3), az = on ? 2.0 + 0.9 * Math.floor(k / 7) + 0.3 : 0.2 - 0.3 * (k % 3);
         P({ i: 70 + k, o: FOLK[k % FOLK.length], key: `fk${k % FOLK.length}`, at: St(ax, on ? 2.18 : 0, on ? 1.6 + 0.4 * (k % 3) : az), blob: !on, fo: stand(on ? "laugh" : "grin", { prop: on ? null : "point", tilt: 0.06 * Math.sin(t * 5 + k) }) }); }

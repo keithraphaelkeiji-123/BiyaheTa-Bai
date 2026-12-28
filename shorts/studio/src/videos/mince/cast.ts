@@ -523,5 +523,5 @@ const stage0 = (id: number, t: number, cam: CamInfo): Stage => {
   return out;
 };
 export { FPS };
-modern();
+modern(1943);
 export const stage = staged(stage0, { SHOTS, camAt: TT.camAt, PROPS: PROP_DRAW, twoHand: drawTwoHand, Pen });

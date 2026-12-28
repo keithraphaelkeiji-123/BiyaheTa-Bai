@@ -121,7 +121,7 @@ const S1 = (f: number) => crane(f, 0, 108, Fm(0.02, -0.85, -0.95), Fm(0.02, 0.9,
 // 2 macro on the stone toes as the shovel bites
 const S2 = (f: number) => dolly(Fm(-1.05, -0.62, -0.7), Fm(-1.6, -0.95, 0.05), pushK(f, 108, 0.005), { fov: 50, roll: -0.03 });
 // 3 crane up and back: the whole stone man in the pit, the diggers jump back
-const S3 = (f: number) => crane(f, 150, 90, Fm(-0.4, 2.3, -2.9), Fm(-0.3, -0.7, 0.1), Fm(0.15, 4.7, -4.4), Fm(0.05, -0.2, 0.5), 52, 52);
+const S3 = (f: number) => crane(f, 150, 90, Fm(-0.4, 2.8, -3.5), Fm(-0.3, -0.35, 0.3), Fm(0.15, 4.7, -4.4), Fm(0.05, -0.2, 0.5), 52, 52);
 // 4 low close on the preacher with his Bible
 const S4 = (f: number) => dolly(Fm(-4.3, 1.0, -4.9), Fm(-2.3, 1.62, -1.95), pushK(f, 240, 0.0016), { fov: 48, roll: 0.03 });
 // 5 wide crane over the farm: the tent, the queue, buggies on the lane

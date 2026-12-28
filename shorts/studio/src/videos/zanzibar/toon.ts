@@ -998,14 +998,11 @@ export const fxNote = (p: Pen, kind: number, col = "#1f2a44") => {
 };
 
 /** spark / impact star on a 500 x 500 canvas; t in 0..1 */
-export const fxBurst = (p: Pen, t: number, col = "#fff3b0", rays = 10, r0 = 40, r1 = 230) => {
-  const c = 250, e = 1 - (1 - t) ** 3;
-  for (let i = 0; i < rays; i++) {
-    const a = rad((i * 360) / rays + 7 * (i % 2)), ra = r0 + (r1 - r0) * e * (0.75 + 0.25 * (i % 2));
-    p.poly([[c + r0 * 0.5 * Math.cos(a + 0.18), c + r0 * 0.5 * Math.sin(a + 0.18)], [c + ra * Math.cos(a), c + ra * Math.sin(a)],
-      [c + r0 * 0.5 * Math.cos(a - 0.18), c + r0 * 0.5 * Math.sin(a - 0.18)]], col, Math.max(3, 8 * (1 - t)));
-  }
-  if (t < 0.5) p.ell(c, c, r0 * (1.4 - t), r0 * (1.4 - t), WHITE, 8);
+export const fxBurst = (p: Pen, t: number, col = "#fff3b0", rays = 10, r0 = 40, r1 = 230) => { // a fat star that swells, then thins to a ring of rays
+  const c = 250, e = 1 - (1 - t) ** 3, R = r0 + (r1 - r0) * e, n = Math.max(7, Math.min(10, rays)), hole = Math.max(0, (t - 0.45) / 0.55);
+  const star = (k: number, o: number): [number, number][] => { const P: [number, number][] = []; for (let i = 0; i < n * 2; i++) { const a = rad((i * 180) / n + o), r = R * k * (i % 2 ? 0.56 : 0.82 + 0.18 * Math.sin(i * 1.7)); P.push([c + r * Math.cos(a), c + r * Math.sin(a)]); } return P; };
+  if (hole < 0.02) { p.poly(star(1, 0), col, 11); p.poly(star(0.62, 9), WHITE, 0); return; }
+  for (let i = 0; i < n; i++) { const a = rad((i * 360) / n), q = 0.13 * (1 - hole) + 0.03, ra = R * (0.86 + 0.14 * Math.sin(i * 1.7)), rb = R * (0.3 + 0.45 * hole); p.poly([[c + rb * Math.cos(a + q), c + rb * Math.sin(a + q)], [c + ra * Math.cos(a), c + ra * Math.sin(a)], [c + rb * Math.cos(a - q), c + rb * Math.sin(a - q)]], col, 9); }
 };
 
 /** water splash crown on an 800 x 800 canvas; t in 0..1 */
