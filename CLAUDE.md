@@ -63,6 +63,7 @@
   PAUSED AGAIN (user, Dec 27 2026: "Thats the last one", said while the first vacuum cleaner was being built and Painless Parker was rendering): finish and deliver those two, then start
   nothing new until the user asks. The nightly 10 pm posts go on.
   Dec 28 2026: "Try making 1 video": The Man Who Skated Into a Mirror (Joseph Merlin) was that one. Still paused: start nothing new until the user asks.
+  Dec 28 2026: "start the next video lock in i got max effort": The Man Who Wore a Rock (Simeon Ellerton) was that one. Still paused: start nothing new until the user asks.
 - VISUAL STANDARD for every new short (user's request; keep the same look: flat 2D cartoon cards with ink outlines
   in the painted toon world, same character design, never full 3D characters, no clutter, clarity before effects):
   - Animation: nobody stands still for long; characters act out the narration (walk, point, march, react, use props),
@@ -334,6 +335,23 @@
        Fingers close round the thing, the thumb on the other side, and it moves with the hand. Zoom in on every hand that holds something.
      - SHADOWS NEVER FORGOTTEN: every person, animal, chair, table, wheel and crutch throws a clear flat shadow away from the light, INDOORS TOO. In Merlin's workshop
        the boy, the swan's table and the crutch had almost none. Look at the feet and legs of everything in one full-size still per shot.
+  43. FROM THE MAN WHO WORE A ROCK (Dec 28 2026; copy shorts/studio/src/videos/ellerton): the answer to rule 42.
+     - ONE BODY FOR ALL: folk.ts draws everybody with Max's own rig: squash, hops, head after the eyes, hair and hats that lag. `Look.zest` makes heavy or plain people move bigger.
+       A person is a list of [frame, move, {s, e}]; about 33 moves in MV; the whole village bounces on the beat of the music (16 frames).
+     - TWO METERS before looking at pictures (4 seconds each): `node scripts/helpers/life.mjs <video>` = how much everybody moves against Max (side people at least as high), and
+       `node scripts/helpers/faces.mjs <video>` = how much of every face is free, cut by the frame or under the caption (80 or more).
+     - GRIP: `carry()` puts a thing BETWEEN two closed hands; a tool is drawn inside the fist: palm, tool, fingers over it. A tool drawing that moves the pen must save and
+       restore it, or a loose fist floats beside him.
+     - WHAT IS THERE STAYS THERE: people in a window, a stone on the dog, the one special rock: the next shot still has them, and the special thing exists only once.
+     - All people cards share ONE angle, or neighbours cut through each other. Clouds stand BEHIND the hills (`cloud()`), or the hill's outline runs over them like a rope.
+       This ink.ts keeps the lines of a fence or desk off a card that is only 4 cm in front of it: copy it. A long wall is one strip. A tree stands behind the ridge of a roof.
+       Trees that only peek in at the edge are left out by themselves (`peeks()`).
+     - No lamp between the light and a wall: its shadow is a dark blob. A wig from behind needs combed lines, rolls and a black bow, or it is a blank face.
+     - Clean cuts, a new angle every 1.4 seconds. Close first, then wide, is a reveal (the house on his head, the pile). Six times the same action = six different ways to do it.
+       A crowd that asks one question does it in five different ways, never five times the same shrug.
+     - WIND must be seen: thick lines with an outline, dust, bent grass, hair, hats and a mill; whoever flies is tilted, with an open skirt, never upright as in a lift.
+     - Keep the punchline secret until the end, make it the biggest picture of the film, and come back in close for the last second.
+     - Captions take the newest word and run about 2 frames ahead of the voice.
 - YOUTUBE POSTING (user, Dec 24 2026): post only as YouTube SHORTS, never as a regular video (Buffer: youtube.type "short"). After posting,
   check that youtube.com/shorts/<id> opens without redirecting. DAILY POST (user, Dec 25 2026): post 1 Short EVERY DAY
   at 10:00 pm PHILIPPINE TIME (ALWAYS Philippine time, UTC+8, write dueAt as T22:00:00+08:00; Buffer's own account time zone says Seoul,
@@ -342,7 +360,7 @@
 - Never repeat a topic. Done already: the Emu War and the Great Hanoi Rat Hunt (the user made them themselves), plus every title on the
   shelf (The Lake That Went Down the Drain, Strong, The Sweetest Disaster, Twice, Miss Unsinkable, The Bridge That
   Fell for a Song, The Dancing Plague, The Great Stink, Tarrare's Spy Mission, The Pig War, the Boston horse flu fire, the
-  Great Moon Hoax, Mike the Headless Chicken, the War of the Bucket, Dagen H, Acoustic Kitty, The Toledo War, Togo, Robert Smalls, the parachuting beavers, the warship disguised as an island, the Eggnog Riot, the Stone of Destiny Christmas heist, the Giant Penguin of Florida, the Berners Street hoax, Andrew Jackson's giant White House cheese, the Great Michigan Pizza Funeral, the Vasa warship, the bat bomb, the Great Stork Derby, the Gävle goat, the Erfurt latrine disaster, the Raising of Chicago, the Straw Hat Riot, the ice aircraft carrier (Project Habakkuk), the rainmaker of San Diego (Charles Hatfield), the bank mailed brick by brick (Vernal, Utah), the Mechanical Turk chess robot, "Wrong Way" Corrigan, the Bronx bus driver who drove to Florida (William Cimillo), Elisha Otis having his elevator rope cut, George Cayley's coachman launched in a glider, Casimir Zeglen's silk bulletproof vest, the snail telegraph (Jacques Benoit), the dentist Painless Parker, Hubert Cecil Booth's vacuum cleaner, Joseph Merlin's roller skates and the Merlin chair). Check
+  Great Moon Hoax, Mike the Headless Chicken, the War of the Bucket, Dagen H, Acoustic Kitty, The Toledo War, Togo, Robert Smalls, the parachuting beavers, the warship disguised as an island, the Eggnog Riot, the Stone of Destiny Christmas heist, the Giant Penguin of Florida, the Berners Street hoax, Andrew Jackson's giant White House cheese, the Great Michigan Pizza Funeral, the Vasa warship, the bat bomb, the Great Stork Derby, the Gävle goat, the Erfurt latrine disaster, the Raising of Chicago, the Straw Hat Riot, the ice aircraft carrier (Project Habakkuk), the rainmaker of San Diego (Charles Hatfield), the bank mailed brick by brick (Vernal, Utah), the Mechanical Turk chess robot, "Wrong Way" Corrigan, the Bronx bus driver who drove to Florida (William Cimillo), Elisha Otis having his elevator rope cut, George Cayley's coachman launched in a glider, Casimir Zeglen's silk bulletproof vest, the snail telegraph (Jacques Benoit), the dentist Painless Parker, Hubert Cecil Booth's vacuum cleaner, Joseph Merlin's roller skates and the Merlin chair, Simeon Ellerton who carried rocks on his head and built his cottage from them). Check
   shorts/shorts_shelf.html too.
 
 ## When the user sends a historical YouTube Shorts script (their own process, follow exactly)
