@@ -1,6 +1,6 @@
 | type | what | when |
 |---|---|---|
-| sfx | whip whooshes | 5.73, 8.00, 14.33, 22.30, 27.80, 30.60, 34.77, 37.73, 45.10, 50.07, 51.03, 52.43, 57.10, 63.23, 70.23 s |
+| sfx | whip whooshes |  s |
 | music | a sneaky swing, on fire | 0.00-3.27 s |
 | music | a salute | 3.27-5.73 s |
 | music | a dentist, and a cave | 5.73-11.07 s |

@@ -107,7 +107,7 @@ export function buildBeach(g: THREE.Group, refs: Refs) {
   b.build(g);
   // the day crowd's things
   const c = new THREE.Group(); g.add(c); refs.zones.crowd = c; const d = new Batch(); for (const [x, z, k] of [[-3.9, -5.4, 1], [4.3, -5.2, 0], [-5.8, -2.6, 2], [6.6, -3.0, 3], [-16.7, -4.6, 0], [-13.2, -4.9, 1], [-21, -5, 3], [15.5, -4.8, 2]] as const) { parasol(d, x, z, 2.35, k); towel(d, x + 0.7, z + 0.5, k); } for (const [x, z, r] of [[2.7, -5.7, 0.2], [-2.6, -5.9, 0.18]] as const) d.add(new THREE.SphereGeometry(r, 14, 10).translate(x, r, z), col("#e8503c")); d.build(c);
-  const sg = new THREE.Group(); g.add(sg); refs.zones.sign = sg; const e = new Batch(); for (const x of [1.35, 4.05]) line(e, col("#f4ecd8"), V(x, -4, -6.3), V(x, 2.5, -6.3), 0.07, 8); bx(e, col("#fbf4e4"), 1.1, 1.5, -6.3, 4.3, 2.6, -6.2); e.build(sg); plane(sg, 3.04, 0.94, lam("cwS", () => ({ map: signTex("cwT", [["CLEARWATER|230", 0.36, "#fbf4e4"], ["BEACH|190", 0.74, "#f8d060"]], "#2f7a9a", 1024, 316, "#f8d060", "sans-serif") })), 2.7, 2.05, -6.1);
+  const sg = new THREE.Group(); g.add(sg); refs.zones.sign = sg; const e = new Batch(); for (const x of [1.35, 4.05]) line(e, col("#f4ecd8"), V(x, -4, -6.3), V(x, 2.5, -6.3), 0.07, 8); bx(e, col("#fbf4e4"), 1.1, 1.5, -6.3, 4.3, 2.6, -6.2); e.build(sg); plane(sg, 3.04, 0.94, lam("cwS", () => ({ map: signTex("cwT", [["CLEARWATER|230", 0.33, "#fbf4e4"], ["BEACH|128", 0.74, "#f8d060"]], "#2f7a9a", 1024, 316, "#f8d060", "sans-serif") })), 2.7, 2.05, -6.1);
 }
 // ---------------- the bay with the causeway bridge ----------------
 export function buildBay(g: THREE.Group, refs: Refs) {

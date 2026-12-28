@@ -1,6 +1,6 @@
 | type | what | when |
 |---|---|---|
-| sfx | whip whooshes | 5.83, 14.67, 19.23, 22.47, 23.83, 26.93, 28.40, 31.00, 34.67, 35.93, 38.90, 48.00, 54.83, 69.60, 72.00 s |
+| sfx | whip whooshes |  s |
 | music | a lazy beach tune; the penguin's march barges in; two dry plucks for a footprint | 0.00-5.83 s |
 | music | creeping plucks; one two three on the bells; the march on tiptoe, then nothing; three rising stabs for three mornings | 5.83-16.93 s |
 | music | the beach tune turns into a fair; a little gallop for the plane; the march on vibes for a bathing penguin | 16.93-22.47 s |

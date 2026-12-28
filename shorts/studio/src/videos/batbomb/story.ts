@@ -187,7 +187,7 @@ export const whipAmount = whipAt;
 
 // ---------------- lens ----------------
 export type Dof = { f: number; dur?: number; cInf: number; focus?: (f: number) => V3 };
-const CINF = [2.2, 2.2, 2.4, 1.6, 2.6, 2.2, 2.4, 3, 3, 2, 2.4, 2.4, 1.6, 3, 2.6, 2, 3.5, 2.4, 1.2, 2.8, 2.8, 2.2, 3.5, 2.2, 3.5, 3.5, 2.6, 2.6, 2.2, 3.2, 2.2, 2.4, 2.4, 2.2, 3.5, 3.5, 2.2];
+const CINF = [1.2, 2.2, 2.4, 1.6, 2.6, 2.2, 2.4, 3, 3, 2, 2.4, 2.4, 1.6, 2, 2.6, 2, 3.5, 2.4, 1.2, 1.6, 2.8, 2.2, 1.6, 2.2, 0.8, 1.4, 2.6, 2.6, 2.2, 3.2, 2.2, 2.4, 2.4, 2.2, 3.5, 1.2, 2.2];
 export const DOF: Dof[] = [...SHOTS.map((s, i) => ({ f: s.a, cInf: CINF[i] }))];
 export const dofAt = (f: number) => {
   let i = 0; while (i + 1 < DOF.length && f >= DOF[i + 1].f) i++;

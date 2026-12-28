@@ -8,7 +8,9 @@ import {
 import { FPS, SHOTS, V3, clamp01, smooth, lerp } from "./story";
 import * as TT from "./story";
 import { NOINK } from "./ink";
-import { BODY as KBODY, puffDraw, staged, swap } from "../../restyle/kit";
+import { talker } from "../../restyle/talk";
+import CAPS from "./captions.json";
+import { modern, BODY as KBODY, puffDraw, staged, swap } from "../../restyle/kit";
 import { PROP_DRAW, drawTwoHand } from "./toon";
 import { cardShade, blobMaterial, CARD_K } from "./cardshade";
 
@@ -266,6 +268,8 @@ const { Rm, at3, SEA, sandY, FLY, hopX, patrolX, camAt } = TT;
 type P2 = [number, number];
 const SK = ["#f7d9b8", "#efc49c", "#f2cda6", "#e8b88e"];
 /** Tony: red shirt, black hair (white in 1988); Al: stout, yellow shirt, brown fedora; the expert: safari jacket, slick hair, thin moustache */
+modern();
+const says = talker(CAPS);
 const TONY: Outfit = { jacket: "#d8402c", pants: "#3c4a6c", boots: "#2a2430", hat: "hair", hair: "#2a2028", buttons: "#fbf4e4", skin: SK[1] };
 const TIRON: Outfit = { ...TONY, iron: true };
 const TOLD: Outfit = { ...TONY, hair: "#f0ece2" };
@@ -450,7 +454,7 @@ const stage0 = (id: number, t: number, cam: CamInfo): Stage => {
     case 9: case 14: { // the little yellow plane
       const by = 0.09 * Math.sin(t * 2.6), rl = 0.05 * Math.sin(t * 1.9), Y = FLY + by, sc = 0.62; out.cars.push({ kind: "cub", color: "", x: O3(0, 0, 0)[0], y: Y, z: O3(0, 0, 0)[2], yaw: Math.PI / 2, roll: rl }); wisps(7, FLY); const F = (i: number, o: Outfit, k: string, x: number, fo: FrontOpts) => P(i, o, k, O3(x, Y + 0.18 - rl * 0.3, 0.05), fo, { scale: sc, blob: false });
       if (id === 9) { const see = t > 20.0; F(3, PILOT(1), "pl1", -0.45, stand(see ? "shock" : "whistle", { look: see ? 1 : 0, headTilt: q(3 * Math.sin(t * 5), 4) })); F(4, PILOT(0), "pl0", 0.72, stand(ex<Expr>(t, [0, "neutral"], [T9, "shock"]), { look: see ? -1 : 0, headTilt: q(see ? 6 * Math.sin(t * 8) : 2 * Math.sin(t * 3), 4) })); popF("ex1", 220, 230, mark("!"), O3(0.14, Y + 1.24, 0.6), 0.26, 20.1); }
-      else { F(3, PILOT(0), "pl0", 0.72, stand("nervous", { look: -1, headTilt: q(2 * Math.sin(t * 3), 4) })); F(5, SAND, "snd", -0.42, stand(ex<Expr>(t, [0, "neutral"], [29.1, "grin"]), { headTilt: q(4 * Math.sin(t * 2.6), 4) })); fx2("bin", 280, 190, binoc, O3(-0.42 + 0.02 * Math.sin(t * 5), Y + 1.05, 0.34), 0.3, { rot: 0.1 * Math.sin(t * 2.4) }); } break;
+      else { F(3, PILOT(0), "pl0", 0.72, stand("nervous", { look: -1, headTilt: q(2 * Math.sin(t * 3), 4) })); F(5, SAND, "snd", -0.42, stand(ex<Expr>(t, [0, "neutral"], [29.1, "grin"]), { gl: [-0.14, 0.5], gr: [0.14, 0.5], over: false, headTilt: q(4 * Math.sin(t * 2.6), 4) })); fx2("bin", 280, 190, binoc, O3(-0.42 + 0.02 * Math.sin(t * 5), Y + 1.05, 0.34), 0.3, { rot: 0.1 * Math.sin(t * 2.4) }); } break;
     }
     case 10: { // there it goes, minding its own business
       const u = t - 20.87, x = -2.6 + 1.9 * u; pg({ mood: "calm", look: 1, wing: 0.1, blink: u > 0.75 && u < 0.87 }, O3(x, -3.9 + 0.12 * Math.sin(t * 3), -13), 7.0, { rot: 0.04 * Math.sin(t * 3) }); for (let k = 0; k < 7; k++) { const v = (((t * 0.9 + k / 7) % 1) + 1) % 1; fx2(`fw${k % 3}`, 1024, 140, foam(k % 3, 0.8), O3(x - 0.6 - 4.6 * v, 0.06, -12.6 + (k % 2 ? 1.6 : -0.6) * v), 2.6 + 2.2 * v, { flat: true, soft: true }); } fx2("fwf", 1024, 140, foam(1, 0.95), O3(x, 0.1, -12.7), 5.2, { flat: true, soft: true });
@@ -469,10 +473,10 @@ const stage0 = (id: number, t: number, cam: CamInfo): Stage => {
       const c = camAt(15, t * FPS), d = [c.look[0] - c.pos[0], c.look[1] - c.pos[1], c.look[2] - c.pos[2]], L = Math.hypot(...d), m = 0.5; fx2("bmask", 720, 1280, binoMask, [c.pos[0] + (d[0] / L) * m, c.pos[1] + (d[1] / L) * m, c.pos[2] + (d[2] / L) * m], 0.2); const ph = PH(t, 0.8, 16), by = -0.25 + 0.12 * Math.sin(t * 5); fx2(`lp${ph}`, 700, 420, lump(ph), O3(0.6, 0.55 + by, -8), 2.6); fx2("fwb", 1024, 140, foam(2, 0.9), O3(0.6, 0.12, -7.6), 3.6, { flat: true, soft: true }); for (let k = 0; k < 3; k++) spl(O3(0.2 + 0.5 * k, 0.05, -7.6), 29.7 + 0.42 * k, 1.1, 0.5); break;
     }
     case 16: { // a verdict
-      const at = Rm(3, 0, 0, -2.2); P(5, SAND, "snd", at, stand(ex<Expr>(t, [0, "stern"], [31.4, "proud"], [32.1, "stern"]), { headTilt: q(3 * Math.sin(t * 4), 4), wave: t > 31.5 ? 0.75 : undefined }), B0); fx2("pod", 700, 810, podium, Rm(3, 0, 0.62, -1.55), 0.98); for (const [k, tf] of [31.15, 31.5, 31.8, 32.2, 32.45].entries()) { const u = (t - tf) / 0.2; if (u >= 0 && u < 1) fx2(`fb${q(u, 4)}`, 400, 400, burst, Rm(3, [-0.62, 0.6, -0.66, 0.62, -0.6][k], [2.0, 1.85, 1.0, 1.05, 1.9][k], -1.1), 0.85 * (1 - 0.4 * u), { soft: true }); } break;
+      const at = Rm(3, 0, 0, -2.2); P(5, SAND, "snd", at, stand(ex<Expr>(t, [0, "stern"], [31.4, "proud"], [32.1, "stern"]), { say: says(32.65 * FPS, 34.3 * FPS), headTilt: q(3 * Math.sin(t * 4), 4), wave: t > 31.5 ? 0.75 : undefined }), B0); fx2("pod", 700, 810, podium, Rm(3, 0, 0.62, -1.55), 0.98); for (const [k, tf] of [31.15, 31.5, 31.8, 32.2, 32.45].entries()) { const u = (t - tf) / 0.2; if (u >= 0 && u < 1) fx2(`fb${q(u, 4)}`, 400, 400, burst, Rm(3, [-0.62, 0.6, -0.66, 0.62, -0.6][k], [2.0, 1.85, 1.0, 1.05, 1.9][k], -1.1), 0.85 * (1 - 0.4 * u), { soft: true }); } break;
     }
     case 17: { // fifteen feet of it
-      const a = q(smooth((t - 32.62) / 0.35), 14), b = q(Math.min(1.1, pop(t, 33.28)), 10); wall(`ch${a}${b}`, 1100, 1500, chart(a, b), Rm(3, -0.3, 1.62, -3.5), 1.78); const at = Rm(3, 0.7, 0, -2.75); P(5, SAND, "snd", at, stand(ex<Expr>(t, [0, "proud"], [33.3, "grin"]), { headTilt: q(3 * Math.sin(t * 4), 4), look: -1, facing: -1 }), B0); break;
+      const a = q(smooth((t - 32.62) / 0.35), 14), b = q(Math.min(1.1, pop(t, 33.28)), 10); wall(`ch${a}${b}`, 1100, 1500, chart(a, b), Rm(3, -0.3, 1.62, -3.5), 1.78); const at = Rm(3, 0.6, 0, -2.75); P(5, SAND, "snd", at, stand(ex<Expr>(t, [0, "proud"], [33.3, "grin"]), { say: says(32.65 * FPS, 34.3 * FPS), headTilt: q(3 * Math.sin(t * 4), 4), look: -1, facing: -1 }), B0); break;
     }
     case 18: { // in Florida
       const u = Math.sin(t * 3); fx2("deckb", 40, 40, () => {}, O3(-15, -5, -3), 0.01); veh("deck", "#3fa078", O3(-15, 0, -3.25), 0, { s: 1.25 }); pg({ mood: "calm", shades: true, shirt: true, wing: 0.12, wingR: 0.32 + 0.04 * u }, O3(-15, 0.05, -2.9), 2.15, { rot: 0.02 * u }); fx2("gl8", 200, 230, glass(0.8), O3(-14.24, 1.5 + 0.03 * u, -2.75), 0.32, { rot: 0.04 * u }); blob(out, ...O3(-15, 0, -2.9), 1.7); flyers(-14, 6, -20, 2, 5); break;
@@ -481,7 +485,7 @@ const stage0 = (id: number, t: number, cam: CamInfo): Stage => {
       const k = q(clamp01((t - 36.1) / 2.5), 10), y = Math.round(lerp(1948, 1988, clamp01((t - 36.2) / 2.3))); wall(`ps${k}`, 620, 820, poster(k), Rm(2, -0.42, 2.0, -3.8), 1.2, { rot: 0.03 + 0.05 * k }); wall(`yr${y}`, 320, 316, yearD(String(y)), Rm(2, 0.58, 2.42, -3.8), 0.66); if (k > 0.45) wall("cw", 300, 300, cobweb, Rm(2, -0.78, 2.32, -3.7), 0.5 * clamp01((k - 0.45) * 3)); const old = t > 37.45, at = Rm(2, 0.62, 0, -2.9); P(old ? 7 : 1, COPF(old ? 2 : 0), old ? "copo" : "cop0", at, stand(ex<Expr>(t, [0, "stern"], [37.1, "tired"], [37.45, "tired"], [38.3, "sleep"]), { look: -1, headTilt: q(t > 38.2 ? 9 : 2 * Math.sin(t * 2), 4), wave: undefined }), B0); held("mug", 190, 160, mug, at, 0.27, 0.78, 0.12, 0.22); dust("ag", Rm(2, 0.62, 0.8, -2.8), 37.4, 0.5, 0.5); break;
     }
     case 20: { // Tony
-      const at = Rm(1, 0, 0, -2.5); wall("y88", 320, 316, yearD("1988"), Rm(1, -1.02, 1.62, -3.8), 0.5); P(6, TOLD, "told", at, stand(ex<Expr>(t, [0, "neutral"], [40.7, "smile"], [41.4, "grin"]), { headTilt: q(3 * Math.sin(t * 2.6), 4), look: t < 40.6 ? -1 : 0, wave: t > 41.35 ? q(0.55 + 0.2 * Math.sin(t * 10), 6) : 0.25 }), B0); motes(12, Rm(1, 0, 0, 0)[0], 1.0, Rm(1, 0, 0, -1.8)[2], 2.4); fx2("bxc", 600, 580, boxD(0), Rm(1, 0.68, 1.2, -1.5), 0.55); break;
+      const at = Rm(1, 0, 0, -2.5); wall("y88", 320, 316, yearD("1988"), Rm(1, -0.95, 2.3, -3.8), 0.5); P(6, TOLD, "told", at, stand(ex<Expr>(t, [0, "neutral"], [40.7, "smile"], [41.4, "grin"]), { headTilt: q(3 * Math.sin(t * 2.6), 4), look: t < 40.6 ? -1 : 0, wave: t > 41.35 ? q(0.55 + 0.2 * Math.sin(t * 10), 6) : 0.25 }), B0); motes(12, Rm(1, 0, 0, 0)[0], 1.0, Rm(1, 0, 0, -1.8)[2], 2.4); fx2("bxc", 600, 580, boxD(0), Rm(1, 0.68, 1.2, -1.5), 0.55); break;
     }
     case 21: { // the box
       const k = q(smooth((t - 43.0) / 0.35), 8); P(6, TOLD, "told", Rm(1, 0.47, 0, -2.45), stand(ex<Expr>(t, [0, "smile"], [43.0, "grin"]), { look: -1, headTilt: q(3 * Math.sin(t * 4), 4) }), B0); const ra = Rm(1, -0.47, 0, -2.45); P(8, REP, "rep", ra, stand(ex<Expr>(t, [0, "neutral"], [43.3, "shock"]), { look: 1, headTilt: q(t > 43.3 ? -5 : 2 * Math.sin(t * 3), 4) }), B0); fx2(`bx${k}`, 600, 580, boxD(k), Rm(1, 0, 1.2, -1.45), 0.62); if (k > 0) glowAt(Rm(1, 0, 1.45, -1.5), 1.3 * k); break;

@@ -8,7 +8,7 @@ import {
 import { FPS, SHOTS, V3, clamp01, smooth, lerp } from "./story";
 import * as TT from "./story";
 import { NOINK } from "./ink";
-import { BODY as KBODY, fistCard, puffDraw, staged, swap } from "../../restyle/kit";
+import { trousers, BODY as KBODY, fistCard, puffDraw, staged, swap } from "../../restyle/kit";
 import { PROP_DRAW, drawTwoHand } from "./toon";
 import { MAPP, SLOPE } from "./world_sets";
 import { talker } from "../../restyle/talk";
@@ -464,4 +464,5 @@ const stage0 = (id: number, t: number, cam: CamInfo): Stage => {
   }
   return out;
 };
+trousers();
 export const stage = staged(stage0, { SHOTS, camAt: TT.camAt, PROPS: PROP_DRAW, twoHand: drawTwoHand, Pen });

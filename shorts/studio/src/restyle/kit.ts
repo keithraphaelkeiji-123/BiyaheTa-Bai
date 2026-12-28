@@ -26,19 +26,22 @@ const hsl = (c: string) => { const o = { h: 0, s: 0, l: 0 }; new THREE.Color(c).
 const vivid = (c: string | undefined | null, k = 1) => { if (!c || !c.startsWith("#")) return c ?? undefined; const o = hsl(c), s = o.s < 0.12 ? o.s : Math.min(0.86, o.s * 1.28 + 0.06), l = o.l > 0.86 ? o.l : Math.min(0.8, o.l * 1.06 + 0.05 * k); return "#" + new THREE.Color().setHSL(o.h, s, l, THREE.SRGBColorSpace).getHexString(THREE.SRGBColorSpace); };
 const HATS: Record<string, string | undefined> = { cap: "cap", copcap: "cap", tophat: "top", beaver: "top", jackson: "top", shako: "shako", shako_tall: "shako", beret: "beret", crown: "crown", mitre: "mitre", helm: "helm", turban: "turban", parka: "hood", fedora: "felt", boater: "straw", ladyhat: "straw", bonnet: "bonnet", mobcap: "mob", tricorne: "tri", roll: "roll", hood: "hood" };
 const HATC: Record<string, string> = { crown: "#ffc81a", mitre: "#fff6e4", helm: "#c8c0da", top: "#3a3450", shako: "#3a3450", straw: "#f0c860", felt: "#7a4a2c", tri: "#3a3450", mob: "#ffffff", bonnet: "#e8b84a", beret: "#2b3a78", hood: "#7a5a48", cap: "#4f62a8" };
+/** films set after about 1900: `modern()` once in cast.ts gives everybody long trousers, plain shoes, jackets with ties or shirts */
+let MODERN = false, LONG = false; export const modern = () => { MODERN = true; };
+/** 1820 to about 1920: the same coats and waistcoats, but long trousers and plain shoes instead of breeches and buckles */
+export const trousers = () => { LONG = true; };
 const LOOKS = new Map<string, Look>();
 export const lookOf = (w: Who): Look => {
   const key = `${w.okey}|${w.i}`, got = LOOKS.get(key); if (got) return got;
   const o = w.o, i = w.i, h = (k: number) => hh(i, k), hat = o.hat ? HATS[o.hat] : undefined, lady = !!o.dress && !["mitre", "tophat"].includes(o.hat) && !o.beard && !o.moustache, robe = !!o.dress && !lady, sk = o.skin ? hsl(o.skin).l : 0.9, kid = o.build === "kid", stout = o.build === "stout";
   const hair = vivid(o.hair ?? o.beard ?? o.moustache ?? ["#6e3426", "#c4501f", "#2a1a30", "#d9803c", "#4e3a34"][Math.floor(h(3) * 5)])!, jacket = vivid(o.jacket)!, formal = !!(o.sash || o.epaulets || o.rifle || o.sword || o.sidearm) || ["tophat", "fedora", "shako", "shako_tall", "boater", "tricorne", "copcap", "crown", "beaver", "peruke"].includes(o.hat) || stout;
   const hk = o.hat === "peruke" ? "wig" : o.hat === "vanb" || (o.hat === null && h(8) > 0.7) ? "bald" : lady ? (["part", "long", "braids", "curls"] as const)[kid ? 2 : Math.floor(h(4) * 4)] : o.hat === "long" ? "long" : (["crop", "part", "curls", "crop"] as const)[Math.floor(h(4) * 4)];
-  const HB = o.hatBand ?? o.sash ?? o.belt, L: Look = {
+  const HB = o.hatBand ?? o.sash ?? o.belt, L: Look = Object.assign({
     k: w.okey, i, zest: 1.15 + 0.35 * h(9), hair, hk, hat: hat as Look["hat"], hc: o.hatC ?? (o.cap && hat !== "mob" ? vivid(o.cap) : HATC[hat ?? ""] ?? "#7a4a2c"), hb: o.hatB ?? (hat === "mitre" ? "#ffc81a" : hat === "hood" ? "#efe2d0" : hat === "mob" ? "#a89fc0" : HB ? vivid(HB) : "#d9352c"),
     skin: sk > 0.735 ? ["#fffaf4", "#fff1dd", "#ffe9d4", "#fffaf4"][Math.floor(h(5) * 4)] : lt(o.skin, 0.12), W: stout ? 1.16 : kid ? 0.86 : 0.92 + 0.14 * h(6), belly: stout ? 20 : h(7) > 0.8 ? 10 : 0,
     cut: lady ? "gown" : robe ? "smock" : formal ? "coat" : o.apron ? "apron" : "vest", c: jacket, c2: vivid(o.buttons ?? (lady ? "#fff3de" : undefined)), shirt: "#fff3de", legs: vivid(o.pants, 1.6), sock: ["#fffaf0", "#fff3de", "#e6dcf0"][Math.floor(h(10) * 3)], shoe: dk(vivid(o.boots)!, 0.35), skirt: lady ? vivid(o.dress) : undefined, apron: lady && h(11) > 0.45 ? "#fff3de" : undefined,
     scarf: robe ? undefined : o.sash ? vivid(o.sash) : !lady && h(12) > 0.55 ? ["#d9352c", "#ffc81a", "#4f62a8", "#3f8f6a"][Math.floor(h(13) * 4)] : undefined, beard: o.beard ? vivid(o.beard) : undefined, mous: o.moustache && !o.beard ? vivid(o.moustache) : undefined, freck: !o.beard && !o.moustache && (kid || h(14) > 0.75), rosy: lady || kid, specs: h(15) > 0.9 && !hat, hs: [1 + 0.1 * (h(16) - 0.4), 1 + 0.12 * (h(17) - 0.5)],
-    ...(o.look ?? {}),
-  } as Look; LOOKS.set(key, L); return L;
+  }, MODERN && !lady && !robe ? { mod: true, cut: o.apron ? "apron" : "jacket", scarf: undefined, tie: formal ? ["#c2402e", "#3a5a8c", "#8a5a34"][Math.floor(h(13) * 3)] : undefined, shoe: dk(vivid(o.boots) ?? "#4a3028", 0.15), c2: "#fff3de" } : MODERN ? { mod: true, apron: undefined, shoe: "#8a3a34" } : LONG ? { mod: !lady } : {}, o.iron ? { iron: true } : {}, o.look ?? {}) as Look; LOOKS.set(key, L); return L;
 };
 
 // ---------------- the acting ----------------
@@ -91,7 +94,8 @@ export const swap = (cam: Any, who: Who, x: number, y: number, z: number, view: 
   const free = (sd: 1 | -1) => { if (sd > 0) { st.hR = false; } else st.hL = false; };
   const grab = (h: P2, d: number, it?: Any, pose: Any = "fist") => { st.R = h; st.rp = pose; st.rd = d; free(1); if (it) st.hr = it; if (st.front) { st.front = false; st.L = [X(222), 596]; st.ld = 0.5; st.lp = "fist"; } };
   if (["stroll", "march"].includes(rec.mode)) { st.walk = rec.phase; st.up = 0; st.fl = st.fr = undefined; if (rec.side) { st.dir = rec.mirror ? -1 : 1; st.stride = 88 * Math.max(0.25, rec.stride); } const q = Math.sin(rec.phase * Math.PI * 2); if (!st.hL) { st.L = [X(218) + 40 * q * (st.dir ?? 0.2), 560 - 20 * q]; st.lp = "fist"; st.ld = undefined; } if (!st.hR) { st.R = [X(382) - 40 * q * (st.dir ?? 0.2), 560 + 20 * q]; st.rp = "fist"; st.rd = undefined; } }
-  else if (rec.side) { st.dir = rec.mirror ? -1 : 1; if (rec.mode === "push") { const q = rec.mirror ? -1 : 1, p = 0.5 + 0.5 * Math.sin(rec.phase * Math.PI * 2); st.L = [300 + q * (120 + 26 * p), 470]; st.R = [300 + q * (130 + 26 * p), 500]; st.lp = st.rp = "open"; st.ld = st.rd = q > 0 ? 0 : Math.PI; st.walk = rec.phase; st.stride = 60; st.lean = (st.lean ?? 0) + q * 40; free(1); free(-1); } }
+  else if (rec.side) { st.dir = rec.mirror ? -1 : 1; if (rec.mode === "push") { const q = rec.mirror ? -1 : 1, p = 0.5 + 0.5 * Math.sin(rec.phase * Math.PI * 2); st.L = [300 + q * (120 + 26 * p), 470]; st.R = [300 + q * (130 + 26 * p), 500]; st.lp = st.rp = "open"; st.ld = st.rd = q > 0 ? 0 : Math.PI; st.walk = rec.phase; st.stride = 60; st.lean = (st.lean ?? 0) + q * 40; free(1); free(-1); }
+    if (rec.mode === "kick") { const q = rec.mirror ? -1 : 1, v = s.pose ?? 0, a = Math.abs(v); st.up = 0; st.walk = undefined; st.fr = [-34 * q, 0]; st.fl = [36 + 175 * v * q, -30 - 46 * a]; st.lean = (st.lean ?? 0) - 34 * v * q; st.L = [X(150) - 30 * v, 440 + 26 * v]; st.R = [X(452) - 30 * v, 440 - 26 * v]; st.lp = st.rp = "open"; st.ld = Math.PI; st.rd = 0; free(1); free(-1); } }
   if (rec.mode === "sit") { st.feetUp = true; dy = 178; st.dip = Math.min(st.dip ?? 0, 10); st.up = (st.up ?? 0) * 0.3; }
   if (rec.wave !== undefined && tool) { st.up = 0; st.dip = Math.min(24, st.dip ?? 0); grab([461, 385 - st.dip], -1.2, undefined, "none"); }
   // hands that hold a thing of the set: gl / gr = metres right of and above the feet
