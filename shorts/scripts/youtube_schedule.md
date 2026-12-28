@@ -15,6 +15,7 @@
 | Jan 3 2027 | penguin/The_Giant_Penguin_of_Florida | 6b2db3dd20526577bb21653c |
 | Jan 4 2027 | cayley/The_Coachman_Launched_Off_a_Hill | 6b305ec53c62c36970dd872a |
 | Jan 5 2027 | zeglen/The_Priest_Who_Stopped_Bullets_With_Silk | 6b3061503c62c36970de55b3 |
+| Jan 6 2027 | snail/The_Man_Who_Sent_Messages_by_Snail | 6b31ac2231208f43e1c405c5 |
 
 ## Up next (not on the channel yet; file check passed Dec 25 2026; look through each whole video before scheduling)
 1. togo/Togo_the_Dog_Without_the_Statue.mp4
@@ -49,7 +50,7 @@
 30. corrigan/The_Pilot_Who_Flew_the_Wrong_Way.mp4 (new, Max as the pilot; checked and looked through Dec 26 2026)
 31. busman/The_Bus_Driver_Who_Drove_to_Florida.mp4 (new, Max as the driver, 1440x2560)
 32. otis/The_Man_Who_Cut_His_Own_Elevator_Rope.mp4 (new, Max as Elisha Otis, 1440x2560; checked and looked through Dec 26 2026)
-33. snail/The_Man_Who_Sent_Messages_by_Snail.mp4: goes on Jan 6 2027 as soon as a Buffer slot is free (Buffer asset 6b307269065091f2aa014ed1)
+33. snail: scheduled for Jan 6 2027 (see the table)
 34. painless/The_Dentist_Who_Changed_His_Name_to_Painless.mp4: goes on Jan 7 2027 (checked and looked through Dec 27 2026) (Buffer asset 6b308279a681f851eb62df0b)
 35. booth/The_Man_Who_Kissed_a_Chair.mp4: goes on Jan 8 2027 (new, 1440x2560; checked and looked through Dec 27 2026) (Buffer asset 6b309ea1a681f851eb62fcff)
 
