@@ -274,10 +274,10 @@ const FR2: Outfit = { cut: "shirt", jacket: "#3a5a7a", pants: "#4a3a2a", boots: 
 const BARMAN: Outfit = { cut: "vest", tie: "#2a2a30", jacket: "#f0ece0", pants: "#2a2a30", boots: "#2a2020", hat: "hair", hair: "#2a2020", skin: SK[1], moustache: "#2a2020", buttons: "#3a3a46", build: "stout" };
 const LOCALW: Outfit = { cut: "shirt", jacket: "#a83a4a", dress: "#a83a4a", pants: "#3a3a46", boots: "#2a2020", hat: "long", hair: "#5a3a22", skin: SK[0] };
 const GER: Outfit = { cut: "uniform", jacket: "#6a6e64", pants: "#5a5e56", boots: "#1a1a1a", hat: "helm", cap: "#6a7078", hatB: "#4a4e58", skin: SK[2], belt: "#2a2a2a" } as Outfit;
-const VET: Outfit = { cut: "suit", tie: "#8a2c34", jacket: "#2a3a5a", pants: "#3a3a46", boots: "#1a1a1a", hat: "cap", cap: "#4e5638", hatB: "#c8a040", skin: SK[0], moustache: "#e0e0e0", sash: "#c8323a", buttons: "#c8a040" } as Outfit;
+const VET: Outfit = { cut: "suit", tie: "#8a2c34", jacket: "#2a3a5a", pants: "#3a3a46", boots: "#1a1a1a", hat: "cap", cap: "#4e5638", hatB: "#c8a040", skin: SK[0], moustache: "#e8e8e8", hair: "#ececec", sash: "#c8323a", buttons: "#c8a040", look: { capk: undefined } } as Outfit;
 const VETS: Outfit[] = [
   { cut: "suit", jacket: "#3a3a46", pants: "#2a2a30", boots: "#1a1a1a", hat: "hair", hair: "#e8e8e8", skin: SK[1], buttons: "#c8a040" },
-  { cut: "suit", jacket: "#5a4a3a", pants: "#2a2a30", boots: "#1a1a1a", hat: "cap", cap: "#4e5638", hatB: "#c8a040", skin: SK[3], moustache: "#d8d8d8" } as Outfit,
+  { cut: "suit", jacket: "#5a4a3a", pants: "#2a2a30", boots: "#1a1a1a", hat: "cap", cap: "#4e5638", hatB: "#c8a040", look: { capk: undefined }, skin: SK[3], hair: "#ececec", moustache: "#e8e8e8" } as Outfit,
 ];
 const GUEST: Outfit[] = [
   { cut: "shirt", jacket: "#2a3a5a", pants: "#2a2a30", boots: "#1a1a1a", hat: "hair", hair: "#5a3a22", skin: SK[0] },
@@ -340,7 +340,7 @@ const stage0 = (id: number, t: number, cam: CamInfo): Stage => {
     blob(out, x, y, z, 1);
   };
   /** the carried tank and its four bearers (shots 1-3, 11-12) */
-  const lift = (y: number) => ({ gl: [-0.3, 0.62 + 1.35 * y], gr: [0.3, 0.62 + 1.35 * y] }) as Partial<FrontOpts>;
+  const lift = (y: number) => ({ gl: [-0.36, 0.7 + 0.72 * y], gr: [0.36, 0.7 + 0.72 * y], over: false }) as Partial<FrontOpts>;
   const carried = (x: number, y: number, carry: boolean, wob = 0) => {
     veh("tank", OLIVE, Fd(x, y, 4), Math.PI / 2, { sy: 1 - wob });
     for (let k = 0; k < 4; k++) { const dx = k % 2 ? -2.0 : 2.0, dz = k < 2 ? -1.75 : 1.75, at = Fd(x + dx, 0, 4 + dz);
@@ -373,7 +373,7 @@ const stage0 = (id: number, t: number, cam: CamInfo): Stage => {
       // our artist walks alongside and pokes the flank: it wobbles. Rubber.
       const x = tankX(t), wob = t > T_RUBBER ? 0.07 * Math.exp(-(t - T_RUBBER) * 3) * Math.cos((t - T_RUBBER) * 22) : 0;
       carried(x, tankY(t), true, wob);
-      P({ i: 5, o: ART, key: "art", at: Fd(x - 1.4, 0, 1.4), fo: t < T_RUBBER - 0.3 ? { mode: "march", phase: walk(1.3), expr: "grin" } : stand(ex<Expr>(t, [0, "grin"], [T_RUBBER + 0.2, "laugh"]), { gl: [-0.24, 0.6], gr: [0.62, 1.12 + (t > T_RUBBER - 0.05 ? 0.05 * Math.sin((t - T_RUBBER) * 20) * Math.exp(-(t - T_RUBBER) * 2) : 0)], over: false, tilt: -0.08 }) });
+      P({ i: 5, o: ART, key: "art", at: Fd(x - 1.4, 0, 1.4), fo: t < T_RUBBER - 0.3 ? { mode: "march", phase: walk(1.3), expr: "grin" } : stand(ex<Expr>(t, [0, "grin"], [T_RUBBER + 0.2, "laugh"]), { gl: [-0.24, 0.6], gr: [0.5, 1.72 + (t > T_RUBBER - 0.05 ? 0.05 * Math.sin((t - T_RUBBER) * 20) * Math.exp(-(t - T_RUBBER) * 2) : 0)], over: false, tilt: -0.08 }) });
       break;
     }
     case 4: {
@@ -422,7 +422,8 @@ const stage0 = (id: number, t: number, cam: CamInfo): Stage => {
       campRow(); veh("jeep", OLIVE, Cp(-9.2, 0, -4.6), Math.PI);
       card(out, `bump${Math.round(clamp01((t - T_PAINT + 0.4) / 1.6) * 8)}`, 900, 260, bumper(clamp01((t - T_PAINT + 0.4) / 1.6)), Cp(-9.22, 0.43, -6.36), 1.1, 0.32, { yaw: Math.PI });
       const wr = lerp(-8.85, -9.6, clamp01((t - T_PAINT + 0.4) / 1.6)), back = smooth((t - T_PAINT - 1.4) / 0.7); // he moves along with the letters, then steps back
-      P({ i: 5, o: ART, key: "art", at: Cp(lerp(wr + 0.52, -8.0, back), 0, -6.9), fo: stand(ex<Expr>(t, [0, "neutral"], [T_MARK, "grin"]), { prop: "brushUp", tilt: -0.06 }), grab: t < T_PAINT + 1.4 ? [Cp(wr, 0.5 + 0.03 * Math.sin(t * 16), -6.4)] : undefined });
+      P({ i: 5, o: ART, key: "art", at: Cp(lerp(wr + 0.52, -8.0, back), 0, -6.9), fo: stand(ex<Expr>(t, [0, "neutral"], [T_MARK, "grin"]), { prop: t < T_PAINT + 1.4 ? null : "brushUp", tilt: -0.06 }), grab: t < T_PAINT + 1.4 ? [Cp(wr, 0.5 + 0.03 * Math.sin(t * 16), -6.4)] : undefined });
+      if (t < T_PAINT + 1.4) card(out, "brsh", 120, 300, (p) => { p.poly([[48, 90], [72, 90], [70, 290], [50, 290]], "#c98a4a", 8); p.poly([[42, 60], [78, 60], [76, 96], [44, 96]], "#c8ccd8", 7); p.poly([[44, 62], [60, 4], [76, 62]], "#f8f4e8", 8); }, Cp(wr + 0.05, 0.56, -6.52), 0.12, 0.3, { rot: 0.7 });
       walker(34, GI(1), "gi1", Cp(-12 + 1.3 * (t - 26.5), 0, -3.0), 1, 0, "whistle", 1.3);
       break;
     }
@@ -490,8 +491,8 @@ const stage0 = (id: number, t: number, cam: CamInfo): Stage => {
       // the map table at night: our artist shows the trick; a red arrow (the fake crossing) and the blue one (the real)
       P({ i: 5, o: ART, key: "art", at: Of(0.4, 0, 1.25), blob: false, fo: stand(ex<Expr>(t, [0, "grin"], [T_CONF, "proud"]), { tilt: -0.12 }), grab: [Of(0.02, 1.12, 0.95)] });
       P({ i: 34, o: GI(2), key: "gi2", at: Of(-0.62, 0, 1.2), blob: false, fo: stand(ex<Expr>(t, [0, "neutral"], [T_EXPECT, "laugh"])) });
-      { const k = smooth((t - T_CONF + 0.4) / 0.5); if (k > 0) card(out, "arR", 400, 140, arrow("#c8323a"), Of(-0.2, 0.89, -0.35), 0.7 * k, 0.25 * k, { flat: true, rot: 0.2 }); }
-      { const k = smooth((t - T_EXPECT + 0.3) / 0.5); if (k > 0) card(out, "arB", 400, 140, arrow("#2a5aa8"), Of(-0.25, 0.895, 0.45), 0.7 * k, 0.25 * k, { flat: true, rot: 0.1 }); }
+      { const k = smooth((t - T_CONF + 0.4) / 0.5); if (k > 0) card(out, "arR", 400, 140, arrow("#c8323a"), Of(-0.2, 0.89, -0.35), 0.7 * k, 0.25 * k, { flat: true, rot: 0.2 + Math.PI }); }
+      { const k = smooth((t - T_EXPECT + 0.3) / 0.5); if (k > 0) card(out, "arB", 400, 140, arrow("#2a5aa8"), Of(-0.25, 0.895, 0.45), 0.7 * k, 0.25 * k, { flat: true, rot: 0.1 + Math.PI }); }
       break;
     }
     case 19: {
@@ -511,10 +512,10 @@ const stage0 = (id: number, t: number, cam: CamInfo): Stage => {
     }
     case 21: {
       // 2024: the veteran holds up the gold medal; on 'not rubber' the little toy tank on the table sighs flat
-      P({ i: 70, o: VET, key: "vet", at: Hl(-0.25, 0, 4.05), blob: false, fo: stand(ex<Expr>(t, [0, "smile"], [T_GOLD, "proud"], [T_NOTRUB, "laugh"]), { prop: "hug" }) });
+      P({ i: 70, o: VET, key: "vet", at: Hl(-0.25, 0, 4.05), blob: false, fo: stand(ex<Expr>(t, [0, "smile"], [T_GOLD, "proud"], [T_NOTRUB, "laugh"]), { gl: [-0.34, 1.34] }) });
       for (let k = 0; k < 2; k++) P({ i: 71 + k, o: VETS[k], key: `vets${k}`, at: Hl(k ? 1.15 : -1.75, 0, 4.3), blob: false, fo: stand(ex<Expr>(t, [0, "smile"], [T_NOTRUB + 0.1, "laugh"]), { prop: k ? null : "point" }) });
       for (let k = 0; k < 3; k++) P({ i: 75 + k, o: GUEST[k], key: `gu${k}`, at: Hl([-4.3, -3.2, 1.6][k], 0.1, -2.8), blob: false, fo: { mode: "sit", expr: "smile" } });
-      { const k = t > T_GOLD - 0.3 ? smooth((t - T_GOLD + 0.3) / 0.4) : 0; card(out, `med${Math.round(k * 4)}`, 300, 420, medal(t > T_GOLD && t < T_GOLD + 0.8 ? Math.sin(Math.PI * (t - T_GOLD) / 0.8) : 0), Hl(-0.25, 1.0 + 0.12 * k, 3.75), 0.24, 0.33); }
+      { const k = t > T_GOLD - 0.3 ? smooth((t - T_GOLD + 0.3) / 0.4) : 0; card(out, `med${Math.round(k * 4)}`, 300, 420, medal(t > T_GOLD && t < T_GOLD + 0.8 ? Math.sin(Math.PI * (t - T_GOLD) / 0.8) : 0), Hl(0.1, 1.16, 3.7), 0.36, 0.5); }
       const fl = smooth((t - T_NOTRUB) / 0.8);
       veh("tank", OLIVE, Hl(0.38, 1.0, 3.25), Math.PI / 2 + 0.6, { s: 0.075, sy: 1 - 0.7 * fl });
       if (t > T_NOTRUB && t < T_NOTRUB + 0.9) card(out, `tp${Math.floor((t - T_NOTRUB) * 10)}`, 300, 300, (p) => fxPuff(p, (t - T_NOTRUB) / 0.9), Hl(0.45, 1.12, 3.15), 0.16, 0.16, { soft: true });

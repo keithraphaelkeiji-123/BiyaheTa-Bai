@@ -73,7 +73,7 @@ const vehicle = (kind: Kind, paint: string) => {
     b.add(new THREE.CylinderGeometry(0.36, 0.3, 3.0, 14).rotateX(Math.PI / 2).translate(0, 0, -0.2), body);
     b.add(new THREE.SphereGeometry(0.36, 14, 10, 0, Math.PI * 2, 0, Math.PI / 2).rotateX(Math.PI / 2).scale(1, 1, 1.9).translate(0, 0, 1.3), col("#8a9098"));
     for (const dx of [-0.13, 0, 0.13]) b.add(new THREE.CircleGeometry(0.07, 12).translate(dx, 0.1, 0).rotateX(0).translate(0, 0, 1.97), col("#2a4a7a"));
-    bx(b, body, -2.0, -0.05, -0.1, 2.0, 0.05, 0.7); bx(b, body, -1.0, -0.04, -1.8, 1.0, 0.04, -1.3); bx(b, body, -0.04, 0, -1.8, 0.04, 0.8, -1.3);
+    for (const [w, h, l, x, y, z] of [[4.0, 0.1, 0.8, 0, 0, 0.3], [2.0, 0.08, 0.5, 0, 0, -1.55], [0.08, 0.8, 0.5, 0, 0.4, -1.55]]) b.add(new THREE.BoxGeometry(w, h, l).translate(x, y, z), body);
     bx(b, col("#f4f0e4"), 1.2, 0.051, 0.1, 1.6, 0.052, 0.5);
   } else if (kind === "cone") {
     const wood = col("#6a4428");

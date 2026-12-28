@@ -145,7 +145,7 @@ const S10 = (f: number) => { const go = 3.0 * smooth((f / FPS - 30.45) / 0.5) * 
 // 11 fast low track through the wheat beside Taunyane and the dogs
 const S11 = (f: number) => { const t = f / FPS, x = lenX(t); return { pos: Rd(x - 2.4, 1.0, 4.6), look: Rd(x - 0.7, 0.75, 9), fov: 52, roll: 0.05 * Math.sin(t * 9) } as Shot; };
 // 12 low hero beyond the line: Lorz breaks the tape, the stand behind him
-const S12 = (f: number) => dolly(St(-3.2, 0.5, -1.6), St(0.4, 1.5, 0.4), pushK(f, 1120, 0.002), { fov: 54, roll: -0.03 });
+const S12 = (f: number) => dolly(St(-3.2, 0.5, -1.6), St(0.4, 1.5, 0.0), pushK(f, 1120, 0.002), { fov: 54, roll: -0.03 });
 // 13 tracking alongside the car: Lorz in the passenger seat, waving at the runners he passes
 const S13 = (f: number) => { const t = f / FPS, x = carX(t); return { pos: Rd(x + 0.7, 2.0, -4.0), look: Rd(x - 0.12, 1.35, 0.1), fov: 50, roll: -0.02 } as Shot; };
 // 14 over the official's shoulder onto Lorz; then swing to Hicks

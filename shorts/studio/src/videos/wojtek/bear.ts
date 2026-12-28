@@ -96,7 +96,7 @@ export const drawBear = (o: BearOpts) => (p: Pen) => {
   if (!back) p.ell(300, ty + 40, 115, 165, belly, 0);
   if (back) {
     arm(p, [[150, 560 + bob], [130, 680 + bob], [150, 780 + bob]], 70); if (pose !== "backCarry") arm(p, [[450, 560 + bob], [470, 680 + bob], [450, 780 + bob]], 70);
-    if (pose === "backCarry") { head(p, o, 300, hy, hr, true); crate(p, 300, 330 + bob, 280, 150); arm(p, [[440, 560 + bob], [500, 520 + bob], [520, 440 + bob]], 62); p.ell(520, 440 + bob, 36, 32, FUR_D, 10); p.ell(300, ty + 150, 40, 30, FUR_D, 9); return; }
+    if (pose === "backCarry") { crate(p, 380, 330 + bob, 280, 150); head(p, o, 292, hy, hr, true); arm(p, [[440, 560 + bob], [500, 520 + bob], [520, 440 + bob]], 62); p.ell(520, 440 + bob, 36, 32, FUR_D, 10); p.ell(300, ty + 150, 40, 30, FUR_D, 9); return; }
     p.ell(300, ty + 150, 40, 30, FUR_D, 9); // tail
     head(p, o, 300, hy, hr, true);
     return;

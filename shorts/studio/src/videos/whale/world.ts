@@ -66,7 +66,8 @@ const vehicle = (kind: Kind, paint: string) => {
     b.add(new THREE.ConeGeometry(1.2, 4.2, 14).rotateZ(Math.PI / 2).translate(-7.0, 1.1, 0), skin);
     bx(b, dark, 2.2, 0.55, -1.31, 7.0, 0.62, -1.29); bx(b, dark, 2.2, 0.55, 1.29, 7.0, 0.62, 1.31);
     for (let k = 0; k < 6; k++) bx(b, col("#4a505e"), -4 + k * 1.2, 2.5, -0.05, -3.6 + k * 1.2, 2.62, 0.05); // the knuckles along the back
-    if (kind === "whaleX") { b.add(new THREE.IcosahedronGeometry(1.3, 0).scale(1.45, 0.6, 0.8).translate(-0.6, 2.05, -0.62), col("#e8a898")); b.add(new THREE.IcosahedronGeometry(1.0, 0).scale(1.4, 0.62, 0.8).rotateY(0.5).translate(-0.55, 2.15, -0.95), col("#a83a34")); b.add(new THREE.IcosahedronGeometry(0.5, 0).scale(1.6, 0.8, 0.8).translate(0.9, 2.45, -0.4), col("#e8a898")); }
+    if (kind === "whaleX") { b.add(new THREE.SphereGeometry(1, 14, 10).scale(1.45, 0.62, 0.5).rotateX(-0.75).translate(-0.6, 1.86, -0.98), col("#4a1a24")); b.add(new THREE.SphereGeometry(1, 12, 8).scale(1.0, 0.36, 0.42).rotateX(-0.75).translate(-0.6, 1.84, -1.12), col("#a83a40"));
+      for (let k = 0; k < 13; k++) { const a = (k / 13) * Math.PI * 2, s2 = 0.3 + 0.12 * Math.sin(k * 2.7), v = Math.sin(a), low = v < -0.2; b.add(new THREE.IcosahedronGeometry(s2, 0).scale(1.1, low ? 1.7 : 0.9, 0.7).rotateY(k).translate(-0.6 + 1.5 * Math.cos(a), 1.86 + 0.56 * v - (low ? 0.16 : 0), -1.02 + 0.52 * v), col(k % 3 ? "#f0a898" : "#5a6070")); } }
   } else if (kind === "crates") {
     const m = crateM(), wood = col("#b8844a");
     for (let k = 0; k < 9; k++) { const x = (k % 3) * 0.66, y = Math.floor(k / 3) * 0.42, s = k % 2 ? 0.02 : -0.02;

@@ -432,7 +432,7 @@ const stage0 = (id: number, t: number, cam: CamInfo): Stage => {
       // close: a student fills a balloon at the tank, ties it, tosses it over into the net; others work behind her
       veh("tank", "", [STUD[0] - 0.62, 0.12, STUD[2] + 0.25], 0);
       const tossing = t > T_PACKED - 0.1;
-      P({ i: 5, o: STUDENT(4), key: "stHero", at: STUD, fo: stand(ex<Expr>(t, [0, "smile_closed"], [T_FILLED, "smile"], [T_HELIUM, "whistle"], [T_PACKED, "laugh"]), { prop: tossing ? undefined : "hold", wave: tossing ? clamp01((t - T_PACKED + 0.1) / 0.3) : 0, headTilt: 0.05 * Math.sin(t * 2.4) }) });
+      P({ i: 5, o: STUDENT(4), key: "stHero", at: STUD, fo: stand(ex<Expr>(t, [0, "smile_closed"], [T_FILLED, "smile"], [T_HELIUM, "whistle"], [T_PACKED, "laugh"]), { gl: tossing ? undefined : [-0.46, 1.46], prop: tossing ? undefined : "hold", wave: tossing ? clamp01((t - T_PACKED + 0.1) / 0.3) : 0, headTilt: 0.05 * Math.sin(t * 2.4) }) });
       for (let k = 0; k < 4; k++) { const at = Ci(STUD[0] - 3.2 - 2.4 * k, 0.12, STUD[2] - 1.2 + 0.3 * (k % 2)); veh("tank", "", [at[0] - 0.5, 0.12, at[2] - 0.1], 0); P({ i: 80 + k, o: STUDENT(k), key: `st${k % 6}`, at, fo: stand(k % 2 ? "smile" : "grin", { prop: "hold", headTilt: 0.06 * Math.sin(t * 3 + k) }) }); }
       break;
     }
@@ -453,7 +453,7 @@ const stage0 = (id: number, t: number, cam: CamInfo): Stage => {
     case 9: {
       // close: the rigger hauls on the release line; on "let go" he yanks it and the net's top springs open
       const yank = t > T_LETGO2 - 0.05 ? 1 : 0;
-      P({ i: 6, o: RIGGER, key: "rig", at: Ci(ROPE[0], 0, ROPE[2]), fo: stand(ex<Expr>(t, [0, "stern"], [T_LETGO2 - 0.05, "angry"], [T_EARLY, "grin"]), { gl: [0.36 - 0.1 * yank, 0.84 - 0.2 * yank], gr: [0.47 - 0.05 * yank, 1.1 - 0.2 * yank], tilt: yank ? -3 : 0.5 * Math.sin(t * 5), headTilt: yank ? -0.06 : 0 }) });
+      P({ i: 6, o: RIGGER, key: "rig", at: Ci(ROPE[0], 0, ROPE[2]), fo: stand(ex<Expr>(t, [0, "stern"], [T_LETGO2 - 0.05, "angry"], [T_EARLY, "grin"]), { gl: [0.36, 0.84], gr: [0.47, 1.1], tilt: yank ? -6 : 0.5 * Math.sin(t * 5), headTilt: yank ? -0.06 : 0 }) });
       if (yank && t < T_LETGO2 + 0.4) card(out, "yankL", 300, 220, motionL, near(Ci(ROPE[0], 0, ROPE[2]), 1.5, -0.5, 0.2), 0.5, 0.34, { soft: true });
       P({ i: 3, o: ORG, key: "org", at: Ci(ROPE[0] - 2.4, 0, ROPE[2] + 1.4), fo: stand(ex<Expr>(t, [0, "nervous"], [T_LETGO2, "shock"]), { prop: "phone" }) });
       break;
@@ -470,6 +470,7 @@ const stage0 = (id: number, t: number, cam: CamInfo): Stage => {
       const lanes = [HWY_Z - 5.6, HWY_Z - 2, HWY_Z + 2, HWY_Z + 5.6], cols = ["#a83a2a", "#3a5a8a", "#d8d0b8", "#2a6a4a", "#8a8a90", "#6a3a6a", "#c8a040"];
       for (let k = 0; k < 9; k++) { const ln = k % 4, x = -34 + k * 7.5 + (ln % 2) * 3; if (Math.abs(x - DRIVER[0]) < 3 && ln === 1) continue; veh("car", cols[k % 7], [x, 0.1, lanes[ln]], ln < 2 ? Math.PI / 2 : -Math.PI / 2, { lights: true }); }
       veh("car", "#c8282a", [DRIVER[0] - 2.4, 0.1, HWY_Z - 2], Math.PI / 2, { lights: true });
+      veh("car", "#3a7ac8", [DRIVER[0] - 7.0, 0.1, HWY_Z - 1.6], Math.PI / 2 - 0.12, { lights: true }); for (let k = 0; k < 4; k++) { const a = (t * 0.7 + k / 4) % 1; card(out, `stm${k % 2}`, 400, 300, puffDraw(k, 1 - 0.75 * a, "236,238,244"), Ci(DRIVER[0] - 4.8 + 0.3 * Math.sin(k * 3), 1.0 + 1.7 * a, HWY_Z - 1.5), 1.0 + 0.9 * a, 0.75 + 0.7 * a); }
       P({ i: 7, o: SUIT, key: "suit", at: Ci(DRIVER[0] + 1.5, 0.1, DRIVER[2] + 0.3), fo: stand(ex<Expr>(t, [0, "shock"], [T_HWY, "dazed"]), { wave: 0.8, headTilt: 0.1 }) });
       break;
     }

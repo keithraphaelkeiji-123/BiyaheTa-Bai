@@ -151,7 +151,7 @@ export const LOOKOUT: V3 = [-24, 0, 224];
 const S8 = (f: number) => crane(f, 748, 102, Ci(LOOKOUT[0] + 2.2, 1.0, LOOKOUT[2] - 5.6), Ci(LOOKOUT[0] - 0.3, 2.3, LOOKOUT[2]), Ci(LOOKOUT[0] + 1.0, 1.25, LOOKOUT[2] - 3.7), Ci(LOOKOUT[0] - 0.3, 1.6, LOOKOUT[2]), 54, 50, 0.03);
 // 9 close: a worker's hands on the release rope; he yanks it on "let go"
 export const ROPE: V3 = [NET.x1 + 3.4, 0, NET.z1 + 2.6];
-const S9 = (f: number) => dolly(Ci(ROPE[0] + 3.2, 1.5, ROPE[2] - 1.9), Ci(ROPE[0] - 0.8, 1.62, ROPE[2] + 0.6), pushK(f, 850, 0.003), { fov: 46, roll: -0.04 });
+const S9 = (f: number) => dolly(Ci(ROPE[0] + 2.7, 1.5, ROPE[2] - 2.7), Ci(ROPE[0] - 0.8, 1.62, ROPE[2] + 0.6), pushK(f, 850, 0.003), { fov: 46, roll: -0.04 });
 // 10 spectacle: low in the square looking up, the rainbow column rises and engulfs the tower; crane up with it
 const S10 = (f: number) => crane(f, 900, 130, Ci(10, 1.4, 22), Ci(-24, 14, -40), Ci(4, 7, 8), Ci(-38, 70, -60), 60, 56, 0.03);
 // 11 storm over the city: high wide over the rooftops, balloons sinking in the rain onto the streets
@@ -212,9 +212,9 @@ export const whipAmount = whipAt;
 // ---------------- lens ----------------
 export type Dof = { f: number; dur?: number; cInf: number; focus?: (f: number) => V3 };
 export const DOF: Dof[] = [
-  { f: 0, cInf: 2 }, { f: 136, cInf: 6 }, { f: 186, cInf: 4 }, { f: 312, cInf: 4 }, { f: 388, cInf: 1 }, { f: 498, cInf: 1 },
+  { f: 0, cInf: 0.3 }, { f: 136, cInf: 6 }, { f: 186, cInf: 4 }, { f: 312, cInf: 4 }, { f: 388, cInf: 1 }, { f: 498, cInf: 1 },
   { f: 610, cInf: 5 }, { f: 690, dur: 40, cInf: 1 }, { f: 748, cInf: 0.5 }, { f: 850, cInf: 7 }, { f: 900, cInf: 1 }, { f: 1030, cInf: 0.5 },
-  { f: 1150, cInf: 4 }, { f: 1206, cInf: 4 }, { f: 1266, cInf: 3 }, { f: 1340, cInf: 1 }, { f: 1440, cInf: 3 }, { f: 1540, cInf: 4 },
+  { f: 1150, cInf: 4 }, { f: 1206, cInf: 4 }, { f: 1266, cInf: 3 }, { f: 1340, cInf: 1 }, { f: 1440, cInf: 1 }, { f: 1540, cInf: 4 },
   { f: 1594, cInf: 5 }, { f: 1640, cInf: 4 }, { f: 1720, cInf: 2 },
 ];
 export const dofAt = (f: number) => {

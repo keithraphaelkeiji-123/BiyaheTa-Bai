@@ -505,7 +505,7 @@ export function buildRooms(g: THREE.Group, refs: Refs, ROOM_X: number[]) {
     room(b, g, refs, o, lam("wp2", () => ({ map: rep(paperTex("2", "#8a2a2a", "#6a1e22")) })), "#3a2418", "#e8d8b8", [[-3.95, 1.2, Math.PI / 2], [-3.95, -1.6, Math.PI / 2]]);
     const table = (x: number, z: number, r2: number) => { b.add(new THREE.CylinderGeometry(r2, r2, 0.62, 18, 1, true).translate(o + x, 0.45, z), dbl("#f4f0e8")); b.add(new THREE.CylinderGeometry(r2, r2, 0.02, 18).translate(o + x, 0.77, z), col("#f8f4ee")); };
     table(0, -0.2, 0.72); table(-2.6, -2.6, 0.6); table(2.4, -2.8, 0.6); table(-2.8, 1.8, 0.6);
-    for (const [x, z] of [[-0.28, -0.25], [0.3, -0.1]] as const) { b.add(new THREE.CylinderGeometry(0.13, 0.11, 0.02, 16).translate(o + x, 0.79, z), col("#f8f8f4")); }
+    for (const [x, z] of [[-0.28, -0.25]] as const) { b.add(new THREE.CylinderGeometry(0.13, 0.11, 0.02, 16).translate(o + x, 0.79, z), col("#f8f8f4")); }
     b.add(new THREE.CylinderGeometry(0.025, 0.035, 0.18, 8).translate(o + 0.1, 0.87, -0.5), col("#c8a040")); b.add(new THREE.CylinderGeometry(0.02, 0.02, 0.12, 8).translate(o + 0.1, 1.02, -0.5), col("#f4f0e0"));
     refs.nightGlows.push(glow(g, o + 0.1, 1.11, -0.5, 0.025, [9, 6, 2.4]));
     for (const [x, z] of [[0.35, 0.25], [-0.35, -0.55]] as const) { b.add(new THREE.CylinderGeometry(0.035, 0.025, 0.14, 10, 1, true).translate(o + x, 0.85, z), lam("glassM", () => ({ color: "#d8e8f0", side: THREE.DoubleSide }))); }

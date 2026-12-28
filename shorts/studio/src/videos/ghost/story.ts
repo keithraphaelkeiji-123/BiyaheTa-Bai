@@ -110,7 +110,7 @@ const crane = (f: number, f0: number, n: number, p0: V3, l0: V3, p1: V3, l1: V3,
 
 /** the carried tank's x on the lane (shots 1-2): lifted at 2.9 s, walked off along -x from 4.0 s */
 export const tankX = (t: number) => -1.3 * Math.max(0, t - 4.0);
-export const tankY = (t: number) => 0.55 * smooth((t - 2.6) / 0.6);
+export const tankY = (t: number) => 1.45 * smooth((t - 2.45) / 0.6);
 // 1 hook: behind the Frenchmen, slow push at the four GIs lifting the tank
 const S1 = (f: number) => crane(f, 0, 122, Fd(-1.3, 1.5, -6.4), Fd(0, 1.6, 4), Fd(-1.0, 1.45, -5.0), Fd(-0.35, 1.6, 4), 56, 56, -0.02);
 // 2 low tracking with the carriers along the lane

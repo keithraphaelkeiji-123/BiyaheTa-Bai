@@ -436,7 +436,7 @@ const stage0 = (id: number, t: number, cam: CamInfo): Stage => {
     }
     case 6: {
       // the boy holds the orphaned cub; the soldier comes over; push in on the cub as it peeks up
-      P({ i: 70, o: BOYO, key: "boy", at: BOY, fo: stand(ex<Expr>(t, [0, "neutral"], [T_HOLDING, "smile"]), { gl: [-0.17, 0.7], gr: [0.17, 0.66], headTilt: 0.05 * Math.sin(t * 2) }) });
+      P({ i: 70, o: BOYO, key: "boy", at: BOY, fo: stand(ex<Expr>(t, [0, "sad"], [T_HOLDING, "soft"], [T_ORPHAN - 0.3, "sad"]), { gl: [-0.17, 0.7], gr: [0.17, 0.66], headTilt: 0.05 * Math.sin(t * 2) }) });
       bear(2, "cub", TT.add(BOY, 0, 0.6, 0.2), { pose: "sit", face: ex<string>(t, [0, "sad"], [T_ORPHAN, "curious"]) as BearOpts["face"], cub: true, look: t > T_ORPHAN ? 0.6 : 0, tilt: t > T_ORPHAN ? 0.12 : 0 }, 0.3, false);
       walker(1, PIOTR42, "p42", Ca(lerp(-2.8, -4.4, smooth((t - 13.3) / 1.4)), PL, -5.6), -1, 0, ex<Expr>(t, [0, "tired"], [T_BOY + 0.6, "soft"]), 1.1);
       P({ i: 81, o: WORN(1), key: "wn1", at: Ca(-8.4, PL, -7.2), fo: stand("tired", { prop: "bag" }) });
@@ -463,7 +463,7 @@ const stage0 = (id: number, t: number, cam: CamInfo): Stage => {
       // wrestling in the dust, the men cheering in a ring
       const sw = Math.sin(t * 9);
       bear(1, "w", Cc(-0.22, 0, 0.3), { pose: "wrestle", face: "open", bob: q(8 * sw, 2), tilt: 0.1 * sw }, 0.72);
-      P({ i: 1, o: { ...PIOTR, hat: "hair", hair: "#2a1e18" }, key: "pw", at: Cc(0.3, 0, -0.2), fo: stand("laugh", { gl: [-0.5, 1.02 + 0.05 * sw], gr: [-0.36, 0.74 - 0.05 * sw], tilt: -0.1 * sw, headTilt: 0.12 }), roll: 0.08 * sw });
+      P({ i: 1, o: { ...PIOTR, hat: "hair", hair: "#2a1e18" }, key: "pw", at: Cc(0.3, 0, -0.2), fo: stand("laugh", { gl: [-0.5, 0.8 + 0.05 * sw], gr: [-0.3, 0.56 - 0.05 * sw], tilt: -0.1 * sw, headTilt: 0.12 }), roll: 0.08 * sw });
       for (const [k, x, z] of [[0, -1.8, -1.6], [1, 1.6, -1.8], [2, -2.3, 0.9]] as const) P({ i: 90 + k, o: SOLD(k + 2), key: `sc${k}`, at: Cc(x, 0, z), fo: stand(k === 1 ? "grin" : "laugh", { wave: 0.5 + 0.5 * Math.sin(t * 8 + k) }) });
       for (let k = 0; k < 4; k++) puff(Cc(-0.5 + 0.6 * (k % 2), 0.25, 0.3 - 0.4 * k), T_WRESTLED - 0.2 + k * 0.22, 0.8);
       break;
@@ -549,7 +549,6 @@ const stage0 = (id: number, t: number, cam: CamInfo): Stage => {
       const p0 = carry18(t), bob = 10 * Math.abs(Math.sin(t * 5.2));
       bear(1, "w", p0, { pose: "carry", face: "grin", bob: q(bob, 2) });
       walker(133, SOLD(3), "s3", Cs(-1.4, 0, lerp(5.2, 9.6, clamp01((t - 44.0) / 2.5))), 0, 1, "stern", 1.6, "stroll", { prop: "hug" });
-      blast("ridge", [CASS[0] - 118, 9, CASS[2] + 12], T_CRATES, 34, 3.5);
       blast("ridge2", [CASS[0] - 165, 14, CASS[2] - 20], 45.5, 18, 3);
       front();
       break;
@@ -621,7 +620,7 @@ const stage0 = (id: number, t: number, cam: CamInfo): Stage => {
     case 27: {
       // the final image: on the knoll against the sun, he holds a shell like the badge; a soldier salutes
       bear(1, "w", TT.add(SUNSET_HILL, 0, -0.09, 0), { pose: "shell", face: "smile", tilt: 0.04 * Math.sin(t * 1.5) });
-      P({ i: 1, o: PIOTR, key: "p", at: TT.add(SUNSET_HILL, 1.35, -0.1, 0.1), fo: stand("proud", t > T_CORPORAL - 0.4 ? { gl: [-0.24, 0.6], gr: [0.23, 1.52], over: false, headTilt: -0.03 } : { headTilt: -0.03 }) });
+      P({ i: 1, o: PIOTR, key: "p", at: TT.add(SUNSET_HILL, 1.35, -0.1, 0.1), fo: stand("proud", t > T_CORPORAL - 0.4 ? { gl: [-0.24, 0.6], gr: [0.34, 1.56], over: false, headTilt: -0.03 } : { headTilt: -0.03 }) });
       flyers(SUNSET_HILL[0] - 6, 14, SUNSET_HILL[2] + 40, 5, 12, "crow", 1.4);
       break;
     }

@@ -230,7 +230,7 @@ const SK = ["#fff1dd", "#f5c9a0", "#ecd0b6", "#c99067"];
 /** our lead: B. F. Skinner in a white lab coat over a dark tie, brown side-parted hair */
 const SKIN: Outfit = { cut: "suit", tie: "#3a5a8a", jacket: "#f4f0e4", pants: "#4a4a56", boots: "#2a2020", hat: "hair", hair: "#6a4a2e", skin: SK[0], buttons: "#8a8a92" };
 const ASSIST: Outfit = { cut: "suit", tie: "#7a3a2a", jacket: "#c8b890", pants: "#3a3a46", boots: "#2a2020", hat: "hair", hair: "#1e1a18", skin: SK[2] };
-const NAVY: Outfit = { cut: "uniform", jacket: "#f4f4f0", pants: "#f4f4f0", boots: "#1e1e22", hat: "cap", cap: "#f4f4f0", skin: SK[1], buttons: "#d8a83a", moustache: "#4a3020", hair: "#4a3020", look: { capk: "kepi", hk: "crop" } } as Outfit;
+const NAVY: Outfit = { cut: "uniform", jacket: "#f4f4f0", pants: "#f4f4f0", boots: "#1e1e22", hat: "cap", cap: "#f4f4f0", skin: SK[1], buttons: "#d8a83a", moustache: "#4a3020", hair: "#4a3020", look: { capk: "peak", hk: "crop" } } as Outfit;
 const SKINS: Outfit = { ...SKIN, cut: "suit", tie: "#8a2c34", jacket: "#3a3a46", buttons: "#c8a040" };
 const SCI: Outfit[] = [
   { jacket: "#2a2a34", pants: "#2a2a34", boots: "#141418", hat: "hair", hair: "#d8d8d8", moustache: "#d8d8d8", skin: SK[0], build: "stout" },
@@ -386,7 +386,7 @@ const stage0 = (id: number, t: number, cam: CamInfo): Stage => {
       // the hook: a glide bomb dives on a warship through flak; tracers flash from the deck
       const b = ST.bombAt(t), b2 = ST.bombAt(t + 0.05), dx = b2[0] - b[0], dy = b2[1] - b[1];
       { const an = Math.atan2(dy, dx), L0 = Math.hypot(dx, dy) || 1, wob = 0.05 * Math.sin(t * 9); veh("bomb", "#9aa84e", b, Math.PI / 2, -an, 0.62 + wob);
-        bird("ace", [b[0] + (dx / L0) * 0.7 - (dy / L0) * 0.3, b[1] + (dy / L0) * 0.7 + (dx / L0) * 0.36, b[2] - 0.5], 1.25, { pilot: true, pose: peckAt(1.1) ? "tilt" : "up", eye: "open" }, true); }
+        bird("ace", [b[0] + (dx / L0) * 0.7 - (dy / L0) * 0.1, b[1] + (dy / L0) * 0.7 + (dx / L0) * 0.02, b[2] + 0.1], 1.25, { pilot: true, pose: peckAt(1.1) ? "tilt" : "up", eye: "open" }, true); }
       veh("ship", "#7a8490", Se(ST.shipX(t), 0, 0), Math.PI / 2);
       for (let i = 0; i < 7; i++) { const t0 = 0.3 + i * 0.45, a = t - t0; if (a > 0 && a < 1.4) card(out, `flak${Math.floor(a * 4)}`, 300, 300, flak(Math.min(1, a)), [b[0] + 6 + 8 * hsh(i, 1), b[1] + 3 - 6 * hsh(i, 2), b[2] - 6 + 12 * hsh(i, 3)], 3 + 2 * a, 3 + 2 * a, { soft: true }); }
       for (let i = 0; i < 4; i++) { const a = (t * 3 + i * 0.25) % 1; if (a < 0.3) card(out, `fl${Math.floor(a * 10)}`, 500, 500, flash(a / 0.3), Se(ST.shipX(t) - 8 + 5 * i, 3.4, (i % 2 ? 1.5 : -1.5)), 2, 2); }
@@ -437,9 +437,10 @@ const stage0 = (id: number, t: number, cam: CamInfo): Stage => {
       for (let i = 0; i < 4; i++) { const a = ((t * 0.25 + i / 4) % 1); card(out, `sm${i % 2}`, 300, 500, smoke(i), Mi(-8 + 2 * a, 33 + 9 * a, 10), 3 + 4 * a, 5 + 6 * a, { soft: true }); }
       flock(Mi(14, 31, -2), 9, 7);
       P({ i: 2, o: ASSIST, key: "worker", at: Mi(-5 + 0.6 * (t - 19), 0, -3), fo: { mode: "stroll", phase: walk(1.1), expr: "neutral", prop: "sack" } });
-      P({ i: 1, o: SKIN, key: "skin", at: Mi(2, 17.6, -0.35), blob: false, fo: stand(t > T_LAB - 0.2 ? "grin" : "smile", { gr: [0.42, 1.25 + 0.1 * Math.sin(t * 6)], gl: [-0.5, 1.02] }) });
-      bird("wav", Mi(2 - 0.42, 17.6 + 1.25 + 0.1 * Math.sin(t * 6), -0.55), 0.5, { pose: "up", c: 0 });
-      card(out, "sill", 900, 700, (p) => { for (const [a, b] of [[20, 10], [820, 10]] as const) p.poly([[a, b], [a + 60, b], [a + 60, 560], [a, 560]], "#e8c890", 10); p.poly([[20, 10], [880, 10], [880, 70], [20, 70]], "#e8c890", 10); p.poly([[20, 500], [880, 500], [880, 580], [20, 580]], "#e8c890", 10); p.poly([[0, 570], [900, 570], [900, 690], [0, 690]], "#b8763a", 12); }, Mi(2, 18.42, -0.62), 3.15, 2.45);
+      P({ i: 1, o: SKIN, key: "skin", at: Mi(2, 16.75, -0.85), blob: false, scale: 1.45, fo: stand(t > T_LAB - 0.2 ? "grin" : "smile", { gr: [0.62, 2.1 + 0.12 * Math.sin(t * 6)], gl: [-0.6, 1.62] }) });
+      card(out, "dark", 600, 440, (p) => { p.poly([[0, 0], [600, 0], [600, 440], [0, 440]], "#4a3f6a", 0); p.poly([[60, 60], [250, 60], [250, 300], [60, 300]], "#6a5a8c", 8); for (let i = 0; i < 4; i++) p.poly([[72 + i * 44, 90], [104 + i * 44, 90], [104 + i * 44, 170], [72 + i * 44, 170]], ["#c8573a", "#e8b83a", "#4a8ac8", "#5a9a5a"][i], 5); p.ell(470, 90, 60, 40, "#ffe27a", 9); }, Mi(2, 18.5, -0.31), 3.7, 2.7, { yaw: Math.PI });
+      bird("wav", Mi(2 - 0.62, 16.75 + 2.15 + 0.12 * Math.sin(t * 6), -1.1), 0.62, { pose: "up", c: 0 });
+      card(out, "sill", 900, 1000, (p) => { for (const [a, b] of [[20, 10], [820, 10]] as const) p.poly([[a, b], [a + 60, b], [a + 60, 560], [a, 560]], "#e8c890", 10); p.poly([[20, 10], [880, 10], [880, 70], [20, 70]], "#e8c890", 10); p.poly([[20, 500], [880, 500], [880, 580], [20, 580]], "#e8c890", 10); p.poly([[30, 580], [870, 580], [870, 985], [30, 985]], "#c98a4a", 13); for (let i = 0; i < 5; i++) p.poly([[70 + i * 160, 680], [190 + i * 160, 680], [190 + i * 160, 950], [70 + i * 160, 950]], "#a86a34", 9); p.poly([[0, 560], [900, 560], [900, 650], [0, 650]], "#8a4a1c", 12); }, Mi(2, 17.9, -1.5), 3.15, 3.5, { yaw: Math.PI });
       break;
     }
     case 7: {
@@ -474,7 +475,7 @@ const stage0 = (id: number, t: number, cam: CamInfo): Stage => {
       jabber("rb", Lb(-2.32 + shk, 0.46 + drop, 1.45), 0.3, 3.2, 3, { jacket: true, eye: t > T_DROPS ? "shock" : "open" });
       P({ i: 1, o: SKIN, key: "skin", at: Lb(-2.12, 0, 2.7), fo: stand(ex<Expr>(t, [0, "neutral"], [T_WORKED, "grin"], [T_DROPS, "shock"], [T_DROPS + 0.6, "laugh"]), { prop: "paper" }) });
       P({ i: 2, o: ASSIST, key: "asst", at: Lb(-2.95, 0, 2.75), fo: stand(ex<Expr>(t, [0, "grin"], [T_NOISE, "laugh"]), { prop: ["hammer", t > T_NOISE - 0.3 ? ((t * 6) % 1 < 0.5 ? 1 : 0) : 0] }) });
-      if (t > T_NOISE - 0.2) for (let i = 0; i < 2; i++) { const a = (t * 4 + i * 0.5) % 1; card(out, `bang${Math.floor(a * 4)}`, 500, 500, flash(a), Lb(-2.95 + 0.9 * i, 0.92, 1.45), 0.3, 0.3); }
+      if (t > T_NOISE - 0.2) for (let i = 0; i < 2; i++) { const a = (t * 4 + i * 0.5) % 1; card(out, `bang${Math.floor(a * 4)}`, 500, 500, flash(a), Lb(-2.95 + 0.1 * i, 0.9, 1.45), 0.3, 0.3); }
       break;
     }
     case 10: {
@@ -487,7 +488,7 @@ const stage0 = (id: number, t: number, cam: CamInfo): Stage => {
     }
     case 11: {
       // close: the bird hits the target dead centre, peck after peck; then the scientists: smirks... and a laugh
-      card(out, `rpic${Math.min(10, Math.max(0, Math.floor((t - 44.2) * 4)))}`, 500, 320, screenPic(0, Math.min(10, Math.max(0, Math.floor((t - 44.2) * 4))), true), Rm(0.0, 1.21, 2.02), 0.62, 0.4, { yaw: Math.PI });
+      card(out, `rpic${Math.min(10, Math.max(0, Math.floor((t - 44.2) * 4)))}`, 500, 320, screenPic(0, Math.min(10, Math.max(0, Math.floor((t - 44.2) * 4))), true), Rm(0.0, 1.09, 2.02), 0.5, 0.32, { yaw: Math.PI });
       jabber("rbx", Rm(-0.2, 0.95, 1.85), 0.32, 3.4, 5, { eye: t > T_PERF ? "open" : "half" }, true);
       for (let k = 0; k < 5; k++) P({ i: 10 + k, o: SCI[k], key: `sci${k}`, at: Rm(-2.8 + 1.4 * k, 0.1, 4.6), blob: false, fo: { mode: "sit", expr: ex<Expr>(t, [0, "neutral"], [45.6 + 0.1 * k, k % 2 ? "smile_closed" : "grin"], [T_SERIOUS, k === 1 ? "smile_closed" : "laugh"]), tilt: t > T_SERIOUS ? 0.06 * Math.sin(t * 14 + k) : 0 } });
       break;
@@ -511,8 +512,8 @@ const stage0 = (id: number, t: number, cam: CamInfo): Stage => {
     case 14: {
       // 1948: a Navy officer marches in with a cage of pigeons; on "canceled" his face falls
       const x = 3.6 - 1.8 * clamp01((t - 56.3) / 1.6);
-      P({ i: 5, o: NAVY, key: "navy", at: Lb(x, 0, 1.6), fo: t < 57.9 ? { mode: "march", phase: walk(1.6), expr: "proud", gl: [-0.35, 0.9], gr: [0.35, 0.9] } : stand(ex<Expr>(t, [0, "proud"], [T_CANCEL2, "sad"]), { gl: [-0.35, 0.9], gr: [0.35, 0.9] }) });
-      card(out, `cage${Math.floor(t * 3) % 3}`, 400, 352, cage(Math.floor(t * 3)), Lb(x, 0.98, 1.3), 0.68, 0.6);
+      P({ i: 5, o: NAVY, key: "navy", at: Lb(x, 0, 1.6), fo: t < 57.9 ? { mode: "march", phase: walk(1.6), expr: "proud", gl: [-0.35, 1.04], gr: [0.35, 1.04] } : stand(ex<Expr>(t, [0, "proud"], [T_CANCEL2, "sad"]), { gl: [-0.35, 1.04], gr: [0.35, 1.04] }) });
+      card(out, `cage${Math.floor(t * 3) % 3}`, 400, 352, cage(Math.floor(t * 3)), Lb(x, 1.12, 1.3), 0.68, 0.6);
       rays([0, 4.25], Lb(0, 0, 5.4));
       break;
     }

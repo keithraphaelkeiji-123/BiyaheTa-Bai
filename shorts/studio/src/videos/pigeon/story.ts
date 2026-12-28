@@ -125,7 +125,7 @@ const S7 = (f: number) => dolly(Lb(4.4, 1.75, -0.6), Lb(2.5, 1.45, 2.4), pushK(f
 // 8 the vote: track across the three pigeons
 const S8 = (f: number) => { const u = glide((f - 930) / 100), n = Math.sin(Math.PI * u); return { pos: Co(0.32 - 0.25 * u, 1.15, -0.3 + 0.2 * n), look: Co(0.12, 1.0, 2.1), fov: 68 - 5 * n, roll: 0.02 } as Shot; };
 // 9 the shake test: low angle on the rig
-const S9 = (f: number) => dolly(Lb(-2.05, 1.05, -0.7), Lb(-2.42, 1.0, 1.9), pushK(f, 1040, 0.0012), { fov: 54, roll: -0.05 });
+const S9 = (f: number) => dolly(Lb(-2.05, 1.05, -0.7), Lb(-2.42, 0.84, 1.9), pushK(f, 1040, 0.0012), { fov: 54, roll: -0.05 });
 // 10 the committee room: high wide from the door, push toward the table
 const S10 = (f: number) => crane(f, 1175, 145, Rm(4.5, 3.6, -4.5), Rm(0, 1.2, 3.4), Rm(2.4, 2.2, -2.0), Rm(0, 1.3, 3.2), 54, 50);
 // 11 close: over the box at the scientists

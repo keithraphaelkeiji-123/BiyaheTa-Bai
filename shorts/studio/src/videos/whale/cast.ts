@@ -361,7 +361,7 @@ const stage0 = (id: number, t: number, cam: CamInfo): Stage => {
       const sz2 = (0.25 + 0.5 * hsh(i, 3)) * big; card(out, `ck${i % 3}`, 200, 160, chunk(i % 3), [c[0] + (hsh(i, 4) - 0.5) * 2 * r, c[1] + y, c[2] + (hsh(i, 5) - 0.5) * 2 * r], sz2 * 1.25, sz2, { rot: t * 5 + i }); } };
   const crowdDune = (n: number, x0: number, x1: number, expr: (k: number) => Expr, extra: (k: number) => Partial<FrontOpts> = () => ({}), dz = 0) => {
     for (let k = 0; k < n; k++) { const x = lerp(x0, x1, n > 1 ? k / (n - 1) : 0) + 0.3 * Math.sin(k * 2.1), z = 21.2 + dz + 1.3 * ((k * 7) % 3) / 2;
-      P({ i: 20 + k, o: LOCAL[k % 8], key: `loc${k % 8}`, at: Bc(x, duneY(z) - (dz ? 0.14 : 0.05), z), fo: { mode: "stand", expr: expr(k), ...extra(k) } }); } };
+      P({ i: 20 + k, o: LOCAL[k % 8], key: `loc${k % 8}`, at: Bc(x, duneY(z) - (dz ? 0.3 : 0.05), z), fo: { mode: "stand", expr: expr(k), ...extra(k) } }); } };
 
   switch (id) {
     case 1: {
@@ -402,8 +402,8 @@ const stage0 = (id: number, t: number, cam: CamInfo): Stage => {
       veh(t < tb ? "plunger" : "plungerDown", "#8a5a32", Rd(-4.6, 0, -2.6));
       P({ i: 3, o: CREW[1], key: "crew1", at: Rd(-4.9, 0, -2.2), fo: stand(ex<Expr>(t, [0, "grin"], [tb, "laugh"]), { prop: "point" }) });
       if (t >= tb) { const a = t - tb; if (a < 0.4) card(out, `fl${Math.floor(a * 20)}`, 500, 500, flash(a / 0.4), Rd(0, 1.5, 0), 6, 6);
-        for (let i = 0; i < 12; i++) { const y = (5 + 6 * hsh(i, 1)) * a - 4.9 * a * a; if (y > -0.5) card(out, `rk${i % 3}`, 200, 160, rock(i % 3), Rd((hsh(i, 2) - 0.5) * 9 * a, 0.8 + y, (hsh(i, 3) - 0.5) * 6 * a), 0.5, 0.4, { rot: a * 6 + i }); }
-        for (let i = 0; i < 4; i++) card(out, "pf", 300, 300, puff(Math.min(1, a)), Rd((i - 1.5) * 0.9, 0.5 + a, 0), 2.5 + 2 * a, 2.5 + 2 * a, { soft: true }); }
+        for (let i = 0; i < 12; i++) { const y = (5 + 6 * hsh(i, 1)) * a - 4.9 * a * a; if (y > -0.5) card(out, `rk${i % 3}`, 200, 160, rock(i % 3), Rd((hsh(i, 2) - 0.5) * 9 * a, 0.8 + y, (hsh(i, 3) - 0.5) * 6 * a), 0.6 + 0.35 * (i % 3), 0.5 + 0.3 * (i % 3), { rot: a * 6 + i }); }
+        for (let i = 0; i < 6; i++) { const w = (2.2 + 1.6 * a) * Math.max(0, 1 - Math.max(0, a - 0.7) / 0.9); if (w > 0.1) card(out, `bp${i % 3}`, 400, 400, billow(i % 3, i % 2 ? "#d8c8a8" : "#c8b890"), Rd((i - 2.5) * 0.9, 0.5 + a * (0.4 + 0.25 * (i % 3)), 0.1 * i), w, w); } }
       break;
     }
     case 6: {
@@ -474,8 +474,8 @@ const stage0 = (id: number, t: number, cam: CamInfo): Stage => {
       veh(crushed ? "carX" : "car", "#5aa0b8", Bc(1.0, 0, 40.0), 0.3); veh("car", "#c8a040", Bc(-4.0, 0, 40.5), 0.2); veh("car", "#a83a3a", Bc(6.5, 0, 41.0), -0.1);
       if (!crushed) { const u = clamp01((t - 38.3) / 0.47); card(out, "ck0", 200, 160, chunk(0), Bc(1.0, 14 - 12.4 * u * u, 39.8), 1.6, 1.3, { rot: t * 3 }); }
       else if (t < T_CRUSH + 0.4) card(out, `fl${Math.floor((t - T_CRUSH) * 20)}`, 500, 500, flash((t - T_CRUSH) / 0.4), Bc(1.0, 1.6, 39.8), 2.4, 2.4);
-      P({ i: 30, o: OWNER, key: "owner", at: Bc(2.1, 0, 38.3), fo: stand(ex<Expr>(t, [0, "smile"], [T_CRUSH, "shock"], [T_LOT + 0.3, "sad"], [T_PAY, "relief_open"]), { prop: t > T_PAY ? "paperUp" : null }) });
-      if (t > T_PAY) icon("check", 500, 240, check, Bc(1.6, 2.4, 38.2), T_PAY, 0.55, 0.27);
+      P({ i: 30, o: OWNER, key: "owner", at: Bc(2.1, 0, 38.3), fo: stand(ex<Expr>(t, [0, "smile"], [T_CRUSH, "shock"], [T_LOT + 0.3, "sad"], [T_PAY, "relief_open"]), t > T_PAY ? { gr: [0.5, 1.5] } : {}) });
+      if (t > T_PAY) icon("check", 500, 240, check, Bc(1.74, 1.72, 37.75), T_PAY, 0.52, 0.25);
       break;
     }
     case 15: {

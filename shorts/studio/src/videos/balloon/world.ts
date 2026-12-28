@@ -246,15 +246,15 @@ export class World {
       else { this.hero.position.set(nz.x - 0.2 - 1.8 * toss, nz.y + 0.3 + 1.6 * Math.sin(Math.PI * toss * 0.8), nz.z - 2.6 * toss); this.hero.scale.setScalar(1.1); }
       this.hero.rotation.set(0, 0, 0.2 * Math.sin(t * 3)); this.hero.visible = true; this.heroMat.color.set("#2a7ae0"); this.heroMat.emissive.setRGB(0, 0, 0);
     } else if (id === 20) {
-      const p = lone(t); this.hero.position.set(...p); this.hero.scale.setScalar(3.4); this.hero.rotation.set(0.1 * Math.sin(t * 1.3), 0, 0.12 * Math.sin(t * 1.7)); this.hero.visible = true; this.heroMat.color.set("#ff4a1a"); this.heroMat.emissive.setRGB(0.45, 0.1, 0.02);
+      const p = lone(t); this.hero.position.set(...p); this.hero.scale.setScalar(4.2); this.hero.rotation.set(0.1 * Math.sin(t * 1.3), 0, 0.12 * Math.sin(t * 1.7)); this.hero.visible = true; this.heroMat.color.set("#ff2a1a"); this.heroMat.emissive.setRGB(0.85, 0.08, 0.04);
     }
     // the release rope in shot 9: from the rigger's hands up to the net's corner; on the yank it whips and the far end falls slack
     this.rope.visible = id === 9;
     if (id === 9) {
       const y = clamp01((t - (T_LETGO2 - 0.05)) / 0.25), fall = clamp01((t - T_LETGO2 - 0.1) / 0.8);
-      const hand = new THREE.Vector3(ROPE[0] + 0.17 + 0.05 * y, 0.72 - 0.2 * y, ROPE[2] - 0.42 + 0.09 * y);
-      const top = new THREE.Vector3(NET.x1, NET.h - 6 * fall * fall, NET.z1);
-      const mid = hand.clone().lerp(top, 0.5); mid.y -= 0.35 * (1 - y) + 1.4 * fall; mid.x += 0.4 * Math.sin(y * Math.PI) ;
+      const hand = new THREE.Vector3(ROPE[0] + 0.17, 0.72, ROPE[2] - 0.42);
+      const top = new THREE.Vector3(NET.x1, NET.h - 1.2 * fall * fall, NET.z1);
+      const mid = hand.clone().lerp(top, 0.5); mid.y -= 0.2 * (1 - y) + 0.35 * fall; mid.x += 0.4 * Math.sin(y * Math.PI) ;
       this.rope.geometry.dispose();
       this.rope.geometry = new THREE.TubeGeometry(new THREE.CatmullRomCurve3([hand, mid, top]), 48, 0.04, 8, false);
     }

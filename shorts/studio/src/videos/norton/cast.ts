@@ -364,7 +364,7 @@ const decree = sheet(700, 900, "#f6efda", (p) => {
 const banknote = (p: Pen) => {
   p.poly([[6, 6], [994, 6], [994, 554], [6, 554]], "#efe8cc", 6);
   p.g.strokeStyle = "#3a6a4a"; p.g.lineWidth = 16; p.g.strokeRect(30, 30, 940, 500); p.g.lineWidth = 4; p.g.strokeRect(56, 56, 888, 448);
-  label(p, "THE IMPERIAL GOVERNMENT OF", 500, 120, 44, "#2a3a2a", "serif", 760); label(p, "NORTON I", 500, 200, 92, "#1e2a1e", "serif", 760);
+  label(p, "THE IMPERIAL GOVERNMENT OF", 500, 120, 44, "#2a3a2a", "serif", 640); label(p, "NORTON I", 500, 200, 92, "#1e2a1e", "serif", 760);
   label(p, "promises to pay the holder", 500, 280, 34, "#3a3a2a", "serif", 700);
   label(p, "FIFTY CENTS", 500, 360, 84, "#5a2a1e", "serif", 760); label(p, "in 1880, with interest at 5 per cent", 500, 430, 32, "#3a3a2a", "serif", 700);
   for (const [x, y] of [[110, 110], [890, 110], [110, 450], [890, 450]] as const) { p.ell(x, y, 46, 46, "#d8c890", 4); label(p, "50", x, y + 2, 44, "#3a6a4a", "serif", 80); }
@@ -535,14 +535,14 @@ const stage0 = (id: number, t: number, cam: CamInfo): Stage => {
     case 10: {
       // the Capitol shrugs it off: his decree tumbles away across the lawn in the wind
       const u = (t - 31.2) / 1.4;
-      card(out, "decreeFly", 700, 900, decree, Ca(-13.6 + 3.2 * u, 2.4 + 1.2 * Math.sin(u * 4), 64 - 2.5 * u), 0.5, 0.64, { rot: 0.6 + 3.2 * u });
+      card(out, "decreeFly", 700, 900, sheet(700, 900, "#f2ecdc", (p) => rules(p, 70, 630, 120, 14, 50)), Ca(-15.2 + 3.2 * u, 2.4 + 1.2 * Math.sin(u * 4), 64 - 2.5 * u), 0.5, 0.64, { rot: 0.6 + 3.2 * u });
       for (let k = 0; k < 4; k++) walker(90 + k, SENATOR, "sen", Ca(-6 + 3 * k, 2.0 - 0.4 * (k % 2), 17.4 + 0.6 * (k % 2)), 1, 0, "stern", 1.2, "stroll", { prop: "paper" });
       break;
     }
     case 11: {
       // San Francisco didn't: a gentleman bows low, a lady curtsies, a shopkeeper waves his broom as the Emperor passes
       walker(1, NORTON, "emp", walk11(t), 0, 1, ex<Expr>(t, [0, "proud"], [T_DIDNT, "grin"]), 1.5, "stroll", { prop: "cane" });
-      P({ i: 22, o: CIT(3), key: "c3", at: Ci(-7.95, SW, 20.4), fo: stand(ex<Expr>(t, [0, "smile"], [T_DIDNT - 0.3, "smile_closed"]), { prop: "cane", headTilt: t > T_DIDNT - 0.3 ? 0.26 : 0, tilt: t > T_DIDNT - 0.3 ? 0.08 : 0 }) });
+      P({ i: 22, o: CIT(3), key: "c3", at: Ci(-8.15, SW, 20.6), fo: stand(ex<Expr>(t, [0, "smile"], [T_DIDNT - 0.3, "smile_closed"]), { prop: "cane", headTilt: t > T_DIDNT - 0.3 ? 0.26 : 0, tilt: t > T_DIDNT - 0.3 ? 0.08 : 0 }) });
       P({ i: 23, o: CIT(4), key: "c4", at: Ci(-8.3, SW, 18.9), fo: stand(ex<Expr>(t, [0, "smile"], [T_DIDNT, "smile_closed"]), { prop: "basket", headTilt: t > T_DIDNT ? 0.2 : 0, lift: t > T_DIDNT ? -0.06 : 0 }) });
       P({ i: 24, o: { ...CLERK, jacket: "#f0e8d8", sash: "#f4f2ea" }, key: "shop", at: Ci(-8.1, SW, 15.4), fo: stand("grin", { prop: "brushUp", headTilt: 0.06 * Math.sin(t * 6) }) });
       break;
@@ -620,16 +620,16 @@ const stage0 = (id: number, t: number, cam: CamInfo): Stage => {
       void dx; void dz;
       const at = Ba(HILL_TOP[0] - 0.55, HILL_TOP[1], HILL_TOP[2] - 1.1);
       P({ i: 1, o: NORTON, key: "emp", at, fo: stand(ex<Expr>(t, [0, "proud"], [T_GOAT, "grin"]), { prop: "point", headTilt: -0.05 }) });
-      flyers(c0.x + 30, c0.y + 6, c0.z + 40, 4, 10);
+      flyers(c0.x + 30, c0.y + 17, c0.z + 40, 4, 10);
       break;
     }
     case 21: {
       // dusk rain on California Street: his last walk; he falls by the church and his plumed hat rolls on the cobbles
       const p0 = walk21(t), fallen = t > T_COLLAPSE - 0.05, fu = smooth((t - (T_COLLAPSE - 0.05)) / 0.35);
       if (!fallen) walker(1, NORTON, "emp", p0, 1, 0, "tired", 1.1, "stroll");
-      else { put(cam, out, t, { i: 1, o: { ...NORTON, hat: null }, key: "empF", at: [p0[0], 0.22 * fu, p0[2]], fo: { mode: "fall", expr: "sleep", blink: 1 }, roll: -1.48 * fu, blob: false }); blob(out, p0[0] + 0.9, 0, p0[2], 1.4); }
-      if (fallen) { const u = clamp01((t - T_COLLAPSE) / 0.9), hx = p0[0] + 0.5 + 1.35 * u, hy = lerp(1.9, 0.13, Math.min(1, u * 2.2)) + 0.25 * Math.sin(Math.min(1, u * 2.2) * Math.PI) * (1 - u);
-        card(out, "hatN", 460, 390, hatCard({ ...NORTON, hatI: 1 }), [hx, hy + 0.12, p0[2] + 0.5 + 0.6 * u], 1.14, 0.97, { rot: -3.5 * u * (1 - 0.3 * u) }); }
+      else { put(cam, out, t, { i: 1, o: { ...NORTON, hat: null }, key: "empF", at: [p0[0], 0.5 * fu, p0[2]], fo: { mode: "fall", expr: "sleep", blink: 1 }, roll: -1.48 * fu, blob: false }); blob(out, p0[0] + 0.9, 0, p0[2], 1.4); }
+      if (fallen) { const u = clamp01((t - T_COLLAPSE) / 0.9), hx = p0[0] + 0.5 + 1.25 * u, hy = lerp(1.9, 0.13, Math.min(1, u * 2.2)) + 0.25 * Math.sin(Math.min(1, u * 2.2) * Math.PI) * (1 - u);
+        card(out, "hatN", 460, 390, hatCard({ ...NORTON, hatI: 1 }), [hx, hy + 0.12, p0[2] + 0.5 + 0.3 * u], 1.0, 0.97, { rot: -3.5 * u * (1 - 0.3 * u) }); }
       if (t > T_DIED - 0.4) walker(130, CIT(7), "c7", Ci(lerp(9.5, 6.4, smooth((t - T_DIED + 0.4) / 0.9)), 0, 0.6), -1, 0, "shock", 2.2, "stroll");
       break;
     }

@@ -340,7 +340,7 @@ const dog = (k: number, c: string) => (p: Pen) => {
   for (const [x, a] of (k % 2 ? [[110, -0.9], [140, -0.6], [270, 0.9], [300, 0.6]] : [[120, 0.4], [150, 0.1], [260, -0.4], [290, -0.1]]) as [number, number][]) p.stroke([[x, 150 + up], [x + 70 * Math.sin(a), 230]], 18, c);
   p.ell(200, 140 + up, 120, 50, c, 8); p.stroke([[85, 130 + up], [40, 80 + up], [20, 70 + up]], 16, c);
   p.ell(320, 100 + up, 52, 42, c, 8); p.poly([[350, 90 + up], [395, 110 + up], [390, 130 + up], [350, 128 + up]], c, 7);
-  p.poly([[300, 66 + up], [318, 30 + up], [334, 70 + up]], "#4a2e1e", 6); p.ell(340, 92 + up, 7, 7, "#241726", 0); p.ell(392, 112 + up, 8, 7, "#241726", 0);
+  p.poly([[296, 64 + up], [322, 60 + up], [330, 96 + up], [318, 132 + up], [298, 126 + up], [290, 90 + up]], "#4a2e1e", 7); p.ell(340, 92 + up, 7, 7, "#241726", 0); p.ell(392, 112 + up, 8, 7, "#241726", 0);
   p.poly([[358, 128 + up], [392, 132 + up], [370, 150 + up]], "#c8323a", 5); p.stroke([[366, 124 + up], [384, 126 + up]], 4, "#f4f0e4");
 };
 const lines = (p: Pen) => { for (let i = 0; i < 4; i++) p.stroke([[20 + 20 * (i % 2), 30 + i * 46], [280 - 30 * (i % 2), 30 + i * 46]], 9, "#f4f0e4"); };
@@ -478,9 +478,9 @@ const stage0 = (id: number, t: number, cam: CamInfo): Stage => {
     case 9: {
       // the orchard: Carvajal reaches up, picks an apple, bites it ... it's rotten
       const reach = t >= T_ORCH - 0.4 && t < T_ATE, bite = t >= T_ATE, ill = t >= T_ROTTEN;
-      P({ i: 6, o: CARV, key: "carv", at: Rd(169.6, 0, 6.3), fo: { mode: "stand", expr: ex<Expr>(t, [0, "smile"], [T_ORCH, "grin"], [T_ATE, "smile_closed"], [T_ROTTEN, "shock"], [29.1, "pained"]), tilt: ill ? 0.08 * Math.sin(t * 7) : 0 }, grab: reach ? [Rd(169.25, 1.99, 6.25)] : bite ? [Rd(169.42, 1.44, 6.2)] : undefined });
-      if (reach) card(out, "apple", 120, 120, apple(false), Rd(169.25, 2.05, 6.25), 0.13, 0.13);
-      if (bite) card(out, `ap${ill}`, 120, 120, ill ? apple(true) : bitten, Rd(169.44, 1.5, 6.2), 0.13, 0.13);
+      P({ i: 6, o: CARV, key: "carv", at: Rd(169.6, 0, 6.3), fo: { mode: "stand", expr: ex<Expr>(t, [0, "smile"], [T_ORCH, "grin"], [T_ATE, "smile_closed"], [T_ROTTEN, "shock"], [29.1, "pained"]), tilt: ill ? 0.08 * Math.sin(t * 7) : 0 }, grab: reach ? [Rd(169.25, 1.99, 6.25)] : bite ? [Rd(169.36, 1.1, 6.2)] : undefined });
+      if (reach) card(out, "apple", 120, 120, apple(false), Rd(169.25, 2.14, 6.1), 0.22, 0.22);
+      if (bite) card(out, `ap${ill}`, 120, 120, ill ? apple(true) : bitten, Rd(169.36, 1.25, 6.05), 0.24, 0.24);
       if (ill) icon(`sk${fl(6) % 3}`, 300, 200, sick(fl(6) % 3), Rd(169.6, 2.15, 6.3), T_ROTTEN, 0.5, 0.33);
       break;
     }
@@ -499,7 +499,7 @@ const stage0 = (id: number, t: number, cam: CamInfo): Stage => {
       runner(7, LEN, "len", Rd(x, 0, 9.0), 1, 0, ex<Expr>(t, [0, "nervous"], [T_CHASED, "shock"]), 3.6);
       card(out, "ml", 300, 200, lines, Rd(x - 0.9, 1.1, 9.0), 0.5, 0.33);
       for (let k = 0; k < 2; k++) { const dx = x - 1.15 - 0.95 * k + 0.2 * Math.sin(t * 3 + k), bob = Math.abs(Math.sin(t * 9 + k)) * 0.15;
-        card(out, `dog${k}${fl(9) % 2}`, 400, 260, dog(fl(9) + k, k ? "#c89058" : "#8a5a38"), Rd(dx + 0.25, 0.42 + bob, 9.1 - 0.3 * k), -1.3, 0.85); }
+        card(out, `dog${k}${fl(9) % 2}`, 400, 260, dog(fl(9) + k, k ? "#c89058" : "#8a5a38"), Rd(dx + 0.25, 0.5 + bob, 8.3 - 0.3 * k), -1.3, 0.85); }
       for (let i = 0; i < 4; i++) dust(Rd(x - 1.5, 0.15, 9.0), i, 0.5, 0.8);
       break;
     }
@@ -509,8 +509,7 @@ const stage0 = (id: number, t: number, cam: CamInfo): Stage => {
       if (!done) runner(8, LORZ, "lorz", St(x, 0, 0.2), 1, 0, ex<Expr>(t, [0, "smile"], [T_CROSSED, "grin"]), 2.6);
       else P({ i: 8, o: LORZ, key: "lorz", at: St(x, 0, 0.2), fo: { mode: "dance", phase: 0.25, wave: 1, expr: "laugh" } });
       if (x < 0) card(out, "tape", 1000, 50, tape, St(0, 1.15, 0), 5.5, 0.06, { yaw: Math.PI / 2 });
-      else for (const s2 of [-1, 1]) card(out, `ht${fl(8) % 2}`, 500, 60, halfTape(fl(8) % 2 + (s2 > 0 ? 1 : 0)), St(0.4, 1.0 - 0.3 * smooth((t - 38.4) / 0.6), s2 * 1.7), 2.4, 0.3, { yaw: Math.PI / 2, rot: s2 * 0.2 });
-      if (done) card(out, `ct${fl(6) % 2}`, 500, 90, (p) => { const w = fl(6) % 2 ? 14 : -10; p.poly([[4, 40 + w], [120, 24], [380, 24], [496, 44 - w], [494, 74 - w], [380, 54], [120, 54], [6, 70 + w]], "#f8f4ec", 6); }, St(x - 0.16, 0.86, 0.02), 1.0, 0.18);
+      if (done) { const ph2 = fl(8) % 4; card(out, `ct${ph2}`, 1200, 220, (p) => { const E = (sd: number): [number, number][] => Array.from({ length: 9 }, (_, i): [number, number] => [600 + sd * (120 + i * 56), 70 + i * 9 + (4 + 2.6 * i) * Math.sin(i * 1.1 + ph2 * 1.57 + (sd > 0 ? 0 : 1))]); const M: [number, number][] = [...E(-1).reverse(), [540, 66], [600, 72], [660, 66], ...E(1)]; p.stroke(M, 42, INKC); p.stroke(M, 24, "#f8f4ec"); }, St(x - 0.16, 0.86, 0.02), 2.3, 0.42); }
       cheerFans((k) => St(-1.5 + 1.4 * k, 0, 3.8 + 0.25 * (k % 2)), 5, T_CROSSED);
       hats(St(0, 0, 5), T_CHEER, 10); confettiAt(St(0, 0, 0.5), T_CHEER, 40);
       break;
@@ -552,8 +551,8 @@ const stage0 = (id: number, t: number, cam: CamInfo): Stage => {
       const x = -4 + 1.9 * (t - 52);
       P({ i: 1, o: HICKS, key: "hicks", at: St(x, 0.12 + 0.04 * Math.sin(t * 6), 0.4), blob: false, fo: { mode: "fall", expr: "dazed", tilt: 0.05 * Math.sin(t * 3) } });
       blob(out, x, 0, 0.4, 1);
-      P({ i: 2, o: LUCAS, key: "lucas", at: St(x - 0.05, 0, 0.0), fo: { mode: "stroll", phase: walk(1.4), expr: "stern" } });
-      P({ i: 3, o: MCG, key: "mcg", at: St(x + 0.1, 0, 0.85), fo: { mode: "stroll", phase: walk(1.4), expr: ex<Expr>(t, [0, "nervous"], [T_CARRY, "grin"]) } });
+      P({ i: 2, o: LUCAS, key: "lucas", at: St(x - 0.75, 0, 0.35), fo: { mode: "stroll", phase: walk(1.4), expr: "stern" } });
+      P({ i: 3, o: MCG, key: "mcg", at: St(x + 0.78, 0, 0.5), fo: { mode: "stroll", phase: walk(1.4), expr: ex<Expr>(t, [0, "nervous"], [T_CARRY, "grin"]) } });
       for (const [px, pz, tf] of [[-1.6, 3.2, 52.9], [1.9, 3.3, 53.85]] as const) {
         P({ i: 50 + Math.round(px), o: FAN[2], key: "photog", at: St(px - 0.4, 0, pz - 0.3), fo: stand("smile") });
         card(out, "boxcam", 300, 500, boxCam, St(px, 0.75, pz), 0.5, 0.83);
@@ -588,7 +587,7 @@ const stage0 = (id: number, t: number, cam: CamInfo): Stage => {
     case 20: {
       // Boston, 1905: Lorz runs the whole way, past a driver offering a lift; he waves it off and grins
       const x = bostonX(t);
-      runner(8, LORZ, "lorz", Bo(x, 0, 0.2), -1, 0, ex<Expr>(t, [0, "stern"], [T_FOOT - 0.4, "proud"]), 2.6, { wave: t >= 64.6 && t < 65.6 ? 0.6 : undefined });
+      runner(8, LORZ, "lorz", Bo(x, 0, -0.55), -1, 0, ex<Expr>(t, [0, "stern"], [T_FOOT - 0.4, "proud"]), 2.6, t > 65.7 ? { gl: [-0.42, 1.85 + 0.06 * Math.sin(t * 9)], gr: [0.42, 1.85 - 0.06 * Math.sin(t * 9)], over: false } : { wave: t >= 64.6 && t < 65.6 ? 0.6 : undefined });
       const c = Bo(16.5, 0, -2.4);
       car(c[0], 0, c[2], -Math.PI / 2, "#2a3a5a");
       P({ i: 30, o: DRIVER, key: "drv", at: [c[0] - 0.05, 0.58, c[2] + 0.35], blob: false, fo: { mode: "sit", expr: "grin", prop: "point" } });
