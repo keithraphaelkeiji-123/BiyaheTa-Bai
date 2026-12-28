@@ -19,7 +19,7 @@ import { InkPass, noInkFallback } from "./ink";
 import { LensBlur, GrainEffect } from "./lensblur";
 import { GradeEffect, GRADES, GRADE_STRENGTH, gradeFor } from "./grade";
 import { Kit } from "./build";
-import { FLASH_AT, SHOTS, layersAt, dofAt, OUT_FRAMES, remapF, whipAmount } from "./story";
+import { FLASH_AT, SHOTS, layersAt, dofAt, OUT_FRAMES, remapF } from "./story";
 import CAPS from "./captions.json";
 
 export const ISLAND_FRAMES = OUT_FRAMES;
@@ -51,7 +51,7 @@ const Inner: React.FC<{ id: number; kit: Kit; f: number }> = ({ id, kit, f }) =>
   const target = useMemo(() => new THREE.Vector3(), []);
   const on = useMemo(toggles, []);
   const fx = useMemo(() => ({
-    ink: new InkPass(scene, camera as THREE.PerspectiveCamera),
+    ink: new InkPass(scene, camera as THREE.PerspectiveCamera, { color: "#1e1226", widthNear: 4.2, widthFar: 2.6, creaseScale: 0.6, grow: 1 }),
     lens: new LensBlur({ maxCoC: 24, nearScale: 1.2 }),
     bloom: makeBloom(),
     tone: new ToneMappingEffect({ mode: ToneMappingMode.NEUTRAL }),
@@ -106,7 +106,7 @@ const ShotView: React.FC<{ id: number; kit: Kit; alpha: number; f: number; k: st
 /** word-by-word captions: one (sometimes two) words, small bold white with a thick black outline, centred at 70 % height */
 const Captions: React.FC<{ f: number }> = ({ f }) => {
   const t = f / 30;
-  const c = (CAPS as { t: string; a: number; b: number }[]).find((x) => t >= x.a - 0.09 && t < x.b + 0.08);
+  const c = (CAPS as { t: string; a: number; b: number }[]).filter((x) => t >= x.a - 0.09 && t < x.b + 0.08).pop();
   if (!c) return null;
   return (
     <div style={{ position: "absolute", left: 0, right: 0, top: "70%", transform: "translateY(-50%)", textAlign: "center",
@@ -122,7 +122,7 @@ export const IslandShort: React.FC = () => {
   const flash = f >= FLASH_AT && f < FLASH_AT + 4 ? [1, 0.75, 0.45, 0.2][Math.floor(f - FLASH_AT)] : 0;
   return (
     <AbsoluteFill style={{ background: "#10162a" }}>
-      <AbsoluteFill style={{ filter: whipAmount(f) > 0.05 ? `blur(${(14 * whipAmount(f)).toFixed(1)}px)` : undefined }}>
+      <AbsoluteFill>
         {layersAt(f).map((l, i) => <ShotView key={i ? "over" : "base"} k={i ? "over" : "base"} id={l.id} kit={kit} alpha={l.alpha} f={f} />)}
         {flash > 0 && <AbsoluteFill style={{ background: "#ffffff", opacity: flash }} />}
       </AbsoluteFill>

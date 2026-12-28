@@ -176,7 +176,7 @@ export class World {
     const wk = s.light === "day" ? 1.05 : moon ? 0.62 : 0.5; for (const m of this.refs.wins) m.emissiveIntensity = wk;
     if (nightOut) {
       // the work lights: warm key on the square, cool night shadows
-      TONE.uLitCol.value.set(0.62, 0.6, 0.78); TONE.uShadeCol.value.set(0.11, 0.12, 0.24); TONE.uShadeLift.value.set(0.02, 0.03, 0.06); CHAR.uCharTint.value.set(1.22, 1.08, 0.92);
+      TONE.uLitCol.value.set(0.86, 0.84, 1.02); TONE.uShadeCol.value.set(0.24, 0.25, 0.44); TONE.uShadeLift.value.set(0.03, 0.04, 0.08); CHAR.uCharTint.value.set(1.22, 1.08, 0.92);
       this.fog.near = 60; this.fog.far = 800; TONE.uSat.value = 0.72;
     }
     if (storm > 0) {
@@ -188,6 +188,9 @@ export class World {
     }
     if (s.fog) { this.fog.near = s.fog[0]; this.fog.far = s.fog[1]; }
     scene.fog = this.fog; scene.background = null;
+    // toon light: flat tones from one side, people always bright
+    TONE.uFlat.value = 1; TONE.uBounce.value.set(0, 0, 0); CHAR.uGrad.value = 0; CHAR.uBodyGrad.value = 0; CHAR.uCharShade.value = 1; CHAR.uSideTint.value.set(1, 1, 1); CHAR.uCharTint.value.lerp(new THREE.Vector3(1, 1, 1), nightOut ? 0.55 : 0.8); CARD_K.uGain.value = nightOut ? 1.0 : 1.08;
+    if (s.light === "day" && !inside && !storm) { TONE.uLitCol.value.set(1.16, 1.13, 1.08); TONE.uShadeCol.value.set(0.34, 0.33, 0.47); TONE.uShadeLift.value.set(0.04, 0.045, 0.1); } else if (inside && (s.light === "day" || s.light === "lamp") && !(s as { pit?: boolean }).pit) { TONE.uLitCol.value.set(1.13, 1.02, 0.9); TONE.uShadeCol.value.set(0.84, 0.72, 0.7); TONE.uShadeLift.value.set(0.05, 0.04, 0.04); }
     const dm = this.disc.material as THREE.SpriteMaterial;
     this.disc.visible = s.light === "golden" && !inside && storm < 0.5;
     if (this.disc.visible) {
@@ -218,7 +221,7 @@ export class World {
     const st = stage(id, t, { pos: cam.position, right, sun: sunDir });
     this.placeCars(st.cars);
     this.frustum.setFromProjectionMatrix(this.m4.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse));
-    let ai = 0;
+    const vd = cam.getWorldDirection(V(0, 0, 0)), yawAll = Math.atan2(-vd.x, -vd.z); let ai = 0;
     const used: Actor[] = [];
     for (const p of st.places) {
       const sc2 = p.scale ?? 1;
@@ -227,9 +230,9 @@ export class World {
       const [w, hgt, kk] = p.size ?? [300, 500, 0.5];
       a.r = this.pool.req(p.key, w, hgt, kk, p.draw);
       a.mesh.visible = true; a.mesh.position.set(p.x, p.y, p.z);
-      a.mesh.rotation.set(0, p.yaw ?? Math.atan2(cam.position.x - p.x, cam.position.z - p.z), p.roll ?? 0);
+      a.mesh.rotation.set(0, p.yaw ?? yawAll, p.roll ?? 0);
       a.mesh.scale.set(p.mirror ? -sc2 : sc2, sc2, sc2);
-      a.mesh.castShadow = L.actorShadow;
+      a.mesh.castShadow = true;
       used.push(a);
     }
     for (let i = ai; i < this.actors.length; i++) this.actors[i].mesh.visible = false;
@@ -239,7 +242,7 @@ export class World {
       if (!this.frustum.intersectsSphere(this.sph.set(this.v.set(p.x, p.y, p.z), Math.max(Math.abs(p.w), p.h)))) continue;
       const e2 = this.fx(fi++);
       e2.r = this.pool.req(p.key, p.cw, p.ch, 1, p.draw);
-      e2.use(!!p.soft); e2.mesh.visible = true; e2.mesh.position.set(p.x, p.y, p.z);
+      e2.use(!!p.soft); e2.mesh.castShadow = !p.soft && !p.flat && p.w > 0.2 && p.z > cam.position.z - 40; e2.mesh.visible = true; e2.mesh.position.set(p.x, p.y, p.z);
       if (p.flat) e2.mesh.rotation.set(-Math.PI / 2, 0, p.rot ?? 0);
       else if (p.yaw !== undefined) e2.mesh.rotation.set(0, p.yaw, p.rot ?? 0);
       else { e2.mesh.quaternion.copy(cam.quaternion); e2.mesh.rotateZ(p.rot ?? 0); }
