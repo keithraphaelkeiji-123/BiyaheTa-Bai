@@ -14,6 +14,7 @@ import { T_TINY, MOON_CITY, moonX, yale9,
 } from "./story";
 import { NOINK } from "./ink";
 import { trousers, BODY as KBODY, puffDraw, staged, swap } from "../../restyle/kit";
+import * as TT from "./story";
 import { PROP_DRAW, drawTwoHand } from "./toon";
 import { cardShade, blobMaterial, CARD_K } from "./cardshade";
 

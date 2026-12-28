@@ -9,6 +9,7 @@ import * as ST from "./story";
 import { FPS, SHOTS, V3, clamp01, smooth, lerp, h, HALL, NORTH, STRIP, TOWN_Z, marchX, paintK } from "./story";
 import { NOINK } from "./ink";
 import { trousers, BODY as KBODY, puffDraw, staged, swap } from "../../restyle/kit";
+import * as TT from "./story";
 import { PROP_DRAW, drawTwoHand } from "./toon";
 import { cardShade, blobMaterial, CARD_K } from "./cardshade";
 

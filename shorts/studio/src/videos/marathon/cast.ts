@@ -9,6 +9,7 @@ import * as ST from "./story";
 import { FPS, SHOTS, V3, clamp01, smooth, lerp, Rd, St, Of, Bo, hicksX, packX, lenX, carX, bostonX, T_RAT, T_WIN, T_DUSTY, T_CARS, T_DEHY, T_ONE, T_32, T_ORCH, T_ATE, T_ROTTEN, T_NAP, T_STILL, T_CHASED, T_DOGS, T_CROSSED, T_CHEER, T_RIDDEN, T_GOLD, T_HICKS, T_STRYCH, T_EGG, T_BRANDY, T_GOING, T_CARRY, T_HOW, T_LOOP, T_NOTHING, T_NOBODY, T_NEVER, T_FOOT } from "./story";
 import { NOINK } from "./ink";
 import { trousers, BODY as KBODY, puffDraw, staged, swap } from "../../restyle/kit";
+import * as TT from "./story";
 import { PROP_DRAW, drawTwoHand } from "./toon";
 import { cardShade, blobMaterial, CARD_K } from "./cardshade";
 
@@ -389,7 +390,7 @@ const stage0 = (id: number, t: number, cam: CamInfo): Stage => {
   /** someone running along (dx, dz) at `at`: a side card when seen from the side, a front card running at us otherwise */
   const runner = (i: number, o: Outfit, key: string, at: V3, dx: number, dz: number, expr: Expr, rate = 2.8, extra: Partial<FrontOpts> = {}) => {
     const [x, y, z] = at, v = viewOf(cam, x, z, dx, dz);
-    if (v.side) out.places.push(person(cam, { i, o, okey: key }, x, y, z, { side: true, mirror: v.mirror }, fo, { mode: "march", phase: q(((t * rate + hh(i, 3)) % 1), 24), stride: 1.5 * v.fs, expr, blink: lidAt(t, i) }, 1));
+    if (v.side) out.places.push(person(cam, { i, o, okey: key }, x, y, z, { side: true, mirror: v.mirror }, {}, { mode: "march", phase: q(((t * rate + hh(i, 3)) % 1), 24), stride: 1.5 * v.fs, expr, blink: lidAt(t, i) }, 1));
     else P({ i, o, key, at, fo: { mode: "march", phase: q(((t * rate + hh(i, 3)) % 1), 24), lift: 90, expr, ...extra }, blob: false });
     blob(out, x, 0, z, 1);
   };

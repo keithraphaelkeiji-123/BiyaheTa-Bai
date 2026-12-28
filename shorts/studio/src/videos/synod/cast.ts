@@ -9,6 +9,7 @@ import * as ST from "./story";
 import { FPS, SHOTS, V3, clamp01, smooth, lerp, h, HALL, NORTH, CELL, TOMB, GRAVE, fallY, T_LOST, T_DEAD, T_HATED, T_DUG, T_ROBES, T_SHOUT, T_PERJ, T_BREAK, T_TALK, T_DEACON, T_ANSW, T_HELP, T_GUILTY, T_WIPED, T_CUT, T_THROWN, T_HORR, T_ROSE, T_PRISON, T_STRANG, T_DAMN, T_ERASE, T_CLEARED, T_BANNED, T_SAYING } from "./story";
 import { NOINK } from "./ink";
 import { BODY as KBODY, puffDraw, staged, swap } from "../../restyle/kit";
+import * as TT from "./story";
 import { PROP_DRAW, drawTwoHand } from "./toon";
 import { cardShade, blobMaterial, CARD_K } from "./cardshade";
 

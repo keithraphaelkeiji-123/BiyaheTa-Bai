@@ -14,6 +14,7 @@ import {
 import { LIGHTS } from "./lights";
 import { NOINK } from "./ink";
 import { modern, BODY as KBODY, puffDraw, staged, swap } from "../../restyle/kit";
+import * as TT from "./story";
 import { PROP_DRAW, drawTwoHand } from "./toon";
 import { cardShade, blobMaterial, CARD_K } from "./cardshade";
 

@@ -9,6 +9,7 @@ import * as ST from "./story";
 import { FPS, SHOTS, V3, clamp01, smooth, lerp, Lb, Mi, Se, Co, Rm, Of, T_PIG, T_IDEA, T_BIRD, T_PECK, T_GRAIN, T_LAB, T_PECKED, T_TURNED, T_DIS, T_OUT, T_WORKED, T_NOISE, T_DROPS, T_PERF, T_SERIOUS, T_CANCEL, T_GIGGLE, T_FUNNY, T_WORKS, T_CANCEL2, T_ELEC, T_CAUGHT, T_MISSED, T_EITHER } from "./story";
 import { NOINK } from "./ink";
 import { modern, BODY as KBODY, puffDraw, staged, swap } from "../../restyle/kit";
+import * as TT from "./story";
 import { PROP_DRAW, drawTwoHand } from "./toon";
 import { cardShade, blobMaterial, CARD_K } from "./cardshade";
 

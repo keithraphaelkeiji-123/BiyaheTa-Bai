@@ -369,7 +369,7 @@ const stage0 = (id: number, t: number, cam: CamInfo): Stage => {
   /** the giant on its back, head toward +x, centred on c (c[1] = the floor under it) */
   const lying = (c: V3, paint = GYP, sink = 0) => veh("giant", paint, [c[0] - 1.52, c[1] + 0.27 - sink, c[2]], -Math.PI / 2, { pitch: -Math.PI / 2 });
   /** someone walking along (dx, dz): a side card when seen from the side, a front card otherwise */
-  const walker = (i: number, o: Outfit, key: string, at: V3, dx: number, dz: number, expr: Expr, rate = 1.6, mode: "march" | "stroll" = "stroll") => {
+  const walker = (i: number, o: Outfit, key: string, at: V3, dx: number, dz: number, expr: Expr, rate = 1.6, mode: "march" | "stroll" = "stroll", fo: Partial<FrontOpts> = {}) => {
     const [x, y, z] = at, v = viewOf(cam, x, z, dx, dz);
     if (v.side) out.places.push(person(cam, { i, o, okey: key }, x, y, z, { side: true, mirror: v.mirror }, fo, { mode: "march", phase: q(((t * rate + hh(i, 3)) % 1), 24), stride: v.fs * 0.7, expr, blink: lidAt(t, i) }, 1));
     else P({ i, o, key, at, fo: { mode, phase: q(((t * rate + hh(i, 3)) % 1), 24), expr }, blob: false });

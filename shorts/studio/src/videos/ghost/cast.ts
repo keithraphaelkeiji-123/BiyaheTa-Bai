@@ -9,6 +9,7 @@ import * as ST from "./story";
 import { FPS, SHOTS, V3, clamp01, smooth, lerp, Fd, Cp, Cf, Rh, Of, Hl, tankX, tankY, T_TANK, T_CARRY, T_RUBBER, T_ARTISTS, T_INFL, T_TANKS, T_TRUCKS, T_CANNONS, T_BLAST, T_FIFTEEN, T_RADIO, T_PAINT, T_MARK, T_RUMOR, T_CAFES, T_FLY, T_AMER, T_STRONG, T_RUB, T_NOISE, T_FRADIO, T_GERM, T_WRONG, T_REAL, T_CROSS, T_CONF, T_BIAS, T_EXPECT, T_SECRET, T_FIFTY, T_2024, T_GOLD, T_REALONE, T_NOT, T_NOTRUB } from "./story";
 import { NOINK } from "./ink";
 import { modern, BODY as KBODY, puffDraw, staged, swap } from "../../restyle/kit";
+import * as TT from "./story";
 import { PROP_DRAW, drawTwoHand } from "./toon";
 import { cardShade, blobMaterial, CARD_K } from "./cardshade";
 
@@ -331,7 +332,7 @@ const stage0 = (id: number, t: number, cam: CamInfo): Stage => {
   const walk = (ph = 1.6) => q((t * ph) % 1, 30);
   const veh = (kind: Kind, color: string, at: V3, yaw = 0, extra: Partial<CarPlace> = {}) => out.cars.push({ kind, color, x: at[0], y: at[1], z: at[2], yaw, ...extra });
   /** someone walking along (dx, dz): a side card when seen from the side, a front card otherwise */
-  const walker = (i: number, o: Outfit, key: string, at: V3, dx: number, dz: number, expr: Expr, rate = 1.6, mode: "march" | "stroll" = "march") => {
+  const walker = (i: number, o: Outfit, key: string, at: V3, dx: number, dz: number, expr: Expr, rate = 1.6, mode: "march" | "stroll" = "march", fo: Partial<FrontOpts> = {}) => {
     const [x, y, z] = at, v = viewOf(cam, x, z, dx, dz);
     if (v.side) out.places.push(person(cam, { i, o, okey: key }, x, y, z, { side: true, mirror: v.mirror }, fo, { mode: "march", phase: q(((t * rate + hh(i, 3)) % 1), 24), stride: v.fs, expr, blink: lidAt(t, i) }, 1));
     else P({ i, o, key, at, fo: { mode, phase: q(((t * rate + hh(i, 3)) % 1), 24), expr }, blob: false });

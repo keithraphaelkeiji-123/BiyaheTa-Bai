@@ -80,7 +80,7 @@ export const staged = <S>(stage: (id: number, t: number, cam: Any) => S, v: Vid)
   // indoors no sun gets through the roof: every foot shadow gets a flat body shadow beside it, all to the same side
   if (INSIDE.includes((v.SHOTS[id - 1] as Any).set)) { const rx = cam.right.x, rz = cam.right.z, dx = rx * 0.92 + rz * 0.38, dz = rz * 0.92 - rx * 0.38; for (const q of [...st.fx]) if (String(q.key).startsWith("blob|contact")) { const h = 2.5 * q.w, l = h * 0.37; st.fx.push({ key: "blob|flat", cw: 128, ch: 256, draw: flatShadow, x: q.x + dx * l, y: q.y + 0.004, z: q.z + dz * l, w: 1.15 * q.w, h, flat: true, rot: Math.atan2(-dx, -dz) }); } } return st as S; }; };
 let GRIPS: Any[] = [];
-const INSIDE = ["rooms", "hall"], flatShadow = (p: Any) => { const g = p.g; g.fillStyle = "#ffffff"; g.fillRect(0, 0, 128, 256); g.fillStyle = "#a08a9c"; g.beginPath(); g.ellipse(64, 60, 40, 42, 0, 0, 7); g.fill(); g.beginPath(); g.ellipse(64, 148, 42, 62, 0, 0, 7); g.fill(); g.fillRect(36, 180, 22, 66); g.fillRect(70, 180, 22, 66); };
+const INSIDE = ["rooms", "hall", "lab", "office", "room", "court", "shop", "museum", "gallery", "cafe", "throne", "police", "firehouse", "stable", "palace"], flatShadow = (p: Any) => { const g = p.g; g.fillStyle = "#ffffff"; g.fillRect(0, 0, 128, 256); g.fillStyle = "#a08a9c"; g.beginPath(); g.ellipse(64, 60, 40, 42, 0, 0, 7); g.fill(); g.beginPath(); g.ellipse(64, 148, 42, 62, 0, 0, 7); g.fill(); g.fillRect(36, 180, 22, 66); g.fillRect(70, 180, 22, 66); };
 
 const glance = (i: number, f: number): P2 => { const k = Math.floor(f / 38 + hh(i, 31)), h = hh(i * 7 + k, 32); return h < 0.3 ? [0, 0] : [(hh(i + k, 33) - 0.5) * 1.5, (hh(i + k, 34) - 0.6) * 0.7]; };
 const STEPS = [0.2, 0.3, 0.45, 0.7, 1, 1.4, 2, 2.6];

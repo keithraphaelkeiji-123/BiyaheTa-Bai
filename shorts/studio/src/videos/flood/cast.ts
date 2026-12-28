@@ -11,6 +11,7 @@ import { FPS, SHOTS, V3, clamp01, smooth, lerp, TANK, TANK_R, LADDER, LAB, COURT
 import { LIGHTS } from "./lights";
 import { NOINK } from "./ink";
 import { trousers, BODY as KBODY, puffDraw, staged, swap } from "../../restyle/kit";
+import * as TT from "./story";
 import { PROP_DRAW, drawTwoHand } from "./toon";
 import { cardShade, blobMaterial, CARD_K } from "./cardshade";
 

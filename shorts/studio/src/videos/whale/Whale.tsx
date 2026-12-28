@@ -105,7 +105,7 @@ const ShotView: React.FC<{ id: number; kit: Kit; alpha: number; f: number; k: st
 /** word-by-word captions: one (sometimes two) words, small bold white with a thick black outline, centred at 70 % height */
 const Captions: React.FC<{ f: number }> = ({ f }) => {
   const t = f / 30;
-  const c = (CAPS as { t: string; a: number; b: number }[]).find((x) => t >= x.a - 0.03 && t < x.b + 0.12);
+  const c = (CAPS as { t: string; a: number; b: number }[]).filter((x) => t >= x.a - 0.09 && t < x.b + 0.08).pop();
   if (!c) return null;
   return (
     <div style={{ position: "absolute", left: 0, right: 0, top: "70%", transform: "translateY(-50%)", textAlign: "center",

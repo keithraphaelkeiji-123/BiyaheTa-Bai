@@ -9,6 +9,7 @@ import * as ST from "./story";
 import { FPS, SHOTS, V3, clamp01, smooth, lerp, h, OFFICE, LAB, YARD, Dz, T_TASTE, T_CLEAR, T_CHUNKS, T_SNOW, T_INCHES, T_ATE, T_MUTTON, T_VENISON, T_ALGAE, T_RAINING, T_LUNG, T_MUSCLE, T_CART, T_VULTURES, T_THREAT, T_THROW, T_AWAY, T_RAINMEAT, T_JAR, T_LUNCH } from "./story";
 import { NOINK } from "./ink";
 import { trousers, BODY as KBODY, puffDraw, staged, swap } from "../../restyle/kit";
+import * as TT from "./story";
 import { PROP_DRAW, drawTwoHand } from "./toon";
 import { cardShade, blobMaterial, CARD_K } from "./cardshade";
 
