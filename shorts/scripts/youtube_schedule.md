@@ -54,6 +54,7 @@
 34. painless/The_Dentist_Who_Changed_His_Name_to_Painless.mp4: goes on Jan 7 2027 (checked and looked through Dec 27 2026) (Buffer asset 6b308279a681f851eb62df0b)
 35. booth/The_Man_Who_Kissed_a_Chair.mp4: goes on Jan 8 2027 (new, 1440x2560; checked and looked through Dec 27 2026) (Buffer asset 6b309ea1a681f851eb62fcff)
 36. merlin/The_Man_Who_Skated_Into_a_Mirror.mp4: next free night is Jan 9 2027 (new, 1440x2560; checked and looked through Dec 28 2026)
+37. subway/The_Subway_Hidden_Under_Broadway.mp4: next free night is Jan 10 2027 (new, 1440x2560; checked and looked through Dec 28 2026; no Buffer post yet)
 
 Notes (Dec 25 2026): the user stopped the remakes ("thats the last one, all we need is to keep uploading every day"). Numbers 1-16 are clean or already
 fixed. Numbers 17-28 are still the ORIGINAL versions with the small glitches listed in bugfix_list.md: look at each one closely before scheduling.
