@@ -30,3 +30,5 @@ shorts/painless/audio/mix.wav
 shorts/painless/voice/*.wav
 shorts/booth/audio/mix.wav
 shorts/booth/voice/*.wav
+shorts/*/audio/mix.wav
+shorts/*/voice/voice48.wav

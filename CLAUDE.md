@@ -62,6 +62,7 @@
   a delivery, and carry on after a limit resets, until the user says stop. Crash at Crush stays parked.
   PAUSED AGAIN (user, Dec 27 2026: "Thats the last one", said while the first vacuum cleaner was being built and Painless Parker was rendering): finish and deliver those two, then start
   nothing new until the user asks. The nightly 10 pm posts go on.
+  Dec 28 2026: "Try making 1 video": The Man Who Skated Into a Mirror (Joseph Merlin) was that one. Still paused: start nothing new until the user asks.
 - VISUAL STANDARD for every new short (user's request; keep the same look: flat 2D cartoon cards with ink outlines
   in the painted toon world, same character design, never full 3D characters, no clutter, clarity before effects):
   - Animation: nobody stands still for long; characters act out the narration (walk, point, march, react, use props),
@@ -312,6 +313,15 @@
      - The last picture needs a full second or more for its gag (he lifts his hat).
      - A raised index finger must sit at the EDGE of the fist with no thumb stub beside it, or it looks like a middle finger. Zoom in on every pointing hand.
      - Look at hands at full size BEFORE the full render: this one cost a second render.
+  41. FROM MERLIN'S SKATES (Dec 28 2026; copy shorts/studio/src/videos/merlin):
+     - A thing the story hangs on (the two handles) gets its own close-up of it WORKING, with the hand on it, and stays visible above the fist in every
+       later shot: `knob()` draws it in front of the sleeve; `on: [left, right]` in guy() locks a hand to a point of the world, whatever the camera does.
+     - Music the character plays is the film's music: it stops the moment he does. Whatever he holds never vanishes between two frames: he keeps it,
+       throws it or breaks it.
+     - A last gag needs 40 frames or more after the hit: the crack goes over the hat, not the eyes, no burst in front of the face, then he looks at us.
+     - Max's drawing is 600 units wide: a tool that reaches further is cut off, so draw it as its own card. Hats need 0.3 m of air beside a face.
+     - Lamps and pillars throw no shadow on a ballroom floor (it reads as a stain). Raise everybody by the height of a path that lies over the grass.
+     - `POSE` in fans() gives the crowd six ways to gasp and four to cheer, each person going from one to the next on their own clock.
 - YOUTUBE POSTING (user, Dec 24 2026): post only as YouTube SHORTS, never as a regular video (Buffer: youtube.type "short"). After posting,
   check that youtube.com/shorts/<id> opens without redirecting. DAILY POST (user, Dec 25 2026): post 1 Short EVERY DAY
   at 10:00 pm PHILIPPINE TIME (ALWAYS Philippine time, UTC+8, write dueAt as T22:00:00+08:00; Buffer's own account time zone says Seoul,
@@ -320,7 +330,7 @@
 - Never repeat a topic. Done already: the Emu War and the Great Hanoi Rat Hunt (the user made them themselves), plus every title on the
   shelf (The Lake That Went Down the Drain, Strong, The Sweetest Disaster, Twice, Miss Unsinkable, The Bridge That
   Fell for a Song, The Dancing Plague, The Great Stink, Tarrare's Spy Mission, The Pig War, the Boston horse flu fire, the
-  Great Moon Hoax, Mike the Headless Chicken, the War of the Bucket, Dagen H, Acoustic Kitty, The Toledo War, Togo, Robert Smalls, the parachuting beavers, the warship disguised as an island, the Eggnog Riot, the Stone of Destiny Christmas heist, the Giant Penguin of Florida, the Berners Street hoax, Andrew Jackson's giant White House cheese, the Great Michigan Pizza Funeral, the Vasa warship, the bat bomb, the Great Stork Derby, the Gävle goat, the Erfurt latrine disaster, the Raising of Chicago, the Straw Hat Riot, the ice aircraft carrier (Project Habakkuk), the rainmaker of San Diego (Charles Hatfield), the bank mailed brick by brick (Vernal, Utah), the Mechanical Turk chess robot, "Wrong Way" Corrigan, the Bronx bus driver who drove to Florida (William Cimillo), Elisha Otis having his elevator rope cut, George Cayley's coachman launched in a glider, Casimir Zeglen's silk bulletproof vest, the snail telegraph (Jacques Benoit), the dentist Painless Parker, Hubert Cecil Booth's vacuum cleaner). Check
+  Great Moon Hoax, Mike the Headless Chicken, the War of the Bucket, Dagen H, Acoustic Kitty, The Toledo War, Togo, Robert Smalls, the parachuting beavers, the warship disguised as an island, the Eggnog Riot, the Stone of Destiny Christmas heist, the Giant Penguin of Florida, the Berners Street hoax, Andrew Jackson's giant White House cheese, the Great Michigan Pizza Funeral, the Vasa warship, the bat bomb, the Great Stork Derby, the Gävle goat, the Erfurt latrine disaster, the Raising of Chicago, the Straw Hat Riot, the ice aircraft carrier (Project Habakkuk), the rainmaker of San Diego (Charles Hatfield), the bank mailed brick by brick (Vernal, Utah), the Mechanical Turk chess robot, "Wrong Way" Corrigan, the Bronx bus driver who drove to Florida (William Cimillo), Elisha Otis having his elevator rope cut, George Cayley's coachman launched in a glider, Casimir Zeglen's silk bulletproof vest, the snail telegraph (Jacques Benoit), the dentist Painless Parker, Hubert Cecil Booth's vacuum cleaner, Joseph Merlin's roller skates and the Merlin chair). Check
   shorts/shorts_shelf.html too.
 
 ## When the user sends a historical YouTube Shorts script (their own process, follow exactly)
