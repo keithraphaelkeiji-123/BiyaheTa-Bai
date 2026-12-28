@@ -21,6 +21,8 @@
 | sfx | London | 20.43 s |
 | sfx | the bells of St Paul's | 20.73-21.67 s |
 | sfx | the loose sole slaps | 22.40-23.03 s |
+| sfx | a loaf, right under his nose | 24.60 s |
+| sfx | no, thank you | 24.97 s |
 | sfx | a rock | 26.20 s |
 | sfx | the apple drops | 26.53 s |
 | sfx | tock, tock: he tests a stone | 26.97-27.13 s |
@@ -45,6 +47,7 @@
 | sfx | tap, tap | 44.37 s |
 | sfx | the house goes up in three | 44.53-45.07 s |
 | sfx | giant steps | 45.87-48.00 s |
+| sfx | crumbs fall on his hat: something is up there | 45.93-46.43 s |
 | sfx | the house creaks on his head | 46.13-47.73 s |
 | sfx | granny waters the flowers, and him | 47.13-47.87 s |
 | sfx | a robin lands | 48.50 s |
@@ -66,7 +69,7 @@
 | sfx | THE GUST | 62.27-64.50 s |
 | sfx | off come the hats | 62.57-62.80 s |
 | sfx | granny holds on | 63.03 s |
-| sfx | up goes Ann | 63.03 s |
+| sfx | up goes Ann | 63.10 s |
 | sfx | a sheep flies past | 63.80 s |
 | sfx | the wig lands on the goose | 63.30 s |
-| sfx | the smallest hat lands on the robin | 63.63 s |
+| sfx | the smallest hat lands on the robin | 63.87 s |
