@@ -69,7 +69,7 @@
 | sfx | THE GUST | 62.27-64.50 s |
 | sfx | off come the hats | 62.57-62.80 s |
 | sfx | granny holds on | 63.03 s |
-| sfx | up goes Ann | 63.03 s |
+| sfx | up goes Ann | 63.10 s |
 | sfx | a sheep flies past | 63.80 s |
 | sfx | the wig lands on the goose | 63.30 s |
 | sfx | the smallest hat lands on the robin | 63.87 s |
