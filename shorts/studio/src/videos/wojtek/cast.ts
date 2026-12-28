@@ -417,7 +417,7 @@ const stage0 = (id: number, t: number, cam: CamInfo): Stage => {
       veh("loco", "", Ca(x, 0.25, 0), 0);
       for (let k = 0; k < 4; k++) veh(k < 2 ? "carriage" : "wagon", ["#5a3a2a", "#4a5a3a", "#6a4a32", "#5a4a3a"][k], Ca(x - 10.6 - 13.6 * k, 0.25, 0), 0);
       smoke("loco", Ca(x + 4.9, 4.7, 0), 7, 2.2, 2.6, 5, -6, 1.5, "240,238,232", 0.9);
-      P({ i: 70, o: BOYO, key: "boy", at: BOY, fo: stand("neutral", { prop: "hug", headTilt: 0.05 * Math.sin(t * 2) }) });
+      P({ i: 70, o: BOYO, key: "boy", at: BOY, fo: stand("neutral", { gl: [-0.17, 0.7], gr: [0.17, 0.66], headTilt: 0.05 * Math.sin(t * 2) }) });
       bear(2, "cub", TT.add(BOY, 0, 0.6, 0.2), { pose: "sit", face: "calm", cub: true }, 0.3, false);
       P({ i: 71, o: LOCAL(0), key: "l0", at: Ca(1.5, PL, -8.6), fo: stand("neutral", { prop: "cane" }) });
       P({ i: 72, o: LOCAL(1), key: "l1", at: Ca(3.0, PL, -8.3), fo: stand("smile", { prop: "basket" }) });
@@ -436,7 +436,7 @@ const stage0 = (id: number, t: number, cam: CamInfo): Stage => {
     }
     case 6: {
       // the boy holds the orphaned cub; the soldier comes over; push in on the cub as it peeks up
-      P({ i: 70, o: BOYO, key: "boy", at: BOY, fo: stand(ex<Expr>(t, [0, "neutral"], [T_HOLDING, "smile"]), { prop: "hug", headTilt: 0.05 * Math.sin(t * 2) }) });
+      P({ i: 70, o: BOYO, key: "boy", at: BOY, fo: stand(ex<Expr>(t, [0, "neutral"], [T_HOLDING, "smile"]), { gl: [-0.17, 0.7], gr: [0.17, 0.66], headTilt: 0.05 * Math.sin(t * 2) }) });
       bear(2, "cub", TT.add(BOY, 0, 0.6, 0.2), { pose: "sit", face: ex<string>(t, [0, "sad"], [T_ORPHAN, "curious"]) as BearOpts["face"], cub: true, look: t > T_ORPHAN ? 0.6 : 0, tilt: t > T_ORPHAN ? 0.12 : 0 }, 0.3, false);
       walker(1, PIOTR42, "p42", Ca(lerp(-2.8, -4.4, smooth((t - 13.3) / 1.4)), PL, -5.6), -1, 0, ex<Expr>(t, [0, "tired"], [T_BOY + 0.6, "soft"]), 1.1);
       P({ i: 81, o: WORN(1), key: "wn1", at: Ca(-8.4, PL, -7.2), fo: stand("tired", { prop: "bag" }) });
@@ -445,7 +445,7 @@ const stage0 = (id: number, t: number, cam: CamInfo): Stage => {
     case 7: {
       // the soldier holds the cub up; the boy grins; men gather; "Wojtek"
       const up = smooth((t - (T_NAMED - 0.2)) / 0.4);
-      P({ i: 1, o: PIOTR42, key: "p42", at: PIOTR7, fo: stand(ex<Expr>(t, [0, "smile"], [T_NAMED, "laugh"]), { prop: "hug", headTilt: -0.06 * up }) });
+      P({ i: 1, o: PIOTR42, key: "p42", at: PIOTR7, fo: stand(ex<Expr>(t, [0, "smile"], [T_NAMED, "laugh"]), { gl: [-0.17, 0.68 + 0.25 * up], gr: [0.17, 0.64 + 0.25 * up], headTilt: -0.06 * up }) });
       bear(2, "cub", TT.add(PIOTR7, 0, 0.55 + 0.25 * up, 0.15), { pose: "sit", face: ex<string>(t, [0, "curious"], [T_WOJTEK, "smile"]) as BearOpts["face"], cub: true, tilt: 0.06 * Math.sin(t * 3) }, 0.3, false);
       P({ i: 70, o: BOYO, key: "boy", at: Ca(-6.6, PL, -4.6), fo: stand(ex<Expr>(t, [0, "smile"], [T_TOOK, "grin"]), { prop: "coinUp" }) });
       P({ i: 81, o: WORN(1), key: "wn1", at: Ca(-6.4, PL, -7.4), fo: stand(ex<Expr>(t, [0, "tired"], [T_NAMED, "grin"]), { prop: "bag" }) });
@@ -463,7 +463,7 @@ const stage0 = (id: number, t: number, cam: CamInfo): Stage => {
       // wrestling in the dust, the men cheering in a ring
       const sw = Math.sin(t * 9);
       bear(1, "w", Cc(-0.45, 0, 0.45), { pose: "wrestle", face: "open", bob: q(8 * sw, 2), tilt: 0.1 * sw }, 0.72);
-      P({ i: 1, o: { ...PIOTR, hat: null, hair: "#2a1e18" }, key: "pw", at: Cc(0.45, 0, -0.45), fo: stand("laugh", { prop: "hug", tilt: -0.1 * sw, headTilt: 0.12 }), roll: 0.08 * sw });
+      P({ i: 1, o: { ...PIOTR, hat: "hair", hair: "#2a1e18" }, key: "pw", at: Cc(0.45, 0, -0.45), fo: stand("laugh", { prop: "hug", tilt: -0.1 * sw, headTilt: 0.12 }), roll: 0.08 * sw });
       for (const [k, x, z] of [[0, -1.8, -1.6], [1, 1.6, -1.8], [2, -2.3, 0.9]] as const) P({ i: 90 + k, o: SOLD(k + 2), key: `sc${k}`, at: Cc(x, 0, z), fo: stand(k === 1 ? "grin" : "laugh", { wave: 0.5 + 0.5 * Math.sin(t * 8 + k) }) });
       for (let k = 0; k < 4; k++) puff(Cc(-0.5 + 0.6 * (k % 2), 0.25, 0.3 - 0.4 * k), T_WRESTLED - 0.2 + k * 0.22, 0.8);
       break;
@@ -471,7 +471,7 @@ const stage0 = (id: number, t: number, cam: CamInfo): Stage => {
     case 10: {
       // asleep in the tent: the soldier on his camp bed, the young bear curled on the floor beside it
       bear(1, "w", Rm(0, 0.45, 0, -1.2), { pose: "sleep", face: "sleep" }, 0.75);
-      P({ i: 1, o: { ...PIOTR, hat: null, hair: "#2a1e18" }, key: "ps", at: Rm(0, 1.3, 0, -2.0), fo: { mode: "sit", expr: "sleep", blink: 1, headTilt: 0.3 + 0.03 * Math.sin(t * 1.5) } });
+      P({ i: 1, o: { ...PIOTR, hat: "hair", hair: "#2a1e18" }, key: "ps", at: Rm(0, 1.3, 0, -2.0), fo: { mode: "sit", expr: "sleep", blink: 1, headTilt: 0.3 + 0.03 * Math.sin(t * 1.5) } });
       card(out, "zzz", 300, 300, zzz, Rm(0, 0.2, 0.8 + 0.05 * Math.sin(t * 3), -1.1), 0.28, 0.28);
       break;
     }
@@ -556,7 +556,7 @@ const stage0 = (id: number, t: number, cam: CamInfo): Stage => {
       const down = smooth((t - (T_DROPPED - 0.3)) / 0.6);
       bear(1, "w", Cs(-3.6, 0, 25.6), { pose: down > 0.98 ? "stand" : "carry", face: "smile", bob: q(40 * down, 2) });
       if (down > 0.98) card(out, "crS", 300, 180, crateCard, Cs(-3.6, 1.02, 26.6), 0.6, 0.36);
-      P({ i: 140, o: SOLD(1), key: "s1", at: Cs(0.1, 0, 22.9), fo: stand(ex<Expr>(t, [0, "grin"], [T_SWORE, "proud"]), { wave: t > T_SWORE - 0.1 ? 1 : undefined, headTilt: -0.06 }) });
+      P({ i: 140, o: SOLD(1), key: "s1", at: Cs(-0.4, 0, 22.9), fo: stand(ex<Expr>(t, [0, "grin"], [T_SWORE, "proud"]), { wave: t > T_SWORE - 0.1 ? 1 : undefined, headTilt: -0.06 }) });
       P({ i: 141, o: HELM(2), key: "h2", at: Cs(-1.7, 0, 24.4), fo: stand(ex<Expr>(t, [0, "smile"], [T_NEVER, "laugh"]), { prop: "point" }) });
       front();
       break;
