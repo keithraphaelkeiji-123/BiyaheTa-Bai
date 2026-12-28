@@ -105,8 +105,10 @@ export function buildPost(g: THREE.Group, _refs: Refs) {
   room(b, floor, wall, -6, 6, -6, 5, 4);
   bx(b, wood, -4.5, 0, -3.2, 4.5, 1.1, -2.4);
   bx(b, wood, -4.7, 1.1, -3.4, 4.7, 1.2, -2.2);
-  for (const y of [2.4, 3.0]) bx(b, brass, -5.8, y, -5.92, 5.8, y + 0.22, -5.7);
-  for (const x of [-1.8, 0, 1.8]) { bx(b, brass, x - 0.16, 1.2, -5.9, x + 0.16, 3.2, -5.6); b.add(quad(V(x - 0.2, 1.3, -5.6), V(x + 0.2, 1.3, -5.6), V(x + 0.2, 1.42, -5.6), V(x - 0.2, 1.42, -5.6)), dark); }
+  // bars stand 0.2 m off the wall: 8 cm left dotted outlines on the wall at 9 m (shimmer)
+  for (const y of [2.4, 3.0]) bx(b, brass, -5.8, y, -5.78, 5.8, y + 0.22, -5.56);
+  // the dark slots sit 1 cm proud of the bar face (on it they z-fought: the audit's coplanar warnings)
+  for (const x of [-1.8, 0, 1.8]) { bx(b, brass, x - 0.16, 1.2, -5.78, x + 0.16, 3.2, -5.46); b.add(quad(V(x - 0.2, 1.3, -5.45), V(x + 0.2, 1.3, -5.45), V(x + 0.2, 1.42, -5.45), V(x - 0.2, 1.42, -5.45)), dark); }
   for (const x of [-4.8, -2.6, 2.6, 4.8]) bx(b, brass, x - 0.12, 1.2, -3.0, x + 0.12, 1.5, -2.85);
   b.build(g);
 }
