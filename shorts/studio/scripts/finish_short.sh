@@ -74,7 +74,8 @@ if [ "$SZ" -gt 95000000 ]; then
 fi
 
 echo "== 4/4 video QA"
-if python3 scripts/qa_check.py "$TMP" "$QA" --audit "$QA/scene_audit.json" --audio "$MIX"; then
+CH=$(basename "$(ls "$C"/c_0-*.mp4 | head -1)" .mp4); CH=$(( ${CH#c_0-} + 1 )) # the real chunk length, so the seam check looks at real seams
+if python3 scripts/qa_check.py "$TMP" "$QA" --audit "$QA/scene_audit.json" --audio "$MIX" --chunk "$CH"; then
   mv -f "$TMP" "$OUT"; rm -f "$QA/video_540.mp4"
   ffprobe -v error -show_entries format=duration,size -of compact "$OUT"
   echo "FINISH PASS: $OUT  (now watch the 6 fps sheets in $QA/sheets before delivering)"
