@@ -176,7 +176,7 @@ export class World {
     { const e2 = inside ? 0 : s.light === "night" ? 1.15 : s.light === "golden" ? 0.55 : 0.12; for (const m of this.refs.fac) m.emissiveIntensity = e2; }
     if (nightOut) {
       // the work lights: warm key on the square, cool night shadows
-      TONE.uLitCol.value.set(0.62, 0.6, 0.78); TONE.uShadeCol.value.set(0.11, 0.12, 0.24); TONE.uShadeLift.value.set(0.02, 0.03, 0.06); CHAR.uCharTint.value.set(1.22, 1.08, 0.92);
+      TONE.uLitCol.value.set(0.86, 0.84, 1.02); TONE.uShadeCol.value.set(0.24, 0.25, 0.44); TONE.uShadeLift.value.set(0.03, 0.04, 0.08); CHAR.uCharTint.value.set(1.22, 1.08, 0.92);
       this.fog.near = 60; this.fog.far = 800; TONE.uSat.value = 0.8;
     }
     if (storm > 0) {

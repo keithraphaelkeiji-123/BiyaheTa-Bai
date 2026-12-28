@@ -27,6 +27,7 @@ edit("world.ts", [
     // toon light: flat tones from one side, people always bright
     TONE.uFlat.value = 1; TONE.uBounce.value.set(0, 0, 0); CHAR.uGrad.value = 0; CHAR.uBodyGrad.value = 0; CHAR.uCharShade.value = 1; CHAR.uSideTint.value.set(1, 1, 1); CHAR.uCharTint.value.lerp(new THREE.Vector3(1, 1, 1), nightOut ? 0.55 : 0.8); CARD_K.uGain.value = nightOut ? 1.0 : 1.08;
     if (s.light === "day" && !inside && !storm) { TONE.uLitCol.value.set(1.16, 1.13, 1.08); TONE.uShadeCol.value.set(0.34, 0.33, 0.47); TONE.uShadeLift.value.set(0.04, 0.045, 0.1); } else if (inside && (s.light === "day" || s.light === "lamp") && !(s as { pit?: boolean }).pit) { TONE.uLitCol.value.set(1.13, 1.02, 0.9); TONE.uShadeCol.value.set(0.84, 0.72, 0.7); TONE.uShadeLift.value.set(0.05, 0.04, 0.04); }$1`],
+  ["brighter nights", "TONE.uLitCol.value.set(0.62, 0.6, 0.78); TONE.uShadeCol.value.set(0.11, 0.12, 0.24); TONE.uShadeLift.value.set(0.02, 0.03, 0.06);", "TONE.uLitCol.value.set(0.86, 0.84, 1.02); TONE.uShadeCol.value.set(0.24, 0.25, 0.44); TONE.uShadeLift.value.set(0.03, 0.04, 0.08);"],
   ["people shadows", "a.mesh.castShadow = L.actorShadow;", "a.mesh.castShadow = true;"],
   ["thing shadows", "e2.use(!!p.soft);", 'e2.use(!!p.soft); e2.mesh.castShadow = !p.soft && !p.flat && p.w > 0.2 && p.z > cam.position.z - 40;'],
   ["one angle", "p.yaw ?? Math.atan2(cam.position.x - p.x, cam.position.z - p.z)", "p.yaw ?? yawAll"],

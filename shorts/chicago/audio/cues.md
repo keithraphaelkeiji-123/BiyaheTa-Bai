@@ -1,6 +1,6 @@
 | type | what | when |
 |---|---|---|
-| sfx | whip whooshes | 5.90, 21.13, 22.53, 34.43, 45.77, 53.87, 57.17, 62.17, 69.70, 77.77, 80.00 s |
+| sfx | whip whooshes |  s |
 | music | a hotel goes up | 0.00-5.90 s |
 | music | streets of soup | 5.90-17.43 s |
 | music | cholera | 17.43-21.13 s |
