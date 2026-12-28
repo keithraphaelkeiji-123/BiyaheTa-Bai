@@ -4,7 +4,7 @@ import * as THREE from "three";
 import { Batch, boxGeo, V, lam, quad } from "./build";
 import { ctex, planksHD } from "./paint";
 import { NOINK } from "./ink";
-import { hillY, MOUND, moorY, ridgeY, RISE, RX, windAt } from "./story";
+import { camAt, hillY, ORIGIN, SHOTS, MOUND, moorY, ridgeY, RISE, RX, windAt } from "./story";
 
 export type Refs = { nightGlows: THREE.Mesh[]; waterTex: THREE.Texture[]; pins: THREE.Mesh[]; zones: Record<string, THREE.Object3D>; wins: THREE.MeshLambertMaterial[]; fac: THREE.MeshLambertMaterial[] };
 type G2 = CanvasRenderingContext2D;
@@ -98,8 +98,8 @@ const heath = (g: THREE.Object3D, x: number, y: number, z: number, w = 1.6, k = 
 const hillsP = (k: string, C: string[]) => (q: G2) => { C.forEach((c, i) => { for (const o of i ? [2, 0] : [0]) { q.fillStyle = o ? INK : c; q.beginPath(); q.moveTo(0, 520); for (let x = 0; x <= 2048; x += 16) q.lineTo(x, 130 + i * 120 - 78 * Math.sin(x / (230 - 30 * i) + i * 2.1 + k.length) - 30 * Math.sin(x / 90 + i) - o); q.lineTo(2048, 520); q.fill(); } }); };
 const skylineH = (g: THREE.Object3D, k: string, C: string[], y: number, z: number, w = 260) => flatT(g, "hls" + k, w, w / 5, 2048, 512, hillsP(k, C), 0, y, z);
 const HILLS = ["#7fa3b8", "#8fb79a", "#74a862"], MOORH = ["#b382b6", "#a77bb0", "#86a864"];
-export const TREES: { G: THREE.Group; m: THREE.Mesh; x: number; s: number }[] = [];
-const tree = (g: THREE.Object3D, b: Batch, x: number, y: number, z: number, s: number) => { void b; const G = new THREE.Group(), q = new Batch(); treeC(G, q, x, y, z, s); const m = G.children[0] as THREE.Mesh; m.castShadow = true; m.receiveShadow = false; q.build(G); g.add(G); TREES.push({ G, m, x, s }); };
+export const TREES: { G: THREE.Group; m: THREE.Mesh; x: number; z: number; s: number }[] = [];
+const tree = (g: THREE.Object3D, b: Batch, x: number, y: number, z: number, s: number) => { void b; const G = new THREE.Group(), q = new Batch(); treeC(G, q, x, y, z, s); const m = G.children[0] as THREE.Mesh; m.castShadow = true; m.receiveShadow = false; q.build(G); g.add(G); TREES.push({ G, m, x, z, s }); };
 /** the crowns lean with the wind (0..1) and shake */
 export const blow = (w: number, f: number) => { for (const t of TREES) { t.m.position.x = t.x + t.s * w * (0.34 + 0.07 * Math.sin(f * 0.85 + t.x)); t.m.rotation.z = -w * (0.13 + 0.04 * Math.sin(f * 0.85 + t.x + 0.5)); } };
 /** a post with a painted board; it throws a shadow */
@@ -144,7 +144,7 @@ export function buildGreen(g: THREE.Group, refs: Refs) { void refs; const b = ne
   ribbon(b, (u) => [-60 + 120 * u, 0], 1.55, 90, () => 0); ribbon(b, (u) => [2.1 + 2.4 * u * u, -1.2 - 26 * u], 0.8, 34, up, 1); ribbon(b, (u) => [0.6 - 0.8 * u, 1 + 24 * u], 1.0, 24, () => 0, 3);
   const C: [number, Cot][] = [[-12.4, { k: "a", w: 4.8, d: 3.4, h: 2.5, roof: "#c86a4a", door: NAVY, warm: true }], [-6.4, { k: "b", w: 4.4, d: 3.2, h: 2.4, roof: "#e0b050", door: RED }], [-0.9, { k: "c", w: 4.6, d: 3.4, h: 2.6, roof: "#7a7098", door: GREEN, warm: true }], [5.9, { k: "d", w: 4.6, d: 3.4, h: 2.4, roof: "#e0b050", door: "#5c4a9c" }], [12.0, { k: "e", w: 4.6, d: 3.4, h: 2.5, roof: "#c86a4a", door: GREEN, warm: true }]]; for (const [x, o] of C) cottage(g, b, x, 0, -4.6, o);
   flat3(g, "chn", 13.5, 13.5, 1000, churchN, 5.4, up(0, -26) + 6.2, -26); flat3(g, "cas", 9, 7.6, 900, (q, W, H) => { box2(q, 40, 150, W - 80, H, "#b9aec6", 14); for (let i = 0; i < 5; i++) box2(q, 30 + i * 186, 90, 98, 74, "#b9aec6", 12); q.fillStyle = "#9a8eae"; q.fillRect(40, 164, 170, H); for (const [x, y] of [[300, 300], [560, 300], [300, 480], [560, 480]]) { box2(q, x, y, 70, 100, INK, 8); } q.strokeStyle = INK; q.lineWidth = 11; q.beginPath(); q.moveTo(160, 90); q.lineTo(160, 0); q.stroke(); shapeP(q, [[166, 6], [270, 30], [166, 60]], YEL, 9); }, -9.6, up(0, -28) + 3.4, -28);
-  well(g, b, -3.75, -2.35); for (const [x, z, s] of [[-9.4, -5.4, 0.95], [2.6, -6.6, 1.05], [8.95, -5.8, 0.95], [-16.4, -6, 1.2], [16, -6, 1.2], [-4, -16, 1.4], [12, -19, 1.5], [-14, -20, 1.6], [0.4, -21, 1.3]] as const) tree(g, b, x, up(x, z), z, s); for (const [x, z] of [[-10.0, -3.9], [-3.6, -4.1], [2.0, -4.2], [3.3, -4.1], [8.6, -4.0], [9.4, -4.2]] as const) heath(g, x, 0, z, 1.35, 1);
+  well(g, b, -3.75, -2.35); for (const [x, z, s] of [[-9.4, -6.7, 0.95], [2.6, -6.6, 1.05], [8.95, -6.7, 0.95], [-16.4, -6, 1.2], [16, -6, 1.2], [-4, -16, 1.4], [12, -19, 1.5], [-14, -20, 1.6], [0.4, -21, 1.3]] as const) tree(g, b, x, up(x, z), z, s); for (const [x, z] of [[-10.0, -3.9], [-3.6, -4.1], [2.0, -4.2], [3.3, -4.1], [8.6, -4.0], [9.4, -4.2]] as const) heath(g, x, 0, z, 1.35, 1);
   refs.zones.crayke = signB(g, b, "cry", -0.95, 0, 4.3, 1.5, 0.5, 900, boardD("CRAYKE"), [-0.5, 0.5], 1.05); skylineH(g, "gr", HILLS, 6, -58, 190); b.build(g); }
 export function buildSky(g: THREE.Group, refs: Refs) { void g; void refs; }
 
@@ -195,11 +195,11 @@ export function buildInn(g: THREE.Group, refs: Refs) { const b = new Batch(); b.
 
 // ---------------- 10: his yard; the house grows there ----------------
 export function buildYard(g: THREE.Group, refs: Refs) { const b = new Batch(), up = (_x: number, z: number) => 4.4 * Math.max(0, Math.min(1, (-z - 9) / 18)) ** 1.3; land(b, GRASS(), up, -60, 60, 34, -60, 30, 50, 9); ribbon(b, (u) => [-40 + 36 * u, 0.6], 1.0, 40, () => 0); dryWall(g, b, -9, -3.5, 9, -3.5, () => 0, 0.86);
-  for (const [x, z, s] of [[-4.6, -5, 1.1], [4.9, -4.9, 1.2], [-9, -9, 1.5], [10, -10, 1.6], [-3, -17, 1.3]] as const) tree(g, b, x, up(x, z), z, s); for (const [x, k] of [[-3.2, 1], [3.4, 0], [-5.8, 0], [6, 1]] as const) heath(g, x, 0, -3.0, 1.3, k); flat3(g, "chn", 11, 11, 1000, churchN, 3.4, up(0, -27) + 5.0, -27);
+  for (const [x, z, s] of [[-4.6, -5, 1.1], [4.9, -4.9, 1.2], [-9, -9.6, 1.5], [10, -10, 1.6], [-3, -17, 1.3]] as const) tree(g, b, x, up(x, z), z, s); for (const [x, k] of [[-3.2, 1], [3.4, 0], [-5.8, 0], [6, 1]] as const) heath(g, x, 0, -3.0, 1.3, k); flat3(g, "chn", 11, 11, 1000, churchN, 3.4, up(0, -27) + 5.0, -27);
   cottage(g, b, -7.4, 0, -7.6, { k: "b", w: 4.4, d: 3.2, h: 2.4, roof: "#e0b050", door: RED }); cottage(g, b, 7.8, 0, -8, { k: "d", w: 4.6, d: 3.4, h: 2.4, roof: "#c86a4a", door: "#5c4a9c" }); skylineH(g, "gr", HILLS, 5, -58, 190); b.build(g);
   { const s = new Batch(), S = new THREE.Group(); land(s, lam("snw", () => ({ map: rep(groundTex("sw", "#f4f1ff", "#dcd6f4", "#ffffff", "#c9c0e6")) })), (x, z) => up(x, z) + 0.055, -60, 60, 34, -60, 30, 50, 9); for (let x = -9; x < 9; x += 0.9) s.add(new THREE.SphereGeometry(0.5, 10, 6).scale(1.15, 0.42, 0.75).translate(x + 0.4, 0.96, -3.5), col("#ffffff"));
     const cap = (q: G2) => { const el = (o: number) => { for (const [u, v, a, d] of [[280, 190, 170, 150], [150, 290, 120, 110], [410, 290, 125, 112]]) { q.beginPath(); q.ellipse(u, v, a + o, d + o, 0, 0, 7); q.fill(); } }, edge = (o: number) => { q.beginPath(); q.moveTo(0, 0); q.lineTo(560, 0); for (const [x, y] of [[560, 300], [520, 262], [478, 286], [436, 238], [396, 216], [352, 152], [306, 190], [256, 148], [214, 196], [176, 218], [130, 262], [84, 244], [40, 292], [0, 300]]) q.lineTo(x, y + o); q.closePath(); q.clip(); }; q.save(); edge(11); q.fillStyle = INK; el(13); q.restore(); q.save(); edge(0); q.fillStyle = "#f4f1ff"; el(0); q.restore(); };
-    for (const [x, z, k] of [[-4.6, -5, 1.1], [4.9, -4.9, 1.2], [-9, -9, 1.5], [10, -10, 1.6], [-3, -17, 1.3]] as const) flatT(S, "cap", 4.4 * k, 4 * k, 560, 512, cap, x, up(x, z) + 3.9 * k, z + 0.16);
+    for (const [x, z, k] of [[-4.6, -5, 1.1], [4.9, -4.9, 1.2], [-9, -9.6, 1.5], [10, -10, 1.6], [-3, -17, 1.3]] as const) if (!peeks(27, { x, z, s: k })) flatT(S, "cap", 4.4 * k, 4 * k, 560, 512, cap, x, up(x, z) + 3.9 * k, z + 0.16);
     flat3(S, "chs", 11, 11, 1000, (q, W) => { for (const [o, c] of [[11, INK], [0, "#f4f1ff"]] as const) { q.fillStyle = c; q.beginPath(); q.moveTo(494 - o, 360 - o); q.lineTo(W - 126 + o, 360 - o); q.lineTo(W - 92 + o, 440); for (let i = 0; i < 9; i++) q.lineTo(W - 110 - i * 44, 428 + (i % 2 ? 26 : -6) + o); q.lineTo(450 - o, 440); q.closePath(); q.fill(); for (let i = 0; i < 4; i++) { q.beginPath(); q.ellipse(111 + i * 84, 148, 36 + o, 17 + o, 0, 0, 7); q.fill(); } } }, 3.4, up(0, -27) + 5.0, -26.9);
     s.build(S); g.add(S); refs.zones.snow = S; }
   // the house in three steps: low walls, high walls, roof and chimney
@@ -220,7 +220,10 @@ const BLUEC = "#4f62a8";
 
 // ---------------- shown only in some shots ----------------
 export const BUILD: Record<string, (g: THREE.Group, r: Refs) => void> = { moor: buildMoor, green: buildGreen, sky: buildSky, plat: buildPlat, study: buildStudy, map: buildMap, london: buildLondon, field: buildField, hill: buildHill, inn: buildInn, yard: buildYard, ridge: buildRidge, cot: buildCot };
-export const poseZones = (Z: Record<string, THREE.Object3D>, id: number, f: number) => { const on = (k: string, v: boolean) => { if (Z[k]) Z[k].visible = v; }; on("snow", id === 27); on("crayke", id === 4); on("mile", id < 3); on("wallA", id === 34 && f >= RISE[0] && f < RISE[1]); on("wallB", id === 34 && f >= RISE[1] && f < RISE[2]); on("home", id === 34 && f >= RISE[2]); blow(windAt(id, f), f); for (const t of TREES) t.G.visible = !((id === 5 && t.x === 16) || (id === 7 && t.x === -9.4)); };
+/** a tree that only peeks in at the edge of a standing picture reads as a stray green leaf: leave it out */
+const PEEK = new Map<string, boolean>();
+const peeks = (id: number, t: { x: number; z: number; s: number }) => { const k = `${id}|${t.x}|${t.z}`; let v = PEEK.get(k); if (v === undefined) { const s = SHOTS[id - 1], e = (q: number) => { const c = camAt(id, q), u = (c.pos[2] - t.z) / (c.pos[2] - c.look[2] || 1), x = c.pos[0] + (c.look[0] - c.pos[0]) * u - ORIGIN[s.set][0], w = 0.2623 * (c.pos[2] - t.z); return Math.max(0, Math.min(t.x + 2.1 * t.s, x + w) - Math.max(t.x - 2.1 * t.s, x - w)) / (4.2 * t.s); }, m = s.a + 0.6 * (s.b - s.a), still = Math.abs(camAt(id, s.b - 1).pos[0] - camAt(id, m).pos[0]) < 0.4; v = still && Math.max(e(m), e(s.b - 1)) < 0.3; PEEK.set(k, v); } return v; };
+export const poseZones = (Z: Record<string, THREE.Object3D>, id: number, f: number) => { const on = (k: string, v: boolean) => { if (Z[k]) Z[k].visible = v; }; on("snow", id === 27); on("crayke", id === 4); on("mile", id < 3); on("wallA", id === 34 && f >= RISE[0] && f < RISE[1]); on("wallB", id === 34 && f >= RISE[1] && f < RISE[2]); on("home", id === 34 && f >= RISE[2]); blow(windAt(id, f), f); for (const t of TREES) t.G.visible = !(peeks(id, t) || (id === 5 && t.x === 16) || (id === 7 && t.x === -9.4)); };
 
 // ---------------- things that move ----------------
 export type Kind = "house" | "armchair";
