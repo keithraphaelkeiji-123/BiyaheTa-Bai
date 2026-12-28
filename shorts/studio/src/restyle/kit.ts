@@ -41,7 +41,7 @@ export const lookOf = (w: Who): Look => {
     skin: sk > 0.735 ? ["#fffaf4", "#fff1dd", "#ffe9d4", "#fffaf4"][Math.floor(h(5) * 4)] : lt(o.skin, 0.12), W: stout ? 1.16 : kid ? 0.86 : 0.92 + 0.14 * h(6), belly: stout ? 20 : h(7) > 0.8 ? 10 : 0,
     cut: lady ? "gown" : robe ? "smock" : formal ? "coat" : o.apron ? "apron" : "vest", c: jacket, c2: vivid(o.buttons ?? (lady ? "#fff3de" : undefined)), shirt: "#fff3de", legs: vivid(o.pants, 1.6), sock: ["#fffaf0", "#fff3de", "#e6dcf0"][Math.floor(h(10) * 3)], shoe: dk(vivid(o.boots)!, 0.35), skirt: lady ? vivid(o.dress) : undefined, apron: lady && h(11) > 0.45 ? "#fff3de" : undefined,
     scarf: robe ? undefined : o.sash ? vivid(o.sash) : !lady && h(12) > 0.55 ? ["#d9352c", "#ffc81a", "#4f62a8", "#3f8f6a"][Math.floor(h(13) * 4)] : undefined, beard: o.beard ? vivid(o.beard) : undefined, mous: o.moustache && !o.beard ? vivid(o.moustache) : undefined, freck: !o.beard && !o.moustache && (kid || h(14) > 0.75), rosy: lady || kid, specs: h(15) > 0.9 && !hat, hs: [1 + 0.1 * (h(16) - 0.4), 1 + 0.12 * (h(17) - 0.5)],
-  }, MODERN && !lady && !robe ? { mod: true, cut: o.apron ? "apron" : "jacket", scarf: undefined, tie: formal ? ["#c2402e", "#3a5a8c", "#8a5a34"][Math.floor(h(13) * 3)] : undefined, shoe: dk(vivid(o.boots) ?? "#4a3028", 0.15), c2: "#fff3de" } : MODERN ? { mod: true, apron: undefined, shoe: "#8a3a34" } : LONG ? { mod: !lady } : {}, o.iron ? { iron: true } : {}, o.look ?? {}) as Look; LOOKS.set(key, L); return L;
+  }, MODERN && !lady && !robe ? { mod: true, cut: o.apron ? "apron" : "jacket", scarf: undefined, tie: formal ? ["#c2402e", "#3a5a8c", "#8a5a34"][Math.floor(h(13) * 3)] : undefined, shoe: dk(vivid(o.boots) ?? "#4a3028", 0.15), c2: "#fff3de" } : MODERN ? { mod: true, apron: undefined, shoe: "#8a3a34" } : LONG ? { mod: !lady } : {}, hat === "cap" && !MODERN ? { capk: o.hat === "copcap" ? "kepi" : "flat" } : {}, o.epaulets ? { epau: vivid(o.epaulets) } : {}, o.iron ? { iron: true } : {}, o.cut === "singlet" && o.bib ? { bib: o.bib, mod: false, cut: "jacket", scarf: undefined, tie: undefined, belly: 0, freck: false } : {}, o.look ?? {}) as Look; LOOKS.set(key, L); return L;
 };
 
 // ---------------- the acting ----------------
@@ -86,6 +86,8 @@ const glance = (i: number, f: number): P2 => { const k = Math.floor(f / 38 + hh(
 const STEPS = [0.2, 0.3, 0.45, 0.7, 1, 1.4, 2, 2.6];
 /** plug-in for person(): one person at (x, y, z), the same arguments as before */
 export const swap = (cam: Any, who: Who, x: number, y: number, z: number, view: { side: boolean; mirror: boolean }, fo: Any, so: Any, scale = 1): Any => {
+  // the old films say where a hand should be with `reach` (old card units): that becomes gl / gr
+  if (fo.reach?.length && !fo.gl && !fo.gr && !view.side) { const p = (fo.reach as P2[]).slice(0, 2).map(([a, b]): P2 => { const u = (a - 300) * SU * scale, v = (975 - b) * SU * scale, k = Math.min(1, 1.0 / (Math.hypot(u, v - 1.05) || 1)); return [u * k, 1.05 + (v - 1.05) * k]; }).sort((a, b) => a[0] - b[0]); fo = { ...fo, ...(p.length > 1 ? { gl: p[0], gr: p[1] } : p[0][0] < 0 ? { gl: p[0] } : { gr: p[0] }) }; }
   const k0 = String(who.i), n = cnt.get(k0) ?? 0, key = `${k0}#${n}`; cnt.set(k0, n + 1); const s = view.side ? so : fo;
   const rec: Rec = { e: s.expr ?? "neutral", mode: s.mode ?? (view.side ? "march" : "march"), wave: view.side ? undefined : s.wave, prop: s.prop ?? null, look: s.look ?? 0, ht: s.headTilt ?? 0, tilt: s.tilt ?? 0, side: view.side, mirror: view.mirror, phase: s.phase ?? 0, stride: s.stride ?? 1, tool: false, noArms: !!s.noArms, own: !!(fo.gl || fo.gr || so.gl || so.gr) };
   if (scan) { scan.L.push([key, rec, new THREE.Vector3(x, y, z), scale, who]); return { key: "", draw: () => 0, x, y, z, size: [2, 2, 1] }; }
@@ -128,7 +130,7 @@ export const puffDraw = (seed: number, a: number, c = "200,196,190") => { const 
   const d = (q: Any) => { const p = new Pen(q.g), B: [number, number, number][] = [[-88, 18, 60], [-14, -26, 78], [76, 6, 66], [2, 40, 74]]; for (const pass of [0, 1]) for (const [x, y, r0] of B) { const R = (r0 + 8 * Math.sin(seed * 2.3 + x)) * m; if (R > 8) p.ell(200 + x * m, 150 + y * m, R + (pass ? 0 : 9), R * 0.84 + (pass ? 0 : 9), pass ? hex : "#1e1226", 0); } if (m > 0.4) p.arc(200 - 14 * m, 150 - 26 * m, 42 * m, 32 * m, 200, 320, 7, dk(hex, 0.25)); };
   return Object.assign(d, { hard: true }) as (p: Any) => void; };
 /** a hat on its own, 460 x 390, for a card 460 * SU * K = 1.14 m wide */
-export const hatCard = (o: Any) => (q: Any) => { const p = new Pen(q.g); q.g.save(); q.g.translate(-70, 55); hatP(p, lookOf({ i: 0, o, okey: "hat" + o.hat + o.cap }), 0, 1, 0, true); q.g.restore(); };
+export const hatCard = (o: Any) => (q: Any) => { const p = new Pen(q.g); q.g.save(); q.g.translate(-70, 55); hatP(p, lookOf({ i: o.hatI ?? 0, o, okey: "hat" + o.hat + o.cap + (o.hatI ?? "") }), 0, 1, 0, true); q.g.restore(); };
 /** a fist round something the camera sees from close by (a quill on a desk): 120 x 120, card 120 * SU * K = 0.3 m wide */
 export const fistCard = (side = 1, skin = "#fffaf4") => (q: Any) => wrap(new Pen(q.g), 60, 60, side, 1, skin);
 /** a splash of something thick: a rounded sheet with fat drops flying off; u = 0..1. 600 x 420, waterline at the bottom */

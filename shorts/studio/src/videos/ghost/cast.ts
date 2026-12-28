@@ -267,17 +267,17 @@ const thought = (draw: (p: Pen) => void) => (p: Pen) => {
 // ---------------- our cast (all original) ----------------
 const SK = ["#fff1dd", "#f5c9a0", "#ecd0b6", "#c99067"];
 /** our lead: a Ghost Army artist, olive field jacket, garrison cap, a red scarf */
-const ART: Outfit = { cut: "uniform", jacket: "#6a7048", pants: "#5a5e44", boots: "#2a2020", hat: "cap", cap: "#4e5638", skin: SK[0], sash: "#c8323a", belt: "#8a7a5a" };
-const GI = (v: number): Outfit => ({ cut: "uniform", jacket: ["#5a6248", "#626a50", "#566046"][v % 3], pants: "#4e5640", boots: "#1a1a1a", hat: "helm", skin: SK[(v + 1) % 4], belt: "#8a7a5a", moustache: v % 3 === 1 ? "#3a2a20" : undefined });
-const FR1: Outfit = { cut: "vest", jacket: "#6a4a32", pants: "#3a3a46", boots: "#2a2020", hat: "cap", cap: "#1e2a4a", skin: SK[1], moustache: "#5a3a22" };
-const FR2: Outfit = { cut: "shirt", jacket: "#3a5a7a", pants: "#4a3a2a", boots: "#2a2020", hat: "cap", cap: "#2a2a30", skin: SK[2], moustache: "#9a9a9a", build: "stout" };
+const ART: Outfit = { cut: "uniform", jacket: "#6a7048", pants: "#5a5e44", boots: "#2a2020", hat: "cap", cap: "#4e5638", hatB: "#3a4028", hair: "#a04a28", skin: SK[0], sash: "#c8323a", belt: "#8a7a5a", look: { hk: "crop" } } as Outfit;
+const GI = (v: number): Outfit => ({ cut: "uniform", jacket: ["#5a6248", "#626a50", "#566046"][v % 3], pants: "#4e5640", boots: "#1a1a1a", hat: "helm", cap: "#5e6a42", hatB: "#4a5434", skin: SK[(v + 1) % 4], belt: "#8a7a5a", moustache: v % 3 === 1 ? "#3a2a20" : undefined } as Outfit);
+const FR1: Outfit = { cut: "vest", jacket: "#6a4a32", pants: "#3a3a46", boots: "#2a2020", hat: "beret", cap: "#1e2a4a", hatB: "#141c34", skin: SK[1], moustache: "#5a3a22" } as Outfit;
+const FR2: Outfit = { cut: "shirt", jacket: "#3a5a7a", pants: "#4a3a2a", boots: "#2a2020", hat: "beret", cap: "#3a3a48", hatB: "#22222c", skin: SK[2], moustache: "#9a9a9a", build: "stout" } as Outfit;
 const BARMAN: Outfit = { cut: "vest", tie: "#2a2a30", jacket: "#f0ece0", pants: "#2a2a30", boots: "#2a2020", hat: "hair", hair: "#2a2020", skin: SK[1], moustache: "#2a2020", buttons: "#3a3a46", build: "stout" };
 const LOCALW: Outfit = { cut: "shirt", jacket: "#a83a4a", dress: "#a83a4a", pants: "#3a3a46", boots: "#2a2020", hat: "long", hair: "#5a3a22", skin: SK[0] };
-const GER: Outfit = { cut: "uniform", jacket: "#6a6e64", pants: "#5a5e56", boots: "#1a1a1a", hat: "helm", skin: SK[2], belt: "#2a2a2a" };
-const VET: Outfit = { cut: "suit", tie: "#8a2c34", jacket: "#2a3a5a", pants: "#3a3a46", boots: "#1a1a1a", hat: "cap", cap: "#4e5638", skin: SK[0], moustache: "#e0e0e0", sash: "#c8323a", buttons: "#c8a040" };
+const GER: Outfit = { cut: "uniform", jacket: "#6a6e64", pants: "#5a5e56", boots: "#1a1a1a", hat: "helm", cap: "#6a7078", hatB: "#4a4e58", skin: SK[2], belt: "#2a2a2a" } as Outfit;
+const VET: Outfit = { cut: "suit", tie: "#8a2c34", jacket: "#2a3a5a", pants: "#3a3a46", boots: "#1a1a1a", hat: "cap", cap: "#4e5638", hatB: "#c8a040", skin: SK[0], moustache: "#e0e0e0", sash: "#c8323a", buttons: "#c8a040" } as Outfit;
 const VETS: Outfit[] = [
   { cut: "suit", jacket: "#3a3a46", pants: "#2a2a30", boots: "#1a1a1a", hat: "hair", hair: "#e8e8e8", skin: SK[1], buttons: "#c8a040" },
-  { cut: "suit", jacket: "#5a4a3a", pants: "#2a2a30", boots: "#1a1a1a", hat: "cap", cap: "#4e5638", skin: SK[3], moustache: "#d8d8d8" },
+  { cut: "suit", jacket: "#5a4a3a", pants: "#2a2a30", boots: "#1a1a1a", hat: "cap", cap: "#4e5638", hatB: "#c8a040", skin: SK[3], moustache: "#d8d8d8" } as Outfit,
 ];
 const GUEST: Outfit[] = [
   { cut: "shirt", jacket: "#2a3a5a", pants: "#2a2a30", boots: "#1a1a1a", hat: "hair", hair: "#5a3a22", skin: SK[0] },
@@ -322,6 +322,7 @@ const medal = (k: number) => (p: Pen) => { p.poly([[100, 10], [200, 10], [180, 2
   if (k > 0) { const s = 40 + 60 * k; p.stroke([[220 - s, 230], [220 + s, 230]], 6, "#fffbe0"); p.stroke([[220, 230 - s], [220, 230 + s]], 6, "#fffbe0"); } };
 const motionL = (p: Pen) => { for (let i = 0; i < 4; i++) p.stroke([[20 + 14 * (i % 2), 30 + i * 46], [280 - 40 * (i % 2), 30 + i * 46]], 9, "#f4f0e4"); };
 
+const PH = (hdl: number) => 0.74 + 0.26 * hdl;
 const stage0 = (id: number, t: number, cam: CamInfo): Stage => {
   const out: Stage = { places: [], fx: [], cars: [] };
   const s = SHOTS[id - 1];
@@ -339,11 +340,12 @@ const stage0 = (id: number, t: number, cam: CamInfo): Stage => {
     blob(out, x, y, z, 1);
   };
   /** the carried tank and its four bearers (shots 1-3, 11-12) */
+  const lift = (y: number) => ({ gl: [-0.3, 0.62 + 1.35 * y], gr: [0.3, 0.62 + 1.35 * y] }) as Partial<FrontOpts>;
   const carried = (x: number, y: number, carry: boolean, wob = 0) => {
     veh("tank", OLIVE, Fd(x, y, 4), Math.PI / 2, { sy: 1 - wob });
     for (let k = 0; k < 4; k++) { const dx = k % 2 ? -2.0 : 2.0, dz = k < 2 ? -1.75 : 1.75, at = Fd(x + dx, 0, 4 + dz);
-      if (carry) walker(10 + k, GI(k), `gi${k}`, at, -1, 0, k === 0 ? "grin" : k === 1 ? "whistle" : "neutral", 1.3);
-      else P({ i: 10 + k, o: GI(k), key: `gi${k}`, at, fo: stand(t > 2.6 ? (k === 1 ? "whistle" : "grin") : "neutral", { prop: "hug" }) }); }
+      if (carry) walker(10 + k, GI(k), `gi${k}`, at, -1, 0, k === 0 ? "grin" : k === 1 ? "whistle" : "neutral", 1.3, "march", lift(y));
+      else P({ i: 10 + k, o: GI(k), key: `gi${k}`, at, fo: stand(t > 2.6 ? (k === 1 ? "whistle" : "grin") : "neutral", lift(y)) }); }
   };
   const frenchmen = (expr: Expr, at0 = Fd(-0.3, 0, -0.8), at1 = Fd(-1.6, 0, -0.9)) => {
     veh("bike", "#2a4a8a", Fd(0.75, 0, -0.7), Math.PI / 2); veh("bike", "#8a2a2a", Fd(-2.65, 0, -1.0), Math.PI / 2 + 0.2);
@@ -371,7 +373,7 @@ const stage0 = (id: number, t: number, cam: CamInfo): Stage => {
       // our artist walks alongside and pokes the flank: it wobbles. Rubber.
       const x = tankX(t), wob = t > T_RUBBER ? 0.07 * Math.exp(-(t - T_RUBBER) * 3) * Math.cos((t - T_RUBBER) * 22) : 0;
       carried(x, tankY(t), true, wob);
-      P({ i: 5, o: ART, key: "art", at: Fd(x - 1.4, 0, 1.4), fo: t < T_RUBBER - 0.3 ? { mode: "march", phase: walk(1.3), expr: "grin" } : stand(ex<Expr>(t, [0, "grin"], [T_RUBBER + 0.2, "laugh"]), { prop: "point", tilt: -0.08 }) });
+      P({ i: 5, o: ART, key: "art", at: Fd(x - 1.4, 0, 1.4), fo: t < T_RUBBER - 0.3 ? { mode: "march", phase: walk(1.3), expr: "grin" } : stand(ex<Expr>(t, [0, "grin"], [T_RUBBER + 0.2, "laugh"]), { gl: [-0.24, 0.6], gr: [0.62, 1.12 + (t > T_RUBBER - 0.05 ? 0.05 * Math.sin((t - T_RUBBER) * 20) * Math.exp(-(t - T_RUBBER) * 2) : 0)], over: false, tilt: -0.08 }) });
       break;
     }
     case 4: {
@@ -396,7 +398,7 @@ const stage0 = (id: number, t: number, cam: CamInfo): Stage => {
       veh("tank", OLIVE, Cp(0, 0, 1), Math.PI / 2 + 0.6, { sy: inf(T_INFL + 0.2) }); veh("truck", OLIVE, Cp(3.6, 0, 5.2), Math.PI / 2 - 0.4, { sy: inf(T_TRUCKS) }); veh("cannon", OLIVE, Cp(-3.5, 0, 4.6), 0.5, { sy: inf(T_CANNONS) });
       const ph = (t * 2.4) % 1, hdl = ph < 0.5 ? ph * 2 : 2 - ph * 2;
       card(out, `pump${Math.round(hdl * 6)}`, 200, 400, pump(hdl), Cp(1.7, 0.55, -1.2), 0.5, 1.0);
-      P({ i: 31, o: GI(1), key: "gi1", at: Cp(2.15, 0, -1.25), fo: stand("grin", { prop: "hug", tilt: 0.1 * Math.sin(t * 15) }) });
+      P({ i: 31, o: GI(1), key: "gi1", at: Cp(2.15, 0, -1.15), fo: stand("grin", { gl: [0.3, PH(hdl)], gr: [0.58, PH(hdl)], tilt: 5 * (0.5 - hdl) }) });
       P({ i: 5, o: ART, key: "art", at: Cp(-1.6, 0, -1.8), fo: stand(ex<Expr>(t, [0, "neutral"], [T_TANKS, "grin"], [T_CANNONS, "laugh"]), { prop: "point" }) });
       for (const [t0, at] of [[T_INFL + 0.2, Cp(0, 1.0, 0)], [T_TRUCKS, Cp(3.6, 1.0, 4.0)], [T_CANNONS, Cp(-3.5, 0.8, 4.2)]] as const) { const a = t - t0; if (a > 0 && a < 0.8) card(out, `pf${Math.floor(a * 10)}`, 300, 300, (p) => fxPuff(p, a / 0.8), [at[0], at[1], at[2]], 1.4 + a, 1.4 + a, { soft: true }); }
       break;
@@ -443,7 +445,7 @@ const stage0 = (id: number, t: number, cam: CamInfo): Stage => {
       // low hero: a GI holds the tank over his head with one hand: "The Americans are very strong."
       const bob = 0.05 * Math.sin(t * 6);
       veh("tank", OLIVE, Fd(-5.6, 2.25 + bob, 4.2), Math.PI / 2 + 0.2, { roll: 0.05 });
-      P({ i: 10, o: GI(0), key: "gi0", at: Fd(-5.6, 0, 4.0), fo: stand(ex<Expr>(t, [0, "grin"], [T_STRONG - 0.2, "proud"]), { mode: "dance", wave: 1 } as Partial<FrontOpts>) });
+      P({ i: 10, o: GI(0), key: "gi0", at: Fd(-5.6, 0, 2.9), fo: stand(ex<Expr>(t, [0, "grin"], [T_STRONG - 0.2, "proud"]), { gr: [0.26, 1.98 + bob], over: false }) });
       P({ i: 11, o: GI(1), key: "gi1", at: Fd(-3.9, 0, 3.0), fo: stand(ex<Expr>(t, [0, "whistle"], [T_AMER, "laugh"]), { prop: "point" }) });
       break;
     }
@@ -458,7 +460,7 @@ const stage0 = (id: number, t: number, cam: CamInfo): Stage => {
       rhineRows();
       const x = 10 - 2.0 * (t - 41.5);
       for (let k = 0; k < 4; k++) { const xx = 8 - 4.2 * k; const ph = (t * 2.4 + k * 0.3) % 1, hdl = ph < 0.5 ? ph * 2 : 2 - ph * 2;
-        card(out, `pump${Math.round(hdl * 6)}`, 200, 400, pump(hdl), Rh(xx - 0.6, 0.55, -0.9), 0.5, 1.0); P({ i: 30 + k, o: GI(k), key: `gi${k % 3}`, at: Rh(xx - 0.15, 0, -0.95), fo: stand(k % 2 ? "grin" : "neutral", { prop: "hug", tilt: 0.1 * Math.sin(t * 15 + k) }) }); }
+        card(out, `pump${Math.round(hdl * 6)}`, 200, 400, pump(hdl), Rh(xx - 0.6, 0.55, -0.9), 0.5, 1.0); P({ i: 30 + k, o: GI(k), key: `gi${k % 3}`, at: Rh(xx - 0.15, 0, -0.95), fo: stand(k % 2 ? "grin" : "neutral", { gl: [0.3, PH(hdl)], gr: [0.58, PH(hdl)], tilt: 5 * (0.5 - hdl) }) }); }
       P({ i: 5, o: ART, key: "art", at: Rh(x - 2.0, 0, -2.6), fo: stand(ex<Expr>(t, [0, "grin"], [T_RUB, "laugh"]), { prop: "point" }) });
       break;
     }
@@ -472,7 +474,7 @@ const stage0 = (id: number, t: number, cam: CamInfo): Stage => {
     }
     case 16: {
       // the east bank: a German officer and a sentry stare through binoculars at the wrong spot
-      P({ i: 50, o: GER, key: "ger", at: Rh(1.2, 0, 64.6), fo: stand(ex<Expr>(t, [0, "stern"], [T_WRONG - 0.2, "nervous"])), grab: [Rh(1.38, 1.36, 64.35), Rh(1.02, 1.36, 64.35)] });
+      P({ i: 50, o: GER, key: "ger", at: Rh(1.2, 0, 64.6), fo: stand(ex<Expr>(t, [0, "stern"], [T_WRONG - 0.2, "nervous"]), { gl: [-0.15, 1.36], gr: [0.15, 1.36] }) });
       card(out, "binos", 300, 160, binos, Rh(1.2, 1.42, 64.4), 0.36, 0.19, { yaw: Math.PI });
       P({ i: 51, o: GER, key: "ger2", at: Rh(-0.6, 0, 65.6), fo: stand(ex<Expr>(t, [0, "stern"], [T_WRONG, "shock"]), { prop: "point" }) });
       rhineRows();
@@ -510,7 +512,7 @@ const stage0 = (id: number, t: number, cam: CamInfo): Stage => {
     case 21: {
       // 2024: the veteran holds up the gold medal; on 'not rubber' the little toy tank on the table sighs flat
       P({ i: 70, o: VET, key: "vet", at: Hl(-0.25, 0, 4.05), blob: false, fo: stand(ex<Expr>(t, [0, "smile"], [T_GOLD, "proud"], [T_NOTRUB, "laugh"]), { prop: "hug" }) });
-      for (let k = 0; k < 2; k++) P({ i: 71 + k, o: VETS[k], key: `vets${k}`, at: Hl(k ? 1.6 : -2.1, 0, 4.25), blob: false, fo: stand(ex<Expr>(t, [0, "smile"], [T_NOTRUB + 0.1, "laugh"]), { prop: k ? null : "point" }) });
+      for (let k = 0; k < 2; k++) P({ i: 71 + k, o: VETS[k], key: `vets${k}`, at: Hl(k ? 1.15 : -1.75, 0, 4.3), blob: false, fo: stand(ex<Expr>(t, [0, "smile"], [T_NOTRUB + 0.1, "laugh"]), { prop: k ? null : "point" }) });
       for (let k = 0; k < 3; k++) P({ i: 75 + k, o: GUEST[k], key: `gu${k}`, at: Hl([-4.3, -3.2, 1.6][k], 0.1, -2.8), blob: false, fo: { mode: "sit", expr: "smile" } });
       { const k = t > T_GOLD - 0.3 ? smooth((t - T_GOLD + 0.3) / 0.4) : 0; card(out, `med${Math.round(k * 4)}`, 300, 420, medal(t > T_GOLD && t < T_GOLD + 0.8 ? Math.sin(Math.PI * (t - T_GOLD) / 0.8) : 0), Hl(-0.25, 1.0 + 0.12 * k, 3.75), 0.24, 0.33); }
       const fl = smooth((t - T_NOTRUB) / 0.8);

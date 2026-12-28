@@ -83,7 +83,7 @@ const vehicle = (kind: Kind, paint: string) => {
     b.add(new THREE.SphereGeometry(0.18, 14, 8, 0, Math.PI * 2, 0, Math.PI / 2).rotateX(-Math.PI / 2).scale(1, 1, 1.4).translate(0, 0.62, -0.65), body);
     for (const dx of [-0.08, 0, 0.08]) b.add(new THREE.CircleGeometry(0.035, 12).rotateY(Math.PI).translate(dx, 0.66, -0.89), col("#2a4a7a"));
     b.add(new THREE.CircleGeometry(0.42, 20).translate(0, 0.62, 0.65), col("#3a3e48"));
-    for (const z of [-0.25, 0.1, 0.42]) bx(b, col("#c8a070"), -0.25, 0.42, z - 0.02, 0.25, 0.45, z + 0.02); // perches inside
+    bx(b, col("#c98a4a"), -0.05, 0.36, -0.62, 0.05, 0.43, 0.72); // perches inside
   } else if (kind === "rig") {
     bx(b, col("#4a4a52"), -0.85, 0, -0.6, 0.85, 0.08, 0.6);
     bx(b, col("#c8a070"), -0.4, 0.08, -0.3, 0.4, 0.6, 0.3); bx(b, col("#2a2e36"), -0.3, 0.2, -0.31, 0.3, 0.55, -0.3);

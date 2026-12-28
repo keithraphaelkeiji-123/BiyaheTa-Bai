@@ -240,9 +240,9 @@ const FOLK: Outfit[] = [
 ];
 const CHIEF: Outfit = { jacket: "#1e2440", pants: "#2a2a32", boots: "#121014", hat: "shako", moustache: "#5a4030", buttons: "#d8b04a", skin: SK[0], build: "stout" };
 const MEN: Outfit[] = [
-  { jacket: "#b8323a", pants: "#2a2a32", boots: "#1f1a20", hat: "cap", cap: "#1e1e24", skin: SK[0], moustache: "#4a3020" },
-  { jacket: "#b8323a", pants: "#2a2a32", boots: "#1f1a20", hat: "cap", cap: "#1e1e24", skin: SK[2] },
-  { jacket: "#8a6a3a", pants: "#3a3a44", boots: "#1f1a20", hat: "cap", cap: "#4a3a2a", skin: SK[3] },
+  { jacket: "#b8323a", pants: "#2a2a32", boots: "#1f1a20", hat: "copcap" as never, cap: "#2a2a3a", skin: SK[0], moustache: "#4a3020" },
+  { jacket: "#b8323a", pants: "#2a2a32", boots: "#1f1a20", hat: "copcap" as never, cap: "#2a2a3a", skin: SK[2] },
+  { jacket: "#8a6a3a", pants: "#3a3a44", boots: "#1f1a20", hat: "copcap" as never, cap: "#5a3a2a", skin: SK[3] },
   { jacket: "#3a5a7a", pants: "#3a3a44", boots: "#1f1a20", hat: "hair", hair: "#3a2a22", skin: SK[1], build: "stout" },
 ];
 
@@ -363,7 +363,7 @@ const stage0 = (id: number, t: number, cam: CamInfo): Stage => {
       const hx = PARADE(t); // the horses walk AHEAD of what they pull
       horseAt([hx - 3.6, 0, 0.75], "walk", 1, 0.95);
       horseAt([hx + 10 - 2.9, 0, 0.75], "walk", 2, 0.9, "#6a4a2e");
-      P({ i: 26, o: MEN[2], key: "men2", at: [hx - 2.02, 0.62, 0.75], blob: false, fo: stand("smile") });
+      P({ i: 26, o: MEN[2], key: "men2", at: [hx - 2.02, 0.62, 0.75], blob: false, fo: stand("smile", { gl: [-0.3, 0.72 + 0.03 * Math.sin(t * 9)], gr: [-0.08, 0.72 - 0.03 * Math.sin(t * 9)] }) });
       P({ i: 27, o: FOLK[4], key: "folk4", at: [hx + 10 - 1.0, 0.75, 0.75], blob: false, fo: sit("smile") });
       P({ i: 28, o: MEN[0], key: "men0", at: [hx + 20 - 0.9, 0.85, 0.75], blob: false, fo: stand("grin", { prop: "point" }) });
       { const ex2 = hx + 20 - 3.6; horseAt([ex2 - 0.5, 0, 1.15], "walk", 4, 0.9, "#3a2a22"); horseAt([ex2, 0, 0.35], "walk", 3, 0.9, "#eae4da"); }
@@ -400,7 +400,7 @@ const stage0 = (id: number, t: number, cam: CamInfo): Stage => {
     }
     case 7: {
       const ex2 = -14 + 5 * ((t - 31.0) / 5.0) * 0.75 - 2.4;
-      for (let k = 0; k < 8; k++) P({ i: 60 + k, o: MEN[k % MEN.length], key: `men${k % MEN.length}`, at: [ex2 + 2.0 + 0.6 * Math.floor(k / 2), 0, 0.5 + (k % 2 ? 0.28 : -0.28)], fo: { mode: "march", phase: q((t * 1.4 + 0.25 * k) % 1, 24), lift: 30, expr: t > T_SLOW ? "pained" : "stern" } });
+      for (let k = 0; k < 8; k++) P({ i: 60 + k, o: MEN[k % MEN.length], key: `men${k % MEN.length}`, at: [ex2 + 2.0 + 0.6 * Math.floor(k / 2), 0, 0.5 + (k % 2 ? 0.28 : -0.28)], fo: { mode: "march", phase: q((t * 1.4 + 0.25 * k) % 1, 24), lift: 30, expr: t > T_SLOW ? "pained" : "stern", gl: [-0.3, 0.78], gr: [0.02, 0.8] } });
       void snail;
       for (let k = 0; k < 3; k++) fireAt(-6 + 3 * k, 2 + 2 * (k % 2), 70 + k, 1.2);
       break;
@@ -413,7 +413,7 @@ const stage0 = (id: number, t: number, cam: CamInfo): Stage => {
     }
     case 9: {
       const ex2 = 24 + 1.05 * (t - 40.17) - 2.4;
-      for (let k = 0; k < 6; k++) P({ i: 80 + k, o: MEN[(k + 2) % MEN.length], key: `men${(k + 2) % MEN.length}`, at: [ex2 + 2.0 + 0.6 * Math.floor(k / 2), 0, 0.5 + (k % 2 ? 0.28 : -0.28)], fo: { mode: "march", phase: q((t * 1.4 + 0.25 * k) % 1, 24), lift: 30, expr: "tired" } });
+      for (let k = 0; k < 6; k++) P({ i: 80 + k, o: MEN[(k + 2) % MEN.length], key: `men${(k + 2) % MEN.length}`, at: [ex2 + 2.0 + 0.6 * Math.floor(k / 2), 0, 0.5 + (k % 2 ? 0.28 : -0.28)], fo: { mode: "march", phase: q((t * 1.4 + 0.25 * k) % 1, 24), lift: 30, expr: "tired", gl: [-0.3, 0.78], gr: [0.02, 0.8] } });
       void T_CREWS;
       card(out, "miles", 800, 1000, milepost, [28.6, 1.55, 2.6], 2.48, 3.1, { yaw: Math.PI }); void T_TWELVE; // a real roadside post they march past
       for (let k = 0; k < 3; k++) smokeAt([-6 + 6 * k, 6, STREET_W + 4], 120 + k, 1.4);

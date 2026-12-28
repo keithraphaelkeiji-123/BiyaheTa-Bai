@@ -228,9 +228,9 @@ export type Stage = { places: Place[]; fx: FxPlace[]; cars: CarPlace[] };
 // ---------------- our cast (all original) ----------------
 const SK = ["#fff1dd", "#f5c9a0", "#ecd0b6", "#c99067"];
 /** our lead: Thomas Hicks, white vest, navy shorts, a moustache */
-const HICKS: Outfit = { cut: "singlet", jacket: "#f4f0e4", pants: "#2e3e6e", boots: "#3a2a20", hat: "hair", hair: "#4a3020", moustache: "#4a3020", skin: SK[0] };
+const HICKS: Outfit = { cut: "singlet", jacket: "#f4f0e4", pants: "#2e3e6e", boots: "#3a2a20", hat: "hair", hair: "#4a3020", moustache: "#4a3020", skin: SK[0], bib: "20" } as Outfit;
 /** Fred Lorz: cream vest with a red sash, black shorts, black hair */
-const LORZ: Outfit = { cut: "singlet", jacket: "#ece6d2", pants: "#1e1e24", boots: "#2a2020", hat: "hair", hair: "#1e1a18", skin: SK[1], sash: "#c8323a" };
+const LORZ: Outfit = { cut: "singlet", jacket: "#ece6d2", pants: "#1e1e24", boots: "#2a2020", hat: "hair", hair: "#1e1a18", skin: SK[1], bib: "31" } as Outfit;
 /** Felix Carvajal: long-sleeved street shirt, cut-off trousers */
 const CARV: Outfit = { cut: "shirt", jacket: "#f4e8d0", pants: "#7a5a3a", boots: "#3a2a20", hat: "hair", hair: "#1e1a18", moustache: "#1e1a18", skin: SK[3] };
 const LEN: Outfit = { cut: "shirt", jacket: "#d8c890", pants: "#2a2a30", boots: "#2a2020", hat: "hair", hair: "#1a1410", skin: "#7a4e32" };
@@ -242,7 +242,7 @@ const MCG: Outfit = { cut: "vest", jacket: "#5a6a7a", pants: "#3a3a46", boots: "
 const DRIVER: Outfit = { cut: "coat", jacket: "#b8a47a", pants: "#4a4a52", boots: "#2a2020", hat: "cap", cap: "#3a2a1a", moustache: "#5a3a22", skin: SK[0] };
 const STARTER: Outfit = { cut: "coat", jacket: "#2a2a34", pants: "#3a3a46", boots: "#141418", hat: "tophat", cap: "#1e1e22", skin: SK[2], moustache: "#8a8a8a" };
 const RUN: Outfit[] = ["#f4f0e4", "#c8323a", "#3a5a9a", "#e8c84a", "#4a8a4a", "#e8e4d0", "#8a3a8a", "#2a2a34"].map((c, k) => ({
-  cut: "singlet", jacket: c, pants: ["#2a2a30", "#f4f0e4", "#3a3a46", "#5a3a22"][k % 4], boots: "#2a2020", hat: "hair", hair: ["#3a2a20", "#8a6a3a", "#1e1a18", "#c8a060"][k % 4], skin: SK[k % 4], moustache: k % 3 === 0 ? "#3a2a20" : undefined }));
+  cut: "singlet", jacket: c, pants: ["#2a2a30", "#f4f0e4", "#3a3a46", "#5a3a22"][k % 4], boots: "#2a2020", hat: "hair", hair: ["#3a2a20", "#8a6a3a", "#1e1a18", "#c8a060"][k % 4], skin: SK[k % 4], moustache: k % 3 === 0 ? "#3a2a20" : undefined, bib: ["7", "12", "3", "25", "18", "9", "14", "22"][k] } as Outfit));
 const FAN: Outfit[] = [
   { jacket: "#3a4a6a", pants: "#2a2a30", boots: "#2a2020", hat: "fedora", cap: "#e8d088", skin: SK[0], moustache: "#6a4a2a" },
   { jacket: "#8a3a4a", dress: "#8a3a4a", pants: "#3a3a46", boots: "#2a2020", hat: "long", hair: "#6a3a22", skin: SK[1], sash: "#f4f0e6" },
@@ -407,10 +407,10 @@ const stage0 = (id: number, t: number, cam: CamInfo): Stage => {
       // the hook: a trainer spoons from a skull bottle into the staggering runner's mouth; a car crawls behind in its dust
       const x = hicksX(t);
       P({ i: 1, o: HICKS, key: "hicks", at: Rd(x, 0, 0.3), fo: { mode: "stroll", phase: walk(0.9), expr: ex<Expr>(t, [0, "tired"], [T_RAT, "pained"], [3.6, "dazed"]), tilt: 0.06 * Math.sin(t * 2.2) } });
-      P({ i: 2, o: LUCAS, key: "lucas", at: Rd(x + 0.8, 0, 0.25), fo: { mode: "stroll", phase: walk(0.9), expr: ex<Expr>(t, [0, "stern"], [T_RAT, "grin"]) }, grab: [Rd(x + 0.46, 1.22, -0.12), Rd(x + 0.5 - 0.24 * smooth((t - 1.6) / 1.0), 1.42 + 0.06 * smooth((t - 1.6) / 1.0), -0.05)].slice(0, t < 3.0 ? 2 : 1) });
+      P({ i: 2, o: LUCAS, key: "lucas", at: Rd(x + 0.8, 0, 0.25), fo: { mode: "stroll", phase: walk(0.9), expr: ex<Expr>(t, [0, "stern"], [T_RAT, "grin"]) }, grab: [Rd(x + 0.46, 1.22, -0.12), Rd(x + 0.5 - 0.24 * smooth((t - 1.6) / 1.0), 1.42 - 0.24 * smooth((t - 1.6) / 1.0), -0.05)].slice(0, t < 3.0 ? 2 : 1) });
       P({ i: 3, o: MCG, key: "mcg", at: Rd(x - 0.9, 0, 0.7), fo: { mode: "stroll", phase: walk(0.9), expr: "nervous", prop: "paper" } });
       card(out, "bottle", 200, 360, bottle, Rd(x + 0.42, 1.12 + 0.02 * Math.sin(t * 3), -0.12), 0.27, 0.48, { rot: 0.15 });
-      { const u = smooth((t - 1.6) / 1.0); if (t < 3.0) card(out, "spoon", 200, 80, spoon, Rd(x + 0.42 - 0.24 * u, 1.42 + 0.06 * u, -0.05 + 0.1 * u), 0.2, 0.08, { rot: -0.2 + 0.25 * u }); }
+      { const u = smooth((t - 1.6) / 1.0); if (t < 3.0) card(out, "spoon", 200, 80, spoon, Rd(x + 0.42 - 0.24 * u, 1.42 - 0.24 * u, -0.05 + 0.1 * u), 0.2, 0.08, { rot: -0.2 + 0.25 * u }); }
       car(Rd(x - 6.5, 0, 1.4)[0], 0, Rd(0, 0, 1.4)[2]); for (let i = 0; i < 4; i++) dust(Rd(x - 8.5, 0.4, 1.4), i, 1.2);
       runner(4, RUN[1], "run1", Rd(x + 9, 0, 1.4), 1, 0, "tired", 2.2);
       break;
@@ -453,7 +453,7 @@ const stage0 = (id: number, t: number, cam: CamInfo): Stage => {
     case 6: {
       // the water station: a runner gulps from a dipper; then the road ahead is empty and dry
       P({ i: 12, o: RUN[3], key: "run3", at: Rd(99.8, 0, -3.1), fo: { mode: "stand", expr: ex<Expr>(t, [0, "relief"], [T_ONE, "nervous"]), prop: "cup", tilt: -0.05 } });
-      if (t > 19.0) runner(13, RUN[5], "run5", Rd(99 + 2.2 * (t - 19.0), 0, 0.5), 1, 0, "tired", 2.4);
+      if (t > 19.0) for (let k = 0; k < 3; k++) runner(13 + k, RUN[5 + (k % 3)], `run${5 + (k % 3)}`, Rd(108.5 + 1.6 * k + (1.5 - 0.2 * k) * (t - 19.0), 0, 0.9 - 1.0 * k), 1, 0, k % 2 ? "pained" : "tired", 2.0);
       break;
     }
     case 7: {
@@ -486,10 +486,10 @@ const stage0 = (id: number, t: number, cam: CamInfo): Stage => {
     }
     case 10: {
       // the nap under the tree; he wakes with a start and dashes off down the road
-      if (t < T_STILL) { P({ i: 6, o: CARV, key: "carv", at: Rd(168.35, 0.24, 6.0), roll: Math.PI / 2 - 0.05 + 0.015 * Math.sin(t * 2.4), blob: false, fo: { mode: "stand", expr: "sleep" } });
+      if (t < T_STILL) { P({ i: 6, o: CARV, key: "carv", at: Rd(168.35, 0.42, 6.0), roll: Math.PI / 2 - 0.05 + 0.015 * Math.sin(t * 2.4), blob: false, fo: { mode: "stand", expr: "sleep" } });
         card(out, `z${fl(3) % 3}`, 300, 300, zzz(fl(3) % 3), Rd(169.95, 1.0 + 0.05 * Math.sin(t * 2.4), 6.5), 0.5, 0.5); }
       else if (t < 30.45) { const w = Math.min(1, (t - T_STILL) / 0.2), k = smooth(w); // he springs up: the body swings upright with a small hop
-        P({ i: 6, o: CARV, key: "carv", at: Rd(168.35 + 0.65 * k, 0.24 * (1 - k) + 0.3 * Math.sin(w * Math.PI), 6.0 + 0.7 * k), roll: (Math.PI / 2 - 0.05) * (1 - k), blob: k > 0.6, fo: { mode: "stand", expr: "shock" } }); }
+        P({ i: 6, o: CARV, key: "carv", at: Rd(168.35 + 0.65 * k, 0.42 * (1 - k) + 0.3 * Math.sin(w * Math.PI), 6.0 + 0.7 * k), roll: (Math.PI / 2 - 0.05) * (1 - k), blob: k > 0.6, fo: { mode: "stand", expr: "shock" } }); }
       else runner(6, CARV, "carv", Rd(169.0 + 3.0 * smooth((t - 30.45) / 0.5) * (t - 30.45), 0, 6.7 - 1.2 * smooth((t - 30.45) / 0.6)), 1, -0.3, "grin", 3.2);
       break;
     }
@@ -499,7 +499,7 @@ const stage0 = (id: number, t: number, cam: CamInfo): Stage => {
       runner(7, LEN, "len", Rd(x, 0, 9.0), 1, 0, ex<Expr>(t, [0, "nervous"], [T_CHASED, "shock"]), 3.6);
       card(out, "ml", 300, 200, lines, Rd(x - 0.9, 1.1, 9.0), 0.5, 0.33);
       for (let k = 0; k < 2; k++) { const dx = x - 1.15 - 0.95 * k + 0.2 * Math.sin(t * 3 + k), bob = Math.abs(Math.sin(t * 9 + k)) * 0.15;
-        card(out, `dog${k}${fl(9) % 2}`, 400, 260, dog(fl(9) + k, k ? "#8a6a4a" : "#3a3a3a"), Rd(dx, 0.32 + bob, 9.1 - 0.3 * k), 0.85, 0.55, { yaw: Math.PI }); }
+        card(out, `dog${k}${fl(9) % 2}`, 400, 260, dog(fl(9) + k, k ? "#c89058" : "#8a5a38"), Rd(dx + 0.25, 0.42 + bob, 9.1 - 0.3 * k), -1.3, 0.85); }
       for (let i = 0; i < 4; i++) dust(Rd(x - 1.5, 0.15, 9.0), i, 0.5, 0.8);
       break;
     }
@@ -510,6 +510,7 @@ const stage0 = (id: number, t: number, cam: CamInfo): Stage => {
       else P({ i: 8, o: LORZ, key: "lorz", at: St(x, 0, 0.2), fo: { mode: "dance", phase: 0.25, wave: 1, expr: "laugh" } });
       if (x < 0) card(out, "tape", 1000, 50, tape, St(0, 1.15, 0), 5.5, 0.06, { yaw: Math.PI / 2 });
       else for (const s2 of [-1, 1]) card(out, `ht${fl(8) % 2}`, 500, 60, halfTape(fl(8) % 2 + (s2 > 0 ? 1 : 0)), St(0.4, 1.0 - 0.3 * smooth((t - 38.4) / 0.6), s2 * 1.7), 2.4, 0.3, { yaw: Math.PI / 2, rot: s2 * 0.2 });
+      if (done) card(out, `ct${fl(6) % 2}`, 500, 90, (p) => { const w = fl(6) % 2 ? 14 : -10; p.poly([[4, 40 + w], [120, 24], [380, 24], [496, 44 - w], [494, 74 - w], [380, 54], [120, 54], [6, 70 + w]], "#f8f4ec", 6); }, St(x - 0.16, 0.86, 0.02), 1.0, 0.18);
       cheerFans((k) => St(-1.5 + 1.4 * k, 0, 3.8 + 0.25 * (k % 2)), 5, T_CROSSED);
       hats(St(0, 0, 5), T_CHEER, 10); confettiAt(St(0, 0, 0.5), T_CHEER, 40);
       break;
@@ -530,7 +531,7 @@ const stage0 = (id: number, t: number, cam: CamInfo): Stage => {
       P({ i: 8, o: LORZ, key: "lorz", at: St(-0.05, 0, 0.8), fo: { mode: "stand", expr: ex<Expr>(t, [0, "nervous"], [T_GOLD, "sad"]), tilt: -0.06 }, grab: t < T_GOLD ? [St(-0.27, 1.74, 0.75)] : undefined });
       if (t < T_GOLD) card(out, "wreath", 300, 300, wreath, St(-0.27, 1.9, 0.75), 0.36, 0.36);
       else { const u = clamp01((t - T_GOLD) / 0.7); if (u < 1) card(out, "wreath", 300, 300, wreath, St(-0.27 - 2.6 * u, 1.9 + 0.4 * Math.sin(u * Math.PI) - 1.2 * u * u, 0.75 + 0.3 * u), 0.36, 0.36, { rot: u * 5 }); }
-      { const x = -3.6 + 0.6 * (t - 44.4);
+      { const x = -3.3 + 0.55 * (t - 44.4);
         P({ i: 1, o: HICKS, key: "hicks", at: St(x, 0, 1.4), fo: { mode: "stroll", phase: walk(0.8), expr: t >= T_HICKS ? "relief_open" : "dazed", tilt: 0.08 * Math.sin(t * 2) } }); }
       break;
     }

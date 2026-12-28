@@ -62,7 +62,7 @@ export const SHOTS: ShotDef[] = [
   { id: 14, a: 1245, b: 1335, light: "golden", set: "rhine", sunAz: 210, sunEl: 15 }, // tracking along the rubber divisions
   { id: 15, a: 1335, b: 1430, light: "night", set: "rhine", sunAz: 150, sunEl: 30 }, // night: noise and radio
   { id: 16, a: 1430, b: 1495, light: "night", set: "rhine", sunAz: 200, sunEl: 30 }, // the Germans watch the wrong spot
-  { id: 17, a: 1495, b: 1595, light: "golden", set: "rhine", sunAz: 60, sunEl: 10 }, // high: the real army crosses, far north
+  { id: 17, a: 1495, b: 1595, light: "golden", set: "rhine", sunAz: 60, sunEl: 38 }, // high: the real army crosses, far north
   { id: 18, a: 1595, b: 1700, light: "lamp", set: "office", sunAz: 120, sunEl: 40 }, // high: the map; confirmation bias
   { id: 19, a: 1700, b: 1785, light: "night", set: "rhine", sunAz: 180, sunEl: 30, scope: true }, // binocular POV
   { id: 20, a: 1785, b: 1870, light: "lamp", set: "office", sunAz: 120, sunEl: 40 }, // macro: TOP SECRET, the drawer shuts

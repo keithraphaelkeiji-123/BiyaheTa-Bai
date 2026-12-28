@@ -12,7 +12,7 @@
 | music | night pad + plucks for confirmation bias | 53.25-59.50 s |
 | music | low pad; timpani on the drawer | 59.50-62.30 s |
 | music | fanfare for the medal; final stab after 'not rubber' | 62.35-69.00 s |
-| sfx | whip whooshes | 4.07, 6.20, 8.40, 15.00, 16.67, 20.00, 24.50, 26.50, 30.17, 33.00, 35.33, 37.33, 41.50, 44.50, 47.67, 49.83, 53.17, 56.67, 59.50, 62.33 s |
+| sfx | whip whooshes |  s |
 | sfx | Normandy breeze, birds | 0.00-8.40 s |
 | sfx | bike bell | 0.30 s |
 | sfx | lift grunts | 2.70 s |
@@ -34,6 +34,6 @@
 | sfx | drawer slides | 60.91 s |
 | sfx | drawer slams | 61.49 s |
 | sfx | applause | 64.95 s |
-| sfx | camera flashes | 63.24 s |
+| sfx | camera flashes | 63.20 s |
 | sfx | medal shine | 65.40 s |
 | sfx | toy tank deflates | 67.67 s |

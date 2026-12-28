@@ -1,6 +1,6 @@
 | type | what | when |
 |---|---|---|
-| sfx | whip whooshes | 4.53, 6.20, 10.40, 12.93, 16.60, 20.33, 24.93, 28.33, 30.00, 34.33, 38.33, 40.20, 42.20, 44.67, 48.00, 51.33, 53.13, 54.67, 57.33 s |
+| sfx | whip whooshes |  s |
 | music | perky march; fanfare + cymbal on the release; stops on 'then'; timpani + trombone wah on 'threw them back' | 0.00-6.20 s |
 | music | fairground march; horn stab + ting on 'world record'; fanfare for 'already held it' | 6.20-12.93 s |
 | music | music-box waltz for the Disneyland flashback | 12.93-16.60 s |

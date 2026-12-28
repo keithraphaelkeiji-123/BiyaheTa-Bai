@@ -15,7 +15,7 @@
 | music | low pad + plucks; sting on 'loophole'; wah on 'yet' | 54.70-61.20 s |
 | music | slow music box on the porch | 61.20-64.00 s |
 | music | last oompah; final stab on 'On foot.' | 63.85-67.50 s |
-| sfx | whip whooshes | 4.67, 7.83, 12.67, 16.33, 21.33, 23.33, 26.33, 29.67, 35.50, 40.00, 43.67, 48.33, 51.17 s |
+| sfx | whip whooshes |  s |
 | sfx | dry wind | 0.00-4.40 s |
 | sfx | car idling behind | 0.00 s |
 | sfx | spoon | 2.40 s |

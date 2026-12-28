@@ -8,7 +8,7 @@ import {
 import { FPS, SHOTS, V3, clamp01, smooth, lerp } from "./story";
 import * as TT from "./story";
 import { NOINK } from "./ink";
-import { modern, BODY as KBODY, puffDraw, staged, swap } from "../../restyle/kit";
+import { fistCard, modern, BODY as KBODY, puffDraw, staged, swap } from "../../restyle/kit";
 import { PROP_DRAW, drawTwoHand } from "./toon";
 import { cardShade, blobMaterial, CARD_K } from "./cardshade";
 
@@ -388,7 +388,7 @@ const stage0 = (id: number, t: number, cam: CamInfo): Stage => {
       P({ i: 60, o: HELM(0), key: "h0", at: Cs(-5.6, 0, 33.4), fo: stand(ex<Expr>(t, [0, "stern"], [0.1, "shock"], [0.9, "stern"], [T_SOLDIER, "shock"], [2.6, "stern"]), { prop: "hug", headTilt: -0.05 }) });
       P({ i: 61, o: HELM(1), key: "h1", at: Cs(-8.6, 0, 33.0), fo: stand(ex<Expr>(t, [0, "stern"], [0.4, "grin"]), { prop: "point", headTilt: -0.08 }) });
       P({ i: 62, o: HELM(2), key: "h2", at: Cs(-6.4, 0, 31.4), fo: stand("stern", { prop: "sack", headTilt: 0.04 * Math.sin(t * 3) }) });
-      card(out, "crH", 300, 180, crateCard, Cs(-5.6, 1.08, 33.62), 0.6, 0.36);
+      card(out, "crH", 300, 180, crateCard, Cs(-5.6, 0.86, 33.18), 0.6, 0.36);
       flyers(Cs(10, 0, 0)[0], 26, 70, 4, 12, "crow", 1.2);
       break;
     }
@@ -462,8 +462,8 @@ const stage0 = (id: number, t: number, cam: CamInfo): Stage => {
     case 9: {
       // wrestling in the dust, the men cheering in a ring
       const sw = Math.sin(t * 9);
-      bear(1, "w", Cc(-0.45, 0, 0.45), { pose: "wrestle", face: "open", bob: q(8 * sw, 2), tilt: 0.1 * sw }, 0.72);
-      P({ i: 1, o: { ...PIOTR, hat: "hair", hair: "#2a1e18" }, key: "pw", at: Cc(0.45, 0, -0.45), fo: stand("laugh", { prop: "hug", tilt: -0.1 * sw, headTilt: 0.12 }), roll: 0.08 * sw });
+      bear(1, "w", Cc(-0.22, 0, 0.3), { pose: "wrestle", face: "open", bob: q(8 * sw, 2), tilt: 0.1 * sw }, 0.72);
+      P({ i: 1, o: { ...PIOTR, hat: "hair", hair: "#2a1e18" }, key: "pw", at: Cc(0.3, 0, -0.2), fo: stand("laugh", { gl: [-0.5, 1.02 + 0.05 * sw], gr: [-0.36, 0.74 - 0.05 * sw], tilt: -0.1 * sw, headTilt: 0.12 }), roll: 0.08 * sw });
       for (const [k, x, z] of [[0, -1.8, -1.6], [1, 1.6, -1.8], [2, -2.3, 0.9]] as const) P({ i: 90 + k, o: SOLD(k + 2), key: `sc${k}`, at: Cc(x, 0, z), fo: stand(k === 1 ? "grin" : "laugh", { wave: 0.5 + 0.5 * Math.sin(t * 8 + k) }) });
       for (let k = 0; k < 4; k++) puff(Cc(-0.5 + 0.6 * (k % 2), 0.25, 0.3 - 0.4 * k), T_WRESTLED - 0.2 + k * 0.22, 0.8);
       break;
@@ -513,8 +513,11 @@ const stage0 = (id: number, t: number, cam: CamInfo): Stage => {
     }
     case 15: {
       // the pay book: the entries fill in, then his paw comes down on it
-      const n = t > T_NUMBER ? 3 : t > T_RANK ? 2 : t > TT.T_PRIVATE ? 1 : 0;
-      flat(`pay${n}`, 900, 600, payBook(n), Rm(1, 0.05, 0.835, -0.05), 0.48, 0.32, 0.04);
+      // the clerk's pen writes each line as it is said
+      const TS = [TT.T_PRIVATE - 0.1, T_RANK - 0.1, T_NUMBER - 0.1], us = TS.map((a) => clamp01((t - a) / 0.55)), li = us[2] > 0 ? 2 : us[1] > 0 ? 1 : 0, n = q(us[0] + us[1] + us[2], 24), pen = smooth((t - TS[0] + 0.5) / 0.4) * (1 - smooth((t - T_PAY + 1.0) / 0.4));
+      if (pen > 0) { const nx = us[li] < 1 ? us[li] : 1, go = us[li] >= 1 && li < 2 ? smooth((t - TS[li] - 0.55) / Math.max(0.12, TS[li + 1] - TS[li] - 0.6)) : 0, tx = 0.05 + ((600 + 235 * nx * (1 - go)) / 900 - 0.5) * 0.48 + 0.5 * (1 - pen), tz = -0.05 + ((130 + 130 * (li + go) + 14 * Math.sin(t * 40) * (us[li] < 1 ? 1 : 0)) / 600 - 0.5) * 0.32 + 0.4 * (1 - pen);
+        flat("pen", 300, 360, (p) => { p.poly([[20, 20], [52, 36], [196, 210], [172, 232], [34, 56]], "#c8323a", 9); p.poly([[14, 12], [54, 36], [34, 58]], "#e8c040", 8); p.poly([[300, 200], [300, 360], [210, 360], [140, 250]], "#6a7a3a", 11); p.g.save(); p.g.translate(66, 92); p.g.scale(1.25, 1.25); fistCard(1)(p); p.g.restore(); }, Rm(1, tx + 0.1, 0.9, tz + 0.122), 0.22, 0.264); }
+      flat(`pay${n}_`, 900, 600, payBook(n), Rm(1, 0.05, 0.835, -0.05), 0.48, 0.32, 0.04);
       const k = smooth((t - (T_PAY - 0.5)) / 0.5);
       if (t > T_PAY - 0.6) flat("paw", 300, 300, pawDraw, Rm(1, 0.2, 0.95 - 0.09 * k, lerp(0.42, 0.1, k)), 0.2, 0.2, Math.PI);
       break;
@@ -546,8 +549,8 @@ const stage0 = (id: number, t: number, cam: CamInfo): Stage => {
       const p0 = carry18(t), bob = 10 * Math.abs(Math.sin(t * 5.2));
       bear(1, "w", p0, { pose: "carry", face: "grin", bob: q(bob, 2) });
       walker(133, SOLD(3), "s3", Cs(-1.4, 0, lerp(5.2, 9.6, clamp01((t - 44.0) / 2.5))), 0, 1, "stern", 1.6, "stroll", { prop: "hug" });
-      blast("ridge", [CASS[0] - 70, 9, CASS[2] + 12], T_CRATES, 34, 3.5);
-      blast("ridge2", [CASS[0] - 110, 14, CASS[2] - 20], 45.5, 18, 3);
+      blast("ridge", [CASS[0] - 118, 9, CASS[2] + 12], T_CRATES, 34, 3.5);
+      blast("ridge2", [CASS[0] - 165, 14, CASS[2] - 20], 45.5, 18, 3);
       front();
       break;
     }
@@ -556,8 +559,8 @@ const stage0 = (id: number, t: number, cam: CamInfo): Stage => {
       const down = smooth((t - (T_DROPPED - 0.3)) / 0.6);
       bear(1, "w", Cs(-3.6, 0, 25.6), { pose: down > 0.98 ? "stand" : "carry", face: "smile", bob: q(40 * down, 2) });
       if (down > 0.98) card(out, "crS", 300, 180, crateCard, Cs(-3.6, 1.02, 26.6), 0.6, 0.36);
-      P({ i: 140, o: SOLD(1), key: "s1", at: Cs(-0.4, 0, 22.9), fo: stand(ex<Expr>(t, [0, "grin"], [T_SWORE, "proud"]), { wave: t > T_SWORE - 0.1 ? 1 : undefined, headTilt: -0.06 }) });
-      P({ i: 141, o: HELM(2), key: "h2", at: Cs(-1.7, 0, 24.4), fo: stand(ex<Expr>(t, [0, "smile"], [T_NEVER, "laugh"]), { prop: "point" }) });
+      P({ i: 140, o: SOLD(1), key: "s1", at: Cs(-0.35, 0, 24.3), fo: stand(ex<Expr>(t, [0, "grin"], [T_SWORE, "proud"]), { wave: t > T_SWORE - 0.1 ? 1 : undefined, headTilt: -0.06 }) });
+      P({ i: 141, o: HELM(2), key: "h2", at: Cs(-1.75, 0, 24.9), fo: stand(ex<Expr>(t, [0, "smile"], [T_NEVER, "laugh"]), { prop: "point" }) });
       front();
       break;
     }
@@ -617,8 +620,8 @@ const stage0 = (id: number, t: number, cam: CamInfo): Stage => {
     }
     case 27: {
       // the final image: on the knoll against the sun, he holds a shell like the badge; a soldier salutes
-      bear(1, "w", TT.add(SUNSET_HILL, 0, 0.04, 0), { pose: "shell", face: "smile", tilt: 0.04 * Math.sin(t * 1.5) });
-      P({ i: 1, o: PIOTR, key: "p", at: TT.add(SUNSET_HILL, 1.35, 0.03, 0.1), fo: stand(ex<Expr>(t, [0, "proud"], [T_CORPORAL, "teary"]), { prop: t > T_CORPORAL - 0.4 ? "salute" : undefined, headTilt: -0.08 }) });
+      bear(1, "w", TT.add(SUNSET_HILL, 0, -0.09, 0), { pose: "shell", face: "smile", tilt: 0.04 * Math.sin(t * 1.5) });
+      P({ i: 1, o: PIOTR, key: "p", at: TT.add(SUNSET_HILL, 1.35, -0.1, 0.1), fo: stand("proud", t > T_CORPORAL - 0.4 ? { gl: [-0.24, 0.6], gr: [0.23, 1.52], over: false, headTilt: -0.03 } : { headTilt: -0.03 }) });
       flyers(SUNSET_HILL[0] - 6, 14, SUNSET_HILL[2] + 40, 5, 12, "crow", 1.4);
       break;
     }

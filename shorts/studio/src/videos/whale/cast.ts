@@ -300,7 +300,7 @@ const chunk = (k: number) => (p: Pen) => {
   p.poly(pts, k % 2 ? "#e0b0a0" : "#d8a090", 8); p.ell(100 - 20 * (k % 3), 60, 44, 26, "#5a6070", 0); p.ell(120, 100, 20, 12, "#f4e0d8", 0);
 };
 /** a billow of blast smoke: sand, grey or fire, 400 x 400 */
-const billow = (k: number, c: string) => (p: Pen) => { for (let i = 0; i < 7; i++) { const a = i * 0.9 + k; p.ell(200 + 110 * Math.cos(a) * (i % 2 ? 0.6 : 1), 220 + 90 * Math.sin(a) * 0.8, 80 + 20 * (i % 3), 70 + 15 * (i % 2), c, 8); } p.ell(200, 210, 110, 100, c, 0); };
+const billow = (k: number, c: string) => (p: Pen) => { p.g.save(); p.g.translate(200, 200); p.g.scale(0.74, 0.74); p.g.translate(-200, -215); for (let i = 0; i < 7; i++) { const a = i * 0.9 + k; p.ell(200 + 110 * Math.cos(a) * (i % 2 ? 0.6 : 1), 220 + 90 * Math.sin(a) * 0.8, 80 + 20 * (i % 3), 70 + 15 * (i % 2), c, 8); } p.ell(200, 210, 110, 100, c, 0); p.g.restore(); };
 const flash = (k: number) => (p: Pen) => fxBurst(p, k, "#ffe27a", 12, 40, 230);
 const stink = (k: number) => (p: Pen) => { for (let i = 0; i < 3; i++) { const pts: [number, number][] = []; for (let j = 0; j < 14; j++) pts.push([60 + i * 90 + 18 * Math.sin(j * 0.9 + k + i), 190 - j * 12]); p.stroke(pts, 12, "#8ab83a"); } };
 const crateCard = (p: Pen) => { p.poly([[10, 10], [290, 10], [290, 190], [10, 190]], "#c8945a", 9); label(p, "DYNAMITE", 150, 90, 52, "#c8282a", "sans-serif", 260); p.stroke([[10, 150], [290, 150]], 6, "#8a5a32"); };
@@ -349,18 +349,19 @@ const stage0 = (id: number, t: number, cam: CamInfo): Stage => {
   const blast = (c: V3, t0: number, sc = 1, nChunks = 30) => {
     const a = t - t0; if (a < 0) return;
     if (a < 0.45) card(out, `fl${Math.floor(a * 20)}`, 500, 500, flash(a / 0.45), [c[0], c[1] + 3 * sc, c[2]], 22 * sc, 22 * sc);
-    for (let i = 0; i < 16; i++) { const g2 = a - 0.03 * i; if (g2 < 0) continue; const hgt = (3 + 2.2 * i) * sc * (1 - Math.exp(-g2 * 2.5)), w = (4 + 0.5 * i + 2 * g2) * sc;
-      const colr = i < 3 && g2 < 0.6 ? "#ffb040" : i % 3 === 0 ? "#a8a098" : i % 3 === 1 ? "#e8d0a0" : "#c8b890";
+    for (let i = 0; i < 16; i++) { const g2 = a - 0.03 * i; if (g2 < 0) continue; const hgt = (3 + 2.2 * i) * sc * (1 - Math.exp(-g2 * 2.5)), w = 1.35 * (4 + 0.5 * i + 2 * g2) * sc;
+      const colr = i < 4 && g2 < 1.5 ? (i % 2 ? "#ffd84a" : "#ff9a2a") : i % 3 === 0 ? "#a8a098" : i % 3 === 1 ? "#e8d0a0" : "#c8b890";
       card(out, `bl${i % 4}${colr}`, 400, 400, billow(i % 4, colr), [c[0] + (hsh(i, 1) - 0.5) * 5 * sc, c[1] + hgt, c[2] + (hsh(i, 2) - 0.5) * 3 * sc], w, w); }
+    for (let i = 0; i < 9; i++) { const u = (i - 4) / 4, r = 11 * (1 - Math.exp(-a * 3)) * sc; card(out, `br${i % 3}`, 400, 400, billow(i % 3, "#f0dcae"), [c[0] + u * r, c[1] + 1.1 * sc, c[2] + 5 * (1 - Math.abs(u)) * sc], 4.2 * sc, 3.6 * sc); }
     for (let i = 0; i < nChunks; i++) { const vy = (14 + 18 * hsh(i, 3)) * sc, vx = (hsh(i, 4) - 0.5) * 22 * sc, vz = (hsh(i, 5) - 0.5) * 22 * sc, y = vy * a - 4.9 * a * a;
-      if (y < -1) continue; const sz2 = (0.5 + 1.2 * hsh(i, 6)) * sc; card(out, `ck${i % 3}`, 200, 160, chunk(i % 3), [c[0] + vx * a, c[1] + 2 + y, c[2] + vz * a], sz2 * 1.25, sz2, { rot: a * 4 + i }); }
+      if (y < -1) continue; const sz2 = (0.8 + 1.7 * hsh(i, 6)) * sc; card(out, `ck${i % 3}`, 200, 160, chunk(i % 3), [c[0] + vx * a, c[1] + 2 + y, c[2] + vz * a], sz2 * 1.25, sz2, { rot: a * 4 + i }); }
   };
   /** blubber falling around centre c (radius r) from the sky */
   const rain = (c: V3, r: number, n: number, rate = 1.0, big = 1) => { for (let i = 0; i < n; i++) { const ph = (t * rate * (0.6 + 0.4 * hsh(i, 1)) + hsh(i, 2)) % 1, y = 14 * (1 - ph);
       const sz2 = (0.25 + 0.5 * hsh(i, 3)) * big; card(out, `ck${i % 3}`, 200, 160, chunk(i % 3), [c[0] + (hsh(i, 4) - 0.5) * 2 * r, c[1] + y, c[2] + (hsh(i, 5) - 0.5) * 2 * r], sz2 * 1.25, sz2, { rot: t * 5 + i }); } };
-  const crowdDune = (n: number, x0: number, x1: number, expr: (k: number) => Expr, extra: (k: number) => Partial<FrontOpts> = () => ({})) => {
-    for (let k = 0; k < n; k++) { const x = lerp(x0, x1, n > 1 ? k / (n - 1) : 0) + 0.3 * Math.sin(k * 2.1), z = 21.2 + 1.3 * ((k * 7) % 3) / 2;
-      P({ i: 20 + k, o: LOCAL[k % 8], key: `loc${k % 8}`, at: Bc(x, duneY(z) - 0.05, z), fo: { mode: "stand", expr: expr(k), ...extra(k) } }); } };
+  const crowdDune = (n: number, x0: number, x1: number, expr: (k: number) => Expr, extra: (k: number) => Partial<FrontOpts> = () => ({}), dz = 0) => {
+    for (let k = 0; k < n; k++) { const x = lerp(x0, x1, n > 1 ? k / (n - 1) : 0) + 0.3 * Math.sin(k * 2.1), z = 21.2 + dz + 1.3 * ((k * 7) % 3) / 2;
+      P({ i: 20 + k, o: LOCAL[k % 8], key: `loc${k % 8}`, at: Bc(x, duneY(z) - (dz ? 0.14 : 0.05), z), fo: { mode: "stand", expr: expr(k), ...extra(k) } }); } };
 
   switch (id) {
     case 1: {
@@ -368,7 +369,7 @@ const stage0 = (id: number, t: number, cam: CamInfo): Stage => {
       veh("whale", "#5a6070", Bc(0, 0, 0)); veh("crates", "#c8945a", Bc(1.0, 0, -1.65));
       bird(Bc(-1.4, 2.55, 0.1), 0.55, { pose: ((t * 2) % 1) < 0.3 ? "peck" : "stand" }, true);
       for (let i = 0; i < 3; i++) { const a = ((t * 0.5 + i / 3) % 1); card(out, `st${i}`, 300, 200, stink(i + t), Bc(-3 + 3 * i, 2.8 + 2 * a, 0), 1.2, 0.8); }
-      P({ i: 3, o: CREW[0], key: "crew0", at: Bc(-1.0, 0, -2.4), fo: { mode: "stroll", phase: walk(1.2), expr: "nervous", prop: "plate" } });
+      P({ i: 3, o: CREW[0], key: "crew0", at: Bc(-1.0, 0, -2.4), fo: { mode: "stroll", phase: walk(1.2), expr: "nervous", prop: "hold" as never } });
       card(out, "crate", 300, 200, crateCard, Bc(-1.0, 0.8, -2.55), 0.6, 0.4);
       break;
     }
@@ -417,7 +418,7 @@ const stage0 = (id: number, t: number, cam: CamInfo): Stage => {
       // the crew carries the crates in along the whale; Thornton waves them on
       veh("whale", "#5a6070", Bc(0, 0, 0)); veh("crates", "#c8945a", Bc(1.0, 0, -1.65));
       const x = -7 + 1.1 * (t - 23.3);
-      for (let k = 0; k < 3; k++) { const xx = x + 0.6 + k * 1.25; P({ i: 3 + k, o: CREW[k], key: `crew${k}`, at: Bc(xx, 0, -2.5 - 0.2 * k), fo: { mode: "stroll", phase: walk(1.4), expr: k === 1 ? "nervous" : "stern", prop: "plate" } });
+      for (let k = 0; k < 3; k++) { const xx = x + 0.6 + k * 1.25; P({ i: 3 + k, o: CREW[k], key: `crew${k}`, at: Bc(xx, 0, -2.5 - 0.2 * k), fo: { mode: "stroll", phase: walk(1.4), expr: k === 1 ? "nervous" : "stern", prop: "hold" as never } });
         card(out, "crate", 300, 200, crateCard, Bc(xx, 0.8, -2.62 - 0.2 * k), 0.6, 0.4); }
       P({ i: 1, o: THORN, key: "thorn", at: Bc(3.0, 0, -3.2), fo: stand("grin", { prop: "point" }) });
       break;
@@ -433,7 +434,8 @@ const stage0 = (id: number, t: number, cam: CamInfo): Stage => {
       veh("whale", "#5a6070", Bc(0, 0, 0));
       card(out, "tvcam", 320, 500, tvCam, Bc(-3.75, duneY(21.6) + 0.95, 21.6), 0.9, 1.4, { yaw: 0 });
       P({ i: 8, o: CAMMAN, key: "camman", at: Bc(-4.3, duneY(22.4) - 0.05, 22.4), fo: stand("neutral") });
-      P({ i: 9, o: REPORTER, key: "rep", at: Bc(-3.15, duneY(18.9) - 0.05, 18.9), fo: stand(ex<Expr>(t, [0, "smile"], [T_ROLL, "grin"]), { prop: "phone" }) });
+      P({ i: 9, o: REPORTER, key: "rep", at: Bc(-3.15, duneY(18.9) - 0.05, 18.9), fo: stand(ex<Expr>(t, [0, "smile"], [T_ROLL, "grin"]), { gr: [0.2, 1.02] }) });
+      card(out, "mic", 100, 260, (p) => { p.poly([[38, 90], [62, 90], [58, 250], [42, 250]], "#3a3a48", 7); p.ell(50, 56, 32, 42, "#c8ccd8", 8); p.stroke([[24, 56], [76, 56]], 5, "#3a3a48"); }, Bc(-2.96, duneY(18.9) + 1.08, 19.2), 0.13, 0.34);
       crowdDune(5, 1, 6, () => "smile");
       break;
     }
@@ -441,7 +443,7 @@ const stage0 = (id: number, t: number, cam: CamInfo): Stage => {
       // the plunger, close. 'Then...' he grips it... 'boom.'
       const down = t > T_BOOM - 0.08;
       veh(down ? "plungerDown" : "plunger", "#8a5a32", Bc(-9, 0, 13.2));
-      P({ i: 1, o: THORN, key: "thorn", at: Bc(-9.3, 0, 13.6), fo: stand(ex<Expr>(t, [0, "grin"], [T_THEN, "stern"]), { prop: "plunge" }) });
+      P({ i: 1, o: THORN, key: "thorn", at: Bc(-9.3, 0, 13.6), fo: stand(ex<Expr>(t, [0, "grin"], [T_THEN, "stern"]), { gl: [-0.19, down ? 0.56 : 1.1], gr: [0.19, down ? 0.56 : 1.1], tilt: down ? 3 : 0 }) });
       break;
     }
     case 11: {
@@ -453,8 +455,8 @@ const stage0 = (id: number, t: number, cam: CamInfo): Stage => {
     }
     case 12: {
       // the crowd looks up... it's coming down. On everyone.
-      crowdDune(5, -1.7, 1.9, (k) => (t > T_ALL ? (k % 2 ? "shock" : "pained") : "shock"), () => ({ headTilt: -0.2 }));
-      rain(Bc(0, 0, 21.5), 4, 10, 0.9, 0.9);
+      crowdDune(5, -1.5, 1.7, (k) => (t > T_ALL ? (k % 2 ? "shock" : "pained") : "shock"), () => ({ headTilt: -0.2 }), 1.7);
+      rain(Bc(0, 0, 22.6), 3.4, 16, 0.9, 1.7);
       if (t > T_ALL) icon("splat", 300, 300, crack, Bc(0.6, duneY(20.4) + 0.05, 20.4), T_ALL, 1.2, 0.5, 0, { flat: true });
       break;
     }
@@ -479,7 +481,7 @@ const stage0 = (id: number, t: number, cam: CamInfo): Stage => {
     case 15: {
       // the smoke clears: most of the whale is still right there. Thornton scratches his hard hat
       veh("whaleX", "#5a6070", Bc(0, 0, 0));
-      for (let i = 0; i < 5; i++) card(out, "bls", 400, 400, billow(i, "#c8c0b8"), Bc(-4 + 2 * i, 3 + 0.8 * (t - 42.6), 1), 5 * Math.max(0.2, 1 - (t - 42.6) / 2.4), 5 * Math.max(0.2, 1 - (t - 42.6) / 2.4), { soft: true });
+      for (let i = 0; i < 5; i++) card(out, "bls", 400, 400, billow(i, "#c8c0b8"), Bc(-4 + 2 * i + 0.7 * Math.sin(i * 5), 3 + 1.2 * Math.sin(i * 3.1) + 0.8 * (t - 42.6), 1), (5 + 2 * Math.sin(i * 2)) * Math.max(0.2, 1 - (t - 42.6) / 2.4), 5 * Math.max(0.2, 1 - (t - 42.6) / 2.4), { soft: true });
       for (let i = 0; i < 8; i++) card(out, `ck${i % 3}`, 200, 160, chunk(i % 3), Bc(-6 + 1.6 * i, 0.03, -3.5 + (i % 3) * 1.2), 0.7, 0.55, { flat: true, rot: i });
       P({ i: 1, o: THORN, key: "thorn", at: Bc(-3.0, 0, -4.2), fo: stand(ex<Expr>(t, [0, "dazed"], [T_STILL, "nervous"]), { prop: "point", headTilt: 0.15 }) });
       break;

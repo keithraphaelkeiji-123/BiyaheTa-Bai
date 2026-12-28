@@ -11,7 +11,7 @@
 | music | court: stab on 'sued', wah after 'swear he's real' | 42.70-47.80 s |
 | music | pad for the question; bandwagon march | 47.85-55.60 s |
 | music | stab on 'confessed'; musicbox reprise; final stab | 55.60-61.70 s |
-| sfx | whip whooshes | 3.60, 5.00, 8.00, 11.50, 14.17, 16.07, 17.73, 22.00, 25.33, 27.67, 31.00, 34.00, 35.50, 39.33, 42.17, 44.33, 46.00, 47.60, 50.83, 55.00, 57.17 s |
+| sfx | whip whooshes |  s |
 | sfx | farm breeze, birds | 0.00-8.30 s |
 | sfx | pick strikes | 0.2-3.6 s |
 | sfx | CLANG on stone | 3.69 s |
@@ -33,4 +33,4 @@
 | sfx | hooves for the bandwagon | 51.0-55.4 s |
 | sfx | crowd cheers | 52.95 s |
 | sfx | newspaper | 55.55 s |
-| sfx | phone camera clicks | 57.53 s |
+| sfx | phone camera clicks | 57.41 s |

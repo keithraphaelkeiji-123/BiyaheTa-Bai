@@ -287,9 +287,9 @@ const LAWYER: Outfit = { jacket: "#2a2e3a", pants: "#2a2e3a", boots: "#1a1a1a", 
 /** a horse in profile facing right, 800 x 640 (hooves on y 620); k 0 = standing .. 1 = reared up on its hind legs */
 const horse = (coat: string, mane: string, k: number, ph: number, blaze = true) => (p: Pen) => {
   const g = p.g, dark = mix(coat, INKC, 0.35);
-  g.save(); g.translate(250, 600); g.rotate(-0.62 * k); g.translate(-250, -600);
+  g.save(); g.translate(250, 600); g.rotate(-0.8 * k); g.translate(-250, -600);
   const leg = (x: number, y: number, bend: number, c: string, up = 0) => {
-    const kx = x + 14 * bend, ky = y + 120 - 50 * up, fx = x + 4 + 60 * up * Math.sign(bend || 1), fy = y + 250 - 150 * up;
+    const kx = x + 26 * bend + 26 * up, ky = y + 118 - 60 * up, fx = x + 4 + 60 * up * Math.sign(bend || 1), fy = y + 250 - 150 * up;
     p.line([[x, y], [kx, ky], [fx, fy]], c, 34); p.ell(fx, fy + 6, 22, 14, "#2a2420", 4);
   };
   // tail
@@ -338,7 +338,7 @@ const motionL = (p: Pen) => { for (let i = 0; i < 4; i++) p.stroke([[20 + 14 * (
 const crow = (ph: number) => (p: Pen) => { const w = 34 * Math.sin(ph * 2 * Math.PI); p.stroke([[20, 60 - w], [70, 60], [100, 70], [130, 60], [180, 60 - w]], 12, "#1e1e24"); };
 const gull = (ph: number) => (p: Pen) => { const w = 30 * Math.sin(ph * 2 * Math.PI); p.stroke([[20, 60 - w], [70, 60], [100, 72], [130, 60], [180, 60 - w]], 12, "#f8f8f4"); p.stroke([[20, 60 - w], [70, 60], [100, 72], [130, 60], [180, 60 - w]], 4, "#3a3a44"); };
 /** a toy trophy held up (the balloon man's record), 240 x 300 */
-const trophy = (p: Pen) => { p.poly([[60, 30], [180, 30], [160, 150], [80, 150]], "#e8c040", 7); p.arc(52, 80, 30, 40, 90, 270, 9, "#e8c040"); p.arc(188, 80, 30, 40, -90, 90, 9, "#e8c040"); p.poly([[105, 150], [135, 150], [140, 220], [100, 220]], "#d8b030", 6); p.poly([[60, 220], [180, 220], [180, 270], [60, 270]], "#5a3a22", 6); };
+const trophy = (p: Pen) => { for (const s of [-1, 1]) { const H: [number, number][] = [[120 + s * 52, 50], [120 + s * 98, 48], [120 + s * 100, 96], [120 + s * 44, 122]]; p.stroke(H, 26, INKC); p.stroke(H, 12, "#ffd84a"); } p.poly([[60, 30], [180, 30], [160, 150], [80, 150]], "#e8c040", 7);  p.poly([[105, 150], [135, 150], [140, 220], [100, 220]], "#d8b030", 6); p.poly([[60, 220], [180, 220], [180, 270], [60, 270]], "#5a3a22", 6); };
 /** cheering confetti-like sparkle */
 const sparkle = (k: number) => (p: Pen) => { const r = 120 * (0.6 + 0.4 * Math.sin(k * Math.PI)); p.poly([[150, 150 - r], [168, 132], [150 + r, 150], [168, 168], [150, 150 + r], [132, 168], [150 - r, 150], [132, 132]], "#fff6c0", 6); };
 const PH = (t: number, rate = 1.2, n = 6) => Math.floor((((t * rate) % 1) + 1) % 1 * n) / n;
@@ -407,7 +407,7 @@ const stage0 = (id: number, t: number, cam: CamInfo): Stage => {
       // low hero: the balloon man strides in, grinning; on "held it" he lifts his little trophy
       const p = pro(t);
       if (t < T_HELD - 0.3) walker(4, PRO, "pro", p, 0, -1, ex<Expr>(t, [0, "smile"], [T_MAN, "grin"]), 1.7, "march");
-      else { P({ i: 4, o: PRO, key: "pro", at: p, fo: stand("proud", { prop: "hold", headTilt: -0.05 }) }); card(out, "trophy", 240, 300, trophy, near(p, 1.62, 0.02, 0.32), 0.32, 0.4); }
+      else { P({ i: 4, o: PRO, key: "pro", at: p, fo: stand("proud", { gr: [0.34, 1.72 + 0.04 * Math.sin(t * 7)], headTilt: -0.05 }) }); card(out, "trophy", 240, 300, trophy, near(p, 1.9 + 0.04 * Math.sin(t * 7), 0.34, 0.3), 0.48, 0.6); }
       P({ i: 3, o: ORG, key: "org", at: Ci(1.4, 0, 6.6), fo: stand(ex<Expr>(t, [0, "smile"], [T_HIRED, "grin"]), { wave: 0.5 }) });
       break;
     }
@@ -441,7 +441,7 @@ const stage0 = (id: number, t: number, cam: CamInfo): Stage => {
       if (t > T_STORM && t < T_STORM + 0.16) card(out, "bolt", 300, 800, bolt, Ci(-60, 60, 520), 30, 80, { soft: true });
       {
         const [x, , z] = LOOKOUT, gust = Math.sin(t * 5) * 0.5 + Math.sin(t * 8.3) * 0.3, cols = ["#e8323a", "#f6c42a", "#2a7ae0", "#34b04a", "#8a4ad0"];
-        P({ i: 12, o: STUDENT(2), key: "stWind", at: Ci(x, 0, z), fo: stand(ex<Expr>(t, [0, "neutral"], [T_SEPT + 0.5, "nervous"], [T_STORM, "shock"]), { wave: 0.85, tilt: 0.08 + 0.05 * gust, headTilt: 0.06 * gust }) });
+        P({ i: 12, o: STUDENT(2), key: "stWind", at: Ci(x, 0, z), fo: stand(ex<Expr>(t, [0, "neutral"], [T_SEPT + 0.5, "nervous"], [T_STORM, "shock"]), { gr: [0.35, 1.45], tilt: 3 + 1.5 * gust, headTilt: 0.5 * gust }) });
         // the wind drags his balloons sideways, strings to his raised hand
         card(out, `bunch${PH(t, 1.6, 12)}`, 700, 700, bunch(cols, PH(t, 1.6, 12)), near(Ci(x, 0, z), 1.83, 0.7, 0.1), 1.25, 1.25);
         // loose balloons and paper torn along by the gusts
@@ -453,7 +453,7 @@ const stage0 = (id: number, t: number, cam: CamInfo): Stage => {
     case 9: {
       // close: the rigger hauls on the release line; on "let go" he yanks it and the net's top springs open
       const yank = t > T_LETGO2 - 0.05 ? 1 : 0;
-      P({ i: 6, o: RIGGER, key: "rig", at: Ci(ROPE[0], 0, ROPE[2]), fo: stand(ex<Expr>(t, [0, "stern"], [T_LETGO2 - 0.05, "angry"], [T_EARLY, "grin"]), { prop: "hold", tilt: yank ? -0.12 : 0.02 * Math.sin(t * 5), headTilt: yank ? -0.06 : 0 }) });
+      P({ i: 6, o: RIGGER, key: "rig", at: Ci(ROPE[0], 0, ROPE[2]), fo: stand(ex<Expr>(t, [0, "stern"], [T_LETGO2 - 0.05, "angry"], [T_EARLY, "grin"]), { gl: [0.36 - 0.1 * yank, 0.84 - 0.2 * yank], gr: [0.47 - 0.05 * yank, 1.1 - 0.2 * yank], tilt: yank ? -3 : 0.5 * Math.sin(t * 5), headTilt: yank ? -0.06 : 0 }) });
       if (yank && t < T_LETGO2 + 0.4) card(out, "yankL", 300, 220, motionL, near(Ci(ROPE[0], 0, ROPE[2]), 1.5, -0.5, 0.2), 0.5, 0.34, { soft: true });
       P({ i: 3, o: ORG, key: "org", at: Ci(ROPE[0] - 2.4, 0, ROPE[2] + 1.4), fo: stand(ex<Expr>(t, [0, "nervous"], [T_LETGO2, "shock"]), { prop: "phone" }) });
       break;
@@ -470,7 +470,7 @@ const stage0 = (id: number, t: number, cam: CamInfo): Stage => {
       const lanes = [HWY_Z - 5.6, HWY_Z - 2, HWY_Z + 2, HWY_Z + 5.6], cols = ["#a83a2a", "#3a5a8a", "#d8d0b8", "#2a6a4a", "#8a8a90", "#6a3a6a", "#c8a040"];
       for (let k = 0; k < 9; k++) { const ln = k % 4, x = -34 + k * 7.5 + (ln % 2) * 3; if (Math.abs(x - DRIVER[0]) < 3 && ln === 1) continue; veh("car", cols[k % 7], [x, 0.1, lanes[ln]], ln < 2 ? Math.PI / 2 : -Math.PI / 2, { lights: true }); }
       veh("car", "#c8282a", [DRIVER[0] - 2.4, 0.1, HWY_Z - 2], Math.PI / 2, { lights: true });
-      P({ i: 7, o: SUIT, key: "suit", at: Ci(DRIVER[0], 0.1, DRIVER[2]), fo: stand(ex<Expr>(t, [0, "shock"], [T_HWY, "dazed"]), { wave: 0.8, headTilt: 0.1 }) });
+      P({ i: 7, o: SUIT, key: "suit", at: Ci(DRIVER[0] + 1.5, 0.1, DRIVER[2] + 0.3), fo: stand(ex<Expr>(t, [0, "shock"], [T_HWY, "dazed"]), { wave: 0.8, headTilt: 0.1 }) });
       break;
     }
     case 13: {
@@ -483,8 +483,8 @@ const stage0 = (id: number, t: number, cam: CamInfo): Stage => {
       // the farm: two horses rear and wheel as balloons drop into the paddock
       const k1 = t > T_HORSES ? smooth((t - T_HORSES) / 0.35) * (0.75 + 0.25 * Math.sin((t - T_HORSES) * 5)) : 0.06 * Math.sin(t * 3);
       const k2 = t > T_PANIC ? smooth((t - T_PANIC) / 0.35) * (0.7 + 0.3 * Math.sin((t - T_PANIC) * 6 + 1)) : 0;
-      card(out, `hz1_${q(k1, 12)}_${PH(t, 2, 4)}`, 800, 640, horse("#7a4a2a", "#2a1a12", k1, PH(t, 2, 4)), Fm(-1.6, 1.2, 0.6), 2.6, 2.08, { yaw: -0.28 });
-      card(out, `hz2_${q(k2, 12)}_${PH(t + 0.4, 2, 4)}`, 800, 640, horse("#e8e0d0", "#8a8478", k2, PH(t + 0.4, 2, 4), false), Fm(2.4, 1.2, -2.2), -2.6, 2.08, { yaw: -0.4 });
+      card(out, `hz1_${q(k1, 12)}_${PH(t, 2, 4)}`, 800, 640, horse("#7a4a2a", "#2a1a12", k1, PH(t, 2, 4)), Fm(-1.6, 1.5, 0.6), 3.3, 2.64, { yaw: -0.28 });
+      card(out, `hz2_${q(k2, 12)}_${PH(t + 0.4, 2, 4)}`, 800, 640, horse("#e8e0d0", "#8a8478", k2, PH(t + 0.4, 2, 4), false), Fm(2.4, 1.5, -2.2), -3.3, 2.64, { yaw: -0.4 });
       for (const [x, z] of [[-1.6, 0.6], [2.4, -2.2]] as const) blob(out, Fm(x, 0, z)[0], 0, Fm(x, 0, z)[2], 1.8);
       birds(Fm(0, 0, 0)[0], 18, -10, 3, 12);
       break;
@@ -502,8 +502,8 @@ const stage0 = (id: number, t: number, cam: CamInfo): Stage => {
       const b = boatAt(t);
       veh("cgboat", "", b, Math.PI / 2, { roll: 0.02 * Math.sin(t * 1.2), pitch: 0.012 * Math.sin(t * 0.9), lights: true });
       const at: V3 = [b[0] + 5.2, b[1] + 1.2, b[2] + 1.4];
-      out.places.push(person(cam, { i: 9, o: CREW, okey: "crew" }, at[0], at[1], at[2], { side: true, mirror: viewOf(cam, at[0], at[2], 0.7, 0.7).mirror }, {}, { mode: "stand", expr: ex<Expr>(t, [0, "stern"], [T_WATER, "nervous"]), blink: 0 }, 1));
-      card(out, "binoc", 300, 160, binoc, near(at, 1.5, 0.27, 0.5), 0.26, 0.14);
+      { const up = t > T_WATER + 0.5 && t < T_WATER + 1.1 ? 0.28 : 0; P({ i: 9, o: CREW, key: "crew", at, blob: false, fo: stand(ex<Expr>(t, [0, "stern"], [T_WATER, "nervous"]), { gl: [-0.23, 1.4 - up], gr: [0.23, 1.4 - up], headTilt: 0.05 * Math.sin(t * 1.4) }) });
+      card(out, "binoc", 300, 160, binoc, near(at, 1.41 - up, 0, 0.3), 0.46, 0.25); }
       break;
     }
     case 17: { birds(146, 9, 262, 2, 10, false); break; }

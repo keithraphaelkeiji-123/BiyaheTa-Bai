@@ -1,6 +1,6 @@
 | type | what | when |
 |---|---|---|
-| sfx | whip whooshes | 5.40, 8.30, 13.30, 17.90, 19.70, 22.40, 25.30, 28.80, 31.20, 32.60, 34.30, 37.10, 40.00, 44.10, 47.90, 49.83, 51.60, 56.90, 60.20, 63.30 s |
+| sfx | whip whooshes |  s |
 | music | imperial march; fanfare + cymbal on 'Emperor'; stab on 'Your Majesty' | 0.00-8.30 s |
 | music | jaunty Gold Rush plucks; ting on 'fortune'; horn stab on 'corner the market' | 8.30-19.95 s |
 | music | stops on 'crashed'; timpani hit; trombone wah on 'lost everything' | 19.95-22.40 s |

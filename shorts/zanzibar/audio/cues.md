@@ -13,7 +13,7 @@
 | music | sneaky pizz as Khalid slips away | 58.45-63.20 s |
 | music | warm march for the new sultan | 63.20-66.60 s |
 | music | hush pad; stab on 'the bill'; sad trombone wah after 'shells' | 66.65-72.00 s |
-| sfx | whip whooshes | 1.87, 3.93, 6.07, 8.73, 11.17, 13.17, 16.00, 19.00, 21.33, 23.40, 25.67, 28.17, 30.17, 33.33, 35.60, 37.67, 39.87, 41.33, 43.83, 47.33, 50.00, 52.27, 54.07, 56.00, 58.40, 60.67, 63.00, 65.40 s |
+| sfx | whip whooshes |  s |
 | sfx | sea wash | 0.00-3.93 s |
 | sfx | the Thrush's gun fires | 0.50 s |
 | sfx | the teacup rattles | 0.55 s |

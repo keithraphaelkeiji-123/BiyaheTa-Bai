@@ -59,7 +59,7 @@ const vehicle = (kind: Kind, paint: string) => {
     b.add(new THREE.CapsuleGeometry(0.11, 2.2, 4, 10).rotateX(Math.PI / 2).translate(0, 1.85, 1.6), rub);
     b.add(new THREE.CylinderGeometry(0.28, 0.3, 0.16, 12).translate(0, 2.25, -0.5), rub);
     b.add(new THREE.CylinderGeometry(0.05, 0.05, 0.22, 8).rotateZ(Math.PI / 2).translate(1.12, 1.1, 0.6), col("#b8bec6")); // the valve
-    for (const s of [-1, 1]) b.add(new THREE.PlaneGeometry(0.9, 0.9).rotateY((s * Math.PI) / 2).translate(s * 1.08, 1.12, -0.6), starM());
+    for (const s of [-1, 1]) b.add(new THREE.PlaneGeometry(0.58, 0.58).rotateY((s * Math.PI) / 2).translate(s * 1.1, 1.08, -0.6), starM());
     b.add(new THREE.PlaneGeometry(0.8, 0.8).rotateX(-Math.PI / 2).translate(0, 2.34, -0.5), starM());
   } else if (kind === "truck") {
     for (const z of [-1.6, 0.2, 1.4]) for (const x of [-0.95, 0.95]) b.add(new THREE.CylinderGeometry(0.45, 0.45, 0.3, 16).rotateZ(Math.PI / 2).translate(x, 0.45, z), dark);

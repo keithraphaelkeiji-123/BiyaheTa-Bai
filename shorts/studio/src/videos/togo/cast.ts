@@ -287,7 +287,7 @@ const WKID = (v: number): Outfit => ({ ...KID(v), jacket: ["#c83a3a", "#3a6ab0",
 const LADY: Outfit = { jacket: "#b8584a", pants: "#4a3a3a", boots: "#4a3226", hat: "hair", hair: "#8a5a30", dress: "#b8584a", skin: SK[1] };
 const PILOT: Outfit = { jacket: "#6a4a30", pants: "#4a4038", boots: "#2a221e", hat: "cap", cap: "#5a3a22", belt: "#2a221e", skin: SK[1] };
 const MECH: Outfit = { jacket: "#5a6a7a", pants: "#4a5664", boots: "#2a221e", hat: "cap", cap: "#a83a2c", moustache: "#3a2a22", skin: SK[2] };
-const COND: Outfit = { jacket: "#26304a", pants: "#222838", boots: "#1e1a1a", hat: "cap", cap: "#26304a", buttons: "#e8c040", moustache: "#8a8480", skin: SK[0] };
+const COND: Outfit = { jacket: "#26304a", pants: "#222838", boots: "#1e1a1a", hat: "cap", cap: "#26304a", buttons: "#e8c040", moustache: "#8a8480", skin: SK[0], look: { capk: "kepi" } } as Outfit;
 const MOD = (v: number): Outfit => ({ jacket: ["#e0563a", "#3a8ac0", "#6ab04a", "#8a5ab0"][v % 4], pants: ["#3a5a8a", "#4a4a5a"][v % 2], boots: "#f0f0f0", hat: v % 2 ? "long" : "hair", hair: ["#1e1612", "#6a3a1e", "#1e1612", "#c8903a"][v % 4], build: v < 4 ? "kid" : "adult", skin: SK[[4, 1, 6, 2][v % 4]] });
 
 // ---- effect drawings ----

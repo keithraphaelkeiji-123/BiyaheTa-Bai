@@ -376,9 +376,9 @@ const stage0 = (id: number, t: number, cam: CamInfo): Stage => {
     blob(out, x, y, z, 1);
   };
   /** a side-view stander facing (dx, dz) */
-  const profile = (i: number, o: Outfit, key: string, at: V3, dx: number, dz: number, expr: Expr) => {
+  const profile = (i: number, o: Outfit, key: string, at: V3, dx: number, dz: number, expr: Expr, extra: object = {}) => {
     const [x, y, z] = at, v = viewOf(cam, x, z, dx, dz);
-    out.places.push(person(cam, { i, o, okey: key }, x, y, z, { side: true, mirror: v.mirror }, {}, { mode: "stand", expr, blink: lidAt(t, i) }, 1));
+    out.places.push(person(cam, { i, o, okey: key }, x, y, z, { side: true, mirror: v.mirror }, {}, { ...extra, mode: "stand", expr, blink: lidAt(t, i) }, 1));
     blob(out, x, y, z, 1);
   };
   /** a point near someone's mouth / hand, offset toward the camera and sideways on screen */
@@ -403,8 +403,8 @@ const stage0 = (id: number, t: number, cam: CamInfo): Stage => {
     case 1: {
       // hook: low in the pit; two diggers swing picks at the floor; clods fly at the lens
       const sw = (k: number) => { const ph = (t * 1.3 + k * 0.5) % 1; return ph < 0.6 ? ph / 0.6 : 1 - (ph - 0.6) / 0.4; };
-      P({ i: 1, o: DIG(0), key: "dig0", at: Fm(-0.42, -PIT, 0.8), fo: stand(ex<Expr>(t, [0, "stern"], [T_HIT - 0.1, "shock"]), { prop: ["pick", q(sw(0), 8)], tilt: 0.06 }) });
-      P({ i: 2, o: DIG(1), key: "dig1", at: Fm(0.44, -PIT, 0.86), fo: stand(ex<Expr>(t, [0, "neutral"], [T_HIT, "shock"]), { prop: ["pick", q(sw(1), 8)], tilt: -0.05 }) });
+      P({ i: 1, o: DIG(0), key: "dig0", at: Fm(-0.37, -PIT, 1.0), fo: stand(ex<Expr>(t, [0, "stern"], [T_HIT - 0.1, "shock"]), { prop: ["pick", q(sw(0), 8)], tilt: 0.06 }) });
+      P({ i: 2, o: DIG(1), key: "dig1", at: Fm(0.4, -PIT, 1.05), fo: stand(ex<Expr>(t, [0, "neutral"], [T_HIT, "shock"]), { prop: ["pick", q(sw(1), 8)], tilt: -0.05 }) });
       for (let k = 0; k < 4; k++) { const a = ((t * 0.9 + k * 0.27) % 1); card(out, "clod", 120, 120, clod, Fm(-0.2 + 0.4 * k - 0.6, -0.9 + 3.2 * a - 2.2 * a * a, 0.1 - 0.5 * a), 0.1, 0.1, { rot: a * 6 }); }
       if (t > T_HIT + 0.3) card(out, "spk", 300, 300, sparks(clamp01((t - T_HIT - 0.3) / 0.3)), Fm(-0.4, -1.0, 0.3), 0.6, 0.6);
       break;
@@ -430,8 +430,8 @@ const stage0 = (id: number, t: number, cam: CamInfo): Stage => {
       // low close: the preacher raises his Bible; a giant from the Book floats up in his thought; a farm wife gasps
       lying(Fm(0, -PIT, 0));
       const at: V3 = Fm(-2.6, 0, -2.1);
-      P({ i: 3, o: PREACH, key: "pr", at, fo: stand(ex<Expr>(t, [0, "neutral"], [T_PETR, "shock"], [T_BIBLE, "proud"]), { prop: "paperUp", headTilt: -0.06 }) });
-      card(out, "bible", 200, 260, bible, near(at, 1.72, 0.24, 0.15), 0.24, 0.31, { rot: -0.1 });
+      P({ i: 3, o: PREACH, key: "pr", at, fo: stand(ex<Expr>(t, [0, "neutral"], [T_PETR, "shock"], [T_BIBLE, "proud"]), { gr: [0.3, 1.5], headTilt: -0.06 }) });
+      card(out, "bible", 200, 260, bible, near(at, 1.66, 0.3, 0.3), 0.3, 0.39, { rot: -0.1 });
       P({ i: 4, o: FOLK[0], key: "fk0", at: Fm(-1.5, 0, -1.25), fo: stand(ex<Expr>(t, [0, "neutral"], [T_GIANT, "shock"]), { prop: "basket" }) });
       P({ i: 5, o: FOLK[5], key: "fk5", at: Fm(1.6, 0, 1.6), fo: stand("shock", { prop: "point" }) });
       if (t > T_GIANT - 0.2) { const k = pop(t, T_GIANT - 0.2); card(out, "tbub", 500, 400, thought(bibleGiant), Fm(-2.2, 2.75, -1.75), 1.0 * k, 0.8 * k); }
@@ -449,7 +449,7 @@ const stage0 = (id: number, t: number, cam: CamInfo): Stage => {
     case 6: {
       // macro: a coin rings into Newell's tin under the sign
       P({ i: 6, o: NEWELL, key: "new", at: Fm(-1.0, 0, -3.05), fo: stand(ex<Expr>(t, [0, "grin"], [T_FIFTY, "laugh"]), { prop: "point" }) });
-      for (const t0 of [T_CHARGED - 0.1, T_FIFTY + 0.25, T_LOOK - 0.05]) { const a = t - t0; if (a > 0 && a < 0.45) card(out, "coin", 120, 120, coin, Fm(-1.15, 1.45 - 2.4 * a * a - 0.4 * a, -3.65), 0.07, 0.07, { rot: a * 9 });
+      for (const t0 of [T_CHARGED - 0.1, T_FIFTY + 0.25, T_LOOK - 0.05]) { const a = t - t0; if (a > 0 && a < 0.45) card(out, "coin", 120, 120, coin, Fm(-1.15 - 0.75 * (1 - a / 0.45), 1.3 + 0.9 * a - 3.1 * a * a, -3.65), 0.07, 0.07, { rot: a * 9 });
         if (a > 0.45 && a < 0.8) card(out, `cs${Math.round((a - 0.45) * 10)}`, 300, 300, (p) => fxStars(p, (a - 0.45) / 0.35), Fm(-1.15, 1.02, -3.66), 0.18, 0.18); }
       break;
     }
@@ -480,8 +480,9 @@ const stage0 = (id: number, t: number, cam: CamInfo): Stage => {
       const y = lowerY(t);
       veh("giant", GYP, [Fm(0, 0, 0)[0] - 1.52, Fm(0, y, 0)[1], Fm(0, 0, 0)[2]], -Math.PI / 2, { pitch: -Math.PI / 2, roll: 0.04 * Math.sin(t * 2) });
       for (const x of [-0.7, 0.9]) { const top = 4.1, bot = y + 0.45; card(out, "rope", 40, 400, rope, Fm(x * 0.2, (top + bot) / 2, 0), 0.04, top - bot, { yaw: 0 }); }
-      P({ i: 12, o: HULL, key: "hull", at: Fm(-2.15, 0, -1.6), fo: stand(ex<Expr>(t, [0, "pained"], [T_EARLIER, "grin"]), { prop: "hug", tilt: -0.14 }) });
-      P({ i: 6, o: NEWELL, key: "new", at: Fm(2.3, 0, -1.5), fo: stand(ex<Expr>(t, [0, "nervous"], [T_COUSIN, "grin"]), { prop: "hug", tilt: 0.12 }) });
+      P({ i: 12, o: HULL, key: "hull", at: Fm(-2.15, 0, -1.6), fo: stand(ex<Expr>(t, [0, "pained"], [T_EARLIER, "grin"]), { gl: [-0.02, 1.32], gr: [0.1, 1.02], tilt: 4 }) });
+      P({ i: 6, o: NEWELL, key: "new", at: Fm(2.3, 0, -1.5), fo: stand(ex<Expr>(t, [0, "nervous"], [T_COUSIN, "grin"]), { gl: [-0.1, 1.02], gr: [0.02, 1.32], tilt: -4 }) });
+      for (const [hx, hz, sg] of [[-2.15, -1.6, 1], [2.3, -1.5, -1]] as const) { const x1 = hx, dx = Math.abs(x1), dy = 4.1 - 1.0; card(out, "ropeS", 60, 600, (p) => { p.poly([[14, 0], [46, 0], [46, 600], [14, 600]], "#c9a068", 12); for (let i = 0; i < 12; i++) p.stroke([[18, 20 + i * 50], [42, 40 + i * 50]], 6, "#8a6a3a"); }, Fm(x1 / 2, (4.1 + 1.0) / 2, hz - 0.2), 0.09, Math.hypot(dx, dy), { rot: sg * Math.atan2(dx, dy) }); }
       card(out, "lant", 160, 240, lantern, Fm(1.4, 1.5, -1.9), 0.24, 0.36);
       card(out, "lant", 160, 240, lantern, Fm(-3.6, 1.6, 1.0), 0.24, 0.36);
       break;
@@ -500,8 +501,8 @@ const stage0 = (id: number, t: number, cam: CamInfo): Stage => {
       // (they walk inside the fence, well behind him: nobody passes the lens)
       queue(16, t * 1.0, -4.45);
       const at: V3 = Fm(-2.3, 0, -6.5);
-      profile(13, PROF, "prof", at, 1, 0.15, ex<Expr>(t, [0, "stern"], [T_AFAKE, "laugh"], [T_CROWDS, "shock"]));
-      card(out, "glass", 300, 300, glass, near(at, 1.12, -0.4, 0.15), 0.3, 0.3, { rot: 0.3 });
+      profile(13, PROF, "prof", at, 1, 0.15, ex<Expr>(t, [0, "stern"], [T_AFAKE, "laugh"], [T_CROWDS, "shock"]), { gl: [-0.42, 1.0] });
+      card(out, "glass", 300, 300, glass, near(at, 1.16, -0.44, 0.2), 0.34, 0.34, { rot: 0.3 });
       P({ i: 6, o: NEWELL, key: "new", at: Fm(-1.05, 0, -3.1), fo: stand(ex<Expr>(t, [0, "grin"], [T_COMING, "laugh"]), { prop: "point" }) });
       break;
     }
@@ -510,8 +511,8 @@ const stage0 = (id: number, t: number, cam: CamInfo): Stage => {
       queue(16, t * 0.9, -4.1);
       const x = -1.9 + 0.4 * clamp01((t - 31) / 2.0);
       const at: V3 = Fm(x, 0, -5.4);
-      P({ i: 14, o: BARNUM, key: "bar", at, fo: stand(ex<Expr>(t, [0, "grin"], [T_FIFTYK, "proud"]), { prop: "sack", tilt: -0.05 }) });
-      { const k = pop(t, T_OFFERED); if (k > 0) card(out, "mbag", 300, 300, moneyBag, near(at, 1.05, 0.5, 0.25), 0.42 * k, 0.42 * k); }
+      P({ i: 14, o: BARNUM, key: "bar", at, fo: stand(ex<Expr>(t, [0, "grin"], [T_FIFTYK, "proud"]), t > T_OFFERED ? { gr: [0.5, 1.24], tilt: -1 } : {}) });
+      { const k = pop(t, T_OFFERED); if (k > 0) card(out, "mbag", 300, 300, moneyBag, near(at, 1.05, 0.5, 0.28), 0.46 * k, 0.42 * k); }
       P({ i: 15, o: OWNER, key: "own", at: Fm(-0.6, 0, -4.9), fo: stand(ex<Expr>(t, [0, "neutral"], [T_FIFTYK, "shock"])) });
       break;
     }
@@ -544,8 +545,8 @@ const stage0 = (id: number, t: number, cam: CamInfo): Stage => {
       // the courtroom from the back: the owners wave their writ; Barnum leans back, unbothered; the judge looks down
       P({ i: 16, o: JUDGE, key: "jdg", at: Ct(0, 0.95, 5.0), blob: false, fo: stand(ex<Expr>(t, [0, "stern"], [T_JUDGE, "neutral"]), { prop: "gavelDown" }) });
       const ow: V3 = Ct(-0.9, 0, 1.4);
-      P({ i: 15, o: OWNER, key: "own", at: ow, fo: stand(ex<Expr>(t, [0, "stern"], [T_SUED, "shock"]), { prop: "paperUp", tilt: 0.05 }) });
-      { const k = pop(t, T_SUED - 0.2); if (k > 0) card(out, "writ", 280, 360, writ, near(ow, 2.1, -0.3, 0.12), 0.3 * k, 0.39 * k, { rot: -0.15 }); }
+      P({ i: 15, o: OWNER, key: "own", at: ow, fo: stand(ex<Expr>(t, [0, "stern"], [T_SUED, "shock"]), t > T_SUED - 0.2 ? { gl: [-0.34, 1.62] } : {}) });
+      { const k = pop(t, T_SUED - 0.2); if (k > 0) card(out, "writ", 280, 360, writ, near(ow, 1.88, -0.36, 0.3), 0.3 * k, 0.39 * k, { rot: -0.15 }); }
       P({ i: 14, o: BARNUM, key: "bar", at: Ct(-0.1, 0, 0.3), fo: stand("whistle", { tilt: 0.08 }) });
       break;
     }
@@ -587,7 +588,7 @@ const stage0 = (id: number, t: number, cam: CamInfo): Stage => {
     case 21: {
       // close: Hull, the newspaper open: GIANT A HOAX! He just shrugs and lights another cigar
       const at: V3 = St(2.9, 0, 1.3);
-      P({ i: 12, o: HULL, key: "hull", at, fo: stand(ex<Expr>(t, [0, "neutral"], [T_CONF, "smile_closed"], [T_CONF + 0.8, "grin"]), { prop: "paperUp", headTilt: 0.06 }) });
+      P({ i: 12, o: HULL, key: "hull", at, fo: stand(ex<Expr>(t, [0, "neutral"], [T_CONF, "smile_closed"], [T_CONF + 0.8, "grin"]), { gl: [0.18, 1.2], gr: [0.68, 1.34], headTilt: 0.06 }) });
       card(out, "news", 500, 660, paper, near(at, 1.48, 0.42, 0.3), 0.5, 0.66, { rot: 0.08 });
       cigarOn(at, -0.12, 1.3);
       break;

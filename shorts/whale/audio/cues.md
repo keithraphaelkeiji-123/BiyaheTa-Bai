@@ -9,7 +9,7 @@
 | music | night pad + plucks for the lesson | 45.55-52.50 s |
 | music | banjo for the bulldozer | 52.55-55.50 s |
 | music | fanfare for the park; twinkle on the wink | 55.60-62.60 s |
-| sfx | whip whooshes | 2.90, 5.40, 12.33, 17.57, 19.33, 23.33, 26.33, 28.50, 30.17, 31.10, 33.17, 35.00, 38.33, 42.60, 45.27, 52.50, 55.27, 58.67 s |
+| sfx | whip whooshes |  s |
 | sfx | surf | 0.00-12.60 s |
 | sfx | sea wind | 0.00-12.60 s |
 | sfx | crate set down | 1.20 s |

@@ -8,7 +8,7 @@ import {
 import { FPS, SHOTS, V3, clamp01, smooth, lerp } from "./story";
 import * as TT from "./story";
 import { NOINK } from "./ink";
-import { trousers, BODY as KBODY, puffDraw, staged, swap } from "../../restyle/kit";
+import { trousers, hatCard, BODY as KBODY, puffDraw, staged, swap } from "../../restyle/kit";
 import { PROP_DRAW, drawTwoHand } from "./toon";
 import { cardShade, blobMaterial, CARD_K } from "./cardshade";
 
@@ -277,15 +277,15 @@ const NORTON: Outfit = { jacket: "#2a4a8a", pants: "#26304a", boots: "#1e1a1a", 
 const YOUNG: Outfit = { jacket: "#6a4a32", pants: "#3a3a42", boots: "#2a2020", hat: "tophat", moustache: "#4a3020", buttons: "#c8a040", skin: SK[1] };
 /** broke, 1859: a worn grey coat, a battered top hat, a beard coming in */
 const POOR: Outfit = { jacket: "#6e6c66", pants: "#4a4a4a", boots: "#2a2020", hat: "tophat", beard: "#6a5a4a", moustache: "#6a5a4a", skin: SK[1] };
-const EDITOR: Outfit = { jacket: "#e8e0cc", pants: "#3a3a42", boots: "#2a2020", hat: "cap", cap: "#2a7a4a", moustache: "#3a2a22", buttons: "#5a4a3a", skin: SK[0] };
-const CAPTAIN: Outfit = { jacket: "#1e2a4a", pants: "#1e2a4a", boots: "#1a1a1a", hat: "cap", cap: "#1e2a4a", beard: "#3a2a22", moustache: "#3a2a22", buttons: "#e8c040", skin: SK[3] };
+const EDITOR: Outfit = { jacket: "#e8e0cc", pants: "#3a3a42", boots: "#2a2020", hat: "hair", hair: "#5a3a22", apron: "#3f6a8a", moustache: "#3a2a22", buttons: "#5a4a3a", skin: SK[0] } as Outfit;
+const CAPTAIN: Outfit = { jacket: "#1e2a4a", pants: "#1e2a4a", boots: "#1a1a1a", hat: "cap", cap: "#1e2a4a", beard: "#3a2a22", moustache: "#3a2a22", buttons: "#e8c040", skin: SK[3], look: { capk: "kepi" } } as Outfit;
 const STEVE = (v: number): Outfit => ({ jacket: ["#8a3a2a", "#4a6a8a", "#7a6a3a"][v % 3], pants: "#4a4a5a", boots: "#2a2020", hat: ["cap", "fedora", "hair"][v % 3], cap: "#5a4a3a", hair: "#2a1e1a", skin: SK[(v * 2 + 3) % 7] });
 const CLERK: Outfit = { jacket: "#4a4a52", pants: "#3a3a42", boots: "#2a2020", hat: "hair", hair: "#3a2a22", buttons: "#c8c8c8", skin: SK[2] };
 const KIDO = (v: number): Outfit => ({ jacket: ["#c8b48a", "#8a3a3a", "#3a5a8a", "#5a7a4a"][v % 4], pants: ["#3a3a42", "#5a4a3a"][v % 2], boots: "#2a2020", hat: "cap", cap: ["#6a3a2a", "#2a3a5a", "#8a2a2a"][v % 3], build: "kid", skin: SK[v % 6] });
 const WAITER: Outfit = { jacket: "#1e1e24", pants: "#1e1e24", boots: "#1a1a1a", hat: "hair", hair: "#2a1e1a", moustache: "#2a1e1a", buttons: "#f4f2ea", skin: SK[2] };
 const GUARD: Outfit = { jacket: "#2a2a36", pants: "#2a2a36", boots: "#1a1a1a", hat: "fedora", moustache: "#3a2a22", buttons: "#c8c8d0", skin: SK[0] };
-const CHIEF: Outfit = { jacket: "#1e2a4a", pants: "#1e2a4a", boots: "#1a1a1a", hat: "cap", cap: "#1e2a4a", moustache: "#5a3a22", buttons: "#e8c040", build: "stout", skin: SK[0] };
-const OFFICER = (v: number): Outfit => ({ jacket: "#1e2a4a", pants: "#1e2a4a", boots: "#1a1a1a", hat: "cap", cap: "#1e2a4a", moustache: v % 2 ? "#3a2a22" : undefined, buttons: "#e8c040", skin: SK[(v * 3) % 7] });
+const CHIEF: Outfit = { jacket: "#1e2a4a", pants: "#1e2a4a", boots: "#1a1a1a", hat: "cap", cap: "#1e2a4a", moustache: "#5a3a22", buttons: "#e8c040", build: "stout", skin: SK[0], look: { capk: "kepi" } } as Outfit;
+const OFFICER = (v: number): Outfit => ({ look: { capk: "kepi" },  jacket: "#1e2a4a", pants: "#1e2a4a", boots: "#1a1a1a", hat: "cap", cap: "#1e2a4a", moustache: v % 2 ? "#3a2a22" : undefined, buttons: "#e8c040", skin: SK[(v * 3) % 7] } as Outfit);
 /** Victorian San Franciscans: men in top hats or bowlers, women in bonnets and long dresses */
 const CIT = (v: number): Outfit => v % 3 === 1
   ? { jacket: ["#8a3a5a", "#3a5a7a", "#7a5a3a", "#5a7a5a"][v % 4], pants: "#3a3a42", boots: "#2a2020", hat: v % 2 ? "bonnet" : "ladyhat", dress: ["#8a3a5a", "#3a5a7a", "#a8864a", "#5a7a5a", "#7a3a3a"][v % 5], cap: "#c8a040", hair: "#5a3a22", skin: SK[v % 6] }
@@ -389,6 +389,14 @@ const hatDraw = (ph: number) => (p: Pen) => {
   p.line([[120, 190], [70 + 6 * Math.sin(ph * 6.28), 90], [110, 20], [190, 30 + 6 * Math.sin(ph * 6.28 + 1)]], "#5ac0a8", 8);
   p.ell(190, 32, 14, 12, "#e8c040", 4); p.ell(190, 32, 6, 5, "#1e4a8a", 0);
 };
+/** a black horse with a plume, seen from the front, 420 x 900 (feet on y 890) */
+const horseFront = (ph: number) => (p: Pen) => { const s = Math.sin(ph * 6.283), c = "#3a3448", d = "#241f30";
+  for (const q of [-1, 1]) { const up = 34 * Math.max(0, q * s); p.line([[210 + q * 62, 560], [210 + q * 60, 720 - up], [210 + q * 56, 868 - up]], d, 44); p.ell(210 + q * 56, 872 - up, 34, 18, "#15121c", 8); }
+  p.ell(210, 500, 118, 150, c, 13); p.line([[210, 440], [210 + 6 * s, 300]], c, 120);
+  for (const q of [-1, 1]) p.poly([[210 + q * 26, 206], [210 + q * 66, 130], [210 + q * 74, 226]], c, 11);
+  p.poly([[138, 200], [282, 200], [262, 390], [250, 440], [170, 440], [158, 390]], c, 13); p.ell(210, 424, 56, 42, "#5a5268", 11); for (const q of [-1, 1]) { p.ell(210 + q * 22, 424, 9, 12, "#15121c", 0); p.ell(210 + q * 46, 280, 24, 26, "#ffffff", 8); p.ell(210 + q * 42, 286, 9, 11, "#15121c", 0); }
+  p.stroke([[150, 350], [270, 350]], 11, "#e8c040"); p.ell(210, 520, 90, 26, "#15121c", 8);
+  p.ell(210 + 8 * s, 96, 40, 66, "#5a4a8a", 12); p.ell(196 + 8 * s, 80, 10, 26, "#8a78c0", 0); };
 const motionL = (p: Pen) => { for (let i = 0; i < 4; i++) p.stroke([[20 + 14 * (i % 2), 30 + i * 46], [280 - 40 * (i % 2), 30 + i * 46]], 9, "#f4f0e4"); };
 const sparkle = (k: number) => (p: Pen) => { const r = 120 * (0.6 + 0.4 * Math.sin(k * Math.PI)); p.poly([[150, 150 - r], [168, 132], [150 + r, 150], [168, 168], [150, 150 + r], [132, 168], [150 - r, 150], [132, 132]], "#fff6c0", 6); };
 const coins = (p: Pen) => { for (const [x, y] of [[60, 60], [120, 80], [90, 120]] as const) { p.ell(x, y, 34, 34, "#e0b440", 5); p.ell(x, y, 22, 22, "#f0cc60", 0); } };
@@ -437,6 +445,7 @@ const stage0 = (id: number, t: number, cam: CamInfo): Stage => {
   const flat = (key: string, cw: number, ch: number, draw: (p: Pen) => void, at: V3, w: number, h2: number, rot = 0) => card(out, key, cw, ch, draw, at, w, h2, { flat: true, rot });
   rain(s.storm ?? 0);
 
+  const walk22 = (m: number) => q((t * 1.0 + 0.13 * m) % 1, 24);
   switch (id) {
     case 1: {
       // hook: low under the Emperor as he throws up his arm; the flag ripples over the street, pigeons burst off the walk
@@ -533,7 +542,7 @@ const stage0 = (id: number, t: number, cam: CamInfo): Stage => {
     case 11: {
       // San Francisco didn't: a gentleman bows low, a lady curtsies, a shopkeeper waves his broom as the Emperor passes
       walker(1, NORTON, "emp", walk11(t), 0, 1, ex<Expr>(t, [0, "proud"], [T_DIDNT, "grin"]), 1.5, "stroll", { prop: "cane" });
-      P({ i: 22, o: CIT(3), key: "c3", at: Ci(-8.3, SW, 21.0), fo: stand(ex<Expr>(t, [0, "smile"], [T_DIDNT - 0.3, "smile_closed"]), { prop: "cane", headTilt: t > T_DIDNT - 0.3 ? 0.26 : 0, tilt: t > T_DIDNT - 0.3 ? 0.08 : 0 }) });
+      P({ i: 22, o: CIT(3), key: "c3", at: Ci(-7.95, SW, 20.4), fo: stand(ex<Expr>(t, [0, "smile"], [T_DIDNT - 0.3, "smile_closed"]), { prop: "cane", headTilt: t > T_DIDNT - 0.3 ? 0.26 : 0, tilt: t > T_DIDNT - 0.3 ? 0.08 : 0 }) });
       P({ i: 23, o: CIT(4), key: "c4", at: Ci(-8.3, SW, 18.9), fo: stand(ex<Expr>(t, [0, "smile"], [T_DIDNT, "smile_closed"]), { prop: "basket", headTilt: t > T_DIDNT ? 0.2 : 0, lift: t > T_DIDNT ? -0.06 : 0 }) });
       P({ i: 24, o: { ...CLERK, jacket: "#f0e8d8", sash: "#f4f2ea" }, key: "shop", at: Ci(-8.1, SW, 15.4), fo: stand("grin", { prop: "brushUp", headTilt: 0.06 * Math.sin(t * 6) }) });
       break;
@@ -571,8 +580,8 @@ const stage0 = (id: number, t: number, cam: CamInfo): Stage => {
       // macro: his imperial note on the tablecloth beside the plate; on "accepted" a hand-drawn slide takes it away
       const u = smooth((t - (T_ACCEPT + 0.05)) / 0.5);
       flat("plateF", 300, 300, plateFood, Rm(2, 0.24, 0.785, -0.28), 0.3, 0.3);
-      flat("note", 1000, 560, banknote, Rm(2, 0.02 + 0.4 * u, 0.79, 0.0 - 0.05 * u), 0.27, 0.151, -0.08 + 0.3 * u);
-      if (u > 0.4) flat("coins", 200, 180, coins, Rm(2, 0.04, 0.788, 0.02), 0.12, 0.108);
+      flat("note", 1000, 560, banknote, Rm(2, 0.02 + 0.05 * u, 0.79, 0.0 - 0.02 * u), 0.27, 0.151, -0.08 + 0.12 * u);
+      if (u > 0.4) flat("coins", 200, 180, coins, Rm(2, -0.02, 0.8, 0.17), 0.12, 0.108);
       break;
     }
     case 16: {
@@ -600,8 +609,8 @@ const stage0 = (id: number, t: number, cam: CamInfo): Stage => {
     case 19: {
       // the bridge decree in his hands on the hill over the bay; the wind tugs the paper
       const at = h3(HILL_TOP, 0.35, 0, 1.75);
-      P({ i: 1, o: NORTON, key: "emp", at: Ba(at[0], at[1], at[2]), fo: stand(ex<Expr>(t, [0, "stern"], [T_BRIDGE, "proud"]), { prop: "hold", headTilt: 0.1 }) });
-      card(out, "bridgeDec", 700, 900, bridgeDecree, near(Ba(at[0], at[1], at[2]), 0.98, 0.0, 0.4), 0.44, 0.566, { rot: 0.03 * Math.sin(t * 3) });
+      P({ i: 1, o: NORTON, key: "emp", at: Ba(at[0], at[1], at[2]), fo: stand(ex<Expr>(t, [0, "stern"], [T_BRIDGE, "proud"]), { gl: [-0.23, 0.8], gr: [0.23, 1.02], headTilt: 0.1 }) });
+      card(out, "bridgeDec", 700, 900, bridgeDecree, near(Ba(at[0], at[1], at[2]), 0.93, 0.0, 0.34), 0.44, 0.566, { rot: 0.03 * Math.sin(t * 3) });
       flyers(Ba(0, 0, 0)[0] - 50, 40, -30, 3, 12);
       break;
     }
@@ -618,17 +627,18 @@ const stage0 = (id: number, t: number, cam: CamInfo): Stage => {
       // dusk rain on California Street: his last walk; he falls by the church and his plumed hat rolls on the cobbles
       const p0 = walk21(t), fallen = t > T_COLLAPSE - 0.05, fu = smooth((t - (T_COLLAPSE - 0.05)) / 0.35);
       if (!fallen) walker(1, NORTON, "emp", p0, 1, 0, "tired", 1.1, "stroll");
-      else { put(cam, out, t, { i: 1, o: { ...NORTON, hat: null }, key: "empF", at: p0, fo: { mode: "fall", expr: "sleep", blink: 1 }, roll: -1.48 * fu, blob: false }); blob(out, p0[0] + 0.9, 0, p0[2], 1.4); }
-      if (fallen) { const u = clamp01((t - T_COLLAPSE) / 0.9), hx = p0[0] + 0.5 + 0.9 * u, hy = lerp(1.9, 0.13, Math.min(1, u * 2.2)) + 0.25 * Math.sin(Math.min(1, u * 2.2) * Math.PI) * (1 - u);
-        card(out, `hat${PH(t, 1, 4)}`, 320, 280, hatDraw(PH(t, 1, 4)), [hx, hy, p0[2] + 0.5 + 0.6 * u], 0.34, 0.3, { rot: -3.5 * u * (1 - 0.3 * u) }); }
+      else { put(cam, out, t, { i: 1, o: { ...NORTON, hat: null }, key: "empF", at: [p0[0], 0.22 * fu, p0[2]], fo: { mode: "fall", expr: "sleep", blink: 1 }, roll: -1.48 * fu, blob: false }); blob(out, p0[0] + 0.9, 0, p0[2], 1.4); }
+      if (fallen) { const u = clamp01((t - T_COLLAPSE) / 0.9), hx = p0[0] + 0.5 + 1.35 * u, hy = lerp(1.9, 0.13, Math.min(1, u * 2.2)) + 0.25 * Math.sin(Math.min(1, u * 2.2) * Math.PI) * (1 - u);
+        card(out, "hatN", 460, 390, hatCard({ ...NORTON, hatI: 1 }), [hx, hy + 0.12, p0[2] + 0.5 + 0.6 * u], 1.14, 0.97, { rot: -3.5 * u * (1 - 0.3 * u) }); }
       if (t > T_DIED - 0.4) walker(130, CIT(7), "c7", Ci(lerp(9.5, 6.4, smooth((t - T_DIED + 0.4) / 0.9)), 0, 0.6), -1, 0, "shock", 2.2, "stroll");
       break;
     }
     case 22: {
       // the funeral: the street packed on both sides, heads bowed, the black hearse and its plumed horses rolling north
       const c = hearse22(t);
-      veh("hearse", "", c, 0);
-      for (const dx of [-0.5, 0.5]) horseAt(`hH${dx}`, [c[0] + dx, 0, c[2] + 4.2], 1, "#1e1a1e", "#0e0c10", true, 1.2);
+      veh("hearse", "", c, 0, { s: 1.35 });
+      for (const dx of [-0.95, 0.95]) { const at: V3 = [c[0] + dx, 0, c[2] + 5.6], ph = PH(t + 0.2 * dx, 1.1, 8); card(out, `hF${ph}`, 420, 900, horseFront(ph), [at[0], 1.95, at[2]], 1.82, 3.9); blob(out, at[0], 0, at[2] - 0.5, 1.8); }
+      for (let m = 0; m < 12; m++) { const v = (m * 5) % 12, x = c[0] + (m % 4 - 1.5) * 1.55, z = c[2] - 3.9 - 1.6 * Math.floor(m / 4); P({ i: 260 + m, o: MOURN(v), key: `m${v}`, at: [x, 0, z], fo: { mode: "stroll", phase: walk22(m), expr: "sad" } }); }
       let k = 0;
       for (const sx of [-1, 1]) for (let r2 = 0; r2 < 3; r2++) for (let z = -34; z < 22; z += 1.05) {
         const x = sx * (6.55 + 0.75 * r2) + 0.18 * (hh(k, 71) - 0.5), zz = z + 0.4 * r2 + 0.3 * hh(k, 72), v = k % 12;
@@ -640,7 +650,7 @@ const stage0 = (id: number, t: number, cam: CamInfo): Stage => {
     }
     case 23: {
       // the final image: his plumed hat hung on a fence post over the bay; beyond it the 1936 bridge runs through Goat Island
-      card(out, `hat${PH(t, 0.6, 6)}`, 320, 280, hatDraw(PH(t, 0.6, 6)), Ba(POST[0], POST[1] + 1.12 + 0.15, POST[2]), 0.36, 0.315);
+      card(out, "hatN", 460, 390, hatCard({ ...NORTON, hatI: 1 }), Ba(POST[0], POST[1] + 1.12 + 0.2, POST[2]), 0.72, 0.61, { rot: 0.03 * Math.sin(t * 2.6) });
       flyers(Ba(0, 0, 0)[0] + 40, 30, 60, 4, 14);
       break;
     }

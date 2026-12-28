@@ -109,7 +109,7 @@ const crane = (f: number, f0: number, n: number, p0: V3, l0: V3, p1: V3, l1: V3,
 };
 
 // 1 hook: tracking beside the diving bomb, the ship growing ahead
-const S1 = (f: number) => { const t = f / FPS, b = bombAt(Math.min(t, 3.4)), sh = Se(shipX(t), 2, 0); return { pos: [b[0] - 9, b[1] + 2.5, b[2] - 6] as V3, look: lerp3(b, sh, 0.12), fov: 50, roll: -0.06 } as Shot; };
+const S1 = (f: number) => { const t = f / FPS, b = bombAt(Math.min(t, 3.4)), sh = Se(shipX(t), 2, 0); return { pos: [b[0] - 9, b[1] + 2.5, b[2] - 6] as V3, look: lerp3(b, sh, 0.05), fov: 50, roll: -0.06 } as Shot; };
 // 2 inside the nose: close on the middle pigeon pecking its screen
 const S2 = (f: number) => dolly(Co(0.4, 1.15, -0.45), Co(0.12, 1.02, 2.0), pushK(f, 108, 0.002), { fov: 68, roll: 0.03 });
 // 3 high over the sea: bombs fall past and splash all around the ship
@@ -136,7 +136,7 @@ const S12 = (f: number) => dolly(Rm(0.08, 2.95, 2.75), Rm(0, 0.8, 3.42), pushK(f
 // 13 night office: low across the desk at Skinner and the bird
 const S13 = (f: number) => dolly(Of(0.6, 1.5, 0.7), Of(-0.02, 1.5, 3.8), pushK(f, 1480, 0.0008), { fov: 48, roll: 0.03 });
 // 14 1948: the Navy officer walks in with the box (dolly with him)
-const S14 = (f: number) => { const t = f / FPS, x = 3.6 - 1.8 * clamp01((t - 56.3) / 1.6); return { pos: Lb(x + 0.8, 1.5, -1.6), look: Lb(x - 0.8, 1.4, 2.4), fov: 50, roll: 0 } as Shot; };
+const S14 = (f: number) => { const t = f / FPS, x = 3.6 - 1.8 * clamp01((t - 56.3) / 1.6); return { pos: Lb(x + 0.8, 1.5, -1.6), look: Lb(x - 0.35, 1.4, 2.4), fov: 50, roll: 0 } as Shot; };
 // 15 1953: low on the floor as the electronic box rolls in and nudges the pigeons aside
 const S15 = (f: number) => dolly(Lb(0.25, 1.6, -3.2), Lb(0.42, 1.15, 1.2), pushK(f, 1775, 0.0012), { fov: 60, roll: 0.02 });
 // 16 golden: push in on the pilot pigeon on the nose cone

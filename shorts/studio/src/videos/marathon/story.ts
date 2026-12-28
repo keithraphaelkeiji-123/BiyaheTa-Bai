@@ -132,7 +132,7 @@ const S4 = (f: number) => { const t = f / FPS, x = packX(t); return { pos: Rd(x 
 const S5 = (f: number) => dolly(Rd(61.0, 1.15, -4.2), Rd(60.0, 1.38, -2.4), pushK(f, 428, 0.0015), { fov: 46, roll: -0.03 });
 // 6 the water station: close on the runner drinking, then crane up and back down the long empty road
 const S6 = (f: number) => run([{ f: 540, s: (g) => dolly(Rd(101.3, 1.4, -0.9), Rd(99.8, 1.3, -3.3), pushK(g, 540, 0.003), { fov: 48 }) },
-  { f: 575, dur: 60, s: () => ({ pos: Rd(97.5, 6.5, -10.5), look: Rd(120, 0.5, 0), fov: 52 }) }], f);
+  { f: 575, dur: 60, s: () => ({ pos: Rd(101.5, 5.2, -7.6), look: Rd(116, 0.6, 0.2), fov: 52 }) }], f);
 // 7 the start: high angle over the line
 const S7 = (f: number) => dolly(St(-4, 12, -11), St(-13, 0, 0.5), pushK(f, 650, 0.003), { fov: 50 });
 // 8 ground level beside the dropouts
@@ -150,7 +150,7 @@ const S12 = (f: number) => dolly(St(-3.2, 0.5, -1.6), St(0.4, 1.5, 0.4), pushK(f
 const S13 = (f: number) => { const t = f / FPS, x = carX(t); return { pos: Rd(x + 0.7, 2.0, -4.0), look: Rd(x - 0.12, 1.35, 0.1), fov: 50, roll: -0.02 } as Shot; };
 // 14 over the official's shoulder onto Lorz; then swing to Hicks
 const S14 = (f: number) => run([{ f: 1330, s: () => ({ pos: St(0.58, 1.45, -2.4), look: St(0.58, 1.4, 0.7), fov: 60 }) },
-  { f: 1360, dur: 18, s: () => ({ pos: St(-0.7, 1.5, -2.0), look: St(-2.8, 1.4, 1.4), fov: 46 }) }], f);
+  { f: 1356, dur: 12, s: () => ({ pos: St(-0.7, 1.5, -2.0), look: St(-2.8, 1.4, 1.4), fov: 46 }) }], f);
 // 15 the trainers dose Hicks: side track, push into the cup, then up to his face
 const S15 = (f: number) => { const t = f / FPS, x = hicksX(t);
   return run([{ f: 1395, s: () => ({ pos: Rd(x - 1.0, 1.3, -3.4), look: Rd(x + 0.4, 1.35, 0), fov: 48 }) },

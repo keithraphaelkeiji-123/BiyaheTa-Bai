@@ -1,6 +1,6 @@
 | type | what | when |
 |---|---|---|
-| sfx | whip whooshes | 3.40, 5.90, 7.00, 10.00, 13.20, 16.60, 20.00, 22.80, 23.70, 25.00, 26.90, 30.83, 33.60, 38.00, 41.00, 44.00, 46.50, 48.00, 51.60, 54.83, 57.00, 59.00 s |
+| sfx | whip whooshes |  s |
 | music | snare roll + low pad under the guns; timpani on 'Cassino'; brass stab + cymbal on 'bear' | 0.00-7.00 s |
 | music | dusty plucks; music-box glint for the cub | 7.00-18.88 s |
 | music | fanfare on 'Wojtek'; the bear's march; two timpani hits for 'grew. And grew.' | 19.38-26.90 s |

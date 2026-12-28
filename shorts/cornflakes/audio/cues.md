@@ -8,7 +8,7 @@
 | music | postal oompah march; breakfast music box; glock on 'breakfast' | 42.70-51.90 s |
 | music | dark pad + pizz; horn stings on 'Trojan' and 'who' | 52.00-58.90 s |
 | music | drop-out; sad music box over a cold pad | 59.70-67.80 s |
-| sfx | whip whooshes | 4.67, 7.83, 12.67, 16.33, 21.33, 23.33, 26.33, 29.67, 35.50, 40.00, 43.67, 48.33, 51.17 s |
+| sfx | whip whooshes |  s |
 | sfx | valley wind | 0.00-5.90 s |
 | sfx | guns | 1.05 s |
 | sfx | blast | 1.85 s |

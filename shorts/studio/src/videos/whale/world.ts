@@ -59,13 +59,14 @@ const vehicle = (kind: Kind, paint: string) => {
     b.add(new THREE.CapsuleGeometry(1.45, 7, 8, 18).rotateZ(Math.PI / 2).scale(1, 0.9, 1).translate(-1.2, 1.3, 0), skin);
     b.add(new THREE.BoxGeometry(5.2, 2.7, 2.6, 4, 4, 4).translate(4.4, 1.35, 0), skin);
     b.add(new THREE.SphereGeometry(1.3, 16, 12).scale(1.2, 1.05, 1.0).translate(6.8, 1.35, 0), skin);
-    b.add(new THREE.BoxGeometry(4.2, 0.35, 1.6).translate(3.9, 0.25, 0), belly);
+    b.add(new THREE.CapsuleGeometry(1.2, 9.5, 8, 18).rotateZ(Math.PI / 2).scale(1, 0.62, 1.12).translate(0.6, 0.62, 0), col("#d8dce6"));
+    for (const z of [-1, 1]) { b.add(new THREE.SphereGeometry(1, 14, 10).scale(0.95, 0.16, 0.42).rotateZ(-0.5).rotateY(z * 0.35).translate(-1.6, 0.72, z * 1.62), skin); // flipper
+      b.add(new THREE.SphereGeometry(1, 14, 10).scale(0.8, 0.16, 1.5).rotateY(z * 0.5).rotateZ(0.35).translate(-9.0, 1.45, z * 1.05), skin); // tail flukes
+      b.add(new THREE.SphereGeometry(0.26, 12, 8).scale(1.25, 0.9, 0.35).translate(3.0, 1.72, z * 1.3), col("#7a8294")); bx(b, dark, 2.76, 1.68, z * 1.41 - 0.02, 3.24, 1.74, z * 1.41 + 0.02); } // a closed eye
     b.add(new THREE.ConeGeometry(1.2, 4.2, 14).rotateZ(Math.PI / 2).translate(-7.0, 1.1, 0), skin);
-    b.add(new THREE.ConeGeometry(0.9, 2.4, 3).rotateX(Math.PI / 2).scale(1, 0.15, 1.4).translate(-9.3, 0.25, 0), skin);
-    for (const z of [-1, 1]) b.add(new THREE.SphereGeometry(0.11, 8, 6).translate(3.0, 1.7, z * 1.32), dark);
     bx(b, dark, 2.2, 0.55, -1.31, 7.0, 0.62, -1.29); bx(b, dark, 2.2, 0.55, 1.29, 7.0, 0.62, 1.31);
     for (let k = 0; k < 6; k++) bx(b, col("#4a505e"), -4 + k * 1.2, 2.5, -0.05, -3.6 + k * 1.2, 2.62, 0.05); // the knuckles along the back
-    if (kind === "whaleX") { b.add(new THREE.SphereGeometry(1.6, 14, 10).scale(1.5, 0.42, 0.9).translate(-0.5, 1.95, -0.75), col("#8a2e2a")); b.add(new THREE.SphereGeometry(1.0, 12, 8).scale(1.4, 0.4, 0.8).translate(-0.4, 2.05, -1.0), col("#c86a5a")); }
+    if (kind === "whaleX") { b.add(new THREE.IcosahedronGeometry(1.3, 0).scale(1.45, 0.6, 0.8).translate(-0.6, 2.05, -0.62), col("#e8a898")); b.add(new THREE.IcosahedronGeometry(1.0, 0).scale(1.4, 0.62, 0.8).rotateY(0.5).translate(-0.55, 2.15, -0.95), col("#a83a34")); b.add(new THREE.IcosahedronGeometry(0.5, 0).scale(1.6, 0.8, 0.8).translate(0.9, 2.45, -0.4), col("#e8a898")); }
   } else if (kind === "crates") {
     const m = crateM(), wood = col("#b8844a");
     for (let k = 0; k < 9; k++) { const x = (k % 3) * 0.66, y = Math.floor(k / 3) * 0.42, s = k % 2 ? 0.02 : -0.02;
@@ -79,7 +80,7 @@ const vehicle = (kind: Kind, paint: string) => {
     for (const z of [-2.55, 2.5]) bx(b, chrome, -0.98, 0.32, z, 0.98, 0.45, z + 0.06);
     for (const x of [-0.6, 0.6]) b.add(new THREE.CircleGeometry(0.14, 12).translate(x, 0.7, 2.505), col("#f8f4d8"));
     for (const z of [-1.6, 1.6]) for (const x of [-0.92, 0.92]) b.add(new THREE.CylinderGeometry(0.34, 0.34, 0.22, 16).rotateZ(Math.PI / 2).translate(x, 0.34, z), dark);
-    if (kind === "carX") { b.add(new THREE.SphereGeometry(0.75, 12, 9).scale(1.3, 0.7, 1.1).translate(0.1, 1.45, -0.2), col("#b8807a")); b.add(new THREE.SphereGeometry(0.45, 10, 8).translate(-0.3, 1.6, 0.25), col("#d8c8c0")); }
+    if (kind === "carX") { b.add(new THREE.IcosahedronGeometry(0.85, 0).scale(1.25, 0.62, 1.1).translate(0.05, 1.3, -0.2), col("#f0a898")); b.add(new THREE.IcosahedronGeometry(0.72, 0).scale(1.35, 0.4, 1.15).rotateY(0.6).translate(0.0, 1.62, -0.2), col("#5a6070")); for (const s of [-1, 1]) b.add(new THREE.BoxGeometry(0.12, 0.5, 0.9).rotateZ(s * 0.7).translate(s * 0.86, 1.22, -0.2), body); }
   } else if (kind === "dozer") {
     const yel = col("#f0b020");
     bx(b, dark, -1.3, 0, -1.6, -0.8, 0.7, 1.6); bx(b, dark, 0.8, 0, -1.6, 1.3, 0.7, 1.6);
@@ -88,9 +89,9 @@ const vehicle = (kind: Kind, paint: string) => {
     b.add(new THREE.CylinderGeometry(0.08, 0.08, 0.8, 8).translate(0.5, 1.9, 0.8), dark);
   } else if (kind === "plunger" || kind === "plungerDown") {
     bx(b, col("#8a5a32"), -0.25, 0, -0.18, 0.25, 0.42, 0.18); bx(b, col("#c8282a"), -0.2, 0.2, -0.185, 0.2, 0.32, -0.18);
-    const up = kind === "plunger" ? 0.38 : 0.04;
+    const up = kind === "plunger" ? 0.66 : 0.12;
     b.add(new THREE.CylinderGeometry(0.03, 0.03, up + 0.12, 8).translate(0, 0.42 + (up + 0.12) / 2 - 0.06, 0), col("#b8bec6"));
-    b.add(new THREE.CylinderGeometry(0.035, 0.035, 0.5, 8).rotateZ(Math.PI / 2).translate(0, 0.42 + up, 0), dark);
+    b.add(new THREE.CylinderGeometry(0.035, 0.035, 0.5, 8).rotateZ(Math.PI / 2).translate(0, 0.42 + up, 0), col("#d8382a"));
   } else {
     b.add(new THREE.IcosahedronGeometry(1.2, 1).scale(1.3, 0.9, 1).translate(0, 0.9, 0), col("#8a8478"));
   }
@@ -171,7 +172,7 @@ export class World {
         geo.computeVertexNormals(); bb.add(geo, sand); }
       for (let i = 0; i < 260; i++) { const u = Math.abs(Math.sin(i * 12.9898) * 43758.5453) % 1, v2 = Math.abs(Math.sin(i * 78.233) * 12345.678) % 1; const x = -110 + u * 220, z = 15 + v2 * 15;
         if (Math.abs(x) < 9 && z > 19 && z < 25) continue; const y = duneY(z) * (0.85 + 0.15 * Math.sin(x * 0.11)) - 0.05;
-        bb.add(new THREE.ConeGeometry(0.35, 0.8 + 0.04 * (i % 7), 5).translate(x, y + 0.35, z), col(["#8a9a5a", "#a8a86a", "#7a8a4a"][i % 3])); }
+        if (Math.abs(x + 3.1) > 1.6 || Math.abs(z - 19) > 2.2) bb.add(new THREE.ConeGeometry(0.35, 0.8 + 0.04 * (i % 7), 5).translate(x, y + 0.35, z), col(["#8a9a5a", "#a8a86a", "#7a8a4a"][i % 3])); }
       // the parking lot
       bx(bb, col("#5a5a60"), -30, 0, 32, 30, 0.03, 48); for (let x = -27; x < 30; x += 3) bx(bb, col("#f4f0e4"), x - 0.05, 0.03, 34, x + 0.05, 0.06, 38);
       for (let x = -30; x < 30; x += 3.4) bx(bb, col("#7a5a3a"), x, 0, 31.6, x + 0.18, 0.35, 31.8); // log barrier posts

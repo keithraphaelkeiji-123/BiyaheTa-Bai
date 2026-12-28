@@ -12,7 +12,7 @@
 | music | pad + plucks for the question; glock on 'story' | 48.45-53.50 s |
 | music | the waltz, bigger, as the papers fly; stab + cymbal on 'celebrity' | 53.50-60.80 s |
 | music | fanfare + homecoming march; musicbox sting on 'since' | 60.85-67.00 s |
-| sfx | whip whooshes | 2.40, 5.47, 9.07, 11.93, 14.33, 17.07, 19.80, 22.13, 24.20, 26.13, 30.00, 32.27, 34.87, 36.60, 39.33, 41.67, 44.17, 46.93, 48.33, 51.17, 53.53, 57.07, 60.80, 63.67 s |
+| sfx | whip whooshes |  s |
 | sfx | lamp hum | 0.00-2.40 s |
 | sfx | hooks clink as she lifts | 0.78 s |
 | sfx | clock ticks (a whole day) | 2.5-5.4 s |
@@ -50,4 +50,4 @@
 | sfx | flashbulbs | 60.00 s |
 | sfx | applause | 60.90 s |
 | sfx | hurrah | 63.08 s |
-| sfx | phone shutters | 63.96 s |
+| sfx | phone shutters | 63.88 s |

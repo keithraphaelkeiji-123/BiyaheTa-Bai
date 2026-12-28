@@ -138,7 +138,7 @@ export class World {
       case 6: fields.net(o, 1800, 0.42); break;
       case 7: fields.net(o, 3000, lerp(0.55, 0.97, clamp01((t - 20.4) / 4))); break;
       case 9: fields.net(o, 3600, 1); break;
-      case 10: { const tau = (t - REL_DAY) * 3 + 2.5; fields.geyser(o, 6000, tau, netBox, [-0.5, -1.4], 1.25, t); break; }
+      case 10: { const tau = (t - REL_DAY) * 3 + 2.5; fields.geyser(o, 6000, tau, netBox, [-0.5, -1.4], 1.25, t); for (const [i, b] of o.entries()) b.s = i % 3 ? 3.2 : 4.6; break; }
       case 11: fields.fall(o, 3600, t, 0, 0, 150, 150, 70, 0.2, 2.6); fields.carpet(o, 2500, t, 0, 0, 120, 120, 0.12, false, 1); break;
       case 12: fields.carpet(o, 3800, t, -10, HWY_Z, 90, 18, 0.1, false, 2); fields.fall(o, 600, t, -6, HWY_Z, 40, 30, 26, 0.1, 2.2); break;
       case 13: fields.carpet(o, 3200, t, 10, RUNWAY_Z, 110, 20, 0.1, false, 3); fields.carpet(o, 900, t, 20, RUNWAY_Z - 16, 40, 10, 0.0, false, 4); fields.fall(o, 500, t, 18, RUNWAY_Z - 6, 40, 30, 26, 0.1, 2.2); break;
@@ -252,7 +252,7 @@ export class World {
     this.rope.visible = id === 9;
     if (id === 9) {
       const y = clamp01((t - (T_LETGO2 - 0.05)) / 0.25), fall = clamp01((t - T_LETGO2 - 0.1) / 0.8);
-      const hand = new THREE.Vector3(ROPE[0] - 0.3 + 0.25 * y, 1.2 - 0.25 * y, ROPE[2] + 0.1 + 0.15 * y);
+      const hand = new THREE.Vector3(ROPE[0] + 0.17 + 0.05 * y, 0.72 - 0.2 * y, ROPE[2] - 0.42 + 0.09 * y);
       const top = new THREE.Vector3(NET.x1, NET.h - 6 * fall * fall, NET.z1);
       const mid = hand.clone().lerp(top, 0.5); mid.y -= 0.35 * (1 - y) + 1.4 * fall; mid.x += 0.4 * Math.sin(y * Math.PI) ;
       this.rope.geometry.dispose();

@@ -13,7 +13,7 @@
 | music | Navy fanfare; wah on 'canceled' | 56.30-59.20 s |
 | music | sneaky pizz for the electronic box | 59.30-63.80 s |
 | music | slow music box; twinkle on the wink | 63.85-69.50 s |
-| sfx | whip whooshes | 3.60, 5.00, 9.67, 14.00, 19.00, 26.67, 31.00, 34.67, 39.17, 44.00, 47.00, 49.33, 56.33, 59.17, 63.83 s |
+| sfx | whip whooshes |  s |
 | sfx | falling bomb whistle | 0.10 s |
 | sfx | air rush | 0.00-3.60 s |
 | sfx | sea wash | 0.00-3.60 s |

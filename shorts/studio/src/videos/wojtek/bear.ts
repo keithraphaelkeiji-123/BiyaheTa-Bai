@@ -78,12 +78,12 @@ export const drawBear = (o: BearOpts) => (p: Pen) => {
     if (pose === "sitBottle") {
       // the head first, then the old vodka bottle tipped up to the mouth over it, held in both paws
       head(p, o, 290, hy, hr, false);
-      arm(p, [[190, by - 90], [220, hy + 140], [332, hy + 27]], 54); arm(p, [[410, by - 90], [460, hy + 60], [403, hy - 43]], 54);
-      const g = p.g; g.save(); g.translate(296, hy + 62); g.rotate(-2.35);
+      arm(p, [[190, by - 90], [250, hy + 150], [392, hy + 34]], 54); arm(p, [[410, by - 90], [500, hy + 110], [478, hy + 2]], 54);
+      const g = p.g; g.save(); g.translate(342, hy + 47); g.rotate(-1.9);
       p.poly([[-14, -52], [14, -52], [16, -10], [-16, -10]], "#cfe6ea", 7);
       p.poly([[-34, -12], [34, -12], [38, 190], [-38, 190]], "#cfe6ea", 9); p.poly([[-29, 80], [29, 80], [33, 185], [-33, 185]], "#fffaf0", 0);
       p.poly([[-30, 20], [30, 20], [31, 62], [-31, 62]], "#c8382c", 4); g.restore();
-      paw(p, 332, hy + 27, 30); paw(p, 403, hy - 43, 30);
+      paw(p, 392, hy + 34, 30); paw(p, 478, hy + 2, 30);
       return;
     } else if (!back) { arm(p, [[180, by - 100], [150, by + 10], [190, by + 90]], 64); arm(p, [[420, by - 100], [450, by + 10], [410, by + 90]], 64); paw(p, 196, by + 96, 36, true); paw(p, 404, by + 96, 36, true); }
     head(p, o, 300, hy, hr, back);
@@ -135,8 +135,9 @@ export const badgeDraw = (k: number) => (p: Pen) => {
   p.poly([[240, 420], [280, 430], [250, 540], [210, 535]], B, 0); p.poly([[310, 430], [350, 420], [380, 530], [340, 540]], B, 0);
   p.ell(355, 190, 72, 62, B, 0); p.ell(330, 135, 22, 22, B, 0); p.ell(420, 205, 42, 26, B, 0);
   p.ell(430, 196, 10, 8, "#1a1010", 0);
-  shellDraw(p, 230, 80, 220, 64, -0.45);
-  p.poly([[230, 260], [200, 200], [230, 170], [270, 240]], B, 0); p.poly([[330, 290], [380, 250], [400, 280], [350, 320]], B, 0);
+  p.stroke([[300, 270], [420, 330]], 46, B); // the far arm, then the shell in his arms, then the near arm round it
+  shellDraw(p, 392, 180, 250, 78, 0.18);
+  p.stroke([[262, 280], [300, 372], [410, 352]], 62, "#efe6cc"); p.stroke([[262, 280], [300, 372], [410, 352]], 46, B); p.ell(418, 350, 30, 27, B, 0);
   g.restore();
   if (k > 0 && k < 1) { const x = 600 * Math.min(1, k * 1.08); p.stroke([[x, 60], [x - 8, 540]], 10, "rgba(90,58,34,0.5)"); }
 };
@@ -148,12 +149,12 @@ export const payBook = (n: number) => (p: Pen) => {
   const t = (s: string, x: number, y: number, px: number, c = "#2a2420", f = "serif") => { const g = p.g; g.fillStyle = c; g.font = `bold ${px}px ${f}`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(s, x, y); };
   t("SOLDIER'S", 230, 150, 50); t("PAY BOOK", 230, 230, 74);
   p.ell(230, 410, 90, 90, null, 7); t("22", 230, 410, 70, "#5a3a22");
-  const hand = (s: string, x: number, y: number) => t(s, x, y, 54, "#1e2a5a", "cursive");
-  t("NAME", 560, 130, 30, "#6a6050", "sans-serif"); if (n >= 1) hand("Wojtek", 720, 130);
+  const hand = (s: string, x: number, y: number, i: number) => { const g = p.g; g.save(); g.beginPath(); g.rect(600, y - 60, 250 * Math.min(1, n - i), 110); g.clip(); t(s, x, y, 54, "#1e2a5a", "cursive"); g.restore(); };
+  t("NAME", 560, 130, 30, "#6a6050", "sans-serif"); if (n > 0) hand("Wojtek", 720, 130, 0);
   p.stroke([[490, 160], [860, 160]], 3, "#b8ac90");
-  t("RANK", 560, 260, 30, "#6a6050", "sans-serif"); if (n >= 2) hand("Private", 720, 260);
+  t("RANK", 560, 260, 30, "#6a6050", "sans-serif"); if (n > 1) hand("Private", 720, 260, 1);
   p.stroke([[490, 290], [860, 290]], 3, "#b8ac90");
   t("No.", 540, 390, 30, "#6a6050", "sans-serif");
-  if (n >= 3) { const pts: [number, number][] = []; for (let i = 0; i < 24; i++) pts.push([610 + i * 9, 392 - 16 * Math.sin(i * 1.1) - 6 * (i % 3)]); p.stroke(pts, 6, "#1e2a5a"); }
+  if (n > 2) { const pts: [number, number][] = []; for (let i = 0; i < 24 * Math.min(1, n - 2); i++) pts.push([610 + i * 9, 392 - 16 * Math.sin(i * 1.1) - 6 * (i % 3)]); p.stroke(pts, 6, "#1e2a5a"); }
   p.stroke([[490, 420], [860, 420]], 3, "#b8ac90");
 };

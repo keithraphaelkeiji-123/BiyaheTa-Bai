@@ -13,7 +13,7 @@
 | music | explanation pulse; sting on 'authority bias'; hit on 'famous name' | 54.40-62.20 s |
 | music | sly oompah; wah-wah on 'not an astronomer' | 62.35-66.80 s |
 | music | drop-out; lone glock on 'waiting' | 66.80-70.50 s |
-| sfx | whip whooshes | 6.67, 11.50, 15.33, 18.17, 22.67, 24.27, 30.17, 34.67, 39.00, 43.00, 48.67, 54.33, 58.17, 62.67, 67.00 s |
+| sfx | whip whooshes |  s |
 | sfx | night crickets | 0.00-6.60 s |
 | sfx | paper snap | 2.95 s |
 | sfx | crowd gasp | 5.55 s |

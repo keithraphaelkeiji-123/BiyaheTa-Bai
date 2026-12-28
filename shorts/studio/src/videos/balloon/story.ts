@@ -151,7 +151,7 @@ export const LOOKOUT: V3 = [-24, 0, 224];
 const S8 = (f: number) => crane(f, 748, 102, Ci(LOOKOUT[0] + 2.2, 1.0, LOOKOUT[2] - 5.6), Ci(LOOKOUT[0] - 0.3, 2.3, LOOKOUT[2]), Ci(LOOKOUT[0] + 1.0, 1.25, LOOKOUT[2] - 3.7), Ci(LOOKOUT[0] - 0.3, 1.6, LOOKOUT[2]), 54, 50, 0.03);
 // 9 close: a worker's hands on the release rope; he yanks it on "let go"
 export const ROPE: V3 = [NET.x1 + 3.4, 0, NET.z1 + 2.6];
-const S9 = (f: number) => dolly(Ci(ROPE[0] + 3.2, 1.5, ROPE[2] - 1.9), Ci(ROPE[0] - 0.8, 2.0, ROPE[2] + 0.6), pushK(f, 850, 0.003), { fov: 46, roll: -0.04 });
+const S9 = (f: number) => dolly(Ci(ROPE[0] + 3.2, 1.5, ROPE[2] - 1.9), Ci(ROPE[0] - 0.8, 1.62, ROPE[2] + 0.6), pushK(f, 850, 0.003), { fov: 46, roll: -0.04 });
 // 10 spectacle: low in the square looking up, the rainbow column rises and engulfs the tower; crane up with it
 const S10 = (f: number) => crane(f, 900, 130, Ci(10, 1.4, 22), Ci(-24, 14, -40), Ci(4, 7, 8), Ci(-38, 70, -60), 60, 56, 0.03);
 // 11 storm over the city: high wide over the rooftops, balloons sinking in the rain onto the streets
@@ -169,7 +169,7 @@ export const BOAT: V3 = [-20, WY, 420];
 export const boatAt = (t: number): V3 => [BOAT[0] + 1.6 * (t - 44.5), WY, BOAT[2]];
 const S15 = (f: number) => { const b = boatAt(T(f)); return crane(f, 1340, 100, [b[0] - 30, 34, b[2] - 26], b, [b[0] - 18, 20, b[2] - 14], [b[0], 1, b[2]], 50, 46, 0.02); };
 // 16 over the shoulder of a crew member with binoculars at the bow, scanning the balloon-covered water
-const S16 = (f: number) => { const b = boatAt(T(f)); return dolly([b[0] + 2.4, b[1] + 3.0, b[2] - 0.9], [b[0] + 13, b[1] + 1.4, b[2] + 6], 1, { fov: 48 - 3 * smooth((f - 1440) / 100), roll: 0.03 }); };
+const S16 = (f: number) => { const b = boatAt(T(f)); return dolly([b[0] + 2.4, b[1] + 3.0, b[2] - 0.9], [b[0] + 6.1, b[1] + 2.44, b[2] + 1.5], 1, { fov: 48 - 3 * smooth((f - 1440) / 100), roll: 0.03 }); };
 // 17 dusk on the empty pier: two rods and a tackle box, a lantern; a slow push along the planks
 const S17 = (f: number) => dolly(Ci(PIER_X - 0.2, 1.7, SHORE_Z + 3.5), Ci(PIER_X + 0.6, 1.0, SHORE_Z + 14), pushK(f, 1540, 0.004), { fov: 46, roll: 0.0 });
 // 18 the lawsuits: low across the desk, a lawyer slaps the papers down one by one

@@ -410,7 +410,7 @@ def quill(d):
     n = ns(d); tt = np.arange(n) / SR
     return bp(colored(n, r, 0.3), 2500, 8000) * (0.4 + 0.6 * np.abs(np.sin(2 * np.pi * 3.2 * tt))) * 0.3
 
-WHIPS = [72, 164, 272, 358, 430, 512, 594, 664, 726, 784, 900, 968, 1046, 1098, 1180, 1250, 1325, 1408, 1450, 1535, 1606, 1712, 1824, 1910]
+WHIPS = []  # no whooshes on cuts (rule 32)
 for f in WHIPS: fx(G.whoosh(0.3, r, 0.4, 400, 3200), f / FPS - 0.12, 0.0, 0.45)
 cues.append("| sfx | whip whooshes | " + ", ".join(f"{f / FPS:.2f}" for f in WHIPS) + " s |")
 def lamp_hum(d):
