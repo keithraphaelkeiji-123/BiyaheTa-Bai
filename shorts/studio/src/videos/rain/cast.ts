@@ -8,6 +8,10 @@ import {
 import { FPS, SHOTS, V3, clamp01, smooth, lerp } from "./story";
 import * as TT from "./story";
 import { NOINK } from "./ink";
+import { BODY as KBODY, puffDraw, staged, swap } from "../../restyle/kit";
+import { PROP_DRAW, drawTwoHand } from "./toon";
+import { talker } from "../../restyle/talk";
+import CAPS from "./captions.json";
 import { cardShade, blobMaterial, CARD_K } from "./cardshade";
 
 // ---------------- canvas pool ----------------
@@ -54,7 +58,7 @@ export class Pool {
 const blank = (() => { const c = document.createElement("canvas"); c.width = c.height = 2; return new THREE.CanvasTexture(c); })();
 export const SU = 0.00216; // metres per design unit: 1000 units = 2.16 m
 export const SU_SWING = 2.3 / 1830; // swing canvas: rope of 1830 units = 2.3 m
-const BODY = (() => { const g = new THREE.PlaneGeometry(600 * SU, 1000 * SU); g.translate(0, (975 - 500) * SU, 0); return g; })();
+const BODY = KBODY;
 const CARD = new THREE.PlaneGeometry(1, 1);
 /** world roots that hold actors (to find the scene's sun when world.ts does not pass it) */
 const ROOTS = new Set<THREE.Object3D>();
@@ -81,12 +85,13 @@ export class Actor {
 /** unlit effect card: hard cut-out (ink drawings), soft see-through (dust, mist) or a multiply ground blob */
 export class Fx {
   mesh: THREE.Mesh; mat: THREE.MeshBasicMaterial; soft: THREE.MeshBasicMaterial; blob: THREE.MeshBasicMaterial; r: Req | null = null;
+  dmat = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: blank, alphaTest: 0.5, side: THREE.DoubleSide });
   constructor(parent: THREE.Object3D) {
     this.mat = new THREE.MeshBasicMaterial({ map: blank, alphaTest: 0.5, side: THREE.DoubleSide });
     this.mat.alphaToCoverage = false; // A2C + MSAA left 1 px sky-depth seams on blurred far cards (POST)
     this.soft = new THREE.MeshBasicMaterial({ map: blank, transparent: true, depthWrite: false, side: THREE.DoubleSide });
     this.blob = blobMaterial(blank);
-    this.mesh = new THREE.Mesh(CARD, this.mat);
+    this.mesh = new THREE.Mesh(CARD, this.mat); this.mesh.customDepthMaterial = this.dmat;
     this.mesh.visible = false; this.mesh.layers.set(NOINK);
     parent.add(this.mesh);
   }
@@ -99,7 +104,7 @@ export class Fx {
       if (t.generateMipmaps) { t.generateMipmaps = false; t.minFilter = THREE.LinearFilter; t.needsUpdate = true; }
       this.blob.map = t; this.mesh.material = this.blob; this.mesh.renderOrder = 0.5;
     }
-    else { this.mat.map = t; this.soft.map = t; this.mesh.renderOrder = 0; }
+    else { this.mat.map = t; this.soft.map = t; this.dmat.map = t; this.mesh.renderOrder = 0; }
   }
 }
 
@@ -179,6 +184,7 @@ const fkey = (o: object) => JSON.stringify(o, (_k, v) => (typeof v === "number" 
 type Who = { i: number; o: Outfit; okey: string };
 /** one character drawing in the 600 x 1000 design space, sized by distance, lit from the scene's sun */
 const person = (cam: CamInfo, who: Who, x: number, y: number, z: number, view: { side: boolean; mirror: boolean }, fo: FrontOpts, so: SideOpts, scale = 1): Place & { tierKey: string } => {
+  if (KBODY) return swap(cam, who, x, y, z, view, fo, so, scale);
   const d = cam.pos.distanceTo(tmp.set(x, y + 1.2, z)) / scale;
   const [w, h, k] = tier(d);
   const mirror = view.side && view.mirror, light = light2D(cam, mirror), seed = seedOf(who.i);
@@ -200,7 +206,7 @@ const toSrgb = (v: number) => { const c = clamp01(v); return c <= 0.0031308 ? 12
 const hexOf = (c: [number, number, number], k: number) => "#" + c.map((v) => Math.round(255 * toSrgb(1 - (1 - v) * k)).toString(16).padStart(2, "0")).join("");
 const blob = (out: Stage, x: number, y: number, z: number, sc = 1, k = 1) => {
   const hl = Math.hypot(SUN.x, SUN.z) || 1, ox = -SUN.x / hl, oz = -SUN.z / hl, rot = Math.atan2(-ox, -oz);
-  if (LNAME === "day") {
+  if (LNAME === ("off" as string)) {
     const el = Math.asin(Math.min(0.99, Math.max(0.1, SUN.y)));
     const len = Math.min(2.4, Math.max(0.5, 1.6 / Math.tan(el))) * sc, h = len + 0.55 * sc, c = 0.3 * h; // feet at v = .2 of the card
     const tc = hexOf(TAIL, k);
@@ -233,7 +239,7 @@ const put = (cam: CamInfo, out: Stage, t: number, g: Fig) => {
 };
 const ex = <E extends string = Expr>(t: number, ...steps: [number, E][]): E => { let e = steps[0][1]; for (const [ts, x] of steps) if (t >= ts - LEAD) e = x; return e; };
 const card = (out: Stage, key: string, cw: number, ch: number, draw: (p: Pen) => void, at: V3, w: number, hh: number, extra: Partial<FxPlace> = {}) =>
-  out.fx.push({ key, cw, ch, draw, x: at[0], y: at[1], z: at[2], w, h: hh, ...extra });
+  out.fx.push({ key, cw, ch, draw, x: at[0], y: at[1], z: at[2], w, h: hh, ...extra, ...((draw as { hard?: boolean }).hard ? { soft: false } : {}) });
 const pop = (t: number, t0: number) => (t < t0 ? 0 : t < t0 + 0.12 ? 1.25 * smooth((t - t0) / 0.12) : 1 + 0.25 * Math.max(0, 1 - (t - t0 - 0.12) / 0.12));
 const stand = (expr: Expr, extra: Partial<FrontOpts> = {}): FrontOpts => ({ mode: "stand", expr, ...extra });
 
@@ -251,11 +257,7 @@ type P2 = [number, number];
 const SK = ["#f7d9b8", "#efc49c", "#c98d62", "#e8b88e"];
 const glide01 = (x: number) => smooth(clamp01(x));
 const PH = (t: number, rate = 1.2, n = 6) => Math.floor((((t * rate) % 1) + 1) % 1 * n) / n;
-const smokeDraw = (seed: number, a: number, c = "200,196,190") => (p: Pen) => {
-  const g = p.g;
-  for (let i = 0; i < 7; i++) { const x = 200 + 95 * Math.sin(seed * 3 + i * 1.9), y = 150 + 50 * Math.cos(seed * 2 + i * 2.3), r = 70 + 30 * Math.sin(i * 1.3 + seed);
-    g.fillStyle = `rgba(${c},${(a * (0.55 + 0.1 * (i % 3))).toFixed(3)})`; g.beginPath(); g.ellipse(x, y, r, r * 0.8, 0, 0, 7); g.fill(); }
-};
+const smokeDraw = puffDraw;
 const glowDraw = (p: Pen) => { const g = p.g, gr = g.createRadialGradient(200, 200, 5, 200, 200, 200); gr.addColorStop(0, "rgba(255,190,100,0.5)"); gr.addColorStop(1, "rgba(255,140,50,0)"); g.fillStyle = gr; g.fillRect(0, 0, 400, 400); };
 const bird = (ph: number, c: string) => (p: Pen) => { const w = 30 * Math.sin(ph * 2 * Math.PI); p.stroke([[20, 60 - w], [70, 60], [100, 72], [130, 60], [180, 60 - w]], 13, c); };
 const drop = (p: Pen) => { p.poly([[30, 6], [50, 44], [30, 62], [10, 44]], "#a8d8f4", 7); };
@@ -314,7 +316,7 @@ const hammerD = (p: Pen) => { p.stroke([[120, 300], [120, 80]], 32, INKC); p.str
 const penD = (p: Pen) => { p.poly([[20, 180], [36, 150], [150, 16], [172, 34], [60, 168]], "#2f4a7a", 9); p.poly([[20, 180], [36, 150], [58, 168]], "#f0c850", 6); };
 const boltD = (p: Pen) => { p.poly([[210, 0], [120, 330], [190, 330], [90, 620], [160, 610], [70, 940], [300, 520], [220, 530], [330, 250], [250, 262], [320, 0]], "#fffbe0", 0); };
 const sunD = (r: number) => (p: Pen) => { for (let i = 0; i < 12; i++) { const a = (i * Math.PI) / 6 + r; p.poly([[300 + 170 * Math.cos(a - 0.13), 300 + 170 * Math.sin(a - 0.13)], [300 + (i % 2 ? 250 : 286) * Math.cos(a), 300 + (i % 2 ? 250 : 286) * Math.sin(a)], [300 + 170 * Math.cos(a + 0.13), 300 + 170 * Math.sin(a + 0.13)]], "#ffb52e", 11); } p.ell(300, 300, 150, 150, "#ffd84a", 14); p.ell(262, 256, 44, 34, "#fff2b0", 0); };
-const splashD = (k: number, a = "#7a5a40", c = "#d8b690", c2 = "#b08a64") => (p: Pen) => { const B: [number, number, number][] = []; for (let i = 0; i < 9; i++) { const e = 1 - Math.abs(i - 4) / 4.6; B.push([44 + i * 39, 262 - 150 * e - 26 * hh(i, k), 26 + 15 * hh(i, k + 5)]); } for (const o of [1, 0]) for (const [x, y, r] of B) { p.ell(x, y, r + 7 * o, r + 7 * o, o ? a : c, 0); p.poly([[x - r - 7 * o, y], [x + r + 7 * o, y], [x + r * 0.9 + 7 * o, 300], [x - r * 0.9 - 7 * o, 300]], o ? a : c, 0); } for (const [x, y, r] of B) p.stroke([[x - 3, y + r * 0.7], [x - 3, 284]], 7, c2); for (let i = 0; i < 5; i++) p.ell(50 + i * 76, 40 + 60 * hh(i, k + 8), 9, 11, c, 5); };
+const splashD = (k: number, a = "#1e1226", c = "#a9d0cc", c2 = "#dff2ec") => (p: Pen) => { const B: [number, number, number][] = []; for (let i = 0; i < 9; i++) { const e = 1 - Math.abs(i - 4) / 4.6; B.push([44 + i * 39, 262 - 150 * e - 26 * hh(i, k), 26 + 15 * hh(i, k + 5)]); } for (const o of [1, 0]) for (const [x, y, r] of B) { p.ell(x, y, r + 7 * o, r + 7 * o, o ? a : c, 0); p.poly([[x - r - 7 * o, y], [x + r + 7 * o, y], [x + r * 0.9 + 7 * o, 300], [x - r * 0.9 - 7 * o, 300]], o ? a : c, 0); } for (const [x, y, r] of B) p.arc(x - 4, y - 2, r * 0.6, r * 0.55, 190, 300, 8, c2); p.poly([[60, 262], [340, 262], [322, 300], [78, 300]], "#86b4b0", 0); for (let i = 0; i < 5; i++) p.ell(50 + i * 76, 40 + 60 * hh(i, k + 8), 9, 11, c, 5); };
 const foamD = (p: Pen) => { const g = p.g, gr = g.createRadialGradient(200, 200, 20, 200, 200, 196); gr.addColorStop(0, "rgba(255,246,230,.95)"); gr.addColorStop(0.6, "rgba(250,236,214,.6)"); gr.addColorStop(1, "rgba(244,226,200,0)"); g.fillStyle = gr; g.fillRect(0, 0, 400, 400); };
 const ringD = (p: Pen) => { p.g.strokeStyle = "rgba(255,255,255,.8)"; p.g.lineWidth = 7; p.g.beginPath(); p.g.arc(60, 60, 48, 0, 7); p.g.stroke(); };
 const rainDraw = (ph: number) => (p: Pen) => { const g = p.g; g.strokeStyle = "rgba(226,236,250,0.72)"; g.lineCap = "round"; g.lineWidth = 5; for (let i = 0; i < 5; i++) { const x = 30 + i * 38, y = ((i * 137 + ph * 600) % 600); for (const o of [0, -600]) { g.beginPath(); g.moveTo(x, y + o); g.lineTo(x - 18, y + o + 120); g.stroke(); } } };
@@ -335,7 +337,8 @@ const swirlD = (r: number) => (p: Pen) => { const g = p.g; g.save(); g.translate
 const pointD = (p: Pen) => { p.stroke([[20, 40], [560, 40]], 24, INKC); p.stroke([[22, 40], [558, 40]], 12, "#c8924c"); };
 const duckD = (p: Pen) => { p.poly([[20, 120], [6, 84], [60, 100], [140, 92], [150, 60], [200, 60], [206, 120], [170, 164], [60, 164]], "#a87c54", 11); p.ell(172, 54, 38, 36, "#2f7a54", 11); p.poly([[204, 50], [250, 62], [204, 74]], "#f0b040", 9); p.ell(180, 46, 7, 8, "#fff", 4); p.poly([[142, 84], [204, 84], [204, 96], [142, 96]], "#fff", 5); p.poly([[60, 116], [130, 112], [110, 142], [70, 144]], "#8a6040", 8); };
 const sun = new THREE.Vector3(), EU = new THREE.Euler();
-export const stage = (id: number, t: number, cam: CamInfo): Stage => {
+const says = talker(CAPS);
+const stage0 = (id: number, t: number, cam: CamInfo): Stage => {
   const out: Stage = { places: [], fx: [], cars: [] };
   const s = SHOTS[id - 1];
   LNAME = s.light;
@@ -407,7 +410,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
   const wetGround = (s.rain ?? 0) > 0.2;
   switch (id) {
     case 1: { // he makes it rain
-      const at = O3(4.45, 5.22, -2.1); P(1, HAT, "hat", at, stand(ex<Expr>(t, [0, "proud"], [1.6, "laugh"]), { wave: 0.96, headTilt: ht(0, 5, 3) }), B0); tool("pdl", 120, 400, paddleD, at, 0.24, q(-0.5 + 0.12 * Math.sin(t * 5), 24), 60, 200); veh("pan", "#c87ac0", O3(5.45, 5.2, -1.5)); smoke("a", O3(5.4, 5.9, -1.6), 24, 2.6, 2.3, 9.5, -2.4, -3, "206,160,220", 0.95); smoke("b", O3(5.5, 5.9, -1.7), 18, 3.1, 1.9, 10, 1.6, -4, "170,220,180", 0.9);
+      const at = O3(4.45, 5.22, -2.1); P(1, HAT, "hat", at, stand(ex<Expr>(t, [0, "proud"], [1.6, "laugh"]), { wave: 0.96, headTilt: ht(0, 5, 3) }), B0); tool("pdl", 120, 400, paddleD, at, 0.24, q(-0.5 + 0.12 * Math.sin(t * 5), 24), 60, 200); veh("pan", "#c87ac0", O3(5.45, 5.2, -1.5)); smoke("a", O3(5.4, 5.9, -1.6), 14, 2.6, 3.1, 9.5, -2.4, -3, "206,160,220", 0.95); smoke("b", O3(5.5, 5.9, -1.7), 10, 3.1, 2.5, 10, 1.6, -4, "170,220,180", 0.9);
       bolt(O3(-12, 34, -70), 13, 42, 0.35); bolt(O3(20, 38, -80), 15, 48, 2.5); if (t > 0.35 && t < 0.6) glowAt(O3(-12, 20, -72), 40); for (const [k, x, z] of [[0, 0.1, 1.2], [1, 1.2, 0.4]] as const) man(k, MAN(k + 2), `mn${k + 2}`, x, z, stand(k ? "shock" : "nervous", { wave: k ? 0.9 : 0.4, headTilt: ht(k) })); veh("barrel", "", O3(2.4, 0, -0.4)); veh("crate", "", O3(6.9, 0, 0.3), 0.3); break; }
     case 2: { // the street is a river
       veh("flood", "fast", O3(0, 1.0, 0)); const z = -2.0 + 1.6 * (t - 3.2), b2 = 0.1 * Math.sin(t * 3.1), r2 = 0.06 * Math.sin(t * 2.6); veh("car", "#3f6a8a", O3(1.0, 0.42 + b2, z), -Math.PI / 2 + 0.35 + 0.1 * Math.sin(t * 1.4), { roll: r2 }); const y = 2.3 + b2; for (const [k, dx, o] of [[0, -0.3, MAN(3)], [1, 0.55, LADY(0)]] as const) P(30 + k, o, `st${k}`, O3(0.8 + dx, y, z - 0.1 * k), stand("shock", { wave: wv(k, 11), headTilt: ht(k, 7, 8) }), B0);
@@ -426,21 +429,21 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     case 7: { // rainmaker on the side
       table(O3(0, 0, -0.55), DESK); const at = O3(0.02, 0, -1.3), pr = t > 11.9; P(1, HAT, "hat", at, stand(ex<Expr>(t, [0, "proud"], [11.9, "grin"], [12.5, "laugh"]), { wave: 0.9, headTilt: ht(0, 6, 4), look: 0.4 })); held("flk2", 200, 256, flaskD, at, 0.42, 1.46, 0.14, 0.26, { rot: q(0.12 * Math.sin(t * 6), 20) }); card(out, "bot", 420, 250, botD, O3(-0.42, 1.11, -0.32), 0.84, 0.5); held("cse", 300, 230, caseD, O3(0.62, 0, -0.3), 0, 1.05, 0, 0.5); const cv = pop(t, 11.75); if (cv > 0.02) { const ph = PH(t, 2.2, 6); held(`cld${ph}`, 420, 380, cloudD(ph), at, -0.02, 2.36 + 0.03 * Math.sin(t * 3), 0.16, 0.72 * cv); } smoke("fl", near(at, 0.42, 1.66, 0.12), 11, 1.1, 0.3, 0.5, -0.3, 0, "214,170,226", 0.8); glowAt(O3(0.4, 1.6, -1.6), 1.6); void pr; break; }
     case 8: { // the offer
-      table(O3(0, 0, -2.0), CDESK); council((k) => (t > 15 && k % 2 ? "shock" : k === 4 ? "stern" : t > 14.4 ? "smile" : "neutral"), (k) => ({ look: k < 2 ? -0.3 : -0.6 })); const at = O3(-0.6, bobY(1, 5, 0.02), -0.6); P(1, HAT, "hat", at, stand(ex<Expr>(t, [0, "smile"], [14.4, "grin"], [15.6, "proud"]), { prop: t > 14.4 ? "point" : undefined, wave: t > 14.4 ? undefined : 0.6, facing: 1, headTilt: ht(0, 5, 5) })); card(out, "esl", 520, 700, easelD, O3(0.4, 0.93, -0.62), 1.08, 1.454); { const k = clamp01((t - 15.05) / 0.5); if (k > 0) card(out, "rngR", 300, 300, (p) => p.arc(150, 150, 128, 128, 0, 360, 20, RED), O3(0.4, 1.12, -0.56), 0.95 * (1.2 - 0.2 * k), 0.64 * (1.2 - 0.2 * k)); } break; }
+      table(O3(0, 0, -2.0), CDESK); council((k) => (t > 15 && k % 2 ? "shock" : k === 4 ? "stern" : t > 14.4 ? "smile" : "neutral"), (k) => ({ look: k < 2 ? -0.3 : -0.6 })); const at = O3(-0.6, bobY(1, 5, 0.02), -0.6); P(1, HAT, "hat", at, stand(ex<Expr>(t, [0, "smile"], [14.4, "grin"], [15.6, "proud"]), { say: says(14.4 * FPS, 16.3 * FPS), prop: t > 14.4 ? "point" : undefined, wave: t > 14.4 ? undefined : 0.6, facing: 1, headTilt: ht(0, 5, 5) })); card(out, "esl", 520, 700, easelD, O3(0.4, 0.93, -0.62), 1.08, 1.454); { const k = clamp01((t - 15.05) / 0.5); if (k > 0) card(out, "rngR", 300, 300, (p) => p.arc(150, 150, 128, 128, 0, 360, 20, RED), O3(0.4, 1.12, -0.56), 0.95 * (1.2 - 0.2 * k), 0.64 * (1.2 - 0.2 * k)); } break; }
     case 9: { // ten thousand dollars
-      table(O3(0, 0, -2.0), CDESK); council(() => "shock", (k) => ({ wave: k === 1 ? 0.5 : undefined })); const at = O3(-0.12, 0, -0.55), up = glide01((t - 16.2) / 0.25); P(1, HAT, "hat", at, stand(ex<Expr>(t, [0, "smile_closed"], [16.6, "grin"]), { wave: 0.62, headTilt: ht(0, 5, 4) })); held("off", 400, 300, offerD, at, 0.2, lerp(0.58, 0.9, up), 0.2, 0.62, { rot: 0.06 }); break; }
+      table(O3(0, 0, -2.0), CDESK); council(() => "shock", (k) => ({ wave: k === 1 ? 0.5 : undefined })); const at = O3(-0.12, 0, -0.55), up = glide01((t - 16.2) / 0.25); P(1, HAT, "hat", at, stand(ex<Expr>(t, [0, "smile_closed"], [16.6, "grin"]), { say: says(14.4 * FPS, 17.5 * FPS), gl: [-0.09, lerp(0.6, 0.92, up)], gr: [0.5, lerp(0.6, 0.96, up)], headTilt: ht(0, 5, 4) })); held("off", 400, 300, offerD, at, 0.2, lerp(0.58, 0.9, up), 0.2, 0.62, { rot: 0.06 }); break; }
     case 10: { // no rain, no fee
-      table(O3(0, 0, -2.0), CDESK); council((k) => ex<Expr>(t, [0, "nervous"], [17.95, k === 4 ? "stern" : "laugh"]), (k) => ({ wave: t > 18.0 && k === 1 ? 0.9 : undefined, look: -0.4 })); P(1, HAT, "hat", O3(0.5, 0, -0.85), stand(ex<Expr>(t, [0, "neutral"], [18.0, "smile_closed"]), { wave: wv(0, 4), facing: -1, look: -0.5, headTilt: ht(0, 6, 4) })); held("pck", 140, 170, pockD, O3(0.5, 0, -0.85), -0.3, 0.72, 0.1, 0.22, { rot: 0.1 * Math.sin(t * 5) }); break; }
+      table(O3(0, 0, -2.0), CDESK); council((k) => ex<Expr>(t, [0, "nervous"], [17.95, k === 4 ? "stern" : "laugh"]), (k) => ({ wave: t > 18.0 && k === 1 ? 0.9 : undefined, look: -0.4 })); P(1, HAT, "hat", O3(0.5, 0, -0.85), stand(ex<Expr>(t, [0, "neutral"], [18.0, "smile_closed"]), { say: says(17.6 * FPS, 18.9 * FPS), wave: wv(0, 4), facing: -1, look: -0.5, headTilt: ht(0, 6, 4) })); held("pck", 140, 170, pockD, O3(0.5, 0, -0.85), -0.3, 0.72, 0.1, 0.22, { rot: 0.1 * Math.sin(t * 5) }); break; }
     case 11: { // four to one
       table(O3(0, 0, -2.0), CDESK); council((k) => (k === 4 ? "stern" : ex<Expr>(t, [0, "neutral"], [19.4 + 0.2 * k, "grin"])), (k) => (k === 4 ? { prop: "hug", headTilt: q(5 * Math.sin(t * 7), 3) } : { wave: t > 19.35 + 0.2 * k ? 0.97 : 0.3 })); break; }
     case 12: { // what could go wrong
       winRain(); const at = O3(2.12, 0, -2.0); P(22, MAYOR, "cn2", at, stand(ex<Expr>(t, [0, "grin"], [21.75, "nervous"]), { wave: 0.55, headTilt: ht(0, 5, 4), look: t > 21.75 ? 0.9 : 0 })); { const x = lerp(4.2, 2.75, glide01((t - 20.9) / 1.0)), ph = PH(t, 2, 6); wall(`cldk${ph}`, 420, 380, cloudD(ph, true), O3(x, 3.35, -5.2), 2.0); } if ((t > 21.7 && t < 21.8) || (t > 21.88 && t < 21.98)) { card(out, "blt", 400, 940, boltD, O3(2.95, 2.8, -5.0), 0.8, 1.9); glowAt(O3(2.7, 3.0, -4.4), 4); } break; }
     case 13: { // up into the hills
-      const x = -2.6 + 1.65 * (t - 22.4), at = O3(x + 1.6, bobY(1, 8, 0.03), 2); walker(1, HAT, "hat", at, 1, 0, "smile", 1.3); veh("cart", "", O3(x - 0.6, 0, 2)); for (const [k, dx, y] of [[0, -0.55, 0.74], [1, 0.3, 0.74]] as const) veh("barrel", "", O3(x - 0.6 + dx, y, 1.95), 0, { s: 0.95 }); held("cse", 300, 230, caseD, O3(x - 0.2, 0, 2.55), 0, 1.0, 0, 0.42, { rot: 0.05 * Math.sin(t * 8) }); walker(5, MAN(3), "hlp", O3(x - 2.4, 0, 2.1), 1, 0, "pained", 1.3); for (let k = 0; k < 3; k++) { const u = (((t * 1.1 + k / 3) % 1) + 1) % 1; card(out, `dw${k}${q(1 - u, 8)}`, 400, 300, smokeDraw(k + 1, q(0.5 * (1 - u), 10), "230,200,150"), O3(x - 0.9 - 1.2 * u, 0.15 + 0.3 * u, 2.7), 0.5 + 0.7 * u, 0.35 + 0.5 * u, { soft: true }); } flyers(5, 9, -30, 3, 7); break; }
+      const x = -2.6 + 1.65 * (t - 22.4), at = O3(x + 1.6, bobY(1, 8, 0.03), 2); out.places.push(person(cam, { i: 1, o: HAT, okey: "hat" }, at[0], at[1], at[2], { side: true, mirror: false }, {}, { mode: "march", phase: run2(1, 1.3), stride: 0.7, expr: "smile", ...({ gl: [-0.2, 0.86], gr: [0.12, 0.92] } as object) }, 1)); blob(out, at[0], 0, at[2], 1); veh("cart", "", O3(x - 0.6, 0, 2)); for (const [k, dx, y] of [[0, -0.55, 0.74], [1, 0.3, 0.74]] as const) veh("barrel", "", O3(x - 0.6 + dx, y, 1.95), 0, { s: 0.95 }); held("cse", 300, 230, caseD, O3(x - 0.2, 0, 2.55), 0, 1.0, 0, 0.42, { rot: 0.05 * Math.sin(t * 8) }); walker(5, MAN(3), "hlp", O3(x - 2.4, 0, 2.1), 1, 0, "pained", 1.3); for (let k = 0; k < 3; k++) { const u = (((t * 1.1 + k / 3) % 1) + 1) % 1; card(out, `dw${k}${q(1 - u, 8)}`, 400, 300, smokeDraw(k + 1, q(0.5 * (1 - u), 10), "230,200,150"), O3(x - 0.9 - 1.2 * u, 0.15 + 0.3 * u, 2.7), 0.5 + 0.7 * u, 0.35 + 0.5 * u, { soft: true }); } flyers(5, 9, -30, 3, 7); break; }
     case 14: { // the tower goes up
       const at = O3(3.55, 0, 0.6 - 0.0); P(1, HAT, "hat", at, stand("smile", { wave: q(0.7 + 0.24 * Math.abs(Math.sin(t * 7)), 8), facing: 1, headTilt: ht(0, 5, 7) })); tool("hmr", 240, 310, hammerD, at, 0.42, q(0.7 * Math.sin(t * 7) - 0.4, 16), 120, 260, 0.4, 1.3); if (Math.sin(t * 7) < -0.8) smk("hm", O3(3.95, 1.95, 0.75), t - 0.1, 0.4); const a2 = O3(4.95, 0, 0.7); P(5, MAN(3), "hlp", a2, stand("pained", { wave: 0.94, facing: -1, headTilt: ht(3, 5, 5) })); { const u = glide01((t - 24.2) / 1.3); card(out, "plk", 640, 90, (p) => { p.poly([[10, 16], [630, 10], [628, 74], [12, 80]], "#c8925a", 11); p.stroke([[40, 44], [590, 40]], 6, "#a87440"); }, O3(4.5, lerp(1.86, 1.98, u), 0.5), 2.7, 0.38, { rot: 0.06 * (1 - u) }); } veh("crate", "", O3(6.9, 0, 1.0), 0.2); veh("barrel", "", O3(2.5, 0, -0.6)); break; }
     case 15: { // the secret chemicals
-      const at = O3(4.1, 5.22, -2.35), a = Math.sin(t * 4); P(1, HAT, "hat", at, stand(ex<Expr>(t, [0, "smile_closed"], [26.5, "grin"], [27.6, "proud"]), { wave: 0.66, headTilt: ht(0, 6, 4), look: 0.5 })); veh("pan", "#c87ac0", O3(4.75, 5.2, -1.45)); card(out, "pdl", 120, 400, paddleD, O3(4.7 + 0.16 * a, 6.25, -1.5), 0.24, 0.8, { rot: q(0.22 * a, 24) }); smoke("a", O3(4.95, 5.9, -1.65), 20, 2.2, 0.9, 3.4, 0.7, -1.2, "214,150,220", 0.85); smoke("b", O3(5.1, 5.9, -1.75), 15, 2.6, 0.8, 3.8, 2.0, -1.4, "160,214,170", 0.75); for (let k = 0; k < 4; k++) { const u = (((t * 1.4 + k / 4) % 1) + 1) % 1; card(out, "bub", 60, 60, (p) => p.ell(30, 30, 22, 22, "#e8b8e4", 6), O3(4.5 + 0.14 * k, 5.88 + 0.35 * u, -1.35), 0.1 * (1 - u * 0.4), 0.1 * (1 - u * 0.4)); } card(out, "bot", 420, 250, botD, O3(3.55, 5.4, -1.15), 0.7, 0.42); break; }
+      const at = O3(4.1, 5.22, -2.35), a = Math.sin(t * 4); P(1, HAT, "hat", at, stand(ex<Expr>(t, [0, "smile_closed"], [26.5, "grin"], [27.6, "proud"]), { gr: [0.6 + 0.1 * a, 1.3], gl: [0.52 + 0.05 * a, 1.02], headTilt: ht(0, 6, 4), look: 0.5 })); veh("pan", "#c87ac0", O3(4.75, 5.2, -1.45)); card(out, "pdl", 120, 400, paddleD, O3(4.7 + 0.16 * a, 6.25, -1.5), 0.24, 0.8, { rot: q(0.22 * a, 24) }); smoke("a", O3(4.95, 5.9, -1.65), 12, 2.2, 1.2, 3.4, 0.7, -1.2, "214,150,220", 0.85); smoke("b", O3(5.1, 5.9, -1.75), 9, 2.6, 1.05, 3.8, 2.0, -1.4, "160,214,170", 0.75); for (let k = 0; k < 4; k++) { const u = (((t * 1.4 + k / 4) % 1) + 1) % 1; card(out, "bub", 60, 60, (p) => p.ell(30, 30, 22, 22, "#e8b8e4", 6), O3(4.5 + 0.14 * k, 5.88 + 0.35 * u, -1.35), 0.1 * (1 - u * 0.4), 0.1 * (1 - u * 0.4)); } card(out, "bot", 420, 250, botD, O3(3.55, 5.4, -1.15), 0.7, 0.42); break; }
     case 16: { // the first drops
       const at = O3(0.5, 0, 1.2); P(1, HAT, "hat", at, stand(ex<Expr>(t, [0, "neutral"], [28.75, "shock"], [29.05, "laugh"]), { wave: 0.6, headTilt: q(-6 + 3 * Math.sin(t * 3), 2) })); for (let k = 0; k < 7; k++) { const u = (((t * 1.5 + hh(k, 91)) % 1) + 1) % 1; card(out, "drp", 60, 70, drop, O3(0.5 + 1.5 * (hh(k, 92) - 0.5), 3.0 - 2.9 * u, 1.5), 0.09, 0.105); } rings(16, 0.5, 2, 5, 5); man(3, MAN(3), "hlp", -0.75, -0.2, stand("grin", { wave: wv(2, 7), headTilt: ht(3) })); break; }
     case 17: case 18: { // lovely; then it poured
@@ -469,7 +472,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     case 27: { // full. job done
       const d = t > 47.55, at = O3(0, 0, -4.2); P(1, HAT, "hat", at, stand(ex<Expr>(t, [0, "proud"], [47.5, "grin"]), { wave: d ? q(0.62 + 0.08 * Math.sin(t * 16), 16) : 0.4, headTilt: ht(0, 6, 4) })); if (d) dust("jd", near(at, 0.42, 1.15, 0.2), 47.6, 0.22, 0.6); flyers(2, 8, -40, 4, 8); break; }
     case 28: { // sixty miles of mud
-      for (const s2 of [-1, 1]) veh("dam", s2 < 0 ? "L" : "R", O3(s2 * 6.5, -1.6, -69), s2 * 0.42, { pitch: 0.34, roll: -s2 * 0.12 }); veh("flood", "mud", O3(0, 0.12, 0)); const x = -2.2 + 1.2 * (t - 48.6), y = -0.2 + bobY(1, 6, 0.05), at = O3(x, y, 0); walker(1, MUDH, "hatm", at, 1, 0, "tired", 1.0); mud(at, 2, 0.85); held("cse", 300, 230, caseD, at, -0.12, 0.72 + bobY(1, 6, 0.04), 0.2, 0.46); churn(1, O3(x + 0.15, 0.12, 0.3), 0.7, 2.0, 0.2); card(out, "pst", 400, 600, postD, O3(0.72, 1.1, -0.9), 1.45, 2.175); for (const [k, lx, lz] of [[0, -4, -6], [1, 5, -9]] as const) veh("log", "", O3(lx, 0.2, lz), 0.5 + k); veh("crate", "", O3(-1.6, -0.3, -3), 0.4, { roll: 0.3 }); flyers(0, 12, -40, 3, 9); break; }
+      for (const s2 of [-1, 1]) veh("dam", s2 < 0 ? "L" : "R", O3(s2 * 6.5, -1.6, -69), s2 * 0.42, { pitch: 0.34, roll: -s2 * 0.12 }); veh("flood", "mud", O3(0, 0.12, 0)); const x = -2.2 + 1.2 * (t - 48.6), y = -0.2 + bobY(1, 6, 0.05), at = O3(x, y, 0); walker(1, MUDH, "hatm", at, 1, 0, "tired", 1.0); mud(at, 2, 0.85); held("cse", 300, 230, caseD, at, -0.12, 0.72 + bobY(1, 6, 0.04), 0.2, 0.46); card(out, "pst", 400, 600, postD, O3(0.72, 1.1, -0.9), 1.45, 2.175); for (const [k, lx, lz] of [[0, -4, -6], [1, 5, -9]] as const) veh("log", "", O3(lx, 0.2, lz), 0.5 + k); veh("crate", "", O3(-1.6, -0.3, -3), 0.4, { roll: 0.3 }); flyers(0, 12, -40, 3, 9); break; }
     case 29: { // the money, please
       table(O3(0, 0, -2.0), CDESK); council((k) => ex<Expr>(t, [0, "shock"], [51.4, k % 2 ? "nervous" : "shock"]), (k) => ({ wave: k === 1 && t > 51.4 ? 0.5 : undefined })); const at = O3(-0.05, 0, -0.8); P(1, MUDH, "hatm", at, stand(ex<Expr>(t, [0, "tired"], [50.95, "smile"], [51.45, "grin"]), { wave: t > 50.7 ? q(0.6 + 0.05 * Math.sin(t * 9), 20) : 0.35, headTilt: ht(0, 5, 4) })); mud(at, 2, 0.85); card(out, "pud2", 400, 400, (p) => { p.ell(200, 200, 190, 160, "#6a4a30", 0); p.ell(170, 180, 80, 50, "#8a6444", 0); }, O3(-0.05, 0.03, -0.6), 1.7, 1.1, { flat: true }); drip(5, -0.4, 0.35, 0.7, 0.05, -0.55, 0.05); break; }
     case 30: { // a problem
@@ -477,7 +480,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     case 31: { // the scale
       table(O3(0, 0, -0.75), DESK); const a = q(t < 54.6 ? -0.2 * glide01((t - 53.9) / 0.4) : lerp(-0.2, 0.3, glide01((t - 55.6) / 0.35)) + 0.05 * Math.exp(-Math.max(0, t - 55.95) * 4) * Math.sin((t - 55.95) * 16) * (t > 55.95 ? 1 : 0), 60); card(out, `scl${a}`, 800, 670, scaleD(a), O3(0, 1.3, -0.6), 1.1, 0.921); for (const [k, x] of [[0, -0.72], [1, 0.74]] as const) P(30 + k, LAW(k), `lw${k}`, O3(x * 0.85, 0.44, -1.65), stand(ex<Expr>(t, [0, "neutral"], [55.6, "shock"]), { wave: k ? 0.5 : 0.62, facing: k ? -1 : 1, headTilt: ht(k, 5, 5) })); if (t > 55.7) for (let k = 0; k < 6; k++) { const u = (((t * 1.6 + k / 6) % 1) + 1) % 1; card(out, "drp", 60, 70, drop, O3(0.42 + 0.3 * (hh(k, 3) - 0.3) + 0.25 * u, 1.1 + 0.5 * u - 1.0 * u * u, -0.5), 0.08, 0.09); } break; }
     case 32: { // take your money
-      table(O3(0, 0, -0.7), DESK); const s2 = glide01((t - 57.9) / 0.5), at = O3(0.42, 0, -1.4); P(30, LAW(0), "lw0", at, stand(ex<Expr>(t, [0, "smile_closed"], [57.4, "grin"]), { wave: 0.6, headTilt: ht(0, 6, 4), look: -0.6 })); held("bag", 300, 320, bagD, O3(lerp(0.35, -0.16, s2), 0, -0.32), 0, 1.11, 0, 0.48); const a2 = O3(-0.6, 0, -1.35); P(1, HAT, "hat", a2, stand(ex<Expr>(t, [0, "neutral"], [58.2, "grin"], [59.0, "smile"]), { wave: t > 58.2 ? 0.6 : 0.3, look: 0.6, facing: 1, headTilt: ht(3, 5, 5) })); if (t > 59.0) { const u = glide01((t - 59.0) / 0.3); held("ctr", 440, 560, contractD(false), O3(lerp(1.2, 0.42, u), 0, -0.25), 0, 1.08, 0, 0.42, { rot: 0.08 }); } P(31, LAW(1), "lw1", O3(1.15, 0, -2.2), stand("smile", { headTilt: ht(1), wave: 0.4 })); break; }
+      table(O3(0, 0, -0.7), DESK); const s2 = glide01((t - 57.9) / 0.5), at = O3(0.42, 0, -1.4); P(30, LAW(0), "lw0", at, stand(ex<Expr>(t, [0, "smile_closed"], [57.4, "grin"]), { say: says(57.3 * FPS, 63 * FPS), wave: 0.6, headTilt: ht(0, 6, 4), look: -0.6 })); held("bag", 300, 320, bagD, O3(lerp(0.35, -0.16, s2), 0, -0.32), 0, 1.11, 0, 0.48); const a2 = O3(-0.6, 0, -1.35); P(1, HAT, "hat", a2, stand(ex<Expr>(t, [0, "neutral"], [58.2, "grin"], [59.0, "smile"]), { wave: t > 58.2 ? 0.6 : 0.3, look: 0.6, facing: 1, headTilt: ht(3, 5, 5) })); if (t > 59.0) { const u = glide01((t - 59.0) / 0.3); held("ctr", 440, 560, contractD(false), O3(lerp(1.2, 0.42, u), 0, -0.25), 0, 1.08, 0, 0.42, { rot: 0.08 }); } P(31, LAW(1), "lw1", O3(1.15, 0, -2.2), stand("smile", { headTilt: ht(1), wave: 0.4 })); break; }
     case 33: { // sign here
       table(O3(0, 0, -0.75), "3.2,1.7,0.86,#8a5236,#6a3c2a,front"); card(out, "rel", 560, 720, releaseD, O3(0, 0.885, -0.75), 0.74, 0.95, { flat: true }); const u = 0.03 * Math.sin(t * 9), k = glide01((t - 59.4) / 0.25); card(out, "hnd", 320, 420, (p) => { p.stroke([[300, 420], [170, 210]], 116, INKC); p.stroke([[300, 420], [172, 214]], 92, "#33303e"); p.stroke([[206, 268], [172, 216]], 92, "#f4f0e4"); p.ell(150, 176, 54, 50, SK[0], 12); p.stroke([[128, 150], [84, 60]], 42, INKC); p.stroke([[130, 154], [86, 62]], 26, SK[0]); }, O3(lerp(0.75, 0.31, k), 0.96, lerp(0.1, -0.2, k) + u), 0.5, 0.66, { flat: true }); card(out, "pen", 190, 200, penD, O3(-0.46, 0.9, -0.62), 0.28, 0.3, { flat: true }); card(out, "bagf", 300, 320, bagD, O3(-0.52, 0.95, -1.15), 0.34, 0.36, { flat: true, rot: 0.2 }); break; }
     case 34: { // the paper unrolls
@@ -503,3 +506,4 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
   void wetGround;
   return out;
 };
+export const stage = staged(stage0, { SHOTS, camAt: TT.camAt, PROPS: PROP_DRAW, twoHand: drawTwoHand, Pen });

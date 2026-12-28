@@ -1,6 +1,6 @@
 | type | what | when |
 |---|---|---|
-| sfx | whip whooshes | 3.57, 6.53, 15.17, 18.77, 21.37, 27.63, 36.00, 43.17, 49.43, 54.70, 58.23, 60.43, 62.40 s |
+| sfx | whip whooshes |  s |
 | music | falling; the same toilet; nobles | 0.00-6.53 s |
 | music | a feud; the king steps in | 6.53-15.17 s |
 | music | everybody comes to Erfurt | 15.17-21.37 s |

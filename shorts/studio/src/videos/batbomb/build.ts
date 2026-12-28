@@ -108,7 +108,7 @@ export class Batch {
   build(parent: THREE.Object3D, cast = true) {
     for (const [mat, list] of this.g) {
       const mesh = new THREE.Mesh(mergeGeometries(list, false), mat);
-      mesh.castShadow = cast; mesh.receiveShadow = true; mesh.matrixAutoUpdate = false;
+      mesh.castShadow = cast; mesh.receiveShadow = !mat.userData.noshadow; mesh.matrixAutoUpdate = false; if (mat.userData.noink) mesh.layers.set(3); // a flat road gets no ink line: the pass drew its rim as dots
       parent.add(mesh);
     }
     this.g.clear();

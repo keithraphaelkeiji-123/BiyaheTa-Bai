@@ -3,6 +3,7 @@ import * as THREE from "three";
 import { Batch, boxGeo, V, lam, quad } from "./build";
 import { ctex, planksHD } from "./paint";
 import { NOINK } from "./ink";
+import { scenery } from "../../restyle/scenery";
 import { SEAT, MUCK, floorsAt } from "./story";
 
 export const col = (c: string) => lam("c" + c, () => ({ color: c }));
@@ -35,7 +36,8 @@ const groundTex = (key: string, base: string, lo: string, hi: string, pebble: st
   g.globalAlpha = 1;
   for (let i = 0; i < 700; i++) { g.fillStyle = r() > 0.5 ? pebble : hi; const s = 2 + r() * 6; g.beginPath(); g.ellipse(r() * 1024, r() * 1024, s, s * 0.7, r() * 3, 0, 7); g.fill(); }
 });
-const grass = () => lam("fgrass", () => ({ map: rep(groundTex("fg", "#a3ae5c", "#8f9c4e", "#b9bf72", "#7c8a44")) }));
+const ni = (k: string, d: () => THREE.MeshLambertMaterialParameters) => { const m = lam(k, d); m.userData.noink = true; return m; }; // no ink on the far edge: it broke into dashes
+const grass = () => ni("fgrass", () => ({ map: rep(groundTex("fg", "#a3ae5c", "#8f9c4e", "#b9bf72", "#7c8a44")) }));
 const dirt = () => lam("fdirt", () => ({ map: rep(groundTex("fd", "#9a6e48", "#84593a", "#b0845a", "#6e4a32")) }));
 const roadM = () => lam("froad", () => ({ map: rep(groundTex("fr", "#b8a48c", "#a48f78", "#cab8a0", "#8c7964")) }));
 const plasterM = (k: string, c: string) => lam("pl" + k, () => ({ map: rep(ctex("plT" + k, 512, 512, (g, r) => { g.fillStyle = c; g.fillRect(0, 0, 512, 512); for (let i = 0; i < 26; i++) { g.fillStyle = r() > 0.5 ? "rgba(255,244,220,.09)" : "rgba(50,28,24,.07)"; g.beginPath(); g.ellipse(r() * 512, r() * 512, 40 + r() * 90, 20 + r() * 50, r() * 3, 0, 7); g.fill(); } })) }));
@@ -89,6 +91,7 @@ export function buildHall(g: THREE.Group, refs: Refs) {
   // the hall's dressing
   banner(g, "a", 0.0, 7.55, -4.86, 1.0, 2.0, "#b83038", "#f4c84a", 1); banner(g, "b", 1.7, 7.55, -4.86, 1.0, 2.0, "#2f5a8c", "#f6efdc", 0); banner(g, "c", 5.05, 7.55, -4.86, 1.0, 2.0, "#3f7a52", "#f4c84a", 2); bx(b, col("#5e3e30"), 2.55, 4.4, -5, 4.25, 7.1, -4.9); bx(b, col("#8a5a3c"), 2.7, 4.4, -4.9, 4.1, 6.95, -4.84); for (const x of [3.05, 3.4, 3.75]) bx(b, col("#5e3e30"), x - 0.02, 4.4, -4.84, x + 0.02, 6.95, -4.8); b.add(new THREE.SphereGeometry(0.07, 10, 8).translate(2.95, 5.6, -4.76), col("#e8b440"));
   torch(b, g, refs, -5.2, 6.7, -4.85); torch(b, g, refs, 2.42, 6.7, -4.85); torch(b, g, refs, -3.4, 2.6, -4.85); torch(b, g, refs, 3.4, 2.6, -4.85); torch(b, g, refs, 0.9, -1.0, -4.85); torch(b, g, refs, -4.0, -1.0, -4.85);
+  for (const [x, y, c, c2] of [[-0.95, 6.1, '#3f8f6a', '#ffc81a'], [2.62, 7.9, '#d9352c', '#fff3de'], [4.2, 7.9, '#4f62a8', '#ffc81a']] as const) Sc.shield(g, x, y, -4.7, 0.72, c, c2); Sc.chandelier(g, 3.4, 8.15, -2.6, 1.7);
   // the lower room: shelves of pots, sacks and barrels on the stubs
   for (const y of [1.5, 2.4]) { bx(b, col("#7a5238"), -1.9, y, -5, 1.9, y + 0.09, -4.55); for (let k = 0; k < 9; k++) { const x = -1.7 + 0.42 * k, h = 0.24 + 0.2 * hash(k, y * 3); b.add(new THREE.CylinderGeometry(0.11, 0.14, h, 10).translate(x, y + 0.09 + h / 2, -4.76), col(["#c2603e", "#d8a858", "#5a7a8c", "#a8483a"][(k * 3 + Math.floor(y)) % 4])); } }
   barrel(b, -5.5, 0, 0.2); barrel(b, -5.5, 0, -1.0);
@@ -109,7 +112,7 @@ function house(g: THREE.Object3D, x: number, z: number, yaw: number, k: number) 
   b.add(quad(V(-X * 1.15, H - 0.35, 0.5), V(X * 1.15, H - 0.35, 0.5), V(X * 1.15, P, -D / 2), V(-X * 1.15, P, -D / 2)), rf); b.add(quad(V(X * 1.15, H - 0.35, -D - 0.5), V(-X * 1.15, H - 0.35, -D - 0.5), V(-X * 1.15, P, -D / 2), V(X * 1.15, P, -D / 2)), rf); for (const s of [-1, 1]) b.add(tri(V(s * X, H, 0), V(s * X, H, -D), V(s * X, P - 0.15, -D / 2)), dbl(HC[k % 4][0])); bx(b, col("#8a7468"), 1.1, P - 1.7, -D / 2 - 0.3, 1.7, P + 0.5, -D / 2 + 0.3);
   b.build(h); h.position.set(x, 0, z); h.rotation.y = yaw; g.add(h);
 }
-const tree = (b: Batch, x: number, z: number, s: number, y = 0) => { b.add(new THREE.CylinderGeometry(0.13 * s, 0.2 * s, 1.9 * s, 6).translate(x, y + 0.9 * s, z), col("#6a4632")); for (const [dx, dy, r] of [[0, 2.7, 1.15], [-0.75, 2.2, 0.8], [0.8, 2.25, 0.82]] as const) b.add(new THREE.SphereGeometry(r * s, 12, 9).translate(x + dx * s, y + dy * s, z), col(dx ? "#5e8e48" : "#6f9e52")); };
+const Sc = scenery(lam, ctex as never);
 const spire = (b: Batch, x: number, y: number, z: number, w: number, h: number, sh: number) => { bx(b, stone("cut"), x - w, y, z - w, x + w, y + h, z + w, 3); bx(b, col("#e4d2b0"), x - w - 0.15, y + h - 0.3, z - w - 0.15, x + w + 0.15, y + h, z + w + 0.15); b.add(new THREE.ConeGeometry(w * 1.55, sh, 4).rotateY(Math.PI / 4).translate(x, y + h + sh / 2, z), col("#4f6e86")); for (const k of [0.45, 0.72]) for (const s of [-0.4, 0.4]) bx(b, col("#4a4258"), x + s * w - 0.16 * w, y + h * k, z + w, x + s * w + 0.16 * w, y + h * (k + 0.13), z + w + 0.1); };
 export function buildTown(g: THREE.Group, _refs: Refs) {
   const b = new Batch(); Gq(b, grass(), -300, -200, 300, 120, 0, 7); Gq(b, roadM(), -120, -3.4, 120, 8.4, 0.05, 6); Gq(b, roadM(), -3.2, -16, 3.2, -3.4, 0.04, 6);
@@ -118,7 +121,8 @@ export function buildTown(g: THREE.Group, _refs: Refs) {
   // the provost's house at the end of the lane: the hall upstairs behind three windows
   { const z = -16; bx(b, stone("hall"), -6.6, 0, z - 8, 6.6, 9.4, z, 3); b.add(quad(V(-6.6, 4.2, z + 0.02), V(6.6, 4.2, z + 0.02), V(6.6, 4.34, z + 0.02), V(-6.6, 4.34, z + 0.02)), col("#8a7458")); b.add(quad(V(-7.4, 9.1, z + 0.8), V(7.4, 9.1, z + 0.8), V(7.4, 13.6, z - 4), V(-7.4, 13.6, z - 4)), dbl("#b85c3c")); bx(b, col("#5e3e30"), -1.3, 0, z, 1.3, 3.1, z + 0.14); bx(b, col("#2c2230"), -1.05, 0, z + 0.14, 1.05, 2.85, z + 0.2); for (const x of [-4, 0, 4]) { plane(g, 2.0, 3.0, lam("twin", () => ({ map: ctex("twinT", 256, 384, (q) => { q.fillStyle = INK; q.fillRect(0, 0, 256, 384); q.fillStyle = "#efdcb4"; q.fillRect(6, 6, 244, 372); q.fillStyle = "#d8c298"; q.fillRect(6, 340, 244, 38); q.fillStyle = INK; q.fillRect(28, 28, 200, 316); q.fillStyle = "#3f4a68"; q.fillRect(34, 34, 88, 304); q.fillRect(134, 34, 88, 304); q.fillStyle = "#56648a"; q.fillRect(34, 34, 88, 60); q.fillRect(134, 34, 88, 60); q.fillStyle = "#e4d2b0"; q.fillRect(122, 28, 12, 316); }) })), x, 6.7, z + 0.1); } banner(g, "d", -2.0, 6.6, z + 0.3, 1.1, 2.6, "#b83038", "#f4c84a", 1); banner(g, "e", 2.0, 6.6, z + 0.3, 1.1, 2.6, "#b83038", "#f4c84a", 1); }
   for (const [x, z, k] of [[-11.4, -9, 0], [-18.4, -8, 1], [-25.6, -9.5, 2], [-33, -8, 3], [11.4, -9, 2], [18.6, -8.2, 3], [25.8, -9.6, 0], [33, -8, 1], [-15, -22, 3], [-22, -24, 0], [18, -23, 1], [26, -25, 2]] as const) house(g, x, z, 0, k);
-  for (const [x, z, s] of [[-7.6, -6.6, 1.1], [7.8, -6.4, 1.2], [-40, -14, 1.8], [40, -14, 1.8], [-15, 11, 1.4], [17, 12, 1.5]] as const) tree(b, x, z, s); barrel(b, -6.4, 0, -4.6); barrel(b, -5.6, 0, -4.9); barrel(b, 6.2, 0, -4.7); for (const [x, z, r, h] of [[-90, -160, 90, 22], [70, -190, 120, 30]] as const) b.add(new THREE.SphereGeometry(1, 26, 10, 0, 6.2832, 0, Math.PI / 2).scale(r, h, 50).translate(x, -2, z), col("#9ebd74"));
+  for (const [x, z, s] of [[-7.6, -6.6, 1.1], [7.8, -6.4, 1.2], [-40, -14, 1.8], [40, -14, 1.8], [-15, 11, 1.4], [17, 12, 1.5]] as const) Sc.tree(g, x, 0, z, s); barrel(b, -6.4, 0, -4.6); barrel(b, -5.6, 0, -4.9); barrel(b, 6.2, 0, -4.7); for (const [x, z, r, h] of [[-90, -160, 90, 22], [70, -190, 120, 30]] as const) b.add(new THREE.SphereGeometry(1, 26, 10, 0, 6.2832, 0, Math.PI / 2).scale(r, h, 50).translate(x, -2, z), col("#9ebd74"));
+  Sc.stall(g, -5.6, 0, -2.6, 0.95, "#d9352c", 0); Sc.stall(g, 6.0, 0, -2.4, 0.95, "#4f62a8", 1); Sc.bunting(g, 0, 7.2, -9.4, 17); for (const [x, z, k] of [[-8.6, -5.6, 0], [8.9, -5.4, 1], [-12, 9.6, 2], [12, 10, 0]] as const) Sc.bush(g, x, 0, z, 1.6, k);
   b.build(g);
 }
 // ---------------- the land they fight over ----------------
@@ -128,14 +132,14 @@ export function buildField(g: THREE.Group, _refs: Refs) {
   const b = new Batch(), wh = lam("wheat", () => ({ map: rep(wheatT()) })); Gq(b, grass(), -400, -300, 400, 100, 0, 7); Gq(b, wh, -60, -30, -1.4, -2.6, 0.05, 8); Gq(b, wh, 1.4, -30, 60, -2.6, 0.05, 8);
   for (const s of [-1, 1]) for (let i = 0; i < 26; i++) for (let j = 0; j < 2; j++) { const x = s * (1.9 + 0.62 * i + 0.3 * hash(i, j)), z = -2.7 - 1.0 * j; b.add(new THREE.ConeGeometry(0.3, 0.9 + 0.25 * hash(i, j + 4), 5).translate(x, 0.45, z), col((i + j) % 2 ? "#e8bc54" : "#d2a040")); }
   for (let i = 0; i < 9; i++) { bx(b, col("#8a5a3c"), -0.08, 0, -26 + 2.7 * i, 0.08, 1.0, -25.84 + 2.7 * i); } for (const y of [0.4, 0.75]) bx(b, col("#a8703c"), -0.05, y, -26, 0.05, y + 0.1, -4.2);
-  for (const [x, z, r, h, c] of [[-36, -78, 34, 15, "#8fae5a"], [38, -80, 36, 13, "#9ab862"], [0, -150, 120, 17, "#a8c480"]] as const) b.add(new THREE.SphereGeometry(1, 28, 12, 0, 6.2832, 0, Math.PI / 2).scale(r, h, 22).translate(x, -1, z), col(c));
-  castle(b, -24, -72, 1.0, 11, "#a8443a"); castle(b, 26, -74, 1.0, 9.6, "#4f6e98"); for (const [x, z, s] of [[-11, -22, 1.7], [-15, -26, 2.0], [13, -24, 1.9], [17, -21, 1.5], [-30, -34, 2.2], [30, -36, 2.2]] as const) tree(b, x, z, s); b.build(g);
+  for (const [x, z, r, h, c] of [[-36, -78, 34, 15, "#8fae5a"], [38, -80, 36, 13, "#9ab862"], [0, -150, 120, 17, "#a8c480"]] as const) b.add(new THREE.SphereGeometry(1, 48, 16, 0, 6.2832, 0, Math.PI / 2).scale(r, h, 22).translate(x, -1, z), z < -100 ? ni("farhill", () => ({ color: c })) : col(c));
+  castle(b, -24, -72, 1.0, 11, "#a8443a"); castle(b, 26, -74, 1.0, 9.6, "#4f6e98"); for (const [x, z, s] of [[-11, -22, 1.7], [-15, -26, 2.0], [13, -24, 1.9], [17, -21, 1.5], [-30, -34, 2.2], [30, -36, 2.2]] as const) Sc.tree(g, x, 0, z, s); for (const [x, z, c] of [[-7.6, -9.5, "#d9352c"], [-10.6, -13, "#c98a1c"], [7.8, -9.8, "#3f8f6a"], [10.8, -13, "#4f62a8"]] as const) Sc.tent(g, x, 0, z, 0.9, c); for (const [x, z, k] of [[-3.1, -3.9, 0], [3.3, -3.8, 1], [-4.2, 1.6, 2], [4.0, 1.8, 0]] as const) Sc.bush(g, x, 0, z, 1.2, k); for (const [x, z, k] of [[-1.9, 1.5, 0], [2.1, 1.7, 1], [-0.9, 3.4, 2], [1.2, 3.9, 0], [-2.9, 3.0, 1], [2.9, 0.7, 2]] as const) Sc.flowers(g, x, 0, z, 0.55, k); b.build(g);
 }
 // ---------------- the monk's desk ----------------
 export function buildRooms(g: THREE.Group, refs: Refs) {
   const b = new Batch(), o = 0; NO_BOTTOM.add(b); bx(b, timber(), o - 4.6, -0.2, -4, o + 4.6, 0, 4.4, 2); bx(b, stone("low"), o - 4.6, 0, -4.4, o + 4.6, 5, -4, 3); for (const s of [-1, 1]) bx(b, stone("low"), s > 0 ? 4.6 : -4.8, 0, -4.4, s > 0 ? 4.8 : -4.6, 5, 4.4, 3);
   for (const y of [2.5, 3.2]) { bx(b, col("#6a4030"), -2.6, y, -4, 2.6, y + 0.08, -3.5); for (let k = 0; k < 20; k++) { const h = 0.36 + 0.16 * hash(k, y); bx(b, col(["#a8443a", "#4a6a7c", "#c89a44", "#5a7a52", "#7a4a6a"][Math.floor(hash(k, y + 3) * 5)]), -2.5 + 0.25 * k, y + 0.08, -3.9, -2.29 + 0.25 * k, y + 0.08 + h, -3.55); } }
-  bx(b, col("#8a5a3c"), -1.7, 0.78, -3.3, 1.7, 0.9, -1.0); for (const x of [-1.6, 1.45]) for (const z of [-3.2, -1.25]) bx(b, col("#6a4430"), x, 0, z, x + 0.15, 0.78, z + 0.15); bx(b, col("#7a4c34"), -0.95, 0.9, -2.75, 0.95, 1.0, -2.45);
+  bx(b, col("#8a5a3c"), -1.7, 0.78, -3.3, 1.7, 0.9, -1.0); for (const x of [-1.6, 1.45]) for (const z of [-3.2, -1.25]) bx(b, col("#6a4430"), x, 0, z, x + 0.15, 0.78, z + 0.15); bx(b, col("#8a5a3c"), -1.66, 0, -1.12, 1.66, 0.8, -1.04); bx(b, col("#7a4c34"), -0.95, 0.9, -2.75, 0.95, 1.0, -2.45);
   for (const x of [-1.35, 1.35]) { b.add(new THREE.CylinderGeometry(0.06, 0.07, 0.42, 10).translate(x, 1.11, -2.2), col("#f4ead0")); b.add(new THREE.CylinderGeometry(0.14, 0.16, 0.06, 12).translate(x, 0.93, -2.2), col("#c89a44")); refs.nightGlows.push(glow(g, x, 1.41, -2.2, 0.055, [7, 4.4, 1.6])); } b.build(g);
 }
 // ---------------- things that move ----------------
