@@ -286,7 +286,8 @@
      gives exact word times: use those for captions.json and the mouths. Download with `fallback_download_url` (the other host is blocked here). NORMAL SPEED ONLY
      (user, Dec 26 2026: "dont make it the faster mode do the normal mode"): never speed him up. He reads about 2.7 words/s, so write 150-175 words to stay
      inside Rick's 55-66 s (this replaces the word count and pace of rule 32). NO "Voice: ElevenLabs" line in
-     descriptions (user, Jan 1 2027). The free plan asks for that credit and has no commercial licence, so a channel that earns money needs a paid plan. Fallback: Kokoro am_adam.
+     descriptions (user, Jan 1 2027). The free plan asks for that credit and has no commercial licence, so a channel that earns money needs a paid plan. When ElevenLabs has too few credits for the whole script, use the free
+     Kokoro am_adam voice right away, without asking or waiting for the refill (user, Jan 1 2027); one voice per video, never half and half.
   36. FROM CAYLEY'S COACHMAN (Dec 26 2026; first video with the ElevenLabs Adam voice, copy shorts/studio/src/videos/cayley):
      - Check every story with vidIQ youtube_search (5 credits) BEFORE writing it, and skip stories that already have many Shorts.
      - ElevenLabs sometimes gives no word times: pin the captions to the measured pauses (cayley/voice/align.py). At normal speed Adam reads about 2.5 words/s,
