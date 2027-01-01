@@ -7,8 +7,6 @@
 
 ## Replies (user, Dec 27 2026)
 - Keep every reply short. First line = the answer or the next action. No preamble, no recap, no "hope this helps".
-- SPELLING FIX (user, Dec 27 2026): when the user's message has typos, start with one line "You meant: <their message, spelled right>", same meaning and tone, then
-  answer. No typos = no line.
 - Extra items get one line at the end. State errors plainly: cause, then fix. Go longer only when the user asks to explain.
 
 ## Starting in a new session (user, Dec 27 2026: "we will start over again")
