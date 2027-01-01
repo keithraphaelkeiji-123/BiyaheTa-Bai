@@ -359,7 +359,9 @@
 - YOUTUBE POSTING (user, Dec 24 2026): post only as YouTube SHORTS, never as a regular video (Buffer: youtube.type "short"). After posting,
   check that youtube.com/shorts/<id> opens without redirecting. DAILY POST (user, Dec 25 2026): post 1 Short EVERY DAY
   at 10:00 pm PHILIPPINE TIME (ALWAYS Philippine time, UTC+8, write dueAt as T22:00:00+08:00; Buffer's own account time zone says Seoul,
-  ignore it). Schedule each delivered video on the next free night (mode customScheduled, public, made by me and passed the checks);
+  ignore it). TWO A DAY (user, Jan 1 2027: "post ob my youtube channel 2x now"): the 10 pm post stays on Buffer, the second goes out at 11 pm Philippine
+  time straight through vidIQ (vidiq_video_upload with the GitHub raw link, draft, the user approves the draft, publish; free, account UC0fLqFXXS0NKRd1crobKwfw),
+  because Buffer refuses posts over its daily limit. Schedule each delivered video on the next free night (mode customScheduled, public, made by me and passed the checks);
   Buffer free plan holds 10 scheduled posts. The log is shorts/scripts/youtube_schedule.md: update it with every post.
 - Never repeat a topic. Done already: the Emu War and the Great Hanoi Rat Hunt (the user made them themselves), plus every title on the
   shelf (The Lake That Went Down the Drain, Strong, The Sweetest Disaster, Twice, Miss Unsinkable, The Bridge That

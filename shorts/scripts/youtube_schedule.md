@@ -67,3 +67,12 @@ Their fixes are saved in shorts/studio/src and only need a render (about 45 min 
 ## Not for the daily list
 - Same story already on the channel: eiffel, vasa, atomic, unsinkable, molasses (same story as flood) and the others posted by the user.
 - Not history: safari and lapland (tour ads), seafarer, lighthouse.
+
+## Jan 1 2027: two a day, second post through vidIQ
+- Buffer refused Erfurt (Dec 29), Rainmaker (Dec 30) and Bank (Dec 31): "over this channel's daily posting limit". None of them went out.
+- Ellerton (ARDlFgiGQhY) and the Subway (mZU5nY1L7Ow) ARE live, uploaded outside Buffer; ignore "no Buffer post yet" in their rows.
+- Buffer, 10 pm: Chicago Jan 1, Bat bomb Jan 2, Penguin Jan 3 (old style), Cayley Jan 4, Zeglen Jan 5, Snail Jan 6.
+- vidIQ DRAFTS, 11 pm, waiting for the user's yes (not scheduled until published); contact sheets looked through:
+  Erfurt remake Jan 1 (e1fcd680-3b30-4f6f-87ad-5e9b7b5000fe), Rainmaker remake Jan 2 (52b9d82b-0bc1-4ea1-a630-1ca1d2ad0601), Otis Jan 3 (198293c0-de2e-4a80-892c-120dea32e963),
+  Runaway bus Jan 4 (a7220e67-21c6-4547-bd0b-90161812a5df), Mechanical Turk Jan 5 (9cce84cd-96d5-4325-b1c7-62d02d6d526c).
+- Next, clean: Painless Parker, Booth, Merlin.
