@@ -76,3 +76,8 @@ Their fixes are saved in shorts/studio/src and only need a render (about 45 min 
   Erfurt remake Jan 1 (e1fcd680-3b30-4f6f-87ad-5e9b7b5000fe), Rainmaker remake Jan 2 (52b9d82b-0bc1-4ea1-a630-1ca1d2ad0601), Otis Jan 3 (198293c0-de2e-4a80-892c-120dea32e963),
   Runaway bus Jan 4 (a7220e67-21c6-4547-bd0b-90161812a5df), Mechanical Turk Jan 5 (9cce84cd-96d5-4325-b1c7-62d02d6d526c).
 - Next, clean: Painless Parker, Booth, Merlin.
+
+## Reuploads (under 1,000 views after 7 days, once only)
+- Views read Jan 1 2027: 27 of 28 Shorts are over 1,000. Only the Subway (mZU5nY1L7Ow, posted Dec 30) is under: 570. Check it on Jan 6 or later; reupload once if still under.
+- The five vidIQ drafts wait for the user's YouTube verification; not scheduled yet.
+- The AI Shorts session is archived: the Bank and Chicago remakes must be rendered again (sources are in the repo).

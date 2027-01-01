@@ -363,6 +363,9 @@
   time straight through vidIQ (vidiq_video_upload with the GitHub raw link, draft, the user approves the draft, publish; free, account UC0fLqFXXS0NKRd1crobKwfw),
   because Buffer refuses posts over its daily limit. Schedule each delivered video on the next free night (mode customScheduled, public, made by me and passed the checks);
   Buffer free plan holds 10 scheduled posts. The log is shorts/scripts/youtube_schedule.md: update it with every post.
+- REUPLOAD UNDER 1K (user, Jan 1 2027): a Short that is still under 1,000 views 7 days after posting is uploaded again ONCE, in a free slot of the two a day.
+  If the second upload stays under 1,000 too, leave it. Keep the first upload (delete nothing without asking). Log it in youtube_schedule.md. This is the one exception to "never repeat a topic".
+  Views: the accessibilityText on youtube.com/@kitkeiji/shorts has them for free.
 - Never repeat a topic. Done already: the Emu War and the Great Hanoi Rat Hunt (the user made them themselves), plus every title on the
   shelf (The Lake That Went Down the Drain, Strong, The Sweetest Disaster, Twice, Miss Unsinkable, The Bridge That
   Fell for a Song, The Dancing Plague, The Great Stink, Tarrare's Spy Mission, The Pig War, the Boston horse flu fire, the
