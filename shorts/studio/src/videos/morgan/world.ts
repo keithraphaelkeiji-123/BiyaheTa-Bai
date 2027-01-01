@@ -80,7 +80,7 @@ export class World {
     // ---- places, people, things ----
     this.place(s.set); for (const [k, g] of Object.entries(this.sets)) g.visible = k === s.set;
     const st = stage(id, f, { pos: cam.position, right: V(0, 0, 0).setFromMatrixColumn(cam.matrixWorld, 0), px }); 
-    const Z = this.refs.zones, on = (k: string, v: boolean) => { if (Z[k]) Z[k].visible = v; }; on("face", id > 3 && id < 7); on("winDawn", s.light === "lamp"); on("winDay", s.light === "day"); for (const t of this.refs.waterTex) t.offset.set(f * 0.0009, f * 0.0016);
+    const Z = this.refs.zones, on = (k: string, v: boolean) => { if (Z[k]) Z[k].visible = v; }; on("face", id > 3 && id < 7); on("ban", id !== 24); on("winDawn", s.light === "lamp"); on("winDay", s.light === "day"); for (const t of this.refs.waterTex) t.offset.set(f * 0.0009, f * 0.0016);
     // real lamps: the brightest five, as the camera sees them
     st.lamps.slice(0, 5).forEach((l, i) => { const p = V(...l.p).applyMatrix4(cam.matrixWorldInverse); TONE.uLampP.value[i].set(p.x, p.y, p.z, l.r); TONE.uLampC.value[i].set(...l.c); }); for (let i = st.lamps.length; i < 5; i++) TONE.uLampP.value[i].w = 0;
     this.frustum.setFromProjectionMatrix(this.m4.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse)); const sees = (x: number, y: number, z: number, r: number) => this.frustum.intersectsSphere(this.sph.set(this.v.set(x, y, z), r));

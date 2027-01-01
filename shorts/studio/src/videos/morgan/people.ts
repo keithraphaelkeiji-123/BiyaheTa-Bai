@@ -57,3 +57,5 @@ const ropeP = (p: Pen) => { p.stroke([[0, -360], [0, 330]], 28, INK); p.stroke([
 export const bagP = (p: Pen, c = CANVAS) => { const B: P2[] = [...bow([-70, 0], [-104, 130], [-84, 214]), ...bow([-84, 214], [0, 246], [84, 214]), ...bow([84, 214], [104, 130], [70, 0]), ...bow([70, 0], [0, 24], [-70, 0])]; p.poly(B, c, 13); p.poly([[-58, 74], [58, 74], [62, 160], [-62, 160]], INK, 0); p.poly([[-50, 82], [50, 82], [54, 152], [-54, 152]], "#a9c8e6", 0); p.stroke([[26, 86], [2, 148]], 10, "#ffffff"); p.g.lineWidth = 9; p.g.strokeStyle = "#c98a3c"; p.path([[-54, 78], [54, 78], [58, 156], [-58, 156]], true); p.g.stroke(); p.ell(0, 190, 20, 17, "#a86f30", 8); };
 export const TOOL: Record<string, Held["d"]> = { lantern: lanternP, pick: pickP, phone: phoneP, cane: caneP, needle: needleP, medal: medalP, stamp: stampP, rope: ropeP, bag: (p) => bagP(p), bagF: (p) => bagP(p, KHAKI) };
 void lt;
+/** the kid of today with a paper bag for a hood */
+export const KIDH: Look = { ...KID, hooded: "#c89a5c" };
