@@ -285,8 +285,8 @@
      Elevenlabs MCP connector, instead of Kokoro am_adam. One take (generations_count 1), about 1 credit a letter; free plan = 10,000 credits a month. The run status
      gives exact word times: use those for captions.json and the mouths. Download with `fallback_download_url` (the other host is blocked here). NORMAL SPEED ONLY
      (user, Dec 26 2026: "dont make it the faster mode do the normal mode"): never speed him up. He reads about 2.7 words/s, so write 150-175 words to stay
-     inside Rick's 55-66 s (this replaces the word count and pace of rule 32). The free plan has no commercial licence and asks for
-     credit: put "Voice: ElevenLabs" in the description, and on a channel that earns money use a paid plan. Fallback: Kokoro am_adam.
+     inside Rick's 55-66 s (this replaces the word count and pace of rule 32). NO "Voice: ElevenLabs" line in
+     descriptions (user, Jan 1 2027). The free plan asks for that credit and has no commercial licence, so a channel that earns money needs a paid plan. Fallback: Kokoro am_adam.
   36. FROM CAYLEY'S COACHMAN (Dec 26 2026; first video with the ElevenLabs Adam voice, copy shorts/studio/src/videos/cayley):
      - Check every story with vidIQ youtube_search (5 credits) BEFORE writing it, and skip stories that already have many Shorts.
      - ElevenLabs sometimes gives no word times: pin the captions to the measured pauses (cayley/voice/align.py). At normal speed Adam reads about 2.5 words/s,
@@ -356,6 +356,8 @@
      - WIND must be seen: thick lines with an outline, dust, bent grass, hair, hats and a mill; whoever flies is tilted, with an open skirt, never upright as in a lift.
      - Keep the punchline secret until the end, make it the biggest picture of the film, and come back in close for the last second.
      - Captions take the newest word and run about 2 frames ahead of the voice.
+- MAX WAS ONLY A SAMPLE (user, Jan 1 2027: "it doesnt have to be max as the majn charavter"): every new video gets its OWN main character, drawn to fit the real person (face,
+  hair, age, clothes). Max's acting, eyes and rig stay the standard; his look does not. Never write "Max is our stand-in" in a description; honest notes about the facts stay.
 - YOUTUBE POSTING (user, Dec 24 2026): post only as YouTube SHORTS, never as a regular video (Buffer: youtube.type "short"). After posting,
   check that youtube.com/shorts/<id> opens without redirecting. DAILY POST (user, Dec 25 2026): post 1 Short EVERY DAY
   at 10:00 pm PHILIPPINE TIME (ALWAYS Philippine time, UTC+8, write dueAt as T22:00:00+08:00; Buffer's own account time zone says Seoul,
