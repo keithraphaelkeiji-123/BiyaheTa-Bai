@@ -66,6 +66,7 @@
   with new characters and backgrounds; "the voice stays the same". Order: erfurt, rain, bank, chicago, batbomb, penguin, then numbers 1-28 of youtube_schedule.md.
   HOW: `node scripts/helpers/restyle.mjs <video>` plugs in the kit (shorts/studio/src/restyle: folk.ts, kit.ts, scenery.ts, talk.ts), then by hand: hands on things (`gl`/`gr`), speaking
   mouths (`say`), richer sets, splashes; run its audio script again (no whooshes on cuts). Look with helpers/shots.sh and strip.sh, one reviewer, two rounds, then helpers/render.sh. Same file path.
+  Jan 1 2027: "start the next video with a new main character with good designs": The Inventor Who Hired a Fake Inventor (Garrett Morgan) was that one. Still paused: start nothing new until the user asks.
   CLOTHES FIT THE YEAR: call `modern()` (about 1920 on) or `trousers()` (1820-1920) in cast.ts; without it everybody wears breeches and buckle shoes. Uniforms, ties, medals, lab coats: `look: { tie, belt,
   pockets, medals, badge, long }` on the Outfit. helpers/farm.sh renders a list of frozen videos and can be started again after a stop.
 - VISUAL STANDARD for every new short (user's request; keep the same look: flat 2D cartoon cards with ink outlines
@@ -357,6 +358,14 @@
      - WIND must be seen: thick lines with an outline, dust, bent grass, hair, hats and a mill; whoever flies is tilted, with an open skirt, never upright as in a lift.
      - Keep the punchline secret until the end, make it the biggest picture of the film, and come back in close for the last second.
      - Captions take the newest word and run about 2 frames ahead of the voice.
+  44. FROM GARRETT MORGAN'S SAFETY HOOD (Jan 2027; copy shorts/studio/src/videos/morgan; user: "the character is good but the designs need improvement ... make it realistic and make it cool"):
+     - REAL LAMPS: shade.ts and cardshade.ts take up to five lamps (`lamp()` in cast.ts): a lantern lights the people, walls and ground near it. Every dark set needs one warm lamp.
+     - CLOTH THAT LOOKS LIKE CLOTH: `cloth()` gives pin stripes, tweed, denim and canvas. Key props get rivets, seams, glass with a reflection and brass edges.
+     - A ROPE is drawn with `rope(key, A, B)` between two points of the world; it turns to the camera and holds the bucket from every angle. Never place rope cards by hand.
+     - One look = one person: nobody may be in two places, or come back from the dead. Write the casting list (who is in which shot) before building.
+     - A prop's drawing that moves the pen must save and restore it (a loose fist floated beside the hat). "Down by the floor" = people really lie on the floor (`roll`).
+     - A carried man needs his chin on the shoulder, his arms over the chest and a limp face to the end. No anger mark or tears on a hood or a proud man (`bare`).
+     - Never stretch a texture over one big box (the marble steps showed a dashed joint): use one flat colour or tiles.
 - MAX WAS ONLY A SAMPLE (user, Jan 1 2027: "it doesnt have to be max as the majn charavter"): every new video gets its OWN main character, drawn to fit the real person (face,
   hair, age, clothes). Max's acting, eyes and rig stay the standard; his look does not. Never write "Max is our stand-in" in a description; honest notes about the facts stay.
 - YOUTUBE POSTING (user, Dec 24 2026): post only as YouTube SHORTS, never as a regular video (Buffer: youtube.type "short"). After posting,
@@ -372,7 +381,7 @@
 - Never repeat a topic. Done already: the Emu War and the Great Hanoi Rat Hunt (the user made them themselves), plus every title on the
   shelf (The Lake That Went Down the Drain, Strong, The Sweetest Disaster, Twice, Miss Unsinkable, The Bridge That
   Fell for a Song, The Dancing Plague, The Great Stink, Tarrare's Spy Mission, The Pig War, the Boston horse flu fire, the
-  Great Moon Hoax, Mike the Headless Chicken, the War of the Bucket, Dagen H, Acoustic Kitty, The Toledo War, Togo, Robert Smalls, the parachuting beavers, the warship disguised as an island, the Eggnog Riot, the Stone of Destiny Christmas heist, the Giant Penguin of Florida, the Berners Street hoax, Andrew Jackson's giant White House cheese, the Great Michigan Pizza Funeral, the Vasa warship, the bat bomb, the Great Stork Derby, the Gävle goat, the Erfurt latrine disaster, the Raising of Chicago, the Straw Hat Riot, the ice aircraft carrier (Project Habakkuk), the rainmaker of San Diego (Charles Hatfield), the bank mailed brick by brick (Vernal, Utah), the Mechanical Turk chess robot, "Wrong Way" Corrigan, the Bronx bus driver who drove to Florida (William Cimillo), Elisha Otis having his elevator rope cut, George Cayley's coachman launched in a glider, Casimir Zeglen's silk bulletproof vest, the snail telegraph (Jacques Benoit), the dentist Painless Parker, Hubert Cecil Booth's vacuum cleaner, Joseph Merlin's roller skates and the Merlin chair, Simeon Ellerton who carried rocks on his head and built his cottage from them). Check
+  Great Moon Hoax, Mike the Headless Chicken, the War of the Bucket, Dagen H, Acoustic Kitty, The Toledo War, Togo, Robert Smalls, the parachuting beavers, the warship disguised as an island, the Eggnog Riot, the Stone of Destiny Christmas heist, the Giant Penguin of Florida, the Berners Street hoax, Andrew Jackson's giant White House cheese, the Great Michigan Pizza Funeral, the Vasa warship, the bat bomb, the Great Stork Derby, the Gävle goat, the Erfurt latrine disaster, the Raising of Chicago, the Straw Hat Riot, the ice aircraft carrier (Project Habakkuk), the rainmaker of San Diego (Charles Hatfield), the bank mailed brick by brick (Vernal, Utah), the Mechanical Turk chess robot, "Wrong Way" Corrigan, the Bronx bus driver who drove to Florida (William Cimillo), Elisha Otis having his elevator rope cut, George Cayley's coachman launched in a glider, Casimir Zeglen's silk bulletproof vest, the snail telegraph (Jacques Benoit), the dentist Painless Parker, Hubert Cecil Booth's vacuum cleaner, Joseph Merlin's roller skates and the Merlin chair, Simeon Ellerton who carried rocks on his head and built his cottage from them, Alfred Ely Beach's secret subway, Garrett Morgan's safety hood). Check
   shorts/shorts_shelf.html too.
 
 ## When the user sends a historical YouTube Shorts script (their own process, follow exactly)
