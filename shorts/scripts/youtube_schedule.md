@@ -79,5 +79,6 @@ Their fixes are saved in shorts/studio/src and only need a render (about 45 min 
 
 ## Reuploads (under 1,000 views after 7 days, once only)
 - Views read Jan 1 2027: 27 of 28 Shorts are over 1,000. Only the Subway (mZU5nY1L7Ow, posted Dec 30) is under: 570. Check it on Jan 6 or later; reupload once if still under.
-- The five vidIQ drafts wait for the user's YouTube verification; not scheduled yet.
+- vidIQ, Jan 1: user verified YouTube and approved all five. Erfurt, Rainmaker and Otis submitted for 11 pm Jan 1, 2, 3. Runaway bus (Jan 4) and Mechanical Turk (Jan 5) were refused:
+  the free vidIQ plan allows 3 uploads a day (resets 4 pm Philippine time); a reminder publishes them on Jan 2 at 4:12 pm.
 - The AI Shorts session is archived: the Bank and Chicago remakes must be rendered again (sources are in the repo).
