@@ -34,6 +34,13 @@ export const LADY2 = LK("la2", { cut: "gown", c: cloth("#c86a78", "wool"), c2: C
 export const BOAT = LK("boa", { c: cloth("#c9b48c", "wool"), vest: "#fff3de", tie: "#2f6e70", legs: cloth("#c9b48c", "wool"), hat: "straw", hc: "#f0d890", hb: "#2c3a66", hair: "#d9a05c", hk: "part", W: 0.95, iris: "#4a7a9a", specs: true, zest: 1.35 });
 export const OLD = LK("old", { c: GREY, vest: "#5a5068", tie: "#8c2f42", legs: "#5a5068", hat: "derby", hc: "#4a3a30", hb: "#8c2f42", beard: "#e6dfe6", hair: "#e6dfe6", old: true, W: 1.08, belly: 12, zest: 1.35 });
 export const BOY = LK("boy", { cut: "vest", c: "#b0563a", legs: "#4a3a30", shirt: "#e6ddc8", hat: "cap", capk: "flat", hc: TWEED, hair: "#c4501f", freck: true, W: 0.86, scale: 0.72, hs: [1.06, 1.02], iris: "#4a7a4a", zest: 1.3 });
+/** the four rescuers who go down first, and two deckhands who only ever wait on top: none of them was in the blast */
+export const RES1 = LK("rs1", { cut: "jacket", c: cloth("#4f6a86", "wool"), legs: CHAR, hat: "cap", capk: "flat", hc: GREY, hair: "#c98a4c", mous: "#c98a4c", W: 1.06, iris: "#4a7a4a" });
+export const RES2 = LK("rs2", { cut: "vest", c: cloth("#8c4a50", "wool"), legs: CHAR, shirt: "#e6ddc8", hat: "round", hc: "#4e5a78", hair: "#4e3a34", specs: true, W: 0.92 });
+export const RES3 = LK("rs3", { cut: "jacket", c: cloth("#3f6a5a", "wool"), legs: CHAR, hat: "cap", capk: "flat", hc: GREY, hair: "#8d8798", beard: "#8d8798", W: 1.1, iris: "#4a7a9a" });
+export const RES4 = LK("rs4", { cut: "vest", c: cloth("#c98a3c", "wool"), legs: DEN2, shirt: "#c8d2dc", hat: "round", hc: "#6a5a4a", hair: "#c4501f", freck: true, W: 0.92, iris: "#4a7a4a" });
+export const DOCK1 = LK("dk1", { cut: "jacket", c: cloth("#3f5f7a", "tweed"), legs: CHAR, hat: "round", hc: "#8c2f42", hair: "#3a2420", beard: "#3a2420", W: 1.12, belly: 12 });
+export const DOCK2 = LK("dk2", { cut: "vest", c: cloth("#b0563a", "wool"), legs: DEN2, shirt: "#dfe6f4", hat: "cap", capk: "flat", hc: NAVY, hair: "#e2b45c", W: 0.9, hs: [0.95, 1.05], iris: "#4a7a9a" });
 /** saved men and medal men */
 export const SAV1: Look = { ...DIG1, hat: undefined }, SAV2: Look = { ...DIG2, hat: undefined };
 export const MED1 = LK("md1", { c: cloth("#5a5068", "wool"), tie: "#2c3a66", vest: "#5a5068", legs: "#5a5068", hair: "#d9a05c", mous: "#c98a4c", W: 1.08, zest: 1.3 });
