@@ -15,3 +15,6 @@ stories/*/alignment_*.json
 .claude/skills/aura-reel/
 blocky-studio/
 reel/
+
+films/*/out/
+films/*/voice/voice.wav

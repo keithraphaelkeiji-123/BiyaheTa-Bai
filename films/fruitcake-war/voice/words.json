@@ -1,0 +1,1283 @@
+{
+"dur": 71.395,
+"beats": {
+"war": [
+0.12,
+3.739
+],
+"huge": [
+3.919,
+8.754
+],
+"last": [
+8.954,
+12.46
+],
+"sleep": [
+12.71,
+14.386
+],
+"walls": [
+14.586,
+17.533
+],
+"grandma": [
+17.683,
+21.237
+],
+"wait": [
+21.537,
+22.622
+],
+"lights": [
+23.522,
+25.448
+],
+"one": [
+25.698,
+26.198
+],
+"by": [
+26.648,
+27.21
+],
+"one2": [
+27.66,
+28.198
+],
+"foot": [
+28.898,
+30.114
+],
+"fire": [
+30.664,
+31.87
+],
+"throw": [
+32.32,
+36.12
+],
+"ammo": [
+36.27,
+38.809
+],
+"never": [
+39.059,
+41.409
+],
+"hand": [
+41.909,
+46.376
+],
+"woke": [
+46.676,
+47.942
+],
+"santa": [
+48.392,
+52.59
+],
+"stop": [
+53.39,
+54.401
+],
+"turn": [
+54.801,
+57.139
+],
+"said": [
+57.639,
+61.087
+],
+"want": [
+61.687,
+65.484
+],
+"now": [
+65.784,
+68.889
+],
+"wide": [
+69.139,
+70.295
+]
+},
+"words": [
+{
+"w": "In",
+"t": 0.12,
+"end": 0.286,
+"beat": "war"
+},
+{
+"w": "this",
+"t": 0.286,
+"end": 0.546,
+"beat": "war"
+},
+{
+"w": "town,",
+"t": 0.546,
+"end": 0.806,
+"beat": "war"
+},
+{
+"w": "we",
+"t": 0.924,
+"end": 1.09,
+"beat": "war"
+},
+{
+"w": "don't",
+"t": 1.09,
+"end": 1.397,
+"beat": "war"
+},
+{
+"w": "decorate",
+"t": 1.397,
+"end": 1.847,
+"beat": "war"
+},
+{
+"w": "for",
+"t": 1.847,
+"end": 2.06,
+"beat": "war"
+},
+{
+"w": "Christmas.",
+"t": 2.06,
+"end": 2.556,
+"beat": "war"
+},
+{
+"w": "We",
+"t": 2.745,
+"end": 2.911,
+"beat": "war"
+},
+{
+"w": "prepare",
+"t": 2.911,
+"end": 3.313,
+"beat": "war"
+},
+{
+"w": "for",
+"t": 3.313,
+"end": 3.526,
+"beat": "war"
+},
+{
+"w": "war.",
+"t": 3.526,
+"end": 3.739,
+"beat": "war"
+},
+{
+"w": "Because",
+"t": 3.919,
+"end": 4.332,
+"beat": "huge"
+},
+{
+"w": "every",
+"t": 4.332,
+"end": 4.648,
+"beat": "huge"
+},
+{
+"w": "Christmas",
+"t": 4.648,
+"end": 5.158,
+"beat": "huge"
+},
+{
+"w": "Eve,",
+"t": 5.158,
+"end": 5.377,
+"beat": "huge"
+},
+{
+"w": "something",
+"t": 5.498,
+"end": 6.008,
+"beat": "huge"
+},
+{
+"w": "huge",
+"t": 6.008,
+"end": 6.276,
+"beat": "huge"
+},
+{
+"w": "comes",
+"t": 6.276,
+"end": 6.591,
+"beat": "huge"
+},
+{
+"w": "down",
+"t": 6.591,
+"end": 6.859,
+"beat": "huge"
+},
+{
+"w": "the",
+"t": 6.859,
+"end": 7.077,
+"beat": "huge"
+},
+{
+"w": "mountain,",
+"t": 7.077,
+"end": 7.539,
+"beat": "huge"
+},
+{
+"w": "and",
+"t": 7.66,
+"end": 7.879,
+"beat": "huge"
+},
+{
+"w": "takes",
+"t": 7.879,
+"end": 8.195,
+"beat": "huge"
+},
+{
+"w": "everything.",
+"t": 8.195,
+"end": 8.754,
+"beat": "huge"
+},
+{
+"w": "Last",
+"t": 8.954,
+"end": 9.206,
+"beat": "last"
+},
+{
+"w": "year,",
+"t": 9.206,
+"end": 9.458,
+"beat": "last"
+},
+{
+"w": "it",
+"t": 9.573,
+"end": 9.733,
+"beat": "last"
+},
+{
+"w": "took",
+"t": 9.733,
+"end": 9.985,
+"beat": "last"
+},
+{
+"w": "our",
+"t": 9.985,
+"end": 10.191,
+"beat": "last"
+},
+{
+"w": "tree,",
+"t": 10.191,
+"end": 10.443,
+"beat": "last"
+},
+{
+"w": "our",
+"t": 10.558,
+"end": 10.764,
+"beat": "last"
+},
+{
+"w": "presents,",
+"t": 10.764,
+"end": 11.2,
+"beat": "last"
+},
+{
+"w": "and",
+"t": 11.314,
+"end": 11.52,
+"beat": "last"
+},
+{
+"w": "Kevin's",
+"t": 11.52,
+"end": 11.91,
+"beat": "last"
+},
+{
+"w": "front",
+"t": 11.91,
+"end": 12.208,
+"beat": "last"
+},
+{
+"w": "door.",
+"t": 12.208,
+"end": 12.46,
+"beat": "last"
+},
+{
+"w": "So",
+"t": 12.71,
+"end": 12.893,
+"beat": "sleep"
+},
+{
+"w": "this",
+"t": 12.893,
+"end": 13.181,
+"beat": "sleep"
+},
+{
+"w": "year,",
+"t": 13.181,
+"end": 13.469,
+"beat": "sleep"
+},
+{
+"w": "nobody",
+"t": 13.6,
+"end": 13.993,
+"beat": "sleep"
+},
+{
+"w": "sleeps.",
+"t": 13.993,
+"end": 14.386,
+"beat": "sleep"
+},
+{
+"w": "Dad",
+"t": 14.586,
+"end": 14.81,
+"beat": "walls"
+},
+{
+"w": "built",
+"t": 14.81,
+"end": 15.135,
+"beat": "walls"
+},
+{
+"w": "walls",
+"t": 15.135,
+"end": 15.46,
+"beat": "walls"
+},
+{
+"w": "out",
+"t": 15.46,
+"end": 15.685,
+"beat": "walls"
+},
+{
+"w": "of",
+"t": 15.685,
+"end": 15.859,
+"beat": "walls"
+},
+{
+"w": "snow.",
+"t": 15.859,
+"end": 16.134,
+"beat": "walls"
+},
+{
+"w": "Mom",
+"t": 16.334,
+"end": 16.559,
+"beat": "walls"
+},
+{
+"w": "loaded",
+"t": 16.559,
+"end": 16.933,
+"beat": "walls"
+},
+{
+"w": "the",
+"t": 16.933,
+"end": 17.158,
+"beat": "walls"
+},
+{
+"w": "cannon.",
+"t": 17.158,
+"end": 17.533,
+"beat": "walls"
+},
+{
+"w": "And",
+"t": 17.683,
+"end": 17.902,
+"beat": "grandma"
+},
+{
+"w": "Grandma",
+"t": 17.902,
+"end": 18.316,
+"beat": "grandma"
+},
+{
+"w": "wrapped",
+"t": 18.316,
+"end": 18.729,
+"beat": "grandma"
+},
+{
+"w": "her",
+"t": 18.729,
+"end": 18.949,
+"beat": "grandma"
+},
+{
+"w": "fruitcakes.",
+"t": 18.949,
+"end": 19.509,
+"beat": "grandma"
+},
+{
+"w": "Nobody",
+"t": 19.703,
+"end": 20.069,
+"beat": "grandma"
+},
+{
+"w": "has",
+"t": 20.069,
+"end": 20.288,
+"beat": "grandma"
+},
+{
+"w": "ever",
+"t": 20.288,
+"end": 20.556,
+"beat": "grandma"
+},
+{
+"w": "finished",
+"t": 20.556,
+"end": 21.018,
+"beat": "grandma"
+},
+{
+"w": "one.",
+"t": 21.018,
+"end": 21.237,
+"beat": "grandma"
+},
+{
+"w": "Then,",
+"t": 21.537,
+"end": 21.851,
+"beat": "wait"
+},
+{
+"w": "we",
+"t": 21.994,
+"end": 22.194,
+"beat": "wait"
+},
+{
+"w": "waited.",
+"t": 22.194,
+"end": 22.622,
+"beat": "wait"
+},
+{
+"w": "At",
+"t": 23.522,
+"end": 23.671,
+"beat": "lights"
+},
+{
+"w": "midnight,",
+"t": 23.671,
+"end": 24.078,
+"beat": "lights"
+},
+{
+"w": "the",
+"t": 24.185,
+"end": 24.378,
+"beat": "lights"
+},
+{
+"w": "street",
+"t": 24.378,
+"end": 24.699,
+"beat": "lights"
+},
+{
+"w": "lights",
+"t": 24.699,
+"end": 25.02,
+"beat": "lights"
+},
+{
+"w": "went",
+"t": 25.02,
+"end": 25.255,
+"beat": "lights"
+},
+{
+"w": "out.",
+"t": 25.255,
+"end": 25.448,
+"beat": "lights"
+},
+{
+"w": "One.",
+"t": 25.698,
+"end": 26.198,
+"beat": "one"
+},
+{
+"w": "By.",
+"t": 26.648,
+"end": 27.21,
+"beat": "by"
+},
+{
+"w": "One.",
+"t": 27.66,
+"end": 28.198,
+"beat": "one2"
+},
+{
+"w": "Then",
+"t": 28.898,
+"end": 29.133,
+"beat": "foot"
+},
+{
+"w": "I",
+"t": 29.133,
+"end": 29.239,
+"beat": "foot"
+},
+{
+"w": "saw",
+"t": 29.239,
+"end": 29.431,
+"beat": "foot"
+},
+{
+"w": "the",
+"t": 29.431,
+"end": 29.623,
+"beat": "foot"
+},
+{
+"w": "footprints.",
+"t": 29.623,
+"end": 30.114,
+"beat": "foot"
+},
+{
+"w": "Kevin",
+"t": 30.664,
+"end": 30.991,
+"beat": "fire"
+},
+{
+"w": "screamed,",
+"t": 30.991,
+"end": 31.468,
+"beat": "fire"
+},
+{
+"w": "fire!",
+"t": 31.594,
+"end": 31.87,
+"beat": "fire"
+},
+{
+"w": "We",
+"t": 32.32,
+"end": 32.493,
+"beat": "throw"
+},
+{
+"w": "threw",
+"t": 32.493,
+"end": 32.814,
+"beat": "throw"
+},
+{
+"w": "everything",
+"t": 32.814,
+"end": 33.381,
+"beat": "throw"
+},
+{
+"w": "we",
+"t": 33.381,
+"end": 33.554,
+"beat": "throw"
+},
+{
+"w": "had.",
+"t": 33.554,
+"end": 33.776,
+"beat": "throw"
+},
+{
+"w": "Snowballs!",
+"t": 33.973,
+"end": 34.491,
+"beat": "throw"
+},
+{
+"w": "Sleds!",
+"t": 34.689,
+"end": 35.01,
+"beat": "throw"
+},
+{
+"w": "Even",
+"t": 35.207,
+"end": 35.478,
+"beat": "throw"
+},
+{
+"w": "the",
+"t": 35.478,
+"end": 35.7,
+"beat": "throw"
+},
+{
+"w": "snowmen!",
+"t": 35.7,
+"end": 36.12,
+"beat": "throw"
+},
+{
+"w": "And",
+"t": 36.27,
+"end": 36.47,
+"beat": "ammo"
+},
+{
+"w": "when",
+"t": 36.47,
+"end": 36.715,
+"beat": "ammo"
+},
+{
+"w": "we",
+"t": 36.715,
+"end": 36.871,
+"beat": "ammo"
+},
+{
+"w": "ran",
+"t": 36.871,
+"end": 37.072,
+"beat": "ammo"
+},
+{
+"w": "out,",
+"t": 37.072,
+"end": 37.272,
+"beat": "ammo"
+},
+{
+"w": "Grandma",
+"t": 37.384,
+"end": 37.762,
+"beat": "ammo"
+},
+{
+"w": "loaded",
+"t": 37.762,
+"end": 38.096,
+"beat": "ammo"
+},
+{
+"w": "the",
+"t": 38.096,
+"end": 38.297,
+"beat": "ammo"
+},
+{
+"w": "fruitcakes.",
+"t": 38.297,
+"end": 38.809,
+"beat": "ammo"
+},
+{
+"w": "They",
+"t": 39.059,
+"end": 39.292,
+"beat": "never"
+},
+{
+"w": "flew",
+"t": 39.292,
+"end": 39.525,
+"beat": "never"
+},
+{
+"w": "into",
+"t": 39.525,
+"end": 39.758,
+"beat": "never"
+},
+{
+"w": "the",
+"t": 39.758,
+"end": 39.948,
+"beat": "never"
+},
+{
+"w": "snow,",
+"t": 39.948,
+"end": 40.181,
+"beat": "never"
+},
+{
+"w": "and",
+"t": 40.287,
+"end": 40.477,
+"beat": "never"
+},
+{
+"w": "they",
+"t": 40.477,
+"end": 40.71,
+"beat": "never"
+},
+{
+"w": "never",
+"t": 40.71,
+"end": 40.985,
+"beat": "never"
+},
+{
+"w": "came",
+"t": 40.985,
+"end": 41.218,
+"beat": "never"
+},
+{
+"w": "out.",
+"t": 41.218,
+"end": 41.409,
+"beat": "never"
+},
+{
+"w": "Then",
+"t": 41.909,
+"end": 42.189,
+"beat": "hand"
+},
+{
+"w": "a",
+"t": 42.189,
+"end": 42.317,
+"beat": "hand"
+},
+{
+"w": "giant",
+"t": 42.317,
+"end": 42.649,
+"beat": "hand"
+},
+{
+"w": "green",
+"t": 42.649,
+"end": 42.981,
+"beat": "hand"
+},
+{
+"w": "hand",
+"t": 42.981,
+"end": 43.261,
+"beat": "hand"
+},
+{
+"w": "reached",
+"t": 43.261,
+"end": 43.695,
+"beat": "hand"
+},
+{
+"w": "over",
+"t": 43.695,
+"end": 43.976,
+"beat": "hand"
+},
+{
+"w": "the",
+"t": 43.976,
+"end": 44.206,
+"beat": "hand"
+},
+{
+"w": "wall,",
+"t": 44.206,
+"end": 44.487,
+"beat": "hand"
+},
+{
+"w": "and",
+"t": 44.614,
+"end": 44.844,
+"beat": "hand"
+},
+{
+"w": "grabbed",
+"t": 44.844,
+"end": 45.278,
+"beat": "hand"
+},
+{
+"w": "my",
+"t": 45.278,
+"end": 45.457,
+"beat": "hand"
+},
+{
+"w": "sister's",
+"t": 45.457,
+"end": 45.942,
+"beat": "hand"
+},
+{
+"w": "present.",
+"t": 45.942,
+"end": 46.376,
+"beat": "hand"
+},
+{
+"w": "And",
+"t": 46.676,
+"end": 46.848,
+"beat": "woke"
+},
+{
+"w": "that's",
+"t": 46.848,
+"end": 47.136,
+"beat": "woke"
+},
+{
+"w": "when",
+"t": 47.136,
+"end": 47.347,
+"beat": "woke"
+},
+{
+"w": "Cindy",
+"t": 47.347,
+"end": 47.597,
+"beat": "woke"
+},
+{
+"w": "woke",
+"t": 47.597,
+"end": 47.808,
+"beat": "woke"
+},
+{
+"w": "up.",
+"t": 47.808,
+"end": 47.942,
+"beat": "woke"
+},
+{
+"w": "She",
+"t": 48.392,
+"end": 48.606,
+"beat": "santa"
+},
+{
+"w": "saw",
+"t": 48.606,
+"end": 48.819,
+"beat": "santa"
+},
+{
+"w": "a",
+"t": 48.819,
+"end": 48.938,
+"beat": "santa"
+},
+{
+"w": "long",
+"t": 48.938,
+"end": 49.199,
+"beat": "santa"
+},
+{
+"w": "white",
+"t": 49.199,
+"end": 49.507,
+"beat": "santa"
+},
+{
+"w": "beard,",
+"t": 49.507,
+"end": 49.815,
+"beat": "santa"
+},
+{
+"w": "and",
+"t": 49.934,
+"end": 50.147,
+"beat": "santa"
+},
+{
+"w": "said,",
+"t": 50.147,
+"end": 50.408,
+"beat": "santa"
+},
+{
+"w": "Santa?",
+"t": 50.527,
+"end": 50.835,
+"beat": "santa"
+},
+{
+"w": "Why",
+"t": 51.025,
+"end": 51.238,
+"beat": "santa"
+},
+{
+"w": "are",
+"t": 51.238,
+"end": 51.452,
+"beat": "santa"
+},
+{
+"w": "you",
+"t": 51.452,
+"end": 51.665,
+"beat": "santa"
+},
+{
+"w": "taking",
+"t": 51.665,
+"end": 52.021,
+"beat": "santa"
+},
+{
+"w": "my",
+"t": 52.021,
+"end": 52.187,
+"beat": "santa"
+},
+{
+"w": "present?",
+"t": 52.187,
+"end": 52.59,
+"beat": "santa"
+},
+{
+"w": "Everything",
+"t": 53.39,
+"end": 53.972,
+"beat": "stop"
+},
+{
+"w": "stopped.",
+"t": 53.972,
+"end": 54.401,
+"beat": "stop"
+},
+{
+"w": "He",
+"t": 54.801,
+"end": 54.965,
+"beat": "turn"
+},
+{
+"w": "turned",
+"t": 54.965,
+"end": 55.316,
+"beat": "turn"
+},
+{
+"w": "around.",
+"t": 55.316,
+"end": 55.667,
+"beat": "turn"
+},
+{
+"w": "He",
+"t": 55.854,
+"end": 56.017,
+"beat": "turn"
+},
+{
+"w": "was",
+"t": 56.017,
+"end": 56.228,
+"beat": "turn"
+},
+{
+"w": "covered",
+"t": 56.228,
+"end": 56.625,
+"beat": "turn"
+},
+{
+"w": "in",
+"t": 56.625,
+"end": 56.789,
+"beat": "turn"
+},
+{
+"w": "crumbs.",
+"t": 56.789,
+"end": 57.139,
+"beat": "turn"
+},
+{
+"w": "And",
+"t": 57.639,
+"end": 57.826,
+"beat": "said"
+},
+{
+"w": "in",
+"t": 57.826,
+"end": 57.972,
+"beat": "said"
+},
+{
+"w": "the",
+"t": 57.972,
+"end": 58.159,
+"beat": "said"
+},
+{
+"w": "smallest",
+"t": 58.159,
+"end": 58.553,
+"beat": "said"
+},
+{
+"w": "voice,",
+"t": 58.553,
+"end": 58.823,
+"beat": "said"
+},
+{
+"w": "he",
+"t": 58.927,
+"end": 59.072,
+"beat": "said"
+},
+{
+"w": "said,",
+"t": 59.072,
+"end": 59.301,
+"beat": "said"
+},
+{
+"w": "I",
+"t": 59.405,
+"end": 59.509,
+"beat": "said"
+},
+{
+"w": "was",
+"t": 59.509,
+"end": 59.695,
+"beat": "said"
+},
+{
+"w": "just",
+"t": 59.695,
+"end": 59.924,
+"beat": "said"
+},
+{
+"w": "looking",
+"t": 59.924,
+"end": 60.277,
+"beat": "said"
+},
+{
+"w": "for",
+"t": 60.277,
+"end": 60.464,
+"beat": "said"
+},
+{
+"w": "the",
+"t": 60.464,
+"end": 60.651,
+"beat": "said"
+},
+{
+"w": "fruitcake.",
+"t": 60.651,
+"end": 61.087,
+"beat": "said"
+},
+{
+"w": "He",
+"t": 61.687,
+"end": 61.856,
+"beat": "want"
+},
+{
+"w": "never",
+"t": 61.856,
+"end": 62.171,
+"beat": "want"
+},
+{
+"w": "wanted",
+"t": 62.171,
+"end": 62.533,
+"beat": "want"
+},
+{
+"w": "our",
+"t": 62.533,
+"end": 62.751,
+"beat": "want"
+},
+{
+"w": "presents.",
+"t": 62.751,
+"end": 63.21,
+"beat": "want"
+},
+{
+"w": "He",
+"t": 63.404,
+"end": 63.573,
+"beat": "want"
+},
+{
+"w": "only",
+"t": 63.573,
+"end": 63.839,
+"beat": "want"
+},
+{
+"w": "ever",
+"t": 63.839,
+"end": 64.105,
+"beat": "want"
+},
+{
+"w": "wanted",
+"t": 64.105,
+"end": 64.468,
+"beat": "want"
+},
+{
+"w": "Grandma's",
+"t": 64.468,
+"end": 64.976,
+"beat": "want"
+},
+{
+"w": "fruitcake.",
+"t": 64.976,
+"end": 65.484,
+"beat": "want"
+},
+{
+"w": "So",
+"t": 65.784,
+"end": 65.959,
+"beat": "now"
+},
+{
+"w": "now,",
+"t": 65.959,
+"end": 66.184,
+"beat": "now"
+},
+{
+"w": "every",
+"t": 66.31,
+"end": 66.635,
+"beat": "now"
+},
+{
+"w": "Christmas",
+"t": 66.635,
+"end": 67.161,
+"beat": "now"
+},
+{
+"w": "Eve,",
+"t": 67.161,
+"end": 67.386,
+"beat": "now"
+},
+{
+"w": "we",
+"t": 67.512,
+"end": 67.687,
+"beat": "now"
+},
+{
+"w": "still",
+"t": 67.687,
+"end": 68.012,
+"beat": "now"
+},
+{
+"w": "load",
+"t": 68.012,
+"end": 68.288,
+"beat": "now"
+},
+{
+"w": "the",
+"t": 68.288,
+"end": 68.513,
+"beat": "now"
+},
+{
+"w": "cannon.",
+"t": 68.513,
+"end": 68.889,
+"beat": "now"
+},
+{
+"w": "He",
+"t": 69.139,
+"end": 69.331,
+"beat": "wide"
+},
+{
+"w": "just",
+"t": 69.331,
+"end": 69.634,
+"beat": "wide"
+},
+{
+"w": "opens",
+"t": 69.634,
+"end": 69.992,
+"beat": "wide"
+},
+{
+"w": "wide.",
+"t": 69.992,
+"end": 70.295,
+"beat": "wide"
+}
+]
+}
