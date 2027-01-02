@@ -23,3 +23,6 @@ Scan for jumps and frozen frames: only planned ones (lamps dying, scream, cannon
 
 ## HD check (during render)
 - s26 (Cindy sees the beard): the pink present was still on the snow although the hand took it in s24. Hidden; frames 1160-1200 re-rendered.
+- Final: 1080x1920, 24 fps, 71.4 s, 27.4 MB, -14.8 LUFS. All shots looked at on contact sheets, no frozen parts, no unplanned jumps, present gone in s26.
+- Still not perfect: rendered at 720x1280 and enlarged; computer voice; no motion blur; sounds not checked by ear; crumbs cover part of the giant's mouth;
+  breath haze over some faces; cannon hidden in two shots; soft snow close to the camera.
