@@ -1,0 +1,94 @@
+# Scene audit: norton
+PASS: 0 fail, 91 warn (2070 frames, 23 shots, 310646 triangles, 14 s)
+
+- WARN coplanar shot 4 f409-409: gap 0.000 m seen from 23 m (needs >= 0.001 m), 0.36 m2 at [3010.08,2.4,44.58] Buffer#ffffff+tex vs Buffer#6a4428
+- WARN coplanar shot 4 f409-409: gap 0.000 m seen from 19 m (needs >= 0.001 m), 9.60 m2 at [3011.39,2.4,37.71] Buffer#ffffff+tex vs Buffer#5a3a22
+- WARN coplanar shot 7 f672-672: gap 0.000 m seen from 6 m (needs >= 0.000 m), 0.02 m2 at [-11.11,1,-3000.64] Buffer#5a3a22 vs Buffer#6a4428
+- WARN coplanar shot 7 f682-682: gap 0.000 m seen from 8 m (needs >= 0.000 m), 0.01 m2 at [-14.4,0.44,-3003.86] Buffer#5a3420 vs Buffer#8a2a2a
+- WARN coplanar shot 7 f682-682: gap 0.000 m seen from 8 m (needs >= 0.000 m), 0.01 m2 at [-14.4,1.02,-3003.86] Buffer#5a3420 vs Buffer#2a4a6a
+- WARN coplanar shot 7 f682-682: gap 0.000 m seen from 8 m (needs >= 0.000 m), 0.01 m2 at [-14.4,1.59,-3003.86] Buffer#5a3420 vs Buffer#3a5a3a
+- WARN coplanar shot 7 f682-682: gap 0.000 m seen from 8 m (needs >= 0.000 m), 0.01 m2 at [-14.4,2.15,-3003.86] Buffer#5a3420 vs Buffer#6a5a3a
+- WARN face-at-edge shot 1 f98-122: card 480x800|F|c1|{"blink":0,"mode":"stand","expr":"neutral","prop":"basket","headTilt":0,"lift":0,"light":-0.7833333333333333,"seed":4} head cut by the right edge
+- WARN face-at-edge shot 1 f127-161: card 480x800|F|c1|{"blink":0,"mode":"stand","expr":"neutral","prop":"basket","headTilt":0,"lift":0,"light":-0.7833333333333333,"seed":4} head cut by the right edge
+- WARN face-at-edge shot 7 f742-758: card 720x1200|S|poor|{"mode":"push","expr":"proud","blink":0,"pose":0,"light":-0.7833333333333333,"seed":2} head cut by the left edge
+- WARN face-at-edge shot 13 f1182-1199: card 720x1200|F|emp|{"blink":0,"mode":"stand","expr":"stern","prop":"point","headTilt":0,"tilt":0.016666666666666666,"light":-0.7833333333333333,"seed":2} head cut by the left edge
+- WARN face-at-edge shot 14 f1225-1247: card 480x800|F|emp|{"blink":0,"mode":"sit","expr":"grin","prop":"cup","light":-0.7833333333333333,"seed":2} head cut by the left edge
+- WARN face-at-edge shot 17 f1470-1491: card 480x800|F|chief|{"blink":0,"mode":"stand","expr":"smile","wave":0.2,"headTilt":0.15833333333333333,"light":-0.7833333333333333,"seed":6} head cut by the right edge
+- WARN face-at-edge shot 22 f1812-1898: card 150x250|F|m11|{"blink":0,"mode":"stand","expr":"sad","headTilt":0.14166666666666666,"light":-0.7833333333333333,"seed":4} head cut by the right edge
+- WARN foreground-card shot 20 f1619-1674: 480x800|F|emp|{"blink":0,"mode":"stand","expr":"proud","prop":"point","headTilt":-0.05,"light":-2.3583333333333334,"seed":2} at 3.5 m, focus 20.0 m
+- WARN same-plane-overlap shot 23 f1909-1909: gap 0.000 m seen from 256 m (needs >= 0.156 m), 2.76 m2 at [3118,41.4,112] Buffer#7a7e88 vs Buffer#7a7e88
+- WARN same-plane-overlap shot 23 f1909-1909: gap 0.000 m seen from 270 m (needs >= 0.174 m), 2.76 m2 at [3126,41.4,124] Buffer#7a7e88 vs Buffer#7a7e88
+- WARN same-plane-overlap shot 23 f1909-1909: gap 0.000 m seen from 284 m (needs >= 0.192 m), 2.76 m2 at [3134,41.4,136] Buffer#7a7e88 vs Buffer#7a7e88
+- WARN same-plane-overlap shot 23 f1909-1909: gap 0.000 m seen from 298 m (needs >= 0.212 m), 2.76 m2 at [3142,41.4,148] Buffer#7a7e88 vs Buffer#7a7e88
+- WARN same-plane-overlap shot 23 f1909-1909: gap 0.000 m seen from 312 m (needs >= 0.233 m), 2.76 m2 at [3150,41.4,160] Buffer#7a7e88 vs Buffer#7a7e88
+- WARN same-plane-overlap shot 23 f1909-1909: gap 0.000 m seen from 326 m (needs >= 0.254 m), 2.76 m2 at [3158,41.4,172] Buffer#7a7e88 vs Buffer#7a7e88
+- WARN same-plane-overlap shot 23 f1909-1909: gap 0.000 m seen from 341 m (needs >= 0.277 m), 2.76 m2 at [3166,41.4,184] Buffer#7a7e88 vs Buffer#7a7e88
+- WARN same-plane-overlap shot 23 f1909-1909: gap 0.000 m seen from 355 m (needs >= 0.300 m), 2.76 m2 at [3174,41.4,196] Buffer#7a7e88 vs Buffer#7a7e88
+- WARN same-plane-overlap shot 23 f1909-1909: gap 0.000 m seen from 369 m (needs >= 0.325 m), 2.76 m2 at [3182,41.4,208] Buffer#7a7e88 vs Buffer#7a7e88
+- WARN same-plane-overlap shot 23 f1909-1909: gap 0.000 m seen from 383 m (needs >= 0.350 m), 2.76 m2 at [3190,41.4,220] Buffer#7a7e88 vs Buffer#7a7e88
+- WARN same-plane-overlap shot 23 f1909-1909: gap 0.000 m seen from 398 m (needs >= 0.377 m), 2.76 m2 at [3198,41.4,232] Buffer#7a7e88 vs Buffer#7a7e88
+- WARN same-plane-overlap shot 23 f1909-1909: gap 0.000 m seen from 412 m (needs >= 0.404 m), 2.76 m2 at [3206,41.4,244] Buffer#7a7e88 vs Buffer#7a7e88
+- WARN same-plane-overlap shot 23 f1909-1909: gap 0.000 m seen from 440 m (needs >= 0.462 m), 2.76 m2 at [3222,41.4,268] Buffer#7a7e88 vs Buffer#7a7e88
+- WARN same-plane-overlap shot 23 f1909-1909: gap 0.000 m seen from 455 m (needs >= 0.493 m), 2.76 m2 at [3230,41.4,280] Buffer#7a7e88 vs Buffer#7a7e88
+- WARN same-plane-overlap shot 23 f1909-1909: gap 0.000 m seen from 469 m (needs >= 0.524 m), 2.76 m2 at [3238,41.4,292] Buffer#7a7e88 vs Buffer#7a7e88
+- WARN same-plane-overlap shot 23 f1909-1909: gap 0.000 m seen from 483 m (needs >= 0.557 m), 2.76 m2 at [3246,41.4,304] Buffer#7a7e88 vs Buffer#7a7e88
+- WARN same-plane-overlap shot 23 f1909-1909: gap 0.000 m seen from 497 m (needs >= 0.590 m), 2.76 m2 at [3252.82,41.4,316.76] Buffer#7a7e88 vs Buffer#7a7e88
+- WARN same-plane-overlap shot 23 f1909-1909: gap 0.000 m seen from 512 m (needs >= 0.624 m), 2.76 m2 at [3262,41.4,328] Buffer#7a7e88 vs Buffer#7a7e88
+- WARN same-plane-overlap shot 23 f1909-1909: gap 0.000 m seen from 526 m (needs >= 0.660 m), 2.76 m2 at [3270,41.4,340] Buffer#7a7e88 vs Buffer#7a7e88
+- WARN same-plane-overlap shot 23 f1909-1909: gap 0.000 m seen from 540 m (needs >= 0.696 m), 2.76 m2 at [3278,41.4,352] Buffer#7a7e88 vs Buffer#7a7e88
+- WARN same-plane-overlap shot 23 f1909-1909: gap 0.000 m seen from 555 m (needs >= 0.734 m), 2.76 m2 at [3286,41.4,364] Buffer#7a7e88 vs Buffer#7a7e88
+- WARN same-plane-overlap shot 23 f1909-1909: gap 0.000 m seen from 569 m (needs >= 0.772 m), 2.76 m2 at [3294,41.4,376] Buffer#7a7e88 vs Buffer#7a7e88
+- WARN same-plane-overlap shot 23 f1909-1909: gap 0.000 m seen from 583 m (needs >= 0.811 m), 2.76 m2 at [3302,41.4,388] Buffer#7a7e88 vs Buffer#7a7e88
+- WARN same-plane-overlap shot 23 f1909-1909: gap 0.000 m seen from 598 m (needs >= 0.852 m), 2.76 m2 at [3310,41.4,400] Buffer#7a7e88 vs Buffer#7a7e88
+- WARN same-plane-overlap shot 23 f1909-1909: gap 0.000 m seen from 612 m (needs >= 0.893 m), 2.76 m2 at [3318,41.4,412] Buffer#7a7e88 vs Buffer#7a7e88
+- WARN same-plane-overlap shot 23 f1909-1909: gap 0.000 m seen from 626 m (needs >= 0.936 m), 2.76 m2 at [3326,41.4,424] Buffer#7a7e88 vs Buffer#7a7e88
+- WARN same-plane-overlap shot 23 f1909-1909: gap 0.000 m seen from 641 m (needs >= 0.979 m), 2.76 m2 at [3334,41.4,436] Buffer#7a7e88 vs Buffer#7a7e88
+- WARN same-plane-overlap shot 23 f1909-1909: gap 0.000 m seen from 655 m (needs >= 1.023 m), 2.76 m2 at [3342,41.4,448] Buffer#7a7e88 vs Buffer#7a7e88
+- WARN same-plane-overlap shot 23 f1909-1909: gap 0.000 m seen from 670 m (needs >= 1.069 m), 2.76 m2 at [3350,41.4,460] Buffer#7a7e88 vs Buffer#7a7e88
+- WARN same-plane-overlap shot 23 f1909-1909: gap 0.000 m seen from 684 m (needs >= 1.115 m), 2.76 m2 at [3358,41.4,472] Buffer#7a7e88 vs Buffer#7a7e88
+- WARN same-plane-overlap shot 23 f1909-1909: gap 0.000 m seen from 698 m (needs >= 1.162 m), 2.76 m2 at [3366,41.4,484] Buffer#7a7e88 vs Buffer#7a7e88
+- WARN same-plane-overlap shot 23 f1909-1909: gap 0.000 m seen from 713 m (needs >= 1.211 m), 2.76 m2 at [3374,41.4,496] Buffer#7a7e88 vs Buffer#7a7e88
+- WARN same-plane-overlap shot 23 f1909-1909: gap 0.000 m seen from 727 m (needs >= 1.260 m), 2.76 m2 at [3382,41.4,508] Buffer#7a7e88 vs Buffer#7a7e88
+- WARN same-plane-overlap shot 23 f2049-2049: gap 0.000 m seen from 185 m (needs >= 0.081 m), 0.51 m2 at [3072.18,7.87,55.88] Buffer#7a7e88 vs Buffer#7a7e88
+- WARN same-plane-overlap shot 23 f2049-2049: gap 0.000 m seen from 186 m (needs >= 0.082 m), 2.77 m2 at [3077.61,8.96,51.42] Buffer#7a7e88 vs Buffer#7a7e88
+- WARN same-plane-overlap shot 23 f2049-2049: gap 0.000 m seen from 198 m (needs >= 0.094 m), 0.51 m2 at [3080.18,17.03,67.88] Buffer#7a7e88 vs Buffer#7a7e88
+- WARN same-plane-overlap shot 23 f2049-2049: gap 0.000 m seen from 200 m (needs >= 0.095 m), 2.77 m2 at [3086.77,18.12,62.63] Buffer#7a7e88 vs Buffer#7a7e88
+- WARN same-plane-overlap shot 23 f2049-2049: gap 0.000 m seen from 212 m (needs >= 0.107 m), 0.51 m2 at [3088.18,26.2,79.88] Buffer#7a7e88 vs Buffer#7a7e88
+- WARN same-plane-overlap shot 23 f2049-2049: gap 0.000 m seen from 213 m (needs >= 0.109 m), 2.77 m2 at [3093.61,27.3,75.42] Buffer#7a7e88 vs Buffer#7a7e88
+- WARN same-plane-overlap shot 23 f2049-2049: gap 0.000 m seen from 226 m (needs >= 0.122 m), 0.51 m2 at [3096.1,35.6,91.78] Buffer#7a7e88 vs Buffer#7a7e88
+- WARN same-plane-overlap shot 23 f2049-2049: gap 0.000 m seen from 241 m (needs >= 0.139 m), 0.68 m2 at [3104.32,41.9,104.09] Buffer#7a7e88 vs Buffer#7a7e88
+- WARN same-plane-overlap shot 23 f2049-2049: gap 0.000 m seen from 255 m (needs >= 0.155 m), 0.51 m2 at [3112.19,42.96,115.9] Buffer#7a7e88 vs Buffer#7a7e88
+- WARN same-plane-overlap shot 23 f2049-2049: gap 0.000 m seen from 269 m (needs >= 0.173 m), 0.51 m2 at [3120.19,42.96,127.9] Buffer#7a7e88 vs Buffer#7a7e88
+- WARN same-plane-overlap shot 23 f2049-2049: gap 0.000 m seen from 283 m (needs >= 0.192 m), 0.51 m2 at [3128.19,42.96,139.9] Buffer#7a7e88 vs Buffer#7a7e88
+- WARN same-plane-overlap shot 23 f2049-2049: gap 0.000 m seen from 298 m (needs >= 0.211 m), 0.51 m2 at [3136.19,42.96,151.9] Buffer#7a7e88 vs Buffer#7a7e88
+- WARN same-plane-overlap shot 23 f2049-2049: gap 0.000 m seen from 312 m (needs >= 0.232 m), 0.51 m2 at [3144.19,42.96,163.9] Buffer#7a7e88 vs Buffer#7a7e88
+- WARN same-plane-overlap shot 23 f2049-2049: gap 0.000 m seen from 326 m (needs >= 0.253 m), 0.51 m2 at [3152.19,42.96,175.9] Buffer#7a7e88 vs Buffer#7a7e88
+- WARN same-plane-overlap shot 23 f2049-2049: gap 0.000 m seen from 340 m (needs >= 0.276 m), 0.51 m2 at [3160.19,42.96,187.9] Buffer#7a7e88 vs Buffer#7a7e88
+- WARN same-plane-overlap shot 23 f2049-2049: gap 0.000 m seen from 354 m (needs >= 0.300 m), 0.51 m2 at [3168.19,42.96,199.9] Buffer#7a7e88 vs Buffer#7a7e88
+- WARN same-plane-overlap shot 23 f2049-2049: gap 0.000 m seen from 369 m (needs >= 0.324 m), 0.51 m2 at [3176.19,42.96,211.9] Buffer#7a7e88 vs Buffer#7a7e88
+- WARN same-plane-overlap shot 23 f2049-2049: gap 0.000 m seen from 383 m (needs >= 0.350 m), 0.51 m2 at [3184.19,42.96,223.9] Buffer#7a7e88 vs Buffer#7a7e88
+- WARN same-plane-overlap shot 23 f2049-2049: gap 0.000 m seen from 397 m (needs >= 0.376 m), 0.51 m2 at [3192.19,42.96,235.9] Buffer#7a7e88 vs Buffer#7a7e88
+- WARN same-plane-overlap shot 23 f2049-2049: gap 0.000 m seen from 412 m (needs >= 0.404 m), 0.51 m2 at [3200.19,42.96,247.9] Buffer#7a7e88 vs Buffer#7a7e88
+- WARN same-plane-overlap shot 23 f2049-2049: gap 0.000 m seen from 426 m (needs >= 0.432 m), 0.51 m2 at [3208.19,42.96,259.9] Buffer#7a7e88 vs Buffer#7a7e88
+- WARN same-plane-overlap shot 23 f2049-2049: gap 0.000 m seen from 427 m (needs >= 0.434 m), 2.76 m2 at [3214,41.4,256] Buffer#7a7e88 vs Buffer#7a7e88
+- WARN same-plane-overlap shot 23 f2049-2049: gap 0.000 m seen from 440 m (needs >= 0.462 m), 0.51 m2 at [3216.19,42.96,271.9] Buffer#7a7e88 vs Buffer#7a7e88
+- WARN same-plane-overlap shot 23 f2049-2049: gap 0.000 m seen from 454 m (needs >= 0.492 m), 0.51 m2 at [3224.19,42.96,283.9] Buffer#7a7e88 vs Buffer#7a7e88
+- WARN same-plane-overlap shot 23 f2049-2049: gap 0.000 m seen from 469 m (needs >= 0.524 m), 0.51 m2 at [3232.19,42.96,295.9] Buffer#7a7e88 vs Buffer#7a7e88
+- WARN same-plane-overlap shot 23 f2049-2049: gap 0.000 m seen from 483 m (needs >= 0.556 m), 0.51 m2 at [3240.19,42.96,307.9] Buffer#7a7e88 vs Buffer#7a7e88
+- WARN same-plane-overlap shot 23 f2049-2049: gap 0.000 m seen from 497 m (needs >= 0.590 m), 0.51 m2 at [3248.19,42.96,319.9] Buffer#7a7e88 vs Buffer#7a7e88
+- WARN same-plane-overlap shot 23 f2049-2049: gap 0.000 m seen from 512 m (needs >= 0.624 m), 0.51 m2 at [3256.19,42.96,331.9] Buffer#7a7e88 vs Buffer#7a7e88
+- WARN same-plane-overlap shot 23 f2049-2049: gap 0.000 m seen from 526 m (needs >= 0.660 m), 0.51 m2 at [3264.19,42.96,343.9] Buffer#7a7e88 vs Buffer#7a7e88
+- WARN same-plane-overlap shot 23 f2049-2049: gap 0.000 m seen from 540 m (needs >= 0.696 m), 0.51 m2 at [3272.19,42.96,355.9] Buffer#7a7e88 vs Buffer#7a7e88
+- WARN same-plane-overlap shot 23 f2049-2049: gap 0.000 m seen from 555 m (needs >= 0.734 m), 0.51 m2 at [3280.19,42.96,367.9] Buffer#7a7e88 vs Buffer#7a7e88
+- WARN same-plane-overlap shot 23 f2049-2049: gap 0.000 m seen from 569 m (needs >= 0.772 m), 0.51 m2 at [3288.19,42.96,379.9] Buffer#7a7e88 vs Buffer#7a7e88
+- WARN same-plane-overlap shot 23 f2049-2049: gap 0.000 m seen from 583 m (needs >= 0.812 m), 0.51 m2 at [3296.19,42.96,391.9] Buffer#7a7e88 vs Buffer#7a7e88
+- WARN same-plane-overlap shot 23 f2049-2049: gap 0.000 m seen from 598 m (needs >= 0.852 m), 0.51 m2 at [3304.19,42.96,403.9] Buffer#7a7e88 vs Buffer#7a7e88
+- WARN same-plane-overlap shot 23 f2049-2049: gap 0.000 m seen from 612 m (needs >= 0.893 m), 0.51 m2 at [3312.19,42.96,415.9] Buffer#7a7e88 vs Buffer#7a7e88
+- WARN same-plane-overlap shot 23 f2049-2049: gap 0.000 m seen from 626 m (needs >= 0.936 m), 0.51 m2 at [3320.19,42.96,427.9] Buffer#7a7e88 vs Buffer#7a7e88
+- WARN same-plane-overlap shot 23 f2049-2049: gap 0.000 m seen from 641 m (needs >= 0.979 m), 0.51 m2 at [3328.19,42.96,439.9] Buffer#7a7e88 vs Buffer#7a7e88
+- WARN same-plane-overlap shot 23 f2049-2049: gap 0.000 m seen from 655 m (needs >= 1.024 m), 0.51 m2 at [3336.19,42.96,451.9] Buffer#7a7e88 vs Buffer#7a7e88
+- WARN same-plane-overlap shot 23 f2049-2049: gap 0.000 m seen from 670 m (needs >= 1.069 m), 0.51 m2 at [3344.19,42.96,463.9] Buffer#7a7e88 vs Buffer#7a7e88
+- WARN same-plane-overlap shot 23 f2049-2049: gap 0.000 m seen from 684 m (needs >= 1.115 m), 0.51 m2 at [3352.19,42.96,475.9] Buffer#7a7e88 vs Buffer#7a7e88
+- WARN same-plane-overlap shot 23 f2049-2049: gap 0.000 m seen from 698 m (needs >= 1.163 m), 0.51 m2 at [3360.19,42.96,487.9] Buffer#7a7e88 vs Buffer#7a7e88
+- WARN same-plane-overlap shot 23 f2049-2049: gap 0.000 m seen from 713 m (needs >= 1.211 m), 0.51 m2 at [3368.19,42.96,499.9] Buffer#7a7e88 vs Buffer#7a7e88
+- WARN same-plane-overlap shot 23 f2049-2049: gap 0.000 m seen from 727 m (needs >= 1.260 m), 0.51 m2 at [3376.19,42.96,511.9] Buffer#7a7e88 vs Buffer#7a7e88

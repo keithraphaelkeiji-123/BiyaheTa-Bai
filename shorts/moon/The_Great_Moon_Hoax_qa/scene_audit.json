@@ -1,0 +1,185 @@
+{
+ "video": "moon",
+ "frames": 2115,
+ "shots": 16,
+ "shotList": [
+  {
+   "id": 1,
+   "a": 0,
+   "b": 200,
+   "xfade": 0
+  },
+  {
+   "id": 2,
+   "a": 200,
+   "b": 345,
+   "xfade": 6
+  },
+  {
+   "id": 3,
+   "a": 345,
+   "b": 460,
+   "xfade": 6
+  },
+  {
+   "id": 4,
+   "a": 460,
+   "b": 545,
+   "xfade": 6
+  },
+  {
+   "id": 5,
+   "a": 545,
+   "b": 680,
+   "xfade": 8
+  },
+  {
+   "id": 6,
+   "a": 680,
+   "b": 728,
+   "xfade": 6
+  },
+  {
+   "id": 7,
+   "a": 728,
+   "b": 905,
+   "xfade": 6
+  },
+  {
+   "id": 8,
+   "a": 905,
+   "b": 1040,
+   "xfade": 6
+  },
+  {
+   "id": 9,
+   "a": 1040,
+   "b": 1170,
+   "xfade": 6
+  },
+  {
+   "id": 10,
+   "a": 1170,
+   "b": 1290,
+   "xfade": 6
+  },
+  {
+   "id": 11,
+   "a": 1290,
+   "b": 1460,
+   "xfade": 6
+  },
+  {
+   "id": 12,
+   "a": 1460,
+   "b": 1630,
+   "xfade": 6
+  },
+  {
+   "id": 13,
+   "a": 1630,
+   "b": 1745,
+   "xfade": 8
+  },
+  {
+   "id": 14,
+   "a": 1745,
+   "b": 1880,
+   "xfade": 6
+  },
+  {
+   "id": 15,
+   "a": 1880,
+   "b": 2010,
+   "xfade": 6
+  },
+  {
+   "id": 16,
+   "a": 2010,
+   "b": 2115,
+   "xfade": 6
+  }
+ ],
+ "flash": -100,
+ "triangles": 18094,
+ "issues": [
+  {
+   "sev": "WARN",
+   "type": "face-at-edge",
+   "shot": 1,
+   "frames": [
+    70,
+    153
+   ],
+   "detail": "card 240x400|F|folk3|{\"blink\":0,\"mode\":\"stand\",\"expr\":\"neutral\",\"light\":-0.7833333333333333,\"seed\":6} head cut by the left edge",
+   "n": 4
+  },
+  {
+   "sev": "WARN",
+   "type": "face-at-edge",
+   "shot": 8,
+   "frames": [
+    912,
+    1027
+   ],
+   "detail": "card 240x400|F|folk1|{\"blink\":0,\"mode\":\"stand\",\"expr\":\"smile\",\"light\":-0.7833333333333333,\"seed\":4} head cut by the right edge",
+   "n": 4
+  },
+  {
+   "sev": "WARN",
+   "type": "face-at-edge",
+   "shot": 11,
+   "frames": [
+    1400,
+    1421
+   ],
+   "detail": "card 720x1200|F|herschel|{\"blink\":0,\"mode\":\"stand\",\"expr\":\"whistle\",\"light\":-0.7833333333333333,\"seed\":4} head cut by the left edge",
+   "n": 1
+  },
+  {
+   "sev": "WARN",
+   "type": "face-at-edge",
+   "shot": 14,
+   "frames": [
+    1847,
+    1879
+   ],
+   "detail": "card 480x800|F|folk1|{\"blink\":0,\"mode\":\"stand\",\"expr\":\"smile_closed\",\"light\":-0.7833333333333333,\"seed\":6} head cut by the right edge",
+   "n": 1
+  },
+  {
+   "sev": "WARN",
+   "type": "foreground-card",
+   "shot": 1,
+   "frames": [
+    74,
+    85
+   ],
+   "detail": "480x800|F|boy|{\"blink\":0,\"mode\":\"stand\",\"expr\":\"grin\",\"prop\":\"point\",\"light\":-0.7833333333333333,\"seed\":2} at 4.7 m, focus 18.8 m",
+   "n": 12
+  },
+  {
+   "sev": "WARN",
+   "type": "foreground-card",
+   "shot": 4,
+   "frames": [
+    460,
+    461
+   ],
+   "detail": "480x800|F|herschel|{\"blink\":0,\"mode\":\"stand\",\"expr\":\"proud\",\"light\":-0.7833333333333333,\"seed\":7} at 3.8 m, focus 7.8 m",
+   "n": 2
+  },
+  {
+   "sev": "WARN",
+   "type": "foreground-card",
+   "shot": 11,
+   "frames": [
+    1410,
+    1435
+   ],
+   "detail": "720x1200|F|herschel|{\"blink\":0,\"mode\":\"stand\",\"expr\":\"whistle\",\"light\":-0.7833333333333333,\"seed\":4} at 2.9 m, focus 6.1 m",
+   "n": 26
+  }
+ ],
+ "verdict": "PASS"
+}

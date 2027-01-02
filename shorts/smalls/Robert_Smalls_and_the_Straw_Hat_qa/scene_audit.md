@@ -1,0 +1,34 @@
+# Scene audit: smalls
+PASS: 0 fail, 31 warn (2160 frames, 35 shots, 423090 triangles, 13 s)
+
+- WARN coplanar shot 1 f0-0: gap 0.000 m seen from 7 m (needs >= 0.000 m), 150.95 m2 at [-599.2,4.15,-147.09] Buffer#ece4d0 vs Buffer#2a1622
+- WARN coplanar shot 2 f42-42: gap 0.000 m seen from 45 m (needs >= 0.005 m), 153.58 m2 at [-597.09,1.8,-70.74] Buffer#ffffff+tex vs Buffer#ece4d0
+- WARN coplanar shot 2 f42-42: gap 0.000 m seen from 24 m (needs >= 0.001 m), 3.12 m2 at [-599.8,1.8,-46.83] Buffer#ffffff+tex vs Buffer#8a5a34
+- WARN coplanar shot 2 f42-42: gap 0.000 m seen from 24 m (needs >= 0.001 m), 0.12 m2 at [-599.86,1.8,-46.85] Buffer#ece4d0 vs Buffer#8a5a34
+- WARN coplanar shot 3 f110-110: gap 0.000 m seen from 6 m (needs >= 0.000 m), 150.95 m2 at [-599.2,4.15,-125.92] Buffer#ece4d0 vs Buffer#2a1622
+- WARN coplanar shot 4 f170-170: gap 0.000 m seen from 53 m (needs >= 0.007 m), 153.60 m2 at [0.8,4.15,-0.59] Buffer#ece4d0 vs Buffer#2a1622
+- WARN coplanar shot 6 f360-360: gap 0.000 m seen from 364 m (needs >= 0.317 m), 21.60 m2 at [-576,11.85,35.52] Buffer#ffffff+tex vs Buffer#8c6656
+- WARN coplanar shot 13 f869-869: gap 0.000 m seen from 25 m (needs >= 0.001 m), 150.95 m2 at [0.8,4.15,4.25] Buffer#ece4d0 vs Buffer#2a1622
+- WARN coplanar shot 15 f958-958: gap 0.000 m seen from 8 m (needs >= 0.000 m), 76.80 m2 at [-599.2,4.15,-168.02] Buffer#ece4d0 vs Buffer#2a1622
+- WARN coplanar shot 17 f1036-1036: gap 0.000 m seen from 24 m (needs >= 0.001 m), 0.67 m2 at [-576.05,12.8,8.76] Buffer#a87a64 vs Buffer#2a1622
+- WARN coplanar shot 17 f1036-1036: gap 0.000 m seen from 65 m (needs >= 0.010 m), 153.60 m2 at [-599.2,4.15,43.08] Buffer#ece4d0 vs Buffer#2a1622
+- WARN coplanar shot 18 f1070-1070: gap 0.000 m seen from 43 m (needs >= 0.004 m), 21.60 m2 at [-576,11.85,35.52] Buffer#ffffff+tex vs Buffer#8c6656
+- WARN coplanar shot 18 f1080-1080: gap 0.000 m seen from 82 m (needs >= 0.016 m), 153.60 m2 at [-597.09,1.8,-21.8] Buffer#ffffff+tex vs Buffer#ece4d0
+- WARN coplanar shot 18 f1080-1080: gap 0.000 m seen from 58 m (needs >= 0.008 m), 3.12 m2 at [-599.8,1.8,2.11] Buffer#ffffff+tex vs Buffer#8a5a34
+- WARN coplanar shot 18 f1080-1080: gap 0.000 m seen from 58 m (needs >= 0.008 m), 0.12 m2 at [-599.86,1.8,2.08] Buffer#ece4d0 vs Buffer#8a5a34
+- WARN coplanar shot 19 f1102-1102: gap 0.000 m seen from 8 m (needs >= 0.000 m), 148.29 m2 at [-599.2,4.15,-32.69] Buffer#ece4d0 vs Buffer#2a1622
+- WARN coplanar shot 20 f1180-1180: gap 0.000 m seen from 8 m (needs >= 0.000 m), 76.80 m2 at [-599.2,4.15,-23.19] Buffer#ece4d0 vs Buffer#2a1622
+- WARN coplanar shot 21 f1209-1209: gap 0.000 m seen from 8 m (needs >= 0.000 m), 150.95 m2 at [-599.2,4.15,-20.49] Buffer#ece4d0 vs Buffer#2a1622
+- WARN coplanar shot 23 f1302-1302: gap 0.000 m seen from 31 m (needs >= 0.002 m), 153.60 m2 at [-599.2,4.15,6.91] Buffer#ece4d0 vs Buffer#2a1622
+- WARN coplanar shot 24 f1344-1344: gap 0.000 m seen from 7 m (needs >= 0.000 m), 150.95 m2 at [0.8,4.15,1468.61] Buffer#ece4d0 vs Buffer#2a1622
+- WARN coplanar shot 25 f1408-1408: gap 0.000 m seen from 78 m (needs >= 0.015 m), 0.39 m2 at [-7.4,2.75,1566.36] Buffer#ece4d0 vs Buffer#8a2e26
+- WARN coplanar shot 26 f1468-1468: gap 0.000 m seen from 11 m (needs >= 0.000 m), 0.10 m2 at [3.24,3,1558.38] Buffer#ffffff+tex vs Buffer#5a3a26
+- WARN coplanar shot 26 f1468-1468: gap 0.000 m seen from 14 m (needs >= 0.000 m), 0.17 m2 at [3.98,3,1561.89] Buffer#ffffff+tex vs Buffer#b88a50
+- WARN coplanar shot 27 f1516-1516: gap 0.000 m seen from 49 m (needs >= 0.006 m), 28.60 m2 at [-16.94,3,1559.66] Buffer#ffffff+tex vs Buffer#e8dcc0
+- WARN coplanar shot 27 f1516-1516: gap 0.000 m seen from 48 m (needs >= 0.005 m), 0.44 m2 at [-15.92,3,1558.42] Buffer#ffffff+tex vs Buffer#5a3a26
+- WARN coplanar shot 27 f1516-1516: gap 0.000 m seen from 50 m (needs >= 0.006 m), 0.51 m2 at [-8.9,3,1561.96] Buffer#ffffff+tex vs Buffer#b88a50
+- WARN coplanar shot 27 f1526-1526: gap 0.000 m seen from 55 m (needs >= 0.007 m), 0.26 m2 at [7.59,2.75,1566.86] Buffer#ece4d0 vs Buffer#8a2e26
+- WARN coplanar shot 30 f1686-1686: gap 0.000 m seen from 18 m (needs >= 0.001 m), 0.26 m2 at [-2.41,2.75,1566.61] Buffer#ece4d0 vs Buffer#8a2e26
+- WARN coplanar shot 35 f2106-2106: gap 0.000 m seen from 14 m (needs >= 0.000 m), 1.11 m2 at [3001.3,0.3,3003.46] Buffer#ccba98 vs Buffer#d8c8a8
+- WARN foreground-card shot 6 f410-412: 480x800|F|smwb|{"blink":0,"mode":"stand","expr":"neutral","prop":"hold","tilt":0.9333333333333333,"light":-0.7833333333333333,"seed":2} at 3.5 m, focus 7.4 m
+- WARN foreground-card shot 23 f1296-1296: 480x800|F|solb|{"blink":0,"mode":"stand","expr":"neutral","wave":0.6083333333333333,"headTilt":0.05,"light":-0.7833333333333333,"seed":1} at 3.9 m, focus 29.3 m

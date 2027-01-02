@@ -1,0 +1,19 @@
+[suspense] Some people avoid disaster. Violet Jessop... collected them.
+[normal] In 1911, she's a stewardess on the Olympic, the biggest ship in the world.
+[happy] New job, ocean views, life is good!
+[shocked] Then a warship rams it! Right in the side!
+[normal] Nobody dies. Violet shrugs it off.
+[excited] A few months later, she gets a brand-new ship! The Titanic!
+[suspense] April 1912. Almost midnight. The ice... finds them.
+[scared] She's ordered into a lifeboat... and someone drops a baby in her arms.
+[sad] She watches the Titanic sink... with over fifteen hundred people still aboard.
+[normal] On the rescue ship, a woman grabs the baby... and walks away. Not a word.
+[angry] And does Violet quit the sea? No! She goes back!
+[normal] 1916. World War One. She's a nurse on the Britannic, Titanic's sister.
+[shocked] It hits a mine! The ship starts going under!
+[whisper] This time, she runs back to her cabin... for one thing. Her toothbrush.
+[scared] Her lifeboat gets dragged toward the spinning propellers! She jumps!
+[sad] She hits her head. Hard. But she survives.
+[happy] And then? She just... keeps working at sea. For another thirty years!
+[normal] Three disasters. Three ships. One very lucky woman.
+[excited] They called her... Miss Unsinkable!

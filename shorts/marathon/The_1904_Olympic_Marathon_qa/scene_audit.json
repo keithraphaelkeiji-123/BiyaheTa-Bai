@@ -1,0 +1,165 @@
+{
+ "video": "marathon",
+ "frames": 2025,
+ "shots": 20,
+ "shotList": [
+  {
+   "id": 1,
+   "a": 0,
+   "b": 132,
+   "xfade": 0
+  },
+  {
+   "id": 2,
+   "a": 132,
+   "b": 200,
+   "xfade": 6
+  },
+  {
+   "id": 3,
+   "a": 200,
+   "b": 330,
+   "xfade": 6
+  },
+  {
+   "id": 4,
+   "a": 330,
+   "b": 428,
+   "xfade": 6
+  },
+  {
+   "id": 5,
+   "a": 428,
+   "b": 540,
+   "xfade": 6
+  },
+  {
+   "id": 6,
+   "a": 540,
+   "b": 650,
+   "xfade": 6
+  },
+  {
+   "id": 7,
+   "a": 650,
+   "b": 700,
+   "xfade": 6
+  },
+  {
+   "id": 8,
+   "a": 700,
+   "b": 745,
+   "xfade": 6
+  },
+  {
+   "id": 9,
+   "a": 745,
+   "b": 870,
+   "xfade": 6
+  },
+  {
+   "id": 10,
+   "a": 870,
+   "b": 960,
+   "xfade": 6
+  },
+  {
+   "id": 11,
+   "a": 960,
+   "b": 1120,
+   "xfade": 6
+  },
+  {
+   "id": 12,
+   "a": 1120,
+   "b": 1215,
+   "xfade": 6
+  },
+  {
+   "id": 13,
+   "a": 1215,
+   "b": 1330,
+   "xfade": 6
+  },
+  {
+   "id": 14,
+   "a": 1330,
+   "b": 1395,
+   "xfade": 6
+  },
+  {
+   "id": 15,
+   "a": 1395,
+   "b": 1560,
+   "xfade": 6
+  },
+  {
+   "id": 16,
+   "a": 1560,
+   "b": 1640,
+   "xfade": 6
+  },
+  {
+   "id": 17,
+   "a": 1640,
+   "b": 1735,
+   "xfade": 6
+  },
+  {
+   "id": 18,
+   "a": 1735,
+   "b": 1835,
+   "xfade": 6
+  },
+  {
+   "id": 19,
+   "a": 1835,
+   "b": 1915,
+   "xfade": 6
+  },
+  {
+   "id": 20,
+   "a": 1915,
+   "b": 2025,
+   "xfade": 6
+  }
+ ],
+ "flash": -100,
+ "triangles": 764430,
+ "issues": [
+  {
+   "sev": "WARN",
+   "type": "face-at-edge",
+   "shot": 10,
+   "frames": [
+    875,
+    897
+   ],
+   "detail": "card 480x800|F|carv|{\"blink\":0,\"mode\":\"stand\",\"expr\":\"sleep\",\"light\":-1.5666666666666667,\"seed\":6} head cut by the left edge",
+   "n": 1
+  },
+  {
+   "sev": "WARN",
+   "type": "face-at-edge",
+   "shot": 12,
+   "frames": [
+    1127,
+    1153
+   ],
+   "detail": "card 240x400|F|fan3|{\"blink\":0,\"mode\":\"stand\",\"expr\":\"smile\",\"light\":-0.7833333333333333,\"seed\":2} head cut by the right edge",
+   "n": 1
+  },
+  {
+   "sev": "WARN",
+   "type": "foreground-card",
+   "shot": 6,
+   "frames": [
+    594,
+    599
+   ],
+   "detail": "720x1200|F|run3|{\"blink\":0,\"mode\":\"stand\",\"expr\":\"nervous\",\"prop\":\"cup\",\"tilt\":-0.05,\"light\":-0.7833333333333333,\"seed\":1} at 1.5 m, focus 3.4 m",
+   "n": 6
+  }
+ ],
+ "verdict": "PASS"
+}

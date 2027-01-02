@@ -1,0 +1,865 @@
+{
+ "video": "island",
+ "frames": 2205,
+ "shots": 34,
+ "shotList": [
+  {
+   "id": 1,
+   "a": 0,
+   "b": 79,
+   "xfade": 0
+  },
+  {
+   "id": 2,
+   "a": 79,
+   "b": 165,
+   "xfade": 6
+  },
+  {
+   "id": 3,
+   "a": 165,
+   "b": 252,
+   "xfade": 6
+  },
+  {
+   "id": 4,
+   "a": 252,
+   "b": 333,
+   "xfade": 6
+  },
+  {
+   "id": 5,
+   "a": 333,
+   "b": 373,
+   "xfade": 6
+  },
+  {
+   "id": 6,
+   "a": 373,
+   "b": 464,
+   "xfade": 6
+  },
+  {
+   "id": 7,
+   "a": 464,
+   "b": 494,
+   "xfade": 6
+  },
+  {
+   "id": 8,
+   "a": 494,
+   "b": 532,
+   "xfade": 6
+  },
+  {
+   "id": 9,
+   "a": 532,
+   "b": 603,
+   "xfade": 6
+  },
+  {
+   "id": 10,
+   "a": 603,
+   "b": 665,
+   "xfade": 6
+  },
+  {
+   "id": 11,
+   "a": 665,
+   "b": 718,
+   "xfade": 6
+  },
+  {
+   "id": 12,
+   "a": 718,
+   "b": 768,
+   "xfade": 6
+  },
+  {
+   "id": 13,
+   "a": 768,
+   "b": 803,
+   "xfade": 6
+  },
+  {
+   "id": 14,
+   "a": 803,
+   "b": 851,
+   "xfade": 6
+  },
+  {
+   "id": 15,
+   "a": 851,
+   "b": 889,
+   "xfade": 6
+  },
+  {
+   "id": 16,
+   "a": 889,
+   "b": 979,
+   "xfade": 6
+  },
+  {
+   "id": 17,
+   "a": 979,
+   "b": 1022,
+   "xfade": 6
+  },
+  {
+   "id": 18,
+   "a": 1022,
+   "b": 1071,
+   "xfade": 6
+  },
+  {
+   "id": 19,
+   "a": 1071,
+   "b": 1104,
+   "xfade": 6
+  },
+  {
+   "id": 20,
+   "a": 1104,
+   "b": 1138,
+   "xfade": 6
+  },
+  {
+   "id": 21,
+   "a": 1138,
+   "b": 1226,
+   "xfade": 6
+  },
+  {
+   "id": 22,
+   "a": 1226,
+   "b": 1327,
+   "xfade": 6
+  },
+  {
+   "id": 23,
+   "a": 1327,
+   "b": 1405,
+   "xfade": 6
+  },
+  {
+   "id": 24,
+   "a": 1405,
+   "b": 1456,
+   "xfade": 6
+  },
+  {
+   "id": 25,
+   "a": 1456,
+   "b": 1526,
+   "xfade": 6
+  },
+  {
+   "id": 26,
+   "a": 1526,
+   "b": 1619,
+   "xfade": 6
+  },
+  {
+   "id": 27,
+   "a": 1619,
+   "b": 1673,
+   "xfade": 6
+  },
+  {
+   "id": 28,
+   "a": 1673,
+   "b": 1744,
+   "xfade": 6
+  },
+  {
+   "id": 29,
+   "a": 1744,
+   "b": 1822,
+   "xfade": 6
+  },
+  {
+   "id": 30,
+   "a": 1822,
+   "b": 1866,
+   "xfade": 6
+  },
+  {
+   "id": 31,
+   "a": 1866,
+   "b": 1912,
+   "xfade": 6
+  },
+  {
+   "id": 32,
+   "a": 1912,
+   "b": 1964,
+   "xfade": 6
+  },
+  {
+   "id": 33,
+   "a": 1964,
+   "b": 2054,
+   "xfade": 6
+  },
+  {
+   "id": 34,
+   "a": 2054,
+   "b": 2205,
+   "xfade": 12
+  }
+ ],
+ "flash": -100,
+ "triangles": 1972037,
+ "issues": [
+  {
+   "sev": "WARN",
+   "type": "coplanar",
+   "shot": 3,
+   "frames": [
+    165,
+    165
+   ],
+   "detail": "gap 0.000 m seen from 63 m (needs >= 0.010 m), 117.37 m2 at [3988.96,4.06,-38.95] Buffer#ffffff+tex vs Buffer#78838e",
+   "n": 1
+  },
+  {
+   "sev": "WARN",
+   "type": "coplanar",
+   "shot": 3,
+   "frames": [
+    165,
+    165
+   ],
+   "detail": "gap 0.000 m seen from 153 m (needs >= 0.056 m), 153.20 m2 at [4004.42,3.2,-129.02] Buffer#ffffff+tex vs Buffer#78838e",
+   "n": 1
+  },
+  {
+   "sev": "WARN",
+   "type": "coplanar",
+   "shot": 6,
+   "frames": [
+    383,
+    383
+   ],
+   "detail": "gap 0.000 m seen from 48 m (needs >= 0.006 m), 0.08 m2 at [-9.03,2.22,3987.17] Buffer#ffffff+tex vs Buffer#4c5663",
+   "n": 1
+  },
+  {
+   "sev": "WARN",
+   "type": "coplanar",
+   "shot": 6,
+   "frames": [
+    383,
+    383
+   ],
+   "detail": "gap 0.000 m seen from 40 m (needs >= 0.004 m), 2.70 m2 at [-5.25,2.22,3994.44] Buffer#ffffff+tex vs Buffer#6a563e",
+   "n": 1
+  },
+  {
+   "sev": "WARN",
+   "type": "coplanar",
+   "shot": 6,
+   "frames": [
+    383,
+    383
+   ],
+   "detail": "gap 0.000 m seen from 37 m (needs >= 0.003 m), 62.50 m2 at [-3.75,2.22,3996.73] Buffer#ffffff+tex vs Buffer#a9b4c0",
+   "n": 1
+  },
+  {
+   "sev": "WARN",
+   "type": "coplanar",
+   "shot": 6,
+   "frames": [
+    383,
+    383
+   ],
+   "detail": "gap 0.000 m seen from 26 m (needs >= 0.002 m), 0.18 m2 at [3.63,2.22,4006.8] Buffer#ffffff+tex vs Buffer#5a4a40",
+   "n": 1
+  },
+  {
+   "sev": "WARN",
+   "type": "coplanar",
+   "shot": 6,
+   "frames": [
+    383,
+    383
+   ],
+   "detail": "gap 0.000 m seen from 22 m (needs >= 0.001 m), 6.09 m2 at [6.76,2.22,4009.78] Buffer#ffffff+tex vs Buffer#76838f",
+   "n": 1
+  },
+  {
+   "sev": "WARN",
+   "type": "coplanar",
+   "shot": 6,
+   "frames": [
+    383,
+    383
+   ],
+   "detail": "gap 0.000 m seen from 26 m (needs >= 0.002 m), 0.04 m2 at [3.52,2.22,4006.83] Buffer#a9b4c0 vs Buffer#5a4a40",
+   "n": 1
+  },
+  {
+   "sev": "WARN",
+   "type": "coplanar",
+   "shot": 7,
+   "frames": [
+    474,
+    474
+   ],
+   "detail": "gap 0.000 m seen from 29 m (needs >= 0.002 m), 33.82 m2 at [3999.67,2.15,-1.58] Buffer#ffffff+tex vs Buffer#a9b4c0",
+   "n": 1
+  },
+  {
+   "sev": "WARN",
+   "type": "coplanar",
+   "shot": 7,
+   "frames": [
+    474,
+    474
+   ],
+   "detail": "gap 0.000 m seen from 22 m (needs >= 0.001 m), 0.18 m2 at [4004.77,2.15,4.88] Buffer#ffffff+tex vs Buffer#5a4a40",
+   "n": 1
+  },
+  {
+   "sev": "WARN",
+   "type": "coplanar",
+   "shot": 7,
+   "frames": [
+    474,
+    474
+   ],
+   "detail": "gap 0.000 m seen from 19 m (needs >= 0.001 m), 6.09 m2 at [4008.26,2.15,7.42] Buffer#ffffff+tex vs Buffer#76838f",
+   "n": 1
+  },
+  {
+   "sev": "WARN",
+   "type": "coplanar",
+   "shot": 7,
+   "frames": [
+    474,
+    474
+   ],
+   "detail": "gap 0.000 m seen from 22 m (needs >= 0.001 m), 0.04 m2 at [4004.66,2.15,4.92] Buffer#a9b4c0 vs Buffer#5a4a40",
+   "n": 1
+  },
+  {
+   "sev": "WARN",
+   "type": "coplanar",
+   "shot": 9,
+   "frames": [
+    542,
+    542
+   ],
+   "detail": "gap 0.000 m seen from 66 m (needs >= 0.010 m), 127.24 m2 at [3984.98,3.2,-47.45] Buffer#ffffff+tex vs Buffer#78838e",
+   "n": 1
+  },
+  {
+   "sev": "WARN",
+   "type": "coplanar",
+   "shot": 9,
+   "frames": [
+    542,
+    542
+   ],
+   "detail": "gap 0.000 m seen from 107 m (needs >= 0.027 m), 153.20 m2 at [3994.27,3.2,-89.21] Buffer#ffffff+tex vs Buffer#78838e",
+   "n": 1
+  },
+  {
+   "sev": "WARN",
+   "type": "coplanar",
+   "shot": 9,
+   "frames": [
+    542,
+    542
+   ],
+   "detail": "gap 0.000 m seen from 142 m (needs >= 0.048 m), 153.20 m2 at [4008.12,3.2,-123.59] Buffer#ffffff+tex vs Buffer#78838e",
+   "n": 1
+  },
+  {
+   "sev": "WARN",
+   "type": "coplanar",
+   "shot": 11,
+   "frames": [
+    675,
+    675
+   ],
+   "detail": "gap 0.000 m seen from 44 m (needs >= 0.005 m), 0.20 m2 at [4004.27,5.79,-8.88] Buffer#a9b4c0 vs Buffer#2c3c58",
+   "n": 1
+  },
+  {
+   "sev": "WARN",
+   "type": "coplanar",
+   "shot": 15,
+   "frames": [
+    851,
+    851
+   ],
+   "detail": "gap 0.000 m seen from 11 m (needs >= 0.000 m), 0.18 m2 at [4006.02,2.22,3982.83] Buffer#ffffff+tex vs Buffer#5a4a40",
+   "n": 1
+  },
+  {
+   "sev": "WARN",
+   "type": "coplanar",
+   "shot": 15,
+   "frames": [
+    851,
+    851
+   ],
+   "detail": "gap 0.000 m seen from 13 m (needs >= 0.000 m), 2.48 m2 at [4010.26,2.22,3982.02] Buffer#ffffff+tex vs Buffer#76838f",
+   "n": 1
+  },
+  {
+   "sev": "WARN",
+   "type": "coplanar",
+   "shot": 15,
+   "frames": [
+    851,
+    851
+   ],
+   "detail": "gap 0.000 m seen from 11 m (needs >= 0.000 m), 0.04 m2 at [4005.98,2.22,3982.94] Buffer#a9b4c0 vs Buffer#5a4a40",
+   "n": 1
+  },
+  {
+   "sev": "WARN",
+   "type": "coplanar",
+   "shot": 15,
+   "frames": [
+    851,
+    851
+   ],
+   "detail": "gap 0.000 m seen from 13 m (needs >= 0.000 m), 0.20 m2 at [4005.5,6.04,3982.38] Buffer#a9b4c0 vs Buffer#2c3c58",
+   "n": 1
+  },
+  {
+   "sev": "WARN",
+   "type": "coplanar",
+   "shot": 15,
+   "frames": [
+    861,
+    861
+   ],
+   "detail": "gap 0.000 m seen from 13 m (needs >= 0.000 m), 23.55 m2 at [3999.77,2.22,3981.77] Buffer#ffffff+tex vs Buffer#a9b4c0",
+   "n": 1
+  },
+  {
+   "sev": "WARN",
+   "type": "coplanar",
+   "shot": 16,
+   "frames": [
+    889,
+    889
+   ],
+   "detail": "gap 0.000 m seen from 46 m (needs >= 0.005 m), 0.06 m2 at [3987.46,2.22,3963.84] Buffer#ffffff+tex vs Buffer#4c5663",
+   "n": 1
+  },
+  {
+   "sev": "WARN",
+   "type": "coplanar",
+   "shot": 16,
+   "frames": [
+    889,
+    889
+   ],
+   "detail": "gap 0.000 m seen from 43 m (needs >= 0.004 m), 2.70 m2 at [3993.32,2.22,3964.93] Buffer#ffffff+tex vs Buffer#6a563e",
+   "n": 1
+  },
+  {
+   "sev": "WARN",
+   "type": "coplanar",
+   "shot": 16,
+   "frames": [
+    889,
+    889
+   ],
+   "detail": "gap 0.000 m seen from 41 m (needs >= 0.004 m), 62.50 m2 at [3995.56,2.22,3966.5] Buffer#ffffff+tex vs Buffer#88a872",
+   "n": 1
+  },
+  {
+   "sev": "WARN",
+   "type": "coplanar",
+   "shot": 16,
+   "frames": [
+    919,
+    919
+   ],
+   "detail": "gap 0.000 m seen from 35 m (needs >= 0.003 m), 0.18 m2 at [4006.16,2.22,3973.11] Buffer#ffffff+tex vs Buffer#5a4a40",
+   "n": 1
+  },
+  {
+   "sev": "WARN",
+   "type": "coplanar",
+   "shot": 16,
+   "frames": [
+    919,
+    919
+   ],
+   "detail": "gap 0.000 m seen from 35 m (needs >= 0.003 m), 0.04 m2 at [4006.06,2.22,3973.18] Buffer#88a872 vs Buffer#5a4a40",
+   "n": 1
+  },
+  {
+   "sev": "WARN",
+   "type": "coplanar",
+   "shot": 18,
+   "frames": [
+    1032,
+    1032
+   ],
+   "detail": "gap 0.000 m seen from 28 m (needs >= 0.002 m), 26.33 m2 at [-7.52,2.23,-9.5] Buffer#ffffff+tex vs Buffer#88a872",
+   "n": 1
+  },
+  {
+   "sev": "WARN",
+   "type": "coplanar",
+   "shot": 18,
+   "frames": [
+    1032,
+    1032
+   ],
+   "detail": "gap 0.000 m seen from 26 m (needs >= 0.002 m), 0.18 m2 at [-2.58,2.23,-8.17] Buffer#ffffff+tex vs Buffer#5a4a40",
+   "n": 1
+  },
+  {
+   "sev": "WARN",
+   "type": "coplanar",
+   "shot": 18,
+   "frames": [
+    1032,
+    1032
+   ],
+   "detail": "gap 0.000 m seen from 26 m (needs >= 0.002 m), 6.09 m2 at [1.66,2.23,-8.98] Buffer#ffffff+tex vs Buffer#567550",
+   "n": 1
+  },
+  {
+   "sev": "WARN",
+   "type": "coplanar",
+   "shot": 18,
+   "frames": [
+    1032,
+    1032
+   ],
+   "detail": "gap 0.000 m seen from 26 m (needs >= 0.002 m), 0.04 m2 at [-2.62,2.23,-8.06] Buffer#88a872 vs Buffer#5a4a40",
+   "n": 1
+  },
+  {
+   "sev": "WARN",
+   "type": "coplanar",
+   "shot": 22,
+   "frames": [
+    1226,
+    1226
+   ],
+   "detail": "gap 0.000 m seen from 52 m (needs >= 0.006 m), 0.08 m2 at [-9.16,2.22,-13.75] Buffer#ffffff+tex vs Buffer#4c5663",
+   "n": 1
+  },
+  {
+   "sev": "WARN",
+   "type": "coplanar",
+   "shot": 22,
+   "frames": [
+    1226,
+    1226
+   ],
+   "detail": "gap 0.000 m seen from 44 m (needs >= 0.005 m), 2.70 m2 at [-4.14,2.22,-7.27] Buffer#ffffff+tex vs Buffer#6a563e",
+   "n": 1
+  },
+  {
+   "sev": "WARN",
+   "type": "coplanar",
+   "shot": 22,
+   "frames": [
+    1226,
+    1226
+   ],
+   "detail": "gap 0.000 m seen from 42 m (needs >= 0.004 m), 62.50 m2 at [-2.25,2.22,-5.28] Buffer#ffffff+tex vs Buffer#88a872",
+   "n": 1
+  },
+  {
+   "sev": "WARN",
+   "type": "coplanar",
+   "shot": 22,
+   "frames": [
+    1226,
+    1226
+   ],
+   "detail": "gap 0.000 m seen from 33 m (needs >= 0.003 m), 0.18 m2 at [6.81,2.22,3.3] Buffer#ffffff+tex vs Buffer#5a4a40",
+   "n": 1
+  },
+  {
+   "sev": "WARN",
+   "type": "coplanar",
+   "shot": 22,
+   "frames": [
+    1236,
+    1236
+   ],
+   "detail": "gap 0.000 m seen from 33 m (needs >= 0.003 m), 0.04 m2 at [6.71,2.22,3.35] Buffer#88a872 vs Buffer#5a4a40",
+   "n": 1
+  },
+  {
+   "sev": "WARN",
+   "type": "coplanar",
+   "shot": 23,
+   "frames": [
+    1337,
+    1337
+   ],
+   "detail": "gap 0.000 m seen from 73 m (needs >= 0.013 m), 0.04 m2 at [-6.7,2.19,-55.02] Buffer#ffffff+tex vs Buffer#4c5663",
+   "n": 1
+  },
+  {
+   "sev": "WARN",
+   "type": "coplanar",
+   "shot": 23,
+   "frames": [
+    1337,
+    1337
+   ],
+   "detail": "gap 0.000 m seen from 68 m (needs >= 0.011 m), 2.70 m2 at [-2.68,2.19,-51.07] Buffer#ffffff+tex vs Buffer#6a563e",
+   "n": 1
+  },
+  {
+   "sev": "WARN",
+   "type": "coplanar",
+   "shot": 23,
+   "frames": [
+    1337,
+    1337
+   ],
+   "detail": "gap 0.000 m seen from 67 m (needs >= 0.011 m), 62.50 m2 at [-0.44,2.19,-49.5] Buffer#ffffff+tex vs Buffer#88a872",
+   "n": 1
+  },
+  {
+   "sev": "WARN",
+   "type": "coplanar",
+   "shot": 23,
+   "frames": [
+    1337,
+    1337
+   ],
+   "detail": "gap 0.000 m seen from 61 m (needs >= 0.009 m), 0.18 m2 at [10.16,2.19,-42.89] Buffer#ffffff+tex vs Buffer#5a4a40",
+   "n": 1
+  },
+  {
+   "sev": "WARN",
+   "type": "coplanar",
+   "shot": 23,
+   "frames": [
+    1337,
+    1337
+   ],
+   "detail": "gap 0.000 m seen from 61 m (needs >= 0.009 m), 6.09 m2 at [14.95,2.19,-41] Buffer#ffffff+tex vs Buffer#567550",
+   "n": 1
+  },
+  {
+   "sev": "WARN",
+   "type": "coplanar",
+   "shot": 23,
+   "frames": [
+    1337,
+    1337
+   ],
+   "detail": "gap 0.000 m seen from 61 m (needs >= 0.009 m), 0.04 m2 at [10.06,2.19,-42.82] Buffer#88a872 vs Buffer#5a4a40",
+   "n": 1
+  },
+  {
+   "sev": "WARN",
+   "type": "coplanar",
+   "shot": 27,
+   "frames": [
+    1619,
+    1619
+   ],
+   "detail": "gap 0.000 m seen from 49 m (needs >= 0.006 m), 0.20 m2 at [4005.61,5.76,-10.4] Buffer#88a872 vs Buffer#2c3c58",
+   "n": 1
+  },
+  {
+   "sev": "WARN",
+   "type": "coplanar",
+   "shot": 31,
+   "frames": [
+    1876,
+    1876
+   ],
+   "detail": "gap 0.000 m seen from 41 m (needs >= 0.004 m), 0.20 m2 at [4007.38,6.14,-8] Buffer#a9b4c0 vs Buffer#2c3c58",
+   "n": 1
+  },
+  {
+   "sev": "WARN",
+   "type": "coplanar",
+   "shot": 33,
+   "frames": [
+    1964,
+    1964
+   ],
+   "detail": "gap 0.000 m seen from 59 m (needs >= 0.008 m), 0.08 m2 at [-12.17,2.15,-12.38] Buffer#ffffff+tex vs Buffer#4c5663",
+   "n": 1
+  },
+  {
+   "sev": "WARN",
+   "type": "coplanar",
+   "shot": 33,
+   "frames": [
+    1964,
+    1964
+   ],
+   "detail": "gap 0.000 m seen from 52 m (needs >= 0.006 m), 2.70 m2 at [-6.83,2.15,-6.16] Buffer#ffffff+tex vs Buffer#6a563e",
+   "n": 1
+  },
+  {
+   "sev": "WARN",
+   "type": "coplanar",
+   "shot": 33,
+   "frames": [
+    1964,
+    1964
+   ],
+   "detail": "gap 0.000 m seen from 49 m (needs >= 0.006 m), 62.50 m2 at [-4.85,2.15,-4.27] Buffer#ffffff+tex vs Buffer#88a872",
+   "n": 1
+  },
+  {
+   "sev": "WARN",
+   "type": "coplanar",
+   "shot": 33,
+   "frames": [
+    1964,
+    1964
+   ],
+   "detail": "gap 0.000 m seen from 38 m (needs >= 0.003 m), 0.18 m2 at [4.63,2.15,3.85] Buffer#ffffff+tex vs Buffer#5a4a40",
+   "n": 1
+  },
+  {
+   "sev": "WARN",
+   "type": "coplanar",
+   "shot": 33,
+   "frames": [
+    1964,
+    1964
+   ],
+   "detail": "gap 0.000 m seen from 35 m (needs >= 0.003 m), 6.09 m2 at [8.36,2.15,6.03] Buffer#ffffff+tex vs Buffer#567550",
+   "n": 1
+  },
+  {
+   "sev": "WARN",
+   "type": "coplanar",
+   "shot": 33,
+   "frames": [
+    1964,
+    1964
+   ],
+   "detail": "gap 0.000 m seen from 38 m (needs >= 0.003 m), 0.04 m2 at [4.53,2.15,3.9] Buffer#88a872 vs Buffer#5a4a40",
+   "n": 1
+  },
+  {
+   "sev": "WARN",
+   "type": "coplanar",
+   "shot": 34,
+   "frames": [
+    2054,
+    2054
+   ],
+   "detail": "gap 0.000 m seen from 29 m (needs >= 0.002 m), 0.08 m2 at [3998.13,2.22,1.04] Buffer#ffffff+tex vs Buffer#4c5663",
+   "n": 1
+  },
+  {
+   "sev": "WARN",
+   "type": "coplanar",
+   "shot": 34,
+   "frames": [
+    2054,
+    2054
+   ],
+   "detail": "gap 0.000 m seen from 21 m (needs >= 0.001 m), 2.70 m2 at [4003.49,2.22,7.53] Buffer#ffffff+tex vs Buffer#6a563e",
+   "n": 1
+  },
+  {
+   "sev": "WARN",
+   "type": "coplanar",
+   "shot": 34,
+   "frames": [
+    2054,
+    2054
+   ],
+   "detail": "gap 0.000 m seen from 18 m (needs >= 0.001 m), 62.50 m2 at [4004.51,2.22,10.07] Buffer#ffffff+tex vs Buffer#88a872",
+   "n": 1
+  },
+  {
+   "sev": "WARN",
+   "type": "coplanar",
+   "shot": 34,
+   "frames": [
+    2054,
+    2054
+   ],
+   "detail": "gap 0.000 m seen from 6 m (needs >= 0.000 m), 0.18 m2 at [4009.74,2.22,21.41] Buffer#ffffff+tex vs Buffer#5a4a40",
+   "n": 1
+  },
+  {
+   "sev": "WARN",
+   "type": "coplanar",
+   "shot": 34,
+   "frames": [
+    2054,
+    2054
+   ],
+   "detail": "gap 0.000 m seen from 6 m (needs >= 0.000 m), 0.04 m2 at [4009.62,2.22,21.42] Buffer#88a872 vs Buffer#5a4a40",
+   "n": 1
+  },
+  {
+   "sev": "WARN",
+   "type": "coplanar",
+   "shot": 34,
+   "frames": [
+    2084,
+    2084
+   ],
+   "detail": "gap 0.000 m seen from 9 m (needs >= 0.000 m), 6.09 m2 at [4012.71,2.22,25.61] Buffer#ffffff+tex vs Buffer#567550",
+   "n": 1
+  },
+  {
+   "sev": "WARN",
+   "type": "face-at-edge",
+   "shot": 1,
+   "frames": [
+    0,
+    30
+   ],
+   "detail": "card 480x800|F|t2|{\"blink\":0,\"mode\":\"stand\",\"expr\":\"shock\",\"headTilt\":0.1,\"light\":-0.7833333333333333,\"seed\":5} head cut by the right edge",
+   "n": 1
+  },
+  {
+   "sev": "WARN",
+   "type": "face-at-edge",
+   "shot": 12,
+   "frames": [
+    742,
+    767
+   ],
+   "detail": "card 480x800|F|t0|{\"blink\":0,\"mode\":\"stand\",\"expr\":\"grin\",\"wave\":0.5,\"tilt\":0,\"light\":-0.7833333333333333,\"seed\":2} head cut by the left edge",
+   "n": 1
+  },
+  {
+   "sev": "WARN",
+   "type": "face-at-edge",
+   "shot": 24,
+   "frames": [
+    1433,
+    1455
+   ],
+   "detail": "card 720x1200|F|t0|{\"blink\":0,\"mode\":\"stand\",\"expr\":\"sad\",\"prop\":\"hold\",\"headTilt\":0.14166666666666666,\"light\":-0.7833333333333333,\"seed\":2} head cut by the left edge",
+   "n": 1
+  },
+  {
+   "sev": "WARN",
+   "type": "face-at-edge",
+   "shot": 29,
+   "frames": [
+    1750,
+    1780
+   ],
+   "detail": "card 480x800|F|t0|{\"blink\":0,\"mode\":\"stand\",\"expr\":\"soft\",\"headTilt\":-0.1,\"light\":-0.7833333333333333,\"seed\":2} head cut by the left edge",
+   "n": 1
+  }
+ ],
+ "verdict": "PASS"
+}

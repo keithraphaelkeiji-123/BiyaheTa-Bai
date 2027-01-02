@@ -1,0 +1,262 @@
+{
+ "video": "pigeon",
+ "frames": 2085,
+ "shots": 16,
+ "shotList": [
+  {
+   "id": 1,
+   "a": 0,
+   "b": 108,
+   "xfade": 0
+  },
+  {
+   "id": 2,
+   "a": 108,
+   "b": 150,
+   "xfade": 6
+  },
+  {
+   "id": 3,
+   "a": 150,
+   "b": 290,
+   "xfade": 6
+  },
+  {
+   "id": 4,
+   "a": 290,
+   "b": 420,
+   "xfade": 6
+  },
+  {
+   "id": 5,
+   "a": 420,
+   "b": 570,
+   "xfade": 6
+  },
+  {
+   "id": 6,
+   "a": 570,
+   "b": 800,
+   "xfade": 6
+  },
+  {
+   "id": 7,
+   "a": 800,
+   "b": 930,
+   "xfade": 6
+  },
+  {
+   "id": 8,
+   "a": 930,
+   "b": 1040,
+   "xfade": 6
+  },
+  {
+   "id": 9,
+   "a": 1040,
+   "b": 1175,
+   "xfade": 6
+  },
+  {
+   "id": 10,
+   "a": 1175,
+   "b": 1320,
+   "xfade": 6
+  },
+  {
+   "id": 11,
+   "a": 1320,
+   "b": 1410,
+   "xfade": 6
+  },
+  {
+   "id": 12,
+   "a": 1410,
+   "b": 1480,
+   "xfade": 6
+  },
+  {
+   "id": 13,
+   "a": 1480,
+   "b": 1690,
+   "xfade": 6
+  },
+  {
+   "id": 14,
+   "a": 1690,
+   "b": 1775,
+   "xfade": 6
+  },
+  {
+   "id": 15,
+   "a": 1775,
+   "b": 1915,
+   "xfade": 6
+  },
+  {
+   "id": 16,
+   "a": 1915,
+   "b": 2085,
+   "xfade": 6
+  }
+ ],
+ "flash": -100,
+ "triangles": 44294,
+ "issues": [
+  {
+   "sev": "WARN",
+   "type": "coplanar",
+   "shot": 4,
+   "frames": [
+    300,
+    300
+   ],
+   "detail": "gap 0.000 m seen from 15 m (needs >= 0.001 m), 0.04 m2 at [597,1.14,6.09] Buffer#ffffff+tex vs Buffer#7a4a2a",
+   "n": 1
+  },
+  {
+   "sev": "WARN",
+   "type": "coplanar",
+   "shot": 5,
+   "frames": [
+    420,
+    420
+   ],
+   "detail": "gap 0.000 m seen from 7 m (needs >= 0.000 m), 0.02 m2 at [597,1.14,6.09] Buffer#ffffff+tex vs Buffer#7a4a2a",
+   "n": 1
+  },
+  {
+   "sev": "WARN",
+   "type": "coplanar",
+   "shot": 7,
+   "frames": [
+    800,
+    800
+   ],
+   "detail": "gap 0.000 m seen from 10 m (needs >= 0.000 m), 0.05 m2 at [597,1.14,6.09] Buffer#ffffff+tex vs Buffer#7a4a2a",
+   "n": 1
+  },
+  {
+   "sev": "WARN",
+   "type": "coplanar",
+   "shot": 9,
+   "frames": [
+    1050,
+    1050
+   ],
+   "detail": "gap 0.000 m seen from 7 m (needs >= 0.000 m), 0.04 m2 at [597,1.14,6.09] Buffer#ffffff+tex vs Buffer#7a4a2a",
+   "n": 1
+  },
+  {
+   "sev": "WARN",
+   "type": "coplanar",
+   "shot": 14,
+   "frames": [
+    1690,
+    1690
+   ],
+   "detail": "gap 0.000 m seen from 11 m (needs >= 0.000 m), 0.08 m2 at [597,1.14,6.09] Buffer#ffffff+tex vs Buffer#7a4a2a",
+   "n": 1
+  },
+  {
+   "sev": "WARN",
+   "type": "coplanar",
+   "shot": 15,
+   "frames": [
+    1775,
+    1775
+   ],
+   "detail": "gap 0.000 m seen from 10 m (needs >= 0.000 m), 0.08 m2 at [597,1.14,6.09] Buffer#ffffff+tex vs Buffer#7a4a2a",
+   "n": 1
+  },
+  {
+   "sev": "WARN",
+   "type": "coplanar",
+   "shot": 16,
+   "frames": [
+    1915,
+    1915
+   ],
+   "detail": "gap 0.000 m seen from 10 m (needs >= 0.000 m), 0.08 m2 at [597,1.14,6.09] Buffer#ffffff+tex vs Buffer#7a4a2a",
+   "n": 1
+  },
+  {
+   "sev": "WARN",
+   "type": "face-at-edge",
+   "shot": 8,
+   "frames": [
+    1014,
+    1039
+   ],
+   "detail": "card 720x1200|pg|{\"jacket\":true,\"c\":0,\"eye\":\"angry\",\"pose\":\"up\"} head cut by the right edge",
+   "n": 2
+  },
+  {
+   "sev": "WARN",
+   "type": "face-at-edge",
+   "shot": 10,
+   "frames": [
+    1276,
+    1319
+   ],
+   "detail": "card 240x400|F|sci3|{\"blink\":0,\"mode\":\"sit\",\"expr\":\"stern\",\"light\":-0.7833333333333333,\"seed\":6} head cut by the left edge",
+   "n": 2
+  },
+  {
+   "sev": "WARN",
+   "type": "face-at-edge",
+   "shot": 11,
+   "frames": [
+    1325,
+    1365
+   ],
+   "detail": "card 480x800|F|sci2|{\"blink\":0,\"mode\":\"sit\",\"expr\":\"neutral\",\"tilt\":0,\"light\":-0.7833333333333333,\"seed\":1} head cut by the left edge",
+   "n": 2
+  },
+  {
+   "sev": "WARN",
+   "type": "face-at-edge",
+   "shot": 11,
+   "frames": [
+    1378,
+    1401
+   ],
+   "detail": "card 480x800|F|sci3|{\"blink\":0,\"mode\":\"sit\",\"expr\":\"smile_closed\",\"tilt\":0,\"light\":-0.7833333333333333,\"seed\":6} head cut by the left edge",
+   "n": 1
+  },
+  {
+   "sev": "WARN",
+   "type": "same-plane-overlap",
+   "shot": 1,
+   "frames": [
+    0,
+    0
+   ],
+   "detail": "gap 0.000 m seen from 81 m (needs >= 0.015 m), 4.29 m2 at [307.85,2.2,301.24] Buffer#7a8490 vs Buffer#7a8490",
+   "n": 1
+  },
+  {
+   "sev": "WARN",
+   "type": "same-plane-overlap",
+   "shot": 3,
+   "frames": [
+    160,
+    160
+   ],
+   "detail": "gap 0.000 m seen from 86 m (needs >= 0.018 m), 4.29 m2 at [310.07,2.2,301.24] Buffer#7a8490 vs Buffer#7a8490",
+   "n": 1
+  },
+  {
+   "sev": "WARN",
+   "type": "same-plane-overlap",
+   "shot": 3,
+   "frames": [
+    160,
+    160
+   ],
+   "detail": "gap 0.000 m seen from 84 m (needs >= 0.017 m), 4.29 m2 at [310.07,2.2,298.76] Buffer#7a8490 vs Buffer#7a8490",
+   "n": 1
+  }
+ ],
+ "verdict": "PASS"
+}
