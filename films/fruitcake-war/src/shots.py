@@ -368,7 +368,7 @@ def s31(s,t,u):
 @shot(59.08,61.5)
 def s32(s,t,u):
     for l in s.S['lamps']:town.lampset(l,0)
-    e=B['said'][1];k=smooth((t-T('said',12))/.3);G=s.G;G.sc=2.75;tw=.05*math.sin(t*5);G.pose(t,3.0,9.2,-.3,pi,lean=.50,drop=.38,head=(.05*math.sin(t*1.1)-.06,-.10-.10*smooth((t-e)/.3),.07),ex='shy',ex2='ashamed',k=(u-.9)/.6,talk=env(t) if t<e+.1 else None,look=(lerp(.35,-.05,smooth((u-.25)/.2)) if t<e else .45,-.35-.25*(t>e)),hl=(-.20+tw,.80,-.28),hr=(.20+tw,.80,-.31),curl=(.75,.75));s.S['hero'].hide_render=True
+    e=B['said'][1];k=smooth((t-T('said',12))/.3);G=s.G;G.sc=2.75;tw=.05*math.sin(t*5);G.pose(t,3.0,9.2,-.3,pi,lean=.50,drop=.38,head=(.05*math.sin(t*1.1)-.06,-.10-.10*smooth((t-e)/.3),.07),ex='shy',ex2='ashamed',k=(u-.9)/.6,talk=min(1,1.9*env(t)) if t<e+.1 else None,look=(lerp(.35,-.05,smooth((u-.25)/.2)) if t<e else .45,-.35-.25*(t>e)),hl=(-.20+tw,.80,-.28),hr=(.20+tw,.80,-.31),curl=(.75,.75));s.S['hero'].hide_render=True
     c,f,r=facecam(s,t,lerp(6.0,5.3,u/2.4),-.9,-.75,35,.34,hand=.5);s.night(2.6,1.3,(-12,-6,20));s.li('K',c+f*5+r*3.2+V((0,0,1.4)),c,600,(1,.72,.45),1.2);s.li('F',c+f*4-r*4-V((0,0,1)),c,160,COLD,2);s.li('R',c-f*4-r*2.5+V((0,0,3.5)),c,1100,COLD,1.5);s.mist([(-1,15,3),(7,16,5)],.25,7);s.flakes(700,fall=.45,wind=(0,0))
     bp=c+f*1.5-V((0,0,.35));w=u%1.3
     for i in range(3):s.puff(bp+f*(.5*w+.1*i)+V((0,0,-.1+.2*w)),.35+.6*w,.08*max(0,1-w/1.2)*min(1,w*6),(.36,.45,.66),i*3,i)
