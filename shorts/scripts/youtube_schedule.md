@@ -102,3 +102,5 @@ Taken off Buffer; saved as vidIQ drafts, all public, 10 pm Philippine time. NOT 
 | Painless Parker (user: "fill the jan 7 10 pm spot too") | Jan 7, 10 pm | Jan 5 | 527ded9f-8788-4853-bdad-3a741ed4c87c |
 | Paul Boyton | Jan 7, 11 pm | Jan 3 | 169c3411-344b-4d15-8df1-61a469192bdb |
 This replaces the Garrett upload day above: Garrett goes up Jan 3, not Jan 2.
+- UPLOADED Jan 2 (private until their time): Bat bomb Mc42f6jrDnM (Jan 2, 10 pm), Runaway bus v759iedlPac (Jan 4, 11 pm), Mechanical Turk En85xOKurY0 (Jan 5, 11 pm).
+  YouTube limited requests for about 30 minutes; vidIQ retried by itself (7 tries): wait, never publish twice. draft_get shows scheduledFor null soon after a time was set: set it again right before publishing.
