@@ -307,6 +307,7 @@ def s25(s,t,u):
 @shot(48.3,50.02)
 def s26(s,t,u):
     for l in s.S['lamps']:town.lampset(l,0)
+    s.S['hero'].hide_render=True  # he already took the present
     G=s.G;G.sc=2.75;G.pose(t,1.3,12.6,-.4,pi,lean=.08,head=(.12*math.sin(t*1.5),0,0),ex='neutral',crumbs=False);
     for o in G.root.children_recursive:
         if o.name.split('.')[0] not in('beard','mous'):o.hide_render=True

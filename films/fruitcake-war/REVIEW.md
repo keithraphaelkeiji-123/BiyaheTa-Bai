@@ -20,3 +20,6 @@ Pass: 3, 6, 8, 9, 14, 18a, 19, 20, 22, 31, 35, 36. Still wrong: 4 shadow -> rest
 Kevin from behind looks like a bearded face -> he and the neighbour now run towards us. 34 cake hidden behind Grandma.
 ## Moving preview (all 1714 frames, small)
 Scan for jumps and frozen frames: only planned ones (lamps dying, scream, cannon flash, black at the start). Fixed: battle glow on Cindy's door too harsh, narrator cropped in 17 and 35b.
+
+## HD check (during render)
+- s26 (Cindy sees the beard): the pink present was still on the snow although the hand took it in s24. Hidden; frames 1160-1200 re-rendered.
