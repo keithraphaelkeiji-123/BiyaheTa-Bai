@@ -10,6 +10,7 @@
 | sfx | the captain comes with a lamp | 4.87 s |
 | sfx | found | 5.27 s |
 | sfx | the rubber suit squeaks | 6.40-7.80 s |
+| sfx | up on the rail | 9.00 s |
 | sfx | wide open sea | 9.97-12.10 s |
 | sfx | he stamps his foot | 13.13 s |
 | sfx | no | 12.77 s |
