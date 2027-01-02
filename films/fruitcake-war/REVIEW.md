@@ -10,3 +10,11 @@ All: too much sky, characters small; near flakes are hexagons; snow browner than
 10 lid hides grandma's face. 11 cake hides the deadpan face. 13 empty road, needs people in front. 15 prints hard to see. 17 cannon hidden by the wall.
 18a hands look like loose cubes. 23/24 arm comes from the wrong side, fingers not visible. 28 army small. 31 and 34 faces blocked. 35b cannon hidden.
 Back of heads (kid, Kevin) show bare skin.
+## Shots, round 2 (start / middle / end of each)
+3 plume still odd, make it a real trail down the slope. 4 shadow has no shape on the houses. 6 the missing door is hidden behind Kevin. 8, 19 powder is a flat white ball.
+9, 20 legs stand in the gap block. 14, 22 kid stands on nothing. 15 ground too dark, prints weak. 17 smoke hides the army. 18a loose cubes (his arms). Cloud has purple and white blobs.
+23, 24 hand flat instead of reaching down, present floats under it, crates in the way. 30, 32 breath sits on his nose. 31, 34 cannon and arm block Cindy and Grandma. 35 cake in front of Grandma's face. 35b wall blocks the cannon.
+Shadows on snow look brown (lamp light too orange).
+## Shots, round 3
+Pass: 3, 6, 8, 9, 14, 18a, 19, 20, 22, 31, 35, 36. Still wrong: 4 shadow -> restage from above, long shadow over the snow. 15 dark. 17, 35b smoke. 23, 24, 33 wrist bends up instead of down;
+Kevin from behind looks like a bearded face -> he and the neighbour now run towards us. 34 cake hidden behind Grandma.

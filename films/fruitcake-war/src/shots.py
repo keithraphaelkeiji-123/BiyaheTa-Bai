@@ -1,6 +1,6 @@
 from stage import *
 from chars import walk
-K1=(1,.66,.36);COLD=(.45,.62,1);FIRE=(1,.45,.14)
+K1=(1,.74,.50);COLD=(.45,.62,1);FIRE=(1,.45,.14)
 SH=[]
 def shot(a,b):
     def d(f):SH.append((a,b,f));return f
@@ -34,7 +34,7 @@ def cannonfire(s,t,t0,strong=1,to=(0,13,4)):
     fl=math.exp(-u*9) if u>=0 else 0;mz=V((0,4.55-.62*k,1.15))
     if 0<=u<2.4:
         for i in range(16):
-            r=np.random.default_rng(i+50);d=V((r.normal(0,.35),1,r.normal(.15,.3)));e=(1-math.exp(-u*5))*2.6*r.uniform(.2,1)*strong;cc=[.34+1.9*fl*(i<9),.36+.85*fl*(i<9),.44+.2*fl];s.puff(mz+d*e+V((0,0,.5*u)),(.35+1.5*min(1,u*3))*r.uniform(.7,1.3),max(0,1-u/2.4)*.75,cc,i*2.1,i)
+            r=np.random.default_rng(i+50);d=V((r.normal(0,.35),1,r.normal(.15,.3)));e=(1-math.exp(-u*5))*2.6*r.uniform(.2,1)*strong;cc=[.34+1.9*fl*(i<9),.36+.85*fl*(i<9),.44+.2*fl];s.puff(mz+d*e+V((.3*u,0,1.5*u)),(.35+1.7*min(1,u*2.6))*r.uniform(.7,1.3),max(0,1-u/1.25)**1.3*.50,cc,i*2.1,i)
         if fl>.05:
             for i in range(5):s.puff(mz+V((0,.35*i+.1,0)),.9+.35*(3-abs(i-2)),fl,(5,2.3,.55),i,u*9+i)
     s.li('P',mz+V((0,.5,.3)),(0,0,0),1500*fl*strong,(1,.55,.2),.3);return fl
@@ -42,7 +42,7 @@ MIST=[(x,y,.7) for x,y in((-6,14),(4,18),(-2,24),(6,30),(-5,36),(0,44),(-9,7),(9
 # 1 ---- out of the barrel
 @shot(0,1.98)
 def s01(s,t,u):
-    k=smooth(min(1,u/1.05));y=lerp(3.62,7.05,k)+.18*max(0,u-1.0);s.camera((lerp(0,.62,k),y,lerp(1.02,1.42,k)),(lerp(0,.66,k),lerp(2.5,3.0,k),lerp(1.0,1.33,k)),lerp(24,35,k),hand=k)
+    k=smooth(min(1,u/1.05));y=lerp(3.62,7.05,k)+.18*max(0,u-1.0);s.camera((lerp(0,.62,k),y,lerp(1.02,1.42,k)),(lerp(0,.66,k),lerp(2.5,3.0,k),lerp(1.0,1.42,k)),lerp(24,42,k),hand=k)
     C=s.C;C['kid'].pose(t,1.18,4.0,None,.10,lean=.05,hl=(-.80,.28,-.02+.05*math.sin(t*9)*(u>1.1)),hr=(.48,.05,-.52),ex='stern',ex2='proud',k=(u-.5)/.5,talk=env(t),head=(-.08,.04,.05),look=(.0,0));s.breath('kid')
     w=walk(t,1.1);C['dad'].pose(t,-2.9+1.1*u*.8,.4,None,-pi/2,ex='stern',hl=(-.35,.62,-.12),hr=(.35,.62,-.12),**w);s.use('block',(-2.9+.88*u+.75,.4,1.75),(0,0,pi/2),.85)
     C['mom'].pose(t,-1.5,2.2,None,-.5,lean=.25,hl=(-.3,.7,-.3+.1*math.sin(t*6)),hr=(.3,.7,-.3-.1*math.sin(t*6)),ex='stern');C['v2'].pose(t,3.4,.2,None,.3+.2*math.sin(t),lean=.35,hl=(-.25,.6,-.6),hr=(.25,.6,-.5+.15*math.sin(t*7)),ex='stern');C['gran'].pose(t,2.6,-6.1,None,0,hr=(.2,.6,-.3),ex='stern')
@@ -57,7 +57,7 @@ def s02(s,t,u):
     C['v3'].pose(t,5.9,4.1,None,.1,lean=.3,hr=(.35,.7,.35-.7*abs(math.sin(t*4.5))),hl=(-.3,.7,-.3),ex='stern');C['kevin'].pose(t,-2.2+1.0*u,-1.2+.2*u,None,-pi/2+.2,ex='scared',hl=(-.3,.55,-.15),hr=(.3,.55,-.15),**walk(t,1.5,.3));
     for i in range(4):s.use('ball',(-2.2+1.0*u+.55+.13*(i%2),-1.2+.2*u+.13*(i//2)-.07,1.75+.06*i))
     C['gran'].pose(t,2.6,-6.3,None,0,lean=.15,hl=(-.25,.6,-.35+.08*math.sin(t*8)),hr=(.25,.6,-.35-.08*math.sin(t*8)),ex='stern')
-    s.S['sun'].data.energy=3.6;s.li('K',(7,-2,7),(0,3,1),420,K1,3);s.smoke();s.mist(MIST);s.flakes(1500,(15,18,13))
+    s.S['sun'].data.energy=3.6;s.li('K',(7,-2,7),(0,3,1),130,(1,.84,.66),3);s.smoke();s.mist(MIST);s.flakes(1500,(15,18,13))
 # 3 ---- something huge comes down the mountain
 @shot(3.85,6.5)
 def s03(s,t,u):
@@ -67,22 +67,28 @@ def s03(s,t,u):
         d=head-i
         if d>0:a=.42*math.exp(-d*.10)*math.sin(d*1.3+u*16);o.rotation_euler=(a,a*.7,r.z);o.scale=(c.x*1.25,)*3
         else:o.scale=(c.x*1.25,)*3
-        if 0<d<26:s.puff(l+V((math.sin(i*1.7)*3,-2,1.5+.12*d)),3.2+.35*d,.34*(1-d/26),(.38,.48,.76),i*3.1,i)
-        if 0<d<9:s.puff(l+V((math.sin(i)*2,-2,3+.5*d)),3.5+.8*d,.5*(1-d/9),(.42,.52,.80),i*1.7,i);s.puff(l+V((-math.sin(i)*3,-3,1)),3+.6*d,.45*(1-d/9),(.36,.46,.74),i*2.7,i)
+    X_,Y_,Z_=s.S['MH']
+    def pth(q):
+        y=lerp(132,63,q);x=-3+9*math.sin(q*5.2)*(1-q*.6);j_=int((y-58)/172*149);i_=int((x+150)/300*149);return V((x,y,float(Z_[j_,i_])))
+    for i in range(46):
+        q=i/45*1.0;age=(f*1.02-q)*2.4
+        if age>0:
+            p=pth(q)
+            for m in range(2):s.puff(p+V((math.sin(i*2.3+m)*1.4,-3,.8+1.6*min(1,age*1.5)+m*.9)),(2.2+2.6*min(1,age*1.3))*(1.1-.35*(y_:=q)),.62*max(0,1-age/2.3)*min(1,age*9),[c*(.8+.3*m) for c in (.46,.56,.84)],i*1.9+m*4,i+m)
+    C=s.C;C['kid'].pose(t,.75,9.9,None,.05,ex='stern',lean=-.05,head=(-.05,.18,0),hl=(-.3,.5,-.3),hr=(.3,.5,-.3));C['mom'].pose(t,-.95,9.9,None,0,ex='stern',lean=-.03,head=(.05,.12,0));s.breath('kid',1.6,a=.4);s.li('K',(3,7,3.2),(0,10,1.6),60,K1,1)
     s.smoke((8,9,10,11,12,13),.3);s.mist(MIST,.12);s.flakes(1300,(13,16,10))
 # 4 ---- and takes everything: only his shadow
 @shot(6.5,8.88)
 def s04(s,t,u):
-    S=s.S;s.night(.5,.75);G=s.G;G.sc=1.55;x=lerp(5.2,-2.6,smooth(u/2.4));st=walk(t,.75,.34,.14);G.pose(t,x,-3.4,.1,pi*.5,lean=.22,hl=(-.95,.75,.35+.12*math.sin(t*3)),hr=(.9,.95,.5+.15*math.sin(t*3+1)),curl=(.25,.2),**st)
+    S=s.S;s.night(.0,.55);G=s.G;G.sc=1.62;q=u/2.38;x=lerp(4.3,-2.3,q);st=walk(t,.62,.34,.14);G.pose(t,x,lerp(4.6,3.2,q),0,pi,lean=.10,hl=(-1.05,.35,.55+.12*math.sin(t*3)),hr=(1.05,.35,.50+.15*math.sin(t*3+1)),curl=(.35,.3),**st)
     for o in G.root.children_recursive:o.visible_camera=False
-    for k in(0,1,2,3):town.lampset(S['lamps'][k],0)
-    for o in S['houses'][0]['root'].children:pass
-    s.li('P',(1.2,27,6.6),(0,0,0),95000,(.62,.76,1),.10);s.camera((1.4,lerp(.9,.2,u/2.4),1.75),(-.8,-12,lerp(2.9,3.2,u/2.4)),30,shake=.25*max(0,math.sin(t*9.4))**6)
-    for o in S['fort'],:o.hide_render=True
-    for o in S['cannon']['root'].children_recursive:o.hide_render=True
-    C=s.C;C['kevin'].pose(t,-2.3,-6.2,None,.2,lean=-.12,ex='scared',hl=(-.2,.45,-.02),hr=(.2,.45,-.02),head=(0,.18,0),drop=.08);s.C['v2'].pose(t,1.2,-6.9,None,-.1,ex='shock',hl=(-.5,.4,-.1),hr=(.5,.4,-.1),head=(0,.22,0))
-    for i in range(6):s.puff((-4+i*1.6,-11,6.6),1.2,.25*max(0,math.sin(t*9.4)),(.3,.38,.6),i,i)
-    s.flakes(1200)
+    for k in range(6):town.lampset(S['lamps'][k],0)
+    s.li('P',(1.0,40,29.5),(0,0,0),220000,(.55,.70,1),.12);th=abs(math.sin(t*3.9))**10;s.camera((.8,lerp(-10.4,-9.8,q),lerp(9.0,8.5,q)),(-.3,-.9,.2),31,shake=.5*th)
+    S['treelight'].data.energy=70;C=s.C;C['kevin'].pose(t,4.3,-1.6,None,.35,lean=-.15,ex='scared',hl=(-.2,.5,.1),hr=(.2,.5,.1),head=(0,.22,0),drop=.10+.03*th);C['v2'].pose(t,5.1,-2.5,None,.45,ex='shock',hl=(-.5,.4,.1),hr=(.5,.4,.1),head=(0,.25,0),drop=.05*th);C['gran'].pose(t,-5.6,-4.6,None,-.3,ex='stern',hl=(-.4,.3,-.5),hr=(.4,.3,-.5),head=(0,.2,0))
+    for h in(7,8,9):
+        H_=town.HOUSES[h]
+        for i in range(5):s.puff((H_[0]*.72,H_[1]+(i-2)*1.2,4.0-1.2*((t*1.2)%1)),.9,.35*th,(.3,.38,.6),i+h,i)
+    s.smoke((0,1,3),.25);s.flakes(1200,(13,16,12))
 # 5 ---- last year, the morning after
 @shot(8.88,11.05)
 def s05(s,t,u):
@@ -97,8 +103,8 @@ def s05(s,t,u):
 # 6 ---- Kevin's front door
 @shot(11.05,12.66)
 def s06(s,t,u):
-    s.dawn();x=-7.35;tw=.9*math.sin(min(max(0,u-.55)*9,2*pi));s.camera((lerp(-3.9,-4.2,u/1.6),2.15,1.62),(-8,1.5,1.62),40)
-    K=s.C['kevin'];K.pose(t,x,1.5,.17,-pi/2,ex='deadpan',hr=(.34,.62,-.22),hl=(-.40,.08,-.72),look=(.0,-.05),idle=.5,blink=u<.6,eo=.62 if u>1.0 else .55,head=(0,0,.0),hrot=(0,.0));p=K.root.matrix_world@K.p['haR'].matrix_basis@V((0,.05,-.24));s.use('knob',p+V((.07,0,0)),(0,tw*0+.0,-pi/2),1.0).rotation_euler=Euler((0,tw,-pi/2))
+    s.dawn();x=-7.35;tw=.9*math.sin(min(max(0,u-.55)*9,2*pi));s.camera((lerp(-3.9,-4.2,u/1.6),1.75,1.62),(-8,1.68,1.62),40)
+    K=s.C['kevin'];K.pose(t,x,2.12,.17,-pi/2+.08,ex='deadpan',hr=(.34,.62,-.22),hl=(-.40,.08,-.72),look=(.0,-.05),idle=.5,blink=u<.6,eo=.62 if u>1.0 else .55,head=(0,0,.0),hrot=(0,.0));p=K.root.matrix_world@K.p['haR'].matrix_basis@V((0,.05,-.24));s.use('knob',p+V((.07,0,0)),(0,tw*0+.0,-pi/2),1.0).rotation_euler=Euler((0,tw,-pi/2))
     for i in range(7):w=(t*1.6+i*.37)%2.4;s.puff((-5+(-3.2)*w/2.4*1.2,1.0+.25*i,.7+.3*(i%3)),.8+.4*w,.15*math.sin(pi*w/2.4),(.72,.76,.88),i,w)
     s.breath('kevin',1.9,(.75,.74,.8),.4,.16);s.li('K',(-4.6,4.4,3),(-7.4,1.5,1.7),85,(1,.74,.52),1.2);s.li('F',(-4.5,-1,2),(-7.4,1.5,1.6),25,(.6,.7,1),2);s.flakes(900,wind=(-2.2,.2))
 # 7 ---- nobody sleeps
@@ -117,7 +123,7 @@ def s08(s,t,u):
     s.use('block',(x,by,bz+sq),(.25*(1-d)*k,0,.03),1.0);pat=abs(math.sin((u-hit-.12)*13)) if u>hit+.12 else 0
     wl,wr=((x-.48,by-.1,bz+.02),(x+.48,by-.1,bz+.02)) if u<hit+.1 else ((x-.3,by-.05,bz+.28+.16*pat),(x+.3,by-.05,bz+.28+.16*(1-pat)))
     s.C['dad'].pose(t,x,y-.42,.32,0,lean=-.12*k*(1-d)+.28*d,drop=.14*d*math.exp(-max(0,u-hit)*3)+.02,ex='grit',ex2='proud',k=(u-hit)/.3,wl=wl,wr=wr,head=(0,-.1*d,0),fl=(0,.15,0),fr=(0,-.15,0),idle=.5);s.C['v1'].pose(t,-5.3,wallz(-5.3)-.2,None,-.3,lean=.2,hl=(-.3,.7,-.2+.15*math.sin(t*9)),hr=(.3,.7,-.2-.15*math.sin(t*9)),ex='stern')
-    s.burst((x,by+.35,1.5),14.55+hit,12,2.0,.7,(.5,.6,.85),3,10,cs=.5,dirv=(0,1.2,0));s.breath('dad',.9);s.camera((-4.1,8.2,2.55),(x+.03,5.3,2.22),40,shake=.5*math.exp(-max(0,u-hit)*8)*wd);s.li('K',(-.6,8.2,3.2),(x,5.3,2),150,K1,1);s.li('F',(-6.5,8,2.4),(x,5.3,2),60,COLD,2);s.li('R',(-4,2.4,4),(x,5,2),110,(1,.55,.28),1);s.smoke((4,7,3));s.flakes(1000)
+    s.burst((x,by+.35,1.5),14.55+hit,10,2.0,.42,(.5,.6,.85),3,12,cs=.5,dirv=(0,1.2,0));s.breath('dad',.9);s.camera((-4.1,8.2,2.55),(x+.03,5.3,2.22),40,shake=.5*math.exp(-max(0,u-hit)*8)*wd);s.li('K',(-.6,8.2,3.2),(x,5.3,2),150,K1,1);s.li('F',(-6.5,8,2.4),(x,5.3,2),60,COLD,2);s.li('R',(-4,2.4,4),(x,5,2),110,(1,.55,.28),1);s.smoke((4,7,3));s.flakes(1000)
 # 9 ---- mom loads
 @shot(16.02,17.62)
 def s09(s,t,u):
@@ -172,7 +178,7 @@ def s14(s,t,u):
     lk=lerp(.0,.1,u/3);C['kid'].pose(t,.45,5.15,.38,0,ex='stern',ex2='scared',k=fear,look=(lk,.25),hl=(-.25,.5,-.28),hr=(.25,.5,-.28),drop=.05*jolt+.06*fear,head=(-.03,.05,0),mo=.0 if fear<.5 else .14)
     C['kevin'].pose(t,-.72,4.75,None,-.08,ex='scared',ex2='shock',k=fear,look=(.1,.1),hl=(-.12,.46,-.02),hr=(.14,.46,-.02),drop=.07*jolt+.05*fear,side=.05*math.sin(t*27)*.3*fear,head=(.02*math.sin(t*30)*fear,.05,0))
     C['dad'].pose(t,1.55,4.6,None,.1,ex='stern',ex2='puzzled',k=fear*.6,look=(-.05,.15),drop=.03*jolt,hl=(-.3,.5,-.3),hr=(.3,.5,-.3));C['gran'].pose(t,-1.85,4.35,.25,-.2,ex='stern',look=(.1,.1),drop=.03*jolt)
-    if fear>.5:C['kid'].breath=0
+    s.use('block',(.45,5.15,.22),(0,0,.05),1.0)
     s.breath('kid',1.25,off=.2,a=.5);s.breath('kevin',.95,off=.4,a=.5);s.breath('dad',1.6,a=.4);s.night(1.2+.5*(1-lv),1.3);s.S['treelight'].data.energy=20
     s.camera((.42,lerp(8.5,7.5,u/3.2),2.05),(.3,5,1.9),43,dof=(.4,5.1,1.8),hand=.7);s.li('K',(2.6,9.0,4.2),(.2,5,1.7),270*lv,K1,.5);s.li('F',(-3.4,8.6,2.6),(0,5,1.7),42,COLD,2.5);s.li('R',(-.4,2,4),(.2,5,2),70*lv+18,(1,.55,.28) if lv>.1 else COLD,1);s.smoke((4,5,7),.25);s.flakes(900,wind=(-.3,-.5),fall=.8)
     for l in s.S['winl']:l.data.energy=19*(.35+.65*lv)
@@ -180,13 +186,13 @@ def s14(s,t,u):
 @shot(28.84,30.52)
 def s15(s,t,u):
     for l in s.S['lamps']:town.lampset(l,0)
-    st=[.10+.40*i for i in range(5)];ks=[1 if i<4 else smooth((u-st[i-4])/.10) if i<9 else 0 for i in range(9)];s.prints_(ks);jolt=0;s.night(1.6,1.0,(-30,16,8),.014)
+    st=[.08+.31*i for i in range(5)];ks=[1 if i<4 else smooth((u-st[i-4])/.10) if i<9 else 0 for i in range(9)];s.prints_(ks);jolt=0;s.night(3.4,1.35,(-26,10,16),.012)
     for i in range(4):
         q=u-st[i]
         if q>0:jolt+=math.exp(-q*8)
-        x,y=GPX(i+4);s.burst((x,y,.05),28.84+st[i]+.02,11,2.6,1.0,(.40,.50,.78),i,12,.7,.9,cs=.7)
-    for i in range(16):s.puff((math.sin(i*2.7)*4.5,lerp(31,24,u/1.7)+(i%4)*1.5,1+(i%6)*1.1),5,.62,(.17,.23,.40),i+t*.1,i+t*.2)
-    s.camera((.25,8.9,2.15),(-.05,16.2,.15),30,shake=.9*jolt*.5);s.li('R',(-6.5,19,2.6),(0,15,0),1100,COLD,.8);s.li('K',(5,24,3),(0,16,0),300,(.6,.75,1),1);s.flakes(1500,wind=(-1,-2.5))
+        x,y=GPX(i+4);s.burst((x,y,.05),28.84+st[i]+.02,12,2.6,.62,(.44,.54,.82),i,9,.9,.9,cs=.4)
+    for i in range(16):s.puff((((i%8)-3.5)*1.5+math.sin(t*.6+i)*.5,lerp(31,24,u/1.7)+(i%4)*1.5,1+(i%5)*1.25),4.6,.55,(.17,.23,.40),i+t*.1,i+t*.2)
+    s.camera((.25,8.4,2.5),(-.02,15.6,.1),31,shake=.9*jolt*.5);s.li('R',(-5.5,13,1.7),(1,14.5,0),700,COLD,.5);s.li('K',(5,22,3),(0,16,0),700,(.6,.75,1),1);s.flakes(1500,wind=(-1,-2.5))
 def GPX(i):return town.GP[i]
 # 16 --- FIRE!
 @shot(30.52,31.98)
@@ -199,13 +205,16 @@ def s16(s,t,u):
 @shot(31.98,33.42)
 def s17(s,t,u):
     for l in s.S['lamps']:town.lampset(l,0)
-    src=army(s,t,'throw',skip=('gran',));volley(s,src,(.5,12.5,3.5));s.prints_([1]*9);f=cannonfire(s,t,32.3,1.2);s.cloud(CL,.95,flash=f*.6);s.night(2.4,1.25);s.camera((1.5,lerp(9.3,9.0,u),1.75),(-.35,4.0,1.75),30,shake=.9*f+.1);s.li('K',(3.5,9,3.5),(0,4,1.5),150,(1,.6,.32),1);s.li('F',(-6,9,3),(0,4,1.5),110,COLD,2);s.li('R',(0,0,4.5),(0,4,1.5),160,(1,.5,.22),1.2);s.smoke((4,5,7),.25);s.flakes(1200,wind=(-1.2,-3))
+    src=army(s,t,'throw',skip=('gran',));volley(s,src,(.5,12.5,3.5));s.prints_([1]*9);f=cannonfire(s,t,32.3,1.2);s.cloud(CL,.95,flash=f*.6);s.night(2.4,1.25);s.camera((1.15,lerp(9.2,8.9,u),2.15),(-.45,4.0,1.72),35,shake=.9*f+.1);s.li('K',(3.5,9,3.5),(0,4,1.5),150,(1,.6,.32),1);s.li('F',(-6,9,3),(0,4,1.5),110,COLD,2);s.li('R',(0,0,4.5),(0,4,1.5),160,(1,.5,.22),1.2);s.smoke((4,5,7),.25);s.flakes(1200,wind=(-1.2,-3))
 # 18a -- snowballs
 @shot(33.42,34.42)
 def s18a(s,t,u):
     for l in s.S['lamps']:town.lampset(l,0)
     src=army(s,t,'throw',skip=('gran',));volley(s,src+[(x,y,z,p+.5) for x,y,z,p in src[:3]],(.3,12.2,3.6));G=s.G;G.sc=2.75;G.pose(t,.6,14.4,-.3,pi,lean=.1,hl=(-.75,.55,-.45+.1*math.sin(t*3)),hr=(.8,.75,.25+.2*math.sin(t*3+2)),ex='fear')
-    hideface(s);s.prints_([1]*9);s.cloud(CL,1.0,rad=4.6,h=8.2,flash=.25*max(0,math.sin(t*11)));s.night(2.6,1.25);s.camera((1.9,lerp(.6,1.0,u),2.55),(-.1,12,3.3),32,shake=.15);s.li('R',(-4,17.5,9),(.5,13,4),1500,COLD,3);s.li('K',(4,0,4),(0,4.5,1.5),170,(1,.55,.28),1.5);s.flakes(1300,wind=(-1.4,-3.2))
+    hideface(s)
+    for k_ in('uaL','uaR','laL','laR','haL','haR'):
+        for o in G.p[k_].children_recursive:o.hide_render=True
+    s.prints_([1]*9);s.cloud(CL,1.0,rad=4.6,h=8.2,flash=.25*max(0,math.sin(t*11)));s.night(2.6,1.25);s.camera((1.9,lerp(.6,1.0,u),2.55),(-.1,12,3.3),32,shake=.15);s.li('R',(-4,17.5,9),(.5,13,4),1500,COLD,3);s.li('K',(4,0,4),(0,4.5,1.5),170,(1,.55,.28),1.5);s.flakes(1300,wind=(-1.4,-3.2))
 def hideface(s):
     """storm in front of his head: only antlers and bulk can be seen"""
     m=s.G.root.matrix_basis@s.G.p['head'].matrix_basis
@@ -229,7 +238,7 @@ def s19(s,t,u):
     rec=max(0,u-hit);G.pose(t,.5,14.0,-.2,pi,lean=.12-.25*math.exp(-rec*5)*min(1,rec*14),hr=(.42,1.02,-.28),hl=(-1.0,.7,.3),hrot=((0,0,0),(1.9,0,0)),curl=(.3,.05),ex='fear');hideface(s)
     if u<hit:s.use('sman',p,(-1.15-.35*math.sin(u*6),.25*math.sin(u*5),u*2.2),1.05)
     for i in range(10):q=k-i*.03;s.puff((.1+.08*math.sin(i*4),lerp(5.2,11.35,q),1.4+3.2*q+1.5*q*(1-q)+.5),.4+.12*i,.5*(1-i/10)*(q>0)*(1 if u<hit else math.exp(-rec*5)),(.55,.66,.92),i,i)
-    hp=(.1,11.5,4.95);s.burst(hp,35.06+hit,34,6.5,2.0,(.55,.66,.95),9,46,1.0,1.3,cs=1.7,dirv=(0,-2.5,.5));fl=math.exp(-rec*10)*(u>hit)
+    hp=(.1,11.5,4.95);s.burst(hp,35.06+hit,44,6.5,1.05,(.55,.66,.95),9,52,1.0,1.3,cs=1.5,dirv=(0,-2.5,.5));fl=math.exp(-rec*10)*(u>hit)
     s.cloud((.5,14.6,0),.9,rad=4.4,h=8.4,flash=fl*.5);s.prints_([1]*9);s.night(2.6,1.3);s.camera((lerp(3.5,2.7,k),lerp(3.6,6.0,k),lerp(2.2,2.5,k)),V((.1,lerp(6.6,12.2,smooth(k)),lerp(2.6,4.6,smooth(k)))),lerp(30,33,k),shake=1.1*fl+.08,roll=.06*math.sin(u*3));s.li('K',(5,5,4),(.1,10,4),520,(1,.6,.32),1.3);s.li('R',(-4,17,9),(.3,12,4),1700,COLD,2.5);s.li('F',(-5,6,5),(0,11,4),240,COLD,3);s.flakes(1300,wind=(-1,-3),slow=.6)
 # 20 --- grandma loads the fruitcakes
 @shot(36.24,39.0)
@@ -258,18 +267,18 @@ def s21(s,t,u):
 @shot(40.28,41.86)
 def s22(s,t,u):
     for l in s.S['lamps']:town.lampset(l,0)
-    k=smooth((u-.35)/.3);s.C['kid'].pose(t,.55,5.05,.40,0,ex='curious',ex2='puzzled',k=k,hl=(-.42,.48,-.25),hr=(lerp(.35,.33,k),lerp(.5,.18,k),lerp(-.25,.68,k)),look=(lerp(-.2,.15,k),.18),head=(-.05+.06*k,.05,.20*k));s.C['dad'].pose(t,-.75,4.55,None,-.05,ex='puzzled',hl=(-.3,.5,-.3),hr=(.3,.5,-.3),look=(lerp(0,.55,smooth((u-.9)/.2)),lerp(.1,-.3,smooth((u-.9)/.2))),head=(-.25*smooth((u-.9)/.25),0,0));s.C['gran'].pose(t,1.85,4.2,.35,.15,ex='stern',look=(-.1,.1))
-    s.breath('kid',1.4,a=.45);s.breath('dad',1.7,off=.5,a=.4);s.night(1.9,1.25);s.camera((.5,lerp(8.3,7.9,u/1.6),2.05),(.35,5,1.9),42,dof=(.5,5.2,1.9));s.li('K',(2.8,8.2,3.3),(.4,5,1.8),125,K1,.9);s.li('F',(-3,8,2.5),(.2,5,1.8),70,COLD,2);s.li('R',(0,2.4,4),(.4,5,2),90,(1,.55,.28),1);s.smoke((4,5),.25);s.flakes(900,fall=.8)
+    k=smooth((u-.35)/.3);s.C['kid'].pose(t,.55,5.05,.40,0,ex='curious',ex2='puzzled',k=k,hl=(-.42,.48,-.25),hr=(lerp(.35,.33,k),lerp(.5,.18,k),lerp(-.25,.68,k)),look=(lerp(-.2,.15,k),.18),head=(-.05+.06*k,.05,.20*k));s.use('block',(.55,5.05,.24),(0,0,.1),1.0);s.C['dad'].pose(t,-.75,4.55,None,-.05,ex='puzzled',hl=(-.3,.5,-.3),hr=(.3,.5,-.3),look=(lerp(0,.55,smooth((u-.9)/.2)),lerp(.1,-.3,smooth((u-.9)/.2))),head=(-.25*smooth((u-.9)/.25),0,0));s.C['gran'].pose(t,1.85,4.2,.35,.15,ex='stern',look=(-.1,.1))
+    s.breath('kid',1.4,a=.45);s.breath('dad',1.7,off=.5,a=.4);s.night(1.9,1.25);s.camera((.45,lerp(8.2,7.7,u/1.6),2.1),(.3,5,1.98),48,dof=(.5,5.2,1.9));s.li('K',(2.8,8.2,3.3),(.4,5,1.8),125,K1,.9);s.li('F',(-3,8,2.5),(.2,5,1.8),70,COLD,2);s.li('R',(0,2.4,4),(.4,5,2),90,(1,.55,.28),1);s.smoke((4,5),.25);s.flakes(900,fall=.8)
 # 23/24 - the hand
 HP=V((3.3,3.95,.02))
 def handrig(s,t,reach,grab,lift,x=3.35):
     """only the arm is real; the rest of him stays in the storm. returns present position"""
-    G=s.G;G.sc=2.75;tp=V((3.3,4.05,1.18));over=V((3.35,5.75,3.05));far=V((3.5,8.6,3.9));w=far.lerp(over,smooth(min(1,reach*1.6)));w=w.lerp(tp,smooth(max(0,reach*1.6-.6)/1.0)) if reach>.375 else w;up=V((3.6,7.4,4.1));wr=w.lerp(tp+V((0,.4,1.6)),smooth(min(1,lift*1.5))).lerp(up,smooth(max(0,lift-.35)/.65)) if lift>0 else w
-    G.pose(t,x-1.55,8.9,-.9,pi,lean=.62,hr=None,wl=tuple(wr),hl=None,hrot=((lerp(-.55,.05,smooth(reach*1.3)),0,0),(0,0,0)),curl=(lerp(.12+.10*math.sin(t*4),.62,grab),.3));G.only(('uaL','laL','haL'));return V((wr.x,wr.y-.08,wr.z-1.16))
+    G=s.G;G.sc=2.75;tp=V((3.3,4.15,1.75));over=V((3.35,5.75,3.05));far=V((3.5,8.6,3.9));w=far.lerp(over,smooth(min(1,reach*1.6)));w=w.lerp(tp,smooth(max(0,reach*1.6-.6)/1.0)) if reach>.375 else w;up=V((3.6,7.4,4.1));wr=w.lerp(tp+V((0,.4,1.6)),smooth(min(1,lift*1.5))).lerp(up,smooth(max(0,lift-.35)/.65)) if lift>0 else w
+    G.pose(t,x-1.55,7.75,-.9,pi,lean=.72,hr=None,wl=tuple(wr),hl=None,hrot=((lerp(-.1,.95,smooth(reach*1.2)),0,0),(0,0,0)),curl=(lerp(.12+.10*math.sin(t*4),.62,grab),.3));G.only(('uaL','laL','haL'));m=G.root.matrix_basis@G.p['haL'].matrix_basis;h=m@V((0,.10,-.60));return h+V((0,0,-.42))
 @shot(41.86,44.62)
 def s23(s,t,u):
     for l in s.S['lamps']:town.lampset(l,0)
-    r=min(1,max(0,(u-.25)/2.3));handrig(s,t,r,0,0);s.C['v2'].pose(t,4.95,4.0,None,-.75+1.9*0,ex='shock',lean=-.18*smooth((u-.9)/.4),hl=(-.5,.4,-.05),hr=(.5,.4,.0),head=(.30,.28,0),look=(-.4,.5),drop=.10*smooth((u-.9)/.4));s.C['kevin'].pose(t,1.75,3.75,None,-.45,ex='scared',ex2='scream',k=(u-.9)/.3,lean=-.15,hl=(-.3,.45,.05),hr=(.3,.45,.05),head=(-.2,.3,0))
+    r=min(1,max(0,(u-.25)/2.3));handrig(s,t,r,0,0);k=max(0,u-.95);ru=min(1.25,k);w=walk(t,1.75) if 0<k<1.25 else {};y=3.9-1.15*ru;s.C['kevin'].pose(t,lerp(1.75,1.35,ru/1.25),y,None,lerp(-.3,pi+.15,smooth((u-.7)/.35)),ex='scared',ex2='scream',k=(u-.75)/.2,hl=(-.35,.35,.62+.1*math.sin(t*15)) if k>0 else (-.3,.5,0),hr=(.35,.35,.62-.1*math.sin(t*15)) if k>0 else (.3,.5,0),lean=.12*(k>0),blink=False,mo=.95 if k>0 else .2,**w);w=walk(t,1.7,ph=.3) if 0<k<1.1 else {};s.C['v2'].pose(t,lerp(4.75,5.25,min(1,k)),4.0-1.0*min(1.1,k),None,lerp(.3,pi-.35,smooth((u-.65)/.4)),ex='shock',ex2='scream',k=(u-.8)/.2,hl=(-.5,.45,.1),hr=(.5,.45,.15),blink=False,**w)
     for i in range(20):s.puff((3.4+2.6*math.sin(i*2.3+t*.4),8.0+.5*(i%4),1.2+(i%7)*.95),3.1,.78,(.15,.21,.37),i+t*.1,i+t*.2)
     for i in range(6):
         t0=41.86+.95+.13*i;s.burst((3.35+(i-3)*.22,5.9,1.75),t0,3,1.4,.55,(.5,.6,.86),i,4,life=.8,cs=.45)
@@ -281,7 +290,7 @@ def s23(s,t,u):
 def s24(s,t,u):
     for l in s.S['lamps']:town.lampset(l,0)
     g=smooth((u-.10)/.38);l=min(1,max(0,(u-.72)/.95));p=handrig(s,t,1,g,l)
-    if l>0:H=s.S['hero'];H.location=p;H.rotation_euler=(.25*l,.15*math.sin(u*9)*l,.3)
+    if l>0:H=s.S['hero'];H.location=HP.lerp(p,smooth(min(1,l*7)));H.rotation_euler=(.25*l,.15*math.sin(u*9)*l,.3)
     for i in range(20):s.puff((3.4+2.8*math.sin(i*2.3+t*.4),8.2+.5*(i%4),1.2+(i%7)*.95),3.1,.8,(.15,.21,.37),i+t*.1,i+t*.2)
     for i in range(4):s.burst((3.3,4.0,.15),44.62+.74,3,1.3,.5,(.55,.65,.9),i+30,4,life=.7,cs=.4)
     j=smooth((u-.95)/.25);s.C['kid'].pose(t,1.85,3.1,.02+.35*max(0,math.sin((u-.95)*6.5))*(u>.95 and u<1.45),-.95,ex='shock',ex2='yell',k=(u-.8)/.2,hl=(-.3,lerp(.5,.85,j),lerp(-.2,.55,j)),hr=(.3,lerp(.5,.85,j),lerp(-.2,.55,j)),head=(0,.3*j,0),lean=.12*j)
@@ -321,7 +330,7 @@ def s28(s,t,u):
     K=C['kevin'];h=K.root.matrix_world@K.p['haR'].matrix_basis@V((0,.06,-.24));d=max(0,u-.55);s.use('ball',h if d<=0 else V((h.x,h.y+.1*d,max(wallz(-2.75)*0+1.95,h.z-4.9*d*d))),(0,0,0),.9)
     for n in('dad','v1','v2','v3','mom'):
         h=C[n].root.matrix_world@C[n].p['haR'].matrix_basis@V((0,.06,-.24));s.use('ball',h,(0,0,0),.9)
-    s.night(2.5,1.35);s.camera((lerp(-1.2,-.8,u/1.4),9.3,2.7),(-.35,4.4,1.72),30,hand=.4);s.li('K',(5,10,5),(0,4.6,1.7),330,(1,.68,.42),1.6);s.li('F',(-6,10,4),(0,4.6,1.7),170,COLD,2.5);s.li('R',(0,0,5),(0,4.4,1.8),150,(1,.55,.28),1.5);s.smoke((4,5,7,3),.25);s.flakes(900,fall=.28,wind=(0,0),box_=(12,15,10))
+    s.night(2.5,1.35);s.camera((lerp(-1.2,-.8,u/1.4),9.3,2.7),(-.35,4.4,1.78),35,hand=.4);s.li('K',(5,10,5),(0,4.6,1.7),330,(1,.68,.42),1.6);s.li('F',(-6,10,4),(0,4.6,1.7),170,COLD,2.5);s.li('R',(0,0,5),(0,4.4,1.8),150,(1,.55,.28),1.5);s.smoke((4,5,7,3),.25);s.flakes(900,fall=.28,wind=(0,0),box_=(12,15,10))
 # 29 --- he turned around
 def sackat(s,t,p,rz=0):s.G.sackhide(False);s.G.sack.location=p;s.G.sack.rotation_euler=(0,.06*math.sin(t*1.5),rz);s.G.sack.scale=(1.0,)*3
 GX,GY=2.6,10.6
@@ -331,7 +340,7 @@ def s29(s,t,u):
     k=smooth((u-.12)/.85);yaw=lerp(.35,pi,k);hk=smooth((u-.0)/.7);G=s.G;G.sc=2.75;stp=math.sin(pi*k);G.pose(t,GX,GY,-.3,yaw,lean=.05+.12*k,head=(-.55*(hk-k),.0,0),hr=(.55,.75,-.25),hl=(-.9,.1,-.75),curl=(.6,.55),ex='neutral',ex2='startled',k=(u-.55)/.3,look=(0,-.5*k),fl=(0,.0,.12*max(0,math.sin(k*2*pi))),fr=(0,0,.12*max(0,-math.sin(k*2*pi))),blink=False);holdpresent(s,'R');sackat(s,t,(GX+2.4,GY+1.6,-.1))
     s.C['cindy'].pose(t,3.45,1.35,None,.12,ex='curious',hl=(-.25,.3,-.5),hr=(.3,.1,-.65),head=(0,.35,0));s.prints_([1]*9)
     for i in range(10):s.puff((GX+4*math.sin(i*2.2),GY-1.5,.6+.3*(i%3)),3,.22,(.28,.37,.58),i+t*.1,i)
-    s.night(2.8,1.35,(-20,8,26));s.camera((3.95,lerp(-1.2,-.9,u),1.2),(GX+.45,GY,lerp(3.3,3.5,k)),28);s.li('K',(-.5,4.5,5.5),(GX,GY,5),1050*smooth(.25+k),(1,.70,.42),1.5);s.li('R',(6,14.5,9),(GX,GY,5.5),1900,COLD,2);s.li('F',(4.8,-1.5,3),(3.4,1.3,1),30,K1,1);s.flakes(900,fall=.45,wind=(0,0),box_=(12,15,11))
+    s.night(2.8,1.35,(-20,8,26));s.camera((3.95,lerp(-1.2,-.9,u),1.2),(GX+.45,GY,lerp(3.4,3.6,k)),30);s.li('K',(-.5,4.5,5.5),(GX,GY,5),1050*smooth(.25+k),(1,.70,.42),1.5);s.li('R',(6,14.5,9),(GX,GY,5.5),1900,COLD,2);s.li('F',(4.8,-1.5,3),(3.4,1.3,1),30,K1,1);s.flakes(900,fall=.45,wind=(0,0),box_=(12,15,11))
 def holdpresent(s,S='R'):
     G=s.G;m=G.root.matrix_basis@G.p['ha'+S].matrix_basis;H=s.S['hero'];p=m@V((0,.16,-.62));H.location=p+V((0,0,-.25));H.rotation_euler=(0,0,.3);return p
 def facecam(s,t,d,side,up,lens,ty=.42,focus=True,**k):
@@ -347,14 +356,14 @@ def s30(s,t,u):
         if 0<q<1.2:s.use('chunk',c+f*1.55+V((.3*math.sin(i*2.3),0,-.55-2.6*q*q)),(q*8,q*6,i),.16).data.materials[0]
     s.night(2.6,1.3,(-12,-6,20));s.li('K',c+f*5-r*3.4+V((0,0,1.6)),c,560,(1,.72,.45),1.2);s.li('F',c+f*4+r*4-V((0,0,1)),c,150,COLD,2);s.li('R',c-f*4+r*2.5+V((0,0,3.5)),c,1100,COLD,1.5);s.mist([(GX-4,GY+4,3),(GX+4,GY+5,5)],.25,7);s.flakes(700,fall=.45,wind=(0,0))
     bp=c+f*1.5-V((0,0,.35));w=(u+.2)%1.6
-    for i in range(4):s.puff(bp+f*(.5*w+.1*i)+V((0,0,-.1+.2*w)),.5+1.1*w,.28*max(0,1-w/1.5)*min(1,w*6),(.36,.45,.66),i*3,i)
+    for i in range(4):s.puff(bp+f*(.5*w+.1*i)+V((0,0,-.1+.2*w)),.4+.7*w,.10*max(0,1-w/1.5)*min(1,w*6),(.36,.45,.66),i*3,i)
 # 31 --- huge him, tiny her
 @shot(57.62,59.08)
 def s31(s,t,u):
     for l in s.S['lamps']:town.lampset(l,0)
-    k=smooth(u/1.1);G=s.G;G.sc=2.75;G.pose(t,3.0,9.2,-.3,pi,lean=lerp(.2,.62,k),drop=lerp(.1,.42,k),head=(0,-.05,.08*k),ex='shy',look=(0,-.5),hl=(-.25,.72,-.5),hr=(.25,.72,-.5),curl=(.6,.6));sackat(s,t,(5.4,11,-.1))
-    s.S['hero'].hide_render=True;s.C['cindy'].pose(t,3.1,3.55,.52,0,ex='curious',hl=(-.25,.35,-.45),hr=(.3,.2,-.6),head=(0,.38,0));s.use('block',(3.1,3.55,.3),(0,0,.1),1.1);s.use('block',(2.9,3.2,.12),(0,0,.5),.8);s.C['kid'].pose(t,1.5,2.7,None,-.4,ex='shock',hl=(-.3,.5,-.3),hr=(.3,.5,-.3),head=(0,.3,0));s.prints_([1]*9)
-    s.night(2.8,1.35,(-22,14,24));s.camera((-2.3,lerp(3.9,4.2,k),2.55),(3.0,6.1,2.95),25,hand=.5);s.li('K',(-1.5,3.0,5.5),(3,7,3.6),650,(1,.70,.42),1.5);s.li('R',(7,12,8),(3,8,4.5),1500,COLD,2);s.li('F',(0,1,3),(3,3.5,1.4),70,K1,1);s.smoke((2,8),.25);s.mist([(0,14,1),(6,15,1.5),(3,20,2)],.22,7);s.flakes(900,fall=.45,wind=(0,0),box_=(13,15,11))
+    k=smooth(u/1.1);G=s.G;G.sc=2.75;[setattr(o,'hide_render',True) for o in s.S['cannon']['root'].children_recursive];G.pose(t,2.4,9.2,-.3,pi,lean=lerp(.2,.62,k),drop=lerp(.1,.42,k),head=(0,-.05,.08*k),ex='shy',look=(0,-.5),hl=(-.25,.72,-.5),hr=(.25,.72,-.5),curl=(.6,.6));sackat(s,t,(5.4,11,-.1))
+    s.S['hero'].hide_render=True;s.C['cindy'].pose(t,1.75,4.05,.52,-.15,ex='curious',hl=(-.25,.35,-.45),hr=(.3,.2,-.6),head=(0,.38,0));s.use('block',(1.75,4.05,.3),(0,0,.1),1.1);s.use('block',(1.45,3.6,.12),(0,0,.5),.8);s.C['kid'].pose(t,3.3,2.6,None,.3,ex='shock',hl=(-.3,.5,-.3),hr=(.3,.5,-.3),head=(0,.3,0));s.prints_([1]*9)
+    s.night(2.8,1.35,(-22,14,24));s.camera((-2.3,lerp(3.7,4.0,k),2.5),(2.2,6.3,2.95),25,hand=.5);s.li('K',(-1.5,3.0,5.5),(3,7,3.6),650,(1,.70,.42),1.5);s.li('R',(7,12,8),(3,8,4.5),1500,COLD,2);s.li('F',(0,1,3),(3,3.5,1.4),70,K1,1);s.smoke((2,8),.25);s.mist([(0,14,1),(6,15,1.5),(3,20,2)],.22,7);s.flakes(900,fall=.45,wind=(0,0),box_=(13,15,11))
 # 32 --- I was just looking for the fruitcake
 @shot(59.08,61.5)
 def s32(s,t,u):
@@ -362,21 +371,21 @@ def s32(s,t,u):
     e=B['said'][1];k=smooth((t-T('said',12))/.3);G=s.G;G.sc=2.75;tw=.05*math.sin(t*5);G.pose(t,3.0,9.2,-.3,pi,lean=.50,drop=.38,head=(.05*math.sin(t*1.1)-.06,-.10-.10*smooth((t-e)/.3),.07),ex='shy',ex2='ashamed',k=(u-.9)/.6,talk=env(t) if t<e+.1 else None,look=(lerp(.35,-.05,smooth((u-.25)/.2)) if t<e else .45,-.35-.25*(t>e)),hl=(-.20+tw,.80,-.28),hr=(.20+tw,.80,-.31),curl=(.75,.75));s.S['hero'].hide_render=True
     c,f,r=facecam(s,t,lerp(6.0,5.3,u/2.4),-.9,-.75,35,.34,hand=.5);s.night(2.6,1.3,(-12,-6,20));s.li('K',c+f*5+r*3.2+V((0,0,1.4)),c,600,(1,.72,.45),1.2);s.li('F',c+f*4-r*4-V((0,0,1)),c,160,COLD,2);s.li('R',c-f*4-r*2.5+V((0,0,3.5)),c,1100,COLD,1.5);s.mist([(-1,15,3),(7,16,5)],.25,7);s.flakes(700,fall=.45,wind=(0,0))
     bp=c+f*1.5-V((0,0,.35));w=u%1.3
-    for i in range(3):s.puff(bp+f*(.5*w+.1*i)+V((0,0,-.1+.2*w)),.4+.9*w,.22*max(0,1-w/1.2)*min(1,w*6),(.36,.45,.66),i*3,i)
+    for i in range(3):s.puff(bp+f*(.5*w+.1*i)+V((0,0,-.1+.2*w)),.35+.6*w,.08*max(0,1-w/1.2)*min(1,w*6),(.36,.45,.66),i*3,i)
 # 33 --- he gives it back
 @shot(61.5,63.42)
 def s33(s,t,u):
     for l in s.S['lamps']:town.lampset(l,0)
-    k=smooth(u/1.05);rel=smooth((u-1.1)/.3);back=smooth((u-1.3)/.5);pr=V((3.35,4.6,1.95)).lerp(V((3.35,4.15,.05)),k);G=s.G;G.sc=2.75;w=pr+V((0,.10,1.10))+V((.1,.9,.9))*back;G.pose(t,3.55,8.75,-.5,pi,lean=.72,drop=.45,head=(0,.12,.05),ex='shy',ex2='soft',k=(u-.7)/.5,look=(.1,-.6),wl=tuple(w),hr=(.75,.5,-.5),curl=(lerp(.6,.2,rel),.4),hrot=((.05,0,0),(0,0,0)));H=s.S['hero'];H.location=pr;H.rotation_euler=(0,0,.3)
+    k=smooth(u/1.05);rel=smooth((u-1.1)/.3);back=smooth((u-1.3)/.5);pr=V((3.35,4.6,1.95)).lerp(V((3.35,4.15,.05)),k);G=s.G;G.sc=2.75;w=pr+V((0,.20,1.73))+V((.1,.9,.9))*back;G.pose(t,3.0,8.05,-.5,pi,lean=.66,drop=.45,head=(0,.12,.05),ex='shy',ex2='soft',k=(u-.7)/.5,look=(.1,-.6),wl=tuple(w),hr=(.75,.5,-.5),curl=(lerp(.6,.2,rel),.4),hrot=((.95-.5*back,0,0),(0,0,0)));H=s.S['hero'];hp=G.root.matrix_basis@G.p['haL'].matrix_basis@V((0,.10,-.60))+V((0,0,-.42));H.location=hp.lerp(V((3.35,4.15,.05)),smooth((u-.80)/.25));H.rotation_euler=(0,0,.3)
     s.C['cindy'].pose(t,4.35,2.75,None,.38,ex='curious',ex2='joy',k=(u-.75)/.35,hl=(-.22,.42,-.35),hr=(.3,lerp(.3,.6,k),-.25),look=(-.35,lerp(.3,.0,k)),head=(-.30,.08,0));s.burst((3.35,4.15,.08),61.5+1.0,5,1.0,.4,(.55,.65,.9),4,5,cs=.35)
-    s.night(2.4,1.3);s.camera((1.65,lerp(1.15,1.35,u/1.9),1.35),(3.85,4.5,1.62),28,hand=.5);s.li('K',(1.6,1.6,3.6),(3.8,4,1.4),210,(1,.72,.45),1);s.li('R',(6.6,6,4.5),(3.8,4,1.6),260,COLD,1);s.li('F',(.5,3,5),(3.4,7.5,4),260,(1,.7,.45),2);s.flakes(800,fall=.45,wind=(0,0))
+    s.night(2.4,1.3);s.camera((1.65,lerp(1.15,1.35,u/1.9),1.35),(3.95,4.5,1.68),27,hand=.5);s.li('K',(1.6,1.6,3.6),(3.8,4,1.4),210,(1,.72,.45),1);s.li('R',(6.6,6,4.5),(3.8,4,1.6),260,COLD,1);s.li('F',(.5,3,5),(3.4,7.5,4),260,(1,.7,.45),2);s.flakes(800,fall=.45,wind=(0,0))
 # 34 --- Grandma's fruitcake
 @shot(63.42,65.66)
 def s34(s,t,u):
     for l in s.S['lamps']:town.lampset(l,0)
-    k=smooth(u/.55);G=s.G;G.sc=2.75;G.pose(t,2.0,8.9,-.4,pi,lean=.60,drop=.38,ex='soft',ex2='joy',k=(u-.5)/.45,look=(-.05,-.55),head=(.08*math.sin(t*2.2)*k,-.05,.10*math.sin(t*2.2)*k),hl=(-.22,.84,-.12+.04*math.sin(t*9)*k),hr=(.22,.84,-.15+.04*math.sin(t*9)*k),curl=(.5,.5));gx=1.25
-    s.C['gran'].pose(t,gx,4.15,.42,-.42,ex='smile',lean=-.05,hl=(-.24,.52,lerp(-.3,.42,k)),hr=(.24,.52,lerp(-.3,.42,k)),head=(.35,.10,0),look=(.3,.1));C=s.C['gran'];a=C.root.matrix_world@C.p['haL'].matrix_basis@V((0,.1,-.2));b=C.root.matrix_world@C.p['haR'].matrix_basis@V((0,.1,-.2));s.use('cake',(a+b)/2+V((0,0,.0)),(0,0,t*.2),1.55);s.S['hero'].location=(4.9,3.2,.03)
-    s.C['cindy'].pose(t,2.75,3.5,.45,.1,ex='joy',hl=(-.3,.45,.05+.1*abs(math.sin(t*7))),hr=(.3,.45,.05+.1*abs(math.sin(t*7))),head=(0,.33,0));s.night(2.5,1.35);s.camera((-2.3,lerp(3.9,4.1,u/2.2),2.35),(1.75,6.4,lerp(2.95,3.1,k)),27,hand=.5);s.li('K',(-1.8,4.6,4.8),(1.9,7.6,4),560,(1,.72,.42),1.3);s.li('F',(-.9,2.2,2.4),(1.3,4.1,1.7),55,K1,.8);s.li('R',(5.5,11,7.5),(2,8,4.5),1100,COLD,2);s.flakes(900,fall=.5,wind=(0,0))
+    k=smooth(u/.55);G=s.G;G.sc=2.75;[setattr(o,'hide_render',True) for o in s.S['cannon']['root'].children_recursive];G.pose(t,2.0,8.9,-.4,pi,lean=.60,drop=.38,ex='soft',ex2='joy',k=(u-.5)/.45,look=(-.05,-.55),head=(.08*math.sin(t*2.2)*k,-.05,.10*math.sin(t*2.2)*k),hl=(-.20,.66,-.42+.04*math.sin(t*9)*k),hr=(.20,.66,-.45+.04*math.sin(t*9)*k),curl=(.5,.5));gx=1.25
+    s.C['gran'].pose(t,gx,4.15,.42,-.42,ex='smile',lean=-.05,hl=(-.24,.52,lerp(-.3,.74,k)),hr=(.24,.52,lerp(-.3,.74,k)),head=(.35,.10,0),look=(.3,.1));C=s.C['gran'];a=C.root.matrix_world@C.p['haL'].matrix_basis@V((0,.1,-.2));b=C.root.matrix_world@C.p['haR'].matrix_basis@V((0,.1,-.2));s.use('cake',(a+b)/2+V((0,0,.02)),(0,0,t*.2),1.55);s.S['hero'].location=(4.9,3.2,.03)
+    s.C['cindy'].pose(t,2.75,3.5,.45,.1,ex='joy',hl=(-.3,.45,.05+.1*abs(math.sin(t*7))),hr=(.3,.45,.05+.1*abs(math.sin(t*7))),head=(0,.33,0));s.night(2.5,1.35);s.camera((-2.3,lerp(3.0,3.2,u/2.2),2.3),(1.55,6.0,lerp(2.75,2.9,k)),27,hand=.5);s.li('K',(-1.8,4.6,4.8),(1.9,7.6,4),560,(1,.72,.42),1.3);s.li('F',(-.9,2.2,2.4),(1.3,4.1,1.7),55,K1,.8);s.li('R',(5.5,11,7.5),(2,8,4.5),1100,COLD,2);s.flakes(900,fall=.5,wind=(0,0))
 # 35 --- next year
 def party(s,t,skip=()):
     C=s.C;P=dict(dad=(-3.9,4.5,0),kevin=(-2.5,4.95,0),v1=(-5.2,4.2,0),v2=(3.4,4.7,0),v3=(4.8,4.3,0),mom=(-1.25,3.5,0),cindy=(2.35,4.55,.55))
@@ -390,7 +399,7 @@ def bright(s):
 @shot(65.66,67.55)
 def s35(s,t,u):
     bright(s);party(s,t);s.C['gran'].pose(t,-.05,5.75,None,pi-.15,ex='joy',hl=(-.24,.55,-.1),hr=(.24,.55,-.1),lean=.1+.1*math.sin(t*4),head=(.1,0,.05)) if 0 else None
-    s.C['kid'].pose(t,1.2,4.0,None,.08,ex='smile',ex2='proud',k=(u-1)/.5,talk=env(t),hl=(-.80,.25,.0),hr=(.5,.2,.35+.1*math.sin(t*6)),head=(-.04,.05,.05));s.C['gran'].pose(t,.62,2.35,.5,0,ex='joy',hl=(-.24,.5,.15),hr=(.24,.5,.15),mo=.3);s.use('cake',(.62,2.82,2.12),(0,0,t),1.35)
+    s.C['kid'].pose(t,1.2,4.0,None,.08,ex='smile',ex2='proud',k=(u-1)/.5,talk=env(t),hl=(-.80,.25,.0),hr=(.5,.2,.35+.1*math.sin(t*6)),head=(-.04,.05,.05));s.C['gran'].pose(t,.62,2.35,.5,0,ex='joy',hl=(-.24,.5,.15),hr=(.24,.5,.15),mo=.3);s.use('cake',(.62,2.86,1.72),(0,0,t),1.3)
     s.breath('kid',1.8);s.camera((lerp(1.0,.55,u/1.9),lerp(8.3,7.7,u/1.9),1.95),(.3,4,1.66),34);s.li('K',(4,8.6,4),(.3,4.2,1.5),260,K1,1.4);s.li('F',(-4.5,8.6,3),(.3,4.2,1.5),90,(.7,.75,1),2.5);s.li('R',(0,0,5),(0,4,1.7),200,(1,.6,.3),1.5);s.smoke((4,5,6,7,3,1));s.flakes(900,fall=.7,wind=(-.1,0))
 @shot(67.55,69.02)
 def s35b(s,t,u):
@@ -399,7 +408,7 @@ def s35b(s,t,u):
     if 0<k<1.4:
         p=V((.0-.2*k,4.7+9.5*k,1.25+6.5*k-1.2*k*k));s.use('cake',p,(t*7,t*3,0),1.6)
         for j in range(7):q=k-.04*j;s.puff((-.2*q,4.7+9.5*q,1.25+6.5*q-1.2*q*q),.4+.1*j,.35*(1-j/7)*(q>0),(1.0,.75,.5),j,j)
-    s.camera((1.75,lerp(8.7,9.1,u/1.4),1.55),(lerp(-.1,.0,u),lerp(3.9,5.6,smooth((u-.75)/.5)),lerp(1.75,3.0,smooth((u-.75)/.5))),29,shake=.9*f);s.li('K',(3.4,8.6,3.6),(.3,4.2,1.6),260,K1,1.3);s.li('F',(-5,8.6,3),(.3,4.2,1.5),100,(.7,.75,1),2.5);s.li('R',(0,0,5),(0,4,1.7),200,(1,.6,.3),1.5);s.smoke((4,5,6,7,3,0));s.flakes(900,fall=.7,wind=(-.1,0))
+    s.camera((.95,lerp(8.3,8.8,u/1.4),2.25),(lerp(-.1,.0,u),lerp(3.9,5.6,smooth((u-.75)/.5)),lerp(1.65,3.0,smooth((u-.75)/.5))),31,shake=.9*f);s.li('K',(3.4,8.6,3.6),(.3,4.2,1.6),260,K1,1.3);s.li('F',(-5,8.6,3),(.3,4.2,1.5),100,(.7,.75,1),2.5);s.li('R',(0,0,5),(0,4,1.7),200,(1,.6,.3),1.5);s.smoke((4,5,6,7,3,0));s.flakes(900,fall=.7,wind=(-.1,0))
 # 36 --- he just opens wide
 @shot(69.02,DUR+.1)
 def s36(s,t,u):

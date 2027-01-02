@@ -1,0 +1,1 @@
+crowd_cheer.wav: CC0 1.0, from freesound.org (public domain). All other sounds are synthesised in src/sound.py.

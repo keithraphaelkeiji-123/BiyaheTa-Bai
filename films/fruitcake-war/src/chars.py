@@ -142,7 +142,7 @@ def walk(t,speed=1,stride=.36,lift=.13,ph=0):
     a=t*speed+ph;return dict(fl=f(a),fr=f(a+.5),drop=.03+.025*math.cos(4*pi*a),side=.05*math.sin(2*pi*a))
 # ---------------- outfits
 def hairblob(s,pts,col,name='hair'):
-    m=mat('hair_'+s.name,col,.5,kind='wood',col2=None,scale=3,bump=.5);P=[(box(.74,.20,.56,.09,4),TR((0,-.31,.42)),m)]+[(sph(r,18,z,.12,i),TR(p),m) for i,(p,r,z) in enumerate(pts)];obj(name,merge(P),None,s.hg)
+    m=mat('hair_'+s.name,col,.5,kind='wood',col2=None,scale=3,bump=.5);P=[(box(.79,.22,.66,.09,4),TR((0,-.31,.37)),m)]+[(sph(r,18,z,.12,i),TR(p),m) for i,(p,r,z) in enumerate(pts)];obj(name,merge(P),None,s.hg)
 def beanie(s,col,cuff=None,pom=True):
     m=mat('hat_'+s.name,col,.95,kind='knit',scale=1.4);c=mat('cuffh_'+s.name,cuff or col,.95,kind='knit',scale=2);h=supell(.84,.78,.62,3.2,3);P=[(h,TR((0,-.01,.62)),m),(tube([(.415*math.cos(a)*1.0,.385*math.sin(a)-.01,.575) for a in np.linspace(0,2*pi,30,endpoint=False)],.075,8,True),TR(),c)]
     if pom:P.append((sph(.15,18,1,.35,4),TR((0,0,1.0)),c))
@@ -187,7 +187,7 @@ def b_gran(s):
         for i in range(n):a=2*pi*i/n;r=.30+.30*v**.7;vs.append((r*math.cos(a)*1.12,r*math.sin(a)*.78,.98-.42*v-.05*(i%2)*(v>.9)))
     o=obj('shawl',pyd(vs,[(j*n+i,j*n+(i+1)%n,(j+1)*n+(i+1)%n,(j+1)*n+i) for j in range(6) for i in range(n)]),mat('shawl','#8d4f9e',.95,kind='knit',scale=1.2,bump=.8),s.p['torso']);o.modifiers.new('s','SOLIDIFY').thickness=.04
 def b_kevin(s):
-    hairblob(s,[((-.34,.08,.50),.12,1.3),((.34,.08,.50),.12,1.3),((0,.285,.575),.13,.35),((.17,.27,.565),.11,.4),((0,-.30,.30),.20,.7)],'#c8571e');P=[];h=mat('helm','#2f9fb0',.25);P.append((supell(.88,.86,.56,2.6,3),TR((0,-.01,.74)),h))
+    hairblob(s,[((-.34,.08,.50),.12,1.3),((.34,.08,.50),.12,1.3),((0,.285,.575),.13,.35),((.17,.27,.565),.11,.4),((.30,-.2,.16),.10,1)],'#b04c1c');P=[];h=mat('helm','#2f9fb0',.25);P.append((supell(.88,.86,.56,2.6,3),TR((0,-.01,.74)),h))
     for q in(-.2,0,.2):P.append((box(.07,.62,.05,.02),TR((q,-.02,1.0-.35*abs(q))),mat('coal','#111114',.6)))
     for q in(-1,1):P.append((tube([(q*.41,.05,.6),(q*.37,.12,.25),(q*.12,.2,-.02)],.016,5),TR(),mat('coal')))
     obj('helm',merge(P),None,s.hg);obj('cord',tube([(.3,0,.95),(.2,.22,.85),(0,.3,.62),(-.2,.22,.85),(-.3,0,.95)],.014,5),mat('strap','#5b3a22',.7),s.p['torso']);obj('knob',merge([(sph(.085,16),TR((0,.37,.56)),mat('brass')),(cyl(.05,.09,n=12),TR((0,.3,.56),(pi/2,0,0)),mat('brass'))]),None,s.p['torso'])

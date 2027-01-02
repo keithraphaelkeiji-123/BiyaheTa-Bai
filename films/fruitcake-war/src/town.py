@@ -168,7 +168,7 @@ def fort(parent):
     for row in range(4):
         for k in range(n+1):
             a=(k+(.5 if row%2 else 0)-n/2)/n*2;x=a*8.2
-            if abs(x)<.95 and row>=1:continue
+            if abs(x)<.95:continue
             if row==3 and k%2:continue
             y=6.3-1.9*(x/8.2)**2;P.append((box(.96*r.uniform(.95,1),.72,.43,.09),TR((x,y+r.uniform(-.03,.03),.22+row*.41),(r.uniform(-.03,.03),r.uniform(-.03,.03),math.atan(-1.9*2*x/67)+r.uniform(-.03,.03))),sn))
     return obj('fort',merge(P),parent=parent)
@@ -210,8 +210,8 @@ def gprint(G,ks):
     co=G['co'].copy();X,Y=G['X'],G['Y']
     for (px,py),k in zip(GP,ks):
         if k<=0:continue
-        m=(np.abs(X-px)<2.2)&(np.abs(Y-py)<2.6);a=np.abs(X[m]-px)/.72;b=np.abs(Y[m]-py)/1.0;q=(a**4+b**4)**.25;toe=.12*np.cos((X[m]-px)*13)*(Y[m]<py-.5)
-        q=q+toe;co[m,2]+=k*(-.42*(1/(1+np.exp((q-1)*16)))+.17*np.exp(-((q-1.22)**2)/.02)*(.6+.8*vnoise(X[m]*5,Y[m]*5)))
+        m=(np.abs(X-px)<2.2)&(np.abs(Y-py)<2.6);a=np.abs(X[m]-px)/.88;b=np.abs(Y[m]-py)/1.2;q=(a**4+b**4)**.25;toe=.12*np.cos((X[m]-px)*13)*(Y[m]<py-.6)
+        q=q+toe;co[m,2]+=k*(-.62*(1/(1+np.exp((q-1)*16)))+.17*np.exp(-((q-1.22)**2)/.02)*(.6+.8*vnoise(X[m]*5,Y[m]*5)))
     G['o'].data.vertices.foreach_set('co',co.ravel());G['o'].data.update()
 def banner(parent,loc,rz,t,w=1.1):
     return None
@@ -223,7 +223,7 @@ def sky():
     add=T.add('ShaderNodeMix',data_type='RGBA',blend_type='ADD');add.inputs[0].default_value=1;T.l.new(r.outputs[0],add.inputs[6]);T.l.new(st.outputs[0],add.inputs[7]);T.l.new(add.outputs[2],bg.inputs[0]);bg.inputs[1].default_value=1.5
 def build():
     for a in [('crate','#8a6238',.8,0,0,'woodx','#5e3f22',1,.5),('timber','#4a3020',.8,0,0,'wood','#2e1d12',1,.6),('brass','#c79a45',.3,1),('fir','#1f4a2c',.9,0,0,'noise','#0f2b18',6,1),('red','#b3241f',.6)]: mat(*a)
-    S={};sky();S['sun']=light('moon','SUN',(0,0,30),3.0,(.46,.64,1),.02);S['ground']=ground();S['mount'],MH=mountain()
+    S={};sky();S['sun']=light('moon','SUN',(0,0,30),3.0,(.46,.64,1),.02);S['ground']=ground();S['mount'],MH=mountain();S['MH']=MH
     S['moonball']=obj('moonball',sph(7,40),mat('moonm','#dfe9ff',1,emit=3.2,kind='noise',col2='#a9bbdc',scale=.25,bump=0,fog=False),None,(-46,235,112))
     S['houses']=[house(i,*h) for i,h in enumerate(HOUSES)];S['lamps']=[lamp(i,*p) for i,p in enumerate(LAMPS)]
     con=[conifer(i) for i in range(4)];X,Y,H=MH;r=np.random.default_rng(1);S['forest']=[]
@@ -244,7 +244,7 @@ def build():
     for i,(x,y,a,b,c) in enumerate(spots):p=obj(f'present{i}',present(a,b,c,*pc[i%5],i,i%2==0),None,None,(x,y,float(height(x,y))-.03),(0,0,i*.7));S['presents'].append(p)
     S['hero']=obj('heropresent',present(.62,.62,.52,'#e0528f','#ffe27a',9),None,None,(3.3,4.0,.05),(0,0,.3))   # Cindy's
     crt=crate()
-    for x,y,z,rz in((-2.2,2.4,0,.2),(-2.9,2.2,0,-.3),(-2.5,2.3,.68,.5),(5.0,2.9,0,.3),(2.4,1.6,0,.1),(6.2,2.6,0,.6),(-6.6,3.0,0,.2)):obj('crate',crt,None,None,(x,y,z+float(height(x,y))-.03),(0,0,rz))
+    for x,y,z,rz in((-2.2,2.4,0,.2),(-2.9,2.2,0,-.3),(-2.5,2.3,.68,.5),(7.0,1.0,0,.3),(6.2,2.6,0,.6),(-6.6,3.0,0,.2)):obj('crate',crt,None,None,(x,y,z+float(height(x,y))-.03),(0,0,rz))
     b=sph(.15,16,1,.05);sb=mat('snowblock');pile=[]
     for cx,cy in((2.2,4.6),(-3.75,4.1),(5.5,3.9)):
         for lay,n in enumerate((4,3,2,1)):

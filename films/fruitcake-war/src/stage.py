@@ -10,7 +10,7 @@ def env(t): i=int(t/.02);return float(min(1,_e[i])) if 0<=i<len(_e) else 0
 class Stage:
     def __init__(s,pct=67,spp=16):
         reset();s.S=town.build();s.C=chars.cast();s.G=giant.Giant();S=s.S;sc=s.sc=bpy.context.scene
-        sc.render.engine='CYCLES';c=sc.cycles;c.samples=spp;c.use_adaptive_sampling=True;c.adaptive_threshold=.05;c.use_denoising=True;c.denoiser='OPENIMAGEDENOISE';c.denoising_input_passes='RGB_ALBEDO_NORMAL';c.max_bounces=4;c.diffuse_bounces=2;c.glossy_bounces=2;c.transmission_bounces=1;c.transparent_max_bounces=40;c.sample_clamp_indirect=2.5;c.sample_clamp_direct=12;c.caustics_reflective=False;c.caustics_refractive=False
+        sc.render.engine='CYCLES';c=sc.cycles;c.samples=spp;c.use_adaptive_sampling=True;c.adaptive_threshold=.05;c.use_denoising=True;c.denoiser='OPENIMAGEDENOISE';c.denoising_input_passes='RGB_ALBEDO_NORMAL';c.max_bounces=3;c.diffuse_bounces=1;c.glossy_bounces=2;c.transmission_bounces=1;c.transparent_max_bounces=40;c.sample_clamp_indirect=2.5;c.sample_clamp_direct=12;c.caustics_reflective=False;c.caustics_refractive=False
         sc.render.resolution_x=1080;sc.render.resolution_y=1920;sc.render.resolution_percentage=pct;sc.render.fps=FPS;sc.render.use_persistent_data=True;sc.view_settings.view_transform='AgX';sc.view_settings.look='AgX - Medium High Contrast'
         s.cam=bpy.data.objects.new('cam',bpy.data.cameras.new('c'));sc.collection.objects.link(s.cam);sc.camera=s.cam;s.cam.data.sensor_fit='HORIZONTAL';s.cam.data.clip_end=600;s.cam.data.clip_start=.02
         s.L={k:light(k,'AREA',(0,0,5),0,(1,1,1),1) for k in('K','F','R')};s.L['P']=light('P','POINT',(0,0,5),0,(1,.6,.3),.3);s.sky=bpy.context.scene.world.node_tree
@@ -23,7 +23,7 @@ class Stage:
         fm=mat('flake','#eef4ff',.9,emit=.42,fog=False);s.fo=obj('flakes',pyd([(0,0,-50),(.01,0,-50),(0,.01,-50)],[(0,1,2)]),fm);s.fo.visible_shadow=s.fo.visible_diffuse=s.fo.visible_glossy=False
         r=np.random.default_rng(11);s.fb=r.random((2600,3));s.fs=r.uniform(.011,.028,2600);s.fp=r.random((2600,2))*6.28
         # flying things
-        sb=mat('snowblock');s.pool={'ball':[obj('ball',sph(.13,16,1,.08),sb) for _ in range(16)],'chunk':[obj('chunk',sph(.14,10,.8,.5,i),sb) for i in range(60)],'cake':[obj('fcake',S['cakem'],None) for _ in range(7)],'sled':[obj('fsled',S['sledm'],None)],'sman':[obj('fsman',S['smmesh'],None)],'block':[obj('blk',box(.9,.7,.42,.09),sb)],'rod':[obj('rod',merge([(cyl(.035,2.0,n=10),TR((0,0,0),(pi/2,0,0)),mat('crate')),(cyl(.19,.16,n=16,b=.03),TR((0,-1.0,0),(pi/2,0,0)),mat('strap','#5b3a22',.7))]),None)],
+        sb=mat('snowblock');s.pool={'ball':[obj('ball',sph(.13,16,1,.08),sb) for _ in range(16)],'chunk':[obj('chunk',sph(.14,10,.8,.5,i),sb) for i in range(60)],'cake':[obj('fcake',S['cakem'],None) for _ in range(7)],'sled':[obj('fsled',S['sledm'],None)],'sman':[obj('fsman',S['smmesh'],None)],'block':[obj('blk',box(.9,.7,.42,.09),sb) for _ in range(3)],'rod':[obj('rod',merge([(cyl(.035,2.0,n=10),TR((0,0,0),(pi/2,0,0)),mat('crate')),(cyl(.19,.16,n=16,b=.03),TR((0,-1.0,0),(pi/2,0,0)),mat('strap','#5b3a22',.7))]),None)],
          'knob':[obj('kn',merge([(sph(.085,16),TR((0,.1,0)),mat('brass')),(cyl(.04,.16,n=12),TR((0,0,0),(pi/2,0,0)),mat('brass')),(cyl(.1,.02,n=16),TR((0,-.02,0),(pi/2,0,0)),mat('brass')),(box(.2,.05,.34,.02),TR((.02,-.06,-.02),(0,.15,0)),mat('door9'))]),None)],
          'gbox':[obj('gb',merge([(box(.62,.62,.04,.01),TR((0,0,.02)),mat('wrap#b3241f'))]+[(box(.62 if k<2 else .04,.04 if k<2 else .62,.3,.01),TR(((0,0,-.29,.29)[k],(-.29,.29,0,0)[k],.15)),mat('wrap#b3241f')) for k in range(4)]+[(box(.64,.1,.305,.005),TR((0,0,.15)),mat('rib#e8c35a'))][:0]),None)],'glid':[obj('gl',merge([(box(.68,.68,.1,.02),TR((0,0,.05)),mat('wrap#b3241f')),(box(.69,.1,.105,.005),TR((0,0,.05)),mat('rib#e8c35a')),(box(.1,.69,.105,.005),TR((0,0,.05)),mat('rib#e8c35a'))]+[(tube([(q*(.02+.2*math.sin(a)),.05*math.sin(2*a),.11+.13*(1-math.cos(a))/1.3) for a in np.linspace(0,pi*1.9,12)],.032,6),TR(),mat('rib#e8c35a')) for q in(-1,1)]),None)],
          'mug':[obj('mug',merge([(cyl(.085,.17,.095,16,.01),TR(),mat(f'mug{i}',c,.35)),(tube([(.09,0,.05),(.15,0,.03),(.15,0,-.04),(.085,0,-.06)],.016,6),TR(),mat(f'mug{i}'))]),None) for i,c in enumerate(('#b3241f','#e6ddc8','#3a5fa8','#d08a2c'))]}
@@ -32,7 +32,9 @@ class Stage:
         for i in range(9):a=i*2.3;P.append((sph(.09,12),TR((.9*math.cos(a)*(1+.2*(i%3)),.7*math.sin(a),.1)),mat(f'bauble{i%4}')))
         for i in range(12):a=i*1.7;P.append((box(.05,.5,.05,.02),TR((1.1*math.cos(a),.9*math.sin(a),.07),(0,0,a)),mat('fir')))
         obj('stm',merge(P),None,st);s.prints=None
-        s.tr=sorted([o for o in S['forest'] if abs(o.location.x+2-(o.location.y-64)*-.12)<6 and o.location.y<118],key=lambda o:-o.location.y);s.trb=[(o.location.copy(),o.rotation_euler.copy(),o.scale.copy()) for o in s.tr];s.bake=[o for o in S['head'] ] if 'head' in S else []
+        s.tr=sorted([o for o in S['forest'] if abs(o.location.x+2-(o.location.y-64)*-.12)<6 and o.location.y<118],key=lambda o:-o.location.y);s.trb=[(o.location.copy(),o.rotation_euler.copy(),o.scale.copy()) for o in s.tr];s.bake=[o for o in S['head'] ] if 'head' in S else [];s.quiet()
+    def quiet(s):
+        for m in bpy.data.materials:m.cycles.emission_sampling='NONE'
     def begin(s,t):
         s.t=t;s.P=[];s.used={k:0 for k in s.pool};S=s.S
         for c in s.C.values():
@@ -81,7 +83,7 @@ class Stage:
         if u<0 or u>life*1.4:return
         r=np.random.default_rng(seed+5);k=u/life
         for i in range(n):
-            d=r.normal(0,1,3);d/=np.linalg.norm(d);d[2]=abs(d[2])*up;e=(1-math.exp(-u*4.5))/4.5*speed*r.uniform(.3,1);q=V(p)+V(d)*e+V(dirv)*u*.5+V((0,0,-.35*u*u));s.puff(q,size*(.5+1.7*min(1,u*2.2))*r.uniform(.7,1.25),max(0,1-k)**1.3*.8*min(1,u*16+.35),[c*r.uniform(.85,1.15) for c in col],r.random()*9,r.random()*6)
+            d=r.normal(0,1,3);d/=np.linalg.norm(d);d[2]=abs(d[2])*up;e=(1-math.exp(-u*4.5))/4.5*speed*r.uniform(.3,1);B_=r.uniform(.62,1.1);q=V(p)+V(d)*e+V(dirv)*u*.5+V((0,0,-.35*u*u));s.puff(q,size*(.5+1.7*min(1,u*2.2))*r.uniform(.7,1.25),max(0,1-k)**1.3*.55*min(1,u*16+.35),[c*B_ for c in col],r.random()*9,r.random()*6)
         for i in range(chunks):
             d=r.normal(0,1,3);d/=np.linalg.norm(d);d[2]=abs(d[2])*1.2+.25;v=V(d)*speed*r.uniform(.5,1.2)+V(dirv);q=V(p)+v*u+V((0,0,-4.9*u*u));g=float(town.height(q.x,q.y))+.02
             if q.x>200:g=-99
@@ -101,9 +103,9 @@ class Stage:
         """the thing's storm of snow"""
         r=np.random.default_rng(21);c=V(c)
         for i in range(n):
-            a=r.random()*6.28+s.t*(.5+.5*r.random())*(1 if i%2 else .7);q=rad*(.25+.75*r.random()**.6);z=h*r.random()**.9;k=.55+.65*z/h;cc=[x*k*r.uniform(.85,1.15) for x in col]
-            if flash:cc=[cc[0]+flash*.75*(1-z/h*.7),cc[1]+flash*.34*(1-z/h*.7),cc[2]+flash*.08]
-            s.puff(c+V((q*math.cos(a),q*math.sin(a)*.6*front,z+.25*math.sin(s.t*2+i))),r.uniform(2.0,3.8)*(1.1-.35*z/h),amt*r.uniform(.45,.85),cc,i*1.37+s.t*.08,a*.3)
+            a=r.random()*6.28+s.t*(.5+.5*r.random())*(1 if i%2 else .7);q=rad*(.25+.75*r.random()**.6);z=h*r.random()**.9;k=.55+.65*z/h;B_=r.uniform(.8,1.12);cc=[x*k*B_ for x in col]
+            if flash:F_=min(.9,flash*(1-z/h*.8));cc=[lerp(a_,b_,F_) for a_,b_ in zip(cc,(.95,.48,.20))]
+            s.puff(c+V((q*math.cos(a),q*math.sin(a)*.6*front,z+.25*math.sin(s.t*2+i))),r.uniform(3.0,4.6)*(1.1-.35*z/h),amt*r.uniform(.35,.62),cc,i*1.37+s.t*.08,a*.3)
     def flakes(s,n=1500,box_=(11,13,9),wind=(-.5,.35),fall=1.15,slow=1,center=None,gain=1):
         t=s.t*slow;cm=s.cam.matrix_world if 0 else Matrix.LocRotScale(s.cam.location,s.cam.rotation_euler,V((1,1,1)));fw=cm.to_3x3()@V((0,0,-1));rt=cm.to_3x3()@V((1,0,0));up=cm.to_3x3()@V((0,1,0));b=np.array(box_,float);ctr=np.array(s.cam.location)+np.array(fw)*b[1]*.42
         q=s.fb[:n]*b;q=q+np.array([wind[0]*t,wind[1]*t,-fall*t])+np.stack([.22*np.sin(t*1.3+s.fp[:n,0]),.22*np.cos(t*1.1+s.fp[:n,1]),0*s.fp[:n,0]],1);q=(q-ctr+b/2)%b+ctr-b/2
