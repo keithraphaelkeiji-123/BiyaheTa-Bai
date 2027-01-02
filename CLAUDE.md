@@ -366,6 +366,13 @@
      - A prop's drawing that moves the pen must save and restore it (a loose fist floated beside the hat). "Down by the floor" = people really lie on the floor (`roll`).
      - A carried man needs his chin on the shoulder, his arms over the chest and a limp face to the end. No anger mark or tears on a hood or a proud man (`bare`).
      - Never stretch a texture over one big box (the marble steps showed a dashed joint): use one flat colour or tiles.
+  45. USER'S NOTES ON GARRETT MORGAN (Jan 2 2027: "Good but the designs is not goof like the water and its not 3d next time pls do it. But dont remake it"): the video stays as it is.
+     Must-pass in the NEXT video, before the full render:
+     - REAL 3D SETS AND PROPS: the world has true depth, never a painted flat plane posing as a place. Walls, doors, machines, rocks, trees and furniture have thickness, bevels,
+       round shapes, real shadows and lamp light, and the camera moves past them so the depth shows. (Characters keep their flat cartoon drawing.)
+     - REAL 3D WATER: Morgan's lake was a flat plane with a painted texture. Water needs a surface that really moves up and down (waves in the mesh), lighter crests and darker
+       troughs, deeper colour further down, sun glints, foam where it touches posts, hulls and shore, splashes, and things that float bob and tilt with the waves.
+     - Show a full-size still of every set and of the water FIRST, and ask of each: "does this look 3D?" Anything that reads as a flat picture is rebuilt before the cast goes in.
 - MAX WAS ONLY A SAMPLE (user, Jan 1 2027: "it doesnt have to be max as the majn charavter"): every new video gets its OWN main character, drawn to fit the real person (face,
   hair, age, clothes). Max's acting, eyes and rig stay the standard; his look does not. Never write "Max is our stand-in" in a description; honest notes about the facts stay.
 - YOUTUBE POSTING (user, Dec 24 2026): post only as YouTube SHORTS, never as a regular video (Buffer: youtube.type "short"). After posting,
