@@ -18,3 +18,5 @@ Shadows on snow look brown (lamp light too orange).
 ## Shots, round 3
 Pass: 3, 6, 8, 9, 14, 18a, 19, 20, 22, 31, 35, 36. Still wrong: 4 shadow -> restage from above, long shadow over the snow. 15 dark. 17, 35b smoke. 23, 24, 33 wrist bends up instead of down;
 Kevin from behind looks like a bearded face -> he and the neighbour now run towards us. 34 cake hidden behind Grandma.
+## Moving preview (all 1714 frames, small)
+Scan for jumps and frozen frames: only planned ones (lamps dying, scream, cannon flash, black at the start). Fixed: battle glow on Cindy's door too harsh, narrator cropped in 17 and 35b.
