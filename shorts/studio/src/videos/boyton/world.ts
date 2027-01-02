@@ -6,7 +6,7 @@ import { LIGHTS, LOOK, LName } from "./lights";
 import { TONE, CHAR, untone, twoTone } from "./shade";
 import { NOINK } from "./ink";
 import { CARD_K } from "./cardshade";
-import { Actor, Fx, Pool, stage } from "./cast";
+import { lobe, Actor, Fx, Pool, stage } from "./cast";
 import { SHOTS, ORIGIN, camAt, ShotDef, INSIDE, seaFor, shipPose, HS, at3 } from "./story";
 import { Sea, seaS } from "./sea";
 import { BUILD, Refs } from "./world_sets";
@@ -21,7 +21,7 @@ export class World {
   private cloudMaps: Record<LName, THREE.Texture[]>; private clouds: THREE.Mesh[] = [];
   private sets: Record<string, THREE.Group> = {};
   private refs: Refs = { nightGlows: [], waterTex: [], pins: [], zones: {}, wins: [], fac: [] };
-  private sea = new Sea(this.root); private drops: THREE.InstancedMesh; private rain: THREE.InstancedMesh; private frustum = new THREE.Frustum(); private m4 = new THREE.Matrix4(); private v = new THREE.Vector3(); private sph = new THREE.Sphere();
+  private sea = new Sea(this.root); private drops: THREE.InstancedMesh; private rain: THREE.InstancedMesh; private crowns: THREE.Mesh[]; private frustum = new THREE.Frustum(); private m4 = new THREE.Matrix4(); private v = new THREE.Vector3(); private sph = new THREE.Sphere();
 
   constructor(_kit: Kit, shadowSize = 4096) {
     const R = this.root, u = () => ({ value: new THREE.Color() });
@@ -36,6 +36,7 @@ export class World {
     });
     this.sky = new THREE.Mesh(new THREE.SphereGeometry(1100, 48, 24), this.skyMat); this.sky.renderOrder = -1; this.sky.frustumCulled = false; this.sky.layers.set(NOINK); R.add(this.sky);
     this.disc = new THREE.Sprite(new THREE.SpriteMaterial({ map: discTex(), color: new THREE.Color(6.0, 4.4, 2.4), fog: false, depthWrite: false })); this.disc.frustumCulled = false; this.disc.layers.set(NOINK); R.add(this.disc);
+    { const p: number[] = [], K: number[] = [], I: number[] = []; for (let j = 0; j < 14; j++) { const a = ((j + 0.5) / 14) * Math.PI * 2, tall = lobe(a), at = p.length / 3; for (let m = 0; m <= 14; m++) for (let i = 0; i <= 12; i++) { const v = m / 14, q = (i / 12) * Math.PI * 2, w = 0.06 + 0.21 * (1 - v) ** 2.2, r = 0.6 + 0.72 * v * v + w * Math.cos(q), s = w * 1.15 * Math.sin(q); p.push(r * Math.cos(a) - s * Math.sin(a), v * tall, r * Math.sin(a) + s * Math.cos(a)); const h = new THREE.Color(v > 0.45 ? "#ffffff" : v > 0.2 ? "#d8f0ff" : "#8fcdea"); K.push(h.r, h.g, h.b); if (m < 14 && i < 12) { const e = at + m * 13 + i; I.push(e, e + 13, e + 14, e, e + 14, e + 1); } } } const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(p, 3)); g.setAttribute("color", new THREE.Float32BufferAttribute(K, 3)); g.setIndex(I); g.computeVertexNormals(); this.crowns = [0, 1, 2].map(() => { const m = new THREE.Mesh(g, twoTone(new THREE.MeshLambertMaterial({ vertexColors: true, emissive: "#2c4470", side: THREE.DoubleSide }))); m.visible = false; m.frustumCulled = false; (m.material as THREE.Material).userData.water = true; R.add(m); return m; }); }
     { const mk = (g: THREE.BufferGeometry, n: number, m: THREE.Material) => { const q = new THREE.InstancedMesh(g, m, n); q.frustumCulled = false; q.layers.set(NOINK); R.add(q); return q; }; this.drops = mk(new THREE.IcosahedronGeometry(1, 2), 420, twoTone(new THREE.MeshLambertMaterial({ color: "#f4f8ff" }))); this.rain = mk(new THREE.BoxGeometry(0.008, 0.8, 0.008), 700, new THREE.MeshBasicMaterial({ color: "#a8bce8", transparent: true, opacity: 0.55, depthWrite: false })); }
     this.sun.castShadow = true; this.sun.shadow.mapSize.set(shadowSize, shadowSize); R.add(this.hemi, this.sun, this.sun.target);
     this.cloudMaps = Object.fromEntries((["day", "golden", "night", "lamp"] as LName[]).map((k) => [k, [0, 1, 2, 3].map((i) => cloudHD(i, LOOK[k === "lamp" ? "night" : k].cloud))])) as unknown as Record<LName, THREE.Texture[]>;
@@ -88,6 +89,7 @@ export class World {
     for (const [k, x, z, a, r] of st.boats) if (Z[k]) { const y = HS(id, x, z, f, 1.5), sl = seaS(seaFor(id, f), x, z, f); Z[k].visible = true; Z[k].position.set(x, y + r, z); Z[k].rotation.set(0.7 * sl[1], a, 0.7 * sl[0], "YXZ"); } for (const k of ["escort", "row1", "row2"]) if (!st.boats.some((b) => b[0] === k)) on(k, false);
     // ---- the sea, its spray and the rain ----
     this.sea.mesh.visible = !inside; if (!inside) { const b = this.box(id, s).c, o = ORIGIN[s.set]; this.sea.mesh.position.set(...o); const c0 = camAt(id, Math.round((s.a + s.b) / 2)).pos; this.sea.update(seaFor(id, f), f, [0.6 * b.x + 0.4 * c0[0] - o[0], 0.6 * b.z + 0.4 * c0[2] - o[2]], s.light, st.rings, storm); }
+    this.crowns.forEach((m, i) => { const k = st.crowns[i]; m.visible = !!k; if (k) { const [x, y, z, r, h] = k; m.position.set(...at3(s.set, x, y, z)); m.scale.set(r, h, r); } });
     { const q = new THREE.Object3D(); let n = 0; for (const [x, y, z, r] of st.drops) { if (n >= 420) break; const p = at3(s.set, x, y, z); q.position.set(...p); q.scale.setScalar(r); q.updateMatrix(); this.drops.setMatrixAt(n++, q.matrix); } this.drops.count = n; this.drops.instanceMatrix.needsUpdate = true;
       this.rain.visible = storm; if (storm) { for (let i = 0; i < 700; i++) { const h = (a: number) => { const v = Math.sin(i * 12.9898 + a * 78.233) * 43758.5453; return v - Math.floor(v); }, u = (h(3) + f * 0.055 * (0.8 + 0.4 * h(4))) % 1, d = 1.6 + 15 * h(1) ** 0.8; q.scale.setScalar(1); q.position.set(c.pos[0] + (h(2) - 0.5) * 1.5 * d + vd0.x * d + 2.4 * (u - 0.5), c.pos[1] + 6.5 - 12 * u + vd0.y * d, c.pos[2] + vd0.z * d); q.rotation.set(0, 0, 0.2); q.updateMatrix(); this.rain.setMatrixAt(i, q.matrix); } this.rain.instanceMatrix.needsUpdate = true; } }
     // real lamps: the brightest five, as the camera sees them
