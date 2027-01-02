@@ -86,4 +86,6 @@ Their fixes are saved in shorts/studio/src and only need a render (about 45 min 
 ## Jan 2 2027
 - Erfurt IS live (h914u7fuQGU, 11 pm Jan 1, vidIQ). Chicago (Buffer, 10 pm Jan 1) FAILED: "over this channel's daily posting limit", the 4th Buffer failure in a row (Dec 29 to Jan 1).
 - Buffer now also refuses NEW automatic YouTube posts ("not available on the Free plan right now"). Still queued there, likely to fail too: Bat bomb Jan 2, Penguin Jan 3, Cayley Jan 4, Zeglen Jan 5, Snail Jan 6.
-- morgan/The_Inventor_Who_Hired_a_Fake_Inventor.mp4: vidIQ DRAFT for Jan 6, 11 pm (bb053903-e15f-466b-b456-0d2d07fc5206, rev 15a52ce7), waiting for the user's yes.
+- morgan/The_Inventor_Who_Hired_a_Fake_Inventor.mp4: vidIQ DRAFT for Jan 6, 11 pm (bb053903-e15f-466b-b456-0d2d07fc5206, rev 4e68e011). User said yes Jan 2; refused by the 3-a-day vidIQ limit, goes up after Jan 2, 4 pm with the bus and the Turk.
+- Paul Boyton: user wants it scheduled when done: Jan 7, 11 pm, vidIQ, upload after the reset Jan 3, 4 pm.
+- A vidIQ draft can LOSE its time (scheduledFor null): always read it and set the time again before publishing.
