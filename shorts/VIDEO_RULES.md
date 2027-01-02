@@ -54,6 +54,7 @@
   Jan 1 2027: "start the next video with a new main character with good designs": The Inventor Who Hired a Fake Inventor (Garrett Morgan) was that one. Still paused: start nothing new until the user asks.
   CLOTHES FIT THE YEAR: call `modern()` (about 1920 on) or `trousers()` (1820-1920) in cast.ts; without it everybody wears breeches and buckle shoes. Uniforms, ties, medals, lab coats: `look: { tie, belt,
   pockets, medals, badge, long }` on the Outfit. helpers/farm.sh renders a list of frozen videos and can be started again after a stop.
+  Jan 2 2027: "yes start the next video with that plan": The Man Who Hid on a Ship Just to Jump Off It (Paul Boyton) was that one. Still paused: start nothing new until the user asks.
 - VISUAL STANDARD for every new short (user's request; keep the same look: flat 2D cartoon cards with ink outlines
   in the painted toon world, same character design, never full 3D characters, no clutter, clarity before effects):
   - Animation: nobody stands still for long; characters act out the narration (walk, point, march, react, use props),
@@ -358,6 +359,11 @@
      - REAL 3D WATER: Morgan's lake was a flat plane with a painted texture. Water needs a surface that really moves up and down (waves in the mesh), lighter crests and darker
        troughs, deeper colour further down, sun glints, foam where it touches posts, hulls and shore, splashes, and things that float bob and tilt with the waves.
      - Show a full-size still of every set and of the water FIRST, and ask of each: "does this look 3D?" Anything that reads as a flat picture is rebuilt before the cast goes in.
+  46. FROM PAUL BOYTON'S RUBBER SUIT (Jan 2 2027; copy shorts/studio/src/videos/boyton): REAL 3D WATER. sea.ts = a moving mesh to the horizon whose height H(x, z, f) also carries every
+     person, boat, ring and the camera (ride()). float() = upright in the water, lie() = on his back, feet to the camera (card tipped 0.5 rad, camera 2 m up), crown() + splash() = a thrown-up ring
+     of water with beads and foam, seadefs.ts = calm, storm, giant wave, shore. Somebody who hides under something needs a real beam in front of him, never a body cut by the floor.
+     What is "on his foot" must stand ON the raised foot. Kit sounds: kit("splash_big", frame) in boyton_audio.py, CCS_SFX = the kit's sfx folder (not in this repo).
+     Long checks: FROM=0 TO=400 node scripts/scene_audit.mjs <video> --step=10 runs a part.
 - MAX WAS ONLY A SAMPLE (user, Jan 1 2027: "it doesnt have to be max as the majn charavter"): every new video gets its OWN main character, drawn to fit the real person (face,
   hair, age, clothes). Max's acting, eyes and rig stay the standard; his look does not. Never write "Max is our stand-in" in a description; honest notes about the facts stay.
 - Never repeat a topic. Done already: the Emu War and the Great Hanoi Rat Hunt (the user made them themselves), plus every title on the

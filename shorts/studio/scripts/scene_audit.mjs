@@ -52,7 +52,7 @@ export async function run(o) {
   const v = new THREE.Vector3(), nW = new THREE.Vector3();
   const flushFace = (key, end) => { const s = faceSpan.get(key); if (s && s.n >= 15) issues.push({ sev: "WARN", type: "face-at-edge", shot: s.shot, frames: [s.a, end], detail: "card " + s.card + " head cut by the " + s.side + " edge" }); faceSpan.delete(key); };
   let solids = null, solidsShot = -1;
-  for (let f = 0; f < N; f += o.step) {
+  for (let f = o.from; f < Math.min(N, o.to); f += o.step) {
     const seenF = new Set();
     for (const l of layers(f)) {
       if (l.alpha < 0.3) continue;
@@ -210,7 +210,7 @@ const errs = []; page.on("pageerror", (e) => errs.push(e.message));
 await page.setContent("<!doctype html><html><body></body></html>");
 await page.addScriptTag({ content: code });
 const t0 = Date.now();
-const rep = await page.evaluate((o) => window.AUDIT.run(o), { step, video, debug: !!process.env.AUDIT_DEBUG });
+const rep = await page.evaluate((o) => window.AUDIT.run(o), { step, video, from: +(process.env.FROM ?? 0), to: +(process.env.TO ?? 1e9), debug: !!process.env.AUDIT_DEBUG });
 await browser.close();
 if (errs.length) console.error("page errors:", errs.slice(0, 3));
 // merge consecutive identical issues into spans
