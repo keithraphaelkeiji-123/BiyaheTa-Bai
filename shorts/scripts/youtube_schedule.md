@@ -89,3 +89,14 @@ Their fixes are saved in shorts/studio/src and only need a render (about 45 min 
 - morgan/The_Inventor_Who_Hired_a_Fake_Inventor.mp4: vidIQ DRAFT for Jan 6, 11 pm (bb053903-e15f-466b-b456-0d2d07fc5206, rev 4e68e011). User said yes Jan 2; refused by the 3-a-day vidIQ limit, goes up after Jan 2, 4 pm with the bus and the Turk.
 - Paul Boyton: user wants it scheduled when done: Jan 7, 11 pm, vidIQ, upload after the reset Jan 3, 4 pm.
 - A vidIQ draft can LOSE its time (scheduledFor null): always read it and set the time again before publishing.
+
+## Jan 2 2027: the five Buffer posts moved to vidIQ (user: "yes move all five to vidiq")
+Taken off Buffer; saved as vidIQ drafts, all public, 10 pm Philippine time. NOT scheduled until uploaded (3 uploads a day, reset 4 pm Philippine time).
+| Video | Goes public | Upload day (4:12 pm) | vidIQ draft |
+|---|---|---|---|
+| Bat bomb | Jan 2, 10 pm | Jan 2 (with Runaway bus, Mechanical Turk) | b2d6ab8d-261c-45d4-b3e9-3407061a9e9d |
+| Penguin | Jan 3, 10 pm | Jan 3 (with Garrett Morgan, Paul Boyton) | 1de650ea-8092-4ce6-bae4-f59194127666 |
+| Cayley | Jan 4, 10 pm | Jan 4 | 4feb3c55-5400-4e43-9059-d700fef66907 |
+| Zeglen silk vest | Jan 5, 10 pm | Jan 4 | c875f428-49d7-45f2-b1b9-87e7e498fde5 |
+| Snail | Jan 6, 10 pm | Jan 4 | b4227855-5a2c-42f5-b965-2687f8e71159 |
+This replaces the Garrett upload day above: Garrett goes up Jan 3, not Jan 2.
