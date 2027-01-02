@@ -100,4 +100,5 @@ Taken off Buffer; saved as vidIQ drafts, all public, 10 pm Philippine time. NOT 
 | Zeglen silk vest | Jan 5, 10 pm | Jan 4 | c875f428-49d7-45f2-b1b9-87e7e498fde5 |
 | Snail | Jan 6, 10 pm | Jan 4 | b4227855-5a2c-42f5-b965-2687f8e71159 |
 | Painless Parker (user: "fill the jan 7 10 pm spot too") | Jan 7, 10 pm | Jan 5 | 527ded9f-8788-4853-bdad-3a741ed4c87c |
+| Paul Boyton | Jan 7, 11 pm | Jan 3 | 169c3411-344b-4d15-8df1-61a469192bdb |
 This replaces the Garrett upload day above: Garrett goes up Jan 3, not Jan 2.
