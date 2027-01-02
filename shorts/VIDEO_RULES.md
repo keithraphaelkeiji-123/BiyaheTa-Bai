@@ -366,3 +366,10 @@
   Great Moon Hoax, Mike the Headless Chicken, the War of the Bucket, Dagen H, Acoustic Kitty, The Toledo War, Togo, Robert Smalls, the parachuting beavers, the warship disguised as an island, the Eggnog Riot, the Stone of Destiny Christmas heist, the Giant Penguin of Florida, the Berners Street hoax, Andrew Jackson's giant White House cheese, the Great Michigan Pizza Funeral, the Vasa warship, the bat bomb, the Great Stork Derby, the Gävle goat, the Erfurt latrine disaster, the Raising of Chicago, the Straw Hat Riot, the ice aircraft carrier (Project Habakkuk), the rainmaker of San Diego (Charles Hatfield), the bank mailed brick by brick (Vernal, Utah), the Mechanical Turk chess robot, "Wrong Way" Corrigan, the Bronx bus driver who drove to Florida (William Cimillo), Elisha Otis having his elevator rope cut, George Cayley's coachman launched in a glider, Casimir Zeglen's silk bulletproof vest, the snail telegraph (Jacques Benoit), the dentist Painless Parker, Hubert Cecil Booth's vacuum cleaner, Joseph Merlin's roller skates and the Merlin chair, Simeon Ellerton who carried rocks on his head and built his cottage from them, Alfred Ely Beach's secret subway, Garrett Morgan's safety hood). Check
   shorts/shorts_shelf.html too.
 
+
+## Cartoon Cast Studio kit (user, Jan 2 2027; free edition CCS-FREE-1, 60 MB zip "cartoon-cast-studio")
+- Allowed: videos with it, also ones that earn money. NEVER commit its files here (public repo), sell it or remove its marks. Ask the user for the zip's Google Drive link in a new container
+  (Drive is allowed in the Default environment; download from drive.usercontent.google.com/download?id=<id>&export=download&confirm=t).
+- Runs here: CHROME must point to a small script that starts /opt/pw-browsers/chromium with --no-sandbox. Its sample film passed its own joint check.
+- It is a flat 2D engine: no 3D sets or water, so it does NOT answer rule 45. Worth using in our 3D studio: 211 sound files (131 types; sfx/riser and sfx/tension by PlayOnLoop need a credit line
+  in the description), clothes and hats as reference for side people, and its numbered checks. Main characters stay our own design.
