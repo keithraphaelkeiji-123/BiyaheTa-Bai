@@ -359,7 +359,7 @@
      - REAL 3D WATER: Morgan's lake was a flat plane with a painted texture. Water needs a surface that really moves up and down (waves in the mesh), lighter crests and darker
        troughs, deeper colour further down, sun glints, foam where it touches posts, hulls and shore, splashes, and things that float bob and tilt with the waves.
      - Show a full-size still of every set and of the water FIRST, and ask of each: "does this look 3D?" Anything that reads as a flat picture is rebuilt before the cast goes in.
-  46. FROM PAUL BOYTON'S RUBBER SUIT (Jan 2 2027; copy shorts/studio/src/videos/boyton): REAL 3D WATER. sea.ts = a moving mesh to the horizon whose height H(x, z, f) also carries every
+  46. FROM PAUL BOYTON'S RUBBER SUIT (Jan 2 2027; copy shorts/studio/src/videos/boyton): REAL 3D WATER. APPROVED BY THE USER ("Good save that water"): this is THE water for every later video; start from boyton/sea.ts + seadefs.ts (they need shade.ts + lights.ts; seaFor/HW/HS are in story.ts), never the old flat water. sea.ts = a moving mesh to the horizon whose height H(x, z, f) also carries every
      person, boat, ring and the camera (ride()). float() = upright in the water, lie() = on his back, feet to the camera (card tipped 0.5 rad, camera 2 m up), crown() + splash() = a thrown-up ring
      of water with beads and foam, seadefs.ts = calm, storm, giant wave, shore. Somebody who hides under something needs a real beam in front of him, never a body cut by the floor.
      What is "on his foot" must stand ON the raised foot. Kit sounds: kit("splash_big", frame) in boyton_audio.py, CCS_SFX = the kit's sfx folder (not in this repo).
