@@ -60,7 +60,7 @@ export class World {
   /** px = height of the picture in pixels */
   update(id: number, f: number, cam: THREE.PerspectiveCamera, scene: THREE.Scene, px: number) {
     const s = SHOTS[id - 1], L = LIGHTS[s.light], K = LOOK[s.light], c = camAt(id, f), inside = !!INSIDE[s.set], day = s.light === "day", gold = s.light === "golden", night = s.light === "night";
-    cam.position.set(...c.pos); cam.up.set(0, 1, 0); cam.lookAt(...c.look); cam.rotateZ(c.roll); cam.fov = c.fov; cam.near = 0.05; cam.far = 1500; cam.updateProjectionMatrix(); cam.updateMatrixWorld(); cam.layers.enable(NOINK);
+    cam.position.set(...c.pos); cam.up.set(0, 1, 0); cam.lookAt(...c.look); cam.rotateZ(c.roll); cam.fov = c.fov; cam.near = 0.12; cam.far = 1500; cam.updateProjectionMatrix(); cam.updateMatrixWorld(); cam.layers.enable(NOINK);
     const focus = V(...c.look), sunDir = this.shotSun(id, s);
     // ---- light ----
     this.hemi.color.set(L.sky); this.hemi.groundColor.set(L.ground); this.hemi.intensity = L.hemiI; this.sun.color.set(L.sunCol); this.sun.intensity = L.sunI;
@@ -85,7 +85,7 @@ export class World {
     this.place(s.set); for (const [k, g] of Object.entries(this.sets)) g.visible = k === s.set;
     const st = stage(id, f, { pos: cam.position, right: V(0, 0, 0).setFromMatrixColumn(cam.matrixWorld, 0), px }); 
     const Z = this.refs.zones, on = (k: string, v: boolean) => { if (Z[k]) Z[k].visible = v; }; on("irl", id === 14 || id === 15);
-    if (Z.ship) { const [x, y, z, a, p, r] = shipPose(id, f); Z.ship.position.set(x, y, z); Z.ship.rotation.set(r, a, p, "YZX"); }
+    if (Z.ship) { const [x, y, z, a, p, r] = shipPose(id, f); Z.ship.visible = y > -50; Z.ship.position.set(x, y, z); Z.ship.rotation.set(r, a, p, "YZX"); }
     for (const [k, x, z, a, r] of st.boats) if (Z[k]) { const y = HS(id, x, z, f, 1.5), sl = seaS(seaFor(id, f), x, z, f); Z[k].visible = true; Z[k].position.set(x, y + r, z); Z[k].rotation.set(0.7 * sl[1], a, 0.7 * sl[0], "YXZ"); } for (const k of ["escort", "row1", "row2"]) if (!st.boats.some((b) => b[0] === k)) on(k, false);
     // ---- the sea, its spray and the rain ----
     this.sea.mesh.visible = !inside; if (!inside) { const b = this.box(id, s).c, o = ORIGIN[s.set]; this.sea.mesh.position.set(...o); const c0 = camAt(id, Math.round((s.a + s.b) / 2)).pos; this.sea.update(seaFor(id, f), f, [0.6 * b.x + 0.4 * c0[0] - o[0], 0.6 * b.z + 0.4 * c0[2] - o[2]], s.light, st.rings, storm); }

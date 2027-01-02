@@ -32,7 +32,7 @@ import * as THREE from "three";
 import * as W from "./world";
 import * as S from "./story";
 const NEAR = 0.05, BITS = 2 ** 24;
-const depthStep = (d) => (d * d) / (NEAR * BITS);
+const depthStep = (d, near) => (d * d) / (near * BITS); // near: what the video itself sets on the camera
 export async function run(o) {
   const kit = await (W.loadKit ? W.loadKit() : Promise.resolve({}));
   const world = new W.World(kit, 512);
@@ -117,10 +117,10 @@ export async function run(o) {
     }
     for (const k of [...faceSpan.keys()]) if (!seenF.has(k)) flushFace(k, f - o.step);
   }
-  for (const k of [...faceSpan.keys()]) flushFace(k, N - 1);
+  for (const k of [...faceSpan.keys()]) flushFace(k, Math.min(N, o.to) - 1);
   // ---------- per shot: z-fighting (only what that shot really shows: sets hide far zones, vehicles come and go) ----------
   const bySet = new Map();
-  for (const s of SH) { const k = "shot" + s.id; if (!bySet.has(k)) bySet.set(k, []); bySet.get(k).push(s); }
+  for (const s of SH) { if (s.a < o.from || s.a >= o.to) continue; const k = "shot" + s.id; if (!bySet.has(k)) bySet.set(k, []); bySet.get(k).push(s); }
   let tris = 0;
   for (const [setName, shots] of bySet) {
     const s0 = shots[0]; pose(s0.id, Math.floor((s0.a + s0.b) / 2));
@@ -185,7 +185,7 @@ export async function run(o) {
           for (const c of cams) {
             fr.setFromProjectionMatrix(c.m); if (!fr.containsPoint(cen)) continue;
             const toCam = c.pos.clone().sub(cen); if (toCam.dot(t.n) <= 0) continue; // seen from behind: neither face shows
-            const D = toCam.length(), need = 2 * depthStep(D), ratio = gap / need;
+            const D = toCam.length(), need = 2 * depthStep(D, cam.near), ratio = gap / need;
             if (!worst || ratio < worst.ratio) worst = { ratio, D, shot: c.shot, f: c.f };
           }
           if (!worst || worst.ratio >= 1) continue;
@@ -196,7 +196,7 @@ export async function run(o) {
         }
       }
     });
-    for (const z of found.values()) issues.push({ sev: z.self || z.gap < 1e-4 ? "WARN" : "FAIL", type: z.self ? "same-plane-overlap" : z.gap < 1e-4 ? "coplanar" : "z-fight", shot: z.shot, frames: [z.f, z.f], detail: "gap " + z.gap.toFixed(3) + " m seen from " + z.D.toFixed(0) + " m (needs >= " + (2 * depthStep(z.D)).toFixed(3) + " m), " + z.area.toFixed(2) + " m2 at [" + z.at + "] " + z.names.join(" vs ") + (z.dbg ? " DBG " + z.dbg : "") });
+    for (const z of found.values()) issues.push({ sev: z.self || z.gap < 1e-4 ? "WARN" : "FAIL", type: z.self ? "same-plane-overlap" : z.gap < 1e-4 ? "coplanar" : "z-fight", shot: z.shot, frames: [z.f, z.f], detail: "gap " + z.gap.toFixed(3) + " m seen from " + z.D.toFixed(0) + " m (needs >= " + (2 * depthStep(z.D, cam.near)).toFixed(3) + " m), " + z.area.toFixed(2) + " m2 at [" + z.at + "] " + z.names.join(" vs ") + (z.dbg ? " DBG " + z.dbg : "") });
   }
   const xf = S.XFADE ?? {};
   return { video: o.video, frames: N, shots: SH.length, shotList: SH.map((s) => ({ id: s.id, a: s.a, b: s.b, xfade: xf[s.id] ?? 0 })), flash: S.FLASH_AT ?? -100, triangles: tris, issues };
@@ -204,14 +204,21 @@ export async function run(o) {
 `;
 const res = await build({ stdin: { contents: entry, resolveDir: vdir, loader: "js" }, bundle: true, format: "iife", globalName: "AUDIT", write: false, platform: "browser", logLevel: "error", loader: { ".json": "json", ".png": "dataurl", ".jpg": "dataurl" } });
 const code = res.outputFiles[0].text;
-const browser = await chromium.launch();
-const page = await browser.newPage();
-const errs = []; page.on("pageerror", (e) => errs.push(e.message));
-await page.setContent("<!doctype html><html><body></body></html>");
-await page.addScriptTag({ content: code });
-const t0 = Date.now();
-const rep = await page.evaluate((o) => window.AUDIT.run(o), { step, video, from: +(process.env.FROM ?? 0), to: +(process.env.TO ?? 1e9), debug: !!process.env.AUDIT_DEBUG });
-await browser.close();
+const errs = [], t0 = Date.now(), from = +(process.env.FROM ?? 0), to = +(process.env.TO ?? 1e9);
+const audit = async (from, to) => {
+  const browser = await chromium.launch(), page = await browser.newPage();
+  page.on("pageerror", (e) => errs.push(e.message));
+  await page.setContent("<!doctype html><html><body></body></html>");
+  await page.addScriptTag({ content: code });
+  const r = await page.evaluate((o) => window.AUDIT.run(o), { step, video, from, to, debug: !!process.env.AUDIT_DEBUG });
+  await browser.close(); return r;
+};
+// three parts at the same time, cut at shot starts so no span is split
+const rep = await audit(0, 0), last = Math.min(to, rep.frames), third = (last - from) / 3;
+const cut = (x) => { const a = rep.shotList.map((q) => q.a).reduce((p, q) => (Math.abs(q - x) < Math.abs(p - x) ? q : p)); return Math.min(last, Math.max(from, a - (a % (3 * step)))); };
+const ends = [from, cut(from + third), cut(from + 2 * third), last];
+const parts = await Promise.all([0, 1, 2].map((k) => audit(ends[k], ends[k + 1])));
+rep.issues = parts.flatMap((r) => r.issues); rep.triangles = parts.reduce((n, r) => n + r.triangles, 0);
 if (errs.length) console.error("page errors:", errs.slice(0, 3));
 // merge consecutive identical issues into spans
 const merged = [];

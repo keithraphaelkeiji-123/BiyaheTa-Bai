@@ -19,7 +19,8 @@ QA=${OUT%.mp4}_qa; mkdir -p "$QA"
 fail() { echo "FINISH FAIL: $*"; exit 1; }
 
 echo "== 1/4 scene audit"
-node scripts/scene_audit.mjs "$V" "$QA" | grep -E "^(PASS|FAIL)" || fail "scene audit (see $QA/scene_audit.md)"
+if grep -q "^PASS" "$QA/scene_audit.md" 2>/dev/null && [ -z "$(find "$SRC" scripts/scene_audit.mjs -newer "$QA/scene_audit.md" -type f)" ]; then echo "PASS (already audited, nothing changed since)"
+else node scripts/scene_audit.mjs "$V" "$QA" | grep -E "^(PASS|FAIL)" || fail "scene audit (see $QA/scene_audit.md)"; fi
 N=$(python3 -c "import json;print(json.load(open('$QA/scene_audit.json'))['frames'])")
 
 echo "== 2/4 chunks (0..$((N-1)))"
